@@ -36,6 +36,32 @@ readonly class StringAtom
     ) {}
 
     /**
+     * Get a variable's code as it's written outside a string, as in `$a['key']` for `"$a[key]"`.
+     *
+     * @return string The code.
+     */
+    public function code(): string
+    {
+        if ($this->operand !== '') {
+            return $this->operand;
+        }
+
+        if (!$this->simple) {
+            return substr($this->double, 1, -1);
+        }
+
+        // In a string, a key that isn't a variable or an integer as PHP writes it is a string, so it needs quotes.
+        if (
+            preg_match('/^(\$[^\[]+)\[(.+)\]$/', $this->double, $match) !== 1 || $match[2][0] === '$'
+            || (string) (int) $match[2] === $match[2]
+        ) {
+            return $this->double;
+        }
+
+        return "{$match[1]}['{$match[2]}']";
+    }
+
+    /**
      * Check whether it's a space, before which a string's text can be split.
      *
      * @return bool True if it is.

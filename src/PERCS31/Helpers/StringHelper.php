@@ -124,8 +124,9 @@ class StringHelper
             if (!$lineHasCode && is_array($segment)) {
                 // A string too long for a line of its own is split, and the rest goes on the next line.
                 $count = $this->splitPoint($segment, $end, $maxLineLength);
-                $code .= $this->render(array_slice($segment, 0, $count));
-                $segments[$index] = array_slice($segment, $count);
+                $piece = self::piece(array_slice($segment, 0, $count));
+                $code .= is_string($piece) ? $piece : $this->render($piece);
+                $segments[$index] = self::piece(array_slice($segment, $count));
             }
 
             $code .= "\n" . str_repeat(' ', $indent) . '. ';
@@ -134,6 +135,18 @@ class StringHelper
         }
 
         return $code;
+    }
+
+    /**
+     * Get a piece of a string that's split: the variable's code, if it's just one, as the `.` next to it converts it
+     * to a string anyway, or otherwise its atoms.
+     *
+     * @param list<StringAtom> $atoms The atoms.
+     * @return list<StringAtom>|string The variable's code, or the atoms.
+     */
+    private static function piece(array $atoms): array|string
+    {
+        return count($atoms) === 1 && $atoms[0]->kind === StringAtom::VARIABLE ? $atoms[0]->code() : $atoms;
     }
 
     /**

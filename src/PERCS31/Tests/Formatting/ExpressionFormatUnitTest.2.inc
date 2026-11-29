@@ -52,6 +52,12 @@ $message = 'Supercalifragilisticexpialidocious-supercalifragilisticexpialidociou
 $message = 'Some long text that goes on for quite a while, then some more, and then even more text, '
     . 'and the rest.';
 
+// Invalid: too long, and split next to a variable, which is then written without quotes, as the `.` converts it.
+$message = "The quick brown fox jumps over the lazy dog and keeps on running on until the very end of the long line {$a->b()}";
+$message = 'The quick brown fox jumps over the lazy dog and keeps on running on until the very end of the long line ' . $customer->name;
+$message = "The quick brown fox jumps over the lazy dog and keeps on running on until the very end of the long line in $e[key]";
+$message = "{$f->g()}Supercalifragilisticexpialidocious-supercalifragilisticexpialidocious-supercalifragilisticexpialidocious";
+
 // Invalid: too long, as a ternary branch on its own line, or an operand on its own line.
 $result = $n < 0
     ? 'Looks like ' . $n . ' is negative!' . " Although it's difficult to say for sure. " . "What even is '\$n'?" . " Is it " . M_PI

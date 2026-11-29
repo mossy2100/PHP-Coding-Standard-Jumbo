@@ -69,9 +69,9 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
 
         if ($testFile === 'ExpressionFormatUnitTest.2.inc') {
             // String expressions, from line 20 to line 46, then too long from line 49, then string conversions.
-            $lines = [...range(20, 46), 49, 50, 51, 52, 57, 60, 63, 65, 67];
+            $lines = [...range(20, 46), 49, 50, 51, 52, 56, 57, 58, 59, 63, 66, 69, 71, 73];
 
-            return array_fill_keys($lines, 1) + [64 => 2];
+            return array_fill_keys($lines, 1) + [70 => 2];
         }
 
         if ($testFile === 'ExpressionFormatUnitTest.3.inc') {

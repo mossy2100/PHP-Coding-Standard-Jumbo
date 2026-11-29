@@ -1696,7 +1696,8 @@ argument of `echo`, `print` or `<?=`.
 
 If the result doesn't fit, each line breaks before the last `.` that fits on it. A string too long for a line of its
 own is split after the last space that fits, or, if there's none, after the last variable, or, if there's none, after
-the last character. The new lines start with `.`, indented as above.
+the last character. The new lines start with `.`, indented as above. A piece that's just a variable is written
+without quotes, as in `. $user->name`, as the `.` converts it to a string anyway.
 
 **Heredocs and nowdocs:** a string that becomes one string, with two or more line breaks, and doesn't fit on its line
 with them written as `\n`, is written as a heredoc instead, or a nowdoc if it would be single-quoted, as php-cs-fixer's
