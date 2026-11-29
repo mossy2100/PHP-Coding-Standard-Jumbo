@@ -29,6 +29,7 @@ class Text
 
     /**
      * A summary that runs on.
+     *
      * Over two lines.
      *
      * @return int The value.
@@ -38,6 +39,7 @@ class Text
     /**
      * A summary that introduces a list:
      * - one.
+     *
      * - two.
      */
     public function listSummary(): void {}

@@ -631,10 +631,28 @@ class DocBlockSniff implements Sniff
             return;
         }
 
+        // The first line ending with a full stop is where phpDocumentor ends the summary, so a blank line is added
+        // after it. Anything else needs a person, as a summary that breaks this was often never written.
+        $isFixable = count($problems) === 1 && $fullStop !== null && $fullStop < count($summary) - 1;
         $last = array_pop($problems);
         $list
             = $problems === [] ? $last : implode(', ', $problems) . (count($problems) > 1 ? ',' : '') . " and {$last}";
-        $phpcsFile->addError('A summary must %s', $opener, self::CODE_SUMMARY_FORMAT, [$list]);
+        if (!$isFixable) {
+            $phpcsFile->addError('A summary must %s', $opener, self::CODE_SUMMARY_FORMAT, [$list]);
+
+            return;
+        }
+
+        if ($this->report($phpcsFile, $opener, 'A summary must %s', self::CODE_SUMMARY_FORMAT, [$list])) {
+            $offset = 0;
+            while (trim($content[$offset] ?? 'x') === '') {
+                $offset++;
+            }
+
+            array_splice($content, $offset + (int) $fullStop + 1, 0, ['']);
+            $indent = str_repeat(' ', $tokens[$opener]['column'] - 1);
+            self::replaceDocBlock($phpcsFile, $opener, $closer, self::buildDocBlock($indent, $content));
+        }
     }
 
     /**

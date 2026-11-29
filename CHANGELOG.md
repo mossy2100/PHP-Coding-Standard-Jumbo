@@ -22,8 +22,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   straight before a declaration a docblock (`CommentBeforeDeclaration`), merges a second docblock into the first
   (`Multiple`), and checks the blank line before the tags (`SpacingBeforeTags`). It reports a missing summary
   (`MissingSummary`) and a summary that doesn't start with a capital, end with a full stop and a blank line, or that
-  holds an inline tag (`SummaryFormat`), fixes a property's docblock that starts with `@var` (`VarBeforeSummary`), and
-  makes code examples fenced blocks (`CodeBlock`, `UntaggedFence`). It replaces
+  holds an inline tag (`SummaryFormat`, fixed only with a blank line after its full stop), fixes a property's docblock
+  that starts with `@var` (`VarBeforeSummary`), and makes code examples fenced blocks (`CodeBlock`, `UntaggedFence`).
+  It replaces
   `SlevomatCodingStandard.Commenting.RequireOneLineDocComment` and `RequireOneDocComment`,
   `Generic.Commenting.DocComment.SpacingBeforeTags` and `Squiz.Commenting.DocCommentAlignment.SpaceAfterStar`.
 - **The order of a function's tags, in Jumbo (breaking).** The new `Jumbo.Commenting.PhpDocTagOrder` takes over the
