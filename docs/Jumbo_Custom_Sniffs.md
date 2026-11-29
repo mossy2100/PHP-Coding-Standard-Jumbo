@@ -19,6 +19,7 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.Commenting.DisallowHashComments`                    | `//` for a comment, not `#`, except for a region marker         | Yes     |
 | `Jumbo.Commenting.PhpDocTags`                              | Docblock tag names in their usual case, with no aliases         | Yes     |
 | `Jumbo.Commenting.Region`                                  | `#region` and `#endregion`: form, pairs, place, blank lines     | Mostly  |
+| `Jumbo.Commenting.Todo`                                    | `@todo` and `@fixme`, with a note, at the start of the tags     | Mostly  |
 | `Jumbo.Commenting.TrailingComment`                         | A space between code and a `//` comment after it                | Yes     |
 | `Jumbo.ControlStructures.HeaderLayout`                     | A header on one line if it fits, else split with its condition  | Yes     |
 | `Jumbo.ControlStructures.LanguageConstructWithParentheses` | No `echo('x')`, allowing `exit()` and `die()`                   | Yes     |
@@ -465,6 +466,67 @@ class Basket
     }
     //endregion
 }
+```
+
+---
+
+## Jumbo.Commenting.Todo
+
+Requires a note of work still to do to be written `@todo`, and a note of something broken `@fixme`, in lower case,
+then one space and the note. It checks `//`, `#` and block comments, and docblocks. It's a sniff of its own, so a
+project with another convention can turn it off.
+
+| Code          | Reported when                                                           |
+| ------------- | ----------------------------------------------------------------------- |
+| `Format`      | A marker isn't written `@todo` or `@fixme`, then one space and the note |
+| `NotInTags`   | A marker is in a docblock's summary or description                      |
+| `MissingNote` | A marker has no note after it                                           |
+
+- **A marker** starts the comment's text, or a line of it. It's `TODO` or `FIXME` in upper case, either word in any
+  case followed by a colon, as in `Todo:`, or the `@` form in any case, as in `@TODO` or `@FixMe`. So
+  `// Clear the todo list.` and `// Todo items are cleared here.` aren't markers.
+- **`Format`:** the marker becomes `@todo` or `@fixme`, and any spaces, colon or hyphen before the note become one
+  space. The note is kept as written.
+- **`NotInTags`:** a tag line in a docblock's summary or description would end it, so the marker moves, with its note,
+  to the start of the tags. That's the smallest move. It's only moved when the line after it is blank, a tag, or the
+  end of the docblock, so where the note ends is clear. Otherwise it's reported, and neither code is fixed.
+- **`MissingNote`:** even an issue number will do. Not fixed.
+- A line in a fenced code block in a docblock isn't read.
+
+**Why:** PER Coding Style 3.1 has no rule for comments, so this is an extra rule. One form is easy to search for, and
+PhpStorm's TODO window finds both. `Generic.Commenting.Todo` and `Fixme` only give a warning for each note, with no
+fix.
+
+**Auto-fixable:** mostly: `Format`, and `NotInTags` where the note's end is clear.
+
+**Good:**
+
+```php
+// @todo Add support for right-to-left text.
+/* @fixme Breaks on an empty string. */
+
+/**
+ * Formats the label.
+ *
+ * @todo Add support for right-to-left text.
+ *
+ * @param string $label The label.
+ */
+```
+
+**Bad:**
+
+```php
+// TODO: Add support for right-to-left text.
+/* FIXME - Breaks on an empty string. */
+
+/**
+ * Formats the label.
+ *
+ * Todo: add support for right-to-left text.
+ *
+ * @param string $label The label.
+ */
 ```
 
 ---

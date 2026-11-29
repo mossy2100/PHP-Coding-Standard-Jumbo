@@ -1,0 +1,31 @@
+<?php
+
+// === VALID ===
+
+// @todo Add support for right-to-left text.
+/* @fixme Breaks on an empty string. */
+// Clear the todo list.
+// Todo items are cleared here.
+$a = 1; // @todo After code.
+/*
+ * @todo In a block comment.
+ */
+/** @todo In a one-line docblock. */
+
+// === INVALID ===
+
+// @todo Add support for right-to-left text.
+/* @fixme Breaks on an empty string. */
+// @todo Mixed case with a colon.
+// @todo Upper-case tag.
+// @fixme Mixed-case tag.
+// @todo Colon after the tag.
+# @todo With a hash.
+$b = 2; // @todo After code.
+/*
+ * @todo In a block comment.
+ */
+/** @todo In a one-line docblock. */
+// @todo
+// @todo
+/* @fixme */

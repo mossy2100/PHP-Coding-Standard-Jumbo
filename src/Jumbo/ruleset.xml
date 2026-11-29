@@ -672,6 +672,10 @@
          trait or enum, with a blank line before and after each -->
     <rule ref="Jumbo.Commenting.Region"/>
 
+    <!-- A to-do written @todo, and a note of something broken @fixme, with a note after it, and moved out of a
+         docblock's summary or description to the start of its tags -->
+    <rule ref="Jumbo.Commenting.Todo"/>
+
     <!-- A space between code and a // comment after it. More are allowed, to line comments up in a column. -->
     <rule ref="Jumbo.Commenting.TrailingComment"/>
 

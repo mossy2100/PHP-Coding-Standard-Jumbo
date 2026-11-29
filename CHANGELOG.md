@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **To-do notes, in Jumbo (breaking).** The new `Jumbo.Commenting.Todo` requires `@todo` and `@fixme`, in lower case,
+  with a note after them, in any comment. `TODO:`, `FIXME -` and `@TODO` are fixed (`Format`), a marker with no note is
+  reported (`MissingNote`), and one in a docblock's summary or description moves to the start of its tags
+  (`NotInTags`).
 - **Lined-up comments after code, in Jumbo.** The new `Jumbo.WhiteSpace.DuplicateSpaces` replaces
   `SlevomatCodingStandard.Whitespaces.DuplicateSpaces`, adding an `ignoreSpacesBeforeComment` property, on in Jumbo.
   The spaces that line up comments after lines of different lengths are no longer reported.
