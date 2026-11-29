@@ -41,8 +41,8 @@ class CodeBlockHelper
 
     /**
      * Make each code example a fenced block: one between `<code>` and `</code>` lines, or `@code` and `@endcode`
-     * lines, in place, and one after an `@example` tag, moved from the tags to the end of the description, after the
-     * tag's title.
+     * lines, in place, and one after an `@example` tag, moved from the tags to the end of the description, after
+     * `Example:` and the tag's title.
      *
      * @param list<string> $content The docblock's lines of content.
      * @return list<string>|null The new lines, or null if there's nothing to change.
@@ -92,8 +92,9 @@ class CodeBlockHelper
     }
 
     /**
-     * Move each `@example` tag followed by code to the end of the description, as its title, if it has one, and a
-     * fenced block.
+     * Move each `@example` tag followed by code to the end of the description, as `Example:` and its title, if it has
+     * one, then a fenced block. The example runs to the next tag or the end of the docblock, and the indent its lines
+     * share is removed.
      *
      * @param list<string> $content The docblock's lines of content.
      * @return list<string>|null The new lines, or null if there's no such tag, or no description to move it to.
@@ -106,13 +107,15 @@ class CodeBlockHelper
         for ($i = 0; $i < $count; $i++) {
             $isExample = preg_match('/^@example(?:\s+(.*))?$/', $content[$i], $matches) === 1;
             $value = trim($matches[1] ?? '');
+            // The example runs to the next tag or the end of the docblock, blank lines included.
             $following = [];
-            for (
-                $j = ($i + 1);
-                $isExample && $j < $count && trim($content[$j]) !== '' && !str_starts_with(ltrim($content[$j]), '@');
-                $j++
-            ) {
+            for ($j = ($i + 1); $isExample && $j < $count && preg_match('/^@[A-Za-z]/', $content[$j]) !== 1; $j++) {
                 $following[] = $content[$j];
+            }
+
+            $taken = count($following);
+            while ($following !== [] && trim(end($following)) === '') {
+                array_pop($following);
             }
 
             $isValueCode = $value !== '' && self::isCode($value) && !self::isTarget($value);
@@ -122,14 +125,10 @@ class CodeBlockHelper
                 continue;
             }
 
-            $code = $isValueCode ? [$value, ...$following] : $following;
-            $examples[] = [
-                ...($isValueCode || $value === '' ? [] : [$value]),
-                '```' . self::findLanguage($code),
-                ...$code,
-                '```',
-            ];
-            $i += count($following);
+            $code = self::removeIndent($isValueCode ? [$value, ...$following] : $following);
+            $title = $isValueCode || $value === '' ? 'Example:' : "Example: {$value}";
+            $examples[] = [$title, '```' . self::findLanguage($code), ...$code, '```'];
+            $i += $taken;
         }
 
         if ($examples === []) {
@@ -164,6 +163,27 @@ class CodeBlockHelper
         }
 
         return [...array_slice($kept, 0, $textEnd), ...$inserted, ...($tags === [] ? [] : ['', ...$tags])];
+    }
+
+    /**
+     * Remove the indent that all of a code example's lines share.
+     *
+     * @param list<string> $code The example's lines.
+     * @return list<string> The lines, without the shared indent. Blank lines stay blank.
+     */
+    private static function removeIndent(array $code): array
+    {
+        $indent = null;
+        foreach ($code as $line) {
+            if (trim($line) !== '') {
+                $indent = min($indent ?? PHP_INT_MAX, strlen($line) - strlen(ltrim($line)));
+            }
+        }
+
+        return array_map(
+            static fn(string $line): string => trim($line) === '' ? '' : substr($line, (int) $indent),
+            $code,
+        );
     }
 
     /**

@@ -58,3 +58,16 @@ function untagged(): void {}
  * @since 1.0.0
  */
 function examples(): void {}
+
+/**
+ * Maps the value.
+ *
+ * @param int $a The value.
+ *
+ * @example
+ *   $a = map(1);
+ *
+ *   // Then map it again.
+ *   $b = map($a);
+ */
+function blankLineInExample(int $a): void {}

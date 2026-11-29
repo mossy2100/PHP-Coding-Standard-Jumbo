@@ -49,12 +49,13 @@ function untagged(): void {}
 /**
  * A sequence.
  *
- * Basic usage
+ * Example: Basic usage
  * ```php
  * $strings = new Sequence('string');
  * $strings->append('hello');
  * ```
  *
+ * Example:
  * ```php
  * $a = format(1);
  * ```
@@ -62,3 +63,18 @@ function untagged(): void {}
  * @since 1.0.0
  */
 function examples(): void {}
+
+/**
+ * Maps the value.
+ *
+ * Example:
+ * ```php
+ * $a = map(1);
+ *
+ * // Then map it again.
+ * $b = map($a);
+ * ```
+ *
+ * @param int $a The value.
+ */
+function blankLineInExample(int $a): void {}
