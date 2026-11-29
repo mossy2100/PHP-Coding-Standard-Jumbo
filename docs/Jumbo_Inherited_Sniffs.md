@@ -220,8 +220,8 @@ The case of the first letter of the summary or the description isn't checked, so
 `LongNotCapital` are left out.
 
 `ParamNotFirst`, `ParamGroup` and `TagsNotGrouped` are replaced by
-[`Jumbo.Commenting.PhpDocTags`](Jumbo_Custom_Sniffs.md#jumbocommentingphpdoctags), which only requires the `@param`
-tags together and in order, then `@return`, then `@throws`.
+[`Jumbo.Commenting.PhpDocTagOrder`](Jumbo_Custom_Sniffs.md#jumbocommentingphpdoctagorder), which only orders a
+function's `@template`, `@param`, `@return` and `@throws` tags.
 
 A one-line doc comment isn't checked, a doc comment needn't start with a summary (an inline `@var`), and an empty one
 is `SlevomatCodingStandard.Commenting.EmptyComment`'s.

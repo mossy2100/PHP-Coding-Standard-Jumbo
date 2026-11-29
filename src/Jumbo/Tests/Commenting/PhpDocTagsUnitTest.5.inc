@@ -175,3 +175,10 @@ function deprecatedAfterTags(int $a): void {}
  * @example Converting RGB to HSL.
  */
 function badExample(): void {}
+
+/**
+ * A type alias is not an @var, so it is not misplaced.
+ *
+ * @phpstan-type Pair array{int, int}
+ */
+class Aliases {}

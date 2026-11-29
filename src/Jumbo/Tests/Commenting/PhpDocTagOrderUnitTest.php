@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Jumbo\Tests\Commenting;
+
+use PHP_CodeSniffer\Tests\Standards\AbstractSniffTestCase;
+
+/**
+ * Unit tests for Jumbo.Commenting.PhpDocTagOrder sniff.
+ */
+class PhpDocTagOrderUnitTest extends AbstractSniffTestCase
+{
+    /**
+     * Returns the lines where errors should occur.
+     *
+     * @return array<int, int> Line number => error count.
+     */
+    protected function getErrorList(): array
+    {
+        return [
+            // A @param out of order, @throws before @return, and @return before a @param.
+            54 => 1,
+            56 => 1,
+            57 => 1,
+            // A @template after a @param, and another tag inside the block.
+            65 => 1,
+            67 => 1,
+            // Blank lines inside groups.
+            76 => 1,
+            79 => 1,
+            // No blank line before or after the block.
+            85 => 1,
+            86 => 1,
+            // A static analysis tag away from its @param.
+            95 => 1,
+            // A @param out of order, not fixed because of the stray line after it, and stray lines.
+            103 => 1,
+            106 => 1,
+            116 => 1,
+        ];
+    }
+
+    /**
+     * Returns the lines where warnings should occur.
+     *
+     * @return array<int, int> Line number => warning count.
+     */
+    protected function getWarningList(): array
+    {
+        return [];
+    }
+}

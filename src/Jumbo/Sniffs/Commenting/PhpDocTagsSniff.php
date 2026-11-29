@@ -67,11 +67,7 @@ use Throwable;
  *     keeps its name.
  *   - VarNameOrder: an inline `@var` with the name before the type, as in `@var $a int`, reordered.
  *   - VarInBlockComment: an inline `@var` in a `/* *\/` comment, which tools ignore, made a doc comment.
- * - Where the tags are. No tag has to be in any place, except these, none of them fixed:
- *   - ParamOrder: the `@param` tags in the order of the parameters.
- *   - ParamsNotTogether: the `@param` tags next to each other, with no other tag or blank line between them.
- *   - ReturnNotAfterParams: the `@return` tag after the `@param` tags.
- *   - ThrowsNotAfterReturn: each `@throws` tag after the `@return` and `@param` tags.
+ * - The order of the tags is checked by Jumbo.Commenting.PhpDocTagOrder.
  *
  * Block tags and inline tags are both checked. A block tag that a `use` statement imports, such as a Doctrine or JMS
  * annotation, is left alone, as is a name followed by `(` or `\`. Text that only looks like a tag, in the middle of a
@@ -114,14 +110,6 @@ class PhpDocTagsSniff implements Sniff
     public const string CODE_VAR_NAME_ORDER = 'VarNameOrder';
 
     public const string CODE_VAR_IN_BLOCK_COMMENT = 'VarInBlockComment';
-
-    public const string CODE_PARAM_ORDER = 'ParamOrder';
-
-    public const string CODE_PARAMS_NOT_TOGETHER = 'ParamsNotTogether';
-
-    public const string CODE_RETURN_NOT_AFTER_PARAMS = 'ReturnNotAfterParams';
-
-    public const string CODE_THROWS_NOT_AFTER_RETURN = 'ThrowsNotAfterReturn';
 
     public const string CODE_INHERIT_DOC_ALONE = 'InheritDocAlone';
 
@@ -292,7 +280,6 @@ class PhpDocTagsSniff implements Sniff
         }
 
         self::processVarTags($phpcsFile, $stackPtr, $braceLines);
-        self::checkTagOrder($phpcsFile, $tokens[$stackPtr]['comment_tags']);
         foreach ($tokens[$stackPtr]['comment_tags'] as $tag) {
             if (isset($braceLines[$tokens[$tag]['line']])) {
                 continue;
@@ -509,7 +496,6 @@ class PhpDocTagsSniff implements Sniff
         }
 
         $tokens = $phpcsFile->getTokens();
-        $seen = [];
         $firstTags = [];
         foreach ($tokens[$opener]['comment_tags'] as $tag) {
             $name = self::mainName($tokens[$tag]['content'], false);
@@ -555,7 +541,7 @@ class PhpDocTagsSniff implements Sniff
                     continue;
                 }
 
-                self::checkParamName($phpcsFile, $tag, $variable, $parameters, $seen);
+                self::checkParamName($phpcsFile, $tag, $variable, $parameters);
                 $firstTags[$variable] = $tag;
             }
 
@@ -607,35 +593,19 @@ class PhpDocTagsSniff implements Sniff
     }
 
     /**
-     * Report a `@param` whose name matches no parameter, one already documented, or one after a later parameter's.
+     * Report a `@param` whose name matches no parameter.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $tag The position of the tag.
      * @param string $variable The parameter's name in the tag, with its `$`.
      * @param array<string, mixed> $parameters The function's parameters, by name.
-     * @param array<string, int> $seen The parameters already documented, with their positions.
      */
-    private static function checkParamName(
-        File $phpcsFile,
-        int $tag,
-        string $variable,
-        array $parameters,
-        array &$seen,
-    ): void {
+    private static function checkParamName(File $phpcsFile, int $tag, string $variable, array $parameters): void
+    {
         if (!isset($parameters[$variable])) {
             $error = 'The @param tag for %s matches no parameter';
             $phpcsFile->addError($error, $tag, self::CODE_UNKNOWN_PARAM, [$variable]);
-            return;
         }
-
-        $position = (int) array_search($variable, array_keys($parameters), true);
-        $previous = array_key_last($seen);
-        if ($previous !== null && $position < $seen[$previous]) {
-            $error = 'The @param tags must be in the order of the parameters; found %s after %s';
-            $phpcsFile->addError($error, $tag, self::CODE_PARAM_ORDER, [$variable, $previous]);
-        }
-
-        $seen[$variable] = $position;
     }
 
     /**
@@ -883,8 +853,10 @@ class PhpDocTagsSniff implements Sniff
     private static function mainName(string $tag, bool $isPrefixDropped = true): string
     {
         $lower = strtolower(substr($tag, 1));
-        if ($isPrefixDropped) {
-            $lower = preg_replace('/^(?:phpstan|psalm)-(?!suppress|check-type|trace)/', '', $lower) ?? $lower;
+        $unprefixed = preg_replace('/^(?:phpstan|psalm)-(?!suppress|check-type|trace)/', '', $lower) ?? $lower;
+        if ($unprefixed !== $lower) {
+            // A prefixed tag is never an alias: @phpstan-type defines a type alias, and isn't @type.
+            return $isPrefixDropped ? $unprefixed : $lower;
         }
 
         return self::ALIASES[$lower] ?? $lower;
@@ -1509,73 +1481,4 @@ class PhpDocTagsSniff implements Sniff
             $phpcsFile->fixer->endChangeset();
         }
     }
-
-    #region Tag layout
-
-    /**
-     * Report `@param` tags that aren't together, a `@return` before a `@param`, and a `@throws` before either.
-     *
-     * Every other tag can be anywhere.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param array<int, int> $tags The positions of the tags.
-     */
-    private static function checkTagOrder(File $phpcsFile, array $tags): void
-    {
-        $tokens = $phpcsFile->getTokens();
-        $names = [];
-        foreach ($tags as $tag) {
-            $lower = strtolower(substr($tokens[$tag]['content'], 1));
-            $names[$tag] = self::ALIASES[$lower] ?? $lower;
-        }
-
-        $params = array_keys($names, 'param', true);
-        $returns = array_keys($names, 'return', true);
-        foreach (array_slice($params, 1) as $index => $param) {
-            if (!self::isNextTo($phpcsFile, $params[$index], $param)) {
-                $error = 'The @param tags must be together, with no other tag or blank line between them';
-                $phpcsFile->addError($error, $param, self::CODE_PARAMS_NOT_TOGETHER);
-                break;
-            }
-        }
-
-        $lastParam = $params === [] ? -1 : max($params);
-        foreach ($returns as $return) {
-            if ($return < $lastParam) {
-                $error = 'The @return tag must come after the @param tags';
-                $phpcsFile->addError($error, $return, self::CODE_RETURN_NOT_AFTER_PARAMS);
-            }
-        }
-
-        $lastBefore = max($lastParam, $returns === [] ? -1 : max($returns));
-        foreach (array_keys($names, 'throws', true) as $throws) {
-            if ($throws < $lastBefore) {
-                $error = 'A @throws tag must come after the @param and @return tags';
-                $phpcsFile->addError($error, $throws, self::CODE_THROWS_NOT_AFTER_RETURN);
-            }
-        }
-    }
-
-    /**
-     * Check whether a tag comes straight after another, with no tag or blank line between them.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $before The position of the first tag.
-     * @param int $tag The position of the second.
-     * @return bool True if it does.
-     */
-    private static function isNextTo(File $phpcsFile, int $before, int $tag): bool
-    {
-        $tokens = $phpcsFile->getTokens();
-        if ($phpcsFile->findNext(T_DOC_COMMENT_TAG, ($before + 1), $tag) !== false) {
-            return false;
-        }
-
-        // The end of the first tag, which may run over several lines.
-        $end = $phpcsFile->findPrevious(T_DOC_COMMENT_STRING, ($tag - 1), $before);
-
-        return $tokens[$end === false ? $before : $end]['line'] === $tokens[$tag]['line'] - 1;
-    }
-
-    #endregion
 }

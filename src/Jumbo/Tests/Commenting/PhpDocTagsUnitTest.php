@@ -22,9 +22,6 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
         return match ($testFile) {
             'PhpDocTagsUnitTest.2.inc' => self::functionTagErrors(),
             'PhpDocTagsUnitTest.3.inc' => self::varTagErrors(),
-            // Where the tags are: @throws before @return, @return before a @param, a @param out of order and apart, and
-            // a blank line between @param tags. Other tags are allowed anywhere.
-            'PhpDocTagsUnitTest.4.inc' => [37 => 1, 38 => 1, 39 => 2, 50 => 1],
             'PhpDocTagsUnitTest.5.inc' => self::moreTagErrors(),
             'PhpDocTagsUnitTest.6.inc' => self::seeTagErrors(),
             default => self::tagNameErrors(),

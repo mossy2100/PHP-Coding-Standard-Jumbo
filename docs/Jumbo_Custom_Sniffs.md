@@ -17,6 +17,7 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.Classes.RequireSingleLineMethodSignature`           | A short signature on one line, skipping a promoted hook         | Yes     |
 | `Jumbo.Commenting.BlockComment`                            | A block comment's indents, and the spaces around one on a line  | Yes     |
 | `Jumbo.Commenting.DisallowHashComments`                    | `//` for a comment, not `#`, except for a region marker         | Yes     |
+| `Jumbo.Commenting.PhpDocTagOrder`                          | Order of `@template`, `@param`, `@return` and `@throws`         | Mostly  |
 | `Jumbo.Commenting.PhpDocTags`                              | Docblock tags: names, types, spacing and where they go          | Yes     |
 | `Jumbo.Commenting.Region`                                  | `#region` and `#endregion`: form, pairs, place, blank lines     | Mostly  |
 | `Jumbo.Commenting.Todo`                                    | `@todo` and `@fixme`, with a note, at the start of the tags     | Mostly  |
@@ -292,6 +293,75 @@ const DAY = 86400;
 
 ---
 
+## Jumbo.Commenting.PhpDocTagOrder
+
+Checks the order of a function's `@template`, `@param`, `@return` and `@throws` tags, which together make up its block
+of tags. It's a sniff of its own, as coding standards disagree on the order of tags, so a project can turn it off.
+
+| Code                   | Reported when                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `TemplateNotFirst`     | The `@template` tags aren't together, at the start of the block                             |
+| `ParamOrder`           | The `@param` tags aren't in the order of the parameters, each with its static analysis tags |
+| `ParamsNotTogether`    | Another tag is between the `@param` tags                                                    |
+| `ReturnNotAfterParams` | A `@return` or `@throws` comes before a `@param`                                            |
+| `ReturnNotTogether`    | Another tag is between the `@return` tag and its static analysis tags                       |
+| `ThrowsNotAfterReturn` | A `@throws` comes before the `@return`                                                      |
+| `ThrowsNotTogether`    | Another tag is between the `@throws` tags                                                   |
+| `BlockNotTogether`     | Another tag is inside the block, between two of its groups                                  |
+| `BlankLineInGroup`     | A blank line is inside a group                                                              |
+| `BlankLineAroundBlock` | No blank line comes before the block, or after it when it doesn't end the docblock          |
+| `StrayText`            | A line among the tags isn't blank, a tag, or the continuation of one. Not fixed             |
+
+- **The block:** the `@template` tags, with their variants and `phpstan-` and `psalm-` forms, then the `@param` tags,
+  then the `@return` tag and its static analysis forms, then the `@throws` tags, with no other tag between them. A
+  blank line may separate two groups.
+- **`ParamOrder`:** each `@param` in the order of the parameters, followed by its `@phpstan-param` or `@psalm-param`
+  and its `@param-out`. One with no `@param` goes after the group's last tag.
+- **Other tags** may go before or after the block, in any order. A fix moves the block's tags to where its first tag
+  is, with any other tag inside it moved after it, each with the lines that continue it.
+- **`StrayText`:** checked in every docblock. Lines in a `{ ... }` block, such as WordPress's hash notation, are
+  continuations. While a docblock has a stray line, its tags aren't moved.
+- **A function** includes a closure and an arrow function with the docblock straight before it.
+
+**Why:** PER Coding Style 3.1 has no rule for docblocks, so this is an extra rule. The `@param`, `@return` and
+`@throws` order follows the Symfony and Laravel coding standards, and `@template` first follows PHPStan and Psalm.
+`Generic.Commenting.DocComment`'s `ParamNotFirst`, `ParamGroup` and `TagsNotGrouped` put the `@param` tags first and
+every tag with the others of its name, and `PhpCollective.Commenting.DocBlockTagOrder` orders every tag.
+
+**Auto-fixable:** mostly: everything but `StrayText`.
+
+**Good:**
+
+```php
+/**
+ * Returns the matching items.
+ *
+ * @see Basket::items()
+ *
+ * @template T of Item
+ * @param list<T> $items The items to search.
+ * @return list<T> The matching items.
+ * @throws DomainException If the name is empty.
+ *
+ * @since 2.1.0
+ */
+```
+
+**Bad:**
+
+```php
+/**
+ * Returns the matching items.
+ * @param list<T> $items The items to search.
+ * @template T of Item
+ * @throws DomainException If the name is empty.
+ * @since 2.1.0
+ * @return list<T> The matching items.
+ */
+```
+
+---
+
 ## Jumbo.Commenting.PhpDocTags
 
 Checks the tags in a docblock: their names, the format of inline tags, a function's `@param` and `@return` tags, and
@@ -327,10 +397,6 @@ every `@var` tag.
 | `SeeSelf`              | An `@see` names a member of the same class without `self::`                                           |
 | `SeeParentheses`       | An `@see` names a method, function or Drupal hook without `()`                                        |
 | `SeeAfterDescription`  | An `@see` or `@link` is straight after the description, which makes it inline                         |
-| `ParamOrder`           | The `@param` tags aren't in the order of the parameters. Not fixed                                    |
-| `ParamsNotTogether`    | Another tag or a blank line is between `@param` tags. Not fixed                                       |
-| `ReturnNotAfterParams` | A `@return` comes before a `@param`. Not fixed                                                        |
-| `ThrowsNotAfterReturn` | A `@throws` comes before the `@return` or a `@param`. Not fixed                                       |
 
 | Alias          | Replaced by   |
 | -------------- | ------------- |
@@ -412,10 +478,7 @@ every `@var` tag.
 - **`ExampleTarget`:** an `@example` points to a file or URL. One followed by code, on its line or the next, is left
   to `Jumbo.Commenting.DocBlock`, which makes the code a fenced block.
 
-- **Where the tags are:** no tag has to be in any place, so `@see`, `@todo`, `@fixme` and the rest can go where they
-  read best, including first. Only the `@param` tags must be together and in order, then `@return`, then `@throws`.
-  These replace `Generic.Commenting.DocComment`'s `ParamNotFirst`, `ParamGroup` and `TagsNotGrouped`, which put the
-  `@param` tags first and every tag with the others of its name.
+- **The order of the tags** is checked by [`Jumbo.Commenting.PhpDocTagOrder`](#jumbocommentingphpdoctagorder).
 
 **Why:** PER Coding Style 3.1 has no rule for docblocks, so this is an extra rule. It replaces
 `SlevomatCodingStandard.Commenting.AnnotationName`, whose block tag check skips every tag in a file with a `namespace`

@@ -10,6 +10,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **The order of a function's tags, in Jumbo (breaking).** The new `Jumbo.Commenting.PhpDocTagOrder` takes over the
+  order checks from `Jumbo.Commenting.PhpDocTags` (`ParamOrder`, `ParamsNotTogether`, `ReturnNotAfterParams` and
+  `ThrowsNotAfterReturn`, now `Jumbo.Commenting.PhpDocTagOrder.*`), and fixes them. It adds the `@template` group
+  first (`TemplateNotFirst`), keeps the `@return` and `@throws` groups together (`ReturnNotTogether`,
+  `ThrowsNotTogether`) and the block whole (`BlockNotTogether`), with no blank line inside a group
+  (`BlankLineInGroup`) and one around the block (`BlankLineAroundBlock`). A line among the tags that isn't blank, a
+  tag or a continuation is reported (`StrayText`).
 - **`@see` and `@link` targets, in Jumbo (breaking).** `Jumbo.Commenting.PhpDocTags` now keeps a web page's URL in an
   `@link` and anything else in an `@see` (`SeeUrl`, `LinkNotUrl`), shortens a fully qualified name in an `@see`,
   importing it (`SeeQualifiedName`), names a member of the same class with `self::` (`SeeSelf`), adds `()` after a

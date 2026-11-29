@@ -689,6 +689,10 @@
          PhpCollective.Commenting.InlineDocBlock -->
     <rule ref="Jumbo.Commenting.PhpDocTags"/>
 
+    <!-- A function's @template, @param, @return and @throws tags in that order, together, with a blank line before and
+         after them, and no stray line among a docblock's tags -->
+    <rule ref="Jumbo.Commenting.PhpDocTagOrder"/>
+
     <!-- No empty comment. Empty // lines between two paragraphs of // lines are allowed. -->
     <rule ref="SlevomatCodingStandard.Commenting.EmptyComment"/>
 
@@ -705,9 +709,9 @@
     <rule ref="Generic.Commenting.DocComment.SpacingAfter"/>
     <rule ref="Generic.Commenting.DocComment.SpacingBetween"/>
     <rule ref="Generic.Commenting.DocComment.SpacingBeforeTags"/>
-    <!-- ParamNotFirst, ParamGroup and TagsNotGrouped are replaced by Jumbo.Commenting.PhpDocTags, which only requires
-         the @param tags together and in order, then @return, then @throws, so a tag such as @see or @todo can be
-         anywhere -->
+    <!-- ParamNotFirst, ParamGroup and TagsNotGrouped are replaced by Jumbo.Commenting.PhpDocTagOrder, which only
+         orders a function's @template, @param, @return and @throws tags, so a tag such as @see or @todo can be before
+         or after them -->
     <rule ref="Generic.Commenting.DocComment.SpacingAfterTagGroup"/>
 
     <!-- /** and */, not /*** or **/, and nothing after the /** of a multi-line doc comment -->
