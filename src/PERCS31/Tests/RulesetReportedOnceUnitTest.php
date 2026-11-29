@@ -105,6 +105,7 @@ class RulesetReportedOnceUnitTest extends TestCase
 
     /**
      * Test that the spacing of a function's declaration, and of an anonymous class's argument list, is reported once.
+     *
      * Squiz.Functions.FunctionDeclaration and PSR12.Classes.AnonClassDeclaration, which PSR-12 includes, reported each
      * a second time.
      */

@@ -696,19 +696,29 @@
     <!-- No empty comment. Empty // lines between two paragraphs of // lines are allowed. -->
     <rule ref="SlevomatCodingStandard.Commenting.EmptyComment"/>
 
-    <!-- A docblock's stars lined up, with one space after each -->
-    <rule ref="Squiz.Commenting.DocCommentAlignment"/>
+    <!-- A docblock's stars lined up, with a space after each. SpaceAfterStar is replaced by
+         Jumbo.Commenting.DocBlock's StarSpacing, which allows the lines of a { ... } block to be indented further. -->
+    <rule ref="Squiz.Commenting.DocCommentAlignment">
+        <exclude name="Squiz.Commenting.DocCommentAlignment.SpaceAfterStar"/>
+    </rule>
 
-    <!-- A doc comment with one tag and no description on one line, and one doc comment per declaration -->
-    <rule ref="SlevomatCodingStandard.Commenting.RequireOneLineDocComment"/>
-    <rule ref="SlevomatCodingStandard.Commenting.RequireOneDocComment"/>
+    <!-- A docblock's layout and text, apart from its tags: a declaration's over several lines and one tag before a
+         statement on one, its markers, the space after each star, comments and docblocks in the wrong place, one
+         docblock per declaration, the blank line before the tags, the summary, and fenced code. Replaces
+         SlevomatCodingStandard.Commenting.RequireOneLineDocComment and RequireOneDocComment. -->
+    <rule ref="Jumbo.Commenting.DocBlock">
+        <properties>
+            <property name="lineLength" value="&lineLength;"/>
+        </properties>
+    </rule>
 
     <!-- A doc comment's layout: these codes by name, so codes added upstream stay out. The case of a summary's or
          description's first letter isn't checked, a doc comment needn't start with a summary, and an empty one is
          SlevomatCodingStandard.Commenting.EmptyComment's. -->
     <rule ref="Generic.Commenting.DocComment.SpacingAfter"/>
     <rule ref="Generic.Commenting.DocComment.SpacingBetween"/>
-    <rule ref="Generic.Commenting.DocComment.SpacingBeforeTags"/>
+    <!-- SpacingBeforeTags is replaced by Jumbo.Commenting.DocBlock's, which leaves an @see or @link straight after the
+         description for Jumbo.Commenting.PhpDocTags to make inline -->
     <!-- ParamNotFirst, ParamGroup and TagsNotGrouped are replaced by Jumbo.Commenting.PhpDocTagOrder, which only
          orders a function's @template, @param, @return and @throws tags, so a tag such as @see or @todo can be before
          or after them -->

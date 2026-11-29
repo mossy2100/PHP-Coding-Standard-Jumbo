@@ -88,6 +88,7 @@ class MatchHelper
 
     /**
      * Check whether a `match` arm's list of conditions is split over lines: it doesn't start and end on the same line.
+     *
      * That includes a list with a condition that spans lines, such as an array. A line break before the `=>` isn't in
      * the list, so it doesn't count.
      *

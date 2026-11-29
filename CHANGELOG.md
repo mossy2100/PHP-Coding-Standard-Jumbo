@@ -10,6 +10,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **Docblock layout and text, in Jumbo (breaking).** The new `Jumbo.Commenting.DocBlock` puts a declaration's docblock
+  over several lines (`MultiLine`) and one tag before a statement on one (`OneLine`), checks a docblock's markers
+  (`ContentBeforeClose`, `ContentAfterClose`, `BlankLineAtStart`, `OneLineStars`) and the space after each star
+  (`StarSpacing`), makes a docblock with no tag in a function's body a block comment (`TextOnlyInBody`) and a comment
+  straight before a declaration a docblock (`CommentBeforeDeclaration`), merges a second docblock into the first
+  (`Multiple`), and checks the blank line before the tags (`SpacingBeforeTags`). It reports a missing summary
+  (`MissingSummary`), fixes a full stop inside a summary (`SummaryFullStop`) and a property's docblock that starts with
+  `@var` (`VarBeforeSummary`), and makes code examples fenced blocks (`CodeBlock`, `UntaggedFence`). It replaces
+  `SlevomatCodingStandard.Commenting.RequireOneLineDocComment` and `RequireOneDocComment`,
+  `Generic.Commenting.DocComment.SpacingBeforeTags` and `Squiz.Commenting.DocCommentAlignment.SpaceAfterStar`.
 - **The order of a function's tags, in Jumbo (breaking).** The new `Jumbo.Commenting.PhpDocTagOrder` takes over the
   order checks from `Jumbo.Commenting.PhpDocTags` (`ParamOrder`, `ParamsNotTogether`, `ReturnNotAfterParams` and
   `ThrowsNotAfterReturn`, now `Jumbo.Commenting.PhpDocTagOrder.*`), and fixes them. It adds the `@template` group

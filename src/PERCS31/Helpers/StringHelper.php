@@ -376,14 +376,7 @@ class StringHelper
      */
     private static function findMarker(string $body, array $lines, bool $isPlain): string
     {
-        $start = ltrim($body);
-        $name = match (true) {
-            !$isPlain => 'TEXT',
-            in_array($start[0] ?? '', ['{', '['], true) && json_validate($body) => 'JSON',
-            str_starts_with($start, '<?xml') && self::isXml($body) => 'XML',
-            preg_match('/^(<!DOCTYPE\s+html|<html)/i', $start) === 1 => 'HTML',
-            default => 'TEXT',
-        };
+        $name = $isPlain ? (self::findLanguage($body) ?? 'TEXT') : 'TEXT';
         $marker = $name;
         $number = 1;
         while (
@@ -397,6 +390,26 @@ class StringHelper
         }
 
         return $marker;
+    }
+
+    /**
+     * Find the language of some text, where it's certain: JSON, XML or HTML.
+     *
+     * Used for a heredoc's marker, and for the language of a code block in a docblock.
+     *
+     * @param string $text The text.
+     * @return ?string `JSON`, `XML` or `HTML`, or null if it's none of them for certain.
+     */
+    public static function findLanguage(string $text): ?string
+    {
+        $start = ltrim($text);
+
+        return match (true) {
+            in_array($start[0] ?? '', ['{', '['], true) && json_validate($text) => 'JSON',
+            str_starts_with($start, '<?xml') && self::isXml($text) => 'XML',
+            preg_match('/^(<!DOCTYPE\s+html|<html)/i', $start) === 1 => 'HTML',
+            default => null,
+        };
     }
 
     /**

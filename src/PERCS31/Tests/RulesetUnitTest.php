@@ -517,6 +517,7 @@ class RulesetUnitTest extends TestCase
 
     /**
      * Test that an attribute block never has a trailing comma, as sections 12.1 and 12.3 mean its list is never split.
+     *
      * One after a single attribute whose arguments span lines is reported and removed, and one without passes. A block
      * of several attributes split over lines isn't asked for a comma, as 12.3 already rejects it.
      */

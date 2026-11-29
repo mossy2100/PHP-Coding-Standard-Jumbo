@@ -1,0 +1,59 @@
+<?php
+
+// === VALID ===
+
+/**
+ * Indented code isn't checked.
+ *
+ *     $a = format(1);
+ */
+function indented(): void {}
+
+/**
+ * Points to a file.
+ *
+ * @example examples/format.php
+ */
+function exampleFile(): void {}
+
+// === INVALID ===
+
+/**
+ * Formats the value.
+ *
+ * <code>
+ * $a = format(1);
+ * </code>
+ */
+function marked(): void {}
+
+/**
+ * Formats the value.
+ *
+ * @code
+ * {"a": 1}
+ * @endcode
+ */
+function drupal(): void {}
+
+/**
+ * Formats the value.
+ *
+ * ```
+ * $a = format(1);
+ * ```
+ */
+function untagged(): void {}
+
+/**
+ * A sequence.
+ *
+ * @example Basic usage
+ * $strings = new Sequence('string');
+ * $strings->append('hello');
+ *
+ * @example $a = format(1);
+ *
+ * @since 1.0.0
+ */
+function examples(): void {}

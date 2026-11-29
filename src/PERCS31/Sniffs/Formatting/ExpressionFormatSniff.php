@@ -1092,6 +1092,7 @@ class ExpressionFormatSniff implements Sniff
      * Style 3.1, section 4.7, says "a single argument being split across multiple lines (as might be the case with a
      * closure or array) does not constitute splitting the argument list itself". PERCS31 only allows it for a call's
      * only argument, when that's too long even on a line of its own, and is one of these:
+     *
      * - An array, a call, or a `match`.
      * - An operator expression, ternary or chain, wrapped as it would be anywhere else.
      * - A string, when string expressions are reflowed.
@@ -1133,6 +1134,7 @@ class ExpressionFormatSniff implements Sniff
     /**
      * Work out where a `key => value` pair's lines break, when it doesn't fit on one line. The key and the value each
      * on a line of their own come first:
+     *
      * - A key too long for its line is split, at its operators or as a string, and `=>` goes on a line of its own.
      * - A value that fits on a line of its own goes there, starting with the `=>`.
      * - Otherwise there's no break before `=>`, as it would save nothing: the value is split after `key =>`, at its

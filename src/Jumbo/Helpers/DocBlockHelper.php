@@ -25,13 +25,27 @@ class DocBlockHelper
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the docblock's `/**`.
-     * @return string `function`, `structure` (a class, interface, trait or enum), `constant`, `property`, or `other`.
+     * @return string `function`, `structure` (a class, interface, trait or enum), `constant`, `property`, `case` (an
+     *     enum case), or `other`.
      */
     public static function findTargetKind(File $phpcsFile, int $opener): string
     {
+        return self::findKindAfter($phpcsFile, $phpcsFile->getTokens()[$opener]['comment_closer']);
+    }
+
+    /**
+     * Find the kind of declaration that comes after a comment or docblock, past any attributes and modifiers.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $end The position of the comment's or docblock's last token.
+     * @return string `function`, `structure`, `constant`, `property`, `case`, or `other`.
+     */
+    public static function findKindAfter(File $phpcsFile, int $end): string
+    {
         $tokens = $phpcsFile->getTokens();
-        $skip = [T_WHITESPACE, T_STATIC, T_FINAL, T_ABSTRACT, T_READONLY, ...array_keys(Tokens::SCOPE_MODIFIERS)];
-        for ($i = ($tokens[$opener]['comment_closer'] + 1); isset($tokens[$i]); $i++) {
+        $skip
+            = [T_WHITESPACE, T_STATIC, T_FINAL, T_ABSTRACT, T_READONLY, T_VAR, ...array_keys(Tokens::SCOPE_MODIFIERS)];
+        for ($i = ($end + 1); isset($tokens[$i]); $i++) {
             $attributeCloser = $tokens[$i]['code'] === T_ATTRIBUTE ? ($tokens[$i]['attribute_closer'] ?? null) : null;
             if (is_int($attributeCloser)) {
                 $i = $attributeCloser;
@@ -45,12 +59,63 @@ class DocBlockHelper
             return match ($tokens[$i]['code']) {
                 T_FUNCTION => 'function',
                 T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM => 'structure',
-                T_CONST => self::findVarTarget($phpcsFile, $opener)[1] ? 'constant' : 'other',
-                default => self::findVarTarget($phpcsFile, $opener)[1] ? 'property' : 'other',
+                T_CONST => 'constant',
+                T_ENUM_CASE => 'case',
+                default => self::isPropertyAt($phpcsFile, $i) ? 'property' : 'other',
             };
         }
 
         return 'other';
+    }
+
+    /**
+     * Check whether a docblock is the file docblock: the first thing after the opening tag, and not before a
+     * declaration it would document instead.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @return bool True if it is.
+     */
+    public static function isFileDocBlock(File $phpcsFile, int $opener): bool
+    {
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($opener - 1), null, true);
+
+        return $previous !== false && $phpcsFile->getTokens()[$previous]['code'] === T_OPEN_TAG
+            && $phpcsFile->findPrevious(T_OPEN_TAG, ($previous - 1)) === false
+            && self::findTargetKind($phpcsFile, $opener) === 'other';
+    }
+
+    /**
+     * Check whether a token starts a property declaration: it's directly in a class, trait or similar, and a variable
+     * comes before the end of the statement.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $pointer The position of the token after the modifiers.
+     * @return bool True if it does.
+     */
+    private static function isPropertyAt(File $phpcsFile, int $pointer): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $conditions = $tokens[$pointer]['conditions'];
+        $scope = $conditions === [] ? null : $conditions[array_key_last($conditions)];
+        if ($scope === null || !isset(Tokens::OO_SCOPE_TOKENS[$scope])) {
+            return false;
+        }
+
+        // A property hook's body isn't a scope, so check the class's braces are the innermost ones.
+        $classOpener = $tokens[(int) array_key_last($conditions)]['scope_opener'] ?? null;
+        for ($i = ($pointer - 1); is_int($classOpener) && $i > $classOpener; $i--) {
+            if ($tokens[$i]['code'] === T_CLOSE_CURLY_BRACKET && isset($tokens[$i]['bracket_opener'])) {
+                $i = $tokens[$i]['bracket_opener'];
+            } elseif ($tokens[$i]['code'] === T_OPEN_CURLY_BRACKET) {
+                return false;
+            }
+        }
+
+        $end = [T_VARIABLE, T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_OPEN_PARENTHESIS, T_EQUAL, T_CLOSE_CURLY_BRACKET];
+        $next = $phpcsFile->findNext($end, $pointer);
+
+        return $next !== false && $tokens[$next]['code'] === T_VARIABLE;
     }
 
     /**

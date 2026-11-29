@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Jumbo\Tests\Commenting;
+
+use PHP_CodeSniffer\Tests\Standards\AbstractSniffTestCase;
+
+/**
+ * Unit tests for Jumbo.Commenting.DocBlock sniff.
+ */
+class DocBlockUnitTest extends AbstractSniffTestCase
+{
+    /**
+     * Returns the lines where errors should occur.
+     *
+     * @param string $testFile The name of the test file.
+     * @return array<int, int> Line number => error count.
+     */
+    protected function getErrorList(string $testFile = ''): array
+    {
+        return match ($testFile) {
+            // Layout: a declaration's docblock on one line, a star in a one-line docblock, one tag on several lines,
+            // text before and code after the closer, a blank line at the start, star spacing, a docblock with no tag
+            // in a body, comments before declarations, and two docblocks, merged or not.
+            'DocBlockUnitTest.1.inc' => [
+                76 => 1,
+                79 => 1,
+                82 => 1,
+                88 => 1,
+                93 => 1,
+                97 => 1,
+                102 => 1,
+                104 => 1,
+                106 => 1,
+                112 => 1,
+                116 => 1,
+                121 => 1,
+                129 => 1,
+                140 => 1,
+            ],
+            // Text: no summary, an inline {@inheritDoc} alone, a full stop inside a summary, a list in a summary, the
+            // blank lines before the tags, and a property's docblock starting with @var.
+            'DocBlockUnitTest.2.inc'
+                => [20 => 1, 25 => 1, 30 => 1, 38 => 1, 47 => 1, 55 => 1, 59 => 1, 64 => 1, 69 => 1, 75 => 1],
+            // Code: <code> tags, @code and @endcode, an untagged fence, and @example tags followed by code.
+            'DocBlockUnitTest.3.inc' => [21 => 1, 30 => 1, 39 => 1, 48 => 1],
+            default => [],
+        };
+    }
+
+    /**
+     * Returns the lines where warnings should occur.
+     *
+     * @return array<int, int> Line number => warning count.
+     */
+    protected function getWarningList(): array
+    {
+        return [];
+    }
+}

@@ -235,6 +235,7 @@ class RulesetFixerUnitTest extends TestCase
 
     /**
      * Test that a `static|null` return type is fixed to `?static`, with null in either position, and still parses.
+     *
      * Slevomat's fix for it left `?` and `?null`, so PERCS31.TypeHints.CompoundType makes the check instead.
      */
     public function testStaticOrNullReturnTypeIsFixedToShortNullable(): void
@@ -430,6 +431,7 @@ class RulesetFixerUnitTest extends TestCase
 
     /**
      * Test that a closure's `use` on the line after its parameter list's closing parenthesis is joined to that line.
+     *
      * The two inherited fixes for it undid each other until phpcbf failed.
      */
     public function testClosureUseOnItsOwnLineIsJoined(): void

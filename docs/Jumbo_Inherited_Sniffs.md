@@ -57,8 +57,6 @@ sections link to it.
 | `SlevomatCodingStandard.Classes.RequireSingleLineMethodSignature`                        | A short method signature on one line, through a Jumbo sniff    | Yes     |
 | `SlevomatCodingStandard.Classes.TraitUseOrder`                                           | Trait `use` statements in alphabetical order                   | Yes     |
 | `SlevomatCodingStandard.Commenting.EmptyComment`                                         | No empty comments                                              | Yes     |
-| `SlevomatCodingStandard.Commenting.RequireOneDocComment`                                 | One doc comment per declaration                                | No      |
-| `SlevomatCodingStandard.Commenting.RequireOneLineDocComment`                             | A doc comment with one tag on one line                         | Yes     |
 | `SlevomatCodingStandard.ControlStructures.DisallowContinueWithoutIntegerOperandInSwitch` | No `continue` without an operand in a `switch`                 | Yes     |
 | `SlevomatCodingStandard.ControlStructures.LanguageConstructWithParentheses`              | No `echo(...)`, through a Jumbo sniff                          | Yes     |
 | `SlevomatCodingStandard.ControlStructures.RequireNullCoalesceEqualOperator`              | `??=` where possible                                           | Yes     |
@@ -210,11 +208,12 @@ compare signatures, so an override that only widens visibility or narrows a type
 
 ## Generic.Commenting.DocComment
 
-Checks a doc comment's layout. Jumbo includes four codes, each by name, so codes added upstream stay out:
-`SpacingAfter`, `SpacingBetween`, `SpacingBeforeTags` and `SpacingAfterTagGroup`. They require one blank line between
-the summary, the description and the tags, no more than one after each group of tags, and none after the last line. An
-`@see` that isn't inline is a tag, so it has a blank line before it, as in the description then a blank line then
-`@see`.
+Checks a doc comment's layout. Jumbo includes three codes, each by name, so codes added upstream stay out:
+`SpacingAfter`, `SpacingBetween` and `SpacingAfterTagGroup`. They require one blank line between the summary and the
+description, no more than one after each group of tags, and none after the last line.
+
+`SpacingBeforeTags` is replaced by [`Jumbo.Commenting.DocBlock`](Jumbo_Custom_Sniffs.md#jumbocommentingdocblock)'s,
+which leaves an `@see` or `@link` straight after the description for `Jumbo.Commenting.PhpDocTags` to make inline.
 
 The case of the first letter of the summary or the description isn't checked, so `ShortNotCapital` and
 `LongNotCapital` are left out.
@@ -553,23 +552,6 @@ Requires a class's trait `use` statements in alphabetical order, ignoring case.
 ## SlevomatCodingStandard.Commenting.EmptyComment
 
 Disallows empty comments.
-
-**Auto-fixable:** yes.
-
----
-
-## SlevomatCodingStandard.Commenting.RequireOneDocComment
-
-Disallows a second doc comment before a declaration. Merge it into the first, at the end of the tags.
-
-**Auto-fixable:** no.
-
----
-
-## SlevomatCodingStandard.Commenting.RequireOneLineDocComment
-
-Requires a doc comment with one tag and no description on one line, as in `/** @var list<int> */`, for every
-declaration and inline `@var`.
 
 **Auto-fixable:** yes.
 
@@ -960,8 +942,11 @@ checks the file name only, not the directory or the namespace.
 
 ## Squiz.Commenting.DocCommentAlignment
 
-Requires a docblock's stars to line up under the first `*` of `/**`, with one space after each star that has text after
+Requires a docblock's stars to line up under the first `*` of `/**`, with a space after each star that has text after
 it. Only a docblock before a declaration, or at the top of a file, is checked, so an inline `/** @var */` isn't.
+
+`SpaceAfterStar`, which wants exactly one space on a tag's line, is left out, as it reports the lines of a `{ ... }`
+block. [`Jumbo.Commenting.DocBlock`](Jumbo_Custom_Sniffs.md#jumbocommentingdocblock)'s `StarSpacing` replaces it.
 
 **Auto-fixable:** yes.
 

@@ -786,6 +786,7 @@ class SwitchDeclarationSniff implements Sniff
 
     /**
      * Find the terminating statement a body ends with, following if/else, try/catch/finally and nested switch blocks.
+     *
      * Every branch must end with one.
      *
      * @param File $phpcsFile The file being scanned.

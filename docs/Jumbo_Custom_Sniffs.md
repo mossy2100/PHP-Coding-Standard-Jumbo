@@ -16,6 +16,7 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.Classes.RequireSingleLineClassHeader`               | A split class, interface or enum header fits on a line          | Yes     |
 | `Jumbo.Classes.RequireSingleLineMethodSignature`           | A short signature on one line, skipping a promoted hook         | Yes     |
 | `Jumbo.Commenting.BlockComment`                            | A block comment's indents, and the spaces around one on a line  | Yes     |
+| `Jumbo.Commenting.DocBlock`                                | A docblock's layout and text, apart from its tags               | Mostly  |
 | `Jumbo.Commenting.DisallowHashComments`                    | `//` for a comment, not `#`, except for a region marker         | Yes     |
 | `Jumbo.Commenting.PhpDocTagOrder`                          | Order of `@template`, `@param`, `@return` and `@throws`         | Mostly  |
 | `Jumbo.Commenting.PhpDocTags`                              | Docblock tags: names, types, spacing and where they go          | Yes     |
@@ -250,6 +251,98 @@ if ($ready) {
         */
     $speed =   /*metres per second*/   $engine->start();
 }
+```
+
+---
+
+## Jumbo.Commenting.DocBlock
+
+Checks a docblock's layout and text, apart from its tags. A declaration is a class, interface, trait, enum, function,
+method, property, constant or enum case.
+
+| Code                       | Reported when                                                                                |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `MultiLine`                | A declaration's docblock, or the file docblock, is on one line                               |
+| `OneLine`                  | A docblock holding only one tag, before a statement, is over several lines and fits on one   |
+| `OneLineStars`             | A docblock on one line has a `*` besides those in its markers                                |
+| `ContentBeforeClose`       | Text comes before the `*/` of a docblock over several lines                                  |
+| `ContentAfterClose`        | Code comes after the `*/` of a docblock over several lines. Not fixed                        |
+| `BlankLineAtStart`         | A blank line comes straight after the `/**`                                                  |
+| `StarSpacing`              | Not exactly one space after the `*` on a tag's line, or the summary's or description's first |
+| `TextOnlyInBody`           | A docblock with no tag is inside a function's body                                           |
+| `CommentBeforeDeclaration` | A block or `//` comment is straight before a declaration                                     |
+| `Multiple`                 | A declaration has two docblocks. Not fixed with a comment between them                       |
+| `SpacingBeforeTags`        | Not exactly one blank line between the summary or description and the tags                   |
+| `MissingSummary`           | A declaration's docblock, or the file docblock, has no summary. Not fixed                    |
+| `SummaryFullStop`          | A line of a summary, other than the last, ends with a full stop                              |
+| `VarBeforeSummary`         | A property's or constant's docblock starts with `@var`. Fixed if it has a description        |
+| `CodeBlock`                | A code example isn't a fenced block                                                          |
+| `UntaggedFence`            | A fenced code block has no language. Not fixed                                               |
+
+- **One line or several:** a declaration's docblock, and the file docblock, are over several lines, even when they'd
+  fit on one. A docblock holding only one tag, before any other statement, is on one line if it fits in `lineLength`
+  (120 in Jumbo). A one-line `/** @var type */` before a promoted constructor property is left alone.
+- **`StarSpacing`:** a tag's line, and the first line of the summary and of the description, have exactly one space
+  after the `*`. Other lines have at least one, as `Squiz.Commenting.DocCommentAlignment` requires. Lines in a
+  `{ ... }` block, in a fenced code block, or indented four spaces or more as code, aren't checked.
+- **`TextOnlyInBody`:** a docblock in a function's, closure's or property hook's body documents nothing, so it becomes
+  a block comment. One in an anonymous class's body documents a member, so it stays.
+- **`CommentBeforeDeclaration`:** tools ignore other comments. A run of `//` lines becomes one docblock, with an empty
+  `//` line as a blank line. Left alone: commented-out code (a line ending with `;`, `{` or `}`), an annotation (a
+  comment starting with `@` or `phpcs:`), a comment after a blank line, and a `//` comment between a declaration and
+  its docblock.
+- **`Multiple`:** the second docblock's text goes after the first's, and its tags after the first's tags. The file
+  docblock, followed by a class's, is fine.
+- **`SpacingBeforeTags`:** an `@see` or `@link` straight after the description is left to `Jumbo.Commenting.PhpDocTags`,
+  which makes it inline.
+- **`MissingSummary`:** a docblock with an `@inheritDoc` tag inherits its summary. A summary needs writing, so it isn't
+  fixed.
+- **`SummaryFullStop`:** phpDocumentor ends a summary at a full stop at the end of a line, so the fix adds a blank line
+  after it. If a list comes first, the blank line goes before the list.
+- **`VarBeforeSummary`:** the tag's description becomes the summary, and the tag stays only if its type says more than
+  the native type, as `list<int>` does for `array`.
+- **`CodeBlock`:** code between `<code>` and `</code>` lines, or `@code` and `@endcode` lines, is fenced where it is.
+  An `@example` followed by code, on its line or the next, moves to the end of the description, with its title, if it
+  has one, on the line before the fence. The fence is tagged `json`, `xml` or `html` when the code is certainly that,
+  and `php` otherwise. Code marked only by its indent isn't checked.
+
+Each pass fixes one problem in a docblock, as the fixes rewrite its lines. phpcbf fixes the rest in the passes after.
+
+**Why:** PER Coding Style 3.1 has no rule for docblocks, so this is an extra rule. It replaces
+`SlevomatCodingStandard.Commenting.RequireOneLineDocComment`, which also put a declaration's docblock on one line, and
+`RequireOneDocComment`, which had no fix and reported a file docblock followed by a class's. It also replaces
+`Generic.Commenting.DocComment.SpacingBeforeTags` and `Squiz.Commenting.DocCommentAlignment.SpaceAfterStar`, which
+reported cases these rules allow. The comment and summary checks are adapted from PHP-CS-Fixer's `phpdoc_to_comment`,
+`comment_to_phpdoc` and `phpdoc_summary`.
+
+**Auto-fixable:** mostly: all but `ContentAfterClose`, `MissingSummary` and `UntaggedFence`, and a `Multiple` or
+`VarBeforeSummary` whose fix isn't clear.
+
+**Good:**
+
+```php
+/**
+ * The default number of spaces to indent each level.
+ */
+public const int DEFAULT_INDENT = 4;
+
+/** @var list<int> $ids */
+$ids = $this->loadIds();
+```
+
+**Bad:**
+
+```php
+/** The default number of spaces to indent each level. */
+public const int DEFAULT_INDENT = 4;
+
+// Formats the value.
+public function format(): string
+
+/**
+ * @var list<int> $ids
+ */
+$ids = $this->loadIds();
 ```
 
 ---

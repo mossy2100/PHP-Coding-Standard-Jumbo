@@ -118,7 +118,11 @@ class DocTypeHelper
         $visitor = new class ($transform) extends AbstractNodeVisitor {
             public bool $changed = false;
 
-            /** @param callable(TypeNode): ?TypeNode $transform Gives a type's replacement, or null to keep it. */
+            /**
+             * Create the visitor.
+             *
+             * @param callable(TypeNode): ?TypeNode $transform Gives a type's replacement, or null to keep it.
+             */
             public function __construct(private $transform) {}
 
             /**
