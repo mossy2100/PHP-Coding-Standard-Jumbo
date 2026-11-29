@@ -7,9 +7,9 @@ namespace Jumbo\Tests\Strings;
 use PHP_CodeSniffer\Tests\Standards\AbstractSniffTestCase;
 
 /**
- * Unit tests for Jumbo.Strings.RequireBracedVariables sniff.
+ * Unit tests for Jumbo.Strings.InterpolatedVariables sniff.
  */
-class RequireBracedVariablesUnitTest extends AbstractSniffTestCase
+class InterpolatedVariablesUnitTest extends AbstractSniffTestCase
 {
     /**
      * Returns the lines where errors should occur.
@@ -18,7 +18,10 @@ class RequireBracedVariablesUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(): array
     {
-        return [17 => 1, 18 => 2, 19 => 4, 20 => 1, 21 => 1, 22 => 2, 25 => 2];
+        // Missing braces, then unnecessary quotes, then each check turned off.
+        return [17 => 1, 18 => 2, 19 => 4, 20 => 1, 21 => 1, 22 => 2, 25 => 2, 28 => 2]
+            + [53 => 1, 54 => 1, 55 => 1, 56 => 1, 57 => 2, 58 => 1, 59 => 1, 60 => 1, 61 => 1, 62 => 1, 63 => 1]
+            + [66 => 1, 68 => 1, 69 => 1, 74 => 1, 78 => 1];
     }
 
     /**

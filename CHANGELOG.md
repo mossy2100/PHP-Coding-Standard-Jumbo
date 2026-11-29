@@ -604,9 +604,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   string. A string too long for its line is split, after the last space that fits where it can, and a piece that's
   just a variable is written without quotes. Reported as `IncorrectStringFormat`, and a redundant conversion in `echo`,
   `print` or `<?=` as `UnnecessaryStringConversion`. Auto-fixable.
-- **`Jumbo.Strings.RequireBracedVariables` (breaking).** Requires braces around every variable interpolated in a
-  double-quoted string or a heredoc, so `"Hi $name"` becomes `"Hi {$name}"`, and `"$row[id]"` becomes `"{$row['id']}"`.
-  Reported as `MissingBraces`. Auto-fixable. PERCS31 is unchanged, as PER Coding Style 3.1 has no rule for it.
+- **`Jumbo.Strings.InterpolatedVariables` (breaking).** Checks variables interpolated in double-quoted strings and
+  heredocs. Requires braces around each one, so `"Hi $name"` becomes `"Hi {$name}"`, and `"$row[id]"` becomes
+  `"{$row['id']}"` (`MissingBraces`). Removes the quotes around a string that's just one variable where it's converted
+  to a string anyway, as an operand of `.`, after `.=`, or in `echo`, `print` or `<?=`, so `'Hi ' . "{$name}"` becomes
+  `'Hi ' . $name` (`UnnecessaryQuotes`). Each check can be turned off, with `requireBraces` or
+  `removeUnnecessaryQuotes`. Auto-fixable. PERCS31 is unchanged, as PER Coding Style 3.1 has no rule for it.
 - **More extra rules in Jumbo (breaking).** Jumbo now includes 13 more sniffs from PHP_CodeSniffer, Slevomat and
   PHPCSExtra:
   - `Generic.CodeAnalysis.UnusedFunctionParameter`: a warning for an unused parameter.

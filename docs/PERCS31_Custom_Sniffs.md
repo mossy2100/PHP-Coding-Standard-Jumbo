@@ -1691,8 +1691,8 @@ argument of `echo`, `print` or `<?=`.
 - Text from a single-quoted string is escaped when it goes into a double-quoted one, including every `$`.
 - A string that's exactly one literal as written keeps its quotes, for `Squiz.Strings.DoubleQuoteUsage` to decide. Any
   other is single-quoted if it can be.
-- Braces already around a variable are kept. [`RequireBracedVariables`](Jumbo_Custom_Sniffs.md#jumbostringsrequirebracedvariables) adds the
-  rest, in Jumbo.
+- Braces already around a variable are kept. [`InterpolatedVariables`](Jumbo_Custom_Sniffs.md#jumbostringsinterpolatedvariables)
+  adds the rest, in Jumbo.
 
 If the result doesn't fit, each line breaks before the last `.` that fits on it. A string too long for a line of its
 own is split after the last space that fits, or, if there's none, after the last variable, or, if there's none, after

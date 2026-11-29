@@ -754,8 +754,8 @@
 
     <rule ref="SlevomatCodingStandard.Strings.DisallowVariableParsing"/>
 
-    <!-- Braces around every variable in a string, as in "Hi {$name}". -->
-    <rule ref="Jumbo.Strings.RequireBracedVariables"/>
+    <!-- Variables in strings: braces, as in "Hi {$name}", and no quotes around a lone one, as in $a . $b. -->
+    <rule ref="Jumbo.Strings.InterpolatedVariables"/>
 
     <!-- No space between <<< and a heredoc's or nowdoc's identifier -->
     <rule ref="Generic.WhiteSpace.HereNowdocIdentifierSpacing"/>

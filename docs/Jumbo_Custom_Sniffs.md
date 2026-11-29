@@ -45,7 +45,7 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.PHP.RemoveUselessCode`                              | No code that does nothing, such as `$this?->`                   | Mostly  |
 | `Jumbo.PhpUnit.RequireDedicatedAssertions`                 | PHPUnit's dedicated assertions, such as `assertIsInt($a)`       | Yes     |
 | `Jumbo.PhpUnit.TestClass`                                  | No PHPUnit annotations, and the `setUp()` hooks `protected`     | Yes     |
-| `Jumbo.Strings.RequireBracedVariables`                     | Braces around every variable in a string, as in `"{$name}"`     | Yes     |
+| `Jumbo.Strings.InterpolatedVariables`                      | Braces around variables in strings, no quotes around a lone one | Yes     |
 | `Jumbo.TypeHints.DeclareStrictTypes`                       | `strict_types=1` required, allowing `<?php declare(...) ?>`     | Yes     |
 | `Jumbo.TypeHints.ParameterTypeHint`                        | Parameter type hints, skipping a promoted hook                  | Yes     |
 | `Jumbo.TypeHints.ParameterTypeHintSpacing`                 | Parameter type hint spacing, skipping a promoted hook           | Yes     |
@@ -1657,22 +1657,38 @@ final class CalculatorTest extends TestCase
 
 ---
 
-## Jumbo.Strings.RequireBracedVariables
+## Jumbo.Strings.InterpolatedVariables
 
-Requires braces around every variable interpolated in a double-quoted string or a heredoc, as in `"Hi {$name}"`.
+Checks how variables are interpolated in double-quoted strings and heredocs: braces around every variable, as in
+`"Hi {$name}"`, and no quotes around a string that's just one variable, where it's converted to a string anyway.
 
-**Why:** braces show exactly what's interpolated. Without them, `"$className::create()"` takes the class name and
-leaves `::create()` as text, while `"$user->name"` takes the property read too. PER has no rule for it, so this is an
-extra rule, in Jumbo only. It's the same rule as PHP-CS-Fixer's `explicit_string_variable`. MO4's
+**Why braces:** braces show exactly what's interpolated. Without them, `"$className::create()"` takes the class name
+and leaves `::create()` as text, while `"$user->name"` takes the property read too. PER has no rule for it, so this is
+an extra rule, in Jumbo only. It's the same rule as PHP-CS-Fixer's `explicit_string_variable`. MO4's
 `Strings.VariableInDoubleQuotedString` makes the same check with a regular expression, whose fix wraps an escaped
 `\$price` and turns `"$row[id]"` into `"{$row[id]}"`, where `id` is a constant. This sniff uses PHP's own tokenizer.
 
-A variable takes any property read or array access written after it. An unquoted array key is a string there, so it's
-quoted. `${name}` is left alone, as `SlevomatCodingStandard.Strings.DisallowVariableParsing` reports it.
+A variable takes any property read or array access written after it. An array key that isn't a variable or an integer
+as PHP writes it, as in `$row[id]` or `$row[01]`, is a string there, so it's quoted. `${name}` is left alone, as
+`SlevomatCodingStandard.Strings.DisallowVariableParsing` reports it.
 
-| Code            | Reported for                          |
-| --------------- | ------------------------------------- |
-| `MissingBraces` | A variable in a string without braces |
+**Why no quotes:** `"{$name}"` on its own is just `$name`, converted to a string. Where it's converted anyway, the
+quotes do nothing. `PERCS31.Formatting.ExpressionFormat` can leave such a string when it splits a long one. The quotes
+are removed only where removing them can't change what the code does:
+
+- An operand of `.`, unless the operator on its other side binds more tightly and takes the string instead, as in
+  `$x + "{$a}" . 'b'`, `(int) "{$a}" . 'b'` or `'b' . "{$a}"[0]`.
+- The whole value after `.=`.
+- The whole of a value `echo`, `print` or `<?=` writes.
+
+Anywhere else, as in `$a = "{$b}";` or `foo("{$b}")`, the quotes make a string of a value that may not be one, so
+they're kept. A heredoc that's just one variable is left alone. Where both checks apply, as to `'Hi ' . "$name"`, only
+the quotes are reported.
+
+| Code                | Reported for                                                          |
+| ------------------- | --------------------------------------------------------------------- |
+| `MissingBraces`     | A variable in a string without braces                                 |
+| `UnnecessaryQuotes` | A string that's just one variable, where it's converted to one anyway |
 
 **Auto-fixable:** yes.
 
@@ -1681,15 +1697,24 @@ quoted. `${name}` is left alone, as `SlevomatCodingStandard.Strings.DisallowVari
 ```php
 $a = "Hi {$name}, you're {$user->age}, ID {$row['id']}.";
 $a = "Escaped \$price, and {$total}.";
+$a = 'Hi ' . $name;
+echo $user->name;
 ```
 
 **Bad:**
 
 ```php
 $a = "Hi $name, you're $user->age, ID $row[id].";
+$a = 'Hi ' . "{$name}";
+echo "{$user->name}";
 ```
 
-**Configuration:** none.
+**Configuration:**
+
+| Property                  | Type | Default | Description                                                          |
+| ------------------------- | ---- | ------- | -------------------------------------------------------------------- |
+| `requireBraces`           | bool | true    | Whether to require braces around every variable in a string.         |
+| `removeUnnecessaryQuotes` | bool | true    | Whether to remove the quotes around a string that's just a variable. |
 
 ---
 
