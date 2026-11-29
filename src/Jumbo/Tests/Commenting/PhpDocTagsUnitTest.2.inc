@@ -26,8 +26,8 @@ class Valid
      */
     public function described(int $a): void {}
 
-    // Not a function's docblock.
-    /** @param string $a Not checked. */
+    // Not a function's docblock: the tag is misplaced, and its type isn't checked.
+    /** @param string $a Misplaced. */
     public int $property = 0;
 }
 

@@ -1,0 +1,242 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Jumbo\Helpers;
+
+use PERCS31\Helpers\PropertyHookHelper;
+use PHP_CodeSniffer\Files\File;
+use PHP_CodeSniffer\Util\Tokens;
+use PHPCSUtils\Utils\Constants;
+use PHPStan\PhpDocParser\Ast\Attribute;
+use PHPStan\PhpDocParser\Ast\Type\TypeNode;
+use PHPStan\PhpDocParser\Lexer\Lexer;
+use Throwable;
+
+/**
+ * Helper class for reading a docblock: what it documents, the lines of its tags, and a tag's value.
+ *
+ * Used by the Jumbo.Commenting docblock sniffs.
+ */
+class DocBlockHelper
+{
+    /**
+     * Find the kind of thing a docblock documents.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @return string `function`, `structure` (a class, interface, trait or enum), `constant`, `property`, or `other`.
+     */
+    public static function findTargetKind(File $phpcsFile, int $opener): string
+    {
+        $tokens = $phpcsFile->getTokens();
+        $skip = [T_WHITESPACE, T_STATIC, T_FINAL, T_ABSTRACT, T_READONLY, ...array_keys(Tokens::SCOPE_MODIFIERS)];
+        for ($i = ($tokens[$opener]['comment_closer'] + 1); isset($tokens[$i]); $i++) {
+            $attributeCloser = $tokens[$i]['code'] === T_ATTRIBUTE ? ($tokens[$i]['attribute_closer'] ?? null) : null;
+            if (is_int($attributeCloser)) {
+                $i = $attributeCloser;
+                continue;
+            }
+
+            if (in_array($tokens[$i]['code'], $skip, true)) {
+                continue;
+            }
+
+            return match ($tokens[$i]['code']) {
+                T_FUNCTION => 'function',
+                T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM => 'structure',
+                T_CONST => self::findVarTarget($phpcsFile, $opener)[1] ? 'constant' : 'other',
+                default => self::findVarTarget($phpcsFile, $opener)[1] ? 'property' : 'other',
+            };
+        }
+
+        return 'other';
+    }
+
+    /**
+     * Find the function or method a docblock is for.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @return ?int The position of the `function` keyword, or null if the docblock isn't for one.
+     */
+    public static function findFunction(File $phpcsFile, int $opener): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $skip = [T_WHITESPACE, T_STATIC, T_FINAL, T_ABSTRACT, ...array_keys(Tokens::SCOPE_MODIFIERS)];
+        $closer = $tokens[$opener]['comment_closer'];
+        if (!is_int($closer)) {
+            return null;
+        }
+
+        for ($i = ($closer + 1); isset($tokens[$i]); $i++) {
+            $attributeCloser = $tokens[$i]['code'] === T_ATTRIBUTE ? ($tokens[$i]['attribute_closer'] ?? null) : null;
+            if (is_int($attributeCloser)) {
+                $i = $attributeCloser;
+                continue;
+            }
+
+            if (!in_array($tokens[$i]['code'], $skip, true)) {
+                return $tokens[$i]['code'] === T_FUNCTION ? $i : null;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Find what a docblock's `@var` is for: a property's or constant's declaration, or an inline variable.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @return array{string, bool} The declaration's native type, if any, and whether it's a property or constant.
+     */
+    public static function findVarTarget(File $phpcsFile, int $opener): array
+    {
+        $tokens = $phpcsFile->getTokens();
+        $conditions = $tokens[$opener]['conditions'];
+        $scope = $conditions === [] ? null : $conditions[array_key_last($conditions)];
+        $targets = [T_CONST, T_VARIABLE, T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_FUNCTION];
+        $target = $phpcsFile->findNext($targets, ($tokens[$opener]['comment_closer'] + 1));
+        if ($target === false || $scope === null || !isset(Tokens::OO_SCOPE_TOKENS[$scope])) {
+            return ['', false];
+        }
+
+        try {
+            if ($tokens[$target]['code'] === T_CONST) {
+                return [(string) Constants::getProperties($phpcsFile, $target)['type'], true];
+            }
+
+            if (
+                $tokens[$target]['code'] === T_VARIABLE && PropertyHookHelper::isPropertyVariable($phpcsFile, $target)
+            ) {
+                return [$phpcsFile->getMemberProperties($target)['type'], true];
+            }
+        } catch (Throwable) {
+            return ['', false];
+        }
+
+        return ['', false];
+    }
+
+    /**
+     * Find the lines of a docblock inside a `{ ... }` block, such as WordPress's hash notation for an array's keys.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @param int $closer The position of its `*\/`.
+     * @return array<int, true> The line numbers.
+     */
+    public static function findBraceLines(File $phpcsFile, int $opener, int $closer): array
+    {
+        $tokens = $phpcsFile->getTokens();
+        $lines = [];
+        $depth = 0;
+        $line = $tokens[$opener]['line'];
+        for ($i = $opener; $i <= $closer; $i++) {
+            if ($tokens[$i]['line'] !== $line) {
+                $line = $tokens[$i]['line'];
+                if ($depth > 0) {
+                    $lines[$line] = true;
+                }
+            }
+
+            if ($tokens[$i]['code'] === T_DOC_COMMENT_STRING) {
+                $depth = max(
+                    0,
+                    $depth + substr_count($tokens[$i]['content'], '{') - substr_count($tokens[$i]['content'], '}'),
+                );
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * Split a tag's value from the space before a one-line doc comment's `*\/`, which PHP_CodeSniffer keeps in it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stringPtr The position of the value.
+     * @return array{string, string} The value, and the space after it, which is kept as it is.
+     */
+    public static function splitValue(File $phpcsFile, int $stringPtr): array
+    {
+        $tokens = $phpcsFile->getTokens();
+        $content = $tokens[$stringPtr]['content'];
+        $next = $tokens[($stringPtr + 1)] ?? null;
+        if ($next === null || $next['code'] !== T_DOC_COMMENT_CLOSE_TAG) {
+            return [$content, ''];
+        }
+
+        $value = rtrim($content);
+
+        return [$value, substr($content, strlen($value))];
+    }
+
+    /**
+     * Get a doc type's code as written in a tag's value.
+     *
+     * @param TypeNode $type The type.
+     * @param list<array{string, int, int}> $lexTokens The value's tokens.
+     * @return ?string The code, or null if the parser gave no position.
+     */
+    public static function typeSource(TypeNode $type, array $lexTokens): ?string
+    {
+        $start = $type->getAttribute(Attribute::START_INDEX);
+        $end = $type->getAttribute(Attribute::END_INDEX);
+        if (!is_int($start) || !is_int($end)) {
+            return null;
+        }
+
+        return implode(
+            '',
+            array_map(
+                static fn(array $token): string => $token[Lexer::VALUE_OFFSET],
+                array_slice($lexTokens, $start, ($end - $start + 1)),
+            ),
+        );
+    }
+
+    /**
+     * Get the text of a tag's line, from the tag to the end of the line, without the space at either end.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $tag The position of the tag.
+     * @return string The text.
+     */
+    public static function lineText(File $phpcsFile, int $tag): string
+    {
+        $tokens = $phpcsFile->getTokens();
+        $text = '';
+        for ($i = $tag; isset($tokens[$i]) && $tokens[$i]['line'] === $tokens[$tag]['line']; $i++) {
+            if ($tokens[$i]['code'] !== T_DOC_COMMENT_CLOSE_TAG) {
+                $text .= $tokens[$i]['content'];
+            }
+        }
+
+        return trim($text);
+    }
+
+    /**
+     * Check whether a tag is on a line of its own in a multi-line docblock, with no description on the lines after it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $tag The position of the tag.
+     * @return bool True if it is.
+     */
+    public static function isOneLineTag(File $phpcsFile, int $tag): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $next = $phpcsFile->findNext([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG, T_DOC_COMMENT_CLOSE_TAG], ($tag + 1));
+        while ($next !== false && $tokens[$next]['line'] === $tokens[$tag]['line']) {
+            if ($tokens[$next]['code'] === T_DOC_COMMENT_CLOSE_TAG) {
+                return false;
+            }
+
+            $next
+                = $phpcsFile->findNext([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG, T_DOC_COMMENT_CLOSE_TAG], ($next + 1));
+        }
+
+        return $next !== false && $tokens[$next]['code'] !== T_DOC_COMMENT_STRING;
+    }
+}

@@ -117,6 +117,19 @@ class DocTypeMatchHelper
     ];
 
     /**
+     * Check whether a name is one of PHPStan's type names, or `parent`, rather than a class.
+     *
+     * @param string $name The name.
+     * @return bool True if it is.
+     */
+    public static function isTypeName(string $name): bool
+    {
+        $lower = strtolower($name);
+
+        return isset(self::KINDS[$lower]) || $lower === 'parent';
+    }
+
+    /**
      * Check whether a doc type matches a native type.
      *
      * @param TypeNode $docType The doc type.

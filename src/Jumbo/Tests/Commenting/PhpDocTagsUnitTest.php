@@ -19,6 +19,42 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(string $testFile = ''): array
     {
+        // New aliases, {@inheritDoc}, misplaced tags, spacing, duplicates, missing types and #[\Deprecated].
+        if ($testFile === 'PhpDocTagsUnitTest.5.inc') {
+            return [
+                68 => 1,
+                69 => 1,
+                70 => 1,
+                71 => 1,
+                72 => 1,
+                76 => 1,
+                84 => 1,
+                91 => 1,
+                92 => 1,
+                93 => 1,
+                94 => 1,
+                101 => 1,
+                102 => 1,
+                109 => 1,
+                110 => 1,
+                117 => 1,
+                118 => 1,
+                126 => 1,
+                127 => 1,
+                128 => 1,
+                129 => 1,
+                137 => 1,
+                139 => 1,
+                146 => 1,
+                147 => 1,
+                148 => 1,
+                155 => 1,
+                156 => 1,
+                163 => 1,
+                171 => 1,
+            ];
+        }
+
         // Where the tags are: other tags are allowed anywhere.
         if ($testFile === 'PhpDocTagsUnitTest.4.inc') {
             // @throws before @return, @return before a @param, a @param out of order and apart, and a blank line
@@ -45,6 +81,8 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
         // A function's @param and @return tags.
         if ($testFile === 'PhpDocTagsUnitTest.2.inc') {
             return [
+                // A @param in a property's docblock.
+                30 => 1,
                 // A wrong type, spacing, unknown and repeated names, a missing type, and an alias with a wrong type.
                 39 => 1,
                 40 => 1,
@@ -80,9 +118,8 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
             48 => 1,
             49 => 1,
             50 => 1,
-            51 => 1,
             // Casing and aliases, in inline tags.
-            57 => 4,
+            57 => 3,
             // Inline format.
             63 => 1,
             64 => 1,
@@ -101,10 +138,12 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
     /**
      * Returns the lines where warnings should occur.
      *
+     * @param string $testFile The name of the test file.
      * @return array<int, int> Line number => warning count.
      */
-    protected function getWarningList(): array
+    protected function getWarningList(string $testFile = ''): array
     {
-        return [];
+        // An @example that points to neither a file nor a URL.
+        return $testFile === 'PhpDocTagsUnitTest.5.inc' ? [175 => 1] : [];
     }
 }

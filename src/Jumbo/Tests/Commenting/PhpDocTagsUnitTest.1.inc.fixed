@@ -48,13 +48,13 @@ use Some\Annotation\Since;
  * @inheritDoc
  * @var int
  * @var int
- * @see https://example.com
+ * @link https://example.com
  */
 
 // Inline tags: casing and aliases.
 
 /**
- * Summary {@inheritDoc} and {@see Bar} and {@see https://example.com Example} and {@inheritDoc}.
+ * Summary {@inheritDoc} and {@see Bar} and {@link https://example.com Example} and {@inheritDoc}.
  */
 
 // Inline format.

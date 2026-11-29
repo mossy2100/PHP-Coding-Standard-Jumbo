@@ -26,8 +26,8 @@ class Valid
      */
     public function described(int $a): void {}
 
-    // Not a function's docblock.
-    /** @param string $a Not checked. */
+    // Not a function's docblock: the tag is misplaced, and its type isn't checked.
+    /** @param string $a Misplaced. */
     public int $property = 0;
 }
 
@@ -40,7 +40,7 @@ class Invalid
      * @param int $b Spaced.
      * @param int $x Unknown.
      * @param int $b Repeated.
-     * @param $c No type.
+     * @param mixed $c No type.
      * @return string Wrong return, through an alias.
      */
     public function invalid(int $a, int $b, $c): int {}
@@ -56,7 +56,7 @@ class Invalid
     public static function selfWithAt(): static {}
 
     /**
-     * @return
+     * @return void
      */
     public function nothing(): void {}
 

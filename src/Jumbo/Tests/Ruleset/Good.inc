@@ -134,6 +134,8 @@ final class Inventory implements Countable, Stringable
      *
      * @param string $password The password.
      * @return bool True if the password matches.
+     *
+     * @deprecated
      */
     #[Deprecated]
     public function checkPassword(#[SensitiveParameter] string $password): bool

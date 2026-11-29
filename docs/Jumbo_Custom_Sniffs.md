@@ -17,7 +17,7 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.Classes.RequireSingleLineMethodSignature`           | A short signature on one line, skipping a promoted hook         | Yes     |
 | `Jumbo.Commenting.BlockComment`                            | A block comment's indents, and the spaces around one on a line  | Yes     |
 | `Jumbo.Commenting.DisallowHashComments`                    | `//` for a comment, not `#`, except for a region marker         | Yes     |
-| `Jumbo.Commenting.PhpDocTags`                              | Docblock tag names in their usual case, with no aliases         | Yes     |
+| `Jumbo.Commenting.PhpDocTags`                              | Docblock tags: names, types, spacing and where they go          | Yes     |
 | `Jumbo.Commenting.Region`                                  | `#region` and `#endregion`: form, pairs, place, blank lines     | Mostly  |
 | `Jumbo.Commenting.Todo`                                    | `@todo` and `@fixme`, with a note, at the start of the tags     | Mostly  |
 | `Jumbo.Commenting.TrailingComment`                         | A space between code and a `//` comment after it                | Yes     |
@@ -297,26 +297,34 @@ const DAY = 86400;
 Checks the tags in a docblock: their names, the format of inline tags, a function's `@param` and `@return` tags, and
 every `@var` tag.
 
-| Code                   | Reported when                                                                   |
-| ---------------------- | ------------------------------------------------------------------------------- |
-| `Casing`               | A known tag name is in the wrong case, such as `@Return` or `@inheritdoc`       |
-| `Alias`                | A tag is an alias, in any case: see the table below                             |
-| `InlineFormat`         | An inline tag isn't written `{@name description}`, such as `@{see Foo}`         |
-| `UnknownParam`         | A `@param`'s name matches no parameter. Not fixed                               |
-| `DuplicateParam`       | A `@param` repeats one before it. Not fixed                                     |
-| `ParamTypeMismatch`    | A `@param`'s type doesn't match the parameter's native type. Not fixed          |
-| `ReturnTypeMismatch`   | A `@return`'s type doesn't match the native return type. Not fixed              |
-| `MissingType`          | A `@param` or `@return` has no type, as in `@param $x The value.` Not fixed     |
-| `Spacing`              | A `@param` or `@return` hasn't exactly one space between its parts              |
-| `SelfReference`        | A `@return` has `this` or `@this` for `$this`, or `$self` or `@self` for `self` |
-| `VarTypeMismatch`      | A property's or constant's `@var` type doesn't match its native type. Not fixed |
-| `VarName`              | A property's or constant's `@var` names the variable, which is redundant        |
-| `VarNameOrder`         | An inline `@var` has the name before the type, as in `@var $a int`              |
-| `VarInBlockComment`    | An inline `@var` is in a `/* */` comment, which tools ignore                    |
-| `ParamOrder`           | The `@param` tags aren't in the order of the parameters. Not fixed              |
-| `ParamsNotTogether`    | Another tag or a blank line is between `@param` tags. Not fixed                 |
-| `ReturnNotAfterParams` | A `@return` comes before a `@param`. Not fixed                                  |
-| `ThrowsNotAfterReturn` | A `@throws` comes before the `@return` or a `@param`. Not fixed                 |
+| Code                   | Reported when                                                                                         |
+| ---------------------- | ----------------------------------------------------------------------------------------------------- |
+| `Casing`               | A known tag name is in the wrong case, such as `@Return` or `@inheritdoc`                             |
+| `Alias`                | A tag is an alias, in any case: see the table below                                                   |
+| `InlineFormat`         | An inline tag isn't written `{@name description}`, such as `@{see Foo}`                               |
+| `InheritDocAlone`      | A docblock holds only `{@inheritDoc}`, which becomes the `@inheritDoc` tag                            |
+| `InheritDocInTags`     | An inline `{@inheritDoc}` is among the tags. Not fixed                                                |
+| `UnknownParam`         | A `@param`'s name matches no parameter. Not fixed                                                     |
+| `DuplicateParam`       | A `@param` repeats one before it. Removed if it's identical                                           |
+| `ParamTypeMismatch`    | A `@param`'s type doesn't match the parameter's native type. Not fixed                                |
+| `ReturnTypeMismatch`   | A `@return`'s type doesn't match the native return type. Not fixed                                    |
+| `MissingType`          | A `@param`, `@return` or `@var` has no type, as in `@param $x The value.`                             |
+| `Spacing`              | A tag hasn't exactly one space between its parts                                                      |
+| `SelfReference`        | A `@return` has `this` or `@this` for `$this`, or `$self` or `@self` for `self`                       |
+| `VarTypeMismatch`      | A property's or constant's `@var` type doesn't match its native type. Not fixed                       |
+| `VarName`              | A property's or constant's `@var` names the variable, which is redundant                              |
+| `VarNameOrder`         | An inline `@var` has the name before the type, as in `@var $a int`                                    |
+| `VarInBlockComment`    | An inline `@var` is in a `/* */` comment, which tools ignore                                          |
+| `VarMisplaced`         | A `@var` is in a function's or structure's docblock. Not fixed                                        |
+| `ParamMisplaced`       | A `@param` or `@return` is in a structure's, property's or constant's docblock. Not fixed             |
+| `ThrowsMisplaced`      | A `@throws` is in a structure's or constant's docblock. Not fixed                                     |
+| `ClassTagMisplaced`    | A `@method`, `@property` or `@mixin` is in a function's, property's or constant's docblock. Not fixed |
+| `MissingDeprecated`    | An element with a `#[\Deprecated]` attribute has no `@deprecated` tag                                 |
+| `ExampleTarget`        | A warning for an `@example` that points to neither a file nor a URL, and isn't code                   |
+| `ParamOrder`           | The `@param` tags aren't in the order of the parameters. Not fixed                                    |
+| `ParamsNotTogether`    | Another tag or a blank line is between `@param` tags. Not fixed                                       |
+| `ReturnNotAfterParams` | A `@return` comes before a `@param`. Not fixed                                                        |
+| `ThrowsNotAfterReturn` | A `@throws` comes before the `@return` or a `@param`. Not fixed                                       |
 
 | Alias          | Replaced by   |
 | -------------- | ------------- |
@@ -324,7 +332,11 @@ every `@var` tag.
 | `@returns`     | `@return`     |
 | `@type`        | `@var`        |
 | `@const`       | `@var`        |
-| `@link`        | `@see`        |
+| `@deprec`      | `@deprecated` |
+| `@exception`   | `@throws`     |
+| `@throw`       | `@throws`     |
+| `@licence`     | `@license`    |
+| `@examples`    | `@example`    |
 
 - **Casing:** the known names are the ones `SlevomatCodingStandard.Commenting.AnnotationName` knows: phpDocumentor's
   tags, PHPUnit's, and the static analysis tags, with their `phpstan-` and `psalm-` forms. So `@inheritDoc` is in camel
@@ -332,8 +344,9 @@ every `@var` tag.
 - **Inline format:** checked for `example`, `id`, `inheritDoc`, `internal`, `link`, `see`, `source`, `toc` and
   `tutorial`, the tags that can be inline. The `@` goes inside a single brace at each end, with no space after the
   opening brace or before the closing one.
-- **Block and inline tags:** both are checked, so `{@inheritdoc}` is fixed to `{@inheritDoc}`, and `{@link url}` to
-  `{@see url}`.
+- **Block and inline tags:** both are checked, so `{@inheritdoc}` is fixed to `{@inheritDoc}`.
+- **`{@inheritDoc}`:** the inline form inherits only the parent's description, at that point, and the tag inherits its
+  summary, description and tags. Alone in a docblock, it's made the tag. Among the tags, it inherits nothing.
 - **Left alone:**
   - a block tag that a `use` statement imports, such as a Doctrine or JMS annotation
   - a name followed by `(` or `\`, as in `@Type("string")` or `@ORM\Column`
@@ -341,26 +354,42 @@ every `@var` tag.
   - `@property-read` and `@property-write`, which aren't really aliases: PHPStan reports a write to a `@property-read`
   - text that only looks like a tag, in the middle of a sentence
   - an inline tag split over two lines
+  - the lines of a `{ ... }` block in a tag's description, such as WordPress's hash notation for an array's keys, where
+    `@type` is meant, and tags may be lined up
 - **`@param` and `@return`:** checked in the docblock of a function or method, each by its main name, so `@returns`
   is checked as `@return` before it's renamed.
   - A type matches if each of its members is the native type or a more specific form of it, going by
     [PHPStan's types](https://phpstan.org/writing-php-code/phpdoc-types): `list<int>` or `array<string, int>` for
-    `array`, `positive-int` for `int`, `true` for `bool`, `int|null` for `?int`, `$this` for `static`. A class, a
-    template type or a type alias can't be compared without loading code, so a type with one isn't reported, and nor
-    is a variadic parameter's.
-  - An unknown or repeated `@param` isn't fixed, as its description may be worth keeping, or the parameter may be
-    what's missing.
-  - **Spacing:** exactly one space between the tag, its type, the variable and the start of the description. The
-    description isn't touched.
+    `array`, `positive-int` for `int`, `true` for `bool`, `int|null` for `?int`, and `$this` for `self` or `static`.
+    A class, a template type or a type alias can't be compared without loading code, so a type with one isn't
+    reported, and nor is a variadic parameter's.
+  - **`MissingType`:** the native type is added, or `mixed` when there's none, as in `@param int $x The value.` A
+    `@return` whose first word is followed by more and isn't a type, as in `@return The total.`, has no type. A word
+    counts as a type if it's one of PHPStan's, imported, a class in the file or a file in its directory, a built-in
+    class, or a template type or type alias declared in the file. A `@param` with no name isn't fixed.
+  - **`DuplicateParam`:** a repeat identical to the first, on one line, is removed. Another is reported, as either may
+    be the right one.
+  - An unknown `@param` isn't fixed, as its description may be worth keeping, or the parameter may be what's missing.
   - A tag isn't required, and one that only repeats the native type is removed by the `UselessAnnotation` codes of
     `Jumbo.TypeHints.ParameterTypeHint` and `SlevomatCodingStandard.TypeHints.ReturnTypeHint`.
 - **`@var`:** on a property, a constant or an inline variable. A property's or typed constant's type is matched as
-  above. `MissingType` and `Spacing` apply as above, and a one-line doc comment needs one space after its `/**` and
-  before its `*/`: `/**@var int*/` becomes `/** @var int */`. The variable name in a property's or constant's `@var`
-  is removed, as it's redundant and can drift; an inline `@var` keeps its name. An inline `@var` with its name first
-  is reordered, and one in a `/* */` comment becomes a doc comment. In Jumbo, this replaces
-  `PhpCollective.Commenting.InlineDocBlock`. An inline `@var` on an assignment becomes an `assert()`, by
-  `SlevomatCodingStandard.PHP.RequireExplicitAssertion`, where it can be.
+  above. `MissingType` applies, not fixed, and a one-line doc comment needs one space after its `/**` and before its
+  `*/`: `/**@var int*/` becomes `/** @var int */`. The variable name in a property's or constant's `@var` is removed,
+  as it's redundant and can drift; an inline `@var` keeps its name. An inline `@var` with its name first is reordered,
+  and one in a `/* */` comment becomes a doc comment. In Jumbo, this replaces `PhpCollective.Commenting.InlineDocBlock`.
+  An inline `@var` on an assignment becomes an `assert()`, by `SlevomatCodingStandard.PHP.RequireExplicitAssertion`,
+  where it can be.
+- **`Spacing`:** exactly one space after the tag, for every tag. In a `@param`, `@return` or `@var`, also between its
+  type, its variable and its description. In a `@throws`, `@see`, `@link`, `@uses` or `@used-by`, also between its
+  first part and its description, and the same in a `@since`, `@deprecated` or `@version` that starts with a version.
+  The description itself isn't touched.
+- **Where tags belong:** the `*Misplaced` codes report a tag in the docblock of something it can't describe. A
+  docblock before any other statement, or the file docblock, isn't checked.
+- **`MissingDeprecated`:** phpDocumentor reads only the tag. The tag is added at the end of the tags, built from the
+  attribute's `since` and message where each is a plain string, as in `@deprecated 2.0.0 Use format() instead.` An
+  element with no docblock isn't reported here.
+- **`ExampleTarget`:** an `@example` points to a file or URL. One followed by code, on its line or the next, is left
+  to `Jumbo.Commenting.DocBlock`, which makes the code a fenced block.
 
 - **Where the tags are:** no tag has to be in any place, so `@see`, `@todo`, `@fixme` and the rest can go where they
   read best, including first. Only the `@param` tags must be together and in order, then `@return`, then `@throws`.
@@ -375,7 +404,8 @@ statement, so it hardly ever ran. The tag names are from that sniff, the aliases
 (widened to `@param` and `@return`) and `phpdoc_return_self_reference`. A type that doesn't match is a bug in the
 documentation, and these replace `PhpCollective.Commenting.DocBlockParamNotJustNull`'s `EmptyType`.
 
-**Auto-fixable:** partly: the names, inline tags, spacing and self-references.
+**Auto-fixable:** partly: the names, inline tags, `{@inheritDoc}` alone, spacing, self-references, missing types,
+identical repeats and `@deprecated`.
 
 **Good:**
 

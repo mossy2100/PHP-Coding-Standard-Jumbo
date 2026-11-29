@@ -10,6 +10,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **More docblock tag checks, in Jumbo (breaking).** `Jumbo.Commenting.PhpDocTags` now reports a tag in the docblock
+  of something it can't describe, such as a `@param` on a property (`VarMisplaced`, `ParamMisplaced`,
+  `ThrowsMisplaced` and `ClassTagMisplaced`), a docblock holding only `{@inheritDoc}`, fixed to the `@inheritDoc` tag
+  (`InheritDocAlone`), and `{@inheritDoc}` among the tags (`InheritDocInTags`). An element with a `#[\Deprecated]`
+  attribute gets a `@deprecated` tag, built from the attribute (`MissingDeprecated`), and an `@example` that points to
+  neither a file nor a URL is a warning (`ExampleTarget`).
 - **To-do notes, in Jumbo (breaking).** The new `Jumbo.Commenting.Todo` requires `@todo` and `@fixme`, in lower case,
   with a note after them, in any comment. `TODO:`, `FIXME -` and `@TODO` are fixed (`Format`), a marker with no note is
   reported (`MissingNote`), and one in a docblock's summary or description moves to the start of its tags
@@ -726,6 +732,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **`Jumbo.Commenting.PhpDocTags` fixes more (breaking).** A `@param` or `@return` with no type gets the native type,
+  or `mixed` (`MissingType`), including a `@return` whose first word starts its description, as in
+  `@return The total.` A `@param` identical to one before it is removed (`DuplicateParam`). `Spacing` now covers every
+  tag. `@deprec`, `@exception`, `@throw`, `@licence` and `@examples` are new aliases, and `@link` is no longer one, as
+  it's for a URL. The lines of a `{ ... }` block, such as WordPress's hash notation, are left alone.
 - **`Jumbo.Commenting.TrailingComment` only requires a space (breaking).** More than one space before a comment after
   code is now allowed, so comments can be lined up in a column. The code is renamed from `SpacingBefore` to
   `NoSpaceBefore`.

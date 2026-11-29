@@ -4,21 +4,20 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Commenting;
 
+use Jumbo\Helpers\DocBlockHelper;
 use Jumbo\Helpers\DocTypeMatchHelper;
-use PERCS31\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Exceptions\RuntimeException;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
-use PHP_CodeSniffer\Util\Tokens;
-use PHPCSUtils\Utils\Constants;
-use PHPStan\PhpDocParser\Ast\Attribute;
+use PHPCSUtils\Utils\PassedParameters;
+use PHPCSUtils\Utils\TextStrings;
 use PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\ReturnTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\TypelessParamTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\VarTagValueNode;
+use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
-use PHPStan\PhpDocParser\Lexer\Lexer;
 use PHPStan\PhpDocParser\Parser\TokenIterator;
 use SlevomatCodingStandard\Helpers\PhpDocParserHelper;
 use SlevomatCodingStandard\Helpers\UseStatement;
@@ -34,18 +33,27 @@ use Throwable;
  * - Casing: a known tag name in its usual case, such as `return` for `Return`. The names are the ones
  *   SlevomatCodingStandard.Commenting.AnnotationName knows, so `inheritDoc` is written in camel case.
  * - Alias: an alias replaced by its main tag, in any case: `inheritDocs` by `inheritDoc`, `returns` by `return`, `type`
- *   and `const` by `var`, and `link` by `see`.
+ *   and `const` by `var`, `deprec` by `deprecated`, `exception` and `throw` by `throws`, `licence` by `license`, and
+ *   `examples` by `example`.
  * - InlineFormat: an inline tag written as `{@name description}`, with the `@` inside a single brace at each end, and
  *   no space after the opening brace or before the closing one. Only the tags that can be inline are checked.
+ * - InheritDocAlone and InheritDocInTags: a docblock holding only `{@inheritDoc}`, made the `@inheritDoc` tag, which
+ *   inherits the summary and tags too, and an inline `{@inheritDoc}` among the tags, where it inherits nothing.
+ * - VarMisplaced, ParamMisplaced, ThrowsMisplaced and ClassTagMisplaced: a tag in the docblock of something it can't
+ *   describe, such as a `@param` on a property. Not fixed.
+ * - Spacing: exactly one space after every tag, and between the parts of the tags whose parts are known.
+ * - MissingDeprecated: an element with a `#[\Deprecated]` attribute and no `@deprecated` tag, which is added.
+ * - ExampleTarget: a warning for an `@example` that points to neither a file nor a URL, and isn't code.
  *
  * - The `@param` and `@return` tags of a function or method, each read by its main name, so `@returns` is checked as
  *   `@return`:
- *   - UnknownParam and DuplicateParam: a `@param` whose name matches no parameter, or repeats one. Not fixed, as the
- *     description may be worth keeping, or the parameter may be what's missing.
+ *   - UnknownParam and DuplicateParam: a `@param` whose name matches no parameter, or repeats one. Only an identical
+ *     repeat is fixed, as the description may be worth keeping, or the parameter may be what's missing.
  *   - ParamTypeMismatch and ReturnTypeMismatch: a type that doesn't match the native type, allowing the more specific
  *     PHPStan types, such as `list<int>` for `array`. A class, template or alias can't be compared without loading
  *     code, so a type with one isn't reported. Not fixed.
- *   - MissingType: a `@param` or `@return` without a type, as in `@param $x The value.` Not fixed.
+ *   - MissingType: a `@param` or `@return` without a type, as in `@param $x The value.`, fixed to the native type,
+ *     or `mixed`. A `@return` whose first word starts its description, as in `@return The total.`, has no type.
  *   - Spacing: more than one space, or none, between the tag, its type, the variable and the description. The
  *     description itself isn't touched.
  *   - SelfReference: `this` or `@this` in a `@return`, fixed to `$this`, and `$self` or `@self`, fixed to `self`.
@@ -72,7 +80,7 @@ use Throwable;
  *
  * @copyright 2015 Slevomat.cz, s.r.o. (the tag names)
  * @copyright Fabien Potencier and Dariusz Rumiński (the inline format check)
- * @license   MIT
+ * @license MIT
  */
 class PhpDocTagsSniff implements Sniff
 {
@@ -112,6 +120,22 @@ class PhpDocTagsSniff implements Sniff
 
     public const string CODE_THROWS_NOT_AFTER_RETURN = 'ThrowsNotAfterReturn';
 
+    public const string CODE_INHERIT_DOC_ALONE = 'InheritDocAlone';
+
+    public const string CODE_INHERIT_DOC_IN_TAGS = 'InheritDocInTags';
+
+    public const string CODE_VAR_MISPLACED = 'VarMisplaced';
+
+    public const string CODE_PARAM_MISPLACED = 'ParamMisplaced';
+
+    public const string CODE_THROWS_MISPLACED = 'ThrowsMisplaced';
+
+    public const string CODE_CLASS_TAG_MISPLACED = 'ClassTagMisplaced';
+
+    public const string CODE_MISSING_DEPRECATED = 'MissingDeprecated';
+
+    public const string CODE_EXAMPLE_TARGET = 'ExampleTarget';
+
     /**
      * The malformed self-references in a `@return`, with their fixes.
      *
@@ -122,8 +146,77 @@ class PhpDocTagsSniff implements Sniff
     /**
      * Aliases, in lower case, and the main tag that replaces each one.
      */
-    private const array ALIASES
-        = ['const' => 'var', 'inheritdocs' => 'inheritDoc', 'link' => 'see', 'returns' => 'return', 'type' => 'var'];
+    private const array ALIASES = [
+        'const' => 'var',
+        'deprec' => 'deprecated',
+        'examples' => 'example',
+        'exception' => 'throws',
+        'inheritdocs' => 'inheritDoc',
+        'licence' => 'license',
+        'returns' => 'return',
+        'throw' => 'throws',
+        'type' => 'var',
+    ];
+
+    /**
+     * The tags in a function's block of tags, by main name, which a blank line separates from the other tags.
+     */
+    private const array BLOCK_TAGS
+        = ['template', 'template-covariant', 'template-contravariant', 'param', 'param-out', 'return', 'throws'];
+
+    /**
+     * The tags whose first part, before the description, is always there: a type, a target or a URL.
+     */
+    private const array ONE_PART_TAGS = ['throws', 'see', 'link', 'uses', 'used-by'];
+
+    /**
+     * The tags whose first part is a version, when it starts with a digit.
+     */
+    private const array VERSION_TAGS = ['since', 'deprecated', 'version'];
+
+    /**
+     * Where a tag belongs, by main name: the kinds of docblock it doesn't belong in, and where it does.
+     *
+     * @var array<string, array{list<string>, string, string}>
+     */
+    private const array PLACES = [
+        'var' => [['function', 'structure'], 'a property, a constant or a variable', self::CODE_VAR_MISPLACED],
+        'param' => [['structure', 'property', 'constant'], 'a function or method', self::CODE_PARAM_MISPLACED],
+        'return' => [['structure', 'property', 'constant'], 'a function or method', self::CODE_PARAM_MISPLACED],
+        'throws' => [['structure', 'constant'], 'a function, a method or a property hook', self::CODE_THROWS_MISPLACED],
+        'method' => [
+            ['function', 'property', 'constant'],
+            'a class, interface, trait or enum',
+            self::CODE_CLASS_TAG_MISPLACED,
+        ],
+        'property' => [
+            ['function', 'property', 'constant'],
+            'a class, interface, trait or enum',
+            self::CODE_CLASS_TAG_MISPLACED,
+        ],
+        'property-read' => [
+            ['function', 'property', 'constant'],
+            'a class, interface, trait or enum',
+            self::CODE_CLASS_TAG_MISPLACED,
+        ],
+        'property-write' => [
+            ['function', 'property', 'constant'],
+            'a class, interface, trait or enum',
+            self::CODE_CLASS_TAG_MISPLACED,
+        ],
+        'mixin' => [
+            ['function', 'property', 'constant'],
+            'a class, interface, trait or enum',
+            self::CODE_CLASS_TAG_MISPLACED,
+        ],
+    ];
+
+    /**
+     * The text of each file, by name, read when a tag's first word needs checking against its template types.
+     *
+     * @var array<string, string>
+     */
+    private static array $fileTexts = [];
 
     /**
      * The tags whose inline format is checked. A longer name comes before a shorter one it starts with.
@@ -284,6 +377,11 @@ class PhpDocTagsSniff implements Sniff
         }
 
         $closer = $tokens[$stackPtr]['comment_closer'];
+        if (self::checkInheritDocAlone($phpcsFile, $stackPtr, $closer)) {
+            return;
+        }
+
+        $braceLines = DocBlockHelper::findBraceLines($phpcsFile, $stackPtr, $closer);
         $first = null;
         $last = null;
         for ($i = $stackPtr + 1; $i < $closer; $i++) {
@@ -292,7 +390,7 @@ class PhpDocTagsSniff implements Sniff
             }
 
             if ($first !== null && $last !== null && $tokens[$first]['line'] !== $tokens[$i]['line']) {
-                $this->processLine($phpcsFile, $first, $last);
+                $this->processLine($phpcsFile, $first, $last, isset($braceLines[$tokens[$first]['line']]));
                 $first = null;
             }
 
@@ -301,16 +399,32 @@ class PhpDocTagsSniff implements Sniff
         }
 
         if ($first !== null && $last !== null) {
-            $this->processLine($phpcsFile, $first, $last);
+            $this->processLine($phpcsFile, $first, $last, isset($braceLines[$tokens[$first]['line']]));
         }
 
-        $function = self::findFunction($phpcsFile, $stackPtr);
+        $kind = DocBlockHelper::findTargetKind($phpcsFile, $stackPtr);
+        $function = $kind === 'function' ? DocBlockHelper::findFunction($phpcsFile, $stackPtr) : null;
         if ($function !== null) {
             self::processFunctionTags($phpcsFile, $stackPtr, $function);
         }
 
-        self::processVarTags($phpcsFile, $stackPtr);
+        self::processVarTags($phpcsFile, $stackPtr, $braceLines);
         self::checkTagOrder($phpcsFile, $tokens[$stackPtr]['comment_tags']);
+        foreach ($tokens[$stackPtr]['comment_tags'] as $tag) {
+            if (isset($braceLines[$tokens[$tag]['line']])) {
+                continue;
+            }
+
+            $name = self::mainName($tokens[$tag]['content']);
+            self::checkPlacement($phpcsFile, $tag, $name, $kind);
+            self::checkTagSpacing($phpcsFile, $tag, $name);
+            if ($name === 'example') {
+                self::checkExample($phpcsFile, $tag);
+            }
+        }
+
+        self::checkInheritDocInTags($phpcsFile, $stackPtr, $closer);
+        self::checkDeprecated($phpcsFile, $stackPtr, $closer);
     }
 
     /**
@@ -337,12 +451,17 @@ class PhpDocTagsSniff implements Sniff
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the docblock's `/**`.
+     * @param array<int, true> $braceLines The lines in a `{ ... }` block, where WordPress uses `@type` on purpose.
      */
-    private static function processVarTags(File $phpcsFile, int $opener): void
+    private static function processVarTags(File $phpcsFile, int $opener, array $braceLines): void
     {
         $tokens = $phpcsFile->getTokens();
-        [$nativeType, $isDeclaration] = self::findVarTarget($phpcsFile, $opener);
+        [$nativeType, $isDeclaration] = DocBlockHelper::findVarTarget($phpcsFile, $opener);
         foreach ($tokens[$opener]['comment_tags'] as $tag) {
+            if (isset($braceLines[$tokens[$tag]['line']])) {
+                continue;
+            }
+
             $lower = strtolower(substr($tokens[$tag]['content'], 1));
             if ((self::ALIASES[$lower] ?? $lower) !== 'var') {
                 continue;
@@ -351,7 +470,7 @@ class PhpDocTagsSniff implements Sniff
             $stringPtr = $tag + 2;
             $hasValue = ($tokens[$stringPtr]['code'] ?? null) === T_DOC_COMMENT_STRING
                 && $tokens[$stringPtr]['line'] === $tokens[$tag]['line'];
-            [$value, $trailing] = $hasValue ? self::splitValue($phpcsFile, $stringPtr) : ['', ''];
+            [$value, $trailing] = $hasValue ? DocBlockHelper::splitValue($phpcsFile, $stringPtr) : ['', ''];
             if (trim($value) === '') {
                 $phpcsFile->addError('The @%s tag must have a type', $tag, self::CODE_MISSING_TYPE, ['var']);
                 continue;
@@ -383,41 +502,6 @@ class PhpDocTagsSniff implements Sniff
     }
 
     /**
-     * Find what a docblock's `@var` is for: a property's or constant's declaration, or an inline variable.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $opener The position of the docblock's `/**`.
-     * @return array{string, bool} The declaration's native type, if any, and whether it's a property or constant.
-     */
-    private static function findVarTarget(File $phpcsFile, int $opener): array
-    {
-        $tokens = $phpcsFile->getTokens();
-        $conditions = $tokens[$opener]['conditions'];
-        $scope = $conditions === [] ? null : $conditions[array_key_last($conditions)];
-        $targets = [T_CONST, T_VARIABLE, T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_FUNCTION];
-        $target = $phpcsFile->findNext($targets, ($tokens[$opener]['comment_closer'] + 1));
-        if ($target === false || $scope === null || !isset(Tokens::OO_SCOPE_TOKENS[$scope])) {
-            return ['', false];
-        }
-
-        try {
-            if ($tokens[$target]['code'] === T_CONST) {
-                return [(string) Constants::getProperties($phpcsFile, $target)['type'], true];
-            }
-
-            if (
-                $tokens[$target]['code'] === T_VARIABLE && PropertyHookHelper::isPropertyVariable($phpcsFile, $target)
-            ) {
-                return [$phpcsFile->getMemberProperties($target)['type'], true];
-            }
-        } catch (Throwable) {
-            return ['', false];
-        }
-
-        return ['', false];
-    }
-
-    /**
      * Report a `@var` without exactly one space between its parts, or with a redundant variable name on a declaration,
      * and fix both at once.
      *
@@ -437,8 +521,8 @@ class PhpDocTagsSniff implements Sniff
         bool $isDeclaration,
     ): void {
         $tokens = $phpcsFile->getTokens();
-        [$value, $trailing] = self::splitValue($phpcsFile, $stringPtr);
-        $type = self::typeSource($node->type, $lexTokens);
+        [$value, $trailing] = DocBlockHelper::splitValue($phpcsFile, $stringPtr);
+        $type = DocBlockHelper::typeSource($node->type, $lexTokens);
         if ($type === null || !str_starts_with($value, $type)) {
             return;
         }
@@ -522,82 +606,6 @@ class PhpDocTagsSniff implements Sniff
     }
 
     /**
-     * Split a tag's value from the space before a one-line doc comment's `*\/`, which PHP_CodeSniffer keeps in it.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stringPtr The position of the value.
-     * @return array{string, string} The value, and the space after it, which is kept as it is.
-     */
-    private static function splitValue(File $phpcsFile, int $stringPtr): array
-    {
-        $tokens = $phpcsFile->getTokens();
-        $content = $tokens[$stringPtr]['content'];
-        $next = $tokens[($stringPtr + 1)] ?? null;
-        if ($next === null || $next['code'] !== T_DOC_COMMENT_CLOSE_TAG) {
-            return [$content, ''];
-        }
-
-        $value = rtrim($content);
-
-        return [$value, substr($content, strlen($value))];
-    }
-
-    /**
-     * Get a doc type's code as written in a tag's value.
-     *
-     * @param TypeNode $type The type.
-     * @param list<array{string, int, int}> $lexTokens The value's tokens.
-     * @return ?string The code, or null if the parser gave no position.
-     */
-    private static function typeSource(TypeNode $type, array $lexTokens): ?string
-    {
-        $start = $type->getAttribute(Attribute::START_INDEX);
-        $end = $type->getAttribute(Attribute::END_INDEX);
-        if (!is_int($start) || !is_int($end)) {
-            return null;
-        }
-
-        return implode(
-            '',
-            array_map(
-                static fn(array $token): string => $token[Lexer::VALUE_OFFSET],
-                array_slice($lexTokens, $start, ($end - $start + 1)),
-            ),
-        );
-    }
-
-    /**
-     * Find the function or method a docblock is for.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $opener The position of the docblock's `/**`.
-     * @return ?int The position of the `function` keyword, or null if the docblock isn't for one.
-     */
-    private static function findFunction(File $phpcsFile, int $opener): ?int
-    {
-        $tokens = $phpcsFile->getTokens();
-        $skip = [T_WHITESPACE, T_STATIC, T_FINAL, T_ABSTRACT, ...array_keys(Tokens::SCOPE_MODIFIERS)];
-        $closer = $tokens[$opener]['comment_closer'];
-        if (!is_int($closer)) {
-            return null;
-        }
-
-        for ($i = ($closer + 1); isset($tokens[$i]); $i++) {
-            $attributeCloser = $tokens[$i]['code'] === T_ATTRIBUTE ? ($tokens[$i]['attribute_closer'] ?? null) : null;
-            if (is_int($attributeCloser)) {
-                $i = $attributeCloser;
-                continue;
-            }
-
-            if (!in_array($tokens[$i]['code'], $skip, true)) {
-                return $tokens[$i]['code'] === T_FUNCTION ? $i : null;
-            }
-        }
-
-        return null;
-    }
-
-    /**
      * Check a function's `@param` and `@return` tags.
      *
      * @param File $phpcsFile The file being scanned.
@@ -619,9 +627,9 @@ class PhpDocTagsSniff implements Sniff
 
         $tokens = $phpcsFile->getTokens();
         $seen = [];
+        $firstTags = [];
         foreach ($tokens[$opener]['comment_tags'] as $tag) {
-            $lower = strtolower(substr($tokens[$tag]['content'], 1));
-            $name = self::ALIASES[$lower] ?? $lower;
+            $name = self::mainName($tokens[$tag]['content'], false);
             if ($name !== 'param' && $name !== 'return') {
                 continue;
             }
@@ -629,24 +637,43 @@ class PhpDocTagsSniff implements Sniff
             $stringPtr = $tag + 2;
             $hasValue = ($tokens[$stringPtr]['code'] ?? null) === T_DOC_COMMENT_STRING
                 && $tokens[$stringPtr]['line'] === $tokens[$tag]['line'];
-            $value = $hasValue ? self::splitValue($phpcsFile, $stringPtr)[0] : '';
+            $value = $hasValue ? DocBlockHelper::splitValue($phpcsFile, $stringPtr)[0] : '';
             if ($name === 'return' && $hasValue && self::checkSelfReference($phpcsFile, $stringPtr, $value)) {
                 continue;
             }
 
             if (trim($value) === '') {
-                $phpcsFile->addError('The @%s tag must have a type', $tag, self::CODE_MISSING_TYPE, [$name]);
+                $error = 'The @%s tag must have a type';
+                if ($name === 'param') {
+                    $phpcsFile->addError($error, $tag, self::CODE_MISSING_TYPE, [$name]);
+                } elseif ($phpcsFile->addFixableError($error, $tag, self::CODE_MISSING_TYPE, [$name])) {
+                    $phpcsFile->fixer->addContent($tag, ' ' . ($returnType !== '' ? $returnType : 'mixed'));
+                }
+
                 continue;
             }
 
             $lexTokens = PhpDocParserHelper::getLexer()->tokenize($value);
             $node = PhpDocParserHelper::getParser()->parseTagValue(new TokenIterator($lexTokens), "@{$name}");
             if ($node instanceof TypelessParamTagValueNode) {
-                $phpcsFile->addError('The @%s tag must have a type', $tag, self::CODE_MISSING_TYPE, [$name]);
+                $type = $parameters[$node->parameterName]['type_hint'] ?? null;
+                self::reportMissingType($phpcsFile, $tag, $stringPtr, $name, is_string($type) ? $type : null);
+            }
+
+            if ($node instanceof ReturnTagValueNode && self::isUntypedReturn($phpcsFile, $tag, $node)) {
+                self::reportMissingType($phpcsFile, $tag, $stringPtr, $name, $returnType);
+                continue;
             }
 
             if ($node instanceof ParamTagValueNode || $node instanceof TypelessParamTagValueNode) {
-                self::checkParamName($phpcsFile, $tag, $node->parameterName, $parameters, $seen);
+                $variable = $node->parameterName;
+                if (isset($firstTags[$variable])) {
+                    self::reportDuplicateParam($phpcsFile, $tag, $firstTags[$variable], $variable);
+                    continue;
+                }
+
+                self::checkParamName($phpcsFile, $tag, $variable, $parameters, $seen);
+                $firstTags[$variable] = $tag;
             }
 
             if ($node instanceof ParamTagValueNode && isset($parameters[$node->parameterName])) {
@@ -718,16 +745,6 @@ class PhpDocTagsSniff implements Sniff
             return;
         }
 
-        if (isset($seen[$variable])) {
-            $phpcsFile->addError(
-                'The @param tag for %s repeats one before it',
-                $tag,
-                self::CODE_DUPLICATE_PARAM,
-                [$variable],
-            );
-            return;
-        }
-
         $position = (int) array_search($variable, array_keys($parameters), true);
         $previous = array_key_last($seen);
         if ($previous !== null && $position < $seen[$previous]) {
@@ -779,8 +796,8 @@ class PhpDocTagsSniff implements Sniff
         array $lexTokens,
     ): void {
         $tokens = $phpcsFile->getTokens();
-        [$value, $trailing] = self::splitValue($phpcsFile, $stringPtr);
-        $type = self::typeSource($node->type, $lexTokens);
+        [$value, $trailing] = DocBlockHelper::splitValue($phpcsFile, $stringPtr);
+        $type = DocBlockHelper::typeSource($node->type, $lexTokens);
         if ($type === null || !str_starts_with($value, $type)) {
             return;
         }
@@ -815,8 +832,9 @@ class PhpDocTagsSniff implements Sniff
      * @param File $phpcsFile The file being scanned.
      * @param int $first The line's first tag or string token.
      * @param int $last The line's last tag or string token.
+     * @param bool $isInBraces Whether the line is in a `{ ... }` block, where a block tag's name isn't checked.
      */
-    private function processLine(File $phpcsFile, int $first, int $last): void
+    private function processLine(File $phpcsFile, int $first, int $last, bool $isInBraces): void
     {
         $tokens = $phpcsFile->getTokens();
         $text = '';
@@ -825,7 +843,7 @@ class PhpDocTagsSniff implements Sniff
         }
 
         $fixed = self::fixInlineFormat($phpcsFile, $first, $text);
-        if ($tokens[$first]['code'] === T_DOC_COMMENT_TAG) {
+        if ($tokens[$first]['code'] === T_DOC_COMMENT_TAG && !$isInBraces) {
             $fixed = $this->fixBlockTagName($phpcsFile, $first, $fixed);
         }
 
@@ -1000,6 +1018,433 @@ class PhpDocTagsSniff implements Sniff
         }
 
         return $this->tagNames;
+    }
+
+    /**
+     * Get a tag's main name, in lower case: its alias resolved, and without a `phpstan-` or `psalm-` prefix.
+     *
+     * @param string $tag The tag, with its `@`.
+     * @param bool $isPrefixDropped Whether to drop a `phpstan-` or `psalm-` prefix.
+     * @return string The main name.
+     */
+    private static function mainName(string $tag, bool $isPrefixDropped = true): string
+    {
+        $lower = strtolower(substr($tag, 1));
+        if ($isPrefixDropped) {
+            $lower = preg_replace('/^(?:phpstan|psalm)-(?!suppress|check-type|trace)/', '', $lower) ?? $lower;
+        }
+
+        return self::ALIASES[$lower] ?? $lower;
+    }
+
+    /**
+     * Report a tag in the docblock of something it doesn't belong to.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $tag The position of the tag.
+     * @param string $name The tag's main name.
+     * @param string $kind The kind of thing the docblock documents.
+     */
+    private static function checkPlacement(File $phpcsFile, int $tag, string $name, string $kind): void
+    {
+        if (!isset(self::PLACES[$name])) {
+            return;
+        }
+
+        [$wrongKinds, $place, $code] = self::PLACES[$name];
+        if (in_array($kind, $wrongKinds, true)) {
+            $error = 'The @%s tag belongs in the docblock of %s';
+            $phpcsFile->addError($error, $tag, $code, [$name, $place]);
+        }
+    }
+
+    /**
+     * Report a tag without exactly one space between its parts, other than a `@param`, `@return` or `@var`, which
+     * have their own checks, and fix it.
+     *
+     * The space after the tag is checked for every tag, and the space after the first part for a tag whose first part
+     * is always there, or is a version. The description itself isn't touched.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $tag The position of the tag.
+     * @param string $name The tag's main name.
+     */
+    private static function checkTagSpacing(File $phpcsFile, int $tag, string $name): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $stringPtr = $tag + 2;
+        $isValue = ($tokens[$tag + 1]['code'] ?? null) === T_DOC_COMMENT_WHITESPACE
+            && ($tokens[$stringPtr]['code'] ?? null) === T_DOC_COMMENT_STRING
+            && $tokens[$stringPtr]['line'] === $tokens[$tag]['line'];
+        if (in_array($name, ['param', 'return', 'var'], true) || !$isValue) {
+            return;
+        }
+
+        [$value, $trailing] = DocBlockHelper::splitValue($phpcsFile, $stringPtr);
+        $expected = $value;
+        $hasFirstPart = in_array($name, self::ONE_PART_TAGS, true)
+            || (in_array($name, self::VERSION_TAGS, true) && preg_match('/^v?\d/', $value) === 1);
+        if ($hasFirstPart) {
+            $expected = preg_replace('/^(\S+)\s+/', '$1 ', $value) ?? $value;
+        }
+
+        if ($expected === $value && $tokens[$tag + 1]['content'] === ' ') {
+            return;
+        }
+
+        $error = 'Expected one space between the parts of a @%s tag';
+        if ($phpcsFile->addFixableError($error, $tag, self::CODE_SPACING, [$name])) {
+            $phpcsFile->fixer->beginChangeset();
+            $phpcsFile->fixer->replaceToken(($tag + 1), ' ');
+            $phpcsFile->fixer->replaceToken($stringPtr, "{$expected}{$trailing}");
+            $phpcsFile->fixer->endChangeset();
+        }
+    }
+
+    /**
+     * Report an `@example` tag that points to neither a file nor a URL, and isn't followed by code, which
+     * Jumbo.Commenting.DocBlock turns into a fenced code block.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $tag The position of the tag.
+     */
+    private static function checkExample(File $phpcsFile, int $tag): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $stringPtr = $tag + 2;
+        $hasValue = ($tokens[$stringPtr]['code'] ?? null) === T_DOC_COMMENT_STRING
+            && $tokens[$stringPtr]['line'] === $tokens[$tag]['line'];
+        $value = $hasValue ? trim(DocBlockHelper::splitValue($phpcsFile, $stringPtr)[0]) : '';
+        if (preg_match('~^(?:https?://\S+|[\w./-]+\.\w+)(?:\s|$)~', $value) === 1) {
+            return;
+        }
+
+        if ($value !== '' && preg_match('/[;($=]|->/', $value) === 1) {
+            return;
+        }
+
+        // Code on the next line, after a title or nothing, as in `@example Basic usage` then `$a = foo();`.
+        $next = $phpcsFile->findNext([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], ($tag + ($hasValue ? 3 : 1)));
+        $isCodeAfter = $next !== false && $tokens[$next]['code'] === T_DOC_COMMENT_STRING
+            && $tokens[$next]['line'] === $tokens[$tag]['line'] + 1
+            && ($value === '' || preg_match('/[;($=]|->/', $tokens[$next]['content']) === 1);
+        if ($isCodeAfter) {
+            return;
+        }
+
+        $error = 'An @example tag must point to a file or a URL holding the example';
+        $phpcsFile->addWarning($error, $tag, self::CODE_EXAMPLE_TARGET);
+    }
+
+    /**
+     * Report a docblock whose only content is `{@inheritDoc}`, and make it the `@inheritDoc` tag.
+     *
+     * The inline form inherits only the parent's description, and the tag inherits its summary and tags too.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @param int $closer The position of its `*\/`.
+     * @return bool True if it was reported.
+     */
+    private static function checkInheritDocAlone(File $phpcsFile, int $opener, int $closer): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $content = [];
+        for ($i = ($opener + 1); $i < $closer; $i++) {
+            if (in_array($tokens[$i]['code'], [T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], true)) {
+                $content[] = $i;
+            }
+        }
+
+        $string = $content[0] ?? null;
+        $isAlone = count($content) === 1 && $string !== null && $tokens[$string]['code'] === T_DOC_COMMENT_STRING
+            && trim($tokens[$string]['content']) === '{@inheritDoc}';
+        if (!$isAlone) {
+            return false;
+        }
+
+        $error = 'A docblock holding only {@inheritDoc} must use the @inheritDoc tag, which inherits the summary and '
+            . 'tags too';
+        if ($phpcsFile->addFixableError($error, $string, self::CODE_INHERIT_DOC_ALONE)) {
+            $phpcsFile
+                ->fixer
+                ->replaceToken($string, str_replace('{@inheritDoc}', '@inheritDoc', $tokens[$string]['content']));
+        }
+
+        return true;
+    }
+
+    /**
+     * Report an inline `{@inheritDoc}` among the tags, where it inherits nothing.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @param int $closer The position of its `*\/`.
+     */
+    private static function checkInheritDocInTags(File $phpcsFile, int $opener, int $closer): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $tags = array_filter(
+            $tokens[$opener]['comment_tags'],
+            static fn(int $tag): bool => preg_match('/^@[A-Za-z]/', $tokens[$tag]['content']) === 1,
+        );
+        $firstTag = $tags === [] ? null : min($tags);
+        if ($firstTag === null) {
+            return;
+        }
+
+        for ($i = $firstTag; $i < $closer; $i++) {
+            if (
+                $tokens[$i]['code'] === T_DOC_COMMENT_STRING
+                && stripos($tokens[$i]['content'], '{@inheritDoc}') !== false
+            ) {
+                $error = 'An inline {@inheritDoc} belongs in the description, not among the tags';
+                $phpcsFile->addError($error, $i, self::CODE_INHERIT_DOC_IN_TAGS);
+            }
+        }
+    }
+
+    /**
+     * Report a missing type in a `@param` or `@return`, and add the native type, or `mixed` if there's none.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $tag The position of the tag.
+     * @param int $stringPtr The position of the tag's value.
+     * @param string $name The tag's main name.
+     * @param ?string $nativeType The native type, an empty string if there's none, or null if it can't be told.
+     */
+    private static function reportMissingType(
+        File $phpcsFile,
+        int $tag,
+        int $stringPtr,
+        string $name,
+        ?string $nativeType,
+    ): void {
+        $error = 'The @%s tag must have a type';
+        if ($nativeType === null) {
+            $phpcsFile->addError($error, $tag, self::CODE_MISSING_TYPE, [$name]);
+
+            return;
+        }
+
+        if ($phpcsFile->addFixableError($error, $tag, self::CODE_MISSING_TYPE, [$name])) {
+            $content = $phpcsFile->getTokens()[$stringPtr]['content'];
+            $phpcsFile->fixer->replaceToken($stringPtr, ($nativeType !== '' ? $nativeType : 'mixed') . " {$content}");
+        }
+    }
+
+    /**
+     * Check whether a `@return`'s first word is the start of its description, not a type: it's followed by more
+     * words, and it isn't a type name, an imported class, a class in the file or in its directory, a built-in class,
+     * or a template type or type alias.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $tag The position of the tag.
+     * @param ReturnTagValueNode $node The value, as parsed.
+     * @return bool True if it's the start of the description.
+     */
+    private static function isUntypedReturn(File $phpcsFile, int $tag, ReturnTagValueNode $node): bool
+    {
+        $type = $node->type;
+        if (!$type instanceof IdentifierTypeNode || trim($node->description) === '') {
+            return false;
+        }
+
+        $name = $type->name;
+        $isWord = preg_match('/^[A-Za-z_]\w*$/', $name) === 1 && !DocTypeMatchHelper::isTypeName($name);
+        if (!$isWord) {
+            return false;
+        }
+
+        $useStatements = UseStatementHelper::getUseStatementsForPointer($phpcsFile, $tag);
+        $isClass = isset($useStatements[UseStatement::getUniqueId(UseStatement::TYPE_CLASS, $name)])
+            || class_exists($name, false) || interface_exists($name, false) || enum_exists($name, false)
+            || is_file(dirname($phpcsFile->getFilename()) . "/{$name}.php");
+        if ($isClass) {
+            return false;
+        }
+
+        $file = $phpcsFile->getFilename();
+        self::$fileTexts[$file] ??= $phpcsFile->getTokensAsString(0, $phpcsFile->numTokens);
+        $quoted = preg_quote($name, '/');
+        $declaration = "/(?:\\b(?:class|interface|trait|enum)\\s+{$quoted}"
+            . "\\b|@(?:phpstan-|psalm-)?(?:template(?:-covariant|-contravariant)?|type|import-type)\\s+{$quoted}\\b)/";
+
+        return preg_match($declaration, self::$fileTexts[$file]) !== 1;
+    }
+
+    /**
+     * Report a `@param` that repeats one before it, and remove it if it's identical and on one line.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $tag The position of the repeated tag.
+     * @param int $firstTag The position of the first tag for the same parameter.
+     * @param string $variable The parameter's name, with its `$`.
+     */
+    private static function reportDuplicateParam(File $phpcsFile, int $tag, int $firstTag, string $variable): void
+    {
+        $error = 'The @param tag for %s repeats one before it';
+        $isIdentical = DocBlockHelper::lineText($phpcsFile, $tag) === DocBlockHelper::lineText($phpcsFile, $firstTag)
+            && DocBlockHelper::isOneLineTag($phpcsFile, $tag);
+        if (!$isIdentical) {
+            $phpcsFile->addError($error, $tag, self::CODE_DUPLICATE_PARAM, [$variable]);
+
+            return;
+        }
+
+        if (!$phpcsFile->addFixableError($error, $tag, self::CODE_DUPLICATE_PARAM, [$variable])) {
+            return;
+        }
+
+        $tokens = $phpcsFile->getTokens();
+        $line = $tokens[$tag]['line'];
+        $start = $tag;
+        while ($tokens[$start - 1]['line'] === $line) {
+            $start--;
+        }
+
+        $phpcsFile->fixer->beginChangeset();
+        for ($i = $start; $tokens[$i]['line'] === $line; $i++) {
+            $phpcsFile->fixer->replaceToken($i, '');
+        }
+
+        $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
+     * Report an element with a `#[\Deprecated]` attribute and no `@deprecated` tag, and add the tag, built from the
+     * attribute's `since` and message.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @param int $closer The position of its `*\/`.
+     */
+    private static function checkDeprecated(File $phpcsFile, int $opener, int $closer): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        foreach ($tokens[$opener]['comment_tags'] as $tag) {
+            if (self::mainName($tokens[$tag]['content']) === 'deprecated') {
+                return;
+            }
+        }
+
+        $attribute = self::findDeprecatedAttribute($phpcsFile, $closer);
+        if ($attribute === null) {
+            return;
+        }
+
+        $error = 'An element with a #[\Deprecated] attribute must have a @deprecated tag';
+        if ($tokens[$opener]['line'] === $tokens[$closer]['line']) {
+            $phpcsFile->addError($error, $attribute, self::CODE_MISSING_DEPRECATED);
+
+            return;
+        }
+
+        if (!$phpcsFile->addFixableError($error, $attribute, self::CODE_MISSING_DEPRECATED)) {
+            return;
+        }
+
+        $parts = ['@deprecated'];
+        foreach (self::readDeprecatedArguments($phpcsFile, $attribute) as $part) {
+            if ($part !== null && $part !== '') {
+                $parts[] = $part;
+            }
+        }
+
+        $tags = $tokens[$opener]['comment_tags'];
+        $lastTag = $tags === [] ? null : $tags[array_key_last($tags)];
+        $isBlankNeeded
+            = $lastTag === null || in_array(self::mainName($tokens[$lastTag]['content']), self::BLOCK_TAGS, true);
+        $indentPtr = $closer - 1;
+        $hasIndent = $tokens[$indentPtr]['code'] === T_DOC_COMMENT_WHITESPACE
+            && $tokens[$indentPtr]['line'] === $tokens[$closer]['line'];
+        $indent = $hasIndent ? $tokens[$indentPtr]['content'] : '';
+        $lines = ($isBlankNeeded ? "{$indent}*\n" : '') . "{$indent}* " . implode(' ', $parts) . "\n";
+        $phpcsFile->fixer->addContentBefore($hasIndent ? $indentPtr : $closer, $lines);
+    }
+
+    /**
+     * Find a `#[\Deprecated]` attribute between a docblock and the declaration it documents.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $closer The position of the docblock's `*\/`.
+     * @return ?int The position of the attribute's name, or null if there's none.
+     */
+    private static function findDeprecatedAttribute(File $phpcsFile, int $closer): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $next = $phpcsFile->findNext(T_WHITESPACE, ($closer + 1), null, true);
+        while ($next !== false && $tokens[$next]['code'] === T_ATTRIBUTE && isset($tokens[$next]['attribute_closer'])) {
+            $attributeCloser = $tokens[$next]['attribute_closer'];
+            for ($i = ($next + 1); $i < $attributeCloser; $i++) {
+                $isTopLevel = ($tokens[$i]['nested_parenthesis'] ?? []) === [];
+                $content = ltrim($tokens[$i]['content'], '\\');
+                $isName = in_array($tokens[$i]['code'], [T_STRING, T_NAME_FULLY_QUALIFIED], true)
+                    && $content === 'Deprecated';
+                if ($isTopLevel && $isName && self::isGlobalDeprecated($phpcsFile, $i)) {
+                    return $i;
+                }
+            }
+
+            $next = $phpcsFile->findNext(T_WHITESPACE, ($attributeCloser + 1), null, true);
+        }
+
+        return null;
+    }
+
+    /**
+     * Check whether an attribute's name `Deprecated` means PHP's own `\Deprecated`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $namePtr The position of the name.
+     * @return bool True if it does.
+     */
+    private static function isGlobalDeprecated(File $phpcsFile, int $namePtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $isQualified
+            = $tokens[$namePtr]['code'] === T_NAME_FULLY_QUALIFIED || $tokens[$namePtr - 1]['code'] === T_NS_SEPARATOR;
+        if ($isQualified || $phpcsFile->findPrevious(T_NAMESPACE, $namePtr) === false) {
+            return true;
+        }
+
+        $useStatements = UseStatementHelper::getUseStatementsForPointer($phpcsFile, $namePtr);
+        $useStatement = $useStatements[UseStatement::getUniqueId(UseStatement::TYPE_CLASS, 'Deprecated')] ?? null;
+
+        return $useStatement !== null && $useStatement->getFullyQualifiedTypeName() === 'Deprecated';
+    }
+
+    /**
+     * Read a `#[\Deprecated]` attribute's `since` and message, where each is a plain string.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $namePtr The position of the attribute's name.
+     * @return array{?string, ?string} The `since` and the message, or null for one that isn't there.
+     */
+    private static function readDeprecatedArguments(File $phpcsFile, int $namePtr): array
+    {
+        try {
+            $arguments = PassedParameters::getParameters($phpcsFile, $namePtr);
+        } catch (Throwable) {
+            return [null, null];
+        }
+
+        $message = null;
+        $since = null;
+        foreach ($arguments as $position => $argument) {
+            $name = $argument['name'] ?? null;
+            $isMessage = $name === 'message' || ($name === null && $position === 1);
+            $isSince = $name === 'since' || ($name === null && $position === 2);
+            $clean = (string) ($argument['clean'] ?? '');
+            $isString = preg_match('/^(?:\'[^\']*\'|"[^"$\\\\]*")$/', $clean) === 1;
+            if ($isString && $isMessage) {
+                $message = TextStrings::stripQuotes($clean);
+            } elseif ($isString && $isSince) {
+                $since = TextStrings::stripQuotes($clean);
+            }
+        }
+
+        return [$since, $message];
     }
 
     #region Tag layout
