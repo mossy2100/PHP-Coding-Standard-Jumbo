@@ -92,27 +92,32 @@ class CodeBlockHelper
     }
 
     /**
-     * Move each `@example` tag followed by code to the end of the description, as `Example:` and its title, if it has
-     * one, then a fenced block. The example runs to the next tag or the end of the docblock, and the indent its lines
-     * share is removed.
+     * Make each `@example` tag followed by code `Example:` and its title, if it has one, then a fenced block, without
+     * the indent its lines share. One in the description, or first in the tags, stays where it is, and one after
+     * another tag moves to the end of the description.
      *
      * @param list<string> $content The docblock's lines of content.
      * @return list<string>|null The new lines, or null if there's no such tag, or no description to move it to.
      */
     private static function fenceExamples(array $content): ?array
     {
-        $examples = [];
+        // The tags start at the first tag that isn't an @example, which may be in the description.
+        $firstTag = PHP_INT_MAX;
+        foreach ($content as $index => $line) {
+            if (preg_match('/^@(?!example\b)[A-Za-z]/', $line) === 1) {
+                $firstTag = $index;
+                break;
+            }
+        }
+
+        $moved = [];
         $kept = [];
+        $isChanged = false;
         $count = count($content);
         for ($i = 0; $i < $count; $i++) {
             $isExample = preg_match('/^@example(?:\s+(.*))?$/', $content[$i], $matches) === 1;
             $value = trim($matches[1] ?? '');
-            // The example runs to the next tag or the end of the docblock, blank lines included.
-            $following = [];
-            for ($j = ($i + 1); $isExample && $j < $count && preg_match('/^@[A-Za-z]/', $content[$j]) !== 1; $j++) {
-                $following[] = $content[$j];
-            }
-
+            $following = $isExample ? self::readExampleCode($content, $i + 1) : [];
             $taken = count($following);
             while ($following !== [] && trim(end($following)) === '') {
                 array_pop($following);
@@ -127,12 +132,61 @@ class CodeBlockHelper
 
             $code = self::removeIndent($isValueCode ? [$value, ...$following] : $following);
             $title = $isValueCode || $value === '' ? 'Example:' : "Example: {$value}";
-            $examples[] = [$title, '```' . self::findLanguage($code), ...$code, '```'];
+            $example = [$title, '```' . self::findLanguage($code), ...$code, '```'];
+            $isChanged = true;
             $i += $taken;
+
+            // One in the description, or first in the tags, stays where it is, with the blank lines after it. One after
+            // another tag moves to the end of the description.
+            if ($i - $taken < $firstTag) {
+                $kept = [...$kept, ...$example, ...array_fill(0, $taken - count($following), '')];
+            } else {
+                $moved[] = $example;
+            }
         }
 
-        if ($examples === []) {
-            return null;
+        return $isChanged ? self::insertExamples($kept, $moved) : null;
+    }
+
+    /**
+     * Read the code after an `@example` tag: indented lines, with the blank lines between them, or else the lines up to
+     * the first blank line. Either stops at a tag.
+     *
+     * @param list<string> $content The docblock's lines of content.
+     * @param int $start The index of the line after the tag.
+     * @return list<string> The lines.
+     */
+    private static function readExampleCode(array $content, int $start): array
+    {
+        $isIndented = preg_match('/^[ \t]+\S/', $content[$start] ?? '') === 1;
+        $lines = [];
+        $count = count($content);
+        for ($j = $start; $j < $count; $j++) {
+            $line = $content[$j];
+            $isBlank = trim($line) === '';
+            $isEnd = preg_match('/^@[A-Za-z]/', $line) === 1
+                || ($isIndented ? !$isBlank && preg_match('/^[ \t]/', $line) !== 1 : $isBlank);
+            if ($isEnd) {
+                break;
+            }
+
+            $lines[] = $line;
+        }
+
+        return $lines;
+    }
+
+    /**
+     * Insert the examples moved out of the tags at the end of the description.
+     *
+     * @param list<string> $kept The docblock's lines of content, without the moved examples.
+     * @param list<list<string>> $moved The moved examples, each its title and fenced code.
+     * @return list<string>|null The new lines, or null if there's no description to move an example to.
+     */
+    private static function insertExamples(array $kept, array $moved): ?array
+    {
+        if ($moved === []) {
+            return $kept;
         }
 
         $firstTag = count($kept);
@@ -153,7 +207,7 @@ class CodeBlockHelper
         }
 
         $inserted = [];
-        foreach ($examples as $example) {
+        foreach ($moved as $example) {
             $inserted = [...$inserted, '', ...$example];
         }
 

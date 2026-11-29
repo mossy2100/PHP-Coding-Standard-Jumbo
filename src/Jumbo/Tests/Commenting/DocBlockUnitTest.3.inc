@@ -71,3 +71,25 @@ function examples(): void {}
  *   $b = map($a);
  */
 function blankLineInExample(int $a): void {}
+
+/**
+ * Code that is not indented ends at the first blank line.
+ *
+ * @example
+ * $a = format(1);
+ *
+ * $b = format(2);
+ */
+function unindentedExample(): void {}
+
+/**
+ * An example in the middle of the description stays there.
+ *
+ * @example
+ *   $a = format(1);
+ *
+ * More of the description.
+ *
+ * @param int $a The value.
+ */
+function exampleInDescription(int $a): void {}

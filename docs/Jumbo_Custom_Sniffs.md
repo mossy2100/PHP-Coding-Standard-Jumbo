@@ -306,9 +306,10 @@ method, property, constant or enum case.
 - **`VarBeforeSummary`:** the tag's description becomes the summary, and the tag stays only if its type says more than
   the native type, as `list<int>` does for `array`.
 - **`CodeBlock`:** code between `<code>` and `</code>` lines, or `@code` and `@endcode` lines, is fenced where it is.
-  An `@example` followed by code, on its line or the next, moves to the end of the description, as `Example:` and its
-  title, if it has one, on the line before the fence. The example runs to the next tag or the end of the docblock,
-  blank lines included, and the indent its lines share is removed. The fence is tagged `json`, `xml` or `html` when the code is certainly that,
+  An `@example` followed by code, on its line or the next, becomes `Example:` and its title, if it has one, then the
+  fenced code, without the indent its lines share. Indented code runs until the indented lines stop, blank lines
+  included, and other code to the first blank line. One in the description, or before any other tag, stays where it
+  is. One after another tag moves to the end of the description. The fence is tagged `json`, `xml` or `html` when the code is certainly that,
   and `php` otherwise. Code marked only by its indent isn't checked.
 
 Each pass fixes one problem in a docblock, as the fixes rewrite its lines. phpcbf fixes the rest in the passes after.

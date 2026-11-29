@@ -57,9 +57,9 @@ class DocBlockUnitTest extends AbstractSniffTestCase
                 85 => 1,
                 90 => 1,
             ],
-            // Code: <code> tags, @code and @endcode, an untagged fence, @example tags followed by code, and one with a
-            // blank line in its code.
-            'DocBlockUnitTest.3.inc' => [22 => 1, 31 => 1, 40 => 1, 49 => 1, 62 => 1],
+            // Code: <code> tags, @code and @endcode, an untagged fence, @example tags followed by code, one with a
+            // blank line in its indented code, one whose code isn't indented, and one in the description.
+            'DocBlockUnitTest.3.inc' => [22 => 1, 31 => 1, 40 => 1, 49 => 1, 62 => 1, 75 => 1, 85 => 1],
             default => [],
         };
     }
