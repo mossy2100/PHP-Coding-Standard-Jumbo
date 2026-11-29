@@ -1299,7 +1299,7 @@ class PhpDocTagsSniff implements Sniff
     }
 
     /**
-     * Check the inline `{@see ...}` and `{@see ...}` tags in a docblock's text.
+     * Check the inline `{@see ...}` and `{@link ...}` tags in a docblock's text, outside backticks.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stringPtr The position of the text.
@@ -1321,7 +1321,9 @@ class PhpDocTagsSniff implements Sniff
 
                 return $isFix ? "{@{$name}{$matches[2]}{$target}" : $matches[0];
             };
-        $fixed = preg_replace_callback('/\{@(see|link)(\s+)([^\s}]+)/', $callback, $content) ?? $content;
+        // An inline tag in backticks is code, so it's skipped.
+        $pattern = '/`[^`]*`(*SKIP)(*FAIL)|\{@(see|link)(\s+)([^\s}]+)/';
+        $fixed = preg_replace_callback($pattern, $callback, $content) ?? $content;
         if (!$isFixing) {
             return;
         }

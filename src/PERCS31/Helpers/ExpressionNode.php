@@ -7,7 +7,9 @@ namespace PERCS31\Helpers;
 use PHP_CodeSniffer\Files\File;
 
 /**
- * One part of an expression, as PERCS31.Formatting.ExpressionFormat reads it:
+ * One part of an expression, as PERCS31.Formatting.ExpressionFormat reads it.
+ *
+ * It's one of these:
  *
  * - An operand with no binary operator outside its brackets, such as `$a`, `foo($b)` or `-$c`.
  * - A group: an operand in grouping parentheses, such as `($a && $b)` or `!($a || $b)`.

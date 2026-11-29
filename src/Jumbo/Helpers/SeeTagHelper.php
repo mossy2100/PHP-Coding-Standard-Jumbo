@@ -31,7 +31,7 @@ class SeeTagHelper
             str_starts_with(strtolower($target), 'www.') => 'unknown',
             str_starts_with($target, 'doc://') => 'doc',
             preg_match('/^(?:\'[^\']+\'|"[^"]+")$/', $target) === 1 => 'hook',
-            preg_match('~^[\w.-]*[/.][\w./-]*$~', $target) === 1 && !str_contains($target, '::') => 'file',
+            preg_match('~^(?=.*\w)[\w.-]*[/.][\w./-]*$~', $target) === 1 && !str_contains($target, '::') => 'file',
             preg_match('/^(?:\$\w+|\\\\?[A-Za-z_\x80-\xff][\w\\\\\x80-\xff]*(?:::\$?\w+)?(?:\(\))?)$/', $target) === 1
                 => 'element',
             default => 'unknown',

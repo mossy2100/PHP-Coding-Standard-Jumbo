@@ -28,8 +28,9 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * - A declaration has one docblock. A second is merged into the first. The file docblock is exempt.
  * - Exactly one blank line comes between the summary or description and the tags, except before an `@see` or `@link`
  *   straight after the description, which Jumbo.Commenting.PhpDocTags makes inline.
- * - A declaration's docblock, and the file docblock, have a summary, unless they inherit one with `@inheritDoc`. No
- *   line of a summary but the last ends with a full stop.
+ * - A declaration's docblock, and the file docblock, have a summary, unless they inherit one with `@inheritDoc`. It
+ *   starts with a capital letter, ends with a full stop, and is followed by a blank line or the end of the docblock,
+ *   with no inline tag. A summary isn't fixed, as one that breaks this was often never written.
  * - A property's or constant's docblock starts with its summary, not an `@var` tag.
  * - A code example is a fenced block, tagged with its language.
  *
@@ -52,7 +53,7 @@ class DocBlockSniff implements Sniff
     public const string CODE_MULTIPLE = 'Multiple';
     public const string CODE_SPACING_BEFORE_TAGS = 'SpacingBeforeTags';
     public const string CODE_MISSING_SUMMARY = 'MissingSummary';
-    public const string CODE_SUMMARY_FULL_STOP = 'SummaryFullStop';
+    public const string CODE_SUMMARY_FORMAT = 'SummaryFormat';
     public const string CODE_VAR_BEFORE_SUMMARY = 'VarBeforeSummary';
     public const string CODE_CODE_BLOCK = 'CodeBlock';
     public const string CODE_UNTAGGED_FENCE = 'UntaggedFence';
@@ -568,7 +569,7 @@ class DocBlockSniff implements Sniff
     #region The summary and description
 
     /**
-     * Check a declaration's or the file's docblock for a summary, a full stop inside a summary, and a property's or
+     * Check a declaration's or the file's docblock for a summary, and its form, and a property's or
      * constant's docblock that starts with an `@var` tag.
      *
      * @param File $phpcsFile The file being scanned.
@@ -604,30 +605,38 @@ class DocBlockSniff implements Sniff
 
         $summaryEnd = array_search('', $text, true);
         $summary = array_slice($text, 0, $summaryEnd === false ? count($text) : $summaryEnd);
-        foreach (array_slice($summary, 0, -1) as $index => $line) {
-            if (!str_ends_with(rtrim($line), '.')) {
-                continue;
+        $fullStop = null;
+        foreach ($summary as $index => $line) {
+            if (str_ends_with(rtrim($line), '.')) {
+                $fullStop = $index;
+                break;
             }
+        }
 
-            $error = 'A summary over several lines must have no full stop at the end of a line but the last, as '
-                . 'phpDocumentor ends the summary there';
-            if ($this->report($phpcsFile, $opener, $error, self::CODE_SUMMARY_FULL_STOP)) {
-                // A list in the summary starts the description, if it comes before the full stop.
-                $listStart = null;
-                foreach (array_slice($summary, 1, null, true) as $listIndex => $listLine) {
-                    if (preg_match('/^\s*(?:[-*+]|\d+\.)\s/', $listLine) === 1) {
-                        $listStart = $listIndex;
-                        break;
-                    }
-                }
+        $problems = [];
+        if (preg_match('/^\p{Lu}/u', ltrim($summary[0])) !== 1) {
+            $problems[] = 'start with a capital letter';
+        }
 
-                array_splice($content, min($index + 1, $listStart ?? PHP_INT_MAX), 0, ['']);
-                $indent = str_repeat(' ', $tokens[$opener]['column'] - 1);
-                self::replaceDocBlock($phpcsFile, $opener, $closer, self::buildDocBlock($indent, $content));
-            }
+        if ($fullStop === null) {
+            $problems[] = 'end with a full stop';
+        } elseif ($fullStop < count($summary) - 1) {
+            $problems[] = 'be followed by a blank line or the end of the docblock';
+        }
 
+        // An inline tag in backticks is code.
+        if (str_contains(preg_replace('/`[^`]*`/', '', implode(' ', $summary)) ?? '', '{@')) {
+            $problems[] = 'hold no inline tag';
+        }
+
+        if ($problems === []) {
             return;
         }
+
+        $last = array_pop($problems);
+        $list
+            = $problems === [] ? $last : implode(', ', $problems) . (count($problems) > 1 ? ',' : '') . " and {$last}";
+        $phpcsFile->addError('A summary must %s', $opener, self::CODE_SUMMARY_FORMAT, [$list]);
     }
 
     /**

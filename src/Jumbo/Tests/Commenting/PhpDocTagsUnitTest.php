@@ -118,8 +118,8 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
     }
 
     /**
-     * Returns the lines of the errors in new aliases, {@inheritDoc}, misplaced tags, spacing, duplicates, missing
-     * types and #[\Deprecated].
+     * Returns the lines of the errors in new aliases, `{@inheritDoc}`, misplaced tags, spacing, duplicates, missing
+     * types and `#[\Deprecated]`.
      *
      * @return array<int, int> Line number => error count.
      */

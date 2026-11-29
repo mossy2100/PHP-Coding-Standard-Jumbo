@@ -89,3 +89,8 @@ function afterDescription(): void {}
  * Inline: see {@see https://example.com the spec} and {@see \DateTimeImmutable} and {@link Basket::total()}.
  */
 function inline(): void {}
+
+/**
+ * Code in backticks, as in `{@link ...}` and `{@see https://example.com}`, is not an inline tag.
+ */
+function inBackticks(): void {}

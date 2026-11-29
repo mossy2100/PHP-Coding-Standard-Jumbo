@@ -275,7 +275,7 @@ method, property, constant or enum case.
 | `Multiple`                 | A declaration has two docblocks. Not fixed with a comment between them                       |
 | `SpacingBeforeTags`        | Not exactly one blank line between the summary or description and the tags                   |
 | `MissingSummary`           | A declaration's docblock, or the file docblock, has no summary. Not fixed                    |
-| `SummaryFullStop`          | A line of a summary, other than the last, ends with a full stop                              |
+| `SummaryFormat`            | A summary's capital, full stop, blank line after, or inline tag is wrong. Not fixed          |
 | `VarBeforeSummary`         | A property's or constant's docblock starts with `@var`. Fixed if it has a description        |
 | `CodeBlock`                | A code example isn't a fenced block                                                          |
 | `UntaggedFence`            | A fenced code block has no language. Not fixed                                               |
@@ -298,8 +298,9 @@ method, property, constant or enum case.
   which makes it inline.
 - **`MissingSummary`:** a docblock with an `@inheritDoc` tag inherits its summary. A summary needs writing, so it isn't
   fixed.
-- **`SummaryFullStop`:** phpDocumentor ends a summary at a full stop at the end of a line, so the fix adds a blank line
-  after it. If a list comes first, the blank line goes before the list.
+- **`SummaryFormat`:** a summary starts with a capital letter, ends with a full stop, and is followed by a blank line or
+  the end of the docblock, so no line before its last ends with a full stop, where phpDocumentor would end it. It holds
+  no inline tag, outside backticks. It isn't fixed, as a summary that breaks this is often one that was never written.
 - **`VarBeforeSummary`:** the tag's description becomes the summary, and the tag stays only if its type says more than
   the native type, as `list<int>` does for `array`.
 - **`CodeBlock`:** code between `<code>` and `</code>` lines, or `@code` and `@endcode` lines, is fenced where it is.
@@ -314,10 +315,10 @@ Each pass fixes one problem in a docblock, as the fixes rewrite its lines. phpcb
 `RequireOneDocComment`, which had no fix and reported a file docblock followed by a class's. It also replaces
 `Generic.Commenting.DocComment.SpacingBeforeTags` and `Squiz.Commenting.DocCommentAlignment.SpaceAfterStar`, which
 reported cases these rules allow. The comment and summary checks are adapted from PHP-CS-Fixer's `phpdoc_to_comment`,
-`comment_to_phpdoc` and `phpdoc_summary`.
+`comment_to_phpdoc` and `phpdoc_summary`, which adds the full stop instead.
 
-**Auto-fixable:** mostly: all but `ContentAfterClose`, `MissingSummary` and `UntaggedFence`, and a `Multiple` or
-`VarBeforeSummary` whose fix isn't clear.
+**Auto-fixable:** mostly: all but `ContentAfterClose`, `MissingSummary`, `SummaryFormat` and `UntaggedFence`, and a
+`Multiple` or `VarBeforeSummary` whose fix isn't clear.
 
 **Good:**
 

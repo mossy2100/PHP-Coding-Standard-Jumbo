@@ -40,9 +40,23 @@ class DocBlockUnitTest extends AbstractSniffTestCase
                 140 => 1,
             ],
             // Text: no summary, an inline {@inheritDoc} alone, a full stop inside a summary, a list in a summary, the
-            // blank lines before the tags, and a property's docblock starting with @var.
-            'DocBlockUnitTest.2.inc'
-                => [20 => 1, 25 => 1, 30 => 1, 38 => 1, 47 => 1, 55 => 1, 59 => 1, 64 => 1, 69 => 1, 75 => 1],
+            // blank lines before the tags, a property's docblock starting with @var, and a summary in lower case, with
+            // no full stop, and with an inline tag.
+            'DocBlockUnitTest.2.inc' => [
+                20 => 1,
+                25 => 1,
+                30 => 1,
+                38 => 1,
+                47 => 1,
+                55 => 1,
+                59 => 1,
+                64 => 1,
+                69 => 1,
+                75 => 1,
+                80 => 1,
+                85 => 1,
+                90 => 1,
+            ],
             // Code: <code> tags, @code and @endcode, an untagged fence, and @example tags followed by code.
             'DocBlockUnitTest.3.inc' => [21 => 1, 30 => 1, 39 => 1, 48 => 1],
             default => [],

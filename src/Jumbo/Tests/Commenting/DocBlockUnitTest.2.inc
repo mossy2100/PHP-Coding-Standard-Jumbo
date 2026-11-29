@@ -76,4 +76,24 @@ class Text
      * @var int
      */
     public int $noDescription = 0;
+
+    /**
+     * a summary in lower case.
+     */
+    public function lowerCase(): void {}
+
+    /**
+     * A summary with no full stop
+     */
+    public function noFullStop(): void {}
+
+    /**
+     * A summary with an inline {@see Text::inherited()} tag.
+     */
+    public function inlineTag(): void {}
+
+    /**
+     * A summary with an inline tag in backticks, `{@see Text::inherited()}`, which is code.
+     */
+    public function inlineTagInCode(): void {}
 }

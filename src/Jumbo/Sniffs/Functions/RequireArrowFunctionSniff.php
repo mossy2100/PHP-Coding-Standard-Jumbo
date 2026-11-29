@@ -10,8 +10,9 @@ use SlevomatCodingStandard\Helpers\ScopeHelper;
 use SlevomatCodingStandard\Sniffs\Functions\RequireArrowFunctionSniff as SlevomatSniff;
 
 /**
- * Requires an arrow function for a closure whose body is only a `return`, as the parent does, but only where that
- * doesn't change what the code does. The parent converts any such closure, which can change its meaning or break it:
+ * Requires an arrow function for a closure whose body is only a `return`, where that doesn't change what it does.
+ *
+ * The parent sniff converts any such closure, which can change its meaning or break it:
  *
  * - An operator after the closure joins the arrow function's body, so `function () { return 1; } ?? null` becomes
  *   `fn() => 1 ?? null`, which returns `1 ?? null`.

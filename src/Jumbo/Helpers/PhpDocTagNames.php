@@ -17,7 +17,7 @@ namespace Jumbo\Helpers;
 class PhpDocTagNames
 {
     /**
-     * phpDocumentor's tags.
+     * The tags phpDocumentor knows.
      */
     private const array STANDARD_TAGS = [
         'api',
