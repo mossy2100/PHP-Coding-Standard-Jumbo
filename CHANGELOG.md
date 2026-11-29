@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **A docblock on every declaration, in Jumbo (breaking).** The new `Jumbo.Commenting.RequireDocBlock` requires a
+  docblock on every class, interface, trait, enum, property, constant, method and function (`Missing`). A method or
+  property that overrides one in the same file, or has `#[Override]`, gets an `@inheritDoc` docblock, auto-fixed.
+  Enum cases, promoted properties, constants after the first in a run, closures, arrow functions, anonymous classes
+  and property hooks are exempt.
 - **Docblock layout and text, in Jumbo (breaking).** The new `Jumbo.Commenting.DocBlock` puts a declaration's docblock
   over several lines (`MultiLine`) and one tag before a statement on one (`OneLine`), checks a docblock's markers
   (`ContentBeforeClose`, `ContentAfterClose`, `BlankLineAtStart`, `OneLineStars`) and the space after each star

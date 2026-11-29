@@ -693,6 +693,10 @@
          after them, and no stray line among a docblock's tags -->
     <rule ref="Jumbo.Commenting.PhpDocTagOrder"/>
 
+    <!-- A docblock on every class, interface, trait, enum, property, constant, method and function, and @inheritDoc on
+         an override, but not an enum case, a promoted property, a constant in a run, or an anonymous class's members -->
+    <rule ref="Jumbo.Commenting.RequireDocBlock"/>
+
     <!-- No empty comment. Empty // lines between two paragraphs of // lines are allowed. -->
     <rule ref="SlevomatCodingStandard.Commenting.EmptyComment"/>
 

@@ -18,10 +18,19 @@ use function sprintf;
  */
 final class Inventory implements Countable, Stringable
 {
+    /**
+     * A limit on the number of items an inventory holds.
+     */
     public const int MAX_ITEMS = 100, MIN_ITEMS = 0;
 
+    /**
+     * The colors an item can be.
+     */
     public const array COLORS = ['red', 'green', 'blue',];
 
+    /**
+     * The most items for each size of inventory.
+     */
     public const array LIMITS = [
         'small' => 10,
         'medium'  => 50,
@@ -35,10 +44,16 @@ final class Inventory implements Countable, Stringable
      */
     private array $items = [];
 
+    /**
+     * The inventory's name and item count, for display.
+     */
     public string $label {
     get => $this->name . ' (' . count($this) . ')';
     }
 
+    /**
+     * How many times the items have changed.
+     */
     private(set) public int $version = 0;
 
     /**

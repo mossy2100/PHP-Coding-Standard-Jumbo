@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace Vendor;
 
+/**
+ * Examples of expressions laid out by PERCS31.Formatting.ExpressionFormat.
+ */
 class Example
 {
+    /**
+     * Run the examples.
+     */
     public function run(): mixed
     {
         // A condition split at every boolean operator, as PSR12's BooleanOperatorPlacement fix leaves it.

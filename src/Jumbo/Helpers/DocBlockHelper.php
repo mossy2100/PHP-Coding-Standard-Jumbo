@@ -43,8 +43,18 @@ class DocBlockHelper
     public static function findKindAfter(File $phpcsFile, int $end): string
     {
         $tokens = $phpcsFile->getTokens();
-        $skip
-            = [T_WHITESPACE, T_STATIC, T_FINAL, T_ABSTRACT, T_READONLY, T_VAR, ...array_keys(Tokens::SCOPE_MODIFIERS)];
+        // A // comment or phpcs annotation may come between a docblock and what it documents.
+        $skip = [
+            T_WHITESPACE,
+            T_COMMENT,
+            ...array_keys(Tokens::PHPCS_ANNOTATION_TOKENS),
+            T_STATIC,
+            T_FINAL,
+            T_ABSTRACT,
+            T_READONLY,
+            T_VAR,
+            ...array_keys(Tokens::SCOPE_MODIFIERS),
+        ];
         for ($i = ($end + 1); isset($tokens[$i]); $i++) {
             $attributeCloser = $tokens[$i]['code'] === T_ATTRIBUTE ? ($tokens[$i]['attribute_closer'] ?? null) : null;
             if (is_int($attributeCloser)) {
@@ -128,7 +138,15 @@ class DocBlockHelper
     public static function findFunction(File $phpcsFile, int $opener): ?int
     {
         $tokens = $phpcsFile->getTokens();
-        $skip = [T_WHITESPACE, T_STATIC, T_FINAL, T_ABSTRACT, ...array_keys(Tokens::SCOPE_MODIFIERS)];
+        $skip = [
+            T_WHITESPACE,
+            T_COMMENT,
+            ...array_keys(Tokens::PHPCS_ANNOTATION_TOKENS),
+            T_STATIC,
+            T_FINAL,
+            T_ABSTRACT,
+            ...array_keys(Tokens::SCOPE_MODIFIERS),
+        ];
         $closer = $tokens[$opener]['comment_closer'];
         if (!is_int($closer)) {
             return null;

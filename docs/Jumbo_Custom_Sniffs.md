@@ -21,6 +21,7 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.Commenting.PhpDocTagOrder`                          | Order of `@template`, `@param`, `@return` and `@throws`         | Mostly  |
 | `Jumbo.Commenting.PhpDocTags`                              | Docblock tags: names, types, spacing and where they go          | Yes     |
 | `Jumbo.Commenting.Region`                                  | `#region` and `#endregion`: form, pairs, place, blank lines     | Mostly  |
+| `Jumbo.Commenting.RequireDocBlock`                         | A docblock on every declaration, `@inheritDoc` on an override   | Partly  |
 | `Jumbo.Commenting.Todo`                                    | `@todo` and `@fixme`, with a note, at the start of the tags     | Mostly  |
 | `Jumbo.Commenting.TrailingComment`                         | A space between code and a `//` comment after it                | Yes     |
 | `Jumbo.ControlStructures.HeaderLayout`                     | A header on one line if it fits, else split with its condition  | Yes     |
@@ -734,6 +735,61 @@ fix.
  *
  * @param string $label The label.
  */
+```
+
+---
+
+## Jumbo.Commenting.RequireDocBlock
+
+Requires a docblock on every class, interface, trait, enum, property, constant, method and function, reported as
+`Missing`. Constants include global ones. It's a sniff of its own, as many projects don't want a docblock on
+everything.
+
+- **An override:** a method that overrides a parent's or implements an interface's, and a property that redeclares a
+  parent's, gets a docblock holding `@inheritDoc`, which phpDocumentor fills in from the parent's. It counts as an
+  override when the parent class, interface or trait is in the same file, or the method or property has an
+  `#[Override]` attribute.
+- **Anything else** needs a summary written, which says something its name and type don't, so it's reported, not
+  fixed.
+- **Not required:** an enum case, whose name usually says it all, a promoted constructor property, which the
+  constructor's `@param` documents, a constant after the first in a run with no blank line between them, which may
+  share its docblock, a closure, an arrow function, an anonymous class and its members, and a property hook.
+- A `//` comment or a phpcs annotation may come between a docblock and its declaration.
+
+**Why:** PER Coding Style 3.1 has no rule for docblocks, so this is an extra rule. `Squiz.Commenting.ClassComment`,
+`FunctionComment` and `VariableComment` require docblocks with none of these exemptions, and
+`PhpCollective.Commenting.DocBlock` only asks for one where types are missing.
+
+**Auto-fixable:** partly: an override's `@inheritDoc`.
+
+**Good:**
+
+```php
+/**
+ * A child class.
+ */
+final class Child extends Base
+{
+    /**
+     * @inheritDoc
+     */
+    public function describe(): string
+    {
+        return 'child';
+    }
+}
+```
+
+**Bad:**
+
+```php
+final class Child extends Base
+{
+    public function describe(): string
+    {
+        return 'child';
+    }
+}
 ```
 
 ---

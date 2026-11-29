@@ -26,10 +26,11 @@ class RulesetComparisonUnitTest extends TestCase
     private const string FIXTURES = __DIR__ . '/Ruleset';
 
     /**
-     * The option that turns off Squiz.Classes.ClassFileName, for a test that runs Jumbo on a fixture or a temporary
-     * file, whose name never matches the class in it.
+     * The option that turns off Squiz.Classes.ClassFileName, as a temporary file's name never matches the class in it,
+     * and Jumbo.Commenting.RequireDocBlock, for a test of other rules on code with no docblocks.
      */
-    private const string EXCLUDE_CLASS_FILE_NAME = '--exclude=Squiz.Classes.ClassFileName';
+    private const string EXCLUDE_CLASS_FILE_NAME_AND_DOCBLOCK
+        = '--exclude=Squiz.Classes.ClassFileName,Jumbo.Commenting.RequireDocBlock';
 
     #region Tests comparing PERCS31 and Jumbo.
 
@@ -453,7 +454,7 @@ class RulesetComparisonUnitTest extends TestCase
         $last = $this->copyToTempFile(null, "{$header}class Last\n{\n    use First;\n    public int \$a = 1;\n}\n");
         $commented = "{$header}class Commented\n{\n    use First; // The first.\n}\n";
         $commentedFile = $this->copyToTempFile(null, $commented);
-        $args = ['-s', '--standard=Jumbo', '--report=emacs', self::EXCLUDE_CLASS_FILE_NAME];
+        $args = ['-s', '--standard=Jumbo', '--report=emacs', self::EXCLUDE_CLASS_FILE_NAME_AND_DOCBLOCK];
 
         try {
             $result = $this->runTool('phpcs', [...$args, $file]);
