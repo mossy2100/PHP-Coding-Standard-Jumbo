@@ -18,7 +18,7 @@ sections link to it.
 | `Generic.CodeAnalysis.UnnecessaryFinalModifier`                                          | A warning for `final` on a method of a final class             | No      |
 | `Generic.CodeAnalysis.UnusedFunctionParameter`                                           | A warning for an unused parameter                              | No      |
 | `Generic.CodeAnalysis.UselessOverridingMethod`                                           | A warning for a method that only calls its parent              | No      |
-| `Generic.Commenting.DocComment`                                                          | A doc comment's summary, spacing and tag groups                | Partly  |
+| `Generic.Commenting.DocComment`                                                          | A doc comment's blank lines                                    | Partly  |
 | `Generic.Files.ExecutableFile`                                                           | No executable PHP file                                         | No      |
 | `Generic.Metrics.NestingLevel`                                                           | Blocks nested no more than 5 deep                              | No      |
 | `Generic.PHP.DeprecatedFunctions`                                                        | No deprecated native functions                                 | No      |
@@ -56,11 +56,9 @@ sections link to it.
 | `SlevomatCodingStandard.Classes.RequireSelfReference`                                    | `self::`, not the class's own name                             | Yes     |
 | `SlevomatCodingStandard.Classes.RequireSingleLineMethodSignature`                        | A short method signature on one line, through a Jumbo sniff    | Yes     |
 | `SlevomatCodingStandard.Classes.TraitUseOrder`                                           | Trait `use` statements in alphabetical order                   | Yes     |
-| `SlevomatCodingStandard.Commenting.DeprecatedAnnotationDeclaration`                      | The `@deprecated` annotation format                            | No      |
 | `SlevomatCodingStandard.Commenting.EmptyComment`                                         | No empty comments                                              | Yes     |
 | `SlevomatCodingStandard.Commenting.RequireOneDocComment`                                 | One doc comment per declaration                                | No      |
 | `SlevomatCodingStandard.Commenting.RequireOneLineDocComment`                             | A doc comment with one tag on one line                         | Yes     |
-| `SlevomatCodingStandard.Commenting.UselessInheritDocComment`                             | No useless `@inheritDoc` comments                              | Yes     |
 | `SlevomatCodingStandard.ControlStructures.DisallowContinueWithoutIntegerOperandInSwitch` | No `continue` without an operand in a `switch`                 | Yes     |
 | `SlevomatCodingStandard.ControlStructures.LanguageConstructWithParentheses`              | No `echo(...)`, through a Jumbo sniff                          | Yes     |
 | `SlevomatCodingStandard.ControlStructures.RequireNullCoalesceEqualOperator`              | `??=` where possible                                           | Yes     |
@@ -108,7 +106,7 @@ sections link to it.
 | `Squiz.Classes.ClassFileName`                                                            | A file named after its class                                   | No      |
 | `Squiz.Commenting.DocCommentAlignment`                                                   | A docblock's stars lined up, with one space after each         | Yes     |
 | `Squiz.Commenting.EmptyCatchComment`                                                     | A comment in an empty `catch`                                  | No      |
-| `Squiz.Commenting.InlineComment`                                                         | One space after `//`                                           | Yes     |
+| `Squiz.Commenting.InlineComment`                                                         | A space after `//`                                             | Yes     |
 | `Squiz.NamingConventions.ValidFunctionName`                                              | A global function's name in camelCase                          | No      |
 | `Squiz.NamingConventions.ValidVariableName`                                              | `$camelCase` variable, parameter and property names            | No      |
 | `Squiz.Operators.IncrementDecrementUsage`                                                | `$i++`, not `$i += 1`                                          | No      |
@@ -212,13 +210,14 @@ compare signatures, so an override that only widens visibility or narrows a type
 
 ## Generic.Commenting.DocComment
 
-Checks a doc comment's layout. Jumbo includes six codes, each by name, so codes added upstream stay out:
+Checks a doc comment's layout. Jumbo includes four codes, each by name, so codes added upstream stay out:
+`SpacingAfter`, `SpacingBetween`, `SpacingBeforeTags` and `SpacingAfterTagGroup`. They require one blank line between
+the summary, the description and the tags, no more than one after each group of tags, and none after the last line. An
+`@see` that isn't inline is a tag, so it has a blank line before it, as in the description then a blank line then
+`@see`.
 
-- `ShortNotCapital` and `LongNotCapital`: the summary and the description start with a capital letter. Code at the
-  start can go in backticks.
-- `SpacingAfter`, `SpacingBetween`, `SpacingBeforeTags` and `SpacingAfterTagGroup`: one blank line between the
-  summary, the description and the tags, and after each group of tags, and none after the last line. An `@see` that
-  isn't inline is a tag, so it has a blank line before it, as in the description then a blank line then `@see`.
+The case of the first letter of the summary or the description isn't checked, so `ShortNotCapital` and
+`LongNotCapital` are left out.
 
 `ParamNotFirst`, `ParamGroup` and `TagsNotGrouped` are replaced by
 [`Jumbo.Commenting.PhpDocTags`](Jumbo_Custom_Sniffs.md#jumbocommentingphpdoctags), which only requires the `@param`
@@ -551,14 +550,6 @@ Requires a class's trait `use` statements in alphabetical order, ignoring case.
 
 ---
 
-## SlevomatCodingStandard.Commenting.DeprecatedAnnotationDeclaration
-
-Enforces the `@deprecated` annotation format.
-
-**Auto-fixable:** no.
-
----
-
 ## SlevomatCodingStandard.Commenting.EmptyComment
 
 Disallows empty comments.
@@ -579,14 +570,6 @@ Disallows a second doc comment before a declaration. Merge it into the first, at
 
 Requires a doc comment with one tag and no description on one line, as in `/** @var list<int> */`, for every
 declaration and inline `@var`.
-
-**Auto-fixable:** yes.
-
----
-
-## SlevomatCodingStandard.Commenting.UselessInheritDocComment
-
-Disallows useless `@inheritDoc` comments.
 
 **Auto-fixable:** yes.
 
@@ -759,7 +742,8 @@ Enforces proper namespace declaration format.
 
 ## SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly
 
-Requires use statements for all referenced names.
+Requires use statements for all referenced names. With `searchAnnotations` on, that includes class names in
+docblocks, as in `@param Collection $items` and `@throws NotFound`.
 
 **Auto-fixable:** partly. Some of its codes can't be fixed.
 
@@ -991,8 +975,9 @@ Requires a comment in an empty `catch` block, saying why the exception is ignore
 
 ## Squiz.Commenting.InlineComment
 
-Requires one space after `//`, as in `// Text`. Only its `NoSpaceBefore`, `SpacingBefore` and `TabBefore` codes are
-used, so `//Text`, `// Text` and `///` are reported. A `#` comment isn't checked.
+Requires a space after `//`, as in `// Text`. Only its `NoSpaceBefore` and `TabBefore` codes are used, so `//Text`
+and a tab after `//` are reported. More than one space is allowed, for an indented list or other layout, so
+`SpacingBefore` is left out. A `#` comment isn't checked.
 
 **Auto-fixable:** yes.
 

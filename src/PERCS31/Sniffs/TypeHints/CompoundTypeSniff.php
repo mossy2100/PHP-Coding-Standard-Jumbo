@@ -16,6 +16,7 @@ use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
 use PHPCSUtils\Utils\GetTokensAsString;
 use PHPStan\PhpDocParser\Ast\Attribute;
+use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTagValueNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IntersectionTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\NullableTypeNode;
@@ -866,7 +867,7 @@ class CompoundTypeSniff implements Sniff
      * order, and repeated and redundant types.
      *
      * @param File $phpcsFile The file being scanned.
-     * @param Annotation<\PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTagValueNode> $annotation The tag it's in.
+     * @param Annotation<PhpDocTagValueNode> $annotation The tag it's in.
      * @param IntersectionTypeNode|UnionTypeNode $node The type.
      * @param list<array{string, int, int}> $docTokens The doc comment's tokens, as parsed.
      * @return bool True if any report is to be fixed now.

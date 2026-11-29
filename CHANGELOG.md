@@ -714,6 +714,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **Class names in docblocks are imported, in Jumbo (breaking).**
+  `SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly` now has `searchAnnotations` on, so a fully qualified name
+  in a docblock, as in `@throws \App\Errors\NotFound`, is reported, and fixed to the short name with a `use` import.
+- **More than one space after `//`, in Jumbo.** `Squiz.Commenting.InlineComment.SpacingBefore` is no longer included,
+  so `//   - recount the items.`, for an indented list, passes.
 - **`PERCS31.NamingConventions.UpperCaseConstantName` merged into `ValidConstantName` (breaking).**
   `PERCS31.NamingConventions.ValidConstantName` now makes both checks: the case, with the old sniff's codes
   (`ConstantNotUpperCase`, `ConstantNotUpperSnakeCase`, `EnumConstantNotPascalCase` and `EnumConstantInvalidCase`)
@@ -899,6 +904,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Removed
 
+- **`SlevomatCodingStandard.Commenting.DeprecatedAnnotationDeclaration`, from Jumbo.** A `@deprecated` tag no longer
+  needs a description.
+- **`SlevomatCodingStandard.Commenting.UselessInheritDocComment`, from Jumbo.** It deleted a docblock holding only
+  `@inheritDoc`, which is how an overriding method documents itself.
+- **`Generic.Commenting.DocComment`'s `ShortNotCapital` and `LongNotCapital` codes, from Jumbo.** The case of the first
+  letter of a summary or description isn't checked.
 - **`SlevomatCodingStandard.ControlStructures.RequireMultiLineTernaryOperator`, from Jumbo.**
   `PERCS31.Formatting.ExpressionFormat` now splits a long ternary into its three lines, with the expression around it.
 - **`SlevomatCodingStandard.Functions.RequireSingleLineCall`, from Jumbo.** `PERCS31.Formatting.ExpressionFormat` now
