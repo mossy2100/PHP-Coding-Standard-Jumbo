@@ -35,18 +35,15 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class CompoundNamespaceLayoutSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_FIRST_NAME_LINE = 'FirstNameLine';
-
     public const string CODE_NAME_NOT_ON_OWN_LINE = 'NameNotOnOwnLine';
-
     public const string CODE_CLOSER_LINE = 'CloserLine';
-
     public const string CODE_SPACE_AFTER_OPEN_BRACE = 'SpaceAfterOpenBrace';
-
     public const string CODE_SPACE_BEFORE_CLOSE_BRACE = 'SpaceBeforeCloseBrace';
-
     public const string CODE_NAME_INDENT = 'NameIndent';
-
     public const string CODE_BLANK_LINE = 'BlankLine';
 
     /**

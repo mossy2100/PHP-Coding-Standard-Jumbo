@@ -57,10 +57,11 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class MultiLineFunctionDeclarationSniff extends SquizSniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_BLANK_LINE = 'BlankLine';
-
     public const string CODE_BLANK_LINE_BEFORE_CLOSE_BRACKET = 'BlankLineBeforeCloseBracket';
-
     public const string CODE_PARAMETER_INDENT = 'ParameterIndent';
 
     /**

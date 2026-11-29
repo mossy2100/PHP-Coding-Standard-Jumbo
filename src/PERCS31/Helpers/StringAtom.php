@@ -10,8 +10,10 @@ namespace PERCS31\Helpers;
  */
 readonly class StringAtom
 {
+    /**
+     * The kinds of atom: text, a character or an escape sequence, or an interpolated variable.
+     */
     public const string TEXT = 'text';
-
     public const string VARIABLE = 'variable';
 
     /**

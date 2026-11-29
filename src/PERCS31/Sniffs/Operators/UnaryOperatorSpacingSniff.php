@@ -35,6 +35,9 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class UnaryOperatorSpacingSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_WHITESPACE_AFTER = 'WhitespaceAfter';
 
     /**

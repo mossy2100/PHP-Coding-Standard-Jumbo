@@ -46,16 +46,14 @@ use PHPCSUtils\Utils\UseStatements;
  */
 class TraitUseBlockSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_SPACE_AFTER_MODIFIER = 'SpaceAfterModifier';
-
     public const string CODE_STATEMENT_ON_OPEN_BRACE_LINE = 'StatementOnOpenBraceLine';
-
     public const string CODE_CLOSE_BRACE_NOT_ON_OWN_LINE = 'CloseBraceNotOnOwnLine';
-
     public const string CODE_BLANK_LINE = 'BlankLine';
-
     public const string CODE_NO_BLANK_LINE_AFTER_USE = 'NoBlankLineAfterUse';
-
     public const string CODE_BLANK_LINE_BETWEEN_USES = 'BlankLineBetweenUses';
 
     /**

@@ -24,10 +24,11 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  */
 class TodoSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_FORMAT = 'Format';
-
     public const string CODE_NOT_IN_TAGS = 'NotInTags';
-
     public const string CODE_MISSING_NOTE = 'MissingNote';
 
     /**

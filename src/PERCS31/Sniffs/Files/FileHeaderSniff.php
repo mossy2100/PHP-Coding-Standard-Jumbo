@@ -67,10 +67,11 @@ use PHPCSUtils\Utils\UseStatements;
  */
 class FileHeaderSniff extends Psr12Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_STRICT_TYPES_NOT_ON_FIRST_LINE = 'StrictTypesNotOnFirstLine';
-
     public const string CODE_IMPORT_AFTER_CODE = 'ImportAfterCode';
-
     public const string CODE_BLANK_LINE_IN_DOCBLOCK = 'SpacingInsideDocblockBlock';
 
     /**

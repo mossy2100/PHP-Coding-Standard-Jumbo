@@ -28,10 +28,11 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class ArrowFunctionSpacingSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_SPACE_BEFORE = 'SpaceBefore';
-
     public const string CODE_LINE_BREAK_AFTER_FN = 'LineBreakAfterFn';
-
     public const string CODE_BLANK_LINE_BEFORE_ARROW = 'BlankLineBeforeArrow';
 
     /**

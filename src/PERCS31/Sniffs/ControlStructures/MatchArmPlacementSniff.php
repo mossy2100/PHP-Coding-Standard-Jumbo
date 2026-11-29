@@ -27,8 +27,10 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class MatchArmPlacementSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_NOT_ON_OWN_LINE = 'NotOnOwnLine';
-
     public const string CODE_CONDITION_NOT_ON_OWN_LINE = 'ConditionNotOnOwnLine';
 
     /**

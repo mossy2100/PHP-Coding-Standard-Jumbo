@@ -27,6 +27,9 @@ use PhpCollective\Sniffs\Testing\AssertPrimitivesSniff;
  */
 class RequireDedicatedAssertionsSniff extends AssertPrimitivesSniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_DEDICATED_ASSERTION = 'DedicatedAssertion';
 
     /**

@@ -46,8 +46,10 @@ use PHPCSUtils\Tokens\Collections;
  */
 class ClassInstantiationParenthesesSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_UNNECESSARY = 'NewWithUnnecessaryParentheses';
-
     public const string CODE_MISSING_PARENTHESES = 'MissingParentheses';
 
     /**

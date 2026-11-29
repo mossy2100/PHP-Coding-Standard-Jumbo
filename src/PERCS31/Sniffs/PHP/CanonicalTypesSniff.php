@@ -35,8 +35,10 @@ use Throwable;
  */
 class CanonicalTypesSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_LONG_NAME = 'LongName';
-
     public const string CODE_NOT_LOWER_CASE = 'NotLowerCase';
 
     /**

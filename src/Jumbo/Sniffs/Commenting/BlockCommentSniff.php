@@ -28,14 +28,13 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class BlockCommentSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_CLOSER_NOT_ALIGNED = 'CloserNotAligned';
-
     public const string CODE_CONTENT_INDENT = 'ContentIndent';
-
     public const string CODE_SPACING_INSIDE = 'SpacingInside';
-
     public const string CODE_SPACING_BEFORE = 'SpacingBefore';
-
     public const string CODE_SPACING_AFTER = 'SpacingAfter';
 
     /**

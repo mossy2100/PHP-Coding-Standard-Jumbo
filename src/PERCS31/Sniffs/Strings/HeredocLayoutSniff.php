@@ -33,8 +33,10 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class HeredocLayoutSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_INDENT = 'Indent';
-
     public const string CODE_NOT_ON_CONTEXT_LINE = 'NotOnContextLine';
 
     /**

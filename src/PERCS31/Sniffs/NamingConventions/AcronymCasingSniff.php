@@ -41,6 +41,9 @@ use PHPCSUtils\Utils\Variables;
  */
 class AcronymCasingSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_ACRONYM_NOT_LIKE_WORD = 'AcronymNotLikeWord';
 
     /**

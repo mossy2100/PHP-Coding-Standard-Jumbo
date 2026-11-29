@@ -26,6 +26,9 @@ use PhpCollective\Sniffs\ControlStructures\ControlStructureEmptyStatementSniff a
  */
 class ControlStructureEmptyStatementSniff extends PhpCollectiveSniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_EMPTY_STATEMENT = 'EmptyStatement';
 
     /**

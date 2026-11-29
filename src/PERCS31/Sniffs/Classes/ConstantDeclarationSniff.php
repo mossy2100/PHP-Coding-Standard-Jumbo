@@ -37,12 +37,12 @@ use SlevomatCodingStandard\Sniffs\Classes\DisallowMultiConstantDefinitionSniff;
  */
 class ConstantDeclarationSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_SPACE_AFTER_CONST = 'SpaceAfterConst';
-
     public const string CODE_SPACE_AFTER_TYPE = 'SpaceAfterType';
-
     public const string CODE_SPACE_AFTER_CASE = 'SpaceAfterCase';
-
     public const string CODE_MULTI_CONSTANT = 'DisallowedMultiConstantDefinition';
 
     /**

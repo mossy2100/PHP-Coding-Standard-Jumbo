@@ -35,32 +35,22 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class FunctionCallsSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_CAST_FUNCTION = 'CastFunction';
-
     public const string CODE_SET_TYPE = 'SetType';
-
     public const string CODE_FUNCTION_ALIAS = 'FunctionAlias';
-
     public const string CODE_DEDICATED_INI_FUNCTION = 'DedicatedIniFunction';
-
     public const string CODE_MODERN_STRING_FUNCTION = 'ModernStringFunction';
-
     public const string CODE_ARRAY_FIRST_LAST = 'ArrayFirstLast';
-
     public const string CODE_STRING_LENGTH = 'StringLength';
-
     public const string CODE_ARRAY_PUSH = 'ArrayPush';
-
     public const string CODE_IMPLODE_SEPARATOR = 'ImplodeSeparator';
-
     public const string CODE_USELESS_SPRINTF = 'UselessSprintf';
-
     public const string CODE_USELESS_PRINTF = 'UselessPrintf';
-
     public const string CODE_POW = 'Pow';
-
     public const string CODE_CALL_USER_FUNC = 'CallUserFunc';
-
     public const string CODE_FOPEN_TEXT_MODE = 'FopenTextMode';
 
     /**

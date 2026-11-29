@@ -32,6 +32,9 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class PropertyDeclarationSniff extends Psr2Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_LEADING_UNDERSCORE = 'LeadingUnderscore';
 
     /**

@@ -25,6 +25,9 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class BodyOnNextLineSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_NEWLINE_AFTER_OPEN_BRACE = 'NewlineAfterOpenBrace';
 
     /**

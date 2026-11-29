@@ -51,38 +51,25 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class PropertyHooksSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_OPENER_NOT_ON_SAME_LINE = 'OpenerNotOnSameLine';
-
     public const string CODE_SPACE_BEFORE_OPENER = 'SpaceBeforeOpener';
-
     public const string CODE_CLOSER_NOT_ON_OWN_LINE = 'CloserNotOnOwnLine';
-
     public const string CODE_ARROW_SPACING = 'ArrowSpacing';
-
     public const string CODE_BODY_NOT_ON_SAME_LINE = 'BodyNotOnSameLine';
-
     public const string CODE_INLINE_SPACING = 'InlineSpacing';
-
     public const string CODE_BODILESS_LAYOUT = 'BodilessLayout';
-
     public const string CODE_SPACE_BEFORE_SEMICOLON = 'SpaceBeforeSemicolon';
-
     public const string CODE_HOOK_NOT_ON_OWN_LINE = 'HookNotOnOwnLine';
-
     public const string CODE_HOOK_BODY_NOT_ON_NEW_LINE = 'HookBodyNotOnNewLine';
-
     public const string CODE_HOOK_CLOSER_NOT_ON_OWN_LINE = 'HookCloserNotOnOwnLine';
-
     public const string CODE_SPACE_BEFORE_HOOK_BRACE = 'SpaceBeforeHookBrace';
-
     public const string CODE_TOO_MANY_BLANK_LINES_BETWEEN_HOOKS = 'TooManyBlankLinesBetweenHooks';
-
     public const string CODE_SPACE_BEFORE_HOOK_PARAMETERS = 'SpaceBeforeHookParameters';
-
     public const string CODE_SPACE_INSIDE_HOOK_PARAMETERS = 'SpaceInsideHookParameters';
-
     public const string CODE_HOOK_ORDER = 'HookOrder';
-
     public const string CODE_TOO_COMPLEX = 'TooComplex';
 
     /**

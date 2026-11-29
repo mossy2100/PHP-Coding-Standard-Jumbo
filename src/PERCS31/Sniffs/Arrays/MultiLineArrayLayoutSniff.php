@@ -47,8 +47,10 @@ use PHPCSUtils\Utils\PassedParameters;
  */
 class MultiLineArrayLayoutSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_OWN_LINE = 'OwnLine';
-
     public const string CODE_VALUE_NO_NEWLINE = 'ValueNoNewline';
 
     /**

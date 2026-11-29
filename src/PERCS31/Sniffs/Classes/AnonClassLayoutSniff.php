@@ -30,6 +30,9 @@ use PHP_CodeSniffer\Standards\Generic\Sniffs\Classes\OpeningBraceSameLineSniff a
  */
 class AnonClassLayoutSniff extends GenericSniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_SPACE_AFTER_ARGUMENTS = 'SpaceAfterArguments';
 
     /**

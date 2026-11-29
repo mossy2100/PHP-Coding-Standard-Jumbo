@@ -27,12 +27,12 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  */
 class RegionSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_MARKER = 'Marker';
-
     public const string CODE_UNMATCHED = 'Unmatched';
-
     public const string CODE_PLACEMENT = 'Placement';
-
     public const string CODE_BLANK_LINES = 'BlankLines';
 
     /**

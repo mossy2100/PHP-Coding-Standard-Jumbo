@@ -37,36 +37,24 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  */
 class DocBlockSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_MULTI_LINE = 'MultiLine';
-
     public const string CODE_ONE_LINE = 'OneLine';
-
     public const string CODE_CONTENT_BEFORE_CLOSE = 'ContentBeforeClose';
-
     public const string CODE_CONTENT_AFTER_CLOSE = 'ContentAfterClose';
-
     public const string CODE_BLANK_LINE_AT_START = 'BlankLineAtStart';
-
     public const string CODE_ONE_LINE_STARS = 'OneLineStars';
-
     public const string CODE_STAR_SPACING = 'StarSpacing';
-
     public const string CODE_TEXT_ONLY_IN_BODY = 'TextOnlyInBody';
-
     public const string CODE_COMMENT_BEFORE_DECLARATION = 'CommentBeforeDeclaration';
-
     public const string CODE_MULTIPLE = 'Multiple';
-
     public const string CODE_SPACING_BEFORE_TAGS = 'SpacingBeforeTags';
-
     public const string CODE_MISSING_SUMMARY = 'MissingSummary';
-
     public const string CODE_SUMMARY_FULL_STOP = 'SummaryFullStop';
-
     public const string CODE_VAR_BEFORE_SUMMARY = 'VarBeforeSummary';
-
     public const string CODE_CODE_BLOCK = 'CodeBlock';
-
     public const string CODE_UNTAGGED_FENCE = 'UntaggedFence';
 
     /**

@@ -21,8 +21,10 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  */
 class IntegerLiteralSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_OCTAL_PREFIX = 'OctalPrefix';
-
     public const string CODE_LITERAL_CASE = 'LiteralCase';
 
     /**

@@ -32,12 +32,12 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class MatchArmWrapIndentSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_INDENT = 'Indent';
-
     public const string CODE_SHOULD_BE_SINGLE_LINE = 'ShouldBeSingleLine';
-
     public const string CODE_CONDITION_INDENT = 'ConditionIndent';
-
     public const string CODE_ARROW_NOT_ON_OWN_LINE = 'ArrowNotOnOwnLine';
 
     /**

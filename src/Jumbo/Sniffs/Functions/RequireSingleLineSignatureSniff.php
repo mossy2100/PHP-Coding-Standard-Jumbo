@@ -20,6 +20,9 @@ use PHPCSUtils\Utils\Scopes;
  */
 class RequireSingleLineSignatureSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_SHOULD_BE_SINGLE_LINE = 'ShouldBeSingleLine';
 
     /**

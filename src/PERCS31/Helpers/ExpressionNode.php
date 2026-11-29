@@ -26,20 +26,16 @@ use PHP_CodeSniffer\Files\File;
  */
 readonly class ExpressionNode
 {
+    /**
+     * The kinds of node, as described above.
+     */
     public const string OPERAND = 'operand';
-
     public const string GROUP = 'group';
-
     public const string LEVEL = 'level';
-
     public const string CALL = 'call';
-
     public const string BODY = 'body';
-
     public const string LIST = 'list';
-
     public const string TERNARY = 'ternary';
-
     public const string CHAIN = 'chain';
 
     /**

@@ -61,16 +61,14 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class ExpressionFormatSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_SHOULD_BE_SINGLE_LINE = 'ShouldBeSingleLine';
-
     public const string CODE_INCORRECT_SPLIT = 'IncorrectSplit';
-
     public const string CODE_TOO_LONG = 'TooLong';
-
     public const string CODE_INCORRECT_STRING_FORMAT = 'IncorrectStringFormat';
-
     public const string CODE_USE_HEREDOC = 'UseHeredoc';
-
     public const string CODE_UNNECESSARY_STRING_CONVERSION = 'UnnecessaryStringConversion';
 
     /**

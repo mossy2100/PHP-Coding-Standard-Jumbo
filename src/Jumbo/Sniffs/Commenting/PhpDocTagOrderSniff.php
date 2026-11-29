@@ -33,26 +33,19 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  */
 class PhpDocTagOrderSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_TEMPLATE_NOT_FIRST = 'TemplateNotFirst';
-
     public const string CODE_PARAM_ORDER = 'ParamOrder';
-
     public const string CODE_PARAMS_NOT_TOGETHER = 'ParamsNotTogether';
-
     public const string CODE_RETURN_NOT_AFTER_PARAMS = 'ReturnNotAfterParams';
-
     public const string CODE_RETURN_NOT_TOGETHER = 'ReturnNotTogether';
-
     public const string CODE_THROWS_NOT_AFTER_RETURN = 'ThrowsNotAfterReturn';
-
     public const string CODE_THROWS_NOT_TOGETHER = 'ThrowsNotTogether';
-
     public const string CODE_BLOCK_NOT_TOGETHER = 'BlockNotTogether';
-
     public const string CODE_BLANK_LINE_IN_GROUP = 'BlankLineInGroup';
-
     public const string CODE_BLANK_LINE_AROUND_BLOCK = 'BlankLineAroundBlock';
-
     public const string CODE_STRAY_TEXT = 'StrayText';
 
     /**

@@ -26,12 +26,12 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class RemoveUselessCodeSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_NULLSAFE_THIS = 'NullsafeThis';
-
     public const string CODE_BINARY_STRING = 'BinaryString';
-
     public const string CODE_UNNEEDED_BRACES = 'UnneededBraces';
-
     public const string CODE_USELESS_RETURN = 'UselessReturn';
 
     /**

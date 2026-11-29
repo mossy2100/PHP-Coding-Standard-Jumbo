@@ -54,6 +54,9 @@ use PHPCSUtils\Utils\Conditions;
  */
 class ConsistentIndentSniff extends PhpCollectiveSniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_COMMENT = 'Comment';
 
     /**

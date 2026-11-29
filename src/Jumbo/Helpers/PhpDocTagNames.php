@@ -16,6 +16,9 @@ namespace Jumbo\Helpers;
  */
 class PhpDocTagNames
 {
+    /**
+     * phpDocumentor's tags.
+     */
     private const array STANDARD_TAGS = [
         'api',
         'author',
@@ -49,6 +52,9 @@ class PhpDocTagNames
         'version',
     ];
 
+    /**
+     * The static analysis tags, without their `phpstan-` or `psalm-` prefix.
+     */
     private const array STATIC_ANALYSIS_TAGS = [
         'api',
         'allow-private-mutation',
@@ -100,6 +106,9 @@ class PhpDocTagNames
         'yield',
     ];
 
+    /**
+     * PHPUnit's annotations.
+     */
     private const array PHPUNIT_TAGS = [
         'author',
         'after',

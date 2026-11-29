@@ -36,6 +36,9 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class DisallowInvisibleCharactersSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_INVISIBLE_CHARACTER = 'InvisibleCharacter';
 
     /**

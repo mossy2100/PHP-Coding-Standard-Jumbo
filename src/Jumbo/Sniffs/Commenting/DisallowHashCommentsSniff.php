@@ -21,6 +21,9 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  */
 class DisallowHashCommentsSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_HASH_COMMENT = 'HashComment';
 
     /**

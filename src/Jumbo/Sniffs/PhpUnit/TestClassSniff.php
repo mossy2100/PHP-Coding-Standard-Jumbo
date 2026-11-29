@@ -32,10 +32,11 @@ use SlevomatCodingStandard\Helpers\DocCommentHelper;
  */
 class TestClassSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_ANNOTATION = 'Annotation';
-
     public const string CODE_TEST_ANNOTATION = 'TestAnnotation';
-
     public const string CODE_HOOK_VISIBILITY = 'HookVisibility';
 
     /**

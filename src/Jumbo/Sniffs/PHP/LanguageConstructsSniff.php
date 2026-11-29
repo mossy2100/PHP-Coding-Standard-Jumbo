@@ -26,12 +26,12 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class LanguageConstructsSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_DIE_ALIAS = 'DieAlias';
-
     public const string CODE_PRINT_STATEMENT = 'PrintStatement';
-
     public const string CODE_CONSECUTIVE_ISSETS = 'ConsecutiveIssets';
-
     public const string CODE_CONSECUTIVE_UNSETS = 'ConsecutiveUnsets';
 
     /**

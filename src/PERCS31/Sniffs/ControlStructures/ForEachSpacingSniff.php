@@ -25,12 +25,12 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  */
 class ForEachSpacingSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_SPACING_BEFORE_AS = 'SpacingBeforeAs';
-
     public const string CODE_SPACING_AFTER_AS = 'SpacingAfterAs';
-
     public const string CODE_SPACING_BEFORE_ARROW = 'SpacingBeforeArrow';
-
     public const string CODE_SPACING_AFTER_ARROW = 'SpacingAfterArrow';
 
     /**

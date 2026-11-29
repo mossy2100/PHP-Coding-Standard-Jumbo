@@ -19,6 +19,9 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  */
 class TrailingCommentSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_NO_SPACE_BEFORE = 'NoSpaceBefore';
 
     /**

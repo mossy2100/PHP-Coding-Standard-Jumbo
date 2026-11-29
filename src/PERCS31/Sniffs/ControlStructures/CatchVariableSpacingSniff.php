@@ -23,6 +23,9 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class CatchVariableSpacingSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_SPACE_BEFORE_VARIABLE = 'SpaceBeforeVariable';
 
     /**

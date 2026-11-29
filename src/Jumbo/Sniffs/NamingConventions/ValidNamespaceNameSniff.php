@@ -20,6 +20,9 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class ValidNamespaceNameSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_NON_ASCII = 'NonAscii';
 
     /**

@@ -21,8 +21,10 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class SimplifyForLoopSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_CAN_SIMPLIFY = 'CanSimplify';
-
     public const string CODE_INFINITE = 'Infinite';
 
     /**

@@ -22,6 +22,9 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class ValidClassNameSniff extends SquizSniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_NOT_PASCAL_CASE = 'NotPascalCase';
 
     /**

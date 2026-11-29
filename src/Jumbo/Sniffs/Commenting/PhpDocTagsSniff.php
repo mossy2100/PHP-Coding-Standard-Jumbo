@@ -83,54 +83,33 @@ use Throwable;
  */
 class PhpDocTagsSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_CASING = 'Casing';
-
     public const string CODE_ALIAS = 'Alias';
-
     public const string CODE_INLINE_FORMAT = 'InlineFormat';
-
     public const string CODE_UNKNOWN_PARAM = 'UnknownParam';
-
     public const string CODE_DUPLICATE_PARAM = 'DuplicateParam';
-
     public const string CODE_PARAM_TYPE_MISMATCH = 'ParamTypeMismatch';
-
     public const string CODE_RETURN_TYPE_MISMATCH = 'ReturnTypeMismatch';
-
     public const string CODE_MISSING_TYPE = 'MissingType';
-
     public const string CODE_SPACING = 'Spacing';
-
     public const string CODE_SELF_REFERENCE = 'SelfReference';
-
     public const string CODE_VAR_TYPE_MISMATCH = 'VarTypeMismatch';
-
     public const string CODE_VAR_NAME = 'VarName';
-
     public const string CODE_VAR_NAME_ORDER = 'VarNameOrder';
-
     public const string CODE_VAR_IN_BLOCK_COMMENT = 'VarInBlockComment';
-
     public const string CODE_INHERIT_DOC_ALONE = 'InheritDocAlone';
-
     public const string CODE_INHERIT_DOC_IN_TAGS = 'InheritDocInTags';
-
     public const string CODE_VAR_MISPLACED = 'VarMisplaced';
-
     public const string CODE_PARAM_MISPLACED = 'ParamMisplaced';
-
     public const string CODE_THROWS_MISPLACED = 'ThrowsMisplaced';
-
     public const string CODE_CLASS_TAG_MISPLACED = 'ClassTagMisplaced';
-
     public const string CODE_MISSING_DEPRECATED = 'MissingDeprecated';
-
     public const string CODE_EXAMPLE_TARGET = 'ExampleTarget';
-
     public const string CODE_SEE_URL = 'SeeUrl';
-
     public const string CODE_LINK_NOT_URL = 'LinkNotUrl';
-
     public const string CODE_SEE_AFTER_DESCRIPTION = 'SeeAfterDescription';
 
     /**

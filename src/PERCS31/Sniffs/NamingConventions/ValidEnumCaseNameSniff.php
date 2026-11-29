@@ -23,6 +23,9 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class ValidEnumCaseNameSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_NOT_PASCAL_CASE = 'NotPascalCase';
 
     /**

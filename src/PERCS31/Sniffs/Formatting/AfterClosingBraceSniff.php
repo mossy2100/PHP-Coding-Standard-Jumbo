@@ -44,8 +44,10 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class AfterClosingBraceSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_STATEMENT_AFTER = 'StatementAfter';
-
     public const string CODE_COMMENT_AFTER = 'CommentAfter';
 
     /**

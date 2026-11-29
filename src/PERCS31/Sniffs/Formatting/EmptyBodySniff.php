@@ -37,8 +37,10 @@ use PHPCSUtils\Utils\MessageHelper;
  */
 class EmptyBodySniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_NOT_ABBREVIATED = 'NotAbbreviated';
-
     public const string CODE_CLOSURE_NOT_ARROW_FUNCTION = 'ClosureNotArrowFunction';
 
     /**

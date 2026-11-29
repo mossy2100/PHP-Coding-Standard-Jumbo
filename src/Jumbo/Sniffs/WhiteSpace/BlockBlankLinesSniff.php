@@ -25,8 +25,10 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  */
 class BlockBlankLinesSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_AFTER_OPENING_BRACE = 'AfterOpeningBrace';
-
     public const string CODE_BEFORE_CLOSING_BRACE = 'BeforeClosingBrace';
 
     /**

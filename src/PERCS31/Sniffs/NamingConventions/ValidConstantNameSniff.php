@@ -32,17 +32,17 @@ use PHPCSUtils\Utils\TextStrings;
  */
 class ValidConstantNameSniff extends GenericSniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_UNDERSCORE = 'Underscore';
 
     /**
      * The parent's code for a constant made with define(), used here for a global const too.
      */
     public const string CODE_CONSTANT_NOT_UPPER_CASE = 'ConstantNotUpperCase';
-
     public const string CODE_CONSTANT_NOT_UPPER_SNAKE_CASE = 'ConstantNotUpperSnakeCase';
-
     public const string CODE_ENUM_CONSTANT_NOT_PASCAL_CASE = 'EnumConstantNotPascalCase';
-
     public const string CODE_ENUM_CONSTANT_INVALID_CASE = 'EnumConstantInvalidCase';
 
     /**

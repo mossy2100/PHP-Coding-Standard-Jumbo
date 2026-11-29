@@ -47,8 +47,10 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class FunctionCallLayoutSniff extends Psr2Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_BLANK_LINE = 'BlankLine';
-
     public const string CODE_BLANK_LINE_BEFORE_CLOSE_BRACKET = 'BlankLineBeforeCloseBracket';
 
     /**

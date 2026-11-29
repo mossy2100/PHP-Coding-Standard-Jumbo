@@ -19,6 +19,9 @@ use PHPCSUtils\Utils\Scopes;
  */
 class EnumMemberVisibilitySniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_PROTECTED = 'Protected';
 
     /**

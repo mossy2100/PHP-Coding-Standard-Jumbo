@@ -16,6 +16,9 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  */
 class RequireBracedVariablesSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_MISSING_BRACES = 'MissingBraces';
 
     /**

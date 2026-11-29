@@ -31,6 +31,9 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class RequireSingleLineStatementSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_SHOULD_BE_SINGLE_LINE = 'ShouldBeSingleLine';
 
     /**

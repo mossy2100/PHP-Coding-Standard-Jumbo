@@ -24,6 +24,9 @@ use PHPCSUtils\Utils\PassedParameters;
  */
 class ElementCommaSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_NOT_ON_ELEMENT_LINE = 'NotOnElementLine';
 
     /**

@@ -28,8 +28,10 @@ use SlevomatCodingStandard\Helpers\UseStatementHelper;
  */
 class MemberModifiersSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_PROTECTED_TO_PRIVATE = 'ProtectedToPrivate';
-
     public const string CODE_STATIC_PRIVATE_METHOD = 'StaticPrivateMethod';
 
     /**

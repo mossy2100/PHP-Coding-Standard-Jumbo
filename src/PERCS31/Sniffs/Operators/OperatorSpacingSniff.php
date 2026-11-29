@@ -64,6 +64,9 @@ use PHPCSUtils\Utils\Parentheses;
  */
 class OperatorSpacingSniff extends SquizSniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_SPLIT_SHORT_TERNARY = 'SplitShortTernary';
 
     /**

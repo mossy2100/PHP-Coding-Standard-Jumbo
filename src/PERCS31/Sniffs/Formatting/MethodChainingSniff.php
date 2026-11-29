@@ -40,12 +40,12 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class MethodChainingSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_FIRST_METHOD_ON_SAME_LINE = 'FirstMethodOnSameLine';
-
     public const string CODE_OPERATOR_AT_END_OF_LINE = 'OperatorAtEndOfLine';
-
     public const string CODE_INDENT = 'Indent';
-
     public const string CODE_BLANK_LINE_BEFORE_FIRST_METHOD = 'BlankLineBeforeFirstMethod';
 
     /**

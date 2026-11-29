@@ -17,6 +17,9 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class RequireSingleLineClassHeaderSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_SHOULD_BE_SINGLE_LINE = 'ShouldBeSingleLine';
 
     /**

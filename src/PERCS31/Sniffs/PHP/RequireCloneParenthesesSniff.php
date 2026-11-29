@@ -27,8 +27,10 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class RequireCloneParenthesesSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_MISSING = 'Missing';
-
     public const string CODE_PART_OF_OPERAND = 'PartOfOperand';
 
     /**

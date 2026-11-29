@@ -23,6 +23,9 @@ use PHPCSUtils\Utils\Lists;
  */
 class ArrayBracketSpacingSniff extends PhpCollectiveSniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_BLANK_LINE_AFTER_OPENER = 'BlankLineAfterOpener';
 
     /**

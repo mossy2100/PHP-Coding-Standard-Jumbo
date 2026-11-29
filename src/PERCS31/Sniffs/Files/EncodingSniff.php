@@ -20,6 +20,9 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  */
 class EncodingSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_NOT_UTF8 = 'NotUtf8';
 
     /**

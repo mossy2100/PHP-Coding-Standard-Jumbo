@@ -45,30 +45,21 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class SwitchDeclarationSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_MISSING_TERMINATOR = 'MissingTerminator';
-
     public const string CODE_MULTI_LINE_CONDITION_PARENTHESES = 'MultiLineConditionParentheses';
-
     public const string CODE_MULTI_LINE_CONDITION_CLOSER = 'MultiLineConditionCloser';
-
     public const string CODE_MULTI_LINE_CONDITION_FIRST_LINE = 'MultiLineConditionFirstLine';
-
     public const string CODE_MULTI_LINE_CONDITION_INDENT = 'MultiLineConditionIndent';
-
     public const string CODE_MULTI_LINE_CONDITION_CLOSER_INDENT = 'MultiLineConditionCloserIndent';
-
     public const string CODE_TERMINATING_COMMENT = 'TerminatingComment';
-
     public const string CODE_CASE_BODY_IN_BRACES = 'CaseBodyInBraces';
-
     public const string CODE_MISSING_COLON = 'MissingColon';
-
     public const string CODE_STATEMENT_ON_LABEL_LINE = 'StatementOnLabelLine';
-
     public const string CODE_SPACING_AFTER_CASE = 'SpacingAfterCase';
-
     public const string CODE_BREAK_NOT_NEW_LINE = 'BreakNotNewLine';
-
     public const string CODE_BREAK_INDENT = 'BreakIndent';
 
     /**

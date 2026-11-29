@@ -32,8 +32,10 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class ClassDeclarationSniff extends Psr2Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_INTERFACE_NOT_ON_OWN_LINE = 'InterfaceNotOnOwnLine';
-
     public const string CODE_BLANK_LINE_AFTER_OPEN_BRACE = 'BlankLineAfterOpenBrace';
 
     /**

@@ -82,12 +82,12 @@ use SlevomatCodingStandard\Helpers\TernaryOperatorHelper;
  */
 class OperatorPlacementSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_AT_END_OF_LINE = 'AtEndOfLine';
-
     public const string CODE_INDENT = 'Indent';
-
     public const string CODE_TERNARY_LAYOUT = 'TernaryLayout';
-
     public const string CODE_BLANK_LINE_IN_TERNARY = 'BlankLineInTernary';
 
     /**

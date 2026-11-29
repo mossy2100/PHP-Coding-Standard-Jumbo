@@ -20,8 +20,10 @@ use PHPCSUtils\Utils\ObjectDeclarations;
  */
 class MagicMethodsSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_MISSING_STRINGABLE = 'MissingStringable';
-
     public const string CODE_SLEEP_WAKEUP = 'SleepWakeup';
 
     /**

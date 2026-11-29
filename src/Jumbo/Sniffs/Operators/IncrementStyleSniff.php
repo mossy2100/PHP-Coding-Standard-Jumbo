@@ -18,6 +18,9 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class IncrementStyleSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_PRE_INCREMENT = 'PreIncrement';
 
     /**

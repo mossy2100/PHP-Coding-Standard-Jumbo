@@ -45,18 +45,15 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class ControlStructureSpacingSniff extends Psr12Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_SPACE_AFTER_OPEN = 'SpacingAfterOpenBrace';
-
     public const string CODE_SPACE_BEFORE_CLOSE = 'SpaceBeforeCloseBrace';
-
     public const string CODE_AS_NOT_ON_OWN_LINE = 'AsNotOnOwnLine';
-
     public const string CODE_AS_INDENT = 'AsIndent';
-
     public const string CODE_VARIABLES_NOT_ON_AS_LINE = 'VariablesNotOnAsLine';
-
     public const string CODE_CLOSE_PARENTHESIS_NOT_ON_OWN_LINE = 'CloseParenthesisNotOnOwnLine';
-
     public const string CODE_BLANK_LINE_BEFORE_CLOSE_PARENTHESIS = 'BlankLineBeforeCloseParenthesis';
 
     /**

@@ -94,28 +94,20 @@ use SlevomatCodingStandard\Helpers\PhpDocParserHelper;
  */
 class CompoundTypeSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_MULTIPLE_TYPES_ON_LINE = 'MultipleTypesOnLine';
-
     public const string CODE_SPLIT_INTERSECTION = 'SplitIntersection';
-
     public const string CODE_INDENT = 'Indent';
-
     public const string CODE_SPACE_AROUND_OPERATOR = 'SpaceAroundOperator';
-
     public const string CODE_OPERATOR_AT_END_OF_LINE = 'OperatorAtEndOfLine';
-
     public const string CODE_SPACE_INSIDE_PARENTHESES = 'SpaceInsideParentheses';
-
     public const string CODE_NULL_POSITION = 'NullPosition';
-
     public const string CODE_SHORT_NULLABLE = 'ShortNullable';
-
     public const string CODE_NOT_SORTED = 'NotSorted';
-
     public const string CODE_DUPLICATE_TYPE = 'DuplicateType';
-
     public const string CODE_REDUNDANT_TYPE = 'RedundantType';
-
     public const string CODE_SHOULD_BE_SINGLE_LINE = 'ShouldBeSingleLine';
 
     /**

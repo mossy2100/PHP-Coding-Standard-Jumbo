@@ -73,28 +73,20 @@ use PHPCSUtils\Utils\PassedParameters;
  */
 class AttributeLayoutSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_SAME_LINE = 'SameLine';
-
     public const string CODE_NOT_ON_OWN_LINE = 'NotOnOwnLine';
-
     public const string CODE_ANON_CLASS = 'AnonClass';
-
     public const string CODE_BLANK_LINE_BEFORE = 'BlankLineBefore';
-
     public const string CODE_BLANK_LINE_AFTER = 'BlankLineAfter';
-
     public const string CODE_COMMENT_BEFORE_TARGET = 'CommentBeforeTarget';
-
     public const string CODE_PARAMETER_SPACING = 'ParameterSpacing';
-
     public const string CODE_CLOSURE_SPACING = 'ClosureSpacing';
-
     public const string CODE_CLOSURE_INDENT = 'ClosureIndent';
-
     public const string CODE_SAME_LINE_SPACING = 'SameLineSpacing';
-
     public const string CODE_BLOCK_SPACING = 'BlockSpacing';
-
     public const string CODE_JOINED = 'Joined';
 
     /**

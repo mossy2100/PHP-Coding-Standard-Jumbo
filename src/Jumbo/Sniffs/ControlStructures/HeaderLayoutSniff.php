@@ -26,8 +26,10 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  */
 class HeaderLayoutSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_SHOULD_BE_SINGLE_LINE = 'ShouldBeSingleLine';
-
     public const string CODE_SHOULD_BE_MULTI_LINE = 'ShouldBeMultiLine';
 
     /**

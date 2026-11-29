@@ -38,8 +38,10 @@ use PHPCSUtils\Utils\PassedParameters;
  */
 class ArrowSpacingSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_SPACING_BEFORE = 'SpacingBefore';
-
     public const string CODE_SPACING_AFTER = 'SpacingAfter';
 
     /**

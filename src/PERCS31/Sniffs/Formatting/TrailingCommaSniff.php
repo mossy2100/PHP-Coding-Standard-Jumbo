@@ -45,8 +45,10 @@ use PHPCSUtils\Utils\UseStatements;
  */
 class TrailingCommaSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_MISSING = 'Missing';
-
     public const string CODE_DISALLOWED = 'Disallowed';
 
     /**

@@ -28,8 +28,10 @@ use SlevomatCodingStandard\Helpers\UseStatementHelper;
  */
 class BuiltInNameCaseSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_CLASS_NAME_CASE = 'ClassNameCase';
-
     public const string CODE_MAGIC_METHOD_CASE = 'MagicMethodCase';
 
     /**

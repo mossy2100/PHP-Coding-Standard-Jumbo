@@ -24,6 +24,9 @@ use PHP_CodeSniffer\Util\Tokens;
  */
 class ValidVariableNameSniff extends AbstractVariableSniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
     public const string CODE_UNDERSCORE = 'Underscore';
 
     /**
