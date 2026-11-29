@@ -101,7 +101,7 @@ class BuiltInNameCaseSniff implements Sniff
         }
     }
 
-    // region Classes
+    #region Classes
 
     /**
      * Check every class reference in the file, from its first opening tag.
@@ -215,9 +215,9 @@ class BuiltInNameCaseSniff implements Sniff
         return self::$builtInClasses;
     }
 
-    // endregion
+    #endregion
 
-    // region Magic methods
+    #region Magic methods
 
     /**
      * Check a magic method's name where it's declared.
@@ -279,5 +279,5 @@ class BuiltInNameCaseSniff implements Sniff
         }
     }
 
-    // endregion
+    #endregion
 }

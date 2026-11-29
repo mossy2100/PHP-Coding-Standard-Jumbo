@@ -45,6 +45,8 @@ final class Inventory implements Countable, Stringable
      */
     public function __construct(public readonly string $name) {}
 
+    #region Items
+
     /**
      * Add an item.
      *
@@ -74,6 +76,8 @@ final class Inventory implements Countable, Stringable
     {
         return array_values(array_filter($this->items, static fn(string $item): bool => strlen($item) > $length));
     }
+
+    #endregion
 
     /**
      * Describe the size of the inventory.

@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **Region markers, in Jumbo (breaking).** The new `Jumbo.Commenting.Region` checks `#region` and `#endregion`
+  comments. `// region`, `#Region` and `# region` become `#region` (`Marker`). Every `#region` needs an `#endregion`
+  (`Unmatched`). Both go directly in the file, a namespace, or a named class, interface, trait or enum, never in a
+  function, closure, hook, anonymous class or array (`Placement`). Exactly one blank line comes before and after each,
+  except next to a brace (`BlankLines`). The form and the blank lines are auto-fixable.
 - **Long multi-line strings as heredocs and nowdocs, in Jumbo (breaking).** With `reflowStringExpressions`,
   `PERCS31.Formatting.ExpressionFormat` writes a string with two or more line breaks that doesn't fit on its line as a
   heredoc, or a nowdoc if it would be single-quoted, as php-cs-fixer's `multiline_string_to_heredoc` does, without
@@ -714,6 +719,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **`Jumbo.Commenting.DisallowHashComments` matches region markers in any case.** `#Region` and `# region` are no
+  longer turned into `//` comments, as `Jumbo.Commenting.Region` fixes them to `#region`.
 - **Class names in docblocks are imported, in Jumbo (breaking).**
   `SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly` now has `searchAnnotations` on, so a fully qualified name
   in a docblock, as in `@throws \App\Errors\NotFound`, is reported, and fixed to the short name with a `use` import.

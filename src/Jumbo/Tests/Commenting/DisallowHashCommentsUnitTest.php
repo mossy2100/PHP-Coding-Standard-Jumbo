@@ -27,17 +27,16 @@ class DisallowHashCommentsUnitTest extends AbstractSniffTestCase
         // The default exceptions, region and endregion.
         return [
             // Text after a space, and straight after the hash.
-            20 => 1,
-            21 => 1,
-            // Not a whole exception word, the wrong case, and a space before the word.
-            22 => 1,
             23 => 1,
             24 => 1,
-            // After code, alone, two hashes, and a tab after the hash.
+            // Not a whole exception word, straight after the hash and after spaces.
             25 => 1,
             26 => 1,
+            // After code, alone, two hashes, and a tab after the hash.
             27 => 1,
             28 => 1,
+            29 => 1,
+            30 => 1,
         ];
     }
 

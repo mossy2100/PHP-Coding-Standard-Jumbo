@@ -1002,7 +1002,7 @@ class PhpDocTagsSniff implements Sniff
         return $this->tagNames;
     }
 
-    // region Tag layout
+    #region Tag layout
 
     /**
      * Report `@param` tags that aren't together, a `@return` before a `@param`, and a `@throws` before either.
@@ -1069,5 +1069,5 @@ class PhpDocTagsSniff implements Sniff
         return $tokens[$end === false ? $before : $end]['line'] === $tokens[$tag]['line'] - 1;
     }
 
-    // endregion
+    #endregion
 }

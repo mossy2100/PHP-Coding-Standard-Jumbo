@@ -14,10 +14,10 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * `// Text`. Only the marker changes, never the comment's text; a space is added after `//` when the text starts
  * straight after the `#`, as Squiz.Commenting.InlineComment requires one.
  *
- * An exception is a whole word straight after the `#`, matched case-sensitively, then a space or the end of the line:
- * with the default, `#region Constants` and `#endregion` are allowed, as editors fold code on them, but `#regional`,
- * `#Region` and `# region` aren't. An attribute (`#[...]`) isn't a comment, and a shebang line comes before `<?php`,
- * so neither is checked.
+ * An exception is a whole word after the `#` and any spaces, matched in any case, then a space or the end of the line.
+ * With the default, `#region Constants`, `#endregion`, `#Region` and `# region` are allowed, as editors fold code on
+ * them, and Jumbo.Commenting.Region fixes their form. `#regional` isn't one. An attribute (`#[...]`) isn't a comment,
+ * and a shebang line comes before `<?php`, so neither is checked.
  */
 class DisallowHashCommentsSniff implements Sniff
 {
@@ -54,7 +54,7 @@ class DisallowHashCommentsSniff implements Sniff
         }
 
         $text = substr($content, 1);
-        $firstWord = preg_split('/[ \t\r\n]/', $text, 2)[0] ?? '';
+        $firstWord = strtolower(preg_split('/[ \t\r\n]/', ltrim($text, " \t"), 2)[0] ?? '');
         if ($firstWord !== '' && in_array($firstWord, $this->exceptionList(), true)) {
             return;
         }
@@ -71,11 +71,14 @@ class DisallowHashCommentsSniff implements Sniff
     /**
      * Get the exception words from the comma-separated property.
      *
-     * @return list<string> The words, with empty items dropped.
+     * @return list<string> The words in lower case, with empty items dropped.
      */
     private function exceptionList(): array
     {
-        $words = array_map(trim(...), explode(',', $this->exceptions ?? ''));
+        $words = array_map(
+            static fn(string $word): string => strtolower(trim($word)),
+            explode(',', $this->exceptions ?? ''),
+        );
 
         return array_values(array_filter($words, static fn(string $word): bool => $word !== ''));
     }

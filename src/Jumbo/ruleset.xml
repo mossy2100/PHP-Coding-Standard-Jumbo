@@ -666,6 +666,10 @@
     <!-- // for a comment, not #, except #region and #endregion, which editors fold code on -->
     <rule ref="Jumbo.Commenting.DisallowHashComments"/>
 
+    <!-- #region and #endregion in that form, in pairs, directly in the file, a namespace or a named class, interface,
+         trait or enum, with a blank line before and after each -->
+    <rule ref="Jumbo.Commenting.Region"/>
+
     <!-- One space between code and a // comment after it -->
     <rule ref="Jumbo.Commenting.TrailingComment"/>
 

@@ -16,8 +16,9 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.Classes.RequireSingleLineClassHeader`               | A split class, interface or enum header fits on a line          | Yes     |
 | `Jumbo.Classes.RequireSingleLineMethodSignature`           | A short signature on one line, skipping a promoted hook         | Yes     |
 | `Jumbo.Commenting.BlockComment`                            | A block comment's indents, and the spaces around one on a line  | Yes     |
-| `Jumbo.Commenting.DisallowHashComments`                    | `//` for a comment, not `#`, except `#region` and `#endregion`  | Yes     |
+| `Jumbo.Commenting.DisallowHashComments`                    | `//` for a comment, not `#`, except for a region marker         | Yes     |
 | `Jumbo.Commenting.PhpDocTags`                              | Docblock tag names in their usual case, with no aliases         | Yes     |
+| `Jumbo.Commenting.Region`                                  | `#region` and `#endregion`: form, pairs, place, blank lines     | Mostly  |
 | `Jumbo.Commenting.TrailingComment`                         | One space between code and a `//` comment after it              | Yes     |
 | `Jumbo.ControlStructures.HeaderLayout`                     | A header on one line if it fits, else split with its condition  | Yes     |
 | `Jumbo.ControlStructures.LanguageConstructWithParentheses` | No `echo('x')`, allowing `exit()` and `die()`                   | Yes     |
@@ -256,9 +257,9 @@ Requires `//` for a single-line comment, not `#`, except for the words in its `e
 `endregion` by default. `# Text` is fixed to `// Text`, and `#Text` to `// Text`, adding the space
 `Squiz.Commenting.InlineComment` requires. Only the marker changes, never the comment's text.
 
-- An exception is a whole word straight after the `#`, then a space or the end of the line. Matching is
-  case-sensitive, so `#region Constants` and `#endregion` are allowed, but `#regional`, `#Region` and `# region`
-  aren't.
+- An exception is a whole word after the `#` and any spaces, then a space or the end of the line. Matching ignores
+  case, so `#region Constants`, `#endregion`, `#Region` and `# region` are allowed, and
+  [`Jumbo.Commenting.Region`](#jumbocommentingregion) fixes their form. `#regional` isn't an exception.
 - An attribute (`#[...]`), a shebang line before `<?php`, and a `#` in a string or block comment aren't comments, so
   they aren't checked.
 - Set `exceptions` to a comma-separated list of words, or to an empty string to report every `#` comment.
@@ -398,6 +399,71 @@ public function total(int $count): int
  * @link Basket::total()
  */
 public function total(int $count): int
+```
+
+---
+
+## Jumbo.Commenting.Region
+
+Checks `#region` and `#endregion` comments, which mark code that editors can fold. It's a sniff of its own, so a
+project that doesn't use regions can turn it off.
+
+A marker is a comment on a line of its own. After `#`, with or without spaces, it's `region` or `endregion` in any
+case, then a space or the end of the line. After `//`, it's the same words in lower case only, so `// Region lookups`
+and `// regional prices` are ordinary comments.
+
+| Code         | Reported when                                                                             |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| `Marker`     | A marker isn't written `#region`, a space and a description, or `#endregion`              |
+| `Unmatched`  | A `#region` with no `#endregion` after it, or an `#endregion` with no `#region` before it |
+| `Placement`  | A marker not directly in the file, a namespace or a named structure, or a split pair      |
+| `BlankLines` | Not exactly one blank line before and after a marker                                      |
+
+- **`Marker`:** `// region Static methods`, `#Region Static methods` and `# region Static methods` become
+  `#region Static methods`, and `//endregion` becomes `#endregion`. The description is kept.
+- **`Unmatched`:** regions may nest, and each `#endregion` closes the last `#region` still open. Not fixed.
+- **`Placement`:** a marker inside a function, method, closure, property hook, anonymous class or array, at any
+  depth, or an `#endregion` in a different block from its `#region`. A named structure is a class, interface, trait
+  or enum. Not fixed.
+- **`BlankLines`:** none comes between a marker and an opening brace straight before it or a closing brace straight
+  after it, and none after a marker that ends the file.
+- A marker's indent is checked by `PERCS31.WhiteSpace.ConsistentIndent`, with `checkComments` on in Jumbo.
+
+**Why:** PER Coding Style 3.1 has no rule for comments, so this is an extra rule. No inherited sniff checks regions:
+the Squiz, PEAR and Drupal comment sniffs report every `#region` as a `#` comment.
+
+**Auto-fixable:** mostly: the form and the blank lines.
+
+**Good:**
+
+```php
+class Basket
+{
+    #region Static methods
+
+    public static function empty(): self
+    {
+        return new self();
+    }
+
+    #endregion
+}
+```
+
+**Bad:**
+
+```php
+class Basket
+{
+
+    // region Static methods
+    public static function empty(): self
+    {
+        #region Body
+        return new self();
+    }
+    //endregion
+}
 ```
 
 ---

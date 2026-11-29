@@ -7,6 +7,9 @@
 #region Constants
 #endregion
 #region
+#Region Constants
+# region Constants
+#ENDREGION
 #[Attribute]
 class Foo {}
 $a = '# Not a comment.';
@@ -20,8 +23,7 @@ $b = <<<'TEXT'
 # Some text
 #Some text
 #regional notes
-#Region
-# region
+#  regional notes
 $c = 1; # Trailing.
 #
 ##  Two hashes.
