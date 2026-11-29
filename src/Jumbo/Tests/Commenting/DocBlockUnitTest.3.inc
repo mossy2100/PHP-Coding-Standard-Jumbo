@@ -5,6 +5,7 @@
 /**
  * Indented code isn't checked.
  *
+ * For example:
  *     $a = format(1);
  */
 function indented(): void {}

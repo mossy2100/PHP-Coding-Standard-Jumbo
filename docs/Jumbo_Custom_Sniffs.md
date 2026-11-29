@@ -285,7 +285,7 @@ method, property, constant or enum case.
   (120 in Jumbo). A one-line `/** @var type */` before a promoted constructor property is left alone.
 - **`StarSpacing`:** a tag's line, and the first line of the summary and of the description, have exactly one space
   after the `*`. Other lines have at least one, as `Squiz.Commenting.DocCommentAlignment` requires. Lines in a
-  `{ ... }` block, in a fenced code block, or indented four spaces or more as code, aren't checked.
+  `{ ... }` block or a fenced code block aren't checked.
 - **`TextOnlyInBody`:** a docblock in a function's, closure's or property hook's body documents nothing, so it becomes
   a block comment. One in an anonymous class's body documents a member, so it stays.
 - **`CommentBeforeDeclaration`:** tools ignore other comments. A run of `//` lines becomes one docblock, with an empty

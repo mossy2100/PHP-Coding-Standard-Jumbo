@@ -316,9 +316,7 @@ class DocBlockSniff implements Sniff
                 $isInFence = !$isInFence;
             }
 
-            // A line indented four spaces or more is code, marked by its indent.
-            $isIndentedCode = $gap !== null && strlen($tokens[$gap]['content']) > 4 && !$isTag;
-            $isChecked = !isset($braceLines[$tokens[$i]['line']]) && !$wasInFence && !$isIndentedCode
+            $isChecked = !isset($braceLines[$tokens[$i]['line']]) && !$wasInFence
                 && ($isTag || (!$isInTags && $isNewParagraph && $paragraph < 2));
             if ($isNewParagraph && !$isInTags) {
                 $paragraph++;
