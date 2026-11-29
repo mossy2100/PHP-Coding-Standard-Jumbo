@@ -6,6 +6,9 @@ namespace Jumbo\Sniffs\Commenting;
 
 use Jumbo\Helpers\DocBlockHelper;
 use Jumbo\Helpers\DocTypeMatchHelper;
+use Jumbo\Helpers\ImportHelper;
+use Jumbo\Helpers\PhpDocTagNames;
+use Jumbo\Helpers\SeeTagHelper;
 use PHP_CodeSniffer\Exceptions\RuntimeException;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
@@ -136,6 +139,12 @@ class PhpDocTagsSniff implements Sniff
 
     public const string CODE_EXAMPLE_TARGET = 'ExampleTarget';
 
+    public const string CODE_SEE_URL = 'SeeUrl';
+
+    public const string CODE_LINK_NOT_URL = 'LinkNotUrl';
+
+    public const string CODE_SEE_AFTER_DESCRIPTION = 'SeeAfterDescription';
+
     /**
      * The malformed self-references in a `@return`, with their fixes.
      *
@@ -224,134 +233,6 @@ class PhpDocTagsSniff implements Sniff
     private const array INLINE_TAGS
         = ['example', 'id', 'inheritdocs', 'inheritdoc', 'internal', 'link', 'see', 'source', 'toc', 'tutorial'];
 
-    private const array STANDARD_TAGS = [
-        'api',
-        'author',
-        'category',
-        'copyright',
-        'deprecated',
-        'example',
-        'filesource',
-        'global',
-        'ignore',
-        'inheritDoc',
-        'internal',
-        'license',
-        'link',
-        'method',
-        'package',
-        'param',
-        'property',
-        'property-read',
-        'property-write',
-        'return',
-        'see',
-        'since',
-        'source',
-        'subpackage',
-        'throws',
-        'todo',
-        'uses',
-        'used-by',
-        'var',
-        'version',
-    ];
-
-    private const array STATIC_ANALYSIS_TAGS = [
-        'api',
-        'allow-private-mutation',
-        'assert',
-        'assert-if-true',
-        'assert-if-false',
-        'consistent-constructor',
-        'consistent-templates',
-        'extends',
-        'external-mutation-free',
-        'implements',
-        'mixin',
-        'ignore-falsable-return',
-        'ignore-nullable-return',
-        'ignore-var',
-        'ignore-variable-method',
-        'ignore-variable-property',
-        'immutable',
-        'import-type',
-        'internal',
-        'method',
-        'mutation-free',
-        'no-named-arguments',
-        'param',
-        'param-out',
-        'property',
-        'property-read',
-        'property-write',
-        'psalm-check-type',
-        'psalm-check-type-exact',
-        'psalm-suppress',
-        'psalm-trace',
-        'pure',
-        'readonly',
-        'readonly-allow-private-mutation',
-        'require-extends',
-        'require-implements',
-        'return',
-        'seal-properties',
-        'self-out',
-        'template',
-        'template-covariant',
-        'template-extends',
-        'template-implements',
-        'template-use',
-        'this-out',
-        'type',
-        'var',
-        'yield',
-    ];
-
-    private const array PHPUNIT_TAGS = [
-        'author',
-        'after',
-        'afterClass',
-        'backupGlobals',
-        'backupStaticAttributes',
-        'before',
-        'beforeClass',
-        'codeCoverageIgnore',
-        'codeCoverageIgnoreStart',
-        'codeCoverageIgnoreEnd',
-        'covers',
-        'coversDefaultClass',
-        'coversNothing',
-        'dataProvider',
-        'depends',
-        'doesNotPerformAssertions',
-        'group',
-        'large',
-        'medium',
-        'preserveGlobalState',
-        'requires',
-        'runTestsInSeparateProcesses',
-        'runInSeparateProcess',
-        'small',
-        'test',
-        'testdox',
-        'testWith',
-        'ticket',
-        'uses',
-    ];
-
-    /**
-     * The prefixes added to each static analysis tag, except the ones starting with `psalm`.
-     */
-    private const array STATIC_ANALYSIS_PREFIXES = ['psalm', 'phpstan'];
-
-    /**
-     * Every known tag name, keyed by its lower-case form.
-     *
-     * @var array<string, string>|null
-     */
-    private ?array $tagNames = null;
-
     /**
      * Returns an array of tokens this test wants to listen for.
      *
@@ -390,7 +271,7 @@ class PhpDocTagsSniff implements Sniff
             }
 
             if ($first !== null && $last !== null && $tokens[$first]['line'] !== $tokens[$i]['line']) {
-                $this->processLine($phpcsFile, $first, $last, isset($braceLines[$tokens[$first]['line']]));
+                self::processLine($phpcsFile, $first, $last, isset($braceLines[$tokens[$first]['line']]));
                 $first = null;
             }
 
@@ -399,9 +280,11 @@ class PhpDocTagsSniff implements Sniff
         }
 
         if ($first !== null && $last !== null) {
-            $this->processLine($phpcsFile, $first, $last, isset($braceLines[$tokens[$first]['line']]));
+            self::processLine($phpcsFile, $first, $last, isset($braceLines[$tokens[$first]['line']]));
         }
 
+        self::processSeeTags($phpcsFile, $stackPtr, $closer, $braceLines);
+        self::checkSeeAfterDescription($phpcsFile, $stackPtr);
         $kind = DocBlockHelper::findTargetKind($phpcsFile, $stackPtr);
         $function = $kind === 'function' ? DocBlockHelper::findFunction($phpcsFile, $stackPtr) : null;
         if ($function !== null) {
@@ -834,7 +717,7 @@ class PhpDocTagsSniff implements Sniff
      * @param int $last The line's last tag or string token.
      * @param bool $isInBraces Whether the line is in a `{ ... }` block, where a block tag's name isn't checked.
      */
-    private function processLine(File $phpcsFile, int $first, int $last, bool $isInBraces): void
+    private static function processLine(File $phpcsFile, int $first, int $last, bool $isInBraces): void
     {
         $tokens = $phpcsFile->getTokens();
         $text = '';
@@ -844,10 +727,10 @@ class PhpDocTagsSniff implements Sniff
 
         $fixed = self::fixInlineFormat($phpcsFile, $first, $text);
         if ($tokens[$first]['code'] === T_DOC_COMMENT_TAG && !$isInBraces) {
-            $fixed = $this->fixBlockTagName($phpcsFile, $first, $fixed);
+            $fixed = self::fixBlockTagName($phpcsFile, $first, $fixed);
         }
 
-        $fixed = $this->fixInlineTagNames($phpcsFile, $first, $fixed);
+        $fixed = self::fixInlineTagNames($phpcsFile, $first, $fixed);
         if ($fixed === $text) {
             return;
         }
@@ -897,14 +780,14 @@ class PhpDocTagsSniff implements Sniff
      * @param string $text The line's text, starting with the tag.
      * @return string The text, fixed.
      */
-    private function fixBlockTagName(File $phpcsFile, int $stackPtr, string $text): string
+    private static function fixBlockTagName(File $phpcsFile, int $stackPtr, string $text): string
     {
         if (preg_match('/^@([A-Za-z][\w-]*)(?=\s|$)/', $text, $matches) !== 1) {
             return $text;
         }
 
         $name = $matches[1];
-        $expected = $this->expectedName($name);
+        $expected = self::expectedName($name);
         if ($expected === null || self::isImported($phpcsFile, $stackPtr, $name)) {
             return $text;
         }
@@ -925,10 +808,10 @@ class PhpDocTagsSniff implements Sniff
      * @param string $text The line's text.
      * @return string The text, fixed.
      */
-    private function fixInlineTagNames(File $phpcsFile, int $stackPtr, string $text): string
+    private static function fixInlineTagNames(File $phpcsFile, int $stackPtr, string $text): string
     {
-        $callback = function (array $matches) use ($phpcsFile, $stackPtr): string {
-            $expected = $this->expectedName($matches[1]);
+        $callback = static function (array $matches) use ($phpcsFile, $stackPtr): string {
+            $expected = self::expectedName($matches[1]);
             if ($expected === null || !self::reportName($phpcsFile, $stackPtr, $matches[1], $expected)) {
                 return $matches[0];
             }
@@ -945,10 +828,10 @@ class PhpDocTagsSniff implements Sniff
      * @param string $name The tag's name, without the `@`.
      * @return ?string The expected name, without the `@`.
      */
-    private function expectedName(string $name): ?string
+    private static function expectedName(string $name): ?string
     {
         $lower = strtolower($name);
-        $expected = self::ALIASES[$lower] ?? $this->getTagNames()[$lower] ?? null;
+        $expected = self::ALIASES[$lower] ?? PhpDocTagNames::all()[$lower] ?? null;
 
         return $expected === $name ? null : $expected;
     }
@@ -988,36 +871,6 @@ class PhpDocTagsSniff implements Sniff
         $useStatements = UseStatementHelper::getUseStatementsForPointer($phpcsFile, $stackPtr);
 
         return isset($useStatements[UseStatement::getUniqueId(UseStatement::TYPE_CLASS, $name)]);
-    }
-
-    /**
-     * Returns every known tag name, keyed by its lower-case form.
-     *
-     * @return array<string, string>
-     */
-    private function getTagNames(): array
-    {
-        if ($this->tagNames !== null) {
-            return $this->tagNames;
-        }
-
-        $names = [...self::STANDARD_TAGS, ...self::PHPUNIT_TAGS, ...self::STATIC_ANALYSIS_TAGS];
-        foreach (self::STATIC_ANALYSIS_TAGS as $name) {
-            if (str_starts_with($name, 'psalm')) {
-                continue;
-            }
-
-            foreach (self::STATIC_ANALYSIS_PREFIXES as $prefix) {
-                $names[] = "{$prefix}-{$name}";
-            }
-        }
-
-        $this->tagNames = [];
-        foreach ($names as $name) {
-            $this->tagNames[strtolower($name)] = $name;
-        }
-
-        return $this->tagNames;
     }
 
     /**
@@ -1445,6 +1298,216 @@ class PhpDocTagsSniff implements Sniff
         }
 
         return [$since, $message];
+    }
+
+    /**
+     * Check the `@see` and `@link` tags in a docblock, and their inline forms: a URL in an `@link` and anything else in
+     * an `@see`, and an element named as the file's code would.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @param int $closer The position of its `*\/`.
+     * @param array<int, true> $braceLines The lines in a `{ ... }` block, which aren't checked.
+     */
+    private static function processSeeTags(File $phpcsFile, int $opener, int $closer, array $braceLines): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $classPtr = SeeTagHelper::findClass($phpcsFile, $opener);
+        foreach ($tokens[$opener]['comment_tags'] as $tag) {
+            $name = $tokens[$tag]['content'];
+            $stringPtr = $tag + 2;
+            $hasValue = ($tokens[$stringPtr]['code'] ?? null) === T_DOC_COMMENT_STRING
+                && $tokens[$stringPtr]['line'] === $tokens[$tag]['line'];
+            if (($name !== '@see' && $name !== '@link') || !$hasValue || isset($braceLines[$tokens[$tag]['line']])) {
+                continue;
+            }
+
+            [$value, $trailing] = DocBlockHelper::splitValue($phpcsFile, $stringPtr);
+            preg_match('/^(\S+)(.*)$/s', $value, $matches);
+            [$fixedName, $fixedTarget, $import, $isFixing]
+                = self::checkSeeTarget($phpcsFile, $tag, $classPtr, substr($name, 1), $matches[1] ?? '');
+            if (!$isFixing) {
+                continue;
+            }
+
+            $phpcsFile->fixer->beginChangeset();
+            $phpcsFile->fixer->replaceToken($tag, "@{$fixedName}");
+            $phpcsFile->fixer->replaceToken($stringPtr, $fixedTarget . ($matches[2] ?? '') . $trailing);
+            if ($import !== null) {
+                ImportHelper::addImport($phpcsFile, $tag, $import);
+            }
+
+            $phpcsFile->fixer->endChangeset();
+        }
+
+        for ($i = ($opener + 1); $i < $closer; $i++) {
+            if ($tokens[$i]['code'] === T_DOC_COMMENT_STRING && !isset($braceLines[$tokens[$i]['line']])) {
+                self::processInlineSeeTags($phpcsFile, $i, $classPtr);
+            }
+        }
+    }
+
+    /**
+     * Check the inline `{@see ...}` and `{@see ...}` tags in a docblock's text.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stringPtr The position of the text.
+     * @param ?int $classPtr The position of the class the docblock is in or documents.
+     */
+    private static function processInlineSeeTags(File $phpcsFile, int $stringPtr, ?int $classPtr): void
+    {
+        $content = $phpcsFile->getTokens()[$stringPtr]['content'];
+        $isFixing = false;
+        $imports = [];
+        $callback
+            = static function (array $matches) use ($phpcsFile, $stringPtr, $classPtr, &$isFixing, &$imports): string {
+                [$name, $target, $import, $isFix]
+                    = self::checkSeeTarget($phpcsFile, $stringPtr, $classPtr, $matches[1], $matches[3]);
+                $isFixing = $isFixing || $isFix;
+                if ($isFix && $import !== null) {
+                    $imports[] = $import;
+                }
+
+                return $isFix ? "{@{$name}{$matches[2]}{$target}" : $matches[0];
+            };
+        $fixed = preg_replace_callback('/\{@(see|link)(\s+)([^\s}]+)/', $callback, $content) ?? $content;
+        if (!$isFixing) {
+            return;
+        }
+
+        $phpcsFile->fixer->beginChangeset();
+        $phpcsFile->fixer->replaceToken($stringPtr, $fixed);
+        foreach ($imports as $import) {
+            ImportHelper::addImport($phpcsFile, $stringPtr, $import);
+        }
+
+        $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
+     * Report the problems with an `@see` or `@link` tag's target.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $pointer The position to report at.
+     * @param ?int $classPtr The position of the class the docblock is in or documents.
+     * @param string $name The tag's name, `see` or `link`.
+     * @param string $target The target.
+     * @return array{string, string, ?string, bool} The fixed name, the fixed target, a class to import, and whether
+     *     to fix now.
+     */
+    private static function checkSeeTarget(
+        File $phpcsFile,
+        int $pointer,
+        ?int $classPtr,
+        string $name,
+        string $target,
+    ): array {
+        $kind = SeeTagHelper::findKind($target);
+        $fixedName = $name;
+        $isFixing = false;
+        if ($name === 'see' && $kind === 'url') {
+            $error = 'An @see points to code or a file, so a web page is an @link; found "%s"';
+            $isFixing = $phpcsFile->addFixableError($error, $pointer, self::CODE_SEE_URL, [$target]);
+            $fixedName = 'link';
+        } elseif ($name === 'link' && $kind !== 'url') {
+            $error = 'An @link holds a complete http:// or https:// URL, so "%s" is an @see';
+            if (in_array($kind, ['element', 'doc', 'hook', 'file'], true)) {
+                $isFixing = $phpcsFile->addFixableError($error, $pointer, self::CODE_LINK_NOT_URL, [$target]);
+                $fixedName = 'see';
+            } else {
+                $error = 'An @link must hold a complete http:// or https:// URL; found "%s"';
+                $phpcsFile->addError($error, $pointer, self::CODE_LINK_NOT_URL, [$target]);
+            }
+        }
+
+        if ($fixedName !== 'see' || $kind !== 'element') {
+            return [$fixedName, $target, null, $isFixing];
+        }
+
+        [$issues, $import] = SeeTagHelper::findIssues($phpcsFile, $pointer, $classPtr, $target);
+        $fixedTarget = $target;
+        foreach ($issues as [$code, $error, $data, $fixed]) {
+            if ($fixed === null) {
+                $phpcsFile->addError($error, $pointer, $code, $data);
+            } elseif ($phpcsFile->addFixableError($error, $pointer, $code, $data)) {
+                $isFixing = true;
+                $fixedTarget = $fixed;
+            }
+        }
+
+        return [$fixedName, $fixedTarget, $fixedTarget === $target ? null : $import, $isFixing];
+    }
+
+    /**
+     * Report the `@see` and `@link` tags straight after the description, with no blank line between, which are meant
+     * as part of it, and make them inline, where they are. One straight after the summary, with no description, also
+     * gets a blank line before it, so it starts the description.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     */
+    private static function checkSeeAfterDescription(File $phpcsFile, int $opener): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $tags = array_values(array_filter(
+            $tokens[$opener]['comment_tags'],
+            static fn(int $tag): bool => preg_match('/^@[A-Za-z]/', $tokens[$tag]['content']) === 1,
+        ));
+        $first = $tags[0] ?? null;
+        $before = $first === null
+            ? false
+            : $phpcsFile->findPrevious([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], ($first - 1), $opener);
+        $isAfterText = $first !== null && $before !== false && $tokens[$before]['code'] === T_DOC_COMMENT_STRING
+            && $tokens[$before]['line'] === $tokens[$first]['line'] - 1;
+        if (!$isAfterText) {
+            return;
+        }
+
+        // The run of one-line @see and @link tags, each on the line after the one before.
+        $run = [];
+        foreach ($tags as $index => $tag) {
+            $isNextLine = $index === 0 || $tokens[$tag]['line'] === $tokens[$tags[$index - 1]]['line'] + 1;
+            $stringPtr = $tag + 2;
+            $hasValue = ($tokens[$stringPtr]['code'] ?? null) === T_DOC_COMMENT_STRING
+                && $tokens[$stringPtr]['line'] === $tokens[$tag]['line'];
+            if (!$isNextLine || !in_array($tokens[$tag]['content'], ['@see', '@link'], true) || !$hasValue) {
+                break;
+            }
+
+            $run[] = $tag;
+        }
+
+        $paragraphStart = $before;
+        $previous = $phpcsFile->findPrevious([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], ($paragraphStart - 1), $opener);
+        while ($previous !== false && $tokens[$previous]['line'] === $tokens[$paragraphStart]['line'] - 1) {
+            $paragraphStart = $previous;
+            $previous
+                = $phpcsFile->findPrevious([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], ($paragraphStart - 1), $opener);
+        }
+
+        $isAfterSummary = $previous === false;
+        $error = 'An @see or @link straight after the description is part of it, so it must be inline';
+        foreach ($run as $index => $tag) {
+            if (!$phpcsFile->addFixableError($error, $tag, self::CODE_SEE_AFTER_DESCRIPTION)) {
+                continue;
+            }
+
+            $phpcsFile->fixer->beginChangeset();
+            $phpcsFile->fixer->replaceToken($tag, "{{$tokens[$tag]['content']}");
+            $phpcsFile->fixer->replaceToken($tag + 2, rtrim($tokens[$tag + 2]['content']) . '}');
+            if ($index === 0 && $isAfterSummary) {
+                $lineStart = $tag;
+                while ($tokens[$lineStart - 1]['line'] === $tokens[$tag]['line']) {
+                    $lineStart--;
+                }
+
+                $indent
+                    = $tokens[$lineStart]['code'] === T_DOC_COMMENT_WHITESPACE ? $tokens[$lineStart]['content'] : '';
+                $phpcsFile->fixer->addContentBefore($lineStart, "{$indent}*\n");
+            }
+
+            $phpcsFile->fixer->endChangeset();
+        }
     }
 
     #region Tag layout

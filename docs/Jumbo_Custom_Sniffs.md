@@ -321,6 +321,12 @@ every `@var` tag.
 | `ClassTagMisplaced`    | A `@method`, `@property` or `@mixin` is in a function's, property's or constant's docblock. Not fixed |
 | `MissingDeprecated`    | An element with a `#[\Deprecated]` attribute has no `@deprecated` tag                                 |
 | `ExampleTarget`        | A warning for an `@example` that points to neither a file nor a URL, and isn't code                   |
+| `SeeUrl`               | An `@see` holds a web page's URL, which is an `@link`                                                 |
+| `LinkNotUrl`           | An `@link` holds anything but a URL. Fixed to `@see` where its target is clear                        |
+| `SeeQualifiedName`     | An `@see` names an element by its fully qualified name                                                |
+| `SeeSelf`              | An `@see` names a member of the same class without `self::`                                           |
+| `SeeParentheses`       | An `@see` names a method, function or Drupal hook without `()`                                        |
+| `SeeAfterDescription`  | An `@see` or `@link` is straight after the description, which makes it inline                         |
 | `ParamOrder`           | The `@param` tags aren't in the order of the parameters. Not fixed                                    |
 | `ParamsNotTogether`    | Another tag or a blank line is between `@param` tags. Not fixed                                       |
 | `ReturnNotAfterParams` | A `@return` comes before a `@param`. Not fixed                                                        |
@@ -388,6 +394,21 @@ every `@var` tag.
 - **`MissingDeprecated`:** phpDocumentor reads only the tag. The tag is added at the end of the tags, built from the
   attribute's `since` and message where each is a plain string, as in `@deprecated 2.0.0 Use format() instead.` An
   element with no docblock isn't reported here.
+- **`@see` and `@link`:** an `@see` points to an element, a file, a quoted hook name or a `doc://` page, and an
+  `@link` to a web page by its `http://` or `https://` URL. The same rules apply to `{@see ...}` and `{@link ...}`.
+  - **`SeeQualifiedName`:** a class is shortened as the file's code would refer to it, importing it if needed, as in
+    `@see \App\Models\Basket::total()` to `@see Basket::total()`. A global function loses its backslash. A name that
+    can't be imported without a clash, or a namespaced function, is reported. A file with no namespace isn't checked.
+    Every other name in a docblock is shortened by `SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly`, which
+    doesn't read `@see`.
+  - **`SeeSelf`:** a bare name that only a method, property, constant or enum case of the class matches gets
+    `self::`, as in `@see self::total()`. The class's parent and traits count when they're in the same file. A name
+    that a function or global constant also matches is reported, as either may be meant.
+  - **`SeeParentheses`:** a member starting with a lower-case letter, as in `Basket::total`, is a method, and a bare
+    name PHP or the file knows as a function, or one starting `hook_`, gets `()` too.
+  - **`SeeAfterDescription`:** each `@see` or `@link` in a run straight after the description is wrapped in braces
+    where it is, as phpDocumentor reads it as part of the description. One straight after the summary also gets a
+    blank line before it.
 - **`ExampleTarget`:** an `@example` points to a file or URL. One followed by code, on its line or the next, is left
   to `Jumbo.Commenting.DocBlock`, which makes the code a fenced block.
 
@@ -405,7 +426,7 @@ statement, so it hardly ever ran. The tag names are from that sniff, the aliases
 documentation, and these replace `PhpCollective.Commenting.DocBlockParamNotJustNull`'s `EmptyType`.
 
 **Auto-fixable:** partly: the names, inline tags, `{@inheritDoc}` alone, spacing, self-references, missing types,
-identical repeats and `@deprecated`.
+identical repeats, `@deprecated`, and the `@see` and `@link` codes but an unclear target.
 
 **Good:**
 

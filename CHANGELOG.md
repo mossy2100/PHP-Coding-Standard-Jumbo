@@ -10,6 +10,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`@see` and `@link` targets, in Jumbo (breaking).** `Jumbo.Commenting.PhpDocTags` now keeps a web page's URL in an
+  `@link` and anything else in an `@see` (`SeeUrl`, `LinkNotUrl`), shortens a fully qualified name in an `@see`,
+  importing it (`SeeQualifiedName`), names a member of the same class with `self::` (`SeeSelf`), adds `()` after a
+  method, function or hook (`SeeParentheses`), and makes an `@see` or `@link` straight after the description inline
+  (`SeeAfterDescription`). The same rules apply to `{@see ...}` and `{@link ...}`. All are auto-fixable where the
+  target is clear.
 - **More docblock tag checks, in Jumbo (breaking).** `Jumbo.Commenting.PhpDocTags` now reports a tag in the docblock
   of something it can't describe, such as a `@param` on a property (`VarMisplaced`, `ParamMisplaced`,
   `ThrowsMisplaced` and `ClassTagMisplaced`), a docblock holding only `{@inheritDoc}`, fixed to the `@inheritDoc` tag

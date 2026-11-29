@@ -3,9 +3,9 @@
 class TagLayout
 {
     /**
-     * Allowed: an @see as the first tag, and @todo, @fixme and @see tags anywhere.
+     * Allowed: an @link as the first tag, and @todo, @fixme and @see tags anywhere.
      *
-     * @see https://www.php.net/manual/en/function.uasort.php
+     * @link https://www.php.net/manual/en/function.uasort.php
      * @todo Make it faster.
      * @param int $a The value.
      * @param int $b The other value.
@@ -22,7 +22,7 @@ class TagLayout
     /**
      * Allowed: an inline @see.
      *
-     * Like {@see https://www.php.net/manual/en/function.uasort.php uasort()}, but returns a copy.
+     * Like {@link https://www.php.net/manual/en/function.uasort.php uasort()}, but returns a copy.
      *
      * @param int $a The value.
      */

@@ -19,89 +19,25 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(string $testFile = ''): array
     {
-        // New aliases, {@inheritDoc}, misplaced tags, spacing, duplicates, missing types and #[\Deprecated].
-        if ($testFile === 'PhpDocTagsUnitTest.5.inc') {
-            return [
-                68 => 1,
-                69 => 1,
-                70 => 1,
-                71 => 1,
-                72 => 1,
-                76 => 1,
-                84 => 1,
-                91 => 1,
-                92 => 1,
-                93 => 1,
-                94 => 1,
-                101 => 1,
-                102 => 1,
-                109 => 1,
-                110 => 1,
-                117 => 1,
-                118 => 1,
-                126 => 1,
-                127 => 1,
-                128 => 1,
-                129 => 1,
-                137 => 1,
-                139 => 1,
-                146 => 1,
-                147 => 1,
-                148 => 1,
-                155 => 1,
-                156 => 1,
-                163 => 1,
-                171 => 1,
-            ];
-        }
+        return match ($testFile) {
+            'PhpDocTagsUnitTest.2.inc' => self::functionTagErrors(),
+            'PhpDocTagsUnitTest.3.inc' => self::varTagErrors(),
+            // Where the tags are: @throws before @return, @return before a @param, a @param out of order and apart, and
+            // a blank line between @param tags. Other tags are allowed anywhere.
+            'PhpDocTagsUnitTest.4.inc' => [37 => 1, 38 => 1, 39 => 2, 50 => 1],
+            'PhpDocTagsUnitTest.5.inc' => self::moreTagErrors(),
+            'PhpDocTagsUnitTest.6.inc' => self::seeTagErrors(),
+            default => self::tagNameErrors(),
+        };
+    }
 
-        // Where the tags are: other tags are allowed anywhere.
-        if ($testFile === 'PhpDocTagsUnitTest.4.inc') {
-            // @throws before @return, @return before a @param, a @param out of order and apart, and a blank line
-            // between @param tags.
-            return [37 => 1, 38 => 1, 39 => 2, 50 => 1];
-        }
-
-        // @var tags.
-        if ($testFile === 'PhpDocTagsUnitTest.3.inc') {
-            return [
-                // A property's redundant name, a wrong type, a one-line comment without spaces, and spacing.
-                8 => 1,
-                11 => 1,
-                14 => 1,
-                17 => 1,
-                // No type.
-                23 => 1,
-                // An inline @var with the name first, and one in a block comment.
-                31 => 1,
-                34 => 1,
-            ];
-        }
-
-        // A function's @param and @return tags.
-        if ($testFile === 'PhpDocTagsUnitTest.2.inc') {
-            return [
-                // A @param in a property's docblock.
-                30 => 1,
-                // A wrong type, spacing, unknown and repeated names, a missing type, and an alias with a wrong type.
-                39 => 1,
-                40 => 1,
-                41 => 1,
-                42 => 1,
-                43 => 1,
-                44 => 2,
-                // Malformed self-references.
-                49 => 1,
-                54 => 1,
-                // A @return with nothing after it.
-                59 => 1,
-                // Spaces after the tag.
-                64 => 1,
-                65 => 1,
-            ];
-        }
-
-        // Tag names and inline tags.
+    /**
+     * Returns the lines of the errors in the tag names and inline tags.
+     *
+     * @return array<int, int> Line number => error count.
+     */
+    private static function tagNameErrors(): array
+    {
         return [
             // Casing, in a block tag.
             32 => 1,
@@ -132,6 +68,130 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
             // Inline format, with the casing fixed on the next pass.
             76 => 1,
             77 => 1,
+        ];
+    }
+
+    /**
+     * Returns the lines of the errors in a function's @param and @return tags.
+     *
+     * @return array<int, int> Line number => error count.
+     */
+    private static function functionTagErrors(): array
+    {
+        return [
+            // A @param in a property's docblock.
+            30 => 1,
+            // A wrong type, spacing, unknown and repeated names, a missing type, and an alias with a wrong type.
+            39 => 1,
+            40 => 1,
+            41 => 1,
+            42 => 1,
+            43 => 1,
+            44 => 2,
+            // Malformed self-references.
+            49 => 1,
+            54 => 1,
+            // A @return with nothing after it.
+            59 => 1,
+            // Spaces after the tag.
+            64 => 1,
+            65 => 1,
+        ];
+    }
+
+    /**
+     * Returns the lines of the errors in @var tags.
+     *
+     * @return array<int, int> Line number => error count.
+     */
+    private static function varTagErrors(): array
+    {
+        return [
+            // A property's redundant name, a wrong type, a one-line comment without spaces, and spacing.
+            8 => 1,
+            11 => 1,
+            14 => 1,
+            17 => 1,
+            // No type.
+            23 => 1,
+            // An inline @var with the name first, and one in a block comment.
+            31 => 1,
+            34 => 1,
+        ];
+    }
+
+    /**
+     * Returns the lines of the errors in new aliases, {@inheritDoc}, misplaced tags, spacing, duplicates, missing
+     * types and #[\Deprecated].
+     *
+     * @return array<int, int> Line number => error count.
+     */
+    private static function moreTagErrors(): array
+    {
+        return [
+            68 => 1,
+            69 => 1,
+            70 => 1,
+            71 => 1,
+            72 => 1,
+            76 => 1,
+            84 => 1,
+            91 => 1,
+            92 => 1,
+            93 => 1,
+            94 => 1,
+            101 => 1,
+            102 => 1,
+            109 => 1,
+            110 => 1,
+            117 => 1,
+            118 => 1,
+            126 => 1,
+            127 => 1,
+            128 => 1,
+            129 => 1,
+            137 => 1,
+            139 => 1,
+            146 => 1,
+            147 => 1,
+            148 => 1,
+            155 => 1,
+            156 => 1,
+            163 => 1,
+            171 => 1,
+        ];
+    }
+
+    /**
+     * Returns the lines of the errors in @see and @link tags: the wrong tag for the target, qualified names, members
+     * of the same class, missing parentheses, tags straight after the summary or description, and inline tags.
+     *
+     * @return array<int, int> Line number => error count.
+     */
+    private static function seeTagErrors(): array
+    {
+        return [
+            30 => 1,
+            31 => 1,
+            32 => 1,
+            33 => 1,
+            40 => 1,
+            41 => 1,
+            42 => 1,
+            43 => 1,
+            44 => 1,
+            45 => 1,
+            58 => 1,
+            59 => 1,
+            60 => 1,
+            61 => 1,
+            62 => 1,
+            63 => 1,
+            64 => 1,
+            73 => 1,
+            83 => 1,
+            84 => 1,
+            89 => 3,
         ];
     }
 

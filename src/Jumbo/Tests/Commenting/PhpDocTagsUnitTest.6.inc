@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Pricing;
+
+use App\Models\Basket as Cart;
+
+// === VALID ===
+
+/**
+ * Valid targets.
+ *
+ * @see Cart::total()
+ * @see Cart::$items
+ * @see Cart::MAX_ITEMS
+ * @see Suit::Hearts
+ * @see doc://Pricing.md
+ * @see 'hook_name'
+ * @see functions.php
+ * @see hook_menu()
+ * @see Foo::class
+ * @link https://example.com/spec The spec.
+ */
+function valid(): void {}
+
+// === INVALID ===
+
+/**
+ * URLs and targets in the wrong tag.
+ *
+ * @see https://example.com/spec The spec.
+ * @link Cart::total()
+ * @link doc://Pricing.md
+ * @link www.example.com
+ */
+function wrongTags(): void {}
+
+/**
+ * Qualified names.
+ *
+ * @see \App\Models\Basket::total()
+ * @see \App\Pricing\Discount
+ * @see \DateTimeImmutable
+ * @see \strlen()
+ * @see \App\Helpers\format()
+ * @see \Other\Cart
+ */
+function qualified(): void {}
+
+class Basket
+{
+    public const int MAX_ITEMS = 10;
+
+    public array $items = [];
+
+    /**
+     * Members of the same class, and parentheses.
+     *
+     * @see total()
+     * @see $items
+     * @see MAX_ITEMS
+     * @see count()
+     * @see Cart::subtotal
+     * @see array_map
+     * @see hook_menu
+     */
+    public function total(): int {}
+
+    public function count(): int {}
+}
+
+/**
+ * Summary.
+ * @see Basket::total()
+ *
+ * @param int $a The value.
+ */
+function afterSummary(int $a): void {}
+
+/**
+ * Summary.
+ *
+ * Description.
+ * @see Basket::total() The total.
+ * @link https://example.com The spec.
+ */
+function afterDescription(): void {}
+
+/**
+ * Inline: see {@see https://example.com the spec} and {@see \DateTimeImmutable} and {@link Basket::total()}.
+ */
+function inline(): void {}
