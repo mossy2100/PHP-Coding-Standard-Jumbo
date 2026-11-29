@@ -19,11 +19,9 @@ class TrailingCommentUnitTest extends AbstractSniffTestCase
     protected function getErrorList(): array
     {
         return [
-            // No space, or several, before a comment after a statement, an argument and a brace.
-            16 => 1,
-            17 => 1,
+            // No space before a comment after a statement, an argument and a brace.
             18 => 1,
-            20 => 1,
+            19 => 1,
             21 => 1,
             23 => 1,
         ];

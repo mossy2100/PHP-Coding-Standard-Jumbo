@@ -19,7 +19,7 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.Commenting.DisallowHashComments`                    | `//` for a comment, not `#`, except for a region marker         | Yes     |
 | `Jumbo.Commenting.PhpDocTags`                              | Docblock tag names in their usual case, with no aliases         | Yes     |
 | `Jumbo.Commenting.Region`                                  | `#region` and `#endregion`: form, pairs, place, blank lines     | Mostly  |
-| `Jumbo.Commenting.TrailingComment`                         | One space between code and a `//` comment after it              | Yes     |
+| `Jumbo.Commenting.TrailingComment`                         | A space between code and a `//` comment after it                | Yes     |
 | `Jumbo.ControlStructures.HeaderLayout`                     | A header on one line if it fits, else split with its condition  | Yes     |
 | `Jumbo.ControlStructures.LanguageConstructWithParentheses` | No `echo('x')`, allowing `exit()` and `die()`                   | Yes     |
 | `Jumbo.ControlStructures.MatchArmWrapIndent`               | One line if it fits, else a wrapped `match` arm indented once   | Yes     |
@@ -47,6 +47,7 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.TypeHints.ParameterTypeHintSpacing`                 | Parameter type hint spacing, skipping a promoted hook           | Yes     |
 | `Jumbo.WhiteSpace.BlockBlankLines`                         | No blank line at either end of a block `declare` or a hook      | Yes     |
 | `Jumbo.WhiteSpace.DocBlockSpacing`                         | No blank line after a doc comment, before any declaration       | Yes     |
+| `Jumbo.WhiteSpace.DuplicateSpaces`                         | No run of spaces, allowing lined-up comments after code         | Yes     |
 | `Jumbo.WhiteSpace.LanguageConstructSpacing`                | One space after `return`, `echo` and others, with no line break | Yes     |
 
 ## Jumbo.Arrays.ElementComma
@@ -470,8 +471,9 @@ class Basket
 
 ## Jumbo.Commenting.TrailingComment
 
-Requires a single space between code and a `//` or `#` comment after it on the same line. So comments after code aren't
-lined up in a column.
+Requires a space between code and a `//` or `#` comment after it on the same line, reported as `NoSpaceBefore`. More
+than one space is allowed, so comments after lines of different lengths can be lined up in a column.
+[`Jumbo.WhiteSpace.DuplicateSpaces`](#jumbowhitespaceduplicatespaces) leaves those spaces alone in Jumbo.
 
 A comment on a line of its own isn't checked here, nor is a block comment, or a comment after a PHP open tag.
 
@@ -484,13 +486,14 @@ Squiz and Slevomat sniffs for a comment after code disallow it altogether.
 
 ```php
 $speed = 0; // Not moving.
+$count = 10;    // Lined up.
+$total = 120;   // Lined up.
 ```
 
 **Bad:**
 
 ```php
 $speed = 0;// Not moving.
-$count = 10;    // Lined up.
 ```
 
 ---
@@ -1491,6 +1494,37 @@ public const int LIMIT = 100;
 /** The largest batch. */
 
 public const int LIMIT = 100;
+```
+
+---
+
+## Jumbo.WhiteSpace.DuplicateSpaces
+
+Disallows a run of spaces in code, other than indentation, as
+[`SlevomatCodingStandard.Whitespaces.DuplicateSpaces`](Jumbo_Inherited_Sniffs.md#slevomatcodingstandardwhitespacesduplicatespaces)
+does, with one more property.
+
+- **`ignoreSpacesBeforeComment`** (default `false`, on in Jumbo): the whitespace between code and a `//`, `#` or block
+  comment after it on the same line isn't checked.
+- The parent's properties work as before. Jumbo turns on `ignoreSpacesInComment` and `ignoreSpacesInAnnotation`.
+
+**Why:** comments after code may be lined up in a column, and the Slevomat sniff has no setting to allow the spaces
+that do it. [`Jumbo.Commenting.TrailingComment`](#jumbocommentingtrailingcomment) still requires at least one.
+
+**Auto-fixable:** yes.
+
+**Good:**
+
+```php
+$count = 10;    // Lined up.
+$total = 120;   // Lined up.
+```
+
+**Bad:**
+
+```php
+$count  = 10;
+foo($a,  $b);
 ```
 
 ---

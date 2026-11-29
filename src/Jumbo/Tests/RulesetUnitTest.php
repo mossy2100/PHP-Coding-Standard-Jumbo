@@ -271,7 +271,7 @@ class RulesetUnitTest extends TestCase
         $expected = [
             ':7:' => 'PERCS31.WhiteSpace.ScopeIndent',
             ':9:' => 'Jumbo.Commenting.BlockComment.ContentIndent',
-            ':11:' => 'Jumbo.Commenting.TrailingComment.SpacingBefore',
+            ':11:' => 'Jumbo.Commenting.TrailingComment.NoSpaceBefore',
             ':12:' => 'Squiz.Commenting.InlineComment.NoSpaceBefore',
         ];
         foreach ($expected as $line => $code) {

@@ -10,15 +10,15 @@ $c = foo(
     1, // After an argument.
 );
 $d = 4;/* A block comment isn't checked here. */
+$f = 6;    // Lined up with the next.
+$ff = 66;  // Lined up with the one before.
 
 // === INVALID ===
 
 $e = 5; // No space.
-$f = 6; // Four spaces.
 $g = 7; # No space, with a hash.
 $h = foo(
     1, // After an argument.
-    22, // Lined up.
 );
 if ($a) { // After a brace.
     $i = 8;

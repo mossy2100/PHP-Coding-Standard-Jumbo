@@ -115,11 +115,13 @@
     </rule>
 
     <!-- No run of spaces in code, as a safety net for the sniffs that check each construct's spacing. Aligned text in a
-         comment or docblock is allowed. -->
-    <rule ref="SlevomatCodingStandard.Whitespaces.DuplicateSpaces">
+         comment or docblock is allowed, and so are the spaces that line up comments after code. Replaces
+         SlevomatCodingStandard.Whitespaces.DuplicateSpaces, which has no setting for the last. -->
+    <rule ref="Jumbo.WhiteSpace.DuplicateSpaces">
         <properties>
             <property name="ignoreSpacesInComment" value="true"/>
             <property name="ignoreSpacesInAnnotation" value="true"/>
+            <property name="ignoreSpacesBeforeComment" value="true"/>
         </properties>
     </rule>
 
@@ -670,7 +672,7 @@
          trait or enum, with a blank line before and after each -->
     <rule ref="Jumbo.Commenting.Region"/>
 
-    <!-- One space between code and a // comment after it -->
+    <!-- A space between code and a // comment after it. More are allowed, to line comments up in a column. -->
     <rule ref="Jumbo.Commenting.TrailingComment"/>
 
     <!-- A block comment's lines indented at least as far as its /*, its */ lined up, and the spaces around one on a

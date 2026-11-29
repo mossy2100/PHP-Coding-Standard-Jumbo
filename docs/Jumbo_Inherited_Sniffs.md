@@ -101,7 +101,7 @@ sections link to it.
 | `SlevomatCodingStandard.TypeHints.ReturnTypeHintSpacing`                                 | The spacing around return type hints                           | Yes     |
 | `SlevomatCodingStandard.Variables.DisallowVariableVariable`                              | No variable variables, e.g. `$$var`                            | No      |
 | `SlevomatCodingStandard.Variables.DuplicateAssignmentToVariable`                         | No duplicate assignments to a variable                         | No      |
-| `SlevomatCodingStandard.Whitespaces.DuplicateSpaces`                                     | No run of spaces in code                                       | Yes     |
+| `SlevomatCodingStandard.Whitespaces.DuplicateSpaces`                                     | No run of spaces in code, through a Jumbo sniff                | Yes     |
 | `Squiz.Arrays.ArrayDeclaration`                                                          | No mix of keyed and unkeyed values in an array                 | No      |
 | `Squiz.Classes.ClassFileName`                                                            | A file named after its class                                   | No      |
 | `Squiz.Commenting.DocCommentAlignment`                                                   | A docblock's stars lined up, with one space after each         | Yes     |
@@ -929,7 +929,9 @@ Disallows duplicate assignments to the same variable.
 
 Disallows two or more spaces in a row in code, other than indentation. It's a safety net for the sniffs that check each
 construct's spacing, so a run of spaces can be reported twice; both fixes agree. Aligned text in a comment or a doc
-comment is allowed (`ignoreSpacesInComment`, `ignoreSpacesInAnnotation`).
+comment is allowed (`ignoreSpacesInComment`, `ignoreSpacesInAnnotation`). Used through
+[`Jumbo.WhiteSpace.DuplicateSpaces`](Jumbo_Custom_Sniffs.md#jumbowhitespaceduplicatespaces), which also allows the
+spaces that line up comments after code (`ignoreSpacesBeforeComment`).
 
 **Auto-fixable:** yes.
 

@@ -10,6 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **Lined-up comments after code, in Jumbo.** The new `Jumbo.WhiteSpace.DuplicateSpaces` replaces
+  `SlevomatCodingStandard.Whitespaces.DuplicateSpaces`, adding an `ignoreSpacesBeforeComment` property, on in Jumbo.
+  The spaces that line up comments after lines of different lengths are no longer reported.
 - **Region markers, in Jumbo (breaking).** The new `Jumbo.Commenting.Region` checks `#region` and `#endregion`
   comments. `// region`, `#Region` and `# region` become `#region` (`Marker`). Every `#region` needs an `#endregion`
   (`Unmatched`). Both go directly in the file, a namespace, or a named class, interface, trait or enum, never in a
@@ -719,6 +722,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **`Jumbo.Commenting.TrailingComment` only requires a space (breaking).** More than one space before a comment after
+  code is now allowed, so comments can be lined up in a column. The code is renamed from `SpacingBefore` to
+  `NoSpaceBefore`.
 - **`Jumbo.Commenting.DisallowHashComments` matches region markers in any case.** `#Region` and `# region` are no
   longer turned into `//` comments, as `Jumbo.Commenting.Region` fixes them to `#region`.
 - **Class names in docblocks are imported, in Jumbo (breaking).**

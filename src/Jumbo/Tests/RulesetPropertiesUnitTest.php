@@ -193,7 +193,8 @@ class RulesetPropertiesUnitTest extends TestCase
     }
 
     /**
-     * Test that Jumbo reports a run of spaces in code, but not aligned text in a comment or a doc comment.
+     * Test that Jumbo reports a run of spaces in code, but not aligned text in a comment or a doc comment, or the
+     * spaces that line up a comment after code.
      */
     public function testDuplicateSpacesInCommentsAreAllowed(): void
     {
@@ -206,10 +207,10 @@ class RulesetPropertiesUnitTest extends TestCase
              */
             function double(int $a): int
             {
-                return  $a * 2;
+                return  $a * 2;    // Lined up.
             }
             PHP);
-        $sniffs = '--sniffs=SlevomatCodingStandard.Whitespaces.DuplicateSpaces';
+        $sniffs = '--sniffs=Jumbo.WhiteSpace.DuplicateSpaces';
 
         try {
             $result = $this->runTool('phpcs', ['--standard=Jumbo', $sniffs, '--report=emacs', $file]);
