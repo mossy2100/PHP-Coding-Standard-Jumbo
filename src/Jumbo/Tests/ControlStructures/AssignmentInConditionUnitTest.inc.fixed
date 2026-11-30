@@ -1,0 +1,70 @@
+<?php
+
+// Allowed: comparisons.
+if ($a === 1) {
+}
+if (isset($items[0]) && $items[0] !== null) {
+}
+
+// Fixed: the whole condition, the leftmost operand, nested parentheses, a compound assignment, a switch, and a match
+// alone, after return and after an assignment to a variable.
+$user = find($id);
+if ($user) {
+}
+$user = $repository->find($id);
+if ($user !== null && $user->isActive()) {
+}
+function a()
+{
+    $row = next($rows);
+    if (($row !== false)) {
+        return $row;
+    }
+
+    $kind = kind();
+    switch ($kind) {
+        case 1:
+            break;
+    }
+
+    $size = size();
+    $label = match ($size) {
+        default => $size,
+    };
+
+    $n = count();
+    return match ($n > 1) {
+        default => $n,
+    };
+}
+$total += $step;
+if ($total) {
+}
+
+// Not fixed: while, elseif, for, case, else if, after && or ??, not first, a property or array element, a comment in
+// the value, and a match after other code.
+while ($line = fgets($handle)) {
+}
+if ($a) {
+} elseif ($b = foo()) {
+}
+for ($i = 0; $j = next($items); $i++) {
+}
+switch (true) {
+    case $c = foo():
+        break;
+}
+if ($a) {
+} else if ($b = foo()) {
+}
+if ($a && ($b = foo())) {
+}
+if (check() || ($b = foo())) {
+}
+if ($items[0] = foo()) {
+}
+if ($b = foo(/* note */)) {
+}
+$x = bar() + match ($m = foo()) {
+    default => 1,
+};

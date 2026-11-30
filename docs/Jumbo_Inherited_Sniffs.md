@@ -11,7 +11,6 @@ sections link to it.
 | Sniff                                                                                    | Checks                                                         | Fixable |
 |------------------------------------------------------------------------------------------|----------------------------------------------------------------|---------|
 | `Generic.Classes.DuplicateClassName`                                                     | A warning for a class name declared twice                      | No      |
-| `Generic.CodeAnalysis.AssignmentInCondition`                                             | A warning for an assignment in a condition                     | No      |
 | `Generic.CodeAnalysis.EmptyStatement`                                                    | No empty control structure body                                | No      |
 | `Generic.CodeAnalysis.UnconditionalIfStatement`                                          | A warning for an `if` that is only `true` or `false`           | No      |
 | `Generic.CodeAnalysis.UnusedFunctionParameter`                                           | A warning for an unused parameter                              | No      |
@@ -131,14 +130,6 @@ sections link to it.
 ## Generic.Classes.DuplicateClassName
 
 A warning for a class, interface, trait or enum name declared twice, across all the files in a run.
-
-**Auto-fixable:** no.
-
----
-
-## Generic.CodeAnalysis.AssignmentInCondition
-
-Warns about assignments in conditions. See [Yoda-style Comparisons](../README.md#yoda-style-comparisons).
 
 **Auto-fixable:** no.
 
@@ -952,7 +943,7 @@ Requires an assignment to be the first thing on its line, so `$a = $b = 1` is re
 header, a `while` condition or a default value is allowed.
 
 Jumbo excludes the `FoundInControlStructure` code, for an assignment in an `if`, `elseif`, `switch` or `match`
-condition, as `Generic.CodeAnalysis.AssignmentInCondition` warns about it instead.
+condition, as [`Jumbo.ControlStructures.AssignmentInCondition`](Jumbo_Custom_Sniffs.md#jumbocontrolstructuresassignmentincondition) warns about it instead.
 
 **Auto-fixable:** no.
 

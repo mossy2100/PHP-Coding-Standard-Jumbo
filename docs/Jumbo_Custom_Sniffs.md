@@ -24,6 +24,7 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.Commenting.RequireDocBlock`                         | A docblock on every declaration, `@inheritDoc` on an override   | Partly  |
 | `Jumbo.Commenting.Todo`                                    | `@todo` and `@fixme`, with a note, at the start of the tags     | Mostly  |
 | `Jumbo.Commenting.TrailingComment`                         | A space between code and a `//` comment after it                | Yes     |
+| `Jumbo.ControlStructures.AssignmentInCondition`            | A warning for an assignment in a condition                      | Partly  |
 | `Jumbo.ControlStructures.HeaderLayout`                     | A header on one line if it fits, else split with its condition  | Yes     |
 | `Jumbo.ControlStructures.LanguageConstructWithParentheses` | No `echo('x')`, allowing `exit()` and `die()`                   | Yes     |
 | `Jumbo.ControlStructures.MatchArmWrapIndent`               | One line if it fits, else a wrapped `match` arm indented once   | Yes     |
@@ -837,6 +838,47 @@ $total = 120;   // Lined up.
 
 ```php
 $speed = 0;// Not moving.
+```
+
+---
+
+## Jumbo.ControlStructures.AssignmentInCondition
+
+Warns about an assignment to a variable in a control structure's condition, which may be a typo for a comparison, as
+`Found`, or `FoundInWhileCondition` in a `while`. It replaces `Generic.CodeAnalysis.AssignmentInCondition`, which
+reports the same, with the same message and codes, but has no fix. See
+[Yoda-style Comparisons](../README.md#yoda-style-comparisons).
+
+**Why:** PER Coding Style 3.1 has no rule for this, so this is an extra rule. It catches `if ($a = 1)` written for
+`if ($a == 1)`, the problem Yoda conditions were meant to solve, without dictating operand order.
+
+**Auto-fixable:** partly. The assignment moves to a statement before the structure, leaving its variable in the
+condition, only where it always runs, and runs first:
+
+- The structure is an `if`, `switch` or `match`. In a `while` or `for`, it runs on each pass, and in an `elseif` or
+  `case`, only when the branches before fail.
+- The `if` or `switch` starts its statement, so not `else if`. A `match` starts its statement, or follows `return` or
+  `$variable =`.
+- The assignment is the whole condition, or its leftmost operand, in parentheses, so not after `&&`, `||` or `??`,
+  which may skip it.
+- It assigns to a plain variable, which takes its place. Reading anything else again could have a side effect.
+- There's no comment in its value.
+
+**Good:**
+
+```php
+$user = $repository->find($id);
+if ($user !== null && $user->isActive()) {
+    greet($user);
+}
+```
+
+**Bad:**
+
+```php
+if (($user = $repository->find($id)) !== null && $user->isActive()) {
+    greet($user);
+}
 ```
 
 ---

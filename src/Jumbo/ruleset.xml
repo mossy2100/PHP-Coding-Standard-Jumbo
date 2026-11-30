@@ -419,7 +419,9 @@
         </properties>
     </rule>
 
-    <rule ref="Generic.CodeAnalysis.AssignmentInCondition"/>
+    <!-- A warning for an assignment in a condition, moved before the structure where that's safe. Replaces
+         Generic.CodeAnalysis.AssignmentInCondition, which has no fix. -->
+    <rule ref="Jumbo.ControlStructures.AssignmentInCondition"/>
 
     <!-- A warning for an if whose condition is only true or false -->
     <rule ref="Generic.CodeAnalysis.UnconditionalIfStatement"/>
@@ -518,7 +520,7 @@
     </rule>
 
     <!-- No $a = $b = 1: an assignment comes first on its line. FoundInControlStructure is left out, as an assignment in
-         a condition is a warning, from Generic.CodeAnalysis.AssignmentInCondition. -->
+         a condition is a warning, from Jumbo.ControlStructures.AssignmentInCondition. -->
     <rule ref="Squiz.PHP.DisallowMultipleAssignments">
         <exclude name="Squiz.PHP.DisallowMultipleAssignments.FoundInControlStructure"/>
     </rule>

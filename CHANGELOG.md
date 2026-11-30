@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **An assignment in a condition is fixed where it's safe, in Jumbo.** The new
+  `Jumbo.ControlStructures.AssignmentInCondition` moves an assignment to a plain variable that's the whole condition,
+  or its leftmost operand, of an `if`, `switch` or `match` to a statement before it, leaving the variable in its place.
+  Other assignments are still warned about. It replaces `Generic.CodeAnalysis.AssignmentInCondition`, which has no fix,
+  with the same codes.
 - **One import per `use` statement is fixed, in Jumbo.** The new `Jumbo.Namespaces.OneImportPerStatement` splits a
   compound namespace (`CompoundNamespace`) or a list (`MultipleImports`) into one `use` statement per import, unless a
   comment is in it. It replaces `SlevomatCodingStandard.Namespaces.DisallowGroupUse` and `MultipleUsesPerLine`, which
