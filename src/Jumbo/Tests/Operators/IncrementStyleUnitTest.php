@@ -19,6 +19,10 @@ class IncrementStyleUnitTest extends AbstractSniffTestCase
     protected function getErrorList(): array
     {
         return [
+            // Not standalone, at file scope.
+            5 => 1,
+            6 => 1,
+            8 => 1,
             // Statements: a variable, a decrement, a property, an array element and a static property.
             11 => 1,
             12 => 1,
@@ -44,6 +48,18 @@ class IncrementStyleUnitTest extends AbstractSniffTestCase
             53 => 1,
             55 => 1,
             58 => 1,
+            // Not standalone, fixed.
+            64 => 1,
+            65 => 1,
+            67 => 1,
+            // Not standalone, not fixed.
+            76 => 1,
+            80 => 1,
+            81 => 1,
+            82 => 1,
+            83 => 1,
+            85 => 1,
+            88 => 1,
         ];
     }
 

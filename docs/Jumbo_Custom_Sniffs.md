@@ -39,7 +39,7 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.NamingConventions.ValidNamespaceName`               | A namespace's name in ASCII                                     | No      |
 | `Jumbo.NamingConventions.ValidVariableName`                | No leading underscore on a variable or parameter in a class     | No      |
 | `Jumbo.Operators.BooleanOperatorPrecedence`                | Parentheses where `&&` and `\|\|` are mixed                     | Partly  |
-| `Jumbo.Operators.IncrementStyle`                           | `$i++;`, not `++$i;` or `$i += 1;`, where the value isn't used  | Mostly  |
+| `Jumbo.Operators.IncrementStyle`                           | `$i++;` alone, not `++$i;` or `$i += 1;`                        | Mostly  |
 | `Jumbo.PHP.BuiltInNameCase`                                | Built-in classes and magic methods in their own case            | Yes     |
 | `Jumbo.PHP.DisallowInvisibleCharacters`                    | No invisible characters, such as a tab or zero-width space      | Mostly  |
 | `Jumbo.PHP.EmbeddedPhp`                                    | A block's tags on their own lines, level with its code          | Mostly  |
@@ -1475,8 +1475,15 @@ It also requires an increment or decrement in place of adding or subtracting 1 f
 `$i += 1;`, `$i -= 1;`, `$i = $i + 1;` or `$i = $i - 1;`, as `IncrementAssignment`. It replaces
 `Squiz.Operators.IncrementDecrementUsage`'s `Found` code, which reports the same, but has no fix.
 
-**Why:** PER Coding Style 3.1 has no rule for these, so they're extra rules. One form reads the same everywhere. The
-first is Laravel Pint's `increment_style`, with the post form.
+And it requires an increment or decrement to be standalone, as `NotStandalone`, not used for its value, as in
+`$items[$i++] = $value;`. It replaces
+`SlevomatCodingStandard.Operators.RequireOnlyStandaloneIncrementAndDecrementOperators`, which reports the same, but has
+no fix. A `for` loop's step with several, as in `$i++, $j--`, counts as standalone, which Slevomat's didn't, as their
+values aren't used.
+
+**Why:** PER Coding Style 3.1 has no rule for these, so they're extra rules. One form reads the same everywhere, and
+an increment hidden in an expression is easy to miss. The first is Laravel Pint's `increment_style`, with the post
+form.
 
 **Auto-fixable:** `PreIncrement`, yes. `IncrementAssignment`, only when standalone and the variable is certainly a
 number, as `++` does nothing to `null` or a `bool`, where `+= 1` gives `1` or `2`, and increments the letters of a
@@ -1485,6 +1492,13 @@ numeric literal, or arithmetic on it and numeric literals. Nothing else may writ
 `foreach`, `list()`, a call that may take it by reference, or `extract()`, `eval()`, `include` or a variable variable in
 the function. A decrement also needs it defined, as `--` does nothing to `null`: a typed parameter, or a first use that
 assigns it a number, directly in the function's body.
+
+`NotStandalone` is fixed by moving a prefix increment to a statement before, and a postfix one to a statement after,
+so `$items[$i++] = $value;` becomes `$items[$i] = $value;` and `$i++;`. That's done only for a plain variable in a
+function, named once in the statement, which is a whole statement of its own on its own line, not `return`, `throw` or
+a control structure's header. Nothing in it may skip the increment, as `&&`, `??`, `?:`, `?->` or `match` can, or reach
+the variable another way, as a closure, `compact()` or a variable variable can, and the function can't make the variable
+a reference or a global.
 
 **Good:**
 

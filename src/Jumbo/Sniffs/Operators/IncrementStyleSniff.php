@@ -8,6 +8,7 @@ use Jumbo\Helpers\FunctionCallHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
+use SlevomatCodingStandard\Helpers\IdentificatorHelper;
 
 /**
  * Requires a standalone increment or decrement to be written after its variable: `$i++;`, not `++$i;`, and an
@@ -26,6 +27,15 @@ use PHP_CodeSniffer\Util\Tokens;
  *   `extract()`, `eval()`, `include` or a variable variable in the function. A decrement also needs `$i` to be
  *   defined, as `--` does nothing to `null` where `-= 1` gives `-1`: a typed parameter, or a first use that assigns it
  *   a number, directly in the function's body.
+ * - NotStandalone: an increment or decrement whose value is used, as in `$items[$i++] = $value;`. It replaces
+ *   SlevomatCodingStandard.Operators.RequireOnlyStandaloneIncrementAndDecrementOperators, which reports the same, but
+ *   has no fix. A prefix one is fixed by moving it to a statement before, and a postfix one to a statement after, so
+ *   the example becomes `$items[$i] = $value;` and `$i++;`. That's done only for a plain variable in a function,
+ *   named only once in the statement, which is a whole statement of its own, not `return`, `throw` or a control
+ *   structure's header, with nothing in it that may skip the increment, as `&&`, `??`, `?:`, `?->` or `match` can, or
+ *   reach the variable another way, as a closure, `compact()` or a variable variable can. The function can't make the
+ *   variable a reference or a global either. Unlike Slevomat's, a `for` loop's step with several, as in `$i++, $j--`,
+ *   counts as standalone, as their values aren't used.
  */
 class IncrementStyleSniff implements Sniff
 {
@@ -34,6 +44,58 @@ class IncrementStyleSniff implements Sniff
      */
     public const string CODE_PRE_INCREMENT = 'PreIncrement';
     public const string CODE_INCREMENT_ASSIGNMENT = 'IncrementAssignment';
+    public const string CODE_NOT_STANDALONE = 'NotStandalone';
+
+    /**
+     * The tokens after which a standalone increment starts, as Slevomat's sniff reads it.
+     */
+    private const array STANDALONE_STARTS = [
+        T_SEMICOLON => T_SEMICOLON,
+        T_COLON => T_COLON,
+        T_OPEN_CURLY_BRACKET => T_OPEN_CURLY_BRACKET,
+        T_CLOSE_CURLY_BRACKET => T_CLOSE_CURLY_BRACKET,
+        T_OPEN_TAG => T_OPEN_TAG,
+    ];
+
+    /**
+     * The tokens in a statement that may skip an increment, or reach its variable another way.
+     */
+    private const array UNSAFE_IN_STATEMENT = Tokens::INCLUDE_TOKENS + [
+        T_BOOLEAN_AND => T_BOOLEAN_AND,
+        T_BOOLEAN_OR => T_BOOLEAN_OR,
+        T_LOGICAL_AND => T_LOGICAL_AND,
+        T_LOGICAL_OR => T_LOGICAL_OR,
+        T_LOGICAL_XOR => T_LOGICAL_XOR,
+        T_COALESCE => T_COALESCE,
+        T_COALESCE_EQUAL => T_COALESCE_EQUAL,
+        T_INLINE_THEN => T_INLINE_THEN,
+        T_INLINE_ELSE => T_INLINE_ELSE,
+        T_NULLSAFE_OBJECT_OPERATOR => T_NULLSAFE_OBJECT_OPERATOR,
+        T_MATCH => T_MATCH,
+        T_FN => T_FN,
+        T_CLOSURE => T_CLOSURE,
+        T_ANON_CLASS => T_ANON_CLASS,
+        T_YIELD => T_YIELD,
+        T_YIELD_FROM => T_YIELD_FROM,
+        T_EVAL => T_EVAL,
+        T_DOLLAR => T_DOLLAR,
+        T_HEREDOC => T_HEREDOC,
+    ];
+
+    /**
+     * The keywords a statement can't start with, as nothing can come after it, or it isn't an expression.
+     */
+    private const array UNMOVABLE_STARTS = [
+        T_RETURN => T_RETURN,
+        T_THROW => T_THROW,
+        T_EXIT => T_EXIT,
+        T_BREAK => T_BREAK,
+        T_CONTINUE => T_CONTINUE,
+        T_GOTO => T_GOTO,
+        T_GLOBAL => T_GLOBAL,
+        T_STATIC => T_STATIC,
+        T_UNSET => T_UNSET,
+    ];
 
     /**
      * The tokens a numeric value can be made of, given numeric variables, other than empty tokens.
@@ -121,6 +183,10 @@ class IncrementStyleSniff implements Sniff
             return;
         }
 
+        if (self::checkStandalone($phpcsFile, $stackPtr)) {
+            return;
+        }
+
         $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
         if (
             $start === false
@@ -152,6 +218,245 @@ class IncrementStyleSniff implements Sniff
 
         $phpcsFile->fixer->addContent($end, $operator);
         $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
+     * Report an increment or decrement whose value is used, as Slevomat's
+     * RequireOnlyStandaloneIncrementAndDecrementOperators does, and fix it where that's safe.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the operator.
+     * @return bool True if it was reported, so it isn't standalone.
+     */
+    private static function checkStandalone(File $phpcsFile, int $stackPtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $next = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $variableEnd = IdentificatorHelper::findEndPointer($phpcsFile, $next);
+        $isPost = $variableEnd === null;
+        if ($isPost) {
+            $variableEnd = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+            $variableStart = IdentificatorHelper::findStartPointer($phpcsFile, $variableEnd) ?? $variableEnd;
+            [$start, $end] = [$variableStart, $stackPtr];
+        } else {
+            $variableStart = $next;
+            [$start, $end] = [$stackPtr, $variableEnd];
+        }
+
+        $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($start - 1), null, true);
+        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($end + 1), null, true);
+        $afterOwner = ($after === false) ? null : ($tokens[$after]['parenthesis_owner'] ?? null);
+        $isStandalone = $before !== false && isset(self::STANDALONE_STARTS[$tokens[$before]['code']])
+            && $after !== false
+            && ($tokens[$after]['code'] === T_SEMICOLON
+                || ($tokens[$after]['code'] === T_CLOSE_PARENTHESIS && is_int($afterOwner)
+                    && in_array($tokens[$afterOwner]['code'], [T_FOR, T_WHILE], true)));
+        if ($isStandalone || self::isForStep($phpcsFile, $start, $end)) {
+            return false;
+        }
+
+        $kind = ($isPost ? 'Post' : 'Pre') . (($tokens[$stackPtr]['code'] === T_INC) ? '-increment' : '-decrement');
+        $error = '%s operator should be used only as single instruction.';
+        $statement = ($variableStart === $variableEnd) ? self::findMovableStatement($phpcsFile, $variableStart) : null;
+        if ($statement === null) {
+            $phpcsFile->addError($error, $stackPtr, self::CODE_NOT_STANDALONE, [$kind]);
+            return true;
+        }
+
+        if (!$phpcsFile->addFixableError($error, $stackPtr, self::CODE_NOT_STANDALONE, [$kind])) {
+            return true;
+        }
+
+        [$statementStart, $semicolon, $indent] = $statement;
+        $increment = "{$tokens[$variableStart]['content']}{$tokens[$stackPtr]['content']};";
+        $phpcsFile->fixer->beginChangeset();
+        $phpcsFile->fixer->replaceToken($stackPtr, '');
+        [$from, $to] = $isPost ? [($variableEnd + 1), ($stackPtr - 1)] : [($stackPtr + 1), ($variableStart - 1)];
+        for ($i = $from; $i <= $to; $i++) {
+            $phpcsFile->fixer->replaceToken($i, '');
+        }
+
+        if ($isPost) {
+            $phpcsFile->fixer->addContent($semicolon, "{$phpcsFile->eolChar}{$indent}{$increment}");
+        } else {
+            $phpcsFile->fixer->addContentBefore($statementStart, "{$increment}{$phpcsFile->eolChar}{$indent}");
+        }
+
+        $phpcsFile->fixer->endChangeset();
+
+        return true;
+    }
+
+    /**
+     * Find the statement an increment of a plain variable is in, if the increment can be moved out of it safely.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $variable The position of the variable.
+     * @return ?array{int, int, string} The statement's first token, its semicolon, and the indent of its line; or null
+     *     if the increment can't be moved.
+     */
+    private static function findMovableStatement(File $phpcsFile, int $variable): ?array
+    {
+        $tokens = $phpcsFile->getTokens();
+        $name = $tokens[$variable]['content'];
+        $function = self::findFunction($tokens[$variable]);
+        if ($tokens[$variable]['code'] !== T_VARIABLE || $name === '$this' || $function === null) {
+            return null;
+        }
+
+        $start = self::findStatementEdge($phpcsFile, $variable, -1);
+        $semicolon = self::findStatementEdge($phpcsFile, $variable, 1);
+        if (
+            $start === null || $semicolon === null || $tokens[$semicolon]['code'] !== T_SEMICOLON
+            || isset(self::UNMOVABLE_STARTS[$tokens[$start]['code']])
+            || !self::isAlone($phpcsFile, $start, $semicolon, $name)
+            || !self::isPlainLocal($phpcsFile, $function, $name)
+        ) {
+            return null;
+        }
+
+        // The statement starts its line, and nothing but the line break follows its semicolon.
+        $lineStart = $start;
+        while ($lineStart > 0 && $tokens[$lineStart - 1]['line'] === $tokens[$start]['line']) {
+            $lineStart--;
+        }
+
+        $afterSemicolon = $phpcsFile->findNext(T_WHITESPACE, ($semicolon + 1), null, true);
+        $isLineStart
+            = $lineStart === $start || ($tokens[$lineStart]['code'] === T_WHITESPACE && $lineStart + 1 === $start);
+        if (
+            !$isLineStart
+            || ($afterSemicolon !== false && $tokens[$afterSemicolon]['line'] === $tokens[$semicolon]['line'])
+        ) {
+            return null;
+        }
+
+        $indent = ($tokens[$lineStart]['code'] === T_WHITESPACE) ? $tokens[$lineStart]['content'] : '';
+
+        return [$start, $semicolon, $indent];
+    }
+
+    /**
+     * Find the first token or the semicolon of the statement a token is in, skipping anything in brackets. A token in a
+     * control structure's header has no statement to move out of.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the token.
+     * @param int $step -1 for the first token, 1 for the semicolon.
+     * @return ?int The position, or null if there's no such statement.
+     */
+    private static function findStatementEdge(File $phpcsFile, int $stackPtr, int $step): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $count = count($tokens);
+        $closerKeys = ['parenthesis_closer', 'bracket_closer'];
+        $openerKeys = ['parenthesis_opener', 'bracket_opener'];
+        for ($i = ($stackPtr + $step); $i >= 0 && $i < $count; $i += $step) {
+            $token = $tokens[$i];
+            $code = $token['code'];
+            $isBlockBrace = in_array($code, [T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET], true)
+                && isset($token['scope_condition']);
+            $isBoundary = in_array($code, [T_SEMICOLON, T_OPEN_TAG, T_CLOSE_TAG], true) || $isBlockBrace
+                || ($code === T_COLON && isset($token['scope_condition']));
+            if ($isBoundary && $step === 1) {
+                return $i;
+            }
+
+            if ($isBoundary) {
+                $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($i + 1), null, true);
+
+                return ($first === false) ? null : $first;
+            }
+
+            // A bracket on the far side of the token is skipped whole. One around it is passed, unless it's a control
+            // structure's header.
+            foreach ($step === 1 ? $closerKeys : $openerKeys as $key) {
+                $match = $token[$key] ?? null;
+                if (is_int($match) && ($step === 1 ? $match > $i : $match < $i)) {
+                    $i = $match;
+                    continue 2;
+                }
+            }
+
+            if (isset($token['parenthesis_owner']) && $token['parenthesis_owner'] !== $i) {
+                return null;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Check that a statement names a variable only once, and has nothing that may skip an increment or reach the
+     * variable another way.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of the statement's first token.
+     * @param int $end The position of its semicolon.
+     * @param string $name The variable's name.
+     * @return bool True if it does.
+     */
+    private static function isAlone(File $phpcsFile, int $start, int $end, string $name): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $uses = 0;
+        for ($i = $start; $i < $end; $i++) {
+            $code = $tokens[$i]['code'];
+            if (isset(self::UNSAFE_IN_STATEMENT[$code])) {
+                return false;
+            }
+
+            $isNameCall = $code === T_STRING
+                && in_array(strtolower($tokens[$i]['content']), ['compact', 'extract', 'get_defined_vars'], true);
+            if ($isNameCall) {
+                return false;
+            }
+
+            if ($code === T_VARIABLE && $tokens[$i]['content'] === $name) {
+                $uses++;
+            } elseif (
+                $code === T_DOUBLE_QUOTED_STRING
+                && preg_match('/\\$' . preg_quote(substr($name, 1), '/') . '\\b/', $tokens[$i]['content']) === 1
+            ) {
+                $uses++;
+            }
+        }
+
+        return $uses === 1;
+    }
+
+    /**
+     * Check that nothing in a function can make a variable a reference or a global, so no call can reach it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $function The position of the function's or closure's keyword.
+     * @param string $name The variable's name.
+     * @return bool True if nothing can.
+     */
+    private static function isPlainLocal(File $phpcsFile, int $function, string $name): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        foreach ($phpcsFile->getMethodParameters($function) as $parameter) {
+            if ($parameter['name'] === $name && $parameter['pass_by_reference']) {
+                return false;
+            }
+        }
+
+        $opener = $tokens[$function]['parenthesis_opener'] ?? $function;
+        for ($i = $opener; $i < $tokens[$function]['scope_closer']; $i++) {
+            if ($tokens[$i]['code'] !== T_VARIABLE || $tokens[$i]['content'] !== $name) {
+                continue;
+            }
+
+            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($i - 1), null, true);
+            if (
+                $previous !== false && in_array($tokens[$previous]['code'], [T_BITWISE_AND, T_GLOBAL, T_STATIC], true)
+            ) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

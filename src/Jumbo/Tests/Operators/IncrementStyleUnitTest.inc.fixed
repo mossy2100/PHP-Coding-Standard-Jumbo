@@ -1,6 +1,6 @@
 <?php
 
-// Valid.
+// Left alone by PreIncrement. Three are NotStandalone, not fixed at file scope.
 $i++;
 $x = ++$i;
 foo(++$i);
@@ -56,3 +56,36 @@ function b(?int $n, $m, int &$r): void
 }
 $w = 0;
 $w += 1;
+
+// Not standalone, fixed: a postfix one moves after, and a prefix one before.
+function c(array $items, mixed $value): void
+{
+    $i = 0;
+    $items[$i] = $value;
+    $i++;
+    $i++;
+    $total = 2 * $i;
+    if ($total > 0) {
+        echo $i;
+        $i--;
+    }
+}
+
+// Not standalone, not fixed: a return, a control structure's header, the variable used twice, an && before it, a
+// property, at file scope, and a reference.
+function d(array $items, int &$r): int
+{
+    $i = 0;
+    if ($i++ > 0) {
+        $items[] = 1;
+    }
+
+    $items[$i++] = $i;
+    $ok = $items !== [] && $i++ > 0;
+    $this->count = $this->index++;
+    $r2 = $r++;
+
+    return $i++;
+}
+$n = 0;
+$x = $n++;

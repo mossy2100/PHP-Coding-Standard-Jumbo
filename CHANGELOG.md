@@ -700,7 +700,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`$i++`, not `++$i` or `$i += 1`, in Jumbo (breaking).** The new `Jumbo.Operators.IncrementStyle` reports a
   standalone increment or decrement written before its variable, as `PreIncrement`, as a statement or a `for` loop's
   step. Auto-fixable. It also reports adding or subtracting 1, as in `$i += 1` or `$i = $i - 1`, as
-  `IncrementAssignment`, fixed when standalone and `$i` is certainly a number.
+  `IncrementAssignment`, fixed when standalone and `$i` is certainly a number, and an increment used for its value, as
+  in `$items[$i++] = $value;`, as `NotStandalone`, moved to a statement of its own where that's safe. They replace
+  `Squiz.Operators.IncrementDecrementUsage` and
+  `SlevomatCodingStandard.Operators.RequireOnlyStandaloneIncrementAndDecrementOperators`, which have no fix.
 - **Integer literals, in Jumbo (breaking).** The new `Jumbo.PHP.IntegerLiteral` reports a prefix not in lower case, or
   hex digits not in upper case, as `LiteralCase`, so `0xff` becomes `0xFF`, and, when `php_version` is 8.1 or later, a
   legacy octal literal, as `OctalPrefix`, so `0755` becomes `0o755`. Both are auto-fixable.

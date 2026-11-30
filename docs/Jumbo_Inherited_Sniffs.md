@@ -76,7 +76,6 @@ sections link to it.
 | `SlevomatCodingStandard.Namespaces.UseFromSameNamespace`                                 | No `use` statement from the same namespace                     | Yes     |
 | `SlevomatCodingStandard.Namespaces.UselessAlias`                                         | No useless `use` aliases                                       | Yes     |
 | `SlevomatCodingStandard.Operators.RequireCombinedAssignmentOperator`                     | `+=`, `-=` and the like, where possible                        | Partly  |
-| `SlevomatCodingStandard.Operators.RequireOnlyStandaloneIncrementAndDecrementOperators`   | `++` and `--` only as standalone statements                    | No      |
 | `SlevomatCodingStandard.PHP.DisallowDirectMagicInvokeCall`                               | No direct `__invoke()` calls                                   | Yes     |
 | `SlevomatCodingStandard.PHP.RequireExplicitAssertion`                                    | An `assert()`, not an inline `@var`                            | Yes     |
 | `SlevomatCodingStandard.PHP.ShortList`                                                   | `[]`, not `list()`                                             | Yes     |
@@ -703,14 +702,6 @@ Disallows useless use statement aliases.
 Requires combined assignment operators (`+=`, `-=`, etc.).
 
 **Auto-fixable:** partly. Some of its codes can't be fixed.
-
----
-
-## SlevomatCodingStandard.Operators.RequireOnlyStandaloneIncrementAndDecrementOperators
-
-Requires `++` and `--` to be used standalone.
-
-**Auto-fixable:** no.
 
 ---
 

@@ -507,12 +507,11 @@
     <!-- ====== OPERATORS (6) ====== -->
 
     <rule ref="SlevomatCodingStandard.Operators.RequireCombinedAssignmentOperator"/>
-    <rule ref="SlevomatCodingStandard.Operators.RequireOnlyStandaloneIncrementAndDecrementOperators"/>
-
-    <!-- A standalone increment or decrement after its variable: $i++, not ++$i, and an increment or decrement, not
-         $i += 1 or $i -= 1, fixed where $i is certainly a number. Replaces Squiz.Operators.IncrementDecrementUsage's
-         Found, which has no fix. Its NotAllowed and NoBrackets codes are left out, as
-         SlevomatCodingStandard.Operators.RequireOnlyStandaloneIncrementAndDecrementOperators reports those lines. -->
+    <!-- An increment or decrement only as a statement of its own, moved out of a statement where that's safe; after its
+         variable: $i++, not ++$i; and not $i += 1 or $i -= 1, fixed where $i is certainly a number. Replaces
+         SlevomatCodingStandard.Operators.RequireOnlyStandaloneIncrementAndDecrementOperators and
+         Squiz.Operators.IncrementDecrementUsage's Found, which have no fix. Squiz's NotAllowed and NoBrackets codes
+         are left out, as NotStandalone reports those lines. -->
     <rule ref="Jumbo.Operators.IncrementStyle"/>
 
     <!-- No $a = $b = 1: an assignment comes first on its line. FoundInControlStructure is left out, as an assignment in
