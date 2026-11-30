@@ -28,7 +28,6 @@ sections link to it.
 | `Generic.WhiteSpace.HereNowdocIdentifierSpacing`                                         | No space in `<<< END`                                          | Yes     |
 | `Modernize.FunctionCalls.Dirname`                                                        | `__DIR__`, not `dirname(__FILE__)`                             | Yes     |
 | `PhpCollective.Commenting.DocBlockReturnSelf`                                            | `@return $this` where every `return` is `return $this;`        | Yes     |
-| `PhpCollective.Commenting.DocBlockReturnTag`                                             | No `@return` description starting with a variable              | No      |
 | `PhpCollective.Commenting.DocBlockStructure`                                             | `/**` and `*/`, not `/***` or `**/`                            | Yes     |
 | `PhpCollective.Commenting.DocBlockTagIterable`                                           | The spacing inside a generic doc type                          | Yes     |
 | `PhpCollective.ControlStructures.UnneededElse`                                           | No `else` after branches that all exit early                   | Yes     |
@@ -306,14 +305,6 @@ Requires `@return $this`, not `@return self` or the class's name, where every `r
 called method returns `$this`.
 
 **Auto-fixable:** yes.
-
----
-
-## PhpCollective.Commenting.DocBlockReturnTag
-
-Disallows a `@return` description that starts with a variable, usually a copied `@param` line.
-
-**Auto-fixable:** no.
 
 ---
 

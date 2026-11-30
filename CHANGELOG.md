@@ -769,10 +769,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
     requires a comment saying why.
   - Doc comments: nine `Generic.Commenting.DocComment` codes (capitals, blank lines, and `@param` tags first and
     together), `PhpCollective.Commenting.DocBlockReturnSelf` (`@return $this`, as `SelfVsThis` and `ClassVsThis`),
-    `PhpCollective.Commenting.DocBlockReturnTag`, `PhpCollective.Commenting.DocBlockStructure`,
-    `PhpCollective.Commenting.DocBlockTagIterable`, `SlevomatCodingStandard.Commenting.RequireOneDocComment` and
-    `SlevomatCodingStandard.PHP.RequireExplicitAssertion` (an `assert()`, not an inline `@var`). Most are
-    auto-fixable.
+    `PhpCollective.Commenting.DocBlockStructure`, `PhpCollective.Commenting.DocBlockTagIterable`,
+    `SlevomatCodingStandard.Commenting.RequireOneDocComment` and `SlevomatCodingStandard.PHP.RequireExplicitAssertion`
+    (an `assert()`, not an inline `@var`). Most are auto-fixable.
 
 ### Changed
 
@@ -784,9 +783,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `AvizKeywordOrder`. Remove any `<exclude>` or `phpcs:ignore` that names them.
 - **`Jumbo.Commenting.PhpDocTags` fixes more (breaking).** A `@param` or `@return` with no type gets the native type,
   or `mixed` (`MissingType`), including a `@return` whose first word starts its description, as in
-  `@return The total.` A `@param` identical to one before it is removed (`DuplicateParam`). `Spacing` now covers every
-  tag. `@deprec`, `@exception`, `@throw`, `@licence` and `@examples` are new aliases, and `@link` is no longer one, as
-  it's for a URL. The lines of a `{ ... }` block, such as WordPress's hash notation, are left alone.
+  `@return The total.` A `@param` identical to one before it is removed (`DuplicateParam`). A `@return` description
+  that starts with a variable, as in `@return int $count The count.`, loses the variable when the rest reads as a
+  sentence (`ReturnVariable`), replacing `PhpCollective.Commenting.DocBlockReturnTag`, which has no fix. `Spacing` now
+  covers every tag. `@deprec`, `@exception`, `@throw`, `@licence` and `@examples` are new aliases, and `@link` is no
+  longer one, as it's for a URL. The lines of a `{ ... }` block, such as WordPress's hash notation, are left alone.
 - **`Jumbo.Commenting.TrailingComment` only requires a space (breaking).** More than one space before a comment after
   code is now allowed, so comments can be lined up in a column. The code is renamed from `SpacingBefore` to
   `NoSpaceBefore`.

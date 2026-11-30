@@ -60,6 +60,9 @@ use Throwable;
  *   - Spacing: more than one space, or none, between the tag, its type, the variable and the description. The
  *     description itself isn't touched.
  *   - SelfReference: `this` or `@this` in a `@return`, fixed to `$this`, and `$self` or `@self`, fixed to `self`.
+ *   - ReturnVariable: a `@return` description that starts with a variable, usually a copied `@param` line, as in
+ *     `@return int $count The count.` The variable is removed when the rest is empty or starts with a capital, and
+ *     otherwise reported. It replaces PhpCollective.Commenting.DocBlockReturnTag, which has no fix.
  * - A `@var` tag, on a property, a constant or an inline variable:
  *   - VarTypeMismatch: a property's or typed constant's type that doesn't match the native type, as above. Not fixed.
  *   - MissingType and Spacing, as above, one-line doc comments included: `/**@var int*\/` becomes `/** @var int *\/`.
@@ -96,6 +99,7 @@ class PhpDocTagsSniff implements Sniff
     public const string CODE_MISSING_TYPE = 'MissingType';
     public const string CODE_SPACING = 'Spacing';
     public const string CODE_SELF_REFERENCE = 'SelfReference';
+    public const string CODE_RETURN_VARIABLE = 'ReturnVariable';
     public const string CODE_VAR_TYPE_MISMATCH = 'VarTypeMismatch';
     public const string CODE_VAR_NAME = 'VarName';
     public const string CODE_VAR_NAME_ORDER = 'VarNameOrder';
@@ -541,6 +545,12 @@ class PhpDocTagsSniff implements Sniff
                 self::checkType($phpcsFile, $tag, $node->type, $returnType, self::CODE_RETURN_TYPE_MISMATCH);
             }
 
+            if ($hasValue && $node instanceof ReturnTagValueNode && $node->description !== '') {
+                if (self::checkReturnVariable($phpcsFile, $tag, $stringPtr, $node, $lexTokens)) {
+                    continue;
+                }
+            }
+
             if ($hasValue && ($node instanceof ParamTagValueNode || $node instanceof ReturnTagValueNode)) {
                 self::checkSpacing($phpcsFile, $tag, $stringPtr, $node, $lexTokens);
             }
@@ -656,6 +666,48 @@ class PhpDocTagsSniff implements Sniff
             $phpcsFile->fixer->replaceToken($stringPtr, "{$expected}{$trailing}");
             $phpcsFile->fixer->endChangeset();
         }
+    }
+
+    /**
+     * Report a `@return` description that starts with a variable, as in `@return int $count The count.`, and fix it by
+     * removing the variable, when the rest is empty or starts with a capital, so reads as a sentence.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $tag The position of the tag.
+     * @param int $stringPtr The position of the tag's value.
+     * @param ReturnTagValueNode $node The parsed value.
+     * @param list<array{string, int, int}> $lexTokens The value's tokens.
+     * @return bool True if it was reported.
+     */
+    private static function checkReturnVariable(
+        File $phpcsFile,
+        int $tag,
+        int $stringPtr,
+        ReturnTagValueNode $node,
+        array $lexTokens,
+    ): bool {
+        if (!str_starts_with($node->description, '$')) {
+            return false;
+        }
+
+        $error = 'A @return description must not start with a variable; write a sentence instead';
+        [$value, $trailing] = DocBlockHelper::splitValue($phpcsFile, $stringPtr);
+        $type = DocBlockHelper::typeSource($node->type, $lexTokens);
+        $rest = ($type !== null && str_starts_with($value, $type)) ? substr($value, strlen($type)) : '';
+        $isFixable = preg_match('/^\s+\$\w+(?:\s+(.*))?$/s', $rest, $match) === 1
+            && preg_match('/^(?:[A-Z]|$)/', $match[1] ?? '') === 1;
+        if (!$isFixable) {
+            $phpcsFile->addError($error, $tag, self::CODE_RETURN_VARIABLE);
+            return true;
+        }
+
+        if ($phpcsFile->addFixableError($error, $tag, self::CODE_RETURN_VARIABLE)) {
+            $description = $match[1] ?? '';
+            $expected = ($description === '') ? $type : "{$type} {$description}";
+            $phpcsFile->fixer->replaceToken($stringPtr, "{$expected}{$trailing}");
+        }
+
+        return true;
     }
 
     /**

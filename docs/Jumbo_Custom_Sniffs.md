@@ -489,6 +489,7 @@ every `@var` tag.
 | `MissingType`          | A `@param`, `@return` or `@var` has no type, as in `@param $x The value.`                             |
 | `Spacing`              | A tag hasn't exactly one space between its parts                                                      |
 | `SelfReference`        | A `@return` has `this` or `@this` for `$this`, or `$self` or `@self` for `self`                       |
+| `ReturnVariable`       | A `@return` description starts with a variable, as in `@return int $count The count.`                 |
 | `VarTypeMismatch`      | A property's or constant's `@var` type doesn't match its native type. Not fixed                       |
 | `VarName`              | A property's or constant's `@var` names the variable, which is redundant                              |
 | `VarNameOrder`         | An inline `@var` has the name before the type, as in `@var $a int`                                    |
@@ -597,7 +598,9 @@ statement, so it hardly ever ran. The tag names are from that sniff, the aliases
 documentation, and these replace `PhpCollective.Commenting.DocBlockParamNotJustNull`'s `EmptyType`.
 
 **Auto-fixable:** partly: the names, inline tags, `{@inheritDoc}` alone, spacing, self-references, missing types,
-identical repeats, `@deprecated`, and the `@see` and `@link` codes but an unclear target.
+identical repeats, `@deprecated`, and the `@see` and `@link` codes but an unclear target. A `@return` variable is
+removed when the rest of the description is empty or starts with a capital, so reads as a sentence. `ReturnVariable`
+replaces `PhpCollective.Commenting.DocBlockReturnTag`, which has no fix.
 
 **Good:**
 

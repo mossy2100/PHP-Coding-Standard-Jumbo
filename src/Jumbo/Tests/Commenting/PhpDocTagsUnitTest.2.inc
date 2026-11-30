@@ -65,4 +65,34 @@ class Invalid
      * @return  int
      */
     public function spacedTag(int $a): int {}
+
+    /**
+     * @return int $count The count.
+     */
+    public function variableFirst(): int {}
+
+    /**
+     * @return int $count
+     */
+    public function variableOnly(): int {}
+
+    /**
+     * @return static   $this   Fluent.
+     */
+    public function variableSpaced(): static {}
+
+    /**
+     * @return int $a or $b, whichever is larger.
+     */
+    public function variableInSentence(): int {}
+
+    /**
+     * @return string $this->name, trimmed.
+     */
+    public function propertyFirst(): string {}
+
+    /**
+     * @return int The count of $items.
+     */
+    public function variableLater(): int {}
 }

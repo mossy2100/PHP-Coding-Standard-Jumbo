@@ -93,6 +93,13 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
             // Spaces after the tag.
             64 => 1,
             65 => 1,
+            // A @return description that starts with a variable: fixed before nothing, a capital or extra spaces, and
+            // not fixed before other text or for a property.
+            70 => 1,
+            75 => 1,
+            80 => 1,
+            85 => 1,
+            90 => 1,
         ];
     }
 

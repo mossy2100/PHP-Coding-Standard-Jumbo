@@ -739,11 +739,10 @@
     <!-- One space after each comma in a generic doc type, as in array<string, int>, and none inside the brackets -->
     <rule ref="PhpCollective.Commenting.DocBlockTagIterable"/>
 
-    <!-- @return $this, not self or the class's name, where every return is return $this; and no @return description
-         that starts with a variable -->
+    <!-- @return $this, not self or the class's name, where every return is return $this. A @return description that
+         starts with a variable is Jumbo.Commenting.PhpDocTags.ReturnVariable's. -->
     <rule ref="PhpCollective.Commenting.DocBlockReturnSelf.SelfVsThis"/>
     <rule ref="PhpCollective.Commenting.DocBlockReturnSelf.ClassVsThis"/>
-    <rule ref="PhpCollective.Commenting.DocBlockReturnTag"/>
 
     <!-- An inline @var on an assignment as an assert() after it -->
     <rule ref="SlevomatCodingStandard.PHP.RequireExplicitAssertion"/>
