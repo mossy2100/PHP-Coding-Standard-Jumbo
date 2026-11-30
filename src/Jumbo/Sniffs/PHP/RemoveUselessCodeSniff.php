@@ -9,12 +9,13 @@ use PERCS31\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
+use ReflectionClass;
 use SlevomatCodingStandard\Helpers\CatchHelper;
 
 /**
  * Requires code that does nothing to be removed.
  *
- * PER Coding Style 3.1 has no rules for these, so this is an extra rule. Each is fixed:
+ * PER Coding Style 3.1 has no rules for these, so this is an extra rule. Each is fixed, but MaskedCatch:
  * - NullsafeThis: `$this?->` as `$this->`, as `$this` is never null. From php-cs-fixer's
  *   `no_useless_nullsafe_operator`.
  * - BinaryString: a string without the `b` prefix, which does nothing. From Laravel Pint's `no_binary_string`.
@@ -22,8 +23,12 @@ use SlevomatCodingStandard\Helpers\CatchHelper;
  *   From Laravel Pint's `no_unneeded_braces`. Braces that wrap a whole `case` body are
  *   PERCS31.ControlStructures.SwitchDeclaration's, as CaseBodyInBraces.
  * - UselessReturn: no `return;` as a function's last statement. From Laravel Pint's `no_useless_return`.
- * - DeadCatch: no `catch` after one for `Throwable` in the same `try`, as it can never run. It replaces
- *   SlevomatCodingStandard.Exceptions.DeadCatch, which has no fix.
+ * - MaskedCatch: a type in a `catch` that an earlier `catch` in the same `try` already catches, so it never reaches
+ *   this one: `Throwable`, the same class, or a parent class of it. Only PHP's own classes have a parent class that
+ *   can be known, as a sniff can't load the code that declares the rest. When every type in the `catch` is masked, the
+ *   `catch` can never run. It isn't fixed, as the code was usually meant to run, and the catches put in the wrong
+ *   order: a person decides whether to reorder or remove them. It replaces SlevomatCodingStandard.Exceptions.DeadCatch,
+ *   which only finds a `catch` after one for `Throwable`.
  *
  * A fix never deletes a comment: where one is in the code a fix would remove, it's reported, not fixed.
  */
@@ -36,7 +41,7 @@ class RemoveUselessCodeSniff implements Sniff
     public const string CODE_BINARY_STRING = 'BinaryString';
     public const string CODE_UNNEEDED_BRACES = 'UnneededBraces';
     public const string CODE_USELESS_RETURN = 'UselessReturn';
-    public const string CODE_DEAD_CATCH = 'DeadCatch';
+    public const string CODE_MASKED_CATCH = 'MaskedCatch';
 
     /**
      * The tokens a statement can start after.
@@ -69,7 +74,7 @@ class RemoveUselessCodeSniff implements Sniff
             T_START_NOWDOC,
             T_OPEN_CURLY_BRACKET,
             T_RETURN,
-            T_CATCH,
+            T_TRY,
         ];
     }
 
@@ -85,7 +90,7 @@ class RemoveUselessCodeSniff implements Sniff
             T_NULLSAFE_OBJECT_OPERATOR => self::checkNullsafe($phpcsFile, $stackPtr),
             T_OPEN_CURLY_BRACKET => self::checkBraces($phpcsFile, $stackPtr),
             T_RETURN => self::checkReturn($phpcsFile, $stackPtr),
-            T_CATCH => self::checkCatch($phpcsFile, $stackPtr),
+            T_TRY => self::checkCatches($phpcsFile, $stackPtr),
             default => self::checkBinaryString($phpcsFile, $stackPtr),
         };
     }
@@ -239,41 +244,77 @@ class RemoveUselessCodeSniff implements Sniff
     }
 
     /**
-     * Report each `catch` after one for `Throwable` in the same `try`, which can never run, and fix it by removing it
-     * and its body.
+     * Report each type in a `try` statement's catches that an earlier catch already catches.
      *
      * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the `catch` keyword.
+     * @param int $stackPtr The position of the `try` keyword.
      */
-    private static function checkCatch(File $phpcsFile, int $stackPtr): void
+    private static function checkCatches(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        if (
-            !isset($tokens[$stackPtr]['parenthesis_opener'], $tokens[$stackPtr]['scope_closer'])
-            || !in_array('\\Throwable', CatchHelper::findCaughtTypesInCatch($phpcsFile, $tokens[$stackPtr]), true)
-        ) {
-            return;
-        }
-
-        $closer = $tokens[$stackPtr]['scope_closer'];
-        $next = $phpcsFile->findNext(T_WHITESPACE, ($closer + 1), null, true);
-        while ($next !== false && $tokens[$next]['code'] === T_CATCH && isset($tokens[$next]['scope_closer'])) {
-            // The catch goes from the end of the one before it, so a comment before it would go too.
-            $nextCloser = $tokens[$next]['scope_closer'];
-            $error = 'A catch after a catch of Throwable can never run, so it must be removed';
-            if ($phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($closer + 1), $nextCloser) !== false) {
-                $phpcsFile->addError($error, $next, self::CODE_DEAD_CATCH);
-            } elseif ($phpcsFile->addFixableError($error, $next, self::CODE_DEAD_CATCH)) {
-                $phpcsFile->fixer->beginChangeset();
-                for ($i = ($closer + 1); $i <= $nextCloser; $i++) {
-                    $phpcsFile->fixer->replaceToken($i, '');
-                }
-
-                $phpcsFile->fixer->endChangeset();
+        $closer = $tokens[$stackPtr]['scope_closer'] ?? null;
+        $caught = [];
+        while (is_int($closer)) {
+            $catch = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+            if (
+                $catch === false || $tokens[$catch]['code'] !== T_CATCH || !isset($tokens[$catch]['parenthesis_opener'])
+            ) {
+                return;
             }
 
-            $closer = $nextCloser;
-            $next = $phpcsFile->findNext(T_WHITESPACE, ($closer + 1), null, true);
+            $types = CatchHelper::findCaughtTypesInCatch($phpcsFile, $tokens[$catch]);
+            foreach ($types as $type) {
+                $line = self::findCatchingLine($type, $caught);
+                if ($line !== null) {
+                    $error = '%s is already caught by the catch on line %d, so it never reaches this one';
+                    $phpcsFile->addError($error, $catch, self::CODE_MASKED_CATCH, [ltrim($type, '\\'), $line]);
+                }
+            }
+
+            foreach ($types as $type) {
+                $caught[] = [$type, $tokens[$catch]['line']];
+            }
+
+            $closer = $tokens[$catch]['scope_closer'] ?? null;
         }
+    }
+
+    /**
+     * Find the earlier catch that catches a type: `Throwable`, the same class, or one of PHP's own classes that's a
+     * parent class or interface of it.
+     *
+     * @param string $type The type's fully qualified name.
+     * @param list<array{string, int}> $caught Each earlier catch's types, and the line of its catch.
+     * @return ?int The line of the catch that catches it, or null if none does.
+     */
+    private static function findCatchingLine(string $type, array $caught): ?int
+    {
+        $name = strtolower(ltrim($type, '\\'));
+        foreach ($caught as [$earlier, $line]) {
+            $earlierName = strtolower(ltrim($earlier, '\\'));
+            if (
+                $earlierName === $name || $earlierName === 'throwable'
+                || (self::isBuiltIn($name) && self::isBuiltIn($earlierName) && is_subclass_of($name, $earlierName))
+            ) {
+                return $line;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Check whether a class or interface is one of PHP's own, whose parents are known without loading any code.
+     *
+     * @param string $name The name, without a leading backslash.
+     * @return bool True if it is.
+     */
+    private static function isBuiltIn(string $name): bool
+    {
+        if (!class_exists($name, false) && !interface_exists($name, false)) {
+            return false;
+        }
+
+        return new ReflectionClass($name)->isInternal();
     }
 }

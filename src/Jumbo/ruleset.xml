@@ -368,8 +368,8 @@
     <rule ref="Jumbo.PHP.BuiltInNameCase"/>
 
     <!-- No code that does nothing: $this->, not $this?->; no b prefix on a string; no braces around a block on its
-         own; no return; at the end of a function; and no catch after a catch of Throwable. Replaces
-         SlevomatCodingStandard.Exceptions.DeadCatch, which has no fix. -->
+         own; no return; at the end of a function; and, not fixed, no type in a catch that an earlier catch already
+         catches. Replaces SlevomatCodingStandard.Exceptions.DeadCatch, which only finds one after Throwable. -->
     <rule ref="Jumbo.PHP.RemoveUselessCode"/>
 
     <!-- No extract(), which creates variables from an array's keys -->
