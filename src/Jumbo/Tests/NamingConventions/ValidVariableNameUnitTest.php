@@ -18,7 +18,41 @@ class ValidVariableNameUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(): array
     {
-        return [];
+        return [
+            // Outside a class, a leading underscore isn't camel caps: a variable, a parameter, and a renamed local.
+            5 => 1,
+            7 => 1,
+            9 => 1,
+            10 => 2,
+            // Inside a class, the rest of the name isn't camel caps either. The first two are renamed.
+            47 => 1,
+            48 => 1,
+            49 => 1,
+            // Renamed: locals, in a string and a heredoc, and a foreach variable.
+            76 => 1,
+            77 => 1,
+            79 => 1,
+            80 => 1,
+            81 => 3,
+            85 => 2,
+            // Not renamed: a parameter, a global, a static, an arrow function's capture, compact(), a taken name, and
+            // at file scope. A closure's own local is renamed.
+            91 => 1,
+            93 => 1,
+            94 => 1,
+            95 => 1,
+            96 => 1,
+            97 => 1,
+            99 => 1,
+            102 => 4,
+            104 => 1,
+            105 => 1,
+            106 => 2,
+            108 => 1,
+            // Properties: declared, read, and read statically.
+            114 => 1,
+            118 => 2,
+        ];
     }
 
     /**

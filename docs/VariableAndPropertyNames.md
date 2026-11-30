@@ -1,7 +1,7 @@
 # Jumbo Coding Standard - Variable and Property Names
 
 The [Jumbo Coding Standard](../README.md) requires variables, parameters and properties to use `$camelCase`, with no leading underscore.
-Three sniffs check this between them. This page shows which one checks each kind of name.
+Two sniffs check this between them. This page shows which one checks each kind of name.
 
 ---
 
@@ -9,8 +9,8 @@ Three sniffs check this between them. This page shows which one checks each kind
 
 | Name                                         | Sniff                                       | Severity |
 | -------------------------------------------- | ------------------------------------------- | -------- |
-| Property: any visibility, static or promoted | `Squiz.NamingConventions.ValidVariableName` | Error    |
-| Variable or parameter, anywhere              | `Squiz.NamingConventions.ValidVariableName` | Error    |
+| Property: any visibility, static or promoted | `Jumbo.NamingConventions.ValidVariableName` | Error    |
+| Variable or parameter, anywhere              | `Jumbo.NamingConventions.ValidVariableName` | Error    |
 
 ---
 
@@ -20,7 +20,7 @@ Three sniffs check this between them. This page shows which one checks each kind
 | -------------------------------------------------------------- | ------------------------------------------- | -------- |
 | Property: any visibility, static or promoted                   | `PERCS31.Classes.PropertyDeclaration`       | Error    |
 | Variable or parameter inside a class, enum, trait or interface | `Jumbo.NamingConventions.ValidVariableName` | Warning  |
-| Variable or parameter anywhere else                            | `Squiz.NamingConventions.ValidVariableName` | Error    |
+| Variable or parameter anywhere else                            | `Jumbo.NamingConventions.ValidVariableName` | Error    |
 | Superglobal, e.g. `$_GET`                                      | None                                        | Allowed  |
 
 "Variable or parameter" covers function and method parameters, local variables, closure and arrow function parameters,
@@ -28,8 +28,11 @@ Three sniffs check this between them. This page shows which one checks each kind
 
 An acronym in any of these names, such as `$userID`, gets a warning from `PERCS31.NamingConventions.AcronymCasing`.
 
-Squiz allows a leading underscore inside a class, because the Squiz convention prefixes private members with one. The
-`Jumbo.NamingConventions.ValidVariableName` and `PERCS31.Classes.PropertyDeclaration` fill that gap.
+`Jumbo.NamingConventions.ValidVariableName` replaces `Squiz.NamingConventions.ValidVariableName`, which allows a
+leading underscore inside a class, because the Squiz convention prefixes private members with one. It warns about one
+on a variable or parameter there, and `PERCS31.Classes.PropertyDeclaration` reports one on a property. A local
+variable's name is fixed where it's safe. See
+[`Jumbo.NamingConventions.ValidVariableName`](Jumbo_Custom_Sniffs.md#jumbonamingconventionsvalidvariablename).
 
 For properties, `PERCS31.Classes.PropertyDeclaration` replaces PSR-12's `PSR2.Classes.PropertyDeclaration`, which only
 issues a warning for a leading underscore, and doesn't check promoted constructor properties. It reports both as errors,

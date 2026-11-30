@@ -761,14 +761,9 @@
 
     <!-- ====== VARIABLES (NOT IN PER) ====== -->
 
-    <!-- Variables and properties in lowerCamelCaps -->
-    <rule ref="Squiz.NamingConventions.ValidVariableName">
-        <exclude name="Squiz.NamingConventions.ValidVariableName.PublicHasUnderscore"/>
-        <exclude name="Squiz.NamingConventions.ValidVariableName.PrivateNoUnderscore"/>
-    </rule>
-
-    <!-- Leading underscore on a variable or parameter inside a class, which Squiz.NamingConventions.ValidVariableName
-         allows there -->
+    <!-- Variables and properties in lowerCamelCaps, and a warning for a leading underscore on a variable or parameter
+         in a class, with a local variable renamed where that's safe. Replaces
+         Squiz.NamingConventions.ValidVariableName, which has no fix, and allows the underscore in a class. -->
     <rule ref="Jumbo.NamingConventions.ValidVariableName"/>
 
     <rule ref="SlevomatCodingStandard.Variables.DisallowVariableVariable"/>

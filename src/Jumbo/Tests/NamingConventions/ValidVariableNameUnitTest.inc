@@ -1,6 +1,6 @@
 <?php
 
-// === OUTSIDE A CLASS: Squiz reports these, so this sniff doesn't ===
+// === OUTSIDE A CLASS: a leading underscore isn't camel caps ===
 
 $_globalVar = 1;
 
@@ -43,7 +43,7 @@ class Example
         foreach ([1] as $_item) {
         }
 
-        // Not reported: Squiz reports these, as the rest of the name isn't camel caps.
+        // Not camel caps, as the rest of the name isn't either.
         $_snake_case = 1;
         $__double = 1;
         $_ = 1;
@@ -65,5 +65,56 @@ trait Helper
     public function help(): void
     {
         $_inTrait = 1;
+    }
+}
+
+// === RENAMES ===
+
+// Fixed: a snake case local, one in capitals, used in a string, a heredoc and an @var tag, and a foreach variable.
+function renames(array $rows): string
+{
+    $user_name = 'a';
+    $HTTP_CODE = 200;
+    /** @var array<int, string> $row_list */
+    $row_list = [];
+    foreach ($rows as $each_row) {
+        $row_list[] = "{$user_name} {$each_row}";
+    }
+
+    return <<<EOT
+        {$HTTP_CODE} $user_name
+        EOT;
+}
+
+// Not fixed: a parameter, a global, a static, at file scope, a closure's use, used in a closure, compact(), and a name
+// that's taken.
+function noRenames(int $max_count): int
+{
+    global $global_total;
+    static $call_count = 0;
+    $user_id = 1;
+    $f = fn () => $user_id;
+    $list_size = 2;
+    $vars = compact('list_size');
+    $page_no = 1;
+    $pageNo = 2;
+
+    return $max_count + $global_total + $call_count + $f() + count($vars) + $page_no + $pageNo;
+}
+$file_level = 1;
+$g = function () use ($file_level) {
+    $inner_value = $file_level;
+
+    return $inner_value;
+};
+
+// Not fixed: a property, where it's declared, read and read statically.
+class Props
+{
+    public int $item_count = 0;
+
+    public function read(Props $other): int
+    {
+        return $other->item_count + self::$total_count;
     }
 }

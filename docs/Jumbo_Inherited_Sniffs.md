@@ -97,7 +97,6 @@ sections link to it.
 | `Squiz.Commenting.EmptyCatchComment`                                                     | A comment in an empty `catch`                                  | No      |
 | `Squiz.Commenting.InlineComment`                                                         | A space after `//`                                             | Yes     |
 | `Squiz.NamingConventions.ValidFunctionName`                                              | A global function's name in camelCase                          | No      |
-| `Squiz.NamingConventions.ValidVariableName`                                              | `$camelCase` variable, parameter and property names            | No      |
 | `Squiz.Operators.ValidLogicalOperators`                                                  | `&&` and `\|\|`, not `and` and `or`                            | No      |
 | `Squiz.PHP.Eval`                                                                         | A warning for `eval()`                                         | No      |
 | `Squiz.PHP.GlobalKeyword`                                                                | No `global` statement                                          | No      |
@@ -891,15 +890,6 @@ and a tab after `//` are reported. More than one space is allowed, for an indent
 Requires a global function's name in camelCase, without a leading `__`, which is for magic methods. Jumbo includes
 the `NotCamelCaps` and `DoubleUnderscore` codes only, not the method codes, which require an underscore before a
 private method's name. The ASCII-only case check also rejects a name with non-ASCII or invisible characters.
-
-**Auto-fixable:** no.
-
----
-
-## Squiz.NamingConventions.ValidVariableName
-
-Enforces `$camelCase` for variables, parameters, and properties. Its checks for an underscore on properties are
-excluded, as one requires it on private properties. See [Variable and Property Names](VariableAndPropertyNames.md).
 
 **Auto-fixable:** no.
 

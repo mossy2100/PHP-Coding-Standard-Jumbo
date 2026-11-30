@@ -37,7 +37,7 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.Namespaces.OneImportPerStatement`                   | One import per `use` statement                                  | Yes     |
 | `Jumbo.Namespaces.UnusedUses`                              | No unused `use` statements, safe with a miscased `use Function` | Yes     |
 | `Jumbo.NamingConventions.ValidNamespaceName`               | A namespace's name in ASCII                                     | No      |
-| `Jumbo.NamingConventions.ValidVariableName`                | No leading underscore on a variable or parameter in a class     | No      |
+| `Jumbo.NamingConventions.ValidVariableName`                | `$camelCase` names, with no leading underscore                  | Partly  |
 | `Jumbo.Operators.BooleanOperatorPrecedence`                | Parentheses where `&&` and `\|\|` are mixed                     | Partly  |
 | `Jumbo.Operators.IncrementStyle`                           | `$i++;` alone, not `++$i;` or `$i += 1;`                        | Mostly  |
 | `Jumbo.PHP.BuiltInNameCase`                                | Built-in classes and magic methods in their own case            | Yes     |
@@ -1290,19 +1290,34 @@ namespace Vendor\Café;
 
 ## Jumbo.NamingConventions.ValidVariableName
 
-Warns about a variable or parameter whose name starts with an underscore, inside a class, enum, trait or interface.
+Requires variables, parameters and properties in lowerCamelCaps, with no leading underscore on a variable or parameter.
+It replaces `Squiz.NamingConventions.ValidVariableName`, which reports the same, with the same messages and codes, but
+has no fix, and allows a leading underscore inside a class. See [Variable and Property Names](VariableAndPropertyNames.md).
 
-**Why:** `Squiz.NamingConventions.ValidVariableName` reports a leading underscore as an error outside a class. Inside
-one, it strips the underscore before checking camelCase, because the Squiz convention prefixes private members with one.
+| Code                 | Reported for                                                                            |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| `NotCamelCaps`       | A variable or parameter not in camel caps. Outside a class, a leading underscore counts |
+| `MemberNotCamelCaps` | A property not in camel caps, ignoring a leading underscore, declared or read           |
+| `StringNotCamelCaps` | A variable not in camel caps, in a double-quoted string or heredoc                      |
+| `Underscore`         | A warning for a leading underscore on a variable or parameter in a class                |
 
-**Auto-fixable:** no. Renaming a variable is a refactor, not a fix.
+Superglobals, such as `$_GET`, are exempt. A property's leading underscore is
+[`PERCS31.Classes.PropertyDeclaration`](PERCS31_Custom_Sniffs.md#percs31classespropertydeclaration)'s. Squiz's
+`PublicHasUnderscore` and `PrivateNoUnderscore` codes are gone, as they were Squiz's own convention.
 
-This sniff fills only that gap. It doesn't report:
+**Why:** PER Coding Style 3.1 has no rule for variable names, so this is an extra rule. Squiz strips a leading
+underscore inside a class before checking camel caps, because its convention prefixes private members with one.
 
-- Superglobals, such as `$_GET` and `$_SERVER`.
-- A name that Squiz already reports, because the rest of it isn't camelCase either, such as `$_user_name`.
-- Properties, including promoted constructor parameters, and static property access (`self::$_count`).
-  `PERCS31.Classes.PropertyDeclaration` checks those where they're declared.
+**Auto-fixable:** partly. A local variable is renamed throughout its function, as all its uses are there:
+`$user_name` becomes `$userName`, `$HTTP_CODE` becomes `$httpCode`, and `$_local` becomes `$local`. The rename covers
+the variable in strings, heredocs and `@var` tags. It's done only when:
+
+- It isn't a parameter, as a caller may pass it by name, nor a closure's `use` variable, a property, a global or a
+  `static` variable, and isn't at file scope, where other files can see it.
+- The function doesn't use `compact()`, `extract()`, `get_defined_vars()`, `eval()`, a variable variable, `include` or
+  `require`, any of which can reach a variable by its name.
+- No closure, arrow function, function or class inside the function uses the name.
+- The new name isn't already used in the function.
 
 **Good:**
 

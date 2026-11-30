@@ -567,9 +567,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `SlevomatCodingStandard.Attributes.AttributeAndTargetSpacing`, whose fix deleted such a comment. Attributes on an
   anonymous class follow PER Coding Style 3.1 instead: starting on the line after `new`, indented once, with `class` on
   the line after them. `PERCS31.WhiteSpace.ScopeIndent` indents the class body to match. Auto-fixable.
-- **`Jumbo.NamingConventions.ValidVariableName` (breaking).** Warns about a variable or parameter that starts with an
-  underscore, inside a class, enum, trait or interface. `Squiz.NamingConventions.ValidVariableName` reports these
-  outside a class, but allows them inside one. Superglobals such as `$_GET` are exempt. Not auto-fixable.
+- **`Jumbo.NamingConventions.ValidVariableName` (breaking).** Requires variables, parameters and properties in
+  camel caps, and warns about a variable or parameter that starts with an underscore inside a class, enum, trait or
+  interface, which Squiz allows there. It replaces `Squiz.NamingConventions.ValidVariableName`, with its codes
+  `NotCamelCaps`, `MemberNotCamelCaps` and `StringNotCamelCaps`, which has no fix. A local variable is renamed
+  throughout its function where that's safe: not a parameter, global or static, no `compact()`, `extract()`, `eval()`
+  or variable variable in the function, no closure or arrow function using the name, and the new name not taken.
+  Superglobals such as `$_GET` are exempt.
 - **`Jumbo.ControlStructures.HeaderLayout` (breaking).** Requires a control structure's header on one line if it fits,
   and split over lines if it doesn't, with its condition on its own line after the `(`, and a `for` header's
   expressions on a line each. It covers `if`, `elseif`, `while`, `foreach`, `for`, `switch` and `match`. Auto-fixable.
