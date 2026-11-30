@@ -366,21 +366,7 @@
     </rule>
 
     <!-- Properties: no leading underscore, no var, a visibility, and one space between the type and the name (4.3) -->
-    <rule ref="PERCS31.Classes.PropertyDeclaration">
-        <!-- Several properties in one statement are checked by
-             SlevomatCodingStandard.Classes.DisallowMultiPropertyDefinition. The parent's check also reports every
-             property with hooks, as it reads the hook list as a second property, so this code must stay excluded. -->
-        <exclude name="PERCS31.Classes.PropertyDeclaration.Multiple"/>
-        <!-- Modifier order is checked by SlevomatCodingStandard.Classes.PropertyDeclaration -->
-        <exclude name="PERCS31.Classes.PropertyDeclaration.StaticBeforeVisibility"/>
-        <exclude name="PERCS31.Classes.PropertyDeclaration.ReadonlyBeforeVisibility"/>
-        <exclude name="PERCS31.Classes.PropertyDeclaration.FinalAfterVisibility"/>
-        <exclude name="PERCS31.Classes.PropertyDeclaration.AbstractAfterVisibility"/>
-        <exclude name="PERCS31.Classes.PropertyDeclaration.AvizKeywordOrder"/>
-        <!-- The parent's warning for a leading underscore can't skip a double one, so the sniff's LeadingUnderscore
-             error replaces it (4.3) -->
-        <exclude name="PERCS31.Classes.PropertyDeclaration.Underscore"/>
-    </rule>
+    <rule ref="PERCS31.Classes.PropertyDeclaration"/>
 
     <!-- The layout of a property's hook list: its braces, a short hook's =>, and get before set (4.9, 4.10). One space
          before a hook's own {, and a set hook's parameter list spaced like a method's, as the examples in 4.9 show. A

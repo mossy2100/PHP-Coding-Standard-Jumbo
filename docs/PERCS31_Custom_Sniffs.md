@@ -14,7 +14,7 @@ sniff that conflicts with PER Coding Style. Each section gives the reason.
 | `PERCS31.Classes.ClassInstantiationParentheses`            | No `(new Foo())->bar()`, and an argument list after `new (...)`         | Yes     |
 | `PERCS31.Classes.ConstantDeclaration`                      | One constant per statement, and one space after `const` and `case`      | Yes     |
 | `PERCS31.Classes.EnumMemberVisibility`                     | `private`, not `protected`, for a method or constant in an enum         | Yes     |
-| `PERCS31.Classes.PropertyDeclaration`                      | No leading `_`, no `var`, and a visibility on a property                | No      |
+| `PERCS31.Classes.PropertyDeclaration`                      | No leading `_`, no `var`, and a visibility on a property                | Partly  |
 | `PERCS31.Classes.PropertyHooks`                            | A hook list's layout, `get` first, and a promoted parameter's hooks     | Partly  |
 | `PERCS31.Classes.TraitUseBlock`                            | A trait's `as` clause spacing, and its conflict block's lines           | Yes     |
 | `PERCS31.ControlStructures.BodyOnNextLine`                 | A structure's body on the line after its `{`, allowing `{}`             | Yes     |
@@ -601,22 +601,24 @@ enum Suit
 
 ## PERCS31.Classes.PropertyDeclaration
 
-Verifies that properties are declared correctly. This replaces `PSR2.Classes.PropertyDeclaration`, which it extends.
+Verifies that properties are declared correctly. This replaces `PSR2.Classes.PropertyDeclaration`.
 
 **Why:** PSR-12's `PSR2.Classes.PropertyDeclaration` misreads variables in PHP 8.4 property hook bodies, such as
-`$value` and `$this`, as property declarations, and reports false errors on them, so this sniff skips them. The ruleset
-excludes the parent's checks of modifier order, the spacing after the type, and several properties in one statement,
-which Slevomat sniffs make. The last of those, `Multiple`, must stay excluded for a second reason: the parent reads a
-hook list as a second property, so it reports every property with hooks. It also excludes the parent's `Underscore`
-warning, which this sniff replaces with a `LeadingUnderscore` error, as section 4.3 says MUST NOT. The parent doesn't
-check a promoted constructor property either, which [PER Coding Style 3.1, Section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants)'s rules on underscores and
-visibility cover. `get` before `set` in a property's hooks is checked by [`PERCS31.Classes.PropertyHooks`](#percs31classespropertyhooks).
+`$value` and `$this`, as property declarations, and reports false errors on them, so this sniff skips them. It
+reports a leading underscore as a `LeadingUnderscore` error, not a warning, as section 4.3 says MUST NOT, and checks a
+promoted constructor property, which [PER Coding Style 3.1, Section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants)'s rules on underscores and visibility
+cover. PSR-2's sniff has no fix for `var` or a missing visibility. It also checks modifier order and several properties
+in one statement, which Slevomat sniffs check here, and it reads a hook list as a second property, so it reports every
+property with hooks. `get` before `set` in a property's hooks is checked by
+[`PERCS31.Classes.PropertyHooks`](#percs31classespropertyhooks).
 
 A promoted constructor parameter with no visibility, such as `readonly int $a` or PHP 8.5's `final int $a`, is a
 `ScopeMissing` error too, as section 4.3 says visibility MUST be declared on all properties. A set-visibility alone, as
 in `private(set) int $a`, is allowed, as the public get-visibility MAY then be left out.
 
-**Auto-fixable:** no.
+**Auto-fixable:** partly. `var` becomes `public`, and a missing visibility gets `public`, PHP's default, after `final`
+or `abstract` and before any other modifier, as section 4.6 orders them. The space after the type is fixed, unless a
+comment is in it. A leading underscore isn't fixed, as renaming a property breaks code that uses it.
 
 It reports:
 
@@ -624,7 +626,7 @@ It reports:
   parameters. Section 4.3 says "a single underscore", so a double one, as in `$__a`, passes, as it does on a method.
 - The `var` keyword (`VarUsed`).
 - A property with no visibility (`ScopeMissing`).
-- Anything but one space between a property's type and its name (`SpacingAfterType`), the parent's check.
+- Anything but one space between a property's type and its name (`SpacingAfterType`), as PSR-2's sniff does.
 
 `SlevomatCodingStandard.Classes.PropertyDeclaration` checks modifier order, and
 `SlevomatCodingStandard.Classes.DisallowMultiPropertyDefinition` checks for several properties in one statement. The

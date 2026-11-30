@@ -769,6 +769,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **`PERCS31.Classes.PropertyDeclaration` fixes `var` and a missing visibility (breaking).** `var` becomes `public`
+  (`VarUsed`), and a property or promoted constructor parameter with no visibility gets `public` (`ScopeMissing`),
+  after `final` or `abstract` and before any other modifier. The sniff no longer extends
+  `PSR2.Classes.PropertyDeclaration`, so the codes the ruleset excluded from it are gone: `Multiple`, `Underscore`,
+  `StaticBeforeVisibility`, `ReadonlyBeforeVisibility`, `FinalAfterVisibility`, `AbstractAfterVisibility` and
+  `AvizKeywordOrder`. Remove any `<exclude>` or `phpcs:ignore` that names them.
 - **`Jumbo.Commenting.PhpDocTags` fixes more (breaking).** A `@param` or `@return` with no type gets the native type,
   or `mixed` (`MissingType`), including a `@return` whose first word starts its description, as in
   `@return The total.` A `@param` identical to one before it is removed (`DuplicateParam`). `Spacing` now covers every

@@ -30,13 +30,27 @@ class PropertyDeclarationUnitTest extends AbstractSniffTestCase
             58 => 1,
             // VarUsed + ScopeMissing.
             61 => 2,
+            // SpacingAfterType: none, two spaces, a line break, and a comment in the way.
+            67 => 1,
+            70 => 1,
+            103 => 1,
+            107 => 1,
             // LeadingUnderscore: promoted constructor parameters.
             127 => 1,
             128 => 1,
             // ScopeMissing: promoted constructor parameters with readonly or final, and no visibility.
-            139 => 1,
             140 => 1,
             141 => 1,
+            142 => 1,
+            // ScopeMissing: properties with other modifiers, and a promoted one with final and readonly.
+            163 => 1,
+            165 => 1,
+            167 => 1,
+            169 => 1,
+            171 => 1,
+            173 => 1,
+            178 => 1,
+            181 => 1,
         ];
     }
 
@@ -48,14 +62,6 @@ class PropertyDeclarationUnitTest extends AbstractSniffTestCase
      */
     protected function getWarningList(string $testFile = ''): array
     {
-        if ($testFile !== 'PropertyDeclarationUnitTest.inc') {
-            return [];
-        }
-
-        return [
-            // The parent's Underscore warning. It can't skip a double underscore, so the PERCS31 ruleset excludes it.
-            58 => 1,
-            152 => 1,
-        ];
+        return [];
     }
 }

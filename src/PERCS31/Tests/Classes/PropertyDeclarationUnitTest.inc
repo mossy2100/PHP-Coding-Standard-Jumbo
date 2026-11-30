@@ -1,4 +1,4 @@
-<?php // phpcs:disable PERCS31.Classes.PropertyDeclaration.Multiple,PERCS31.Classes.PropertyDeclaration.SpacingAfterType,PERCS31.Classes.PropertyDeclaration.StaticBeforeVisibility,PERCS31.Classes.PropertyDeclaration.ReadonlyBeforeVisibility,PERCS31.Classes.PropertyDeclaration.FinalAfterVisibility,PERCS31.Classes.PropertyDeclaration.AbstractAfterVisibility,PERCS31.Classes.PropertyDeclaration.AvizKeywordOrder
+<?php
 
 // === VALID: Basic properties ===
 
@@ -54,19 +54,19 @@ abstract class ValidAbstractProperties
 
 class ErrorProperties
 {
-    // LeadingUnderscore: an error, replacing the parent's Underscore warning.
+    // LeadingUnderscore: an error.
     public string $_underscored = 'bad';
 
-    // VarUsed + ScopeMissing: 2 errors.
+    // VarUsed + ScopeMissing: 2 errors, both fixed by replacing var with public.
     var $oldStyle;
 
-    // Multiple: no error, as Slevomat's DisallowMultiPropertyDefinition reports it.
+    // Several properties: no error, as Slevomat's DisallowMultiPropertyDefinition reports it.
     public $first, $second;
 
-    // Spacing after the type: no error, as Slevomat's PropertyDeclaration reports it.
+    // SpacingAfterType: none, fixed.
     public string$noSpace = '';
 
-    // Spacing after the type: no error (Slevomat).
+    // SpacingAfterType: two spaces, fixed.
     public string  $twoSpaces = '';
 
     // Modifier order: no error, as Slevomat's PropertyDeclaration reports it.
@@ -99,11 +99,11 @@ class MoreProperties
         }
     }
 
-    // Spacing after the type: no error (Slevomat).
+    // SpacingAfterType: a line break, fixed.
     public string
         $splitType;
 
-    // Spacing after the type: no error (Slevomat).
+    // SpacingAfterType: a comment in the way, so not fixed.
     public string  /* note */ $commented;
 
     // Valid: local variables and variables in strings are not properties.
@@ -132,7 +132,8 @@ class PromotedProperties
     }
 }
 
-// ScopeMissing: promoted constructor parameters with no visibility. A set-visibility alone is allowed.
+// ScopeMissing: promoted constructor parameters with no visibility, fixed by adding public after final, or before
+// readonly. A set-visibility alone is allowed.
 class PromotedVisibility
 {
     public function __construct(
@@ -153,5 +154,30 @@ class DoubleUnderscore
 
     public function __construct(
         private int $__promoted,
+    ) {}
+}
+
+// ScopeMissing: fixed by adding public after final or abstract, or before any other modifier.
+abstract class MissingVisibility
+{
+    static $counter = 0;
+
+    readonly int $id;
+
+    static ?int $nullable = null;
+
+    final static string $finalStatic = '';
+
+    abstract string $abstractHook { get; }
+
+    final string $finalHook {
+        get => '';
+    }
+
+    #[Attr]
+    static /* note */ int $commented = 0;
+
+    public function __construct(
+        final readonly int $finalReadonly,
     ) {}
 }
