@@ -99,7 +99,6 @@ sections link to it.
 | `Squiz.Commenting.InlineComment`                                                         | A space after `//`                                             | Yes     |
 | `Squiz.NamingConventions.ValidFunctionName`                                              | A global function's name in camelCase                          | No      |
 | `Squiz.NamingConventions.ValidVariableName`                                              | `$camelCase` variable, parameter and property names            | No      |
-| `Squiz.Operators.IncrementDecrementUsage`                                                | `$i++`, not `$i += 1`                                          | No      |
 | `Squiz.Operators.ValidLogicalOperators`                                                  | `&&` and `\|\|`, not `and` and `or`                            | No      |
 | `Squiz.PHP.DisallowMultipleAssignments`                                                  | No `$a = $b = 1`                                               | No      |
 | `Squiz.PHP.Eval`                                                                         | A warning for `eval()`                                         | No      |
@@ -911,18 +910,6 @@ private method's name. The ASCII-only case check also rejects a name with non-AS
 
 Enforces `$camelCase` for variables, parameters, and properties. Its checks for an underscore on properties are
 excluded, as one requires it on private properties. See [Variable and Property Names](VariableAndPropertyNames.md).
-
-**Auto-fixable:** no.
-
----
-
-## Squiz.Operators.IncrementDecrementUsage
-
-Requires an increment or decrement operator in place of `$i += 1`, `$i -= 1` or `$i = $i + 1`, as `Found`. Its message
-suggests `++$i`, but `$i++` is fine too, as nothing checks which is used.
-
-Jumbo excludes the `NotAllowed` and `NoBrackets` codes, as
-`SlevomatCodingStandard.Operators.RequireOnlyStandaloneIncrementAndDecrementOperators` reports the same lines.
 
 **Auto-fixable:** no.
 

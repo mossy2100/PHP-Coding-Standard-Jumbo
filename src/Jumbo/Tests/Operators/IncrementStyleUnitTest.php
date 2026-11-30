@@ -28,6 +28,22 @@ class IncrementStyleUnitTest extends AbstractSniffTestCase
             // A for loop's step, and two in one step.
             16 => 1,
             17 => 2,
+            // Adding or subtracting 1, fixed.
+            23 => 1,
+            24 => 1,
+            27 => 1,
+            32 => 1,
+            33 => 1,
+            // Not fixed.
+            40 => 1,
+            41 => 1,
+            42 => 1,
+            43 => 1,
+            45 => 1,
+            48 => 1,
+            53 => 1,
+            55 => 1,
+            58 => 1,
         ];
     }
 

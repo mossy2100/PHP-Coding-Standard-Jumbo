@@ -668,9 +668,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - `Generic.PHP.DisallowRequestSuperglobal`: no `$_REQUEST`.
   - `Generic.PHP.DiscourageGoto`: a warning for `goto`.
   - `Generic.WhiteSpace.HereNowdocIdentifierSpacing`: no space in `<<< END`. Auto-fixable.
-- **Four more Squiz rules in Jumbo (breaking).** Jumbo now includes:
+- **Three more Squiz rules in Jumbo (breaking).** Jumbo now includes:
   - `Squiz.Commenting.DocCommentAlignment`: a docblock's stars lined up, with one space after each. Auto-fixable.
-  - `Squiz.Operators.IncrementDecrementUsage`: `$i++`, not `$i += 1`, as `Found`.
   - `Squiz.PHP.DisallowMultipleAssignments`: no `$a = $b = 1`, as `Found`. An assignment in a condition is still only
     a warning.
   - `Squiz.PHP.Eval`: a warning for `eval()`.
@@ -698,8 +697,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   becomes `<?= $x ?>`. Both are auto-fixable.
 - **ASCII namespace names, in Jumbo (breaking).** The new `Jumbo.NamingConventions.ValidNamespaceName` reports a
   namespace name with a non-ASCII character, such as a look-alike letter, as `NonAscii`. Not fixable.
-- **`$i++`, not `++$i`, in Jumbo (breaking).** The new `Jumbo.Operators.IncrementStyle` reports a standalone increment
-  or decrement written before its variable, as `PreIncrement`, as a statement or a `for` loop's step. Auto-fixable.
+- **`$i++`, not `++$i` or `$i += 1`, in Jumbo (breaking).** The new `Jumbo.Operators.IncrementStyle` reports a
+  standalone increment or decrement written before its variable, as `PreIncrement`, as a statement or a `for` loop's
+  step. Auto-fixable. It also reports adding or subtracting 1, as in `$i += 1` or `$i = $i - 1`, as
+  `IncrementAssignment`, fixed when standalone and `$i` is certainly a number.
 - **Integer literals, in Jumbo (breaking).** The new `Jumbo.PHP.IntegerLiteral` reports a prefix not in lower case, or
   hex digits not in upper case, as `LiteralCase`, so `0xff` becomes `0xFF`, and, when `php_version` is 8.1 or later, a
   legacy octal literal, as `OctalPrefix`, so `0755` becomes `0o755`. Both are auto-fixable.

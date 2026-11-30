@@ -39,7 +39,7 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.NamingConventions.ValidNamespaceName`               | A namespace's name in ASCII                                     | No      |
 | `Jumbo.NamingConventions.ValidVariableName`                | No leading underscore on a variable or parameter in a class     | No      |
 | `Jumbo.Operators.BooleanOperatorPrecedence`                | Parentheses where `&&` and `\|\|` are mixed                     | Partly  |
-| `Jumbo.Operators.IncrementStyle`                           | `$i++;`, not `++$i;`, where the value isn't used                | Yes     |
+| `Jumbo.Operators.IncrementStyle`                           | `$i++;`, not `++$i;` or `$i += 1;`, where the value isn't used  | Mostly  |
 | `Jumbo.PHP.BuiltInNameCase`                                | Built-in classes and magic methods in their own case            | Yes     |
 | `Jumbo.PHP.DisallowInvisibleCharacters`                    | No invisible characters, such as a tab or zero-width space      | Mostly  |
 | `Jumbo.PHP.EmbeddedPhp`                                    | A block's tags on their own lines, level with its code          | Mostly  |
@@ -1471,10 +1471,20 @@ Requires a standalone increment or decrement after its variable: `$i++;`, not `+
 means a statement of its own, or a `for` loop's step, where its value isn't used, so the two forms do the same. One
 whose value is used, as in `$x = ++$i`, is left alone.
 
-**Why:** PER Coding Style 3.1 has no rule for this, so this is an extra rule. One form reads the same everywhere. This
-is Laravel Pint's `increment_style`, with the post form.
+It also requires an increment or decrement in place of adding or subtracting 1 from a variable: `$i++;`, not
+`$i += 1;`, `$i -= 1;`, `$i = $i + 1;` or `$i = $i - 1;`, as `IncrementAssignment`. It replaces
+`Squiz.Operators.IncrementDecrementUsage`'s `Found` code, which reports the same, but has no fix.
 
-**Auto-fixable:** yes.
+**Why:** PER Coding Style 3.1 has no rule for these, so they're extra rules. One form reads the same everywhere. The
+first is Laravel Pint's `increment_style`, with the post form.
+
+**Auto-fixable:** `PreIncrement`, yes. `IncrementAssignment`, only when standalone and the variable is certainly a
+number, as `++` does nothing to `null` or a `bool`, where `+= 1` gives `1` or `2`, and increments the letters of a
+string. That's when it's a parameter typed `int` or `float`, or every write to it in the function is a number: a
+numeric literal, or arithmetic on it and numeric literals. Nothing else may write to it: not `&`, `global`, `static`,
+`foreach`, `list()`, a call that may take it by reference, or `extract()`, `eval()`, `include` or a variable variable in
+the function. A decrement also needs it defined, as `--` does nothing to `null`: a typed parameter, or a first use that
+assigns it a number, directly in the function's body.
 
 **Good:**
 
