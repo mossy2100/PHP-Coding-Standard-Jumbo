@@ -107,6 +107,7 @@ sections link to it.
 | `Squiz.WhiteSpace.FunctionOpeningBraceSpace.SpacingAfter`                                | No blank line after a function's opening brace                 | Yes     |
 | `Squiz.WhiteSpace.OperatorSpacing`                                                       | Exactly one space around operators                             | Yes     |
 | `Squiz.WhiteSpace.SemicolonSpacing`                                                      | No white space before a semicolon                              | Yes     |
+| `Universal.Arrays.DuplicateArrayKey`                                                     | No key repeated in an array                                    | No      |
 | `Universal.CodeAnalysis.ConstructorDestructorReturn`                                     | A warning for a value returned from a constructor              | No      |
 | `Universal.CodeAnalysis.ForeachUniqueAssignment`                                         | No `foreach` with the same key and value variable              | Yes     |
 | `Universal.CodeAnalysis.NoDoubleNegative`                                                | No `!!$x`                                                      | Yes     |
@@ -978,6 +979,14 @@ Disallows white space before a semicolon, including a line break. In a `for` hea
 `Squiz.ControlStructures.ForLoopDeclaration` reports the same space, and both fixes agree.
 
 **Auto-fixable:** yes.
+
+---
+
+## Universal.Arrays.DuplicateArrayKey
+
+Disallows a key repeated in an array literal, where PHP silently keeps the last value.
+
+**Auto-fixable:** no.
 
 ---
 
