@@ -1749,7 +1749,8 @@ final class CalculatorTest extends TestCase
 ## Jumbo.Strings.InterpolatedVariables
 
 Checks how variables are interpolated in double-quoted strings and heredocs: braces around every variable, as in
-`"Hi {$name}"`, and no quotes around a string that's just one variable, where it's converted to a string anyway.
+`"Hi {$name}"`, no quotes around a string that's just one variable, where it's converted to a string anyway, and no
+`${name}`.
 
 **Why braces:** braces show exactly what's interpolated. Without them, `"$className::create()"` takes the class name
 and leaves `::create()` as text, while `"$user->name"` takes the property read too. PER has no rule for it, so this is
@@ -1758,8 +1759,11 @@ an extra rule, in Jumbo only. It's the same rule as PHP-CS-Fixer's `explicit_str
 `\$price` and turns `"$row[id]"` into `"{$row[id]}"`, where `id` is a constant. This sniff uses PHP's own tokenizer.
 
 A variable takes any property read or array access written after it. An array key that isn't a variable or an integer
-as PHP writes it, as in `$row[id]` or `$row[01]`, is a string there, so it's quoted. `${name}` is left alone, as
-`SlevomatCodingStandard.Strings.DisallowVariableParsing` reports it.
+as PHP writes it, as in `$row[id]` or `$row[01]`, is a string there, so it's quoted.
+
+**Why no `${name}`:** PHP 8.2 deprecated it. `"${name}"` becomes `"{$name}"`, and `"${name['key']}"` becomes
+`"{$name['key']}"`. Any other expression inside is a variable variable, and becomes `{${expression}}`, which means the
+same. It replaces `SlevomatCodingStandard.Strings.DisallowVariableParsing`, which has no fix.
 
 **Why no quotes:** `"{$name}"` on its own is just `$name`, converted to a string. Where it's converted anyway, the
 quotes do nothing. `PERCS31.Formatting.ExpressionFormat` can leave such a string when it splits a long one. The quotes
@@ -1778,6 +1782,7 @@ the quotes are reported.
 | ------------------- | --------------------------------------------------------------------- |
 | `MissingBraces`     | A variable in a string without braces                                 |
 | `UnnecessaryQuotes` | A string that's just one variable, where it's converted to one anyway |
+| `DollarBraces`      | A `${...}` in a string                                                |
 
 **Auto-fixable:** yes.
 
@@ -1794,6 +1799,7 @@ echo $user->name;
 
 ```php
 $a = "Hi $name, you're $user->age, ID $row[id].";
+$a = "Old ${name}.";
 $a = 'Hi ' . "{$name}";
 echo "{$user->name}";
 ```
@@ -1804,6 +1810,7 @@ echo "{$user->name}";
 | ------------------------- | ---- | ------- | -------------------------------------------------------------------- |
 | `requireBraces`           | bool | true    | Whether to require braces around every variable in a string.         |
 | `removeUnnecessaryQuotes` | bool | true    | Whether to remove the quotes around a string that's just a variable. |
+| `disallowDollarBraces`    | bool | true    | Whether to disallow `${...}` in a string.                            |
 
 ---
 

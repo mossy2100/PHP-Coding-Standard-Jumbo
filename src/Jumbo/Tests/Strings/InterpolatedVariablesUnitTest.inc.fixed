@@ -5,7 +5,7 @@ $a = "Hi {$name}";
 $a = "City: {$user->address->city}, key {$row['id']}, call {$obj->get()}";
 $a = 'Single $quoted';
 $a = "Escaped \$price and {$total}";
-$a = "Old ${name}";
+$a = "Variable {${$name}}";
 $a = <<<'NOW'
     Nowdoc $name
     NOW;
@@ -77,3 +77,16 @@ $a = 'Hi ' . "{$name}";
 $a = "Hi $name";
 $a = 'Hi ' . $name;
 // phpcs:set Jumbo.Strings.InterpolatedVariables requireBraces true
+
+// ${...}: a name, a name with a key, a variable variable, an expression, in a heredoc, and with another variable.
+$a = "Old {$name}";
+$a = "Old {$name['key']}";
+$a = "Old {${$name}}";
+$a = "Old {${'na' . 'me'}}";
+$a = <<<EOT
+    Heredoc {$name}
+    EOT;
+$a = "Old {$name} and {$other}";
+// phpcs:set Jumbo.Strings.InterpolatedVariables disallowDollarBraces false
+$a = "Old ${name}";
+// phpcs:set Jumbo.Strings.InterpolatedVariables disallowDollarBraces true

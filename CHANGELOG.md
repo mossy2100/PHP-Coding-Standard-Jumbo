@@ -620,8 +620,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   heredocs. Requires braces around each one, so `"Hi $name"` becomes `"Hi {$name}"`, and `"$row[id]"` becomes
   `"{$row['id']}"` (`MissingBraces`). Removes the quotes around a string that's just one variable where it's converted
   to a string anyway, as an operand of `.`, after `.=`, or in `echo`, `print` or `<?=`, so `'Hi ' . "{$name}"` becomes
-  `'Hi ' . $name` (`UnnecessaryQuotes`). Each check can be turned off, with `requireBraces` or
-  `removeUnnecessaryQuotes`. Auto-fixable. PERCS31 is unchanged, as PER Coding Style 3.1 has no rule for it.
+  `'Hi ' . $name` (`UnnecessaryQuotes`). Fixes `${name}`, which PHP 8.2 deprecated, to `{$name}` (`DollarBraces`),
+  replacing `SlevomatCodingStandard.Strings.DisallowVariableParsing`, which has no fix. Each check can be turned off,
+  with `requireBraces`, `removeUnnecessaryQuotes` or `disallowDollarBraces`. Auto-fixable. PERCS31 is unchanged, as
+  PER Coding Style 3.1 has no rule for it.
 - **More extra rules in Jumbo (breaking).** Jumbo now includes 13 more sniffs from PHP_CodeSniffer, Slevomat and
   PHPCSExtra:
   - `Generic.CodeAnalysis.UnusedFunctionParameter`: a warning for an unused parameter.

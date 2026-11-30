@@ -82,7 +82,6 @@ sections link to it.
 | `SlevomatCodingStandard.PHP.RequireExplicitAssertion`                                    | An `assert()`, not an inline `@var`                            | Yes     |
 | `SlevomatCodingStandard.PHP.ShortList`                                                   | `[]`, not `list()`                                             | Yes     |
 | `SlevomatCodingStandard.PHP.UselessSemicolon`                                            | No useless semicolons                                          | Yes     |
-| `SlevomatCodingStandard.Strings.DisallowVariableParsing`                                 | No variables parsed in strings                                 | No      |
 | `SlevomatCodingStandard.TypeHints.ClassConstantTypeHint`                                 | Type hints on class constants                                  | Partly  |
 | `SlevomatCodingStandard.TypeHints.DisallowArrayTypeHintSyntax`                           | `array<int>`, not `int[]`, in a doc comment                    | Yes     |
 | `SlevomatCodingStandard.TypeHints.NullableTypeForNullDefaultValue`                       | A nullable type on a parameter that defaults to `null`         | Yes     |
@@ -756,14 +755,6 @@ Requires short list syntax `[]`.
 Disallows useless semicolons.
 
 **Auto-fixable:** yes.
-
----
-
-## SlevomatCodingStandard.Strings.DisallowVariableParsing
-
-Disallows variable parsing in strings.
-
-**Auto-fixable:** no.
 
 ---
 

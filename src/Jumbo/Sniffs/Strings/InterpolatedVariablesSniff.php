@@ -13,8 +13,11 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * - `requireBraces`: braces around every variable, as in `"Hi {$name}"`. A variable written without braces, `$name`,
  *   takes any property read or array access after it, so `"$user->name"` becomes `"{$user->name}"`. An unquoted array
- *   key is a string there, so `"$row[id]"` becomes `"{$row['id']}"`. A `${name}` is left alone, as
- *   SlevomatCodingStandard.Strings.DisallowVariableParsing reports it.
+ *   key is a string there, so `"$row[id]"` becomes `"{$row['id']}"`.
+ * - `disallowDollarBraces`: no `${...}`, which PHP 8.2 deprecated. `"${name}"` becomes `"{$name}"`, and
+ *   `"${name['key']}"` becomes `"{$name['key']}"`. Any other expression inside is a variable variable, and becomes
+ *   `{${expression}}`, which means the same. It replaces SlevomatCodingStandard.Strings.DisallowVariableParsing's
+ *   DisallowedDollarCurlySyntax, which has no fix.
  * - `removeUnnecessaryQuotes`: no quotes around a string that's just one variable, as in `"{$name}"` or `"$name"`,
  *   where it's converted to a string anyway: an operand of `.`, the value after `.=`, or what `echo`, `print` or `<?=`
  *   writes. So `$a . "{$b}"` becomes `$a . $b`.
@@ -26,6 +29,7 @@ class InterpolatedVariablesSniff implements Sniff
      */
     public const string CODE_MISSING_BRACES = 'MissingBraces';
     public const string CODE_UNNECESSARY_QUOTES = 'UnnecessaryQuotes';
+    public const string CODE_DOLLAR_BRACES = 'DollarBraces';
 
     /**
      * Tokens before a string that bind more tightly than a `.` after it, so take the string instead.
@@ -75,6 +79,11 @@ class InterpolatedVariablesSniff implements Sniff
      * Whether to remove the quotes around a string that's just one variable, where it's converted to a string anyway.
      */
     public bool $removeUnnecessaryQuotes = true;
+
+    /**
+     * Whether to disallow `${...}` in a string, which PHP 8.2 deprecated.
+     */
+    public bool $disallowDollarBraces = true;
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -132,9 +141,122 @@ class InterpolatedVariablesSniff implements Sniff
             }
         }
 
+        if ($this->disallowDollarBraces && self::checkDollarBraces($phpcsFile, $stackPtr, $first, $last, $body)) {
+            return;
+        }
+
         if ($this->requireBraces) {
             self::checkBraces($phpcsFile, $stackPtr, $first, $last, $body);
         }
+    }
+
+    /**
+     * Report each `${...}` in a string or heredoc, and fix them all in one change.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the string's first token, or the heredoc's opener.
+     * @param int $first The position of the first token of the string or heredoc's body.
+     * @param int $last The position of the last token of the string or heredoc's body.
+     * @param string $body The string or heredoc's body.
+     * @return bool True if they're being fixed, so nothing else should change the string in this pass.
+     */
+    private static function checkDollarBraces(File $phpcsFile, int $stackPtr, int $first, int $last, string $body): bool
+    {
+        [$parts, $prefix, $suffix] = self::tokenize($phpcsFile, $stackPtr, $last, $body);
+        $code = '';
+        $found = [];
+        $count = count($parts);
+        for ($i = 0; $i < $count; $i++) {
+            $part = $parts[$i];
+            if (!is_array($part) || $part[0] !== T_DOLLAR_OPEN_CURLY_BRACES) {
+                $code .= is_array($part) ? $part[1] : $part;
+                continue;
+            }
+
+            [$innerCode, $isName, $i] = self::readDollarBraces($parts, $i);
+            $found[] = "\${{$innerCode}}";
+            $code .= $isName ? "{\${$innerCode}}" : "{\${{$innerCode}}}";
+        }
+
+        if ($found === []) {
+            return false;
+        }
+
+        $fix = false;
+        foreach ($found as $written) {
+            $fix = $phpcsFile->addFixableError(
+                'The syntax %s in a string is deprecated, so it must be written with the $ inside the braces.',
+                $first,
+                self::CODE_DOLLAR_BRACES,
+                [$written],
+            ) || $fix;
+        }
+
+        if (!$fix) {
+            return false;
+        }
+
+        $fixed = substr($code, strlen($prefix), (strlen($code) - strlen($prefix) - strlen($suffix)));
+        self::replace($phpcsFile, $first, $last, $fixed);
+
+        return true;
+    }
+
+    /**
+     * Read the code inside a `${...}`, up to its closing brace.
+     *
+     * @param list<array{int, string, int}|string> $parts The code's PHP tokens.
+     * @param int $index The index of the `${`.
+     * @return array{string, bool, int} The code inside, whether it's a name with an optional key, as in `name` or
+     *     `name['key']`, and the index of the closing brace.
+     */
+    private static function readDollarBraces(array $parts, int $index): array
+    {
+        $inner = [];
+        $depth = 1;
+        $count = count($parts);
+        for ($i = ($index + 1); $i < $count; $i++) {
+            $part = $parts[$i];
+            $text = is_array($part) ? $part[1] : $part;
+            $isOpener = $text === '{'
+                || (is_array($part) && in_array($part[0], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES], true));
+            $depth += $isOpener ? 1 : ($text === '}' ? -1 : 0);
+            if ($depth === 0) {
+                break;
+            }
+
+            $inner[] = $part;
+        }
+
+        $code = implode(
+            '',
+            array_map(static fn(array|string $part): string => is_array($part) ? $part[1] : $part, $inner),
+        );
+        $isName = is_array($inner[0] ?? null) && $inner[0][0] === T_STRING_VARNAME
+            && (count($inner) === 1 || ($inner[1] === '[' && end($inner) === ']'));
+
+        return [$code, $isName, $i];
+    }
+
+    /**
+     * Tokenize a string or heredoc's body as PHP, wrapped so it reads as a string.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the string's first token, or the heredoc's opener.
+     * @param int $last The position of the last token of the string or heredoc's body.
+     * @param string $body The string or heredoc's body.
+     * @return array{list<array{int, string, int}|string>, string, string} The PHP tokens, and the text added before and
+     *     after the body.
+     */
+    private static function tokenize(File $phpcsFile, int $stackPtr, int $last, string $body): array
+    {
+        $tokens = $phpcsFile->getTokens();
+        $isHeredoc = $tokens[$stackPtr]['code'] === T_START_HEREDOC;
+        $closer = $isHeredoc ? $tokens[($last + 1)]['content'] ?? '' : '';
+        $prefix = '<?php ' . ($isHeredoc ? $tokens[$stackPtr]['content'] : '');
+        $suffix = $isHeredoc ? "{$closer};" : '';
+
+        return [token_get_all("{$prefix}{$body}{$suffix}"), $prefix, $suffix];
     }
 
     /**
@@ -148,12 +270,7 @@ class InterpolatedVariablesSniff implements Sniff
      */
     private static function checkBraces(File $phpcsFile, int $stackPtr, int $first, int $last, string $body): void
     {
-        $tokens = $phpcsFile->getTokens();
-        $isHeredoc = $tokens[$stackPtr]['code'] === T_START_HEREDOC;
-        $closer = $isHeredoc ? $tokens[($last + 1)]['content'] ?? '' : '';
-        $prefix = '<?php ' . ($isHeredoc ? $tokens[$stackPtr]['content'] : '');
-        $suffix = $isHeredoc ? "{$closer};" : '';
-        $parts = token_get_all("{$prefix}{$body}{$suffix}");
+        [$parts, $prefix, $suffix] = self::tokenize($phpcsFile, $stackPtr, $last, $body);
         [$fixed, $variables] = self::brace($parts);
         if ($variables === []) {
             return;
