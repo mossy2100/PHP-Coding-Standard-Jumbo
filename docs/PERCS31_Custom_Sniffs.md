@@ -1707,9 +1707,17 @@ keeps an empty line before the closing marker. The body and the marker are inden
 on, as [`HeredocLayout`](#percs31stringsheredoclayout) requires. The marker names the content's language only where
 that's certain, with no escape or variable in it: `JSON` if it starts with `{` or `[` and is valid JSON, `XML` if it
 starts with `<?xml` and parses, and `HTML` if it starts with `<!DOCTYPE html` or `<html`. Otherwise it's `TEXT`, then
-`TEXT2` and so on, where a line of the content would end the heredoc early. A string with a line that starts with a
-tab is left alone, as PHP rejects a body indented with both. Whether a heredoc should be a nowdoc is left to
+`TEXT2` and so on, where a line of the content would end the heredoc early. A name straight after the string, as in
+`"..."and $b`, gets a space after the closing marker. Whether a heredoc should be a nowdoc is left to
 `Generic.Strings.UnnecessaryHeredoc`.
+
+A string isn't written as a heredoc, but split as above, or left alone if it's written over several lines:
+
+- Where a line of the heredoc would be too long, including its first line with the code before it, and its last line
+  with the code after it.
+- In a function's parameters, as PHP_CodeSniffer loses track of the function's body after a heredoc there.
+- In a file whose line breaks aren't `\n`, as a heredoc's line breaks are the file's, so its value would change.
+- Where a line starts with a tab, as PHP rejects a body indented with both.
 
 A string expression is laid out like this where an expression on one line can be split, as above, where it starts its
 own line, and where it's a whole ternary branch whose `?` or `:` starts a line. One that ExpressionFormat puts on its

@@ -737,7 +737,13 @@ class ExpressionFormatSniff implements Sniff
             return;
         }
 
+        // A heredoc's closing marker would run into a name straight after it, as in `"..."and $b`.
         $isHeredoc = str_starts_with($code, '<<<');
+        $next = $phpcsFile->getTokens()[($end + 1)]['content'] ?? '';
+        if ($isHeredoc && preg_match('/^[A-Za-z0-9_\x80-\xff]/', $next) === 1) {
+            $code .= ' ';
+        }
+
         $error = $isHeredoc
             ? 'A string with two or more line breaks that doesn\'t fit within %s characters must be written as a '
                 . 'heredoc or nowdoc.'

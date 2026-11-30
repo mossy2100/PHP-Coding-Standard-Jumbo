@@ -1,9 +1,11 @@
 # Normalize line endings to LF in the repository and on checkout, on every platform.
 * text=auto eol=lf
 
-# Except the line-ending fixtures, which must keep their CRLFs.
+# Except the CRLF fixtures, which must keep their CRLFs.
 /src/PERCS31/Tests/Files/LineEndingsUnitTest.2.inc -text
 /src/PERCS31/Tests/Files/LineEndingsUnitTest.3.inc -text
+/src/PERCS31/Tests/Formatting/ExpressionFormatUnitTest.7.inc -text
+/src/PERCS31/Tests/Formatting/ExpressionFormatUnitTest.7.inc.fixed -text
 
 # Leave development files out of the archives Composer downloads for a release.
 /.gitattributes      export-ignore

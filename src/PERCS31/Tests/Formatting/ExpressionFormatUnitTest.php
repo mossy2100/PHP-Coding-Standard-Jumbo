@@ -58,8 +58,13 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
         }
 
         if ($testFile === 'ExpressionFormatUnitTest.6.inc') {
-            // Heredocs and nowdocs, at a line length of 40.
-            return [15 => 1, 16 => 1, 17 => 1, 18 => 1, 21 => 1];
+            // Heredocs and nowdocs, at a line length of 40, then strings split instead.
+            return [15 => 1, 16 => 1, 17 => 1, 18 => 1, 21 => 1, 23 => 1, 27 => 1, 28 => 1];
+        }
+
+        if ($testFile === 'ExpressionFormatUnitTest.7.inc') {
+            // A file with CRLF line breaks: a string split, not written as a heredoc.
+            return [11 => 1];
         }
 
         if ($testFile === 'ExpressionFormatUnitTest.4.inc') {

@@ -30,6 +30,11 @@ class StringHelper
     private array $segments = [];
 
     /**
+     * The position of the first token of what was read.
+     */
+    private int $start = -1;
+
+    /**
      * Constructor.
      *
      * @param File $phpcsFile The file being scanned.
@@ -44,6 +49,8 @@ class StringHelper
      */
     public function read(ExpressionNode $node): bool
     {
+        $this->start = $node->start;
+
         return $this->readNode($node);
     }
 
@@ -275,7 +282,7 @@ class StringHelper
 
     /**
      * Write what was read as a heredoc or nowdoc, if it's one string with two or more line breaks that doesn't fit on
-     * its line, its line breaks counted as `\n`.
+     * its line, its line breaks counted as `\n`, and every line of the heredoc fits.
      *
      * @param int $column The number of characters before it on its first line.
      * @param int $indent The indent of the heredoc's body and closing marker.
@@ -286,13 +293,57 @@ class StringHelper
     public function layoutHeredoc(int $column, int $indent, int $trailing, int $maxLineLength): ?string
     {
         $segments = $this->segments();
-        if (count($segments) !== 1 || !is_array($segments[0])) {
+        if (count($segments) !== 1 || !is_array($segments[0]) || !$this->canBeHeredoc()) {
             return null;
         }
 
         $flat = str_replace("\n", '\n', $this->render($segments[0]));
+        if (($column + mb_strlen($flat) + $trailing) <= $maxLineLength) {
+            return null;
+        }
 
-        return ($column + mb_strlen($flat) + $trailing) > $maxLineLength ? $this->heredoc($segments[0], $indent) : null;
+        $code = $this->heredoc($segments[0], $indent);
+        if ($code === null) {
+            return null;
+        }
+
+        // Every line must fit: the first with the code before it, and the last with the code after it.
+        $lines = explode("\n", $code);
+        $lastIndex = count($lines) - 1;
+        foreach ($lines as $index => $line) {
+            $before = $index === 0 ? $column : 0;
+            $after = $index === $lastIndex ? $trailing : 0;
+            if (($before + mb_strlen($line) + $after) > $maxLineLength) {
+                return null;
+            }
+        }
+
+        return $code;
+    }
+
+    /**
+     * Check whether what was read can be written as a heredoc or nowdoc where it is.
+     *
+     * Not in a file whose line breaks aren't `\n`, as a heredoc's line breaks are the file's, so its value would
+     * change. Nor in a function's parameters, where PHP_CodeSniffer loses track of the function's body after a heredoc.
+     *
+     * @return bool True if it can.
+     */
+    private function canBeHeredoc(): bool
+    {
+        if ($this->phpcsFile->eolChar !== "\n") {
+            return false;
+        }
+
+        $tokens = $this->phpcsFile->getTokens();
+        foreach (array_keys($tokens[$this->start]['nested_parenthesis'] ?? []) as $opener) {
+            $owner = $tokens[$opener]['parenthesis_owner'] ?? null;
+            if (is_int($owner) && in_array($tokens[$owner]['code'], [T_FUNCTION, T_CLOSURE, T_FN], true)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
