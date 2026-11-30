@@ -32,6 +32,7 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.Formatting.RequireSingleLineStatement`              | A split statement or `case` label fits on a line                | Yes     |
 | `Jumbo.Functions.RequireArrowFunction`                     | An arrow function for a closure that only returns, if it's safe | Yes     |
 | `Jumbo.Functions.RequireSingleLineSignature`               | A split function or closure signature fits on a line            | Yes     |
+| `Jumbo.Namespaces.OneImportPerStatement`                   | One import per `use` statement                                  | Yes     |
 | `Jumbo.Namespaces.UnusedUses`                              | No unused `use` statements, safe with a miscased `use Function` | Yes     |
 | `Jumbo.NamingConventions.ValidNamespaceName`               | A namespace's name in ASCII                                     | No      |
 | `Jumbo.NamingConventions.ValidVariableName`                | No leading underscore on a variable or parameter in a class     | No      |
@@ -1130,6 +1131,43 @@ $read = function () {
 $double = function ($x) {
     return $x * 2;
 };
+```
+
+---
+
+## Jumbo.Namespaces.OneImportPerStatement
+
+Requires one import per `use` statement, and splits a statement with several:
+
+| Code                | Bad                            | Good                                       |
+| ------------------- | ------------------------------ | ------------------------------------------ |
+| `CompoundNamespace` | `use Vendor\{ClassA, ClassB};` | `use Vendor\ClassA;`, `use Vendor\ClassB;` |
+| `MultipleImports`   | `use ClassA, ClassB;`          | `use ClassA;`, `use ClassB;`               |
+
+A `function` or `const` inside the braces of a compound namespace moves to its own statement, as in
+`use function Vendor\Package\helper;`. An alias is kept. The new statements are in the order the imports were, by
+kind: classes, then functions, then constants. `SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses` then sorts
+them.
+
+**Why:** PER Coding Style 3.1 allows a compound namespace, and doesn't say how many imports a statement can have, so
+this is an extra rule. One import per line is easier to scan, and gives a clean diff when one is added or removed.
+Slevomat's namespace sniffs also skip a compound namespace, so it would hide unused and unsorted imports. It replaces
+`SlevomatCodingStandard.Namespaces.DisallowGroupUse` and `MultipleUsesPerLine`, which have no fix.
+
+**Auto-fixable:** yes, unless a comment is in the statement.
+
+**Good:**
+
+```php
+use App\Models\Order;
+use App\Models\User;
+use function App\Support\format;
+```
+
+**Bad:**
+
+```php
+use App\Models\{Order, User, function format};
 ```
 
 ---

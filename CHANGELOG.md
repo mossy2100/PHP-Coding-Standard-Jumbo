@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **One import per `use` statement is fixed, in Jumbo.** The new `Jumbo.Namespaces.OneImportPerStatement` splits a
+  compound namespace (`CompoundNamespace`) or a list (`MultipleImports`) into one `use` statement per import, unless a
+  comment is in it. It replaces `SlevomatCodingStandard.Namespaces.DisallowGroupUse` and `MultipleUsesPerLine`, which
+  have no fix. Change any reference to them to the new sniff.
 - **A method's missing visibility is fixed.** The new `PERCS31.Classes.MethodVisibility` adds `public` to a method
   with no visibility, after `abstract` or `final` and before `static`. It replaces `Squiz.Scope.MethodScope`, from
   PSR-12, which has no fix, with the same code, `Missing`. Change any reference to `Squiz.Scope.MethodScope` to

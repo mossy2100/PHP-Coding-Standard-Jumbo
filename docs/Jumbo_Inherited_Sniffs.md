@@ -70,8 +70,6 @@ sections link to it.
 | `SlevomatCodingStandard.Functions.StrictCall`                                            | The strict argument in `in_array()` and similar                | No      |
 | `SlevomatCodingStandard.Functions.UselessParameterDefaultValue`                          | No useless parameter default values                            | Yes     |
 | `SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses`                             | `use` statements in alphabetical order                         | Partly  |
-| `SlevomatCodingStandard.Namespaces.DisallowGroupUse`                                     | No compound namespace declarations                             | No      |
-| `SlevomatCodingStandard.Namespaces.MultipleUsesPerLine`                                  | One `use` statement per line                                   | No      |
 | `SlevomatCodingStandard.Namespaces.NamespaceDeclaration`                                 | A namespace declaration's format                               | Partly  |
 | `SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly`                               | A `use` statement for every referenced name                    | Partly  |
 | `SlevomatCodingStandard.Namespaces.RequireOneNamespaceInFile`                            | One namespace per file                                         | No      |
@@ -659,22 +657,6 @@ Disallows useless parameter default values.
 Requires use statements to be alphabetically sorted.
 
 **Auto-fixable:** partly. Some of its codes can't be fixed.
-
----
-
-## SlevomatCodingStandard.Namespaces.DisallowGroupUse
-
-Disallows compound namespaces.
-
-**Auto-fixable:** no.
-
----
-
-## SlevomatCodingStandard.Namespaces.MultipleUsesPerLine
-
-Disallows multiple use statements on one line.
-
-**Auto-fixable:** no.
 
 ---
 

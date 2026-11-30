@@ -1,0 +1,39 @@
+<?php
+
+namespace App;
+
+// Allowed: one import per statement, and uses that aren't imports.
+use Vendor\Package\ClassA;
+use function Vendor\Package\helper;
+
+// Several imports: fixed.
+use Vendor\X;
+use Vendor\Y as Why;
+use function Vendor\a;
+use function Vendor\b;
+
+// A compound namespace: fixed, with an alias, a function and a constant moved to their own statements, a trailing
+// comma, and over several lines.
+use Vendor\Package\ClassB;
+use Vendor\Package\Sub\ClassC as C;
+use Vendor\Mixed\ClassD;
+use function Vendor\Mixed\format;
+use const Vendor\Mixed\LIMIT;
+use function Vendor\Helpers\first;
+use function Vendor\Helpers\last;
+use Vendor\Split\ClassE;
+use Vendor\Split\ClassF;
+
+// With a comment inside: reported, not fixed.
+use Vendor\Commented\{ClassG, /* note */ ClassH};
+use Vendor\Z, /* note */ Vendor\W;
+
+class Holder
+{
+    use TraitA, TraitB;
+
+    public function run(): void
+    {
+        $f = function () use ($a, $b) {};
+    }
+}

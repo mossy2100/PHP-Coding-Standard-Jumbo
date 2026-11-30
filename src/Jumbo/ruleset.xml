@@ -195,9 +195,10 @@
     <rule ref="Jumbo.TypeHints.DeclareStrictTypes"/>
 
     <rule ref="SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses"/>
-    <!-- Slevomat's namespace sniffs skip a compound namespace, so it would hide unused and unsorted imports -->
-    <rule ref="SlevomatCodingStandard.Namespaces.DisallowGroupUse"/>
-    <rule ref="SlevomatCodingStandard.Namespaces.MultipleUsesPerLine"/>
+    <!-- One import per use statement, not a compound namespace or a list, fixed by splitting it. Slevomat's namespace
+         sniffs skip a compound namespace, so it would hide unused and unsorted imports. Replaces
+         SlevomatCodingStandard.Namespaces.DisallowGroupUse and MultipleUsesPerLine, which have no fix. -->
+    <rule ref="Jumbo.Namespaces.OneImportPerStatement"/>
     <rule ref="SlevomatCodingStandard.Namespaces.NamespaceDeclaration"/>
     <!-- A namespace's name in ASCII, so no two names look the same -->
     <rule ref="Jumbo.NamingConventions.ValidNamespaceName"/>
