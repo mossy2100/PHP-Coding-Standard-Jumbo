@@ -749,7 +749,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
     `Squiz.PHP.InnerFunctions`, `Squiz.Scope.StaticThisUsage`, `Universal.Arrays.DuplicateArrayKey`,
     `Universal.CodeAnalysis.ConstructorDestructorReturn` (`ReturnValueFound` only, a warning) and
     `Universal.CodeAnalysis.ForeachUniqueAssignment`.
-  - Code: `Generic.CodeAnalysis.RequireExplicitBooleanOperatorPrecedence` (parentheses where `&&` and `||` are mixed),
+  - Code: `Jumbo.Operators.BooleanOperatorPrecedence` (parentheses where `&&` and `||` are mixed, partly fixed),
     `Generic.Files.ExecutableFile`, `Generic.PHP.ForbiddenFunctions` (`extract()` only), `Squiz.PHP.GlobalKeyword`,
     `Squiz.PHP.LowercasePHPFunctions`, `Squiz.NamingConventions.ValidFunctionName` (a global function's name in
     camelCase, as `NotCamelCaps` and `DoubleUnderscore` only), `Universal.Files.SeparateFunctionsFromOO`,

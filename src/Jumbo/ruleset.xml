@@ -535,8 +535,9 @@
     <!-- && and ||, not and and or, which bind more loosely than = -->
     <rule ref="Squiz.Operators.ValidLogicalOperators"/>
 
-    <!-- Parentheses where && and || are mixed -->
-    <rule ref="Generic.CodeAnalysis.RequireExplicitBooleanOperatorPrecedence"/>
+    <!-- Parentheses where && and || are mixed, fixed by wrapping each && group. Replaces
+         Generic.CodeAnalysis.RequireExplicitBooleanOperatorPrecedence, which has no fix. -->
+    <rule ref="Jumbo.Operators.BooleanOperatorPrecedence"/>
 
     <!-- No $a > $b ? true : false, no !!$x, and != rather than <> -->
     <rule ref="SlevomatCodingStandard.ControlStructures.UselessTernaryOperator"/>

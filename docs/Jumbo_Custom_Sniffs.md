@@ -35,6 +35,7 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.Namespaces.UnusedUses`                              | No unused `use` statements, safe with a miscased `use Function` | Yes     |
 | `Jumbo.NamingConventions.ValidNamespaceName`               | A namespace's name in ASCII                                     | No      |
 | `Jumbo.NamingConventions.ValidVariableName`                | No leading underscore on a variable or parameter in a class     | No      |
+| `Jumbo.Operators.BooleanOperatorPrecedence`                | Parentheses where `&&` and `\|\|` are mixed                     | Partly  |
 | `Jumbo.Operators.IncrementStyle`                           | `$i++;`, not `++$i;`, where the value isn't used                | Yes     |
 | `Jumbo.PHP.BuiltInNameCase`                                | Built-in classes and magic methods in their own case            | Yes     |
 | `Jumbo.PHP.DisallowInvisibleCharacters`                    | No invisible characters, such as a tab or zero-width space      | Mostly  |
@@ -1309,6 +1310,42 @@ $label = "Total: {$total}"; // A no-break space after the colon.
 | Property    | Type | Default | Description                                                                 |
 | ----------- | ---- | ------- | --------------------------------------------------------------------------- |
 | `allowTabs` | bool | false   | Allow a tab outside a string, to indent with tabs. A tab in a string isn't. |
+
+---
+
+## Jumbo.Operators.BooleanOperatorPrecedence
+
+Requires parentheses where different boolean operators are mixed in an expression, as in `($a && $b) || $c`, as
+`MissingParentheses`. It replaces `Generic.CodeAnalysis.RequireExplicitBooleanOperatorPrecedence`, which reports the
+same, with the same message and code, but has no fix.
+
+**Why:** PER Coding Style 3.1 has no rule for this, so this is an extra rule. `&&` binds tighter than `||`, but a
+reader shouldn't have to remember that.
+
+**Auto-fixable:** partly. A mix of `&&` and `||` gets each `&&` group wrapped in parentheses, which PHP already reads
+it as. That's done only when every token in the expression binds tighter than `&&`, such as a variable, a call, a
+comparison or `!`, with anything in brackets taken as one operand. These are reported but not fixed:
+
+- An assignment after the operators, as in `$a || $b && $c = 1`, which takes everything after the `=` as its value.
+- A mix with `and`, `or` or `xor`, which `Squiz.Operators.ValidLogicalOperators` reports anyway.
+- A token that might bind more loosely, such as `fn`, `match` or a closure.
+- Operators either side of a looser one, as in `$a && $b ?? $c || $d`, which are separate expressions.
+
+**Good:**
+
+```php
+if (($user !== null && $user->isActive()) || $isAdmin) {
+    grant();
+}
+```
+
+**Bad:**
+
+```php
+if ($user !== null && $user->isActive() || $isAdmin) {
+    grant();
+}
+```
 
 ---
 
