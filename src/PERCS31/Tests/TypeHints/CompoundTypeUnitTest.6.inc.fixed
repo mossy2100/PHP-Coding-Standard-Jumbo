@@ -20,6 +20,19 @@ class Order
         Card|Cash $method,
     ): void {
     }
+
+    /**
+     * Doc types: one that fits joined, one too long, and one split after its |, which isn't read as a type.
+     *
+     * @param Card|Cash $a
+     * @param CustomerAccount
+     *     |GuestSession $b
+     * @param Card|
+     *     Cash $c
+     */
+    public function refund($a, $b, $c): void
+    {
+    }
 }
 // phpcs:set PERCS31.TypeHints.CompoundType joinSplitTypes false
 // phpcs:set PERCS31.TypeHints.CompoundType maxLineLength 120

@@ -3024,7 +3024,9 @@ does. `null` isn't sorted, as `nullPosition` places it. Reported as `NotSorted`.
 
 **Joining** (`joinSplitTypes`, off by default, on in Jumbo): a type split across lines is joined when the line it then
 makes fits within `maxLineLength`, as in `public Customer` then `|Guest $buyer;`. PER allows the split, so this is an
-extra rule. Reported as `ShouldBeSingleLine`, and its lines aren't checked.
+extra rule. Reported as `ShouldBeSingleLine`, and its lines aren't checked. A doc type is joined onto its tag's line
+the same way, as in `@param Card` then `* |Cash $method`. Only a doc type split before a `|` or `&` is read as one, as
+the doc parser reads no other split.
 
 **Repeated and redundant types** (`checkRedundantTypes`, off by default, on in Jumbo), in doc types only, as PHP
 rejects both in a native type:

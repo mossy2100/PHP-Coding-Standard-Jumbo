@@ -47,8 +47,8 @@ class CompoundTypeUnitTest extends AbstractSniffTestCase
         }
 
         if ($testFile === 'CompoundTypeUnitTest.6.inc') {
-            // Joined, with joinSplitTypes: a property's type and a parameter's.
-            return [17 => 1, 21 => 1];
+            // Joined, with joinSplitTypes: a property's type, a parameter's, and a doc type.
+            return [17 => 1, 21 => 1, 29 => 1];
         }
 
         if ($testFile === 'CompoundTypeUnitTest.5.inc') {

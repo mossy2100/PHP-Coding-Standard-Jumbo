@@ -88,7 +88,9 @@ use SlevomatCodingStandard\Helpers\PhpDocParserHelper;
  * the one meant. PHP rejects both in a native type, so only doc types are checked for them.
  *
  * Doc comment types, in `@param`, `@return`, `@var` and the rest, follow the same rules as native ones, except the
- * lines of a split type: one split over lines is reported, but not fixed.
+ * lines of a split type, which aren't checked. With joinSplitTypes, one that fits on its tag's line is joined, as
+ * ShouldBeSingleLine. Otherwise its other codes are reported, but not fixed. Only a type split before a `|` or `&` is
+ * read as one, as the doc parser reads no other split.
  *
  * A type split across lines, or with a comment in it, is reported but not fixed.
  */
@@ -154,6 +156,18 @@ class CompoundTypeSniff implements Sniff
      * @var array<int, true>
      */
     private array $spaced = [];
+
+    /**
+     * The doc types split over lines to be joined, with joinSplitTypes, by the object ID of the type as parsed.
+     *
+     * @var array<int, true>
+     */
+    private array $joined = [];
+
+    /**
+     * The column of the doc comment being checked, where its first line starts.
+     */
+    private int $docColumn = 1;
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -829,6 +843,8 @@ class CompoundTypeSniff implements Sniff
         $docTokens = $parsed->getTokens()->getTokens();
         $this->unfixable = [];
         $this->spaced = [];
+        $this->joined = [];
+        $this->docColumn = (int) $phpcsFile->getTokens()[$opener]['column'];
         $fix = false;
         foreach (AnnotationHelper::getAnnotations($phpcsFile, $opener) as $annotation) {
             if ($annotation->isInvalid()) {
@@ -870,12 +886,12 @@ class CompoundTypeSniff implements Sniff
         $printer = PhpDocParserHelper::getPrinter();
         $whole = $printer->print($node);
         [$isSplit, $isSpaced] = self::findDocSpacing($node, $docTokens);
-        $fixable = !$isSplit;
-        if ($isSplit) {
+        $fix = $isSplit && $this->joinDocType($phpcsFile, $ptr, $node, $docTokens);
+        $fixable = !$isSplit || isset($this->joined[spl_object_id($node)]);
+        if (!$fixable) {
             $this->unfixable[spl_object_id($node)] = true;
         }
 
-        $fix = false;
         if ($isSpaced) {
             $this->spaced[spl_object_id($node)] = true;
             $error = 'Expected no space around the | and & in a compound type; found "%s"';
@@ -959,6 +975,59 @@ class CompoundTypeSniff implements Sniff
         }
 
         return $fix;
+    }
+
+    /**
+     * With joinSplitTypes, join a doc type split across lines if the line it then makes fits within maxLineLength, as
+     * a native type is: what comes before the type on its first line, the type on one line, and the rest of its last.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $ptr The position to report at.
+     * @param IntersectionTypeNode|UnionTypeNode $node The type.
+     * @param list<array{string, int, int}> $docTokens The doc comment's tokens, as parsed.
+     * @return bool True if it's to be fixed now.
+     */
+    private function joinDocType(File $phpcsFile, int $ptr, TypeNode $node, array $docTokens): bool
+    {
+        $start = $node->getAttribute(Attribute::START_INDEX);
+        $end = $node->getAttribute(Attribute::END_INDEX);
+        if (!$this->joinSplitTypes || !is_int($start) || !is_int($end)) {
+            return false;
+        }
+
+        // The text before the type on its line, from the line break before it, or the start of the doc comment.
+        $before = '';
+        $indent = $this->docColumn - 1;
+        for ($i = ($start - 1); $i >= 0; $i--) {
+            [$value, $type] = [$docTokens[$i][Lexer::VALUE_OFFSET], $docTokens[$i][Lexer::TYPE_OFFSET]];
+            if ($type === Lexer::TOKEN_PHPDOC_EOL) {
+                $before = ltrim($value, "\r\n") . $before;
+                $indent = 0;
+                break;
+            }
+
+            $before = "{$value}{$before}";
+        }
+
+        $after = '';
+        $count = count($docTokens);
+        for ($i = ($end + 1); $i < $count && $docTokens[$i][Lexer::TYPE_OFFSET] !== Lexer::TOKEN_PHPDOC_EOL; $i++) {
+            $after .= $docTokens[$i][Lexer::VALUE_OFFSET];
+        }
+
+        $joined = PhpDocParserHelper::getPrinter()->print($node);
+        if ($indent + mb_strlen("{$before}{$joined}" . rtrim($after)) > $this->maxLineLength) {
+            return false;
+        }
+
+        $this->joined[spl_object_id($node)] = true;
+
+        return $phpcsFile->addFixableError(
+            'A compound type split across lines fits within %s characters, so it must be written on one line',
+            $ptr,
+            self::CODE_SHOULD_BE_SINGLE_LINE,
+            [$this->maxLineLength],
+        );
     }
 
     /**
@@ -1072,7 +1141,7 @@ class CompoundTypeSniff implements Sniff
             }
         }
 
-        if ($result === array_values($node->types) && !isset($this->spaced[$id])) {
+        if ($result === array_values($node->types) && !isset($this->spaced[$id]) && !isset($this->joined[$id])) {
             return null;
         }
 
