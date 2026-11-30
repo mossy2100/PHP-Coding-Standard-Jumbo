@@ -143,8 +143,8 @@ Opinion on Yoda conditions is divided:
 
 So neither standard checks operand order. Write comparisons in whichever order reads best to you.
 
-Jumbo includes `Jumbo.ControlStructures.AssignmentInCondition`, which flags assignments in `if`, `elseif`, `while`,
-`for`, `switch`, `case` and `match` conditions. That solves the problem Yoda conditions were meant to solve, without dictating
+Jumbo includes `Jumbo.PHP.AssignmentPlacement`, which flags assignments in `if`, `elseif`, `while`, `for`, `switch`,
+`case` and `match` conditions. That solves the problem Yoda conditions were meant to solve, without dictating
 operand order. PERCS31 doesn't include it, as PER has no such rule. IDEs such as PhpStorm, and VS Code with
 Intelephense, flag these assignments too.
 

@@ -1,6 +1,7 @@
 <?php
 
-// Allowed: one assignment per statement, a for loop's first part, a while condition, and a default value.
+// Allowed: one assignment per statement, a for loop's first part, and a default value. A while condition is
+// InWhileCondition.
 $a = 1;
 for ($i = 0, $j = 0; $i < 10; $i++) {}
 while ($line = fgets($handle)) {}
@@ -15,7 +16,7 @@ $a = $b = [
 ];
 
 // Not fixed: a property or array element after the first target, an array element first, an assignment in a call, a
-// comment between the targets, two statements on a line, and in a control structure.
+// comment between the targets, and two statements on a line. In an if, it's InCondition, moved out, then split.
 $a = $this->b = foo();
 $a[0] = $b = foo();
 foo($a = 1);

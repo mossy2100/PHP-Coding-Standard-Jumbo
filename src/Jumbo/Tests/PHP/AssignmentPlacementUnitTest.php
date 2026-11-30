@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Jumbo\Tests\PHP;
+
+use PHP_CodeSniffer\Tests\Standards\AbstractSniffTestCase;
+
+/**
+ * Unit tests for Jumbo.PHP.AssignmentPlacement sniff.
+ */
+class AssignmentPlacementUnitTest extends AbstractSniffTestCase
+{
+    /**
+     * Returns the lines where errors should occur.
+     *
+     * @param string $testFile The name of the test input file.
+     * @return array<int, int> Line number => error count.
+     */
+    protected function getErrorList(string $testFile = ''): array
+    {
+        return match ($testFile) {
+            // InExpression: fixed, then not fixed.
+            'AssignmentPlacementUnitTest.2.inc'
+                => [11 => 1, 12 => 2, 13 => 1, 14 => 1] + [20 => 1, 21 => 1, 22 => 1, 23 => 1, 24 => 1],
+            // InStatement: after echo, print, yield, throw and return.
+            'AssignmentPlacementUnitTest.3.inc' => [6 => 1, 7 => 1, 8 => 1, 9 => 1, 11 => 1],
+            default => [],
+        };
+    }
+
+    /**
+     * Returns the lines where warnings should occur.
+     *
+     * @param string $testFile The name of the test input file.
+     * @return array<int, int> Line number => warning count.
+     */
+    protected function getWarningList(string $testFile = ''): array
+    {
+        return match ($testFile) {
+            // InCondition: fixed, then not fixed, with InWhileCondition on line 39.
+            'AssignmentPlacementUnitTest.1.inc' => [11 => 1, 13 => 1, 17 => 1, 21 => 1, 26 => 1, 30 => 1, 34 => 1]
+                + [39 => 1, 42 => 1, 44 => 1, 47 => 1, 51 => 1, 53 => 1, 55 => 1, 57 => 1, 59 => 1, 61 => 1],
+            // InWhileCondition, and two InCondition in an if.
+            'AssignmentPlacementUnitTest.2.inc' => [7 => 1, 25 => 2],
+            default => [],
+        };
+    }
+}

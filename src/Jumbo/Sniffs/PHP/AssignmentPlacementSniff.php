@@ -1,0 +1,623 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Jumbo\Sniffs\PHP;
+
+use PHP_CodeSniffer\Files\File;
+use PHP_CodeSniffer\Sniffs\Sniff;
+use PHP_CodeSniffer\Util\Tokens;
+
+/**
+ * Checks where an assignment is: one in a condition, which may be a typo for a comparison, and one inside a statement
+ * or a larger expression, which is easy to miss.
+ *
+ * Each place has its own code, and a property to turn its check off:
+ *
+ * - InCondition (`checkInCondition`): a warning for an assignment to a variable in the condition of an `if`, `elseif`,
+ *   `switch`, `match` or `case`, or in a `for` loop's middle part. It's moved to a statement before the structure where
+ *   that's safe: an `if`, `switch` or `match` that starts its statement, or a `match` after `return` or
+ *   `$variable =`, an assignment to a plain variable that's the whole condition or its leftmost operand, so nothing
+ *   runs before it and nothing can skip it, and no comment in its value. So
+ *   `if (($user = $repository->find($id)) !== null) {` becomes `$user = $repository->find($id);`, then
+ *   `if ($user !== null) {`.
+ * - InWhileCondition (`checkInWhileCondition`): a warning for one in a `while` or `do ... while` condition, where it
+ *   runs on each pass. Not fixed. It has its own code, as `while ($line = fgets($handle))` is an idiom some allow.
+ * - InStatement (`checkInStatement`): an assignment after `return`, `echo`, `print`, `throw`, `yield` or
+ *   `yield from`, as in `return $total = 5;`. Not fixed.
+ * - InExpression (`checkInExpression`): any other assignment that doesn't start its statement, as in
+ *   `$a = $b = foo();`, `foo($a = 1)` or `[$b = 1]`. A chain that's a whole statement, on lines of its own, is split
+ *   from the innermost out, `$b = foo();` then `$a = $b;`, where every target but the first is a plain variable, so
+ *   reading it again gives the value assigned, the first is a variable or a property read through names, and no
+ *   comment is between the targets.
+ *
+ * As before, an assignment in a `for` loop's first or last part, a default value, a property's declaration, or after a
+ * ternary's `?` or `:` is allowed. An assignment in a condition is only ever reported as InCondition or
+ * InWhileCondition.
+ *
+ * PER Coding Style 3.1 has no rule for these, so this is an extra rule. It replaces
+ * Generic.CodeAnalysis.AssignmentInCondition and Squiz.PHP.DisallowMultipleAssignments, neither of which has a fix,
+ * and which both reported an assignment in an `if` condition.
+ *
+ * @phpstan-type Chain array{
+ *     targets: list<array{int, int}>,
+ *     value: array{int, int},
+ *     start: int,
+ *     semicolon: int,
+ *     indent: string,
+ * }
+ */
+class AssignmentPlacementSniff implements Sniff
+{
+    /**
+     * The error codes this sniff reports.
+     */
+    public const string CODE_IN_CONDITION = 'InCondition';
+    public const string CODE_IN_WHILE_CONDITION = 'InWhileCondition';
+    public const string CODE_IN_STATEMENT = 'InStatement';
+    public const string CODE_IN_EXPRESSION = 'InExpression';
+
+    /**
+     * The tokens after which an `if`, `switch` or `match` starts its statement.
+     */
+    private const array STATEMENT_STARTS = [
+        T_SEMICOLON => T_SEMICOLON,
+        T_OPEN_CURLY_BRACKET => T_OPEN_CURLY_BRACKET,
+        T_CLOSE_CURLY_BRACKET => T_CLOSE_CURLY_BRACKET,
+        T_OPEN_TAG => T_OPEN_TAG,
+        T_COLON => T_COLON,
+    ];
+
+    /**
+     * The tokens that can be part of a variable's name, before it, as the Squiz sniff reads them.
+     */
+    private const array NAME_PARTS = Tokens::EMPTY_TOKENS + Tokens::NAME_TOKENS + [
+        T_DOUBLE_COLON => T_DOUBLE_COLON,
+        T_ASPERAND => T_ASPERAND,
+        T_DOLLAR => T_DOLLAR,
+        T_SELF => T_SELF,
+        T_PARENT => T_PARENT,
+        T_STATIC => T_STATIC,
+    ];
+
+    /**
+     * The tokens that can come before an assignment that's first on its line, as the Squiz sniff reads them.
+     */
+    private const array FIRST_BEFORE = [
+        T_VARIABLE => T_VARIABLE,
+        T_OPEN_TAG => T_OPEN_TAG,
+        T_GOTO_COLON => T_GOTO_COLON,
+        T_INLINE_THEN => T_INLINE_THEN,
+        T_INLINE_ELSE => T_INLINE_ELSE,
+        T_SEMICOLON => T_SEMICOLON,
+        T_CLOSE_PARENTHESIS => T_CLOSE_PARENTHESIS,
+    ];
+
+    /**
+     * The tokens a chain's first target can be made of, other than empty tokens.
+     */
+    private const array FIRST_TARGET_TOKENS = [
+        T_VARIABLE => T_VARIABLE,
+        T_STRING => T_STRING,
+        T_OBJECT_OPERATOR => T_OBJECT_OPERATOR,
+        T_DOUBLE_COLON => T_DOUBLE_COLON,
+        T_SELF => T_SELF,
+        T_STATIC => T_STATIC,
+        T_PARENT => T_PARENT,
+    ];
+
+    /**
+     * The keywords an assignment can follow to be InStatement.
+     */
+    private const array STATEMENT_KEYWORDS = [
+        T_RETURN => T_RETURN,
+        T_ECHO => T_ECHO,
+        T_PRINT => T_PRINT,
+        T_THROW => T_THROW,
+        T_YIELD => T_YIELD,
+        T_YIELD_FROM => T_YIELD_FROM,
+    ];
+
+    /**
+     * Whether to report an assignment in the condition of an `if`, `elseif`, `switch`, `match` or `case`, or in a `for`
+     * loop's middle part.
+     */
+    public bool $checkInCondition = true;
+
+    /**
+     * Whether to report an assignment in a `while` or `do ... while` condition.
+     */
+    public bool $checkInWhileCondition = true;
+
+    /**
+     * Whether to report an assignment after `return`, `echo`, `print`, `throw`, `yield` or `yield from`.
+     */
+    public bool $checkInStatement = true;
+
+    /**
+     * Whether to report any other assignment that doesn't start its statement.
+     */
+    public bool $checkInExpression = true;
+
+    /**
+     * Returns an array of tokens this test wants to listen for.
+     *
+     * @return array<int|string>
+     */
+    public function register(): array
+    {
+        return [T_IF, T_ELSEIF, T_FOR, T_SWITCH, T_CASE, T_WHILE, T_MATCH, T_EQUAL];
+    }
+
+    /**
+     * Processes this test, when one of its tokens is encountered.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the current token in the stack.
+     */
+    public function process(File $phpcsFile, int $stackPtr): void
+    {
+        if ($phpcsFile->getTokens()[$stackPtr]['code'] === T_EQUAL) {
+            $this->checkExpression($phpcsFile, $stackPtr);
+        } else {
+            $this->checkCondition($phpcsFile, $stackPtr);
+        }
+    }
+
+    /**
+     * Report each assignment in a structure's condition, as Generic.CodeAnalysis.AssignmentInCondition does: one
+     * whose left side ends with a variable or `]`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the structure's keyword.
+     */
+    private function checkCondition(File $phpcsFile, int $stackPtr): void
+    {
+        $isWhile = $phpcsFile->getTokens()[$stackPtr]['code'] === T_WHILE;
+        if ($isWhile ? !$this->checkInWhileCondition : !$this->checkInCondition) {
+            return;
+        }
+
+        $range = self::findCondition($phpcsFile, $stackPtr);
+        if ($range === null) {
+            return;
+        }
+
+        [$opener, $closer] = $range;
+        $tokens = $phpcsFile->getTokens();
+        $assignments = Tokens::ASSIGNMENT_TOKENS;
+        unset($assignments[T_DOUBLE_ARROW]);
+        $starts = Tokens::BOOLEAN_OPERATORS + [T_SEMICOLON => T_SEMICOLON, T_OPEN_PARENTHESIS => T_OPEN_PARENTHESIS];
+        $code = $isWhile ? self::CODE_IN_WHILE_CONDITION : self::CODE_IN_CONDITION;
+        $error = 'Variable assignment found within a condition. Did you mean to do a comparison ?';
+
+        $startPos = $opener;
+        $assignment = $phpcsFile->findNext($assignments, ($opener + 1), $closer);
+        while ($assignment !== false) {
+            $conditionStart = $phpcsFile->findPrevious($starts, ($assignment - 1), $startPos);
+            $conditionStart = ($conditionStart === false) ? $startPos : $conditionStart;
+            $target = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($assignment - 1), $conditionStart, true);
+            if ($target !== false && in_array($tokens[$target]['code'], [T_VARIABLE, T_CLOSE_SQUARE_BRACKET], true)) {
+                $move = self::findMove($phpcsFile, $stackPtr, $opener, $assignment, $target);
+                if ($move === null) {
+                    $phpcsFile->addWarning($error, $assignment, $code);
+                } elseif ($phpcsFile->addFixableWarning($error, $assignment, $code)) {
+                    self::move($phpcsFile, $stackPtr, $target, $move);
+                }
+            }
+
+            $startPos = $assignment;
+            $assignment = $phpcsFile->findNext($assignments, ($assignment + 1), $closer);
+        }
+    }
+
+    /**
+     * Report an assignment that doesn't start its statement, as Squiz.PHP.DisallowMultipleAssignments does, unless
+     * it's in a condition, which checkCondition() reports.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the `=`.
+     */
+    private function checkExpression(File $phpcsFile, int $stackPtr): void
+    {
+        if (self::isAllowedPlace($phpcsFile, $stackPtr) || self::isInCondition($phpcsFile, $stackPtr)) {
+            return;
+        }
+
+        $variable = self::findVariable($phpcsFile, $stackPtr);
+        if ($variable === null) {
+            return;
+        }
+
+        // As in the Squiz sniff: what's before the variable must start the statement, or be one of a few tokens.
+        $tokens = $phpcsFile->getTokens();
+        $start = $phpcsFile->findStartOfStatement($variable);
+        $before = (int) $phpcsFile->findPrevious(self::NAME_PARTS, ($variable - 1), null, true);
+        if (
+            $before < $start && $tokens[$before]['code'] !== T_OPEN_PARENTHESIS
+            && $tokens[$before]['code'] !== T_OPEN_SQUARE_BRACKET
+        ) {
+            $before = $start;
+        }
+
+        $owner = $tokens[$before]['parenthesis_owner'] ?? null;
+        if ($tokens[$before]['code'] === T_OPEN_PARENTHESIS && is_int($owner) && $tokens[$owner]['code'] === T_FOR) {
+            return;
+        }
+
+        if (isset(self::FIRST_BEFORE[$tokens[$before]['code']]) || isset(self::NAME_PARTS[$tokens[$before]['code']])) {
+            return;
+        }
+
+        $error = 'Assignments must be the first block of code on a line';
+        if (isset(self::STATEMENT_KEYWORDS[$tokens[$before]['code']])) {
+            if ($this->checkInStatement) {
+                $phpcsFile->addError($error, $stackPtr, self::CODE_IN_STATEMENT);
+            }
+
+            return;
+        }
+
+        if (!$this->checkInExpression) {
+            return;
+        }
+
+        $chain = self::findChain($phpcsFile, $stackPtr);
+        if ($chain === null) {
+            $phpcsFile->addError($error, $stackPtr, self::CODE_IN_EXPRESSION);
+            return;
+        }
+
+        if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_IN_EXPRESSION)) {
+            self::split($phpcsFile, $chain);
+        }
+    }
+
+    /**
+     * Check whether an assignment is in a condition that checkCondition() reads: an `if`, `elseif`, `switch`, `match`
+     * or `while` condition, a `for` loop's middle part, or between a `case` and its `:`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the `=`.
+     * @return bool True if it is.
+     */
+    private static function isInCondition(File $phpcsFile, int $stackPtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        foreach (array_keys($tokens[$stackPtr]['nested_parenthesis'] ?? []) as $opener) {
+            $owner = $tokens[$opener]['parenthesis_owner'] ?? null;
+            if (!is_int($owner)) {
+                continue;
+            }
+
+            if (in_array($tokens[$owner]['code'], [T_IF, T_ELSEIF, T_SWITCH, T_MATCH, T_WHILE], true)) {
+                return true;
+            }
+
+            $range = ($tokens[$owner]['code'] === T_FOR) ? self::findCondition($phpcsFile, $owner) : null;
+            if ($range !== null && $stackPtr > $range[0] && $stackPtr < $range[1]) {
+                return true;
+            }
+        }
+
+        $find = [T_CASE, T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_COLON];
+        $case = $phpcsFile->findPrevious($find, ($stackPtr - 1));
+        $caseOpener = ($case === false) ? null : ($tokens[$case]['scope_opener'] ?? null);
+
+        return $case !== false && $tokens[$case]['code'] === T_CASE && is_int($caseOpener) && $caseOpener > $stackPtr;
+    }
+
+    /**
+     * Find the tokens either side of a structure's condition, as the Generic sniff reads them: a `for` loop's second
+     * expression, from a `case` to its `:`, and otherwise the parentheses.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the structure's keyword.
+     * @return ?array{int, int} The positions of the tokens before and after the condition, or null if it has none.
+     */
+    private static function findCondition(File $phpcsFile, int $stackPtr): ?array
+    {
+        $token = $phpcsFile->getTokens()[$stackPtr];
+        if ($token['code'] === T_CASE) {
+            return isset($token['scope_opener']) ? [$stackPtr, $token['scope_opener']] : null;
+        }
+
+        if (!isset($token['parenthesis_opener'], $token['parenthesis_closer'])) {
+            return null;
+        }
+
+        if ($token['code'] !== T_FOR) {
+            return [$token['parenthesis_opener'], $token['parenthesis_closer']];
+        }
+
+        $first = $phpcsFile->findNext(T_SEMICOLON, ($token['parenthesis_opener'] + 1), $token['parenthesis_closer']);
+        $second = ($first === false)
+            ? false
+            : $phpcsFile->findNext(T_SEMICOLON, ($first + 1), $token['parenthesis_closer']);
+
+        return ($first === false || $second === false) ? null : [$first, $second];
+    }
+
+    /**
+     * Find what to move, if the assignment can be moved before the structure safely.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the structure's keyword.
+     * @param int $opener The position of the condition's opening parenthesis.
+     * @param int $assignment The position of the assignment operator.
+     * @param int $target The position of the variable assigned to.
+     * @return ?array{int, int, int} The first and last tokens of the parentheses around the assignment, or of the
+     *     assignment itself if it's the whole condition, and the last token of its value; or null if it can't be moved.
+     */
+    private static function findMove(File $phpcsFile, int $stackPtr, int $opener, int $assignment, int $target): ?array
+    {
+        $tokens = $phpcsFile->getTokens();
+        if (
+            !in_array($tokens[$stackPtr]['code'], [T_IF, T_SWITCH, T_MATCH], true)
+            || $tokens[$target]['code'] !== T_VARIABLE || !self::startsStatement($phpcsFile, $stackPtr)
+        ) {
+            return null;
+        }
+
+        // Only parentheses can come before the variable, and the innermost one holds the assignment.
+        $group = $opener;
+        for ($i = ($opener + 1); $i < $target; $i++) {
+            if ($tokens[$i]['code'] === T_OPEN_PARENTHESIS) {
+                $group = $i;
+            } elseif (!isset(Tokens::EMPTY_TOKENS[$tokens[$i]['code']])) {
+                return null;
+            }
+        }
+
+        $groupCloser = $tokens[$group]['parenthesis_closer'] ?? null;
+        $valueEnd = is_int($groupCloser)
+            ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($groupCloser - 1), $assignment, true)
+            : false;
+        if (
+            !is_int($groupCloser) || $valueEnd === false || $valueEnd === $assignment
+            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($assignment + 1), $groupCloser) !== false
+        ) {
+            return null;
+        }
+
+        // The whole condition: the assignment's own tokens. A leftmost operand: its parentheses too.
+        return ($group === $opener) ? [$target, $valueEnd, $valueEnd] : [$group, $groupCloser, $valueEnd];
+    }
+
+    /**
+     * Check whether a structure starts its statement, or for a `match`, follows only `return` or `$variable =`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the structure's keyword.
+     * @return bool True if it does.
+     */
+    private static function startsStatement(File $phpcsFile, int $stackPtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        if ($tokens[$stackPtr]['code'] === T_MATCH && $previous !== false) {
+            if ($tokens[$previous]['code'] === T_RETURN) {
+                $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($previous - 1), null, true);
+            } elseif ($tokens[$previous]['code'] === T_EQUAL) {
+                $variable = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($previous - 1), null, true);
+                $isVariable = $variable !== false && $tokens[$variable]['code'] === T_VARIABLE;
+                $previous
+                    = $isVariable ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($variable - 1), null, true) : 0;
+            }
+        }
+
+        return $previous === false || isset(self::STATEMENT_STARTS[$tokens[$previous]['code']]);
+    }
+
+    /**
+     * Move an assignment to a statement before the one its structure starts, leaving its variable in its place.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the structure's keyword.
+     * @param int $target The position of the variable assigned to.
+     * @param array{int, int, int} $move The tokens to replace, and the last token of the value.
+     */
+    private static function move(File $phpcsFile, int $stackPtr, int $target, array $move): void
+    {
+        [$first, $last, $valueEnd] = $move;
+        $tokens = $phpcsFile->getTokens();
+        $statement = $phpcsFile->getTokensAsString($target, ($valueEnd - $target + 1));
+
+        // The statement the structure starts, back past `return` or `$variable =` for a `match`.
+        $start = $phpcsFile->findStartOfStatement($stackPtr);
+        $lineStart = $start;
+        while ($lineStart > 0 && $tokens[$lineStart - 1]['line'] === $tokens[$start]['line']) {
+            $lineStart--;
+        }
+
+        $indent = ($tokens[$lineStart]['code'] === T_WHITESPACE) ? $tokens[$lineStart]['content'] : '';
+        $phpcsFile->fixer->beginChangeset();
+        $phpcsFile->fixer->addContentBefore($start, "{$statement};{$phpcsFile->eolChar}{$indent}");
+        $phpcsFile->fixer->replaceToken($first, $tokens[$target]['content']);
+        for ($i = ($first + 1); $i <= $last; $i++) {
+            $phpcsFile->fixer->replaceToken($i, '');
+        }
+
+        $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
+     * Check whether an assignment is in a place the Squiz sniff allows: a default value or a property's declaration.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the `=`.
+     * @return bool True if it is.
+     */
+    private static function isAllowedPlace(File $phpcsFile, int $stackPtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $function = $phpcsFile->findPrevious([T_FUNCTION, T_CLOSURE, T_FN], ($stackPtr - 1), null, false, null, true);
+        if ($function !== false) {
+            $opener = $tokens[$function]['parenthesis_opener'] ?? null;
+            $closer = $tokens[$function]['parenthesis_closer'] ?? null;
+            if (!is_int($opener) || !is_int($closer) || ($opener < $stackPtr && $closer > $stackPtr)) {
+                return true;
+            }
+        }
+
+        $conditions = array_keys($tokens[$stackPtr]['conditions']);
+        $deepest = end($conditions);
+
+        return is_int($deepest) && isset(Tokens::OO_SCOPE_TOKENS[$tokens[$deepest]['code']]);
+    }
+
+    /**
+     * Find the variable an assignment is to, as the Squiz sniff does: back along the statement, skipping brackets, to
+     * a variable that isn't a dynamic property's name.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the `=`.
+     * @return ?int The position of the variable, or null if there's none.
+     */
+    private static function findVariable(File $phpcsFile, int $stackPtr): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        for ($i = ($stackPtr - 1); $i > 0; $i--) {
+            $code = $tokens[$i]['code'];
+            if (in_array($code, [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_TAG], true)) {
+                return null;
+            }
+
+            $opener = $tokens[$i]['parenthesis_opener'] ?? null;
+            if (is_int($opener) && $opener < $i) {
+                $i = $opener;
+                continue;
+            }
+
+            if (isset($tokens[$i]['bracket_opener']) && is_int($tokens[$i]['bracket_opener'])) {
+                $i = $tokens[$i]['bracket_opener'];
+                continue;
+            }
+
+            if ($code === T_VARIABLE) {
+                $previous = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($i - 1), null, true);
+                if ($tokens[$previous]['code'] !== T_OBJECT_OPERATOR) {
+                    return $i;
+                }
+
+                $i = $previous;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Find the chain of assignments a reported one is in, if it can be split safely.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the reported `=`.
+     * @return ?Chain The first and last tokens of each target, in order, and of the value, the statement's first token
+     *     and semicolon, and the indent of its line; or null if it can't be split.
+     */
+    private static function findChain(File $phpcsFile, int $stackPtr): ?array
+    {
+        $tokens = $phpcsFile->getTokens();
+        $start = $phpcsFile->findStartOfStatement($stackPtr);
+        $semicolon = $phpcsFile->findEndOfStatement($stackPtr);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($start - 1), null, true);
+        $starts = [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_OPEN_TAG];
+        if (
+            $tokens[$semicolon]['code'] !== T_SEMICOLON
+            || ($previous !== false && !in_array($tokens[$previous]['code'], $starts, true))
+        ) {
+            return null;
+        }
+
+        // The targets: the first, of variable and name tokens, then each plain variable before an `=`.
+        $targets = [];
+        $equal = $phpcsFile->findNext(T_EQUAL, $start, $semicolon);
+        if (
+            $equal === false
+            || $phpcsFile->findNext(self::FIRST_TARGET_TOKENS + Tokens::EMPTY_TOKENS, $start, $equal, true) !== false
+        ) {
+            return null;
+        }
+
+        $targets[] = [$start, (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($equal - 1), null, true)];
+        while (true) {
+            $next = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($equal + 1), null, true);
+            $after = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($next + 1), null, true);
+            if ($tokens[$next]['code'] !== T_VARIABLE || $tokens[$after]['code'] !== T_EQUAL) {
+                break;
+            }
+
+            if ($tokens[$next]['content'] === '$this') {
+                return null;
+            }
+
+            $targets[] = [$next, $next];
+            $equal = $after;
+        }
+
+        $valueStart = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($equal + 1), null, true);
+        $valueEnd = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($semicolon - 1), null, true);
+        if (
+            count($targets) < 2 || $equal < $stackPtr || $tokens[$valueStart]['code'] === T_BITWISE_AND
+            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $start, $valueStart) !== false
+        ) {
+            return null;
+        }
+
+        // The statement starts its line, and nothing but the line break follows its semicolon.
+        $lineStart = $start;
+        while ($lineStart > 0 && $tokens[$lineStart - 1]['line'] === $tokens[$start]['line']) {
+            $lineStart--;
+        }
+
+        $isLineStart
+            = $lineStart === $start || ($tokens[$lineStart]['code'] === T_WHITESPACE && $lineStart + 1 === $start);
+        $afterSemicolon = $phpcsFile->findNext(T_WHITESPACE, ($semicolon + 1), null, true);
+        if (
+            !$isLineStart
+            || ($afterSemicolon !== false && $tokens[$afterSemicolon]['line'] === $tokens[$semicolon]['line'])
+        ) {
+            return null;
+        }
+
+        return [
+            'targets' => $targets,
+            'value' => [$valueStart, $valueEnd],
+            'start' => $start,
+            'semicolon' => $semicolon,
+            'indent' => ($tokens[$lineStart]['code'] === T_WHITESPACE) ? $tokens[$lineStart]['content'] : '',
+        ];
+    }
+
+    /**
+     * Split a chain of assignments into one statement each, from the innermost out.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param Chain $chain The chain.
+     */
+    private static function split(File $phpcsFile, array $chain): void
+    {
+        $names = [];
+        foreach ($chain['targets'] as [$first, $last]) {
+            $names[] = $phpcsFile->getTokensAsString($first, ($last - $first + 1));
+        }
+
+        [$valueStart, $valueEnd] = $chain['value'];
+        $value = $phpcsFile->getTokensAsString($valueStart, ($valueEnd - $valueStart + 1));
+        $statements = [];
+        for ($index = (count($names) - 1); $index >= 0; $index--) {
+            $statements[]
+                = "{$names[$index]} = " . (($index === (count($names) - 1)) ? $value : $names[$index + 1]) . ';';
+        }
+
+        $phpcsFile->fixer->beginChangeset();
+        $phpcsFile
+            ->fixer
+            ->replaceToken($chain['start'], implode("{$phpcsFile->eolChar}{$chain['indent']}", $statements));
+        for ($i = ($chain['start'] + 1); $i <= $chain['semicolon']; $i++) {
+            $phpcsFile->fixer->replaceToken($i, '');
+        }
+
+        $phpcsFile->fixer->endChangeset();
+    }
+}

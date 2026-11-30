@@ -24,7 +24,6 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.Commenting.RequireDocBlock`                         | A docblock on every declaration, `@inheritDoc` on an override   | Partly  |
 | `Jumbo.Commenting.Todo`                                    | `@todo` and `@fixme`, with a note, at the start of the tags     | Mostly  |
 | `Jumbo.Commenting.TrailingComment`                         | A space between code and a `//` comment after it                | Yes     |
-| `Jumbo.ControlStructures.AssignmentInCondition`            | A warning for an assignment in a condition                      | Partly  |
 | `Jumbo.ControlStructures.HeaderLayout`                     | A header on one line if it fits, else split with its condition  | Yes     |
 | `Jumbo.ControlStructures.LanguageConstructWithParentheses` | No `echo('x')`, allowing `exit()` and `die()`                   | Yes     |
 | `Jumbo.ControlStructures.MatchArmWrapIndent`               | One line if it fits, else a wrapped `match` arm indented once   | Yes     |
@@ -39,9 +38,9 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.NamingConventions.ValidVariableName`                | `$camelCase` names, with no leading underscore                  | Partly  |
 | `Jumbo.Operators.BooleanOperatorPrecedence`                | Parentheses where `&&` and `\|\|` are mixed                     | Partly  |
 | `Jumbo.Operators.IncrementStyle`                           | `$i++;` alone, not `++$i;` or `$i += 1;`                        | Mostly  |
+| `Jumbo.PHP.AssignmentPlacement`                            | No assignment in a condition, a statement or an expression      | Partly  |
 | `Jumbo.PHP.BuiltInNameCase`                                | Built-in classes and magic methods in their own case            | Yes     |
 | `Jumbo.PHP.DisallowInvisibleCharacters`                    | No invisible characters, such as a tab or zero-width space      | Mostly  |
-| `Jumbo.PHP.DisallowMultipleAssignments`                    | No `$a = $b = 1`: an assignment first on its line               | Partly  |
 | `Jumbo.PHP.EmbeddedPhp`                                    | A block's tags on their own lines, level with its code          | Mostly  |
 | `Jumbo.PHP.FunctionCalls`                                  | Calls with a better form, such as a cast for `intval()`         | Mostly  |
 | `Jumbo.PHP.IntegerLiteral`                                 | `0xFF` and `0o755`, not `0XFF`, `0xff` or `0755`                | Yes     |
@@ -843,47 +842,6 @@ $speed = 0;// Not moving.
 
 ---
 
-## Jumbo.ControlStructures.AssignmentInCondition
-
-Warns about an assignment to a variable in a control structure's condition, which may be a typo for a comparison, as
-`Found`, or `FoundInWhileCondition` in a `while`. It replaces `Generic.CodeAnalysis.AssignmentInCondition`, which
-reports the same, with the same message and codes, but has no fix. See
-[Yoda-style Comparisons](../README.md#yoda-style-comparisons).
-
-**Why:** PER Coding Style 3.1 has no rule for this, so this is an extra rule. It catches `if ($a = 1)` written for
-`if ($a == 1)`, the problem Yoda conditions were meant to solve, without dictating operand order.
-
-**Auto-fixable:** partly. The assignment moves to a statement before the structure, leaving its variable in the
-condition, only where it always runs, and runs first:
-
-- The structure is an `if`, `switch` or `match`. In a `while` or `for`, it runs on each pass, and in an `elseif` or
-  `case`, only when the branches before fail.
-- The `if` or `switch` starts its statement, so not `else if`. A `match` starts its statement, or follows `return` or
-  `$variable =`.
-- The assignment is the whole condition, or its leftmost operand, in parentheses, so not after `&&`, `||` or `??`,
-  which may skip it.
-- It assigns to a plain variable, which takes its place. Reading anything else again could have a side effect.
-- There's no comment in its value.
-
-**Good:**
-
-```php
-$user = $repository->find($id);
-if ($user !== null && $user->isActive()) {
-    greet($user);
-}
-```
-
-**Bad:**
-
-```php
-if (($user = $repository->find($id)) !== null && $user->isActive()) {
-    greet($user);
-}
-```
-
----
-
 ## Jumbo.ControlStructures.HeaderLayout
 
 Requires a control structure's header on one line if it fits, and split over lines if it doesn't. It covers `if`,
@@ -1328,6 +1286,72 @@ class Order
 
 ---
 
+## Jumbo.PHP.AssignmentPlacement
+
+Checks where an assignment is: one in a condition, which may be a typo for a comparison, and one inside a statement or
+a larger expression, which is easy to miss. Each place has its own code, and a property to turn its check off. All are
+on by default.
+
+| Code               | Property                | Severity | Reported for                                                                            |
+| ------------------ | ----------------------- | -------- | --------------------------------------------------------------------------------------- |
+| `InCondition`      | `checkInCondition`      | Warning  | An `if`, `elseif`, `switch`, `match` or `case` condition, or a `for` loop's middle part |
+| `InWhileCondition` | `checkInWhileCondition` | Warning  | A `while` or `do ... while` condition                                                   |
+| `InStatement`      | `checkInStatement`      | Error    | After `return`, `echo`, `print`, `throw`, `yield` or `yield from`                       |
+| `InExpression`     | `checkInExpression`     | Error    | Inside any other expression, as in `$a = $b = 1`, `foo($a = 1)` or `[$b = 1]`           |
+
+An assignment in a `for` loop's first or last part, a default value, a property's declaration, or after a ternary's `?`
+or `:` is allowed. An assignment in a condition is only ever `InCondition` or `InWhileCondition`. `InWhileCondition` has
+its own code, as `while ($line = fgets($handle))` is an idiom some projects allow.
+
+**Why:** PER Coding Style 3.1 has no rule for these, so this is an extra rule. `if ($a = 1)` is usually a typo for
+`if ($a == 1)`, the problem Yoda conditions were meant to solve, without dictating operand order. See
+[Yoda-style Comparisons](../README.md#yoda-style-comparisons).
+
+**Replaces:**
+
+- `Generic.CodeAnalysis.AssignmentInCondition`, whose `Found` and `FoundInWhileCondition` codes are `InCondition` and
+  `InWhileCondition`. It has no fix.
+- `Squiz.PHP.DisallowMultipleAssignments`, whose `Found` code is split into `InStatement` and `InExpression`, and whose
+  `FoundInControlStructure` code is `InCondition`'s. It has no fix, and reported an assignment in an `if` condition as
+  Generic's sniff did, so Jumbo had to exclude that code.
+- `Jumbo.ControlStructures.AssignmentInCondition` and `Jumbo.PHP.DisallowMultipleAssignments`, which replaced those two
+  for a while, merged here.
+
+**Auto-fixable:** partly.
+
+- `InCondition`: the assignment moves to a statement before the structure, leaving its variable in the condition, only
+  where it always runs, and runs first: in an `if`, `switch` or `match`, not a `while`, `for`, `elseif` or `case`; an
+  `if` or `switch` that starts its statement, so not `else if`, or a `match` that starts it or follows `return` or
+  `$variable =`; an assignment that's the whole condition, or its leftmost operand, so not after `&&`, `||` or `??`,
+  which may skip it; to a plain variable, which takes its place, as reading anything else again could have a side
+  effect; and no comment in its value.
+- `InExpression`: a chain is split from the innermost out, so `$a = $b = foo();` becomes `$b = foo();`, then
+  `$a = $b;`. That's done only for a chain that's a whole statement, on lines of its own, where every target but the
+  first is a plain variable, so reading it again gives the value assigned, as a property can go through a hook or
+  `__set()`. The first target is a variable, or a property read through names only, so nothing in it runs before the
+  value where it ran after. There's no comment between the targets.
+- `InWhileCondition` and `InStatement` aren't fixed.
+
+**Good:**
+
+```php
+$user = $repository->find($id);
+if ($user !== null && $user->isActive()) {
+    $total = count($user->orders());
+    $this->total = $total;
+}
+```
+
+**Bad:**
+
+```php
+if (($user = $repository->find($id)) !== null && $user->isActive()) {
+    $this->total = $total = count($user->orders());
+}
+```
+
+---
+
 ## Jumbo.PHP.BuiltInNameCase
 
 Requires names PHP defines to be written in their own case:
@@ -1500,41 +1524,6 @@ for ($i = 0; $i < 10; $i++) {
 for ($i = 0; $i < 10; ++$i) {
     --$count;
 }
-```
-
----
-
-## Jumbo.PHP.DisallowMultipleAssignments
-
-Requires an assignment to be the first thing on its line, so `$a = $b = 1` is reported, as `Found`, or
-`FoundInControlStructure` in the parentheses of an `if`, `elseif`, `switch`, `for` or `match`. An assignment in a `for`
-loop's first part, a `while` condition, a default value or a property's declaration is allowed. It replaces
-`Squiz.PHP.DisallowMultipleAssignments`, which reports the same, with the same message and codes, but has no fix.
-
-Jumbo excludes the `FoundInControlStructure` code, as
-[`Jumbo.ControlStructures.AssignmentInCondition`](#jumbocontrolstructuresassignmentincondition) warns about an
-assignment in a condition instead.
-
-**Why:** PER Coding Style 3.1 has no rule for this, so this is an extra rule. An assignment hidden in an expression is
-easy to miss.
-
-**Auto-fixable:** partly. A chain is split from the innermost out, so `$a = $b = foo();` becomes `$b = foo();`, then
-`$a = $b;`. That's done only for a chain that's a whole statement, on lines of its own, where every target but the
-first is a plain variable, so reading it again gives the value assigned, as a property can go through a hook or
-`__set()`, which may store a different value. The first target is a variable, or a property read through names only,
-so nothing in it runs before the value where it ran after. There's no comment between the targets.
-
-**Good:**
-
-```php
-$total = count($items);
-$this->total = $total;
-```
-
-**Bad:**
-
-```php
-$this->total = $total = count($items);
 ```
 
 ---

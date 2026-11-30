@@ -419,10 +419,6 @@
         </properties>
     </rule>
 
-    <!-- A warning for an assignment in a condition, moved before the structure where that's safe. Replaces
-         Generic.CodeAnalysis.AssignmentInCondition, which has no fix. -->
-    <rule ref="Jumbo.ControlStructures.AssignmentInCondition"/>
-
     <!-- A warning for an if whose condition is only true or false -->
     <rule ref="Generic.CodeAnalysis.UnconditionalIfStatement"/>
 
@@ -514,12 +510,11 @@
          are left out, as NotStandalone reports those lines. -->
     <rule ref="Jumbo.Operators.IncrementStyle"/>
 
-    <!-- No $a = $b = 1: an assignment comes first on its line, with a chain split where that's safe. Replaces
-         Squiz.PHP.DisallowMultipleAssignments, which has no fix. FoundInControlStructure is left out, as an assignment
-         in a condition is a warning, from Jumbo.ControlStructures.AssignmentInCondition. -->
-    <rule ref="Jumbo.PHP.DisallowMultipleAssignments">
-        <exclude name="Jumbo.PHP.DisallowMultipleAssignments.FoundInControlStructure"/>
-    </rule>
+    <!-- Where an assignment is: a warning for one in a condition, moved before an if, switch or match where that's
+         safe, and an error for one after return or echo, or inside a larger expression, as in $a = $b = 1, with a chain
+         split where that's safe. Replaces Generic.CodeAnalysis.AssignmentInCondition and
+         Squiz.PHP.DisallowMultipleAssignments, which have no fix. -->
+    <rule ref="Jumbo.PHP.AssignmentPlacement"/>
 
     <rule ref="SlevomatCodingStandard.ControlStructures.RequireNullCoalesceEqualOperator"/>
     <rule ref="SlevomatCodingStandard.ControlStructures.RequireNullCoalesceOperator"/>
