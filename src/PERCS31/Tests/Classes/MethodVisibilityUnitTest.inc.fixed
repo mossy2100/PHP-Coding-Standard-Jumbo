@@ -1,0 +1,60 @@
+<?php
+
+// Valid: a visibility on every method, and functions that aren't methods.
+class Valid
+{
+    public function a(): void {}
+
+    final protected static function b(): void {}
+
+    private function c(): void
+    {
+        $closure = function () {};
+        $arrow = fn () => 1;
+    }
+}
+
+function notAMethod(): void {}
+
+// Missing: fixed by adding public after abstract or final, or before static.
+abstract class Missing
+{
+    public function plain(): void {}
+
+    public static function onlyStatic(): void {}
+
+    final public function onlyFinal(): void {}
+
+    abstract public function onlyAbstract(): void;
+
+    final public static function finalStatic(): void {}
+
+    abstract public /* note */ static function commented(): void;
+
+    #[Attr]
+    public function withAttribute(): void {}
+
+    /**
+     * A docblock.
+     */
+    public static function withDocBlock(): void {}
+}
+
+interface Contract
+{
+    public function inInterface(): void;
+}
+
+trait Helper
+{
+    public function inTrait(): void {}
+}
+
+enum Suit
+{
+    public function inEnum(): void {}
+}
+
+$anon = new class {
+    public function inAnonymousClass(): void {}
+};

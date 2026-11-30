@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **A method's missing visibility is fixed.** The new `PERCS31.Classes.MethodVisibility` adds `public` to a method
+  with no visibility, after `abstract` or `final` and before `static`. It replaces `Squiz.Scope.MethodScope`, from
+  PSR-12, which has no fix, with the same code, `Missing`. Change any reference to `Squiz.Scope.MethodScope` to
+  `PERCS31.Classes.MethodVisibility`.
 - **A docblock on every declaration, in Jumbo (breaking).** The new `Jumbo.Commenting.RequireDocBlock` requires a
   docblock on every class, interface, trait, enum, property, constant, method and function (`Missing`). A method or
   property that overrides one in the same file, or has `#[Override]`, gets an `@inheritDoc` docblock, auto-fixed.

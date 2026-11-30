@@ -88,6 +88,7 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
 - **PSR2.Classes.ClassDeclaration**, **Squiz.Functions.MultiLineFunctionDeclaration** and
   **Squiz.WhiteSpace.ScopeClosingBrace**, by versions that allow an empty body as `{}`. See
   [`PERCS31.Formatting.EmptyBody`](PERCS31_Custom_Sniffs.md#percs31formattingemptybody).
+- **Squiz.Scope.MethodScope**, by [`PERCS31.Classes.MethodVisibility`](PERCS31_Custom_Sniffs.md#percs31classesmethodvisibility), which adds the missing `public`.
 - **PSR2.Classes.PropertyDeclaration** and **Generic.WhiteSpace.ScopeIndent**, by [`PERCS31.Classes.PropertyDeclaration`](PERCS31_Custom_Sniffs.md#percs31classespropertydeclaration)
   and [`PERCS31.WhiteSpace.ScopeIndent`](PERCS31_Custom_Sniffs.md#percs31whitespacescopeindent), which support property hooks (PHP 8.4).
 - **Squiz.ControlStructures.ControlSignature** is kept, but its `NewlineAfterOpenBrace` code is replaced by

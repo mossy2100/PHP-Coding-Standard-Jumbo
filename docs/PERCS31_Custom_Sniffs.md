@@ -14,6 +14,7 @@ sniff that conflicts with PER Coding Style. Each section gives the reason.
 | `PERCS31.Classes.ClassInstantiationParentheses`            | No `(new Foo())->bar()`, and an argument list after `new (...)`         | Yes     |
 | `PERCS31.Classes.ConstantDeclaration`                      | One constant per statement, and one space after `const` and `case`      | Yes     |
 | `PERCS31.Classes.EnumMemberVisibility`                     | `private`, not `protected`, for a method or constant in an enum         | Yes     |
+| `PERCS31.Classes.MethodVisibility`                         | A visibility on every method                                            | Yes     |
 | `PERCS31.Classes.PropertyDeclaration`                      | No leading `_`, no `var`, and a visibility on a property                | Partly  |
 | `PERCS31.Classes.PropertyHooks`                            | A hook list's layout, `get` first, and a promoted parameter's hooks     | Partly  |
 | `PERCS31.Classes.TraitUseBlock`                            | A trait's `as` clause spacing, and its conflict block's lines           | Yes     |
@@ -593,6 +594,47 @@ enum Suit
     protected function symbol(): string
     {
         return '♥';
+    }
+}
+```
+
+---
+
+## PERCS31.Classes.MethodVisibility
+
+Requires a visibility on every method.
+
+**Why:** [PER Coding Style 3.1, Section 4.4](https://www.php-fig.org/per/coding-style/#44-methods-and-functions) says "Visibility MUST be declared on all methods".
+`Squiz.Scope.MethodScope`, from PSR-12, reports the same, with the same message and code, but has no fix, so this
+replaces it.
+
+**Auto-fixable:** yes. It adds `public`, which is PHP's default, after `abstract` or `final` and before `static`, as
+[Section 4.6](https://www.php-fig.org/per/coding-style/#46-modifier-keywords) orders them.
+
+**Good:**
+
+```php
+abstract class Shape
+{
+    abstract public function area(): float;
+
+    public static function unit(): string
+    {
+        return 'cm';
+    }
+}
+```
+
+**Bad:**
+
+```php
+abstract class Shape
+{
+    abstract function area(): float;
+
+    static function unit(): string
+    {
+        return 'cm';
     }
 }
 ```

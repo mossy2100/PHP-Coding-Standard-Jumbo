@@ -278,8 +278,6 @@ class InheritedRulesUnitTest extends TestCase
             'Squiz.Functions.FunctionDeclarationArgumentSpacing.SpaceBeforeComma',
             'error',
         ],
-        'a method with no visibility'
-            => ["<?php\n\nclass A\n{\n    function b(): void {}\n}\n", 'Squiz.Scope.MethodScope.Missing', 'error'],
         'spaces inside a cast'
             => ["<?php\n\n\$a = ( int ) \$b;\n", 'Squiz.WhiteSpace.CastSpacing.ContainsWhiteSpace', 'error'],
         'a blank line after a control structure\'s opening brace' => [
