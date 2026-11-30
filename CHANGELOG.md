@@ -759,9 +759,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **38 more extra rules in Jumbo (breaking).** Jumbo now includes:
   - Bugs and dead code: `Generic.Classes.DuplicateClassName` (a warning),
     `Generic.CodeAnalysis.UnconditionalIfStatement` (a warning), `Generic.CodeAnalysis.UselessOverridingMethod` (a
-    warning), `Generic.VersionControl.GitMergeConflict`,
-    `Squiz.PHP.InnerFunctions`, `Squiz.Scope.StaticThisUsage`, `Universal.Arrays.DuplicateArrayKey`,
-    `Universal.CodeAnalysis.ConstructorDestructorReturn` (`ReturnValueFound` only, a warning) and
+    warning), `Generic.VersionControl.GitMergeConflict`, `Squiz.PHP.InnerFunctions`, `Squiz.Scope.StaticThisUsage`,
+    `Jumbo.Arrays.DuplicateArrayKey` (partly fixed), `Universal.CodeAnalysis.ConstructorDestructorReturn` (`ReturnValueFound` only, a warning) and
     `Universal.CodeAnalysis.ForeachUniqueAssignment`.
   - Code: `Jumbo.Operators.BooleanOperatorPrecedence` (parentheses where `&&` and `||` are mixed, partly fixed),
     `Generic.Files.ExecutableFile`, `Generic.PHP.ForbiddenFunctions` (`extract()` only), `Squiz.PHP.GlobalKeyword`,

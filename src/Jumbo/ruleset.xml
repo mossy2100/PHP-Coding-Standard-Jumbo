@@ -644,8 +644,9 @@
     <rule ref="SlevomatCodingStandard.Arrays.DisallowPartiallyKeyed"/>
     <rule ref="SlevomatCodingStandard.PHP.ShortList"/>
 
-    <!-- No key repeated in an array, where PHP silently keeps the last value -->
-    <rule ref="Universal.Arrays.DuplicateArrayKey"/>
+    <!-- No key repeated in an array, where PHP silently keeps the last value, fixed by removing the earlier element
+         where that's safe. Replaces Universal.Arrays.DuplicateArrayKey, which has no fix. -->
+    <rule ref="Jumbo.Arrays.DuplicateArrayKey"/>
 
     <!-- An array split over lines that fits on one is joined by PERCS31.Formatting.ExpressionFormat -->
 

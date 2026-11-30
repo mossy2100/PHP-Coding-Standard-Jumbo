@@ -6,6 +6,7 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 
 | Sniff                                                      | Checks                                                          | Fixable |
 | ---------------------------------------------------------- | --------------------------------------------------------------- | ------- |
+| `Jumbo.Arrays.DuplicateArrayKey`                           | No key repeated in an array                                     | Partly  |
 | `Jumbo.Arrays.ElementComma`                                | A multi-line array element's comma on the element's last line   | Yes     |
 | `Jumbo.Classes.ConstantSpacing`                            | Blank lines after a constant, safe on the last line             | Yes     |
 | `Jumbo.Classes.EmptyLinesAroundClassBraces`                | No blank lines inside class braces, allowing `{}`               | Yes     |
@@ -56,6 +57,35 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.WhiteSpace.DocBlockSpacing`                         | No blank line after a doc comment, before any declaration       | Yes     |
 | `Jumbo.WhiteSpace.DuplicateSpaces`                         | No run of spaces, allowing lined-up comments after code         | Yes     |
 | `Jumbo.WhiteSpace.LanguageConstructSpacing`                | One space after `return`, `echo` and others, with no line break | Yes     |
+
+## Jumbo.Arrays.DuplicateArrayKey
+
+Reports a key repeated in an array, where PHP silently keeps the last value, as `Found`. Only a key that can be worked
+out is checked: a literal, not a variable, constant or call. Keys are worked out as PHP 8 does, including the integer
+keys PHP gives elements without one. It replaces `Universal.Arrays.DuplicateArrayKey`, which reports the same, with the
+same message and code, but has no fix.
+
+**Why:** PER Coding Style 3.1 has no rule for this, so this is an extra rule. The earlier value is lost, which is
+almost always a mistake.
+
+**Auto-fixable:** partly. The earlier element is removed only when that can't change what the code does: its value is
+a literal, a constant or a plain variable, with no side effect, and every element in the array has a key, as removing
+one could change the keys PHP gives the elements without one after it. With a comment in it, it's reported but not
+fixed.
+
+**Good:**
+
+```php
+$labels = ['ok' => 'Saved.', 'error' => 'Not saved.'];
+```
+
+**Bad:**
+
+```php
+$labels = ['ok' => 'Done.', 'error' => 'Not saved.', 'ok' => 'Saved.'];
+```
+
+---
 
 ## Jumbo.Arrays.ElementComma
 
