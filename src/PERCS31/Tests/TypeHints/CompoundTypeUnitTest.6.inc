@@ -24,7 +24,7 @@ class Order
     }
 
     /**
-     * Doc types: one that fits joined, one too long, and one split after its |, which isn't read as a type.
+     * Doc types: one that fits joined, one too long, and one split after its |.
      *
      * @param Card
      *     |Cash $a
@@ -34,6 +34,24 @@ class Order
      *     Cash $c
      */
     public function refund($a, $b, $c): void
+    {
+    }
+
+    /**
+     * Doc types the doc parser can't read split: after a |, after a comma, in a shape, too long, and a description.
+     *
+     * @param int|
+     *     string $a
+     * @param list<int,
+     *     int> $b
+     * @param array{a: int,
+     *     b: int} $c
+     * @param array<CustomerAccount,
+     *     Session> $d
+     * @param int $e Ends in a pipe |
+     *     and goes on.
+     */
+    public function parse($a, $b, $c, $d, $e): void
     {
     }
 }

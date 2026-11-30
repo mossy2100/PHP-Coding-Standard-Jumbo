@@ -89,8 +89,9 @@ use SlevomatCodingStandard\Helpers\PhpDocParserHelper;
  *
  * Doc comment types, in `@param`, `@return`, `@var` and the rest, follow the same rules as native ones, except the
  * lines of a split type, which aren't checked. With joinSplitTypes, one that fits on its tag's line is joined, as
- * ShouldBeSingleLine. Otherwise its other codes are reported, but not fixed. Only a type split before a `|` or `&` is
- * read as one, as the doc parser reads no other split.
+ * ShouldBeSingleLine. Otherwise its other codes are reported, but not fixed. That covers any doc type in a `@param`,
+ * `@return`, `@var`, `@property` or `@throws` tag split after a `|`, `&` or `,`, or inside brackets, as in
+ * `array<int,` then `string>`, which is found from the tag's text, as the doc parser can't read a split after `|`.
  *
  * A type split across lines, or with a comment in it, is reported but not fixed.
  */
@@ -168,6 +169,18 @@ class CompoundTypeSniff implements Sniff
      * The column of the doc comment being checked, where its first line starts.
      */
     private int $docColumn = 1;
+
+    /**
+     * The tags in the doc comment being checked whose type is reported as split where the doc parser can't read it.
+     *
+     * @var array<int, true>
+     */
+    private array $brokenTags = [];
+
+    /**
+     * The tags whose value starts with a type, without a `phpstan-` or `psalm-` prefix.
+     */
+    private const array TYPE_TAGS = ['param', 'return', 'var', 'property', 'property-read', 'property-write', 'throws'];
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -835,6 +848,11 @@ class CompoundTypeSniff implements Sniff
      */
     private function processDocComment(File $phpcsFile, int $opener): void
     {
+        // A doc type split where the doc parser can't read it is joined first, and the rest checked on the next pass.
+        if ($this->joinSplitTypes && $this->joinBrokenDocTypes($phpcsFile, $opener)) {
+            return;
+        }
+
         $parsed = DocCommentHelper::parseDocComment($phpcsFile, $opener);
         if ($parsed === null) {
             return;
@@ -978,6 +996,133 @@ class CompoundTypeSniff implements Sniff
     }
 
     /**
+     * With joinSplitTypes, join each doc type split across lines where its first line can't end: after a `|`, `&` or
+     * `,`, or inside brackets, as in `@param array<int,` then `string> $map`. The doc parser can't read a split after
+     * `|` or `&` at all, and a generic or array shape split after a comma isn't a compound type, so the type is found
+     * from the tag's text: its lines up to where its brackets close. It's joined, with a space after each comma, when
+     * the tag's line then fits within maxLineLength.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the doc comment's opener.
+     * @return bool True if any is being fixed now.
+     */
+    private function joinBrokenDocTypes(File $phpcsFile, int $opener): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $fix = false;
+        $this->brokenTags = [];
+        foreach ($tokens[$opener]['comment_tags'] as $tag) {
+            $name
+                = strtolower((string) preg_replace('/^@(?:phpstan-|psalm-)?/', '', (string) $tokens[$tag]['content']));
+            $string = $tag + 2;
+            if (
+                !in_array($name, self::TYPE_TAGS, true) || ($tokens[$string]['code'] ?? null) !== T_DOC_COMMENT_STRING
+                || $tokens[$string]['line'] !== $tokens[$tag]['line']
+            ) {
+                continue;
+            }
+
+            $lines = self::readSplitType($phpcsFile, $string);
+            if ($lines === null) {
+                continue;
+            }
+
+            $joined = (string) $tokens[$string]['content'];
+            $last = $string;
+            foreach ($lines as $line) {
+                $text = trim((string) $tokens[$line]['content']);
+                $isTight = preg_match('/[|&<({\[]$/', $joined) === 1 || preg_match('/^[|&>)}\]]/', $text) === 1;
+                $joined = rtrim($joined) . ($isTight ? '' : ' ') . $text;
+                $last = $line;
+            }
+
+            $length
+                = $tokens[$tag]['column'] - 1 + mb_strlen((string) $tokens[$tag]['content']) + 1 + mb_strlen($joined);
+            if ($length > $this->maxLineLength) {
+                continue;
+            }
+
+            $this->brokenTags[$tag] = true;
+            $error = 'A doc type split across lines fits within %s characters, so it must be written on one line';
+            if (!$phpcsFile->addFixableError($error, $tag, self::CODE_SHOULD_BE_SINGLE_LINE, [$this->maxLineLength])) {
+                continue;
+            }
+
+            $fix = true;
+            $phpcsFile->fixer->beginChangeset();
+            $phpcsFile->fixer->replaceToken($string, $joined);
+            for ($i = ($string + 1); $i <= $last; $i++) {
+                $phpcsFile->fixer->replaceToken($i, '');
+            }
+
+            $phpcsFile->fixer->endChangeset();
+        }
+
+        return $fix;
+    }
+
+    /**
+     * Find the lines a doc type goes on to, when its tag's line ends inside it: after a `|`, `&` or `,`, or with a
+     * bracket open.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $string The position of the tag's value on its line.
+     * @return ?list<int> The positions of the values of the lines it goes on to, or null if it isn't split there.
+     */
+    private static function readSplitType(File $phpcsFile, int $string): ?array
+    {
+        $tokens = $phpcsFile->getTokens();
+        [$depth, $isOpen] = self::scanType((string) $tokens[$string]['content'], 0);
+        if (!$isOpen) {
+            return null;
+        }
+
+        $lines = [];
+        $closer = $tokens[$string]['comment_closer'] ?? null;
+        for ($i = ($string + 1); isset($tokens[$i]) && $isOpen; $i++) {
+            $code = $tokens[$i]['code'];
+            if ($code === T_DOC_COMMENT_CLOSE_TAG || $code === T_DOC_COMMENT_TAG || $i === $closer) {
+                return null;
+            }
+
+            if ($code !== T_DOC_COMMENT_STRING) {
+                continue;
+            }
+
+            $lines[] = $i;
+            [$depth, $isOpen] = self::scanType((string) $tokens[$i]['content'], $depth);
+        }
+
+        return ($lines === [] || $isOpen) ? null : $lines;
+    }
+
+    /**
+     * Scan the text of a doc type's line, to find whether the type goes on past its end.
+     *
+     * @param string $text The line's text.
+     * @param int $depth How many brackets are open at its start.
+     * @return array{int, bool} How many brackets are open at its end, and whether the type goes on: a bracket open, or
+     *     a `|`, `&` or `,` last.
+     */
+    private static function scanType(string $text, int $depth): array
+    {
+        $length = strlen($text);
+        for ($i = 0; $i < $length; $i++) {
+            $char = $text[$i];
+            if (str_contains('<({[', $char)) {
+                $depth++;
+            } elseif (str_contains('>)}]', $char) && ($char !== '>' || ($text[$i - 1] ?? '') !== '-')) {
+                $depth--;
+            } elseif ($depth === 0 && ctype_space($char)) {
+                // The type ends at a space outside brackets, unless the line ends there after an operator.
+                return [0, rtrim(substr($text, $i)) === '' && preg_match('/[|&,]$/', rtrim($text)) === 1];
+            }
+        }
+
+        return [$depth, $depth > 0 || preg_match('/[|&,]$/', rtrim($text)) === 1];
+    }
+
+    /**
      * With joinSplitTypes, join a doc type split across lines if the line it then makes fits within maxLineLength, as
      * a native type is: what comes before the type on its first line, the type on one line, and the rest of its last.
      *
@@ -991,7 +1136,7 @@ class CompoundTypeSniff implements Sniff
     {
         $start = $node->getAttribute(Attribute::START_INDEX);
         $end = $node->getAttribute(Attribute::END_INDEX);
-        if (!$this->joinSplitTypes || !is_int($start) || !is_int($end)) {
+        if (!$this->joinSplitTypes || !is_int($start) || !is_int($end) || isset($this->brokenTags[$ptr])) {
             return false;
         }
 
