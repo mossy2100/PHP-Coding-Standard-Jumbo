@@ -64,7 +64,6 @@ sections link to it.
 | `SlevomatCodingStandard.ControlStructures.RequireTernaryOperator`                        | A ternary where possible                                       | Partly  |
 | `SlevomatCodingStandard.ControlStructures.UselessIfConditionWithReturn`                  | No `if` that only returns `true` or `false`                    | Partly  |
 | `SlevomatCodingStandard.ControlStructures.UselessTernaryOperator`                        | No `$a > $b ? true : false`                                    | Partly  |
-| `SlevomatCodingStandard.Exceptions.DeadCatch`                                            | No unreachable `catch` blocks                                  | No      |
 | `SlevomatCodingStandard.Exceptions.RequireNonCapturingCatch`                             | No variable on a `catch` that doesn't use it                   | Yes     |
 | `SlevomatCodingStandard.Functions.FunctionLength`                                        | A function of no more than 100 lines                           | No      |
 | `SlevomatCodingStandard.Functions.RequireArrowFunction`                                  | An arrow function for a closure, through a Jumbo version       | Yes     |
@@ -611,14 +610,6 @@ Disallows a ternary that only gives `true` or `false`, such as `$a > $b ? true :
 condition is certainly boolean.
 
 **Auto-fixable:** partly. Only where the condition is certainly boolean.
-
----
-
-## SlevomatCodingStandard.Exceptions.DeadCatch
-
-Disallows unreachable catch blocks, e.g. a catch after `catch (Throwable)`.
-
-**Auto-fixable:** no.
 
 ---
 

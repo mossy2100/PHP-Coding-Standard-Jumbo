@@ -76,3 +76,37 @@ function four()
 {
     return /* nothing */;
 }
+
+// Dead catch: after a catch of Throwable, imported or not, or in a multi-catch, and before finally.
+use Throwable as AnyError;
+
+try {
+    run();
+} catch (\Exception $e) {
+    log1($e);
+} catch (\Throwable $e) {
+    log2($e);
+} catch (\Error $e) {
+    log3($e);
+} catch (\TypeError $e) {
+    log4($e);
+} finally {
+    done();
+}
+
+try {
+    run();
+} catch (\RuntimeException | AnyError $e) {
+    log1($e);
+} catch (\Exception $e) {
+    log2($e);
+}
+
+// Dead catch with a comment in it: reported, not fixed.
+try {
+    run();
+} catch (\Throwable $e) {
+    log1($e);
+} catch (\Exception $e) {
+    // Never runs.
+}

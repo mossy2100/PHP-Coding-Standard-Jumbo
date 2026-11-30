@@ -9,6 +9,7 @@ use PERCS31\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
+use SlevomatCodingStandard\Helpers\CatchHelper;
 
 /**
  * Requires code that does nothing to be removed.
@@ -21,6 +22,8 @@ use PHP_CodeSniffer\Util\Tokens;
  *   From Laravel Pint's `no_unneeded_braces`. Braces that wrap a whole `case` body are
  *   PERCS31.ControlStructures.SwitchDeclaration's, as CaseBodyInBraces.
  * - UselessReturn: no `return;` as a function's last statement. From Laravel Pint's `no_useless_return`.
+ * - DeadCatch: no `catch` after one for `Throwable` in the same `try`, as it can never run. It replaces
+ *   SlevomatCodingStandard.Exceptions.DeadCatch, which has no fix.
  *
  * A fix never deletes a comment: where one is in the code a fix would remove, it's reported, not fixed.
  */
@@ -33,6 +36,7 @@ class RemoveUselessCodeSniff implements Sniff
     public const string CODE_BINARY_STRING = 'BinaryString';
     public const string CODE_UNNEEDED_BRACES = 'UnneededBraces';
     public const string CODE_USELESS_RETURN = 'UselessReturn';
+    public const string CODE_DEAD_CATCH = 'DeadCatch';
 
     /**
      * The tokens a statement can start after.
@@ -65,6 +69,7 @@ class RemoveUselessCodeSniff implements Sniff
             T_START_NOWDOC,
             T_OPEN_CURLY_BRACKET,
             T_RETURN,
+            T_CATCH,
         ];
     }
 
@@ -80,6 +85,7 @@ class RemoveUselessCodeSniff implements Sniff
             T_NULLSAFE_OBJECT_OPERATOR => self::checkNullsafe($phpcsFile, $stackPtr),
             T_OPEN_CURLY_BRACKET => self::checkBraces($phpcsFile, $stackPtr),
             T_RETURN => self::checkReturn($phpcsFile, $stackPtr),
+            T_CATCH => self::checkCatch($phpcsFile, $stackPtr),
             default => self::checkBinaryString($phpcsFile, $stackPtr),
         };
     }
@@ -230,5 +236,44 @@ class RemoveUselessCodeSniff implements Sniff
         }
 
         $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
+     * Report each `catch` after one for `Throwable` in the same `try`, which can never run, and fix it by removing it
+     * and its body.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the `catch` keyword.
+     */
+    private static function checkCatch(File $phpcsFile, int $stackPtr): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        if (
+            !isset($tokens[$stackPtr]['parenthesis_opener'], $tokens[$stackPtr]['scope_closer'])
+            || !in_array('\\Throwable', CatchHelper::findCaughtTypesInCatch($phpcsFile, $tokens[$stackPtr]), true)
+        ) {
+            return;
+        }
+
+        $closer = $tokens[$stackPtr]['scope_closer'];
+        $next = $phpcsFile->findNext(T_WHITESPACE, ($closer + 1), null, true);
+        while ($next !== false && $tokens[$next]['code'] === T_CATCH && isset($tokens[$next]['scope_closer'])) {
+            // The catch goes from the end of the one before it, so a comment before it would go too.
+            $nextCloser = $tokens[$next]['scope_closer'];
+            $error = 'A catch after a catch of Throwable can never run, so it must be removed';
+            if ($phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($closer + 1), $nextCloser) !== false) {
+                $phpcsFile->addError($error, $next, self::CODE_DEAD_CATCH);
+            } elseif ($phpcsFile->addFixableError($error, $next, self::CODE_DEAD_CATCH)) {
+                $phpcsFile->fixer->beginChangeset();
+                for ($i = ($closer + 1); $i <= $nextCloser; $i++) {
+                    $phpcsFile->fixer->replaceToken($i, '');
+                }
+
+                $phpcsFile->fixer->endChangeset();
+            }
+
+            $closer = $nextCloser;
+            $next = $phpcsFile->findNext(T_WHITESPACE, ($closer + 1), null, true);
+        }
     }
 }

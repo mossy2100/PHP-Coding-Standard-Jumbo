@@ -1582,17 +1582,20 @@ Requires code that does nothing to be removed:
 | `BinaryString`   | `b'abc'`                            | `'abc'`       |
 | `UnneededBraces` | `{ foo(); }`, a block on its own    | `foo();`      |
 | `UselessReturn`  | `return;` at the end of a function  | nothing       |
+| `DeadCatch`      | a `catch` after `catch (Throwable)` | nothing       |
 
 - **Braces:** a block that isn't a control structure's, function's or class's, including one inside a `case` body,
   followed by more of it. Braces that wrap a whole `case` body are
   [`PERCS31.ControlStructures.SwitchDeclaration`](PERCS31_Custom_Sniffs.md#percs31controlstructuresswitchdeclaration)'s.
   A block with a function or class declared in it is left alone, as the braces make the declaration conditional.
 - **`return;`:** only the last statement of a function or closure. One that ends a branch early is left alone.
+- **Dead catch:** a `catch` after one for `Throwable` in the same `try`, which can never run. It replaces
+  `SlevomatCodingStandard.Exceptions.DeadCatch`, which has no fix.
 
 **Why:** PER Coding Style 3.1 has no rule for these, so this is an extra rule. `$this` is never null, the `b` prefix
-has done nothing since PHP 6 was dropped, braces don't make a scope in PHP, and a function returns at its end anyway.
-These are php-cs-fixer's `no_useless_nullsafe_operator`, and Laravel Pint's `no_binary_string`, `no_unneeded_braces`
-and `no_useless_return`.
+has done nothing since PHP 6 was dropped, braces don't make a scope in PHP, a function returns at its end anyway, and
+`Throwable` catches every exception and error. Most are php-cs-fixer's `no_useless_nullsafe_operator`, and Laravel
+Pint's `no_binary_string`, `no_unneeded_braces` and `no_useless_return`.
 
 **Auto-fixable:** yes, unless a comment is in the code the fix would remove. The fix for braces leaves the block's code
 indented as it was, for the indent sniff to fix.

@@ -367,7 +367,8 @@
     <rule ref="Jumbo.PHP.BuiltInNameCase"/>
 
     <!-- No code that does nothing: $this->, not $this?->; no b prefix on a string; no braces around a block on its
-         own; and no return; at the end of a function -->
+         own; no return; at the end of a function; and no catch after a catch of Throwable. Replaces
+         SlevomatCodingStandard.Exceptions.DeadCatch, which has no fix. -->
     <rule ref="Jumbo.PHP.RemoveUselessCode"/>
 
     <!-- No extract(), which creates variables from an array's keys -->
@@ -451,7 +452,6 @@
     <!-- Replaced by Jumbo.ControlStructures.LanguageConstructWithParentheses, which leaves exit() and die() alone -->
     <rule ref="Jumbo.ControlStructures.LanguageConstructWithParentheses"/>
     <rule ref="SlevomatCodingStandard.ControlStructures.UselessIfConditionWithReturn"/>
-    <rule ref="SlevomatCodingStandard.Exceptions.DeadCatch"/>
     <rule ref="SlevomatCodingStandard.Exceptions.RequireNonCapturingCatch"/>
 
     <!-- A control structure's header on one line if it fits, and split with its condition on its own line if it

@@ -713,7 +713,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `while ($a)` and `while (true)`. It replaces `Generic.CodeAnalysis.ForLoopShouldBeWhileLoop`, which only warned.
 - **Code that does nothing, in Jumbo (breaking).** The new `Jumbo.PHP.RemoveUselessCode` reports `$this?->`
   (`NullsafeThis`), the `b` prefix on a string (`BinaryString`), braces around a block on its own (`UnneededBraces`),
-  and `return;` at the end of a function (`UselessReturn`). All are auto-fixable, unless a comment is in the way.
+  `return;` at the end of a function (`UselessReturn`), and a `catch` after a catch of `Throwable` (`DeadCatch`). All
+  are auto-fixable, unless a comment is in the way. `DeadCatch` replaces `SlevomatCodingStandard.Exceptions.DeadCatch`,
+  which has no fix.
 - **Language constructs with a better form, in Jumbo (breaking).** The new `Jumbo.PHP.LanguageConstructs` reports
   `die` (`DieAlias`), `print` as a statement (`PrintStatement`), `isset()` calls joined by `&&`
   (`ConsecutiveIssets`) and `unset()` statements in a row (`ConsecutiveUnsets`), and fixes them to `exit`, `echo`, one

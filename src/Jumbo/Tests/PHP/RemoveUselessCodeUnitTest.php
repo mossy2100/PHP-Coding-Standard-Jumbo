@@ -41,6 +41,12 @@ class RemoveUselessCodeUnitTest extends AbstractSniffTestCase
             69 => 1,
             73 => 1,
             77 => 1,
+            // Dead catch: two after a catch of Throwable, one after an imported Throwable in a multi-catch, and one
+            // with a comment.
+            89 => 1,
+            91 => 1,
+            101 => 1,
+            110 => 1,
         ];
     }
 
