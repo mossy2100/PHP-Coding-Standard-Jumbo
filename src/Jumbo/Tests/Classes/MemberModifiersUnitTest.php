@@ -41,6 +41,7 @@ class MemberModifiersUnitTest extends AbstractSniffTestCase
      */
     protected function getWarningList(): array
     {
-        return [];
+        // Final in a final class: two trait aliases, a constant, a property, a promoted property and two methods.
+        return [139 => 1, 140 => 1, 143 => 1, 145 => 1, 148 => 1, 151 => 1, 153 => 1];
     }
 }

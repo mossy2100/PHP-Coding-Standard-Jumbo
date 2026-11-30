@@ -700,7 +700,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Member modifiers, in Jumbo (breaking).** The new `Jumbo.Classes.MemberModifiers` reports `protected` where
   nothing else can see the member, in a final class that extends no class and uses no trait, or an enum that uses no
   trait (`ProtectedToPrivate`), and a private method that doesn't use `$this` (`StaticPrivateMethod`), and fixes them
-  to `private`, and to `static` with its calls changed to `self::`.
+  to `private`, and to `static` with its calls changed to `self::`. It warns about `final` in a final class
+  (`UnnecessaryFinal`), and removes it, replacing `Generic.CodeAnalysis.UnnecessaryFinalModifier`, which has no fix.
 - **Magic methods, in Jumbo (breaking).** The new `Jumbo.Classes.MagicMethods` reports a class with `__toString()` and
   no other parent or interface that doesn't say `implements \Stringable` (`MissingStringable`), and fixes it, and warns
   about `__sleep()` and `__wakeup()` (`SleepWakeup`).
@@ -742,10 +743,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`#` comments, in Jumbo (breaking).** The new `Jumbo.Commenting.DisallowHashComments` reports a `#` comment as
   `HashComment`, and fixes it to `//`. `#region` and `#endregion` are allowed; set its `exceptions` property to change
   the list. PERCS31 is unchanged, as PER Coding Style 3.1 has no rule for comments.
-- **39 more extra rules in Jumbo (breaking).** Jumbo now includes:
+- **38 more extra rules in Jumbo (breaking).** Jumbo now includes:
   - Bugs and dead code: `Generic.Classes.DuplicateClassName` (a warning),
-    `Generic.CodeAnalysis.UnconditionalIfStatement` (a warning), `Generic.CodeAnalysis.UnnecessaryFinalModifier` (a
-    warning), `Generic.CodeAnalysis.UselessOverridingMethod` (a warning), `Generic.VersionControl.GitMergeConflict`,
+    `Generic.CodeAnalysis.UnconditionalIfStatement` (a warning), `Generic.CodeAnalysis.UselessOverridingMethod` (a
+    warning), `Generic.VersionControl.GitMergeConflict`,
     `Squiz.PHP.InnerFunctions`, `Squiz.Scope.StaticThisUsage`, `Universal.Arrays.DuplicateArrayKey`,
     `Universal.CodeAnalysis.ConstructorDestructorReturn` (`ReturnValueFound` only, a warning) and
     `Universal.CodeAnalysis.ForeachUniqueAssignment`.

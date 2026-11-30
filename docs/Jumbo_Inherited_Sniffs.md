@@ -14,7 +14,6 @@ sections link to it.
 | `Generic.CodeAnalysis.AssignmentInCondition`                                             | A warning for an assignment in a condition                     | No      |
 | `Generic.CodeAnalysis.EmptyStatement`                                                    | No empty control structure body                                | No      |
 | `Generic.CodeAnalysis.UnconditionalIfStatement`                                          | A warning for an `if` that is only `true` or `false`           | No      |
-| `Generic.CodeAnalysis.UnnecessaryFinalModifier`                                          | A warning for `final` on a method of a final class             | No      |
 | `Generic.CodeAnalysis.UnusedFunctionParameter`                                           | A warning for an unused parameter                              | No      |
 | `Generic.CodeAnalysis.UselessOverridingMethod`                                           | A warning for a method that only calls its parent              | No      |
 | `Generic.Commenting.DocComment`                                                          | A doc comment's blank lines                                    | Partly  |
@@ -162,14 +161,6 @@ left to `Squiz.Commenting.EmptyCatchComment`, which allows one with a comment sa
 ## Generic.CodeAnalysis.UnconditionalIfStatement
 
 A warning for an `if` or `elseif` whose condition is only `true` or `false`, usually debug code.
-
-**Auto-fixable:** no.
-
----
-
-## Generic.CodeAnalysis.UnnecessaryFinalModifier
-
-A warning for `final` on a method of a final class, where it has no effect.
 
 **Auto-fixable:** no.
 

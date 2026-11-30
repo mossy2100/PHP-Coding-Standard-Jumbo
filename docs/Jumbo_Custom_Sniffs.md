@@ -11,7 +11,7 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.Classes.EmptyLinesAroundClassBraces`                | No blank lines inside class braces, allowing `{}`               | Yes     |
 | `Jumbo.Classes.EnumCaseSpacing`                            | Blank lines after an enum case, safe on the last line           | Yes     |
 | `Jumbo.Classes.MagicMethods`                               | `implements \Stringable` with `__toString()`; no `__sleep()`    | Mostly  |
-| `Jumbo.Classes.MemberModifiers`                            | `private` where nothing else sees it; `static` without `$this`  | Yes     |
+| `Jumbo.Classes.MemberModifiers`                            | `private`, `static` and `final` as the class needs              | Yes     |
 | `Jumbo.Classes.PropertySpacing`                            | Blank lines after a property, safe on the last line             | Yes     |
 | `Jumbo.Classes.RequireSingleLineClassHeader`               | A split class, interface or enum header fits on a line          | Yes     |
 | `Jumbo.Classes.RequireSingleLineMethodSignature`           | A short signature on one line, skipping hooks and line breaks   | Yes     |
@@ -146,12 +146,15 @@ Checks a member's modifiers against what its class allows or needs:
   one the sniff can't see, or uses `parent::`, a closure that isn't static, or `get_class()` with no argument. A method
   that calls one made static qualifies on phpcbf's next pass. A magic method is never made static, and a trait's
   methods aren't checked.
+- **`UnnecessaryFinal`:** a warning for `final` on a method, constant or property of a final class, or in one of its
+  trait aliases, where it has no effect. The `final` is removed. It replaces
+  `Generic.CodeAnalysis.UnnecessaryFinalModifier`, which has no fix.
 
 **Why:** PER Coding Style 3.1 has no rules for these, so this is an extra rule. Each says what the code already does:
-a member nothing else can reach is private, and a method that needs no object is static. These are php-cs-fixer's
-`protected_to_private` and `static_private_method`.
+a member nothing else can reach is private, a method that needs no object is static, and nothing in a final class can
+be overridden. The first two are php-cs-fixer's `protected_to_private` and `static_private_method`.
 
-**Auto-fixable:** yes.
+**Auto-fixable:** yes, apart from a trait alias of only `as final;`, as `as` needs something after it.
 
 **Good:**
 
@@ -179,7 +182,7 @@ final class Price
 {
     protected int $cents;
 
-    public function __toString(): string
+    final public function __toString(): string
     {
         return $this->format($this->cents);
     }

@@ -14,9 +14,9 @@ use SlevomatCodingStandard\Helpers\UseStatementHelper;
 
 /**
  * Checks a member's modifiers against what its class allows or needs: `private`, not `protected`, where nothing else
- * can see the member, and `static` for a private method that doesn't use `$this`.
+ * can see the member, `static` for a private method that doesn't use `$this`, and no `final` in a final class.
  *
- * PER Coding Style 3.1 has no rules for these, so this is an extra rule. Both are fixed:
+ * PER Coding Style 3.1 has no rules for these, so this is an extra rule. All are fixed:
  * - ProtectedToPrivate: a `protected` property, method, constant or set visibility, in a final class that neither
  *   extends a class nor uses a trait, or an enum that uses no trait, is made `private`, as nothing else can see it.
  *   From php-cs-fixer's `protected_to_private`.
@@ -25,6 +25,10 @@ use SlevomatCodingStandard\Helpers\UseStatementHelper;
  *   calls a method of the class that isn't static, or one the sniff can't see, uses `parent::`, a closure that isn't
  *   static, or `get_class()` with no argument. A method that calls another that's made static qualifies on the next
  *   phpcbf pass. A magic method is never made static, and a trait's methods aren't checked.
+ * - UnnecessaryFinal: a warning for `final` on a method, constant or property of a final class, or in its trait
+ *   aliases, where it has no effect, as nothing can extend the class. The fix removes it. A trait alias that's only
+ *   `as final;` is reported but not fixed, as `as` needs something after it. It replaces
+ *   Generic.CodeAnalysis.UnnecessaryFinalModifier, which has no fix.
  */
 class MemberModifiersSniff implements Sniff
 {
@@ -33,6 +37,7 @@ class MemberModifiersSniff implements Sniff
      */
     public const string CODE_PROTECTED_TO_PRIVATE = 'ProtectedToPrivate';
     public const string CODE_STATIC_PRIVATE_METHOD = 'StaticPrivateMethod';
+    public const string CODE_UNNECESSARY_FINAL = 'UnnecessaryFinal';
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -61,10 +66,50 @@ class MemberModifiersSniff implements Sniff
 
         // Nothing else can see a member of an enum, or of a final class with no parent.
         $code = $tokens[$stackPtr]['code'];
-        $isFinalClass = $code === T_CLASS && ObjectDeclarations::getClassProperties($phpcsFile, $stackPtr)['is_final']
-            && ObjectDeclarations::findExtendedClassName($phpcsFile, $stackPtr) === false;
-        if ($isFinalClass || $code === T_ENUM) {
+        $isFinal = $code === T_CLASS && ObjectDeclarations::getClassProperties($phpcsFile, $stackPtr)['is_final'];
+        if ($isFinal) {
+            self::checkFinal($phpcsFile, $stackPtr);
+        }
+
+        $isFinalWithoutParent = $isFinal && ObjectDeclarations::findExtendedClassName($phpcsFile, $stackPtr) === false;
+        if ($isFinalWithoutParent || $code === T_ENUM) {
             self::checkProtected($phpcsFile, $stackPtr);
+        }
+    }
+
+    /**
+     * Report each `final` in a final class, as nothing can extend it, and fix it by removing the `final`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $classPtr The position of the `class` keyword.
+     */
+    private static function checkFinal(File $phpcsFile, int $classPtr): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        for ($i = $tokens[$classPtr]['scope_opener']; $i < $tokens[$classPtr]['scope_closer']; $i++) {
+            if ($tokens[$i]['code'] !== T_FINAL || self::findClass($tokens[$i]) !== $classPtr) {
+                continue;
+            }
+
+            // A trait alias of only `as final;` would be left as `as ;`.
+            $error = 'A member of a final class doesn\'t need to be final';
+            $next = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($i + 1), null, true);
+            if ($tokens[$next]['code'] === T_SEMICOLON) {
+                $phpcsFile->addWarning($error, $i, self::CODE_UNNECESSARY_FINAL);
+                continue;
+            }
+
+            if (!$phpcsFile->addFixableWarning($error, $i, self::CODE_UNNECESSARY_FINAL)) {
+                continue;
+            }
+
+            $phpcsFile->fixer->beginChangeset();
+            $phpcsFile->fixer->replaceToken($i, '');
+            if ($tokens[$i + 1]['code'] === T_WHITESPACE) {
+                $phpcsFile->fixer->replaceToken(($i + 1), '');
+            }
+
+            $phpcsFile->fixer->endChangeset();
         }
     }
 

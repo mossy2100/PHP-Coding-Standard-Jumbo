@@ -130,3 +130,38 @@ enum Eight
     {
     }
 }
+
+// Final in a final class: reported on a method, a constant, a property and a promoted property, and in a trait alias,
+// fixed by removing it, but not for an alias of only `as final;`.
+final class Nine
+{
+    use SomeTrait {
+        a as final b;
+        c as final;
+    }
+
+    final public const D = 1;
+
+    final public string $e = '';
+
+    public function __construct(
+        final public int $f,
+    ) {}
+
+    final public function g(): void {}
+
+    final /* note */ public function h(): void {}
+
+    public function i(): object
+    {
+        return new class {
+            final public function j(): void {}
+        };
+    }
+}
+
+// Final in a class that isn't final: allowed.
+class Ten
+{
+    final public function k(): void {}
+}
