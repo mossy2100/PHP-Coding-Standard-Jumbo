@@ -43,18 +43,18 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
                 + [88 => 1, 89 => 1, 90 => 1, 92 => 1]
                 // Arms with several conditions: a value on its own line, conditions too long, and conditions that fit.
                 + [98 => 1, 99 => 1, 100 => 1]
-                // Ternaries: too long, with a call, short, in a group, and one that fits.
-                + [105 => 1, 106 => 1, 107 => 1, 108 => 1, 109 => 1]
+                // Ternaries: too long, with a call, short, in a group, as a pair's value, and one that fits.
+                + [105 => 1, 106 => 1, 107 => 1, 108 => 1, 109 => 1, 112 => 1]
                 // Arrow functions and a yield pair, empty brackets, and a destructuring list.
-                + [116 => 1, 118 => 1, 119 => 1, 120 => 1, 121 => 1, 123 => 1]
+                + [119 => 1, 121 => 1, 122 => 1, 123 => 1, 124 => 1, 126 => 1]
                 // Nested arrow functions.
-                + [133 => 1, 134 => 1, 135 => 1, 136 => 1]
+                + [136 => 1, 137 => 1, 138 => 1, 139 => 1]
                 // Assignments.
-                + [140 => 1, 141 => 1, 142 => 1, 144 => 1, 147 => 1, 150 => 1]
+                + [143 => 1, 144 => 1, 145 => 1, 147 => 1, 150 => 1, 153 => 1]
                 // Chains.
-                + [153 => 1, 154 => 1, 155 => 1, 156 => 1, 157 => 1, 158 => 1]
+                + [156 => 1, 157 => 1, 158 => 1, 159 => 1, 160 => 1, 161 => 1]
                 // A line break before a call's bracket, and echo lists.
-                + [163 => 1, 165 => 1, 167 => 1, 169 => 1];
+                + [166 => 1, 168 => 1, 170 => 1, 172 => 1];
         }
 
         if ($testFile === 'ExpressionFormatUnitTest.6.inc') {

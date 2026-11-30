@@ -500,8 +500,10 @@ class ExpressionParser
                 return null;
             }
 
-            // An operand can be a ternary, as a pair's value can, which only parse() reads.
-            $child = $segmentOperators === []
+            // An operand can be a ternary, as a pair's value can, which only parse() reads, even with operators in its
+            // parts.
+            $hasTernary = self::findTernaryTokens($phpcsFile, $segmentStart, $segmentEnd) !== [];
+            $child = $segmentOperators === [] || $hasTernary
                 ? self::parse($phpcsFile, $segmentStart, $segmentEnd)
                 : self::parseLevel($phpcsFile, $segmentStart, $segmentEnd, $segmentOperators);
             if ($child === null) {

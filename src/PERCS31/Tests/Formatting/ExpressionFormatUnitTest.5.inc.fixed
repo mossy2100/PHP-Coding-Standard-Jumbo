@@ -170,7 +170,7 @@ $a = match ($b) {
     1, 2 => 'fits',
 };
 // Ternaries: three lines, or two for `?:`, even with a call in the condition; one in a group, after which the next
-// operator starts a line; and one that fits, joined.
+// operator starts a line; one as a pair's value, its condition kept whole; and one that fits, joined.
 $label = $count === 1
     ? 'one item'
     : "{$count} items";
@@ -182,6 +182,11 @@ $v = $someLongVariableName
 $c = $here + $is
     + ($aLonger ? $result : $determined)
     * $from - $anExpression;
+$x = [
+    'key' => $count > 0
+        ? 'some items'
+        : 'none',
+];
 $fits = $a ? $b : $c;
 // Arrow functions and `yield` pairs, laid out as pairs, the signature as the key; an arrow function as an ordinary
 // argument; empty brackets and a destructuring list joined; one with a skipped element left alone.
