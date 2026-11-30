@@ -668,11 +668,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - `Generic.PHP.DisallowRequestSuperglobal`: no `$_REQUEST`.
   - `Generic.PHP.DiscourageGoto`: a warning for `goto`.
   - `Generic.WhiteSpace.HereNowdocIdentifierSpacing`: no space in `<<< END`. Auto-fixable.
-- **Three more Squiz rules in Jumbo (breaking).** Jumbo now includes:
+- **Two more Squiz rules in Jumbo (breaking).** Jumbo now includes:
   - `Squiz.Commenting.DocCommentAlignment`: a docblock's stars lined up, with one space after each. Auto-fixable.
-  - `Squiz.PHP.DisallowMultipleAssignments`: no `$a = $b = 1`, as `Found`. An assignment in a condition is still only
-    a warning.
   - `Squiz.PHP.Eval`: a warning for `eval()`.
+- **No `$a = $b = 1`, in Jumbo (breaking).** The new `Jumbo.PHP.DisallowMultipleAssignments` requires an assignment to
+  be first on its line, as `Found`, and splits a chain that's a whole statement, as in `$a = $b = foo();`, where every
+  target but the first is a plain variable. It replaces `Squiz.PHP.DisallowMultipleAssignments`, which has no fix. An
+  assignment in a condition is still only a warning.
 - **Compound types: doc comments, sorting, and repeated and redundant types (breaking).**
   `PERCS31.TypeHints.CompoundType` now checks doc comment types too, including inside generics: no space around `|`
   and `&`, `null` last, and `?T` for a union of one type with `null`. New properties: `nullPosition` (`last` by

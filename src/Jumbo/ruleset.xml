@@ -514,10 +514,11 @@
          are left out, as NotStandalone reports those lines. -->
     <rule ref="Jumbo.Operators.IncrementStyle"/>
 
-    <!-- No $a = $b = 1: an assignment comes first on its line. FoundInControlStructure is left out, as an assignment in
-         a condition is a warning, from Jumbo.ControlStructures.AssignmentInCondition. -->
-    <rule ref="Squiz.PHP.DisallowMultipleAssignments">
-        <exclude name="Squiz.PHP.DisallowMultipleAssignments.FoundInControlStructure"/>
+    <!-- No $a = $b = 1: an assignment comes first on its line, with a chain split where that's safe. Replaces
+         Squiz.PHP.DisallowMultipleAssignments, which has no fix. FoundInControlStructure is left out, as an assignment
+         in a condition is a warning, from Jumbo.ControlStructures.AssignmentInCondition. -->
+    <rule ref="Jumbo.PHP.DisallowMultipleAssignments">
+        <exclude name="Jumbo.PHP.DisallowMultipleAssignments.FoundInControlStructure"/>
     </rule>
 
     <rule ref="SlevomatCodingStandard.ControlStructures.RequireNullCoalesceEqualOperator"/>

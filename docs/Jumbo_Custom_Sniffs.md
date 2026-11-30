@@ -42,6 +42,7 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.Operators.IncrementStyle`                           | `$i++;` alone, not `++$i;` or `$i += 1;`                        | Mostly  |
 | `Jumbo.PHP.BuiltInNameCase`                                | Built-in classes and magic methods in their own case            | Yes     |
 | `Jumbo.PHP.DisallowInvisibleCharacters`                    | No invisible characters, such as a tab or zero-width space      | Mostly  |
+| `Jumbo.PHP.DisallowMultipleAssignments`                    | No `$a = $b = 1`: an assignment first on its line               | Partly  |
 | `Jumbo.PHP.EmbeddedPhp`                                    | A block's tags on their own lines, level with its code          | Mostly  |
 | `Jumbo.PHP.FunctionCalls`                                  | Calls with a better form, such as a cast for `intval()`         | Mostly  |
 | `Jumbo.PHP.IntegerLiteral`                                 | `0xFF` and `0o755`, not `0XFF`, `0xff` or `0755`                | Yes     |
@@ -1514,6 +1515,41 @@ for ($i = 0; $i < 10; $i++) {
 for ($i = 0; $i < 10; ++$i) {
     --$count;
 }
+```
+
+---
+
+## Jumbo.PHP.DisallowMultipleAssignments
+
+Requires an assignment to be the first thing on its line, so `$a = $b = 1` is reported, as `Found`, or
+`FoundInControlStructure` in the parentheses of an `if`, `elseif`, `switch`, `for` or `match`. An assignment in a `for`
+loop's first part, a `while` condition, a default value or a property's declaration is allowed. It replaces
+`Squiz.PHP.DisallowMultipleAssignments`, which reports the same, with the same message and codes, but has no fix.
+
+Jumbo excludes the `FoundInControlStructure` code, as
+[`Jumbo.ControlStructures.AssignmentInCondition`](#jumbocontrolstructuresassignmentincondition) warns about an
+assignment in a condition instead.
+
+**Why:** PER Coding Style 3.1 has no rule for this, so this is an extra rule. An assignment hidden in an expression is
+easy to miss.
+
+**Auto-fixable:** partly. A chain is split from the innermost out, so `$a = $b = foo();` becomes `$b = foo();`, then
+`$a = $b;`. That's done only for a chain that's a whole statement, on lines of its own, where every target but the
+first is a plain variable, so reading it again gives the value assigned, as a property can go through a hook or
+`__set()`, which may store a different value. The first target is a variable, or a property read through names only,
+so nothing in it runs before the value where it ran after. There's no comment between the targets.
+
+**Good:**
+
+```php
+$total = count($items);
+$this->total = $total;
+```
+
+**Bad:**
+
+```php
+$this->total = $total = count($items);
 ```
 
 ---

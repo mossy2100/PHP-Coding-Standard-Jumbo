@@ -99,7 +99,6 @@ sections link to it.
 | `Squiz.NamingConventions.ValidFunctionName`                                              | A global function's name in camelCase                          | No      |
 | `Squiz.NamingConventions.ValidVariableName`                                              | `$camelCase` variable, parameter and property names            | No      |
 | `Squiz.Operators.ValidLogicalOperators`                                                  | `&&` and `\|\|`, not `and` and `or`                            | No      |
-| `Squiz.PHP.DisallowMultipleAssignments`                                                  | No `$a = $b = 1`                                               | No      |
 | `Squiz.PHP.Eval`                                                                         | A warning for `eval()`                                         | No      |
 | `Squiz.PHP.GlobalKeyword`                                                                | No `global` statement                                          | No      |
 | `Squiz.PHP.InnerFunctions`                                                               | No function declared inside a function                         | No      |
@@ -911,18 +910,6 @@ excluded, as one requires it on private properties. See [Variable and Property N
 Requires `&&` and `||` instead of `and` and `or`, which bind more loosely than `=`, so `$ok = $a and $b;` assigns `$a`.
 
 **Auto-fixable:** no, as the fix would change precedence.
-
----
-
-## Squiz.PHP.DisallowMultipleAssignments
-
-Requires an assignment to be the first thing on its line, so `$a = $b = 1` is reported. An assignment in a `for`
-header, a `while` condition or a default value is allowed.
-
-Jumbo excludes the `FoundInControlStructure` code, for an assignment in an `if`, `elseif`, `switch` or `match`
-condition, as [`Jumbo.ControlStructures.AssignmentInCondition`](Jumbo_Custom_Sniffs.md#jumbocontrolstructuresassignmentincondition) warns about it instead.
-
-**Auto-fixable:** no.
 
 ---
 
