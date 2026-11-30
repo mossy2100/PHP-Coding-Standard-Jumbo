@@ -14,7 +14,7 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.Classes.MemberModifiers`                            | `private` where nothing else sees it; `static` without `$this`  | Yes     |
 | `Jumbo.Classes.PropertySpacing`                            | Blank lines after a property, safe on the last line             | Yes     |
 | `Jumbo.Classes.RequireSingleLineClassHeader`               | A split class, interface or enum header fits on a line          | Yes     |
-| `Jumbo.Classes.RequireSingleLineMethodSignature`           | A short signature on one line, skipping a promoted hook         | Yes     |
+| `Jumbo.Classes.RequireSingleLineMethodSignature`           | A short signature on one line, skipping hooks and line breaks   | Yes     |
 | `Jumbo.Commenting.BlockComment`                            | A block comment's indents, and the spaces around one on a line  | Yes     |
 | `Jumbo.Commenting.DocBlock`                                | A docblock's layout and text, apart from its tags               | Mostly  |
 | `Jumbo.Commenting.DisallowHashComments`                    | `//` for a comment, not `#`, except for a region marker         | Yes     |
@@ -195,12 +195,17 @@ final class Price
 ## Jumbo.Classes.RequireSingleLineMethodSignature
 
 Requires a method signature that fits within the line length to be written on one line, skipping one with a hook on a
-promoted constructor parameter. This replaces `SlevomatCodingStandard.Classes.RequireSingleLineMethodSignature`.
+promoted constructor parameter, or a token with a line break in it. This replaces
+`SlevomatCodingStandard.Classes.RequireSingleLineMethodSignature`.
 
 **Why:** the parent takes the `;` in a hook on a promoted constructor parameter, e.g.
 `public string $name { set => trim($value); }`, as the end of the signature, so its fix joins only part of it, and
 `phpcbf` can't finish. [PER Coding Style 3.1, Section 4.9](https://www.php-fig.org/per/coding-style/#49-property-hooks) allows a single short hook there, so this sniff skips a
 function with one, and leaves everything else to the parent. See [`PERCS31.Classes.PropertyHooks`](PERCS31_Custom_Sniffs.md#percs31classespropertyhooks).
+
+The parent's fix also replaces every line break in the signature with a space, even one inside a token: a `//` comment
+then hides the rest of the code, a heredoc or nowdoc no longer parses, and a string written over several lines changes
+its value. So this sniff skips a signature with a comment, string, heredoc or nowdoc that has a line break in it.
 
 **Auto-fixable:** yes, as the parent.
 
@@ -1759,6 +1764,10 @@ hook on a promoted constructor parameter is reported as a parameter with no type
 function aren't checked either. [PER Coding Style 3.1, Section 4.9](https://www.php-fig.org/per/coding-style/#49-property-hooks) allows a single short hook there, so this sniff skips
 a function with one, and leaves everything else to the parent. See [`PERCS31.Classes.PropertyHooks`](PERCS31_Custom_Sniffs.md#percs31classespropertyhooks).
 
+The parent's fix also replaces every line break in the signature with a space, even one inside a token: a `//` comment
+then hides the rest of the code, a heredoc or nowdoc no longer parses, and a string written over several lines changes
+its value. So this sniff skips a signature with a comment, string, heredoc or nowdoc that has a line break in it.
+
 **Auto-fixable:** yes, as the parent.
 
 ---
@@ -1772,6 +1781,10 @@ This replaces `SlevomatCodingStandard.TypeHints.ParameterTypeHintSpacing`.
 hook on a promoted constructor parameter is reported as a parameter with bad spacing. The other parameters of that
 function aren't checked either. [PER Coding Style 3.1, Section 4.9](https://www.php-fig.org/per/coding-style/#49-property-hooks) allows a single short hook there, so this sniff skips
 a function with one, and leaves everything else to the parent. See [`PERCS31.Classes.PropertyHooks`](PERCS31_Custom_Sniffs.md#percs31classespropertyhooks).
+
+The parent's fix also replaces every line break in the signature with a space, even one inside a token: a `//` comment
+then hides the rest of the code, a heredoc or nowdoc no longer parses, and a string written over several lines changes
+its value. So this sniff skips a signature with a comment, string, heredoc or nowdoc that has a line break in it.
 
 **Auto-fixable:** yes, as the parent.
 

@@ -535,7 +535,7 @@ Requires `self::` instead of `ClassName::` for self-references.
 ## SlevomatCodingStandard.Classes.RequireSingleLineMethodSignature
 
 Requires single-line format for short method signatures. Used through [`Jumbo.Classes.RequireSingleLineMethodSignature`](Jumbo_Custom_Sniffs.md#jumboclassesrequiresinglelinemethodsignature),
-which skips a method with a hook on a promoted parameter.
+which skips a method with a hook on a promoted parameter, or a token with a line break in it.
 
 **Auto-fixable:** yes.
 

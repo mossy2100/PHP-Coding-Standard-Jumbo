@@ -20,7 +20,7 @@ class RequireSingleLineMethodSignatureUnitTest extends AbstractSniffTestCase
     {
         return [
             // The parent's check, outside a constructor with a promoted hook.
-            18 => 1,
+            38 => 1,
         ];
     }
 
