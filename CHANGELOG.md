@@ -19,10 +19,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   compound namespace (`CompoundNamespace`) or a list (`MultipleImports`) into one `use` statement per import, unless a
   comment is in it. It replaces `SlevomatCodingStandard.Namespaces.DisallowGroupUse` and `MultipleUsesPerLine`, which
   have no fix. Change any reference to them to the new sniff.
-- **A method's missing visibility is fixed.** The new `PERCS31.Classes.MethodVisibility` adds `public` to a method
-  with no visibility, after `abstract` or `final` and before `static`. It replaces `Squiz.Scope.MethodScope`, from
-  PSR-12, which has no fix, with the same code, `Missing`. Change any reference to `Squiz.Scope.MethodScope` to
-  `PERCS31.Classes.MethodVisibility`.
 - **A docblock on every declaration, in Jumbo (breaking).** The new `Jumbo.Commenting.RequireDocBlock` requires a
   docblock on every class, interface, trait, enum, property, constant, method and function (`Missing`). A method or
   property that overrides one in the same file, or has `#[Override]`, gets an `@inheritDoc` docblock, auto-fixed.
@@ -517,8 +513,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   have one attribute per block, as PER Coding Style 3.1 requires. A joined block on one line, such as
   `#[Attribute, Deprecated]`, is still allowed. `PERCS31.Attributes.AttributeLayout` reports it, as `Joined`.
   Auto-fixable.
-- **`PERCS31.Classes.EnumMemberVisibility` (breaking).** Requires a non-public method or constant in an enum to be
-  `private`, not `protected`, as PER Coding Style 3.1 requires. Auto-fixable.
+- **`PERCS31.Classes.MemberVisibility` (breaking).** Requires a visibility on every method (`MethodMissing`), and adds
+  `public`, after `abstract` or `final` and before `static`. It replaces `Squiz.Scope.MethodScope`, from PSR-12, which
+  has no fix, so change any reference to it. Requires a non-public method or constant in an enum to be `private`, not
+  `protected` (`EnumProtected`), as PER Coding Style 3.1 requires. Auto-fixable.
 - **`PERCS31.NamingConventions.ValidEnumCaseName` (breaking).** Requires enum case names to be in PascalCase, as PER
   Coding Style 3.1 requires, e.g. `case BigJoker;`, not `case BIG_JOKER;`, `case bigJoker;` or `case A;`. An enum
   constant must be in PascalCase, by the same rule, or UPPER_CASE. Not auto-fixable.

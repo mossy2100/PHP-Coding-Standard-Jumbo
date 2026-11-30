@@ -111,7 +111,7 @@
         <!-- Replaced by SlevomatCodingStandard.Classes.ClassConstantVisibility, which is an error, as section 4.3 says
              MUST, and adds the missing public. This one is a warning, with no fix (4.3) -->
         <exclude name="PSR12.Properties.ConstantVisibility"/>
-        <!-- Replaced by PERCS31.Classes.MethodVisibility, which adds the missing public. This one has no fix (4.4) -->
+        <!-- Replaced by PERCS31.Classes.MemberVisibility, which adds the missing public. This one has no fix (4.4) -->
         <exclude name="Squiz.Scope.MethodScope"/>
     </rule>
 
@@ -370,8 +370,9 @@
     <!-- Properties: no leading underscore, no var, a visibility, and one space between the type and the name (4.3) -->
     <rule ref="PERCS31.Classes.PropertyDeclaration"/>
 
-    <!-- A visibility on every method, fixed by adding public (4.4) -->
-    <rule ref="PERCS31.Classes.MethodVisibility"/>
+    <!-- A visibility on every method, fixed by adding public (4.4), and private, not protected, for a non-public
+         method or constant in an enum (9) -->
+    <rule ref="PERCS31.Classes.MemberVisibility"/>
 
     <!-- The layout of a property's hook list: its braces, a short hook's =>, and get before set (4.9, 4.10). One space
          before a hook's own {, and a set hook's parameter list spaced like a method's, as the examples in 4.9 show. A
@@ -534,9 +535,6 @@
 
     <!-- Enum cases in PascalCase (9) -->
     <rule ref="PERCS31.NamingConventions.ValidEnumCaseName"/>
-
-    <!-- private, not protected, for a non-public method or constant in an enum (9) -->
-    <rule ref="PERCS31.Classes.EnumMemberVisibility"/>
 
     <!-- ====== HEREDOC AND NOWDOC (10) ====== -->
 

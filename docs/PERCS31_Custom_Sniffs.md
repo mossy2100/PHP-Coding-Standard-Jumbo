@@ -13,8 +13,7 @@ sniff that conflicts with PER Coding Style. Each section gives the reason.
 | `PERCS31.Classes.ClassDeclaration`                         | Class declarations, allowing an empty body as `{}`                      | Yes     |
 | `PERCS31.Classes.ClassInstantiationParentheses`            | No `(new Foo())->bar()`, and an argument list after `new (...)`         | Yes     |
 | `PERCS31.Classes.ConstantDeclaration`                      | One constant per statement, and one space after `const` and `case`      | Yes     |
-| `PERCS31.Classes.EnumMemberVisibility`                     | `private`, not `protected`, for a method or constant in an enum         | Yes     |
-| `PERCS31.Classes.MethodVisibility`                         | A visibility on every method                                            | Yes     |
+| `PERCS31.Classes.MemberVisibility`                         | A visibility on every method; `private`, not `protected`, in an enum    | Yes     |
 | `PERCS31.Classes.PropertyDeclaration`                      | No leading `_`, no `var`, and a visibility on a property                | Partly  |
 | `PERCS31.Classes.PropertyHooks`                            | A hook list's layout, `get` first, and a promoted parameter's hooks     | Partly  |
 | `PERCS31.Classes.TraitUseBlock`                            | A trait's `as` clause spacing, and its conflict block's lines           | Yes     |
@@ -556,15 +555,26 @@ final class Config
 
 ---
 
-## PERCS31.Classes.EnumMemberVisibility
+## PERCS31.Classes.MemberVisibility
 
-Requires a non-public method or constant in an enum to be `private`, not `protected`.
+Checks a member's visibility keyword: one on every method, and `private`, not `protected`, in an enum.
 
-**Why:** [PER Coding Style 3.1, Section 9](https://www.php-fig.org/per/coding-style/#9-enumerations) says non-public methods and constants in an enum MUST use `private`, as enums
-don't support inheritance. PER 3.0 only covered methods. No inherited sniff checks it.
+| Code            | Reported for                                                      |
+| --------------- | ----------------------------------------------------------------- |
+| `MethodMissing` | A method with no visibility, in a class, interface, trait or enum |
+| `EnumProtected` | A `protected` method or constant in an enum                       |
 
-**Auto-fixable:** yes. The fix doesn't change behaviour, since nothing can extend an enum. It also removes `final` if
-present, as PHP warns that a private method can't be final, and rejects a final private constant.
+**Why:** [PER Coding Style 3.1, Section 4.4](https://www.php-fig.org/per/coding-style/#44-methods-and-functions) says "Visibility MUST be declared on all methods".
+`Squiz.Scope.MethodScope`, from PSR-12, reports the same, with the same message, but has no fix, so this replaces it.
+[Section 9](https://www.php-fig.org/per/coding-style/#9-enumerations) says non-public methods and constants in an enum MUST use `private`, as enums don't support
+inheritance. PER 3.0 only covered methods. No inherited sniff checks it. A constant's and a property's missing
+visibility are reported by `SlevomatCodingStandard.Classes.ClassConstantVisibility` and
+[`PERCS31.Classes.PropertyDeclaration`](#percs31classespropertydeclaration).
+
+**Auto-fixable:** yes. A missing visibility gets `public`, which is PHP's default, after `abstract` or `final` and
+before `static`, as [Section 4.6](https://www.php-fig.org/per/coding-style/#46-modifier-keywords) orders them. In an enum, `protected` becomes `private`, which doesn't change
+behaviour, since nothing can extend an enum, and `final` is removed if present, as PHP warns that a private method
+can't be final, and rejects a final private constant.
 
 **Good:**
 
@@ -575,9 +585,9 @@ enum Suit
 
     private const string Red = 'red';
 
-    private function symbol(): string
+    public static function first(): self
     {
-        return '♥';
+        return self::Hearts;
     }
 }
 ```
@@ -591,50 +601,9 @@ enum Suit
 
     protected const string Red = 'red';
 
-    protected function symbol(): string
+    static function first(): self
     {
-        return '♥';
-    }
-}
-```
-
----
-
-## PERCS31.Classes.MethodVisibility
-
-Requires a visibility on every method.
-
-**Why:** [PER Coding Style 3.1, Section 4.4](https://www.php-fig.org/per/coding-style/#44-methods-and-functions) says "Visibility MUST be declared on all methods".
-`Squiz.Scope.MethodScope`, from PSR-12, reports the same, with the same message and code, but has no fix, so this
-replaces it.
-
-**Auto-fixable:** yes. It adds `public`, which is PHP's default, after `abstract` or `final` and before `static`, as
-[Section 4.6](https://www.php-fig.org/per/coding-style/#46-modifier-keywords) orders them.
-
-**Good:**
-
-```php
-abstract class Shape
-{
-    abstract public function area(): float;
-
-    public static function unit(): string
-    {
-        return 'cm';
-    }
-}
-```
-
-**Bad:**
-
-```php
-abstract class Shape
-{
-    abstract function area(): float;
-
-    static function unit(): string
-    {
-        return 'cm';
+        return self::Hearts;
     }
 }
 ```
