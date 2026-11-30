@@ -20,7 +20,6 @@ extend sniffs from [php-collective/code-sniffer](https://github.com/php-collecti
 | `SlevomatCodingStandard.Arrays.TrailingArrayComma`                    | A trailing comma in a multi-line array or destructuring list    | Yes     |
 | `SlevomatCodingStandard.Attributes.RequireAttributeAfterDocComment`   | A doc comment before the attributes, not after                  | Yes     |
 | `SlevomatCodingStandard.Classes.BackedEnumTypeSpacing`                | No space before a backed enum's `:`                             | Yes     |
-| `SlevomatCodingStandard.Classes.ClassConstantVisibility`              | Visibility on every class constant                              | Yes     |
 | `SlevomatCodingStandard.Classes.ClassKeywordOrder`                    | `abstract` or `final` before `readonly` on a class              | Yes     |
 | `SlevomatCodingStandard.Classes.DisallowMultiPropertyDefinition`      | One property per statement                                      | Yes     |
 | `SlevomatCodingStandard.Classes.PropertyDeclaration`                  | A property's modifier order, and the spacing around its type    | Yes     |
@@ -155,17 +154,6 @@ Requires no space before a backed enum's colon. Its check for one space after it
 [`PERCS31.Classes.ClassDeclaration`](PERCS31_Custom_Sniffs.md#percs31classesclassdeclaration) reports the same.
 
 **PER Coding Style 3.1:** [Section 9](https://www.php-fig.org/per/coding-style/#9-enumerations).
-
-**Auto-fixable:** yes.
-
----
-
-## SlevomatCodingStandard.Classes.ClassConstantVisibility
-
-Requires visibility on every class constant, and adds `public`, which is PHP's default. It replaces
-`PSR12.Properties.ConstantVisibility`, which only gives a warning and has no fix.
-
-**PER Coding Style 3.1:** [Section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants).
 
 **Auto-fixable:** yes.
 

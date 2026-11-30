@@ -57,7 +57,7 @@ class ErrorProperties
     // LeadingUnderscore: an error.
     public string $_underscored = 'bad';
 
-    // VarUsed + ScopeMissing: 2 errors, both fixed by replacing var with public.
+    // No error: var and a missing visibility are PERCS31.Classes.MemberVisibility's.
     var $oldStyle;
 
     // Several properties: no error, as Slevomat's DisallowMultiPropertyDefinition reports it.
@@ -132,21 +132,6 @@ class PromotedProperties
     }
 }
 
-// ScopeMissing: promoted constructor parameters with no visibility, fixed by adding public after final, or before
-// readonly. A set-visibility alone is allowed.
-class PromotedVisibility
-{
-    public function __construct(
-        readonly int $missing,
-        final int $alsoMissing,
-        #[Attr] readonly int $missingAfterAttribute,
-        public readonly int $public,
-        private(set) int $setOnly,
-        protected readonly int $protected,
-        int $notPromoted,
-    ) {}
-}
-
 class DoubleUnderscore
 {
     // A double underscore isn't a single one, so it passes, as on a method.
@@ -154,30 +139,5 @@ class DoubleUnderscore
 
     public function __construct(
         private int $__promoted,
-    ) {}
-}
-
-// ScopeMissing: fixed by adding public after final or abstract, or before any other modifier.
-abstract class MissingVisibility
-{
-    static $counter = 0;
-
-    readonly int $id;
-
-    static ?int $nullable = null;
-
-    final static string $finalStatic = '';
-
-    abstract string $abstractHook { get; }
-
-    final string $finalHook {
-        get => '';
-    }
-
-    #[Attr]
-    static /* note */ int $commented = 0;
-
-    public function __construct(
-        final readonly int $finalReadonly,
     ) {}
 }

@@ -513,10 +513,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   have one attribute per block, as PER Coding Style 3.1 requires. A joined block on one line, such as
   `#[Attribute, Deprecated]`, is still allowed. `PERCS31.Attributes.AttributeLayout` reports it, as `Joined`.
   Auto-fixable.
-- **`PERCS31.Classes.MemberVisibility` (breaking).** Requires a visibility on every method (`MethodMissing`), and adds
-  `public`, after `abstract` or `final` and before `static`. It replaces `Squiz.Scope.MethodScope`, from PSR-12, which
-  has no fix, so change any reference to it. Requires a non-public method or constant in an enum to be `private`, not
-  `protected` (`EnumProtected`), as PER Coding Style 3.1 requires. Auto-fixable.
+- **`PERCS31.Classes.MemberVisibility` (breaking).** Requires a visibility on every method (`MethodMissing`), property
+  or promoted constructor parameter (`PropertyMissing`) and constant (`ConstantMissing`), and adds `public`, after
+  `final` or `abstract` and before any other modifier. Replaces `var` with `public` (`VarUsed`). Requires a non-public
+  method or constant in an enum to be `private`, not `protected` (`EnumProtected`). It replaces
+  `Squiz.Scope.MethodScope`, `PSR12.Properties.ConstantVisibility` (a warning), and
+  `PERCS31.Classes.PropertyDeclaration`'s `ScopeMissing` and `VarUsed`, none of which had a fix, so change any
+  reference to them. Auto-fixable, apart from a property with no modifier at all.
 - **`PERCS31.NamingConventions.ValidEnumCaseName` (breaking).** Requires enum case names to be in PascalCase, as PER
   Coding Style 3.1 requires, e.g. `case BigJoker;`, not `case BIG_JOKER;`, `case bigJoker;` or `case A;`. An enum
   constant must be in PascalCase, by the same rule, or UPPER_CASE. Not auto-fixable.
@@ -793,10 +796,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
-- **`PERCS31.Classes.PropertyDeclaration` fixes `var` and a missing visibility (breaking).** `var` becomes `public`
-  (`VarUsed`), and a property or promoted constructor parameter with no visibility gets `public` (`ScopeMissing`),
-  after `final` or `abstract` and before any other modifier. The sniff no longer extends
-  `PSR2.Classes.PropertyDeclaration`, so the codes the ruleset excluded from it are gone: `Multiple`, `Underscore`,
+- **`PERCS31.Classes.PropertyDeclaration` checks less (breaking).** A property's visibility and `var` moved to
+  `PERCS31.Classes.MemberVisibility`, so its `ScopeMissing` and `VarUsed` codes are gone. The sniff no longer extends
+  `PSR2.Classes.PropertyDeclaration`, so the codes the ruleset excluded from it are gone too: `Multiple`, `Underscore`,
   `StaticBeforeVisibility`, `ReadonlyBeforeVisibility`, `FinalAfterVisibility`, `AbstractAfterVisibility` and
   `AvizKeywordOrder`. Remove any `<exclude>` or `phpcs:ignore` that names them.
 - **`Jumbo.Commenting.PhpDocTags` fixes more (breaking).** A `@param` or `@return` with no type gets the native type,
@@ -930,9 +932,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   comments or `<exclude>` rules that name them. They also report two cases those missed: a comma on the line after a
   heredoc's closing marker, and the spacing around a comma in an array or a `match` inside a call's parentheses, as in
   `foo([1,2])`. Auto-fixable.
-- **A class constant with no visibility is an error, fixed (breaking).** PER Coding Style 3.1 says visibility MUST be
-  declared on all constants, but `PSR12.Properties.ConstantVisibility` only gives a warning, with no fix. PERCS31
-  replaces it with `SlevomatCodingStandard.Classes.ClassConstantVisibility`, an error that adds `public`.
 - **Renamed the standard from `OceanMoon` to the Jumbo Coding Standard, and the package from `oceanmoon/coding-standard`
   to `mossy2100/phpcs-jumbo` (breaking).** The vendor name matches the author's GitHub and Packagist name. Use
   `<rule ref="Jumbo"/>` in `phpcs.xml`. Sniff codes and class namespaces change to match, e.g.
@@ -985,9 +984,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`PERCS31.Classes.PropertyDeclaration.LeadingUnderscore` replaces the `Underscore` warning, as an error, and covers
   promoted constructor parameters (breaking).** A property named like `$_name` was a warning, and a promoted one wasn't
   reported at all. PER Coding Style 3.1 says property names must not start with a single underscore, so a double one, as
-  in `$__name`, passes, as it does on a method and, in `PERCS31.NamingConventions.ValidConstantName`, a constant. A
-  promoted parameter with no visibility, such as `readonly int $a`, is now a `ScopeMissing` error too, as PER requires
-  visibility on all properties.
+  in `$__name`, passes, as it does on a method and, in `PERCS31.NamingConventions.ValidConstantName`, a constant.
 - **Requires `slevomat/coding-standard` 8.27 or later** (was 8.25). Earlier versions report
   `SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingTraversableTypeHintSpecification` on `#[Override]` methods
   that inherit their array shape from the parent's docblock, and 8.25.0 also misreports hooked properties as multiple

@@ -1,0 +1,81 @@
+<?php
+
+// PropertyMissing: promoted constructor parameters with no visibility, fixed by adding public after final, or before
+// readonly. A set-visibility alone is allowed.
+class PromotedVisibility
+{
+    public function __construct(
+        public readonly int $missing,
+        final public int $alsoMissing,
+        #[Attr] public readonly int $missingAfterAttribute,
+        public readonly int $public,
+        private(set) int $setOnly,
+        protected readonly int $protected,
+        int $notPromoted,
+    ) {}
+}
+
+// PropertyMissing: fixed by adding public after final or abstract, or before any other modifier. VarUsed: fixed by
+// replacing var with public.
+abstract class MissingVisibility
+{
+    public static $counter = 0;
+
+    public readonly int $id;
+
+    public static ?int $nullable = null;
+
+    final public static string $finalStatic = '';
+
+    abstract public string $abstractHook { get; }
+
+    final public string $finalHook {
+        get => '';
+    }
+
+    #[Attr]
+    public static /* note */ int $commented = 0;
+
+    public $oldStyle;
+
+    public string $withHook {
+        set {
+            $local = $value;
+            $this->withHook = $local;
+        }
+    }
+
+    public function __construct(
+        final public readonly int $finalReadonly,
+    ) {}
+}
+
+// ConstantMissing: in a class, after final, in an interface, a trait and an enum. Allowed: an enum case and a global
+// constant.
+class Constants
+{
+    public const A = 1;
+
+    final public const B = 2;
+
+    public const C = 3;
+}
+
+interface HasConstant
+{
+    public const D = 4;
+}
+
+trait TraitConstant
+{
+    public const E = 5;
+}
+
+enum Suit
+{
+    case Hearts;
+
+    public const Wild = self::Hearts;
+}
+
+const GLOBAL_CONSTANT = 6;

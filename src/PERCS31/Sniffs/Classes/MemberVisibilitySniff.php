@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace PERCS31\Sniffs\Classes;
 
+use Exception;
+use PERCS31\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -11,20 +13,27 @@ use PHPCSUtils\Utils\Constants;
 use PHPCSUtils\Utils\Scopes;
 
 /**
- * Checks a member's visibility keyword: one on every method, and `private`, not `protected`, in an enum.
+ * Checks a member's visibility keyword: one on every method, property and constant, no `var`, and `private`, not
+ * `protected`, in an enum.
  *
  * Each check has its own code:
- * - MethodMissing: section 4.4 says "Visibility MUST be declared on all methods". This replaces
- *   Squiz.Scope.MethodScope, from PSR-12, which reports the same, with the same message, but has no fix. The fix adds
- *   `public`, which is PHP's default, after `abstract` or `final`, and before `static`, as section 4.6 orders them.
- *   This covers a method in a class, an interface, a trait, an enum or an anonymous class.
+ * - MethodMissing: section 4.4 says "Visibility MUST be declared on all methods". It replaces Squiz.Scope.MethodScope,
+ *   from PSR-12, which reports the same, with the same message, but has no fix.
+ * - PropertyMissing: section 4.3 says "Visibility MUST be declared on all properties". This covers a promoted
+ *   constructor parameter too, which PHP makes public, such as `readonly int $a`. A set-visibility alone, as in
+ *   `private(set) int $a`, counts, as section 4.3 says the public get-visibility MAY then be left out.
+ * - VarUsed: section 4.3 says "The var keyword MUST NOT be used to declare a property". The fix replaces it with
+ *   `public`.
+ * - ConstantMissing: section 4.3 says "Visibility MUST be declared on all constants". This covers a constant in a
+ *   class, interface, trait or enum. An enum case and a global constant can't have one. It replaces
+ *   PSR12.Properties.ConstantVisibility, which only gives a warning, and has no fix.
  * - EnumProtected: section 9 says non-public methods and constants in an enum MUST use `private` instead of
  *   `protected`, as enums don't support inheritance. The fix swaps the keyword, which doesn't change behaviour, since
  *   nothing can extend an enum. It also removes `final` if present, as PHP warns that a private method can't be final,
  *   and rejects a final private constant.
  *
- * A constant's and a property's missing visibility are reported by
- * SlevomatCodingStandard.Classes.ClassConstantVisibility and PERCS31.Classes.PropertyDeclaration.
+ * A missing visibility is fixed by adding `public`, which is PHP's default, after `final` or `abstract`, and before any
+ * other modifier, as section 4.6 orders them. A property with no modifier at all is a parse error, so it isn't fixed.
  */
 class MemberVisibilitySniff implements Sniff
 {
@@ -32,6 +41,9 @@ class MemberVisibilitySniff implements Sniff
      * The error codes this sniff reports.
      */
     public const string CODE_METHOD_MISSING = 'MethodMissing';
+    public const string CODE_PROPERTY_MISSING = 'PropertyMissing';
+    public const string CODE_VAR_USED = 'VarUsed';
+    public const string CODE_CONSTANT_MISSING = 'ConstantMissing';
     public const string CODE_ENUM_PROTECTED = 'EnumProtected';
 
     /**
@@ -40,9 +52,10 @@ class MemberVisibilitySniff implements Sniff
     private const array INHERITANCE_MODIFIERS = [T_ABSTRACT => T_ABSTRACT, T_FINAL => T_FINAL];
 
     /**
-     * The modifiers, other than a visibility, that a method can have.
+     * The modifiers, other than a visibility, that a member can have.
      */
-    private const array OTHER_MODIFIERS = [T_ABSTRACT => T_ABSTRACT, T_FINAL => T_FINAL, T_STATIC => T_STATIC];
+    private const array OTHER_MODIFIERS
+        = [T_ABSTRACT => T_ABSTRACT, T_FINAL => T_FINAL, T_READONLY => T_READONLY, T_STATIC => T_STATIC];
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -51,7 +64,7 @@ class MemberVisibilitySniff implements Sniff
      */
     public function register(): array
     {
-        return [T_FUNCTION, T_CONST];
+        return [T_FUNCTION, T_CONST, T_VARIABLE];
     }
 
     /**
@@ -62,53 +75,212 @@ class MemberVisibilitySniff implements Sniff
      */
     public function process(File $phpcsFile, int $stackPtr): void
     {
-        if ($phpcsFile->getTokens()[$stackPtr]['code'] === T_FUNCTION) {
-            self::checkMethodMissing($phpcsFile, $stackPtr);
-        }
-
-        self::checkEnumProtected($phpcsFile, $stackPtr);
+        match ($phpcsFile->getTokens()[$stackPtr]['code']) {
+            T_FUNCTION => self::checkMethod($phpcsFile, $stackPtr),
+            T_CONST => self::checkConstant($phpcsFile, $stackPtr),
+            default => self::checkProperty($phpcsFile, $stackPtr),
+        };
     }
 
     /**
-     * Report a method with no visibility, and fix it by adding `public`.
+     * Check a method's visibility.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of `function`.
      */
-    private static function checkMethodMissing(File $phpcsFile, int $stackPtr): void
+    private static function checkMethod(File $phpcsFile, int $stackPtr): void
     {
         if (Scopes::validDirectScope($phpcsFile, $stackPtr, Tokens::OO_SCOPE_TOKENS) === false) {
             return;
         }
 
         $name = $phpcsFile->getDeclarationName($stackPtr);
-        if ($name === '' || $phpcsFile->getMethodProperties($stackPtr)['scope_specified']) {
+        if ($name !== '' && !$phpcsFile->getMethodProperties($stackPtr)['scope_specified']) {
+            $error = 'Visibility must be declared on method "%s"';
+            $modifiers = self::findModifiers($phpcsFile, $stackPtr);
+            self::addPublic($phpcsFile, $stackPtr, $error, self::CODE_METHOD_MISSING, [$name], $modifiers, $stackPtr);
+        }
+
+        self::checkEnumProtected($phpcsFile, $stackPtr);
+    }
+
+    /**
+     * Check a constant's visibility.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of `const`.
+     */
+    private static function checkConstant(File $phpcsFile, int $stackPtr): void
+    {
+        if (!Scopes::isOOConstant($phpcsFile, $stackPtr)) {
             return;
         }
 
-        $error = 'Visibility must be declared on method "%s"';
-        if (!$phpcsFile->addFixableError($error, $stackPtr, self::CODE_METHOD_MISSING, [$name])) {
-            return;
+        $constant = Constants::getProperties($phpcsFile, $stackPtr);
+        if ($constant['scope_token'] === false) {
+            $tokens = $phpcsFile->getTokens();
+            $error = 'Visibility must be declared on constant "%s"';
+            $data = [$tokens[$constant['name_token']]['content']];
+            $modifiers = is_int($constant['final_token']) ? [$constant['final_token']] : [];
+            self::addPublic($phpcsFile, $stackPtr, $error, self::CODE_CONSTANT_MISSING, $data, $modifiers, $stackPtr);
         }
 
-        // The modifiers are the tokens before `function`, back to the end of the previous statement, last first.
+        self::checkEnumProtected($phpcsFile, $stackPtr);
+    }
+
+    /**
+     * Check a property's visibility, or a promoted constructor parameter's, and that it doesn't use `var`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the variable.
+     */
+    private static function checkProperty(File $phpcsFile, int $stackPtr): void
+    {
         $tokens = $phpcsFile->getTokens();
-        $first = $stackPtr;
+        if (PropertyHookHelper::isInsidePropertyHook($phpcsFile, $stackPtr)) {
+            return;
+        }
+
+        if (isset($tokens[$stackPtr]['nested_parenthesis'])) {
+            if (PropertyHookHelper::isPropertyVariable($phpcsFile, $stackPtr)) {
+                self::checkPromoted($phpcsFile, $stackPtr);
+            }
+
+            return;
+        }
+
+        if (Scopes::validDirectScope($phpcsFile, $stackPtr, Tokens::OO_SCOPE_TOKENS) === false) {
+            return;
+        }
+
+        try {
+            $property = $phpcsFile->getMemberProperties($stackPtr);
+        } catch (Exception) {
+            // A property in an enum is a parse error.
+            return;
+        }
+
+        // Only the first property of a statement that declares several is checked, so nothing is reported twice.
+        $find = Tokens::SCOPE_MODIFIERS + self::OTHER_MODIFIERS;
+        $find += [T_VARIABLE => T_VARIABLE, T_VAR => T_VAR, T_SEMICOLON => T_SEMICOLON];
+        $find[T_OPEN_CURLY_BRACKET] = T_OPEN_CURLY_BRACKET;
+        $previous = $phpcsFile->findPrevious($find, ($stackPtr - 1));
+        if ($previous === false || $tokens[$previous]['code'] === T_VARIABLE) {
+            return;
+        }
+
+        $data = [$tokens[$stackPtr]['content']];
+        if ($tokens[$previous]['code'] === T_VAR) {
+            $error = 'The var keyword must not be used to declare a property';
+            if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_VAR_USED)) {
+                $phpcsFile->fixer->replaceToken($previous, 'public');
+            }
+
+            return;
+        }
+
+        if ($property['scope_specified'] === false && $property['set_scope'] === false) {
+            $start = ($property['type'] !== '') ? $property['type_token'] : $stackPtr;
+            $error = 'Visibility must be declared on property "%s"';
+            $modifiers = self::findModifiers($phpcsFile, $start);
+            self::addPublic($phpcsFile, $stackPtr, $error, self::CODE_PROPERTY_MISSING, $data, $modifiers, null);
+        }
+    }
+
+    /**
+     * Check a promoted constructor parameter's visibility, such as `readonly int $a` or `final int $a`, which PHP makes
+     * public.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the parameter's variable.
+     */
+    private static function checkPromoted(File $phpcsFile, int $stackPtr): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $modifiers = [];
         for ($i = ($stackPtr - 1); $i > 0; $i--) {
             $code = $tokens[$i]['code'];
-            if (isset(self::INHERITANCE_MODIFIERS[$code])) {
-                $phpcsFile->fixer->addContent($i, ' public');
+            if (in_array($code, [T_OPEN_PARENTHESIS, T_COMMA, T_ATTRIBUTE_END], true)) {
+                break;
+            }
+
+            if (isset(Tokens::SCOPE_MODIFIERS[$code])) {
                 return;
             }
 
             if (isset(self::OTHER_MODIFIERS[$code])) {
-                $first = $i;
-            } elseif (!isset(Tokens::EMPTY_TOKENS[$code])) {
+                $modifiers[] = $i;
+            }
+        }
+
+        $error = 'Visibility must be declared on property "%s"';
+        $data = [$tokens[$stackPtr]['content']];
+        self::addPublic($phpcsFile, $stackPtr, $error, self::CODE_PROPERTY_MISSING, $data, $modifiers, null);
+    }
+
+    /**
+     * Find a member's modifiers: the tokens before its keyword or type, and a property type's nullable `?`, back to
+     * the end of the previous statement.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of the member's keyword, or its type.
+     * @return list<int> The positions of its modifiers, last first.
+     */
+    private static function findModifiers(File $phpcsFile, int $start): array
+    {
+        $tokens = $phpcsFile->getTokens();
+        $modifiers = [];
+        for ($i = ($start - 1); $i > 0; $i--) {
+            $code = $tokens[$i]['code'];
+            if (isset(self::OTHER_MODIFIERS[$code])) {
+                $modifiers[] = $i;
+            } elseif (!isset(Tokens::EMPTY_TOKENS[$code]) && $code !== T_NULLABLE) {
                 break;
             }
         }
 
-        $phpcsFile->fixer->addContentBefore($first, 'public ');
+        return $modifiers;
+    }
+
+    /**
+     * Report a missing visibility, fixed by adding `public` after the last `final` or `abstract`, or before the first
+     * other modifier, or before the member's keyword if it has none. A property with no modifier isn't fixed.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position to report at.
+     * @param string $error The message.
+     * @param string $code The code.
+     * @param list<string> $data The message's data.
+     * @param list<int> $modifiers The positions of the member's modifiers, last first.
+     * @param ?int $keyword The position of `function` or `const`, or null for a property.
+     */
+    private static function addPublic(
+        File $phpcsFile,
+        int $stackPtr,
+        string $error,
+        string $code,
+        array $data,
+        array $modifiers,
+        ?int $keyword,
+    ): void {
+        if ($modifiers === [] && $keyword === null) {
+            $phpcsFile->addError($error, $stackPtr, $code, $data);
+            return;
+        }
+
+        if (!$phpcsFile->addFixableError($error, $stackPtr, $code, $data)) {
+            return;
+        }
+
+        $tokens = $phpcsFile->getTokens();
+        foreach ($modifiers as $modifier) {
+            if (isset(self::INHERITANCE_MODIFIERS[$tokens[$modifier]['code']])) {
+                $phpcsFile->fixer->addContent($modifier, ' public');
+                return;
+            }
+        }
+
+        $phpcsFile->fixer->addContentBefore(($modifiers === []) ? (int) $keyword : (int) end($modifiers), 'public ');
     }
 
     /**
@@ -155,7 +327,7 @@ class MemberVisibilitySniff implements Sniff
     }
 
     /**
-     * Find a constant's `protected` and `final` keywords, with PHPCSUtils.
+     * Find a constant's `protected` and `final` keywords.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $constPtr The position of `const`.

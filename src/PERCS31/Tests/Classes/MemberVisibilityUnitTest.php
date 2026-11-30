@@ -37,6 +37,31 @@ class MemberVisibilityUnitTest extends AbstractSniffTestCase
             ];
         }
 
+        if ($testFile === 'MemberVisibilityUnitTest.3.inc') {
+            return [
+                // PropertyMissing: promoted constructor parameters.
+                8 => 1,
+                9 => 1,
+                10 => 1,
+                // PropertyMissing: properties with each modifier, VarUsed, and a promoted one with final.
+                22 => 1,
+                24 => 1,
+                26 => 1,
+                28 => 1,
+                30 => 1,
+                32 => 1,
+                37 => 1,
+                39 => 1,
+                49 => 1,
+                // ConstantMissing: in a class, after final, in an interface, a trait and an enum.
+                57 => 1,
+                59 => 1,
+                66 => 1,
+                71 => 1,
+                78 => 1,
+            ];
+        }
+
         return [
             // EnumProtected: a protected method.
             41 => 1,

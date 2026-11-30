@@ -13,8 +13,8 @@ sniff that conflicts with PER Coding Style. Each section gives the reason.
 | `PERCS31.Classes.ClassDeclaration`                         | Class declarations, allowing an empty body as `{}`                      | Yes     |
 | `PERCS31.Classes.ClassInstantiationParentheses`            | No `(new Foo())->bar()`, and an argument list after `new (...)`         | Yes     |
 | `PERCS31.Classes.ConstantDeclaration`                      | One constant per statement, and one space after `const` and `case`      | Yes     |
-| `PERCS31.Classes.MemberVisibility`                         | A visibility on every method; `private`, not `protected`, in an enum    | Yes     |
-| `PERCS31.Classes.PropertyDeclaration`                      | No leading `_`, no `var`, and a visibility on a property                | Partly  |
+| `PERCS31.Classes.MemberVisibility`                         | A visibility on every member, no `var`, and `private` in an enum        | Mostly  |
+| `PERCS31.Classes.PropertyDeclaration`                      | No leading `_` on a property, and one space after its type              | Partly  |
 | `PERCS31.Classes.PropertyHooks`                            | A hook list's layout, `get` first, and a promoted parameter's hooks     | Partly  |
 | `PERCS31.Classes.TraitUseBlock`                            | A trait's `as` clause spacing, and its conflict block's lines           | Yes     |
 | `PERCS31.ControlStructures.BodyOnNextLine`                 | A structure's body on the line after its `{`, allowing `{}`             | Yes     |
@@ -557,22 +557,39 @@ final class Config
 
 ## PERCS31.Classes.MemberVisibility
 
-Checks a member's visibility keyword: one on every method, and `private`, not `protected`, in an enum.
+Checks a member's visibility keyword: one on every method, property and constant, no `var`, and `private`, not
+`protected`, in an enum.
 
-| Code            | Reported for                                                      |
-| --------------- | ----------------------------------------------------------------- |
-| `MethodMissing` | A method with no visibility, in a class, interface, trait or enum |
-| `EnumProtected` | A `protected` method or constant in an enum                       |
+| Code              | Reported for                                                    |
+| ----------------- | --------------------------------------------------------------- |
+| `MethodMissing`   | A method with no visibility                                     |
+| `PropertyMissing` | A property or promoted constructor parameter with no visibility |
+| `VarUsed`         | A property declared with `var`                                  |
+| `ConstantMissing` | A constant with no visibility                                   |
+| `EnumProtected`   | A `protected` method or constant in an enum                     |
 
-**Why:** [PER Coding Style 3.1, Section 4.4](https://www.php-fig.org/per/coding-style/#44-methods-and-functions) says "Visibility MUST be declared on all methods".
-`Squiz.Scope.MethodScope`, from PSR-12, reports the same, with the same message, but has no fix, so this replaces it.
-[Section 9](https://www.php-fig.org/per/coding-style/#9-enumerations) says non-public methods and constants in an enum MUST use `private`, as enums don't support
-inheritance. PER 3.0 only covered methods. No inherited sniff checks it. A constant's and a property's missing
-visibility are reported by `SlevomatCodingStandard.Classes.ClassConstantVisibility` and
-[`PERCS31.Classes.PropertyDeclaration`](#percs31classespropertydeclaration).
+A member in a class, interface, trait, enum or anonymous class is checked. An enum case and a global constant can't
+have a visibility, so they're exempt. A set-visibility alone, as in `private(set) int $a`, counts, as the public
+get-visibility MAY then be left out.
 
-**Auto-fixable:** yes. A missing visibility gets `public`, which is PHP's default, after `abstract` or `final` and
-before `static`, as [Section 4.6](https://www.php-fig.org/per/coding-style/#46-modifier-keywords) orders them. In an enum, `protected` becomes `private`, which doesn't change
+**Why:** [PER Coding Style 3.1, Section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants) says "Visibility MUST be declared on all properties" and "on all
+constants", and "The var keyword MUST NOT be used to declare a property". [Section 4.4](https://www.php-fig.org/per/coding-style/#44-methods-and-functions) says "Visibility MUST be
+declared on all methods". [Section 9](https://www.php-fig.org/per/coding-style/#9-enumerations) says non-public methods and constants in an enum MUST use `private`, as enums
+don't support inheritance. One sniff checks them all, with one fix for a missing visibility.
+
+**Replaces:**
+
+- `Squiz.Scope.MethodScope`, from PSR-12, for a method. It has no fix.
+- `PSR12.Properties.ConstantVisibility`, for a constant. It's only a warning, and has no fix.
+- `SlevomatCodingStandard.Classes.ClassConstantVisibility`, which PERCS31 briefly used for a constant, with its fix on.
+- `PSR2.Classes.PropertyDeclaration`'s `ScopeMissing` and `VarUsed` codes, for a property, which have no fix and miss a
+  promoted constructor parameter. They were then `PERCS31.Classes.PropertyDeclaration`'s, until moved here.
+- `PERCS31.Classes.MethodVisibility` and `PERCS31.Classes.EnumMemberVisibility`, merged here as `MethodMissing` and
+  `EnumProtected`.
+
+**Auto-fixable:** yes, apart from a property with no modifier at all, which is a parse error. A missing visibility
+gets `public`, which is PHP's default, after `final` or `abstract` and before any other modifier, as
+[Section 4.6](https://www.php-fig.org/per/coding-style/#46-modifier-keywords) orders them. `var` becomes `public`. In an enum, `protected` becomes `private`, which doesn't change
 behaviour, since nothing can extend an enum, and `final` is removed if present, as PHP warns that a private method
 can't be final, and rejects a final private constant.
 
@@ -616,27 +633,21 @@ Verifies that properties are declared correctly. This replaces `PSR2.Classes.Pro
 
 **Why:** PSR-12's `PSR2.Classes.PropertyDeclaration` misreads variables in PHP 8.4 property hook bodies, such as
 `$value` and `$this`, as property declarations, and reports false errors on them, so this sniff skips them. It
-reports a leading underscore as a `LeadingUnderscore` error, not a warning, as section 4.3 says MUST NOT, and checks a
-promoted constructor property, which [PER Coding Style 3.1, Section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants)'s rules on underscores and visibility
-cover. PSR-2's sniff has no fix for `var` or a missing visibility. It also checks modifier order and several properties
-in one statement, which Slevomat sniffs check here, and it reads a hook list as a second property, so it reports every
-property with hooks. `get` before `set` in a property's hooks is checked by
+reports a leading underscore as a `LeadingUnderscore` error, not a warning, as
+[PER Coding Style 3.1, Section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants) says MUST NOT, including on a promoted constructor property, which PSR-2's sniff
+doesn't check. Its other checks are made elsewhere: a property's visibility and `var` by
+[`PERCS31.Classes.MemberVisibility`](#percs31classesmembervisibility), and modifier order and several properties in
+one statement by Slevomat sniffs. PSR-2's check for the last also reads a hook list as a second property, so it reports
+every property with hooks. `get` before `set` in a property's hooks is checked by
 [`PERCS31.Classes.PropertyHooks`](#percs31classespropertyhooks).
 
-A promoted constructor parameter with no visibility, such as `readonly int $a` or PHP 8.5's `final int $a`, is a
-`ScopeMissing` error too, as section 4.3 says visibility MUST be declared on all properties. A set-visibility alone, as
-in `private(set) int $a`, is allowed, as the public get-visibility MAY then be left out.
-
-**Auto-fixable:** partly. `var` becomes `public`, and a missing visibility gets `public`, PHP's default, after `final`
-or `abstract` and before any other modifier, as section 4.6 orders them. The space after the type is fixed, unless a
-comment is in it. A leading underscore isn't fixed, as renaming a property breaks code that uses it.
+**Auto-fixable:** partly. The space after the type is fixed, unless a comment is in it. A leading underscore isn't
+fixed, as renaming a property breaks code that uses it.
 
 It reports:
 
 - A property name with a leading underscore (`LeadingUnderscore`), for any visibility, including promoted constructor
   parameters. Section 4.3 says "a single underscore", so a double one, as in `$__a`, passes, as it does on a method.
-- The `var` keyword (`VarUsed`).
-- A property with no visibility (`ScopeMissing`).
 - Anything but one space between a property's type and its name (`SpacingAfterType`), as PSR-2's sniff does.
 
 `SlevomatCodingStandard.Classes.PropertyDeclaration` checks modifier order, and

@@ -28,8 +28,6 @@ class PropertyDeclarationUnitTest extends AbstractSniffTestCase
         return [
             // LeadingUnderscore.
             58 => 1,
-            // VarUsed + ScopeMissing.
-            61 => 2,
             // SpacingAfterType: none, two spaces, a line break, and a comment in the way.
             67 => 1,
             70 => 1,
@@ -38,19 +36,6 @@ class PropertyDeclarationUnitTest extends AbstractSniffTestCase
             // LeadingUnderscore: promoted constructor parameters.
             127 => 1,
             128 => 1,
-            // ScopeMissing: promoted constructor parameters with readonly or final, and no visibility.
-            140 => 1,
-            141 => 1,
-            142 => 1,
-            // ScopeMissing: properties with other modifiers, and a promoted one with final and readonly.
-            163 => 1,
-            165 => 1,
-            167 => 1,
-            169 => 1,
-            171 => 1,
-            173 => 1,
-            178 => 1,
-            181 => 1,
         ];
     }
 

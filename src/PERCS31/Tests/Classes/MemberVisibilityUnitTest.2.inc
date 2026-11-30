@@ -10,7 +10,7 @@ enum Valid
 
     private const int LIMIT = 1;
 
-    const int DEFAULT = 1;
+    final public const int DEFAULT = 1;
 
     public function label(): string
     {

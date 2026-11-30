@@ -29,47 +29,6 @@ class RulesetUnitTest extends TestCase
     #region Rule tests.
 
     /**
-     * Test that a class constant with no visibility is fixed by adding `public`, which is PHP's default. The fix is
-     * off unless the ruleset turns it on.
-     */
-    public function testConstantVisibilityIsFixed(): void
-    {
-        $source = <<<'PHP'
-            <?php
-
-            class Holder
-            {
-                const LIMIT = 1;
-                final const MAX = 2;
-            }
-
-            PHP;
-        $file = $this->copyToTempFile(null, $source);
-
-        try {
-            $this->runTool(
-                'phpcbf',
-                ['--standard=PERCS31', '--sniffs=SlevomatCodingStandard.Classes.ClassConstantVisibility', $file],
-            );
-            $fixed = (string) file_get_contents($file);
-        } finally {
-            unlink($file);
-        }
-
-        $expected = <<<'PHP'
-            <?php
-
-            class Holder
-            {
-                public const LIMIT = 1;
-                final public const MAX = 2;
-            }
-
-            PHP;
-        $this->assertSame($expected, $fixed);
-    }
-
-    /**
      * Test that a multi-catch's types split before the `|` pass, as a split union type does. The `|` isn't a binary
      * operator to OperatorPlacement, and the line break before it isn't a space.
      */

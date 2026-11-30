@@ -108,18 +108,10 @@
         <exclude name="Squiz.Functions.FunctionDeclaration"/>
         <!-- Replaced by PERCS31.Files.LineEndings, which checks every line, not only the first (2.2) -->
         <exclude name="Generic.Files.LineEndings"/>
-        <!-- Replaced by SlevomatCodingStandard.Classes.ClassConstantVisibility, which is an error, as section 4.3 says
-             MUST, and adds the missing public. This one is a warning, with no fix (4.3) -->
+        <!-- Replaced by PERCS31.Classes.MemberVisibility, which reports a constant's or method's missing visibility as
+             an error, as sections 4.3 and 4.4 say MUST, and adds public. PSR12's is a warning, and neither has a fix -->
         <exclude name="PSR12.Properties.ConstantVisibility"/>
-        <!-- Replaced by PERCS31.Classes.MemberVisibility, which adds the missing public. This one has no fix (4.4) -->
         <exclude name="Squiz.Scope.MethodScope"/>
-    </rule>
-
-    <!-- Visibility on every constant (4.3), fixed by adding public -->
-    <rule ref="SlevomatCodingStandard.Classes.ClassConstantVisibility">
-        <properties>
-            <property name="fixable" value="true"/>
-        </properties>
     </rule>
 
     <!-- ====== GENERAL (2) ====== -->
@@ -367,11 +359,11 @@
         </properties>
     </rule>
 
-    <!-- Properties: no leading underscore, no var, a visibility, and one space between the type and the name (4.3) -->
+    <!-- Properties: no leading underscore, and one space between the type and the name (4.3) -->
     <rule ref="PERCS31.Classes.PropertyDeclaration"/>
 
-    <!-- A visibility on every method, fixed by adding public (4.4), and private, not protected, for a non-public
-         method or constant in an enum (9) -->
+    <!-- A visibility on every method, property and constant, fixed by adding public, no var (4.3, 4.4), and private,
+         not protected, for a non-public method or constant in an enum (9) -->
     <rule ref="PERCS31.Classes.MemberVisibility"/>
 
     <!-- The layout of a property's hook list: its braces, a short hook's =>, and get before set (4.9, 4.10). One space
