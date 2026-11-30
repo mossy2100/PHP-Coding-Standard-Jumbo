@@ -898,8 +898,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   comments or `<exclude>` rules that name them. They also report two cases those missed: a comma on the line after a
   heredoc's closing marker, and the spacing around a comma in an array or a `match` inside a call's parentheses, as in
   `foo([1,2])`. Auto-fixable.
-- **A class constant with no visibility is an error (breaking).** `PSR12.Properties.ConstantVisibility` only gives a
-  warning, but PER Coding Style 3.1 says visibility MUST be declared on all constants, so PERCS31 makes it an error.
+- **A class constant with no visibility is an error, fixed (breaking).** PER Coding Style 3.1 says visibility MUST be
+  declared on all constants, but `PSR12.Properties.ConstantVisibility` only gives a warning, with no fix. PERCS31
+  replaces it with `SlevomatCodingStandard.Classes.ClassConstantVisibility`, an error that adds `public`.
 - **Renamed the standard from `OceanMoon` to the Jumbo Coding Standard, and the package from `oceanmoon/coding-standard`
   to `mossy2100/phpcs-jumbo` (breaking).** The vendor name matches the author's GitHub and Packagist name. Use
   `<rule ref="Jumbo"/>` in `phpcs.xml`. Sniff codes and class namespaces change to match, e.g.

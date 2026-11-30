@@ -82,8 +82,9 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
   excluded, as [`PERCS31.Functions.FunctionCallLayout`](PERCS31_Custom_Sniffs.md#percs31functionsfunctioncalllayout) reports the same problems.
 - **Squiz.Functions.FunctionDeclaration** is excluded, as [`PERCS31.Functions.MultiLineFunctionDeclaration`](PERCS31_Custom_Sniffs.md#percs31functionsmultilinefunctiondeclaration) reports the
   space after `function` and before the opening parenthesis, with a fix.
-- **PSR12.Properties.ConstantVisibility** is kept, but a constant with no visibility is an error, not a warning, as
-  [Section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants) says MUST.
+- **PSR12.Properties.ConstantVisibility**, by `SlevomatCodingStandard.Classes.ClassConstantVisibility`, which reports a
+  constant with no visibility as an error, not a warning, as
+  [Section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants) says MUST, and adds `public`.
 - **PSR2.Classes.ClassDeclaration**, **Squiz.Functions.MultiLineFunctionDeclaration** and
   **Squiz.WhiteSpace.ScopeClosingBrace**, by versions that allow an empty body as `{}`. See
   [`PERCS31.Formatting.EmptyBody`](PERCS31_Custom_Sniffs.md#percs31formattingemptybody).

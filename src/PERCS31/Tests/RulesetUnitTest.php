@@ -29,9 +29,10 @@ class RulesetUnitTest extends TestCase
     #region Rule tests.
 
     /**
-     * Test that a class constant with no visibility is an error in PERCS31, as PER says MUST, not PSR-12's warning.
+     * Test that a class constant with no visibility is fixed by adding `public`, which is PHP's default. The fix is
+     * off unless the ruleset turns it on.
      */
-    public function testConstantVisibilityIsAnError(): void
+    public function testConstantVisibilityIsFixed(): void
     {
         $source = <<<'PHP'
             <?php
@@ -39,21 +40,33 @@ class RulesetUnitTest extends TestCase
             class Holder
             {
                 const LIMIT = 1;
+                final const MAX = 2;
             }
 
             PHP;
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $result = $this->runTool(
-                'phpcs',
-                ['-s', '--standard=PERCS31', '--sniffs=PSR12.Properties.ConstantVisibility', '--report=emacs', $file],
+            $this->runTool(
+                'phpcbf',
+                ['--standard=PERCS31', '--sniffs=SlevomatCodingStandard.Classes.ClassConstantVisibility', $file],
             );
+            $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
         }
 
-        $this->assertStringContainsString('error - Visibility must be declared', $result['output']);
+        $expected = <<<'PHP'
+            <?php
+
+            class Holder
+            {
+                public const LIMIT = 1;
+                final public const MAX = 2;
+            }
+
+            PHP;
+        $this->assertSame($expected, $fixed);
     }
 
     /**

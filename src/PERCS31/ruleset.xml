@@ -108,11 +108,16 @@
         <exclude name="Squiz.Functions.FunctionDeclaration"/>
         <!-- Replaced by PERCS31.Files.LineEndings, which checks every line, not only the first (2.2) -->
         <exclude name="Generic.Files.LineEndings"/>
+        <!-- Replaced by SlevomatCodingStandard.Classes.ClassConstantVisibility, which is an error, as section 4.3 says
+             MUST, and adds the missing public. This one is a warning, with no fix (4.3) -->
+        <exclude name="PSR12.Properties.ConstantVisibility"/>
     </rule>
 
-    <!-- Visibility on every constant is a MUST (4.3), but PSR12.Properties.ConstantVisibility only gives a warning -->
-    <rule ref="PSR12.Properties.ConstantVisibility.NotFound">
-        <type>error</type>
+    <!-- Visibility on every constant (4.3), fixed by adding public -->
+    <rule ref="SlevomatCodingStandard.Classes.ClassConstantVisibility">
+        <properties>
+            <property name="fixable" value="true"/>
+        </properties>
     </rule>
 
     <!-- ====== GENERAL (2) ====== -->

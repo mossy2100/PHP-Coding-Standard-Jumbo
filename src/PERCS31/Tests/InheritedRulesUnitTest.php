@@ -193,8 +193,11 @@ class InheritedRulesUnitTest extends TestCase
             'SlevomatCodingStandard.Attributes.RequireAttributeAfterDocComment.AttributeBeforeDocComment',
             'error',
         ],
-        'a constant with no visibility'
-            => ["<?php\n\nclass A\n{\n    const B = 1;\n}\n", 'PSR12.Properties.ConstantVisibility.NotFound', 'error'],
+        'a constant with no visibility' => [
+            "<?php\n\nclass A\n{\n    const B = 1;\n}\n",
+            'SlevomatCodingStandard.Classes.ClassConstantVisibility.MissingConstantVisibility',
+            'error',
+        ],
         // The sniffs below come in through PSR-12, and aren't named in the ruleset.
         'a control structure with no braces'
             => ["<?php\n\nif (\$a) run();\n", 'Generic.ControlStructures.InlineControlStructure.NotAllowed', 'error'],
