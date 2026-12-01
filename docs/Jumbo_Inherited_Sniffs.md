@@ -18,6 +18,7 @@ sections link to it.
 | `Generic.Commenting.DocComment`                                                          | A doc comment's blank lines                                    | Partly  |
 | `Generic.Files.ExecutableFile`                                                           | No executable PHP file                                         | No      |
 | `Generic.Metrics.NestingLevel`                                                           | Blocks nested no more than 5 deep                              | No      |
+| `Generic.PHP.BacktickOperator`                                                           | No backtick operator                                           | No      |
 | `Generic.PHP.DeprecatedFunctions`                                                        | No deprecated native functions                                 | No      |
 | `Generic.PHP.DisallowRequestSuperglobal`                                                 | No `$_REQUEST`                                                 | No      |
 | `Generic.PHP.DiscourageGoto`                                                             | A warning for `goto`                                           | No      |
@@ -205,6 +206,14 @@ ruleset.
 ## Generic.Metrics.NestingLevel
 
 A warning for a function with blocks nested more than 5 deep, and an error for more than 10.
+
+**Auto-fixable:** no.
+
+---
+
+## Generic.PHP.BacktickOperator
+
+Disallows the backtick operator, as in `` `ls -la` ``, which PHP 8.5 deprecates. Call `shell_exec()` instead.
 
 **Auto-fixable:** no.
 

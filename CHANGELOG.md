@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **No backtick operator, in Jumbo (breaking).** `Generic.PHP.BacktickOperator` reports the backtick operator, as in
+  `` `ls -la` ``, which PHP 8.5 deprecates. Call `shell_exec()` instead. Not auto-fixable.
 - **Where an assignment is, in Jumbo (breaking).** The new `Jumbo.PHP.AssignmentPlacement` warns about an assignment
   in a condition (`InCondition`) or a `while` condition (`InWhileCondition`), and reports one after `return`, `echo`,
   `print`, `throw` or `yield` (`InStatement`), or inside any other expression, as in `$a = $b = foo();`

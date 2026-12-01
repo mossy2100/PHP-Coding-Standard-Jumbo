@@ -346,6 +346,9 @@
     <!-- A warning for blocks nested more than 5 deep in a function, and an error for more than 10 -->
     <rule ref="Generic.Metrics.NestingLevel"/>
 
+    <!-- No backtick operator, `ls`, which PHP 8.5 deprecates: call shell_exec() instead -->
+    <rule ref="Generic.PHP.BacktickOperator"/>
+
     <!-- No call to a native function that PHP marks deprecated, going by the PHP that runs phpcs -->
     <rule ref="Generic.PHP.DeprecatedFunctions"/>
 
