@@ -1089,6 +1089,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `PERCS31.Formatting.ExpressionFormat` didn't split a call with one that was too long, or join one that fit.
   `Jumbo.PHP.FunctionCalls` fixed `intval(?)` to `(int) (?)`, which PHP rejects. A placeholder is now read as an
   argument, and `Jumbo.PHP.FunctionCalls` leaves a partial function application alone.
+- **An import used only as a typed constant's type was removed, in Jumbo.** `Jumbo.Namespaces.UnusedUses` reported the
+  `use` for `Handler` in `public const ?Handler NONE = null;` as unused, and its fix broke the constant. Fixed in
+  `slevomat/coding-standard` 8.32.0, which is now the minimum version.
 - **A line break before a closure, `match` or anonymous class wasn't joined, in Jumbo.**
   `Jumbo.Formatting.RequireSingleLineStatement` left `return` then `function () {` on the next line as it was, though
   `return function () {` fits. The body's head now joins the line before it, unless the head is split itself, as a
