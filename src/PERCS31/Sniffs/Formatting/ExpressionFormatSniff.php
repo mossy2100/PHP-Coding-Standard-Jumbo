@@ -9,6 +9,7 @@ use PERCS31\Helpers\ExpressionNode;
 use PERCS31\Helpers\ExpressionParser;
 use PERCS31\Helpers\FixerHelper;
 use PERCS31\Helpers\LayoutHelper;
+use PERCS31\Helpers\OperatorHelper;
 use PERCS31\Helpers\StringConversionHelper;
 use PERCS31\Helpers\StringHelper;
 use PERCS31\Helpers\TokenHelper;
@@ -225,8 +226,12 @@ class ExpressionFormatSniff implements Sniff
             $this->checked = [];
         }
 
+        // On PHP 8.4, a pipe operator is read as `|` and `>`, so an expression with one can't be laid out.
         $region = ExpressionHelper::findOutermostExpression($phpcsFile, $stackPtr, $this->strict);
-        if ($region === null || isset($this->checked[$region[0]])) {
+        if (
+            $region === null || isset($this->checked[$region[0]])
+            || OperatorHelper::hasSplitPipe($phpcsFile, $region[0], $region[1])
+        ) {
             return;
         }
 

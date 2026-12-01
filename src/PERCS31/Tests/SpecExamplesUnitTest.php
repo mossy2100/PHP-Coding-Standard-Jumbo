@@ -94,6 +94,12 @@ class SpecExamplesUnitTest extends TestCase
     #[DataProvider('exampleProvider')]
     public function testExampleGetsExpectedMessages(string $name): void
     {
+        // Before PHP 8.5, PHP_CodeSniffer reads the pipe operator as | and >, so it can't be checked.
+        $source = (string) file_get_contents(self::FIXTURES . "/{$name}");
+        if (!defined('T_PIPE') && str_contains($source, '|>')) {
+            $this->markTestSkipped('The pipe operator |> needs PHP 8.5.');
+        }
+
         $result = $this->runTool(
             'phpcs',
             [

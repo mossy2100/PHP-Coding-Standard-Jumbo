@@ -35,6 +35,11 @@ class OperatorSpacingUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(string $testFile = ''): array
     {
+        if ($testFile === 'OperatorSpacingUnitTest.3.inc') {
+            // The pipe operator, which PHP 8.4 reads as | and >, and which PHP 8.5 spaces correctly.
+            return [];
+        }
+
         if ($testFile === 'OperatorSpacingUnitTest.2.inc') {
             return [
                 // No space either side of the pipe operator.

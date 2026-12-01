@@ -146,6 +146,52 @@ class OperatorHelper
     }
 
     /**
+     * Check whether a `|` or `>` is half of a pipe operator `|>`, which PHP before 8.5 reads as two tokens.
+     *
+     * On PHP 8.4, `|>` is a parse error, so PHP_CodeSniffer reads it as `|` and `>`. A `|` straight before a `>` is
+     * never anything else, so it's always a pipe operator written for PHP 8.5.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the token.
+     * @return bool True if it's half of a pipe operator, on PHP before 8.5.
+     */
+    public static function isSplitPipe(File $phpcsFile, int $stackPtr): bool
+    {
+        if (defined('T_PIPE')) {
+            return false;
+        }
+
+        $tokens = $phpcsFile->getTokens();
+        $code = $tokens[$stackPtr]['code'];
+
+        return ($code === T_BITWISE_OR && ($tokens[$stackPtr + 1]['code'] ?? null) === T_GREATER_THAN)
+            || ($code === T_GREATER_THAN && ($tokens[$stackPtr - 1]['code'] ?? null) === T_BITWISE_OR);
+    }
+
+    /**
+     * Check whether an expression has a pipe operator `|>` that PHP before 8.5 reads as two tokens.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of the expression's first token.
+     * @param int $end The position of its last token.
+     * @return bool True if it has, on PHP before 8.5.
+     */
+    public static function hasSplitPipe(File $phpcsFile, int $start, int $end): bool
+    {
+        if (defined('T_PIPE')) {
+            return false;
+        }
+
+        for ($i = $start; $i <= $end; $i++) {
+            if (self::isSplitPipe($phpcsFile, $i)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Get the binary operators the custom sniffs share: arithmetic, bitwise, comparison and boolean operators, `??`,
      * `.`, `instanceof`, and the pipe operator `|>` when PHP defines it. Each sniff adds any others it needs, such as
      * assignment operators.

@@ -1089,6 +1089,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `PERCS31.Formatting.ExpressionFormat` didn't split a call with one that was too long, or join one that fit.
   `Jumbo.PHP.FunctionCalls` fixed `intval(?)` to `(int) (?)`, which PHP rejects. A placeholder is now read as an
   argument, and `Jumbo.PHP.FunctionCalls` leaves a partial function application alone.
+- **phpcbf split the pipe operator on PHP 8.4.** PHP 8.4 reads `|>` as `|` and `>`, so
+  `PERCS31.Operators.OperatorSpacing` and `PERCS31.Formatting.ExpressionFormat` fixed `$a |> f(...)` to `$a | > f(...)`,
+  which PHP 8.5 rejects. On PHP 8.4, OperatorSpacing now leaves the two alone, and ExpressionFormat skips an expression
+  with one. The pipe operator is still only checked when PHP_CodeSniffer runs on PHP 8.5.
 - **A nullsafe fix made a closure, which PHP rejects, in Jumbo.**
   `SlevomatCodingStandard.ControlStructures.RequireNullSafeObjectOperator` fixed `$a !== null ? $a->b(...) : null` to
   `$a?->b(...)`, and the same with a partial function application, `$a->b(?)`. It's replaced by

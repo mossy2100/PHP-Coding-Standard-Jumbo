@@ -22,7 +22,8 @@ use PHPCSUtils\Utils\Parentheses;
  * section 6 allows more for readability. This sniff extends Squiz.WhiteSpace.OperatorSpacing, which requires exactly
  * one space, to the operators PSR12.Operators.OperatorSpacing also covers (`&&`, `||`, `and`, `or`, `xor` and `.`),
  * and to `|>` (PHP 8.5). PHP_CodeSniffer 4.0 doesn't define `T_PIPE` itself, but passes PHP's own token through on
- * PHP 8.5, so this sniff registers it when it's defined.
+ * PHP 8.5, so this sniff registers it when it's defined. On PHP 8.4, which reads `|>` as `|` and `>`, it leaves the two
+ * alone, so a fix doesn't split the operator.
  *
  * The PERCS31 ruleset excludes the parent's `SpacingBefore` and `SpacingAfter` codes, and their `Amp` versions, which
  * report more than one space, so only a missing space is reported. A standard that wants exactly one space, as
@@ -108,11 +109,13 @@ class OperatorSpacingSniff extends SquizSniff
     public function process(File $phpcsFile, int $stackPtr): ?int
     {
         // The `&` of a by-reference hook, `&get`, the symbols of a `set` hook's parameter type, and a partial function
-        // application's placeholder, as in `foo(1, ?)`, aren't operators.
+        // application's placeholder, as in `foo(1, ?)`, aren't operators. Nor are the `|` and `>` PHP 8.4 reads a pipe
+        // operator as.
         if (
             PropertyHookHelper::isHookReference($phpcsFile, $stackPtr)
             || PropertyHookHelper::isHookParameterType($phpcsFile, $stackPtr)
             || OperatorHelper::isPlaceholder($phpcsFile, $stackPtr)
+            || OperatorHelper::isSplitPipe($phpcsFile, $stackPtr)
         ) {
             return null;
         }

@@ -153,7 +153,8 @@ Custom sniffs fill the gaps in the inherited sniffs, or replace ones that confli
   reserved keywords include the magic constants, such as `__DIR__`. They're conventionally upper case, so their case
   isn't checked. See [Magic Constants](PER-CS_3.1_Judgement_Calls.md#magic-constants).
 - **The pipe operator `|>` on PHP 8.4.** It's only checked when PHP_CodeSniffer runs on PHP 8.5. On PHP 8.4, where `|>`
-  is a parse error, PHP_CodeSniffer reads it as `|` and `>`, and reports them.
+  is a parse error, PHP_CodeSniffer reads it as `|` and `>`. `PERCS31.Operators.OperatorSpacing` leaves the two alone,
+  and `PERCS31.Formatting.ExpressionFormat` skips an expression with one, so a fix doesn't split the operator.
 
 ---
 
