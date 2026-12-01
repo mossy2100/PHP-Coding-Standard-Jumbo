@@ -75,6 +75,12 @@ class FileHeaderSniff extends Psr12Sniff
     public const string CODE_BLANK_LINE_IN_DOCBLOCK = 'SpacingInsideDocblockBlock';
 
     /**
+     * The tags a tool reads from a docblock before a statement, by name or by the start of their names.
+     */
+    private const array TOOL_TAGS = ['@var', '@noinspection', '@suppresswarnings', '@infection-ignore-all'];
+    private const array TOOL_TAG_PREFIXES = ['@phpstan-', '@psalm-', '@phan-', '@codecoverageignore'];
+
+    /**
      * Processes this test, when one of its tokens is encountered.
      *
      * @param File $phpcsFile The file being scanned.
@@ -204,7 +210,7 @@ class FileHeaderSniff extends Psr12Sniff
     public function getHeaderLines(File $phpcsFile, int $stackPtr): array
     {
         $tokens = $phpcsFile->getTokens();
-        $lines = self::dropConstantDocblock($phpcsFile, parent::getHeaderLines($phpcsFile, $stackPtr));
+        $lines = self::dropCodeDocblock($phpcsFile, parent::getHeaderLines($phpcsFile, $stackPtr));
         $lines = self::completeUseLines($phpcsFile, $lines);
         $lines = self::includeTrailingComments($phpcsFile, $lines);
 
@@ -235,16 +241,18 @@ class FileHeaderSniff extends Psr12Sniff
     }
 
     /**
-     * Remove a docblock on a global constant, which the parent took for the file docblock.
+     * Remove a docblock that belongs to the code after it, which the parent took for the file docblock.
      *
      * The parent counts a docblock as code's when the code after it, past any attributes, is a keyword with a body,
-     * such as `function` or `class`, or a modifier. A `const` has no body, so its docblock was read as the file's.
+     * such as `function` or `class`, or a modifier, or when it has an `@var` tag. A `const` has no body, and a variable
+     * no keyword, so a docblock on either was read as the file's. A docblock that holds only a tool's annotations, such
+     * as PHPStan's or Psalm's, goes with the line after it, like a comment.
      *
      * @param File $phpcsFile The file being scanned.
      * @param array<int, array<string, mixed>> $lines The header's lines, from the parent.
      * @return array<int, array<string, mixed>> The header's lines.
      */
-    private static function dropConstantDocblock(File $phpcsFile, array $lines): array
+    private static function dropCodeDocblock(File $phpcsFile, array $lines): array
     {
         $tokens = $phpcsFile->getTokens();
         foreach ($lines as $key => $line) {
@@ -259,12 +267,50 @@ class FileHeaderSniff extends Psr12Sniff
                 $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
             }
 
-            if ($next !== false && $tokens[$next]['code'] === T_CONST) {
+            $isDeclaration = $next !== false && in_array($tokens[$next]['code'], [T_CONST, T_VARIABLE], true);
+            $start = $line['start'] ?? null;
+            if ($isDeclaration || (is_int($start) && self::hasOnlyToolTags($phpcsFile, $start, $end))) {
                 unset($lines[$key]);
             }
         }
 
         return array_values($lines);
+    }
+
+    /**
+     * Check whether a docblock holds only tags a tool reads, with no description.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @param int $closer The position of its closing marker.
+     * @return bool True if it does.
+     */
+    private static function hasOnlyToolTags(File $phpcsFile, int $opener, int $closer): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $hasTag = false;
+        $tagLine = null;
+        for ($i = ($opener + 1); $i < $closer; $i++) {
+            $code = $tokens[$i]['code'];
+            if ($code === T_DOC_COMMENT_TAG) {
+                $name = strtolower($tokens[$i]['content']);
+                $isToolTag = in_array($name, self::TOOL_TAGS, true) || array_any(
+                    self::TOOL_TAG_PREFIXES,
+                    static fn(string $prefix): bool => str_starts_with($name, $prefix),
+                );
+                if (!$isToolTag) {
+                    return false;
+                }
+
+                $hasTag = true;
+                $tagLine = $tokens[$i]['line'];
+            } elseif ($code === T_DOC_COMMENT_STRING && $tokens[$i]['line'] !== $tagLine) {
+                // Text on a line of its own is a description.
+                return false;
+            }
+        }
+
+        return $hasTag;
     }
 
     /**

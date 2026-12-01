@@ -1106,7 +1106,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `phpcs:ignore` comments or `<exclude>` rules that name the old codes.
 - **A global constant's docblock was read as the file docblock.** `PERCS31.Files.FileHeader` reported a docblock
   before a global `const` as a misplaced file docblock. In Jumbo, which requires that docblock, phpcbf then failed to
-  fix the file. A docblock directly before `const`, past any attributes, is now the constant's.
+  fix the file. A docblock directly before `const`, past any attributes, is now the constant's. So is one before a
+  variable, and a docblock with only a tool's annotations, such as PHPStan's or Psalm's, now goes with the line after
+  it, as a comment does. The fix no longer puts a blank line between such a docblock and its statement.
 - **A closure in a constant expression became an arrow function, which PHP rejects, in Jumbo.** PHP 8.5 allows a
   closure in a constant's value, a property's or parameter's default, an attribute's argument, or a static variable's
   value, but not an arrow function. `Jumbo.Functions.RequireArrowFunction` now leaves a closure there alone.

@@ -920,11 +920,45 @@ with no `*`. A line with only a `*` isn't blank, so a docblock's paragraphs are 
  */
 ```
 
-A class's or a function's docblock isn't part of the header, so it isn't checked. See [Comments](#comments).
+A class's, a function's, a constant's or a variable's docblock isn't part of the header, so it isn't checked. See
+[Comments](#comments), and [The File Docblock](#the-file-docblock) for which docblock is the file's.
 
 **Why:** The literal reading contradicts the general rule for blank lines, and every example in the spec with more than
 one statement after the header, such as the trait and attribute examples. The file docblock is listed as a block, so the
 ban on a blank line covers it too.
+
+---
+
+### The File Docblock
+
+**Issue:** [Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements) lists a "File-level docblock" as the second block of the header, before the
+declare statements, the namespace, and the imports, and then "The remainder of the code in the file". It doesn't say
+how a file docblock is told apart from a docblock on the first statement after the header.
+
+**Decision:** The header is everything before the first other code. In it:
+
+- **A docblock before a structure, function, constant, or variable** is that code's, with or without a blank line
+  between them, so the header ends before it.
+- **A comment, or a docblock with only a tool's annotations**, such as PHPStan's or Psalm's, goes with the line after
+  it, so it's never a block of its own.
+- **Any other docblock** is the file docblock. Out of order, as after a `declare` statement, it's reported, with no
+  fix.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Vendor\Package;
+
+use Vendor\Other\Foo;
+
+/** @phpstan-ignore-next-line */
+echo Foo::bar(); // Right: the annotation goes with the echo.
+```
+
+**Why:** A declaration's docblock documents the declaration, and a tool's annotation applies to the line after it, so
+neither can be the file's. A docblock that does neither, in the header, can only be a file docblock in the wrong place.
 
 ---
 

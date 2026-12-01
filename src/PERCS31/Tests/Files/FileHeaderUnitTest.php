@@ -97,13 +97,20 @@ class FileHeaderUnitTest extends AbstractSniffTestCase
             return [3 => 1];
         }
 
+        if ($testFile === 'FileHeaderUnitTest.39.inc') {
+            // A docblock with a description after a declare statement, before code that isn't a declaration, is the
+            // file docblock out of order.
+            return [5 => 1, 7 => 1];
+        }
+
         if ($testFile !== 'FileHeaderUnitTest.1.inc') {
             // The other files use a declare statement between PHP tags on the first line, which is allowed, with a
             // comment in file 34, several imports in one use statement, or markup with no declare statement, or start
             // with markup, so have no file header. Files 16 and 17 are templates whose only PHP tag shares the first
             // line with a statement or a docblock, which section 3 allows in a file with markup. Files 35 and 36 have
             // a docblock on a global constant, after the imports and straight after the opening tag, which isn't the
-            // file docblock.
+            // file docblock. Nor is one on a variable, in file 38, or one with only a tool's annotations, before code
+            // in file 37 and before an import in file 40, where a comment before an import doesn't start a block.
             return [];
         }
 

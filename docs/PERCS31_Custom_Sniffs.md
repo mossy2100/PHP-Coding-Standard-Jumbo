@@ -1331,8 +1331,12 @@ Code after the opening tag on the first line, as in `<?php echo 1;`, is reported
 out of the header then. Once the code moves, the blank line after the tag is checked as usual.
 
 The parent counts a docblock as code's only when the code after it, past any attributes, is a keyword with a body, such
-as `function` or `class`, or a modifier. So it took a global constant's docblock for the file docblock, and reported it
-as out of place. This sniff counts a docblock directly before `const` as the constant's.
+as `function` or `class`, or a modifier, or when it has an `@var` tag. So it took a global constant's or a variable's
+docblock for the file docblock, and reported it as out of place. This sniff counts a docblock directly before `const`
+or a variable as that code's. A docblock with only a tool's annotations, such as PHPStan's or Psalm's, goes with the
+line after it, like a comment, so it never counts as the file docblock. Any other docblock in the header is the file
+docblock, so one after a `declare` statement, before code that isn't a declaration, is still reported as out of
+place.
 
 Section 3 says a header block MUST NOT contain a blank line, and the file docblock is one of them. So a line inside it
 that's empty, or only spaces, is reported, as `SpacingInsideDocblockBlock`, and fixed to a `*` line, lined up with the
