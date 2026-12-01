@@ -1089,6 +1089,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A line break between a `catch`'s type and its variable passed.** `PERCS31.ControlStructures.CatchVariableSpacing`
+  now reports it, as it reports two spaces, and fixes it to one space. A split multi-catch keeps its line breaks before
+  each `|`, with the variable on the last type's line.
 - **A leading backslash on a later name in a `use` statement passed.** `PSR12.Files.ImportStatement` only checks a
   statement's first name, so `use A, \B;` passed. `PERCS31.Files.FileHeader` now reports each later one, as
   `LeadingSlash`, and removes the backslash.

@@ -22,10 +22,26 @@ try {
     foo();
 } catch (
     A
-    | B
-    $e
+    | B $e
 ) {
     foo();
 } catch (ThirdException /* Why. */  $e) {
+    foo();
+}
+
+// === INVALID: a line break before the variable, after one type, and after a split multi-catch ===
+
+try {
+    foo();
+} catch (
+    \Exception
+    $e
+) {
+    foo();
+} catch (
+    A
+    | B
+    $e
+) {
     foo();
 }

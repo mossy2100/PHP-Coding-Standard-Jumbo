@@ -18,8 +18,9 @@ use PHP_CodeSniffer\Util\Tokens;
  * Squiz.Functions.FunctionDeclarationArgumentSpacing and SlevomatCodingStandard.TypeHints.ParameterTypeHintSpacing,
  * read the parameters with a function's own parser, which doesn't accept a `catch`. So this is a sniff of its own.
  *
- * A line break before the variable is allowed, as a multi-catch's types may be split over lines. A comment before the
- * variable is left alone.
+ * A line break before the variable is reported too, and fixed to one space. A multi-catch's types may be split over
+ * lines, but before each `|`, so the variable stays on the last type's line. A comment before the variable is left
+ * alone.
  */
 class CatchVariableSpacingSniff implements Sniff
 {
@@ -61,14 +62,12 @@ class CatchVariableSpacingSniff implements Sniff
 
         // Anything but whitespace before the variable is the type, or a comment, which is left alone.
         $type = $phpcsFile->findPrevious(T_WHITESPACE, ($variable - 1), $opener, true);
-        if (
-            $type === false || $tokens[$type]['line'] !== $tokens[$variable]['line']
-            || isset(Tokens::COMMENT_TOKENS[$tokens[$type]['code']])
-        ) {
+        if ($type === false || isset(Tokens::COMMENT_TOKENS[$tokens[$type]['code']])) {
             return;
         }
 
-        $found = strlen($phpcsFile->getTokensAsString(($type + 1), ($variable - $type - 1)));
+        $gap = $phpcsFile->getTokensAsString(($type + 1), ($variable - $type - 1));
+        $found = str_contains($gap, "\n") ? 'newline' : strlen($gap);
         $error = 'Expected 1 space between the type and the variable of a catch; %s found';
         $code = self::CODE_SPACE_BEFORE_VARIABLE;
         FixerHelper::requireSingleSpace($phpcsFile, $type, $variable, $error, $code, data: [$found]);

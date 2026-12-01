@@ -901,7 +901,8 @@ that check the space between a parameter's type and its name, `Squiz.Functions.F
 `SlevomatCodingStandard.TypeHints.ParameterTypeHintSpacing`, read the parameters with a function's own parser, which
 doesn't accept a `catch`.
 
-A line break before the variable is allowed, as a multi-catch's types may be split over lines.
+A line break before the variable is reported too, and fixed to one space. A multi-catch's types may be split over
+lines, but before each `|`, so the variable stays on the last type's line.
 
 **Auto-fixable:** yes, unless a comment is in the way.
 

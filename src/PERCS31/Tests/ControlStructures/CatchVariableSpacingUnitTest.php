@@ -23,6 +23,9 @@ class CatchVariableSpacingUnitTest extends AbstractSniffTestCase
             7 => 1,
             9 => 1,
             11 => 1,
+            // A line break before the variable, after one type, and after a split multi-catch.
+            38 => 1,
+            44 => 1,
         ];
     }
 
