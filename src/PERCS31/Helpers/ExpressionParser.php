@@ -307,7 +307,10 @@ class ExpressionParser
                 return [];
             }
 
-            if (in_array($tokens[$i]['code'], [T_INLINE_THEN, T_INLINE_ELSE], true)) {
+            // A partial function application's placeholder, as in `foo(1, ?)`, is an operand, not a ternary's `?`.
+            $isTernary = in_array($tokens[$i]['code'], [T_INLINE_THEN, T_INLINE_ELSE], true)
+                && !OperatorHelper::isPlaceholder($phpcsFile, $i);
+            if ($isTernary) {
                 $found[] = $i;
             }
 

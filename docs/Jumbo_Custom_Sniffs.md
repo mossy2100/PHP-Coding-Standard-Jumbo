@@ -980,9 +980,10 @@ $label = match ($code) {
 Requires `$a ?: $b` instead of `$a ? $a : $b`. This replaces
 `SlevomatCodingStandard.ControlStructures.RequireShortTernaryOperator`.
 
-**Why:** PHP_CodeSniffer reads the `?` in `set(?int $value)` as a ternary's, as it doesn't know about hooks. The
-Slevomat sniff then looks for a `:` that isn't there, and the error stops the file being checked. This sniff skips that
-`?`, and leaves everything else to the parent.
+**Why:** PHP_CodeSniffer reads two other `?`s as a ternary's: the one in `set(?int $value)`, as it doesn't know about
+hooks, and a partial function application's placeholder, as in `foo(1, ?)` (PHP 8.6). The Slevomat sniff then looks for
+a `:` that isn't there, and the error stops the file being checked. This sniff skips those `?`s, and leaves everything
+else to the parent.
 
 **Auto-fixable:** yes, as the parent.
 
@@ -1598,8 +1599,9 @@ HTML's whitespace.
 
 Reports calls to PHP's functions that have a better form, and fixes them where the fix is certain to keep what the code
 does. Only calls to PHP's global functions are checked: an unqualified name that a `use function` statement imports
-from elsewhere, or that the file declares a function by, is left alone. Language constructs, such as `die` and
-`print`, are [`LanguageConstructs`](#jumbophplanguageconstructs)'.
+from elsewhere, or that the file declares a function by, is left alone. So is a first-class callable, as in
+`strlen(...)`, or a partial function application, as in `intval(?)` (PHP 8.6), as neither has argument values.
+Language constructs, such as `die` and `print`, are [`LanguageConstructs`](#jumbophplanguageconstructs)'.
 
 | Code                   | Reported                                                     | Fixed to                                    |
 | ---------------------- | ------------------------------------------------------------ | ------------------------------------------- |
@@ -1618,8 +1620,8 @@ from elsewhere, or that the file declares a function by, is left alone. Language
 | `CallUserFunc`         | `call_user_func()` and `call_user_func_array()`              | A direct call, as in `$callback($a)`        |
 | `FopenTextMode`        | A warning for `t` in a literal `fopen()` mode                | Not fixed                                   |
 
-- **Casts:** a call with a base, as in `intval($a, 16)`, or a first-class callable, is left alone. An argument that
-  isn't simple gets parentheses: `(string) ($a + 1)`.
+- **Casts:** a call with a base, as in `intval($a, 16)`, is left alone. An argument that isn't simple gets parentheses:
+  `(string) ($a + 1)`.
 - **Aliases:** from [PHP's list of function aliases](https://www.php.net/manual/en/aliases.php).
 - **`ini_set()`:** for `max_execution_time` (`set_time_limit()`), `error_reporting`, `date.timezone`
   (`date_default_timezone_set()`), `include_path` (`set_include_path()`), `bcmath.scale` (`bcscale()`),

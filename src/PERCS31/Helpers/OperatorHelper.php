@@ -9,7 +9,7 @@ use PHP_CodeSniffer\Util\Tokens;
 use PHPCSUtils\Utils\Operators;
 
 /**
- * Helper class for telling a unary operator from a binary one: a `+`, `-` or `&`.
+ * Helper class for telling a unary operator from a binary one: a `+`, `-` or `&`, and a `?` that isn't an operator.
  */
 class OperatorHelper
 {
@@ -120,6 +120,29 @@ class OperatorHelper
             || isset(Tokens::COMPARISON_TOKENS[$previousCode]) || isset(Tokens::OPERATORS[$previousCode])
             || isset(Tokens::BOOLEAN_OPERATORS[$previousCode]) || isset(Tokens::CAST_TOKENS[$previousCode])
             || ($isPlusMinus && Operators::isUnaryPlusMinus($phpcsFile, $stackPtr));
+    }
+
+    /**
+     * Check whether a `?` is a partial function application's placeholder, as in `foo(1, ?)` (PHP 8.6), rather than a
+     * ternary's.
+     *
+     * PHP_CodeSniffer reads the placeholder as a ternary's `?`. It's always followed by a `,` or `)`, which never
+     * follows a ternary's `?` or a nullable type's.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the token.
+     * @return bool True if it's a placeholder.
+     */
+    public static function isPlaceholder(File $phpcsFile, int $stackPtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        if ($tokens[$stackPtr]['code'] !== T_INLINE_THEN) {
+            return false;
+        }
+
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+
+        return $next !== false && in_array($tokens[$next]['code'], [T_COMMA, T_CLOSE_PARENTHESIS], true);
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Helpers;
 
+use PERCS31\Helpers\OperatorHelper;
 use PHP_CodeSniffer\Config;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
@@ -137,7 +138,8 @@ class FunctionCallHelper
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the function's name.
      * @return list<array{start: int, end: int, clean: string}>|null The arguments, or null if one is named or
-     *     unpacked, or the call is a first-class callable, as in `strlen(...)`.
+     *     unpacked, or the call is a first-class callable, as in `strlen(...)`, or a partial function application, as
+     *     in `intval(?)`.
      */
     public static function arguments(File $phpcsFile, int $stackPtr): ?array
     {
@@ -150,7 +152,10 @@ class FunctionCallHelper
             $end = is_int($argument['end'])
                 ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $argument['end'], null, true)
                 : false;
-            if (!is_int($key) || $start === false || $end === false || $tokens[$start]['code'] === T_ELLIPSIS) {
+            if (
+                !is_int($key) || $start === false || $end === false || $tokens[$start]['code'] === T_ELLIPSIS
+                || OperatorHelper::isPlaceholder($phpcsFile, $start)
+            ) {
                 return null;
             }
 

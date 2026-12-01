@@ -35,6 +35,9 @@ use PHPCSUtils\Utils\Parentheses;
  * `|`, `&` and `?` of a `set` hook's parameter type, e.g. `set(int|string $value)`, which PHP_CodeSniffer reads as
  * operators. PERCS31.TypeHints.CompoundType checks them.
  *
+ * A partial function application's placeholder, as in `foo(1, ?)` (PHP 8.6), isn't an operator, though PHP_CodeSniffer
+ * reads it as a ternary's `?`, so it's skipped too.
+ *
  * The parent skips any `=` directly followed by `&`, so `$x=&$a` passes. PHP has no `=&` operator: it reads an `=`
  * and a reference `&`. So this sniff checks that `=` like any other, and it needs a space each side. `$x=&$a` is fixed
  * to `$x = &$a`. A space after the `&` is reported by PERCS31.Operators.UnaryOperatorSpacing, so with both,
@@ -104,10 +107,12 @@ class OperatorSpacingSniff extends SquizSniff
      */
     public function process(File $phpcsFile, int $stackPtr): ?int
     {
-        // The `&` of a by-reference hook, `&get`, and the symbols of a `set` hook's parameter type aren't operators.
+        // The `&` of a by-reference hook, `&get`, the symbols of a `set` hook's parameter type, and a partial function
+        // application's placeholder, as in `foo(1, ?)`, aren't operators.
         if (
             PropertyHookHelper::isHookReference($phpcsFile, $stackPtr)
             || PropertyHookHelper::isHookParameterType($phpcsFile, $stackPtr)
+            || OperatorHelper::isPlaceholder($phpcsFile, $stackPtr)
         ) {
             return null;
         }

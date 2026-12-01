@@ -44,3 +44,6 @@ $s2 = $obj->sizeof($list);
 $t = $list[array_key_first($list)];
 $u = $this->items[array_key_last($this->items)];
 $v = $first[array_key_first($second)];
+// A partial function application isn't rewritten, as its placeholder isn't a value.
+$w = intval(?);
+$x = pow(?, 2);

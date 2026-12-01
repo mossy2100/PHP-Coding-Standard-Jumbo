@@ -1083,6 +1083,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **Partial function application (PHP 8.6) crashed checking, and broke code when fixed.** PHP_CodeSniffer reads the
+  placeholder in `foo(1, ?)` as a ternary's `?`. `Jumbo.ControlStructures.RequireShortTernaryOperator` then stopped the
+  file being checked, and phpcbf failed. `PERCS31.Operators.OperatorSpacing` wanted a space either side of it.
+  `PERCS31.Formatting.ExpressionFormat` didn't split a call with one that was too long, or join one that fit.
+  `Jumbo.PHP.FunctionCalls` fixed `intval(?)` to `(int) (?)`, which PHP rejects. A placeholder is now read as an
+  argument, and `Jumbo.PHP.FunctionCalls` leaves a partial function application alone.
 - **A line break before a closure, `match` or anonymous class wasn't joined, in Jumbo.**
   `Jumbo.Formatting.RequireSingleLineStatement` left `return` then `function () {` on the next line as it was, though
   `return function () {` fits. The body's head now joins the line before it, unless the head is split itself, as a

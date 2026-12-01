@@ -140,3 +140,10 @@ $g = $h ? /* c */ : $i;
 $g = $a ? $b ? : $c : $d;
 $g = $h ? // Why.
     : $i;
+
+// A partial function application's placeholder isn't an operator, so it isn't spaced.
+$f = foo(?);
+$f = foo(1, ?, 3);
+$f = foo(a: ?, b: ?);
+$f = foo(?, ...);
+$f = $c ? foo(?) : bar(?, 2);

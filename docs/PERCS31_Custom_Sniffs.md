@@ -2652,7 +2652,8 @@ one.
 
 The `&` of a by-reference hook, e.g. `&get => $this->items;`, isn't an operator either, so it's skipped, here and by
 `PERCS31.Operators.OperatorPlacement`. So are the `|`, `&` and `?` of a `set` hook's parameter type, e.g.
-`set(int|string $value)`, which `PERCS31.TypeHints.CompoundType` checks instead.
+`set(int|string $value)`, which `PERCS31.TypeHints.CompoundType` checks instead, and a partial function application's
+placeholder, as in `foo(1, ?)` (PHP 8.6), which PHP_CodeSniffer reads as a ternary's `?`.
 
 A short ternary must be written `?:`, with nothing between the `?` and `:`, as [section 6.3](https://www.php-fig.org/per/coding-style/#63-ternary-operators) says it follows the rules for
 other binary operators, and its examples write it as one. Anything between them, such as `$a ? : $b`, is reported as

@@ -54,7 +54,9 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
                 // Chains.
                 + [156 => 1, 157 => 1, 158 => 1, 159 => 1, 160 => 1, 161 => 1]
                 // A line break before a call's bracket, and echo lists.
-                + [166 => 1, 168 => 1, 170 => 1, 172 => 1];
+                + [166 => 1, 168 => 1, 170 => 1, 172 => 1]
+                // A partial function application's placeholder: a call too long, and a split call that fits.
+                + [175 => 1, 176 => 1];
         }
 
         if ($testFile === 'ExpressionFormatUnitTest.6.inc') {

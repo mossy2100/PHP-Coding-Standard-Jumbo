@@ -21,8 +21,9 @@ class RequireShortTernaryOperatorUnitTest extends AbstractSniffTestCase
         return [
             // A full ternary that repeats its condition.
             4 => 1,
-            // The same, after a set hook's nullable type.
+            // The same, after a set hook's nullable type, and after a partial function application's placeholder.
             14 => 1,
+            18 => 1,
         ];
     }
 

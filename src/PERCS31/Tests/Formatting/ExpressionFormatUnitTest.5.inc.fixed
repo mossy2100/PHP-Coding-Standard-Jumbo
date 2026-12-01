@@ -268,5 +268,13 @@ echo $greeting, $name;
 echo $greeting,
     $someLongName,
     $punctuation;
+// A partial function application's placeholder is an argument like any other: chopped down when too long, and joined
+// when split but fits.
+$result = calculate(
+    $firstValue,
+    ?,
+    $thirdValue,
+);
+$short = foo(?, $b);
 // phpcs:set PERCS31.Formatting.ExpressionFormat strict false
 // phpcs:set PERCS31.Formatting.ExpressionFormat maxLineLength 120
