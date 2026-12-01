@@ -1320,7 +1320,10 @@ between tags. With only that one PHP tag in the file, the parent read the line a
 over three lines. This sniff skips the header's spacing checks in a file with markup whose first tag shares its line.
 
 The parent ends a `use` statement at its first comma, so it reports `use A, B;` as missing a blank line before `B`.
-Section 3 doesn't forbid several imports in one statement, so this sniff reads the statement to its semicolon.
+Section 3 doesn't forbid several imports in one statement, so this sniff reads the statement to its semicolon. Section 3
+also says "Import statements MUST never begin with a leading backslash", but `PSR12.Files.ImportStatement` only checks a
+statement's first name, so this sniff reports one on each later name, as in `use A, \B;`, as `LeadingSlash`, and
+removes it.
 
 The parent also takes a comment at the end of a block's last line, as in `use A; // Why.`, for the start of the next
 block. So it reports a missing blank line, and its fix moves the comment onto a line of its own, where a

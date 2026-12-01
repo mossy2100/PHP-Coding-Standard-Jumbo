@@ -1089,6 +1089,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A leading backslash on a later name in a `use` statement passed.** `PSR12.Files.ImportStatement` only checks a
+  statement's first name, so `use A, \B;` passed. `PERCS31.Files.FileHeader` now reports each later one, as
+  `LeadingSlash`, and removes the backslash.
 - **A trailing comma in a one-line short list in a `foreach` passed.** `Squiz.Arrays.ArrayDeclaration` skips a short
   list after a `foreach`'s `as`, so `foreach ($rows as [$a, $b,])` wasn't reported. `PERCS31.Formatting.TrailingComma`
   now reports it as `Disallowed`, and removes the comma.

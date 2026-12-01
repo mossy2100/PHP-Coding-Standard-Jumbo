@@ -46,7 +46,9 @@ use PHPCSUtils\Utils\UseStatements;
  *
  * The parent ends a `use` statement at its first comma, so it reads `use A, B;` as the end of the header, and reports
  * the missing blank line before `B`. Section 3 doesn't forbid several imports in one statement, so this sniff extends
- * that line to its semicolon, and adds any `use` statements after it.
+ * that line to its semicolon, and adds any `use` statements after it. Section 3 also says "Import statements MUST
+ * never begin with a leading backslash", but PSR12.Files.ImportStatement only checks a statement's first name. This
+ * sniff reports one on each later name, as in `use A, \B;`, as LeadingSlash, and removes it.
  *
  * The parent also takes a comment at the end of a block's last line, as in `use A; // Why.`, for the start of the next
  * block, so it reports a missing blank line, and its fix moves the comment onto a line of its own. This sniff counts
@@ -73,6 +75,7 @@ class FileHeaderSniff extends Psr12Sniff
     public const string CODE_STRICT_TYPES_NOT_ON_FIRST_LINE = 'StrictTypesNotOnFirstLine';
     public const string CODE_IMPORT_AFTER_CODE = 'ImportAfterCode';
     public const string CODE_BLANK_LINE_IN_DOCBLOCK = 'SpacingInsideDocblockBlock';
+    public const string CODE_LEADING_SLASH = 'LeadingSlash';
 
     /**
      * The tags a tool reads from a docblock before a statement, by name or by the start of their names.
@@ -143,6 +146,47 @@ class FileHeaderSniff extends Psr12Sniff
         foreach ($headerLines as $line) {
             if ($line['type'] === 'docblock' && is_int($line['start'])) {
                 self::checkDocblockBlankLines($phpcsFile, $line['start']);
+            }
+
+            $isUse = is_string($line['type']) && str_starts_with($line['type'], 'use');
+            if ($isUse && is_int($line['start']) && is_int($line['end'])) {
+                self::checkLaterImportNames($phpcsFile, $line['start'], $line['end']);
+            }
+        }
+    }
+
+    /**
+     * Report a leading backslash on a name after the first in a `use` statement, as in `use A, \B;`.
+     *
+     * PSR12.Files.ImportStatement only checks the first.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of the `use`.
+     * @param int $end The position of the statement's end.
+     */
+    private static function checkLaterImportNames(File $phpcsFile, int $start, int $end): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $depth = 0;
+        for ($i = ($start + 1); $i < $end; $i++) {
+            $code = $tokens[$i]['code'];
+            $depth += match ($code) {
+                T_OPEN_USE_GROUP => 1,
+                T_CLOSE_USE_GROUP => -1,
+                default => 0,
+            };
+            if ($code !== T_COMMA || $depth > 0) {
+                continue;
+            }
+
+            $name = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($i + 1), $end, true);
+            if ($name === false || $tokens[$name]['code'] !== T_NAME_FULLY_QUALIFIED) {
+                continue;
+            }
+
+            $error = 'Import statements must not begin with a leading backslash';
+            if ($phpcsFile->addFixableError($error, $name, self::CODE_LEADING_SLASH)) {
+                $phpcsFile->fixer->replaceToken($name, ltrim($tokens[$name]['content'], '\\'));
             }
         }
     }
