@@ -17,7 +17,7 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * PER Coding Style 3.1, section 4.7, sets the rules for a call: no space before or just inside the parentheses, and
  * when split, the first argument on the next line and one per line. This extends PSR2.Methods.FunctionCallSignature,
- * and changes six things:
+ * and changes seven things:
  * - It checks `clone()`, which section 4.7 calls a function, but the parent doesn't register. Parentheses that may
  *   only group the object, as in `clone ($a)->b`, are skipped. A space before the parentheses, as in `clone ($a)`, is
  *   reported as SpaceBeforeOpenBracket, as for any other call.
@@ -33,6 +33,11 @@ use PHP_CodeSniffer\Util\Tokens;
  * - It skips `require`, `include` and their `_once` forms, which the parent registers as function names. They're
  *   language constructs, and parentheses after one only group its expression, as in
  *   `include ($a ? 'x' : 'y') . '.php';`. PER has no rule for them.
+ * - It reads a call as split when an argument starts on a later line than the one before it ends, as in a closure
+ *   argument, then `$b` on the line after its closing brace. Section 4.7 says "A single argument being split across
+ *   multiple lines ... does not constitute splitting the argument list itself", but the next argument on a new line
+ *   does. The parent reads an argument's end with findEndOfStatement(), which stops at a closure's or a `match`'s
+ *   closing brace, not at the comma after it, so it read such a call as one line.
  * - Its fix for an argument's indent leaves a heredoc's or nowdoc's closing marker alone. The parent's fix moves the
  *   marker with the `<<<` line, but not the body, and a body indented less than its marker is a parse error.
  *   PERCS31.Strings.HeredocLayout moves the body and the marker together.
@@ -104,6 +109,48 @@ class FunctionCallLayoutSniff extends Psr2Sniff
         if ($opener !== false) {
             self::checkBlankLines($phpcsFile, $stackPtr, $opener);
         }
+    }
+
+    /**
+     * Check whether a function call's argument list is split over lines.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the function's name.
+     * @param int $openBracket The position of the opening parenthesis.
+     * @param array<int, array<string, mixed>> $tokens The file's tokens.
+     * @return bool True if it is.
+     */
+    public function isMultiLineCall(File $phpcsFile, int $stackPtr, int $openBracket, array $tokens): bool
+    {
+        if (parent::isMultiLineCall($phpcsFile, $stackPtr, $openBracket, $tokens)) {
+            return true;
+        }
+
+        // The parent stops at a closure's or a match's closing brace, so it misses an argument on a new line after one.
+        $tokens = $phpcsFile->getTokens();
+        $closer = $tokens[$openBracket]['parenthesis_closer'] ?? null;
+        $previous = null;
+        $afterComma = false;
+        for ($i = ($openBracket + 1); is_int($closer) && $i < $closer; $i++) {
+            if (isset(Tokens::EMPTY_TOKENS[$tokens[$i]['code']])) {
+                continue;
+            }
+
+            if ($afterComma && $previous !== null && $tokens[$i]['line'] !== $tokens[$previous]['line']) {
+                return true;
+            }
+
+            $afterComma = $tokens[$i]['code'] === T_COMMA;
+            if (!$afterComma) {
+                // Skip what's nested, such as a closure's parameters and body, or an array.
+                $nestedCloser = $tokens[$i]['parenthesis_closer'] ?? $tokens[$i]['bracket_closer']
+                    ?? $tokens[$i]['attribute_closer'] ?? $i;
+                $i = max($i, $nestedCloser);
+                $previous = $i;
+            }
+        }
+
+        return false;
     }
 
     /**

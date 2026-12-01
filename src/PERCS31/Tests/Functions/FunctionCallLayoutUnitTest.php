@@ -36,6 +36,13 @@ class FunctionCallLayoutUnitTest extends AbstractSniffTestCase
             // A heredoc and a nowdoc argument, indented wrongly.
             83 => 1,
             88 => 1,
+            // An argument on a new line after a closure or a match split over lines, with the closing parenthesis
+            // after it, then on a line of its own.
+            95 => 1,
+            97 => 1,
+            98 => 2,
+            99 => 1,
+            101 => 1,
         ];
     }
 

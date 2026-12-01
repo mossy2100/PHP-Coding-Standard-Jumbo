@@ -1089,6 +1089,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **An argument on a new line after a split closure passed.** `PERCS31.Functions.FunctionCallLayout` read
+  `foo(function () {` ... `},` then `$b);` as a call on one line, as did the PSR-2 sniff it extends, so the first
+  argument stayed on the call's line. The same went for a `match`. Section 4.7 only exempts a single argument split
+  over lines, so the call is now read as split, and fixed to one argument per line.
 - **Partial function application (PHP 8.6) crashed checking, and broke code when fixed.** PHP_CodeSniffer reads the
   placeholder in `foo(1, ?)` as a ternary's `?`. `Jumbo.ControlStructures.RequireShortTernaryOperator` then stopped the
   file being checked, and phpcbf failed. `PERCS31.Operators.OperatorSpacing` wanted a space either side of it.

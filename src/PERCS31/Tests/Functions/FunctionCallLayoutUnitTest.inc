@@ -89,3 +89,18 @@ foo(
             Hello $name
             EOT,
 );
+
+// An argument on a new line after a closure or a match split over lines splits the list, so the first argument goes
+// on the next line too. One closure split over lines doesn't split it.
+foo(function () {
+    return 1;
+},
+    $b);
+bar(match ($a) {
+    1 => 2,
+},
+    $b,
+);
+baz(function () {
+    return 1;
+});

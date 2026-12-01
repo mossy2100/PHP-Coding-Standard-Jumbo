@@ -2088,6 +2088,10 @@ and when split, the first argument on the next line and one per line. The parent
 - It reads `require`, `include` and their `_once` forms as function names, so it reports the space in
   `include ($a ? 'x' : 'y') . '.php';`. They're language constructs, and the parentheses only group an expression. PER
   has no rule for them, so this sniff skips them.
+- It reads a call as one line when a closure or a `match` split over lines is followed by an argument on a new line,
+  as in `foo(function () {` ... `},` then `$b);`. It finds an argument's end at the closure's closing brace, not the
+  comma after it. Section 4.7 only exempts "A single argument being split across multiple lines", so this sniff reads
+  the call as split when an argument starts on a later line than the one before it ends.
 
 It's named Layout, not Signature like its parent, as a function's signature is its declaration. PSR-12 turns off the
 parent's `SpaceAfterCloseBracket` and `OpeningIndent` codes, so they're off here too.

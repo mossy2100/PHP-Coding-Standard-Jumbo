@@ -782,9 +782,27 @@ foo([
 ],);
 ```
 
-**Decision:** An argument list is split when its first argument starts on the line after the `(`, or its `)` is on a
-line of its own. Any other list mustn't have a trailing comma, so the comma after the `]` above is reported. This covers
-the arguments of a call, an attribute, an anonymous class, `clone()`, `exit()` and `die()`.
+**Decision:** An argument list is split when its first argument starts on the line after the `(`, its `)` is on a line
+of its own, or an argument starts on a later line than the one before it ends. Any other list mustn't have a trailing
+comma, so the comma after the `]` above is reported. This covers the arguments of a call, an attribute, an anonymous
+class, `clone()`, `exit()` and `die()`.
+
+So a closure split over lines, then another argument on the next line, splits the list, and the first argument goes on
+the line after the `(`:
+
+```php
+foo(function () {
+    return 1;
+},
+    $b); // Wrong.
+
+foo(
+    function () {
+        return 1;
+    },
+    $b,
+); // Right.
+```
 
 This is how it should be written:
 
