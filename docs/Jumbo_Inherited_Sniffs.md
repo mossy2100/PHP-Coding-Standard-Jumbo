@@ -557,7 +557,7 @@ Requires `?->` when possible.
 ## SlevomatCodingStandard.ControlStructures.RequireShortTernaryOperator
 
 Requires the short ternary `?:` when possible. Used through [`Jumbo.ControlStructures.RequireShortTernaryOperator`](Jumbo_Custom_Sniffs.md#jumbocontrolstructuresrequireshortternaryoperator), which
-skips a nullable type in a `set` hook's parameter.
+skips a nullable type in a `set` hook's parameter, and a partial function application's placeholder (PHP 8.6).
 
 **Auto-fixable:** yes.
 
