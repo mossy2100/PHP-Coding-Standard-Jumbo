@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **Tested on PHP 8.4, 8.5, and 8.6.** Both standards now pass their tests on each, and check PHP 8.6's partial
+  function application, as in `foo(1, ?)`.
 - **No backtick operator, in Jumbo (breaking).** `Generic.PHP.BacktickOperator` reports the backtick operator, as in
   `` `ls -la` ``, which PHP 8.5 deprecates. Call `shell_exec()` instead. Not auto-fixable.
 - **Where an assignment is, in Jumbo (breaking).** The new `Jumbo.PHP.AssignmentPlacement` warns about an assignment

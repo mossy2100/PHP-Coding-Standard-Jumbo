@@ -53,9 +53,9 @@ The code is checked with:
 
 ## Requirements
 
-- PHP ^8.4
+- PHP ^8.4, tested on PHP 8.4, 8.5, and 8.6
 - squizlabs/php_codesniffer ^4.0
-- slevomat/coding-standard ^8.31.3
+- slevomat/coding-standard ^8.32.0
 - phpcsstandards/phpcsextra ^1.5
 - phpcsstandards/phpcsutils ^1.2
 - php-collective/code-sniffer ^0.6.10

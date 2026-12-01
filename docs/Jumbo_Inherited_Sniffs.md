@@ -222,7 +222,8 @@ Disallows the backtick operator, as in `` `ls -la` ``, which PHP 8.5 deprecates.
 ## Generic.PHP.DeprecatedFunctions
 
 Disallows a call to a native function that PHP marks deprecated, such as `strftime()`. The list comes from the PHP
-that runs phpcs, so it grows with each PHP version.
+that runs phpcs, so it grows with each PHP version. Run phpcs on the newest PHP the project supports, to catch every
+deprecation it will meet.
 
 **Auto-fixable:** no.
 
