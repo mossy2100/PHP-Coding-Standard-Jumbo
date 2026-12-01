@@ -163,3 +163,7 @@ Custom sniffs fill the gaps in the inherited sniffs, or replace ones that confli
 - **An arrow function with a `throw` or `exit` in a `case` body.** PHP_CodeSniffer 4.0.4 never finishes on
   `$b = fn() => throw new Exception();` directly inside a `case` or `default`, under any standard, as it hangs before
   any sniff runs. Wrap the body in a closure, or move the arrow function out of the `switch`.
+- **A backed enum after a partial function application (PHP 8.6).** PHP_CodeSniffer 4.0.4 reads the placeholder in
+  `foo(1, ?)` as a ternary's `?`, and pairs it with the next `:` it can't place. In a file with a placeholder before
+  `enum Status: string`, that's the enum's colon, so the enum is misread, as in "Enum name "Status:" is not in
+  PascalCase". Put the enum in a file of its own, as PSR-1 requires anyway.
