@@ -6,6 +6,7 @@ namespace Jumbo\Sniffs\Functions;
 
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
+use PHPCSUtils\Utils\Scopes;
 use SlevomatCodingStandard\Helpers\ScopeHelper;
 use SlevomatCodingStandard\Sniffs\Functions\RequireArrowFunctionSniff as SlevomatSniff;
 
@@ -19,10 +20,13 @@ use SlevomatCodingStandard\Sniffs\Functions\RequireArrowFunctionSniff as Slevoma
  * - An arrow function captures every outer variable it uses, so `function () { return $x; }`, which doesn't see an
  *   outer `$x`, would start returning it.
  * - A bare `return;` becomes `fn() =>`, which PHP rejects.
+ * - A closure in a constant expression (PHP 8.5), such as a constant's value, becomes an arrow function, which PHP
+ *   rejects there.
  *
  * So a closure is only converted when its `return` has an expression, nothing after the closure continues the
  * expression it's in, and every variable in the expression is a parameter, a `use` variable, `$this` or a superglobal.
- * One with a comment in a part the fix would remove is reported, but not fixed, so the comment isn't lost.
+ * One with a comment in a part the fix would remove is reported, but not fixed, so the comment isn't lost. One in a
+ * constant expression isn't reported, as an arrow function isn't allowed there.
  */
 class RequireArrowFunctionSniff extends SlevomatSniff
 {
@@ -39,6 +43,16 @@ class RequireArrowFunctionSniff extends SlevomatSniff
         T_INLINE_ELSE,
         T_CLOSE_TAG,
     ];
+
+    /**
+     * The function keywords whose parentheses hold parameters, where a closure can only be a default value.
+     */
+    private const array FUNCTION_KEYWORDS = [T_FUNCTION, T_CLOSURE, T_FN];
+
+    /**
+     * The closing braces, by their owner, that close part of an expression, rather than a block before it.
+     */
+    private const array EXPRESSION_BODY_OWNERS = [T_CLOSURE, T_MATCH, T_ANON_CLASS];
 
     /**
      * The variables every scope sees, so using one in an arrow function captures nothing.
@@ -68,7 +82,10 @@ class RequireArrowFunctionSniff extends SlevomatSniff
         $opener = $tokens[$closurePointer]['scope_opener'] ?? null;
         $closer = $tokens[$closurePointer]['scope_closer'] ?? null;
         $parametersCloser = $tokens[$closurePointer]['parenthesis_closer'] ?? null;
-        if (!is_int($opener) || !is_int($closer) || !is_int($parametersCloser)) {
+        if (
+            !is_int($opener) || !is_int($closer) || !is_int($parametersCloser)
+            || self::isInConstantExpression($phpcsFile, $closurePointer)
+        ) {
             return;
         }
 
@@ -171,6 +188,89 @@ class RequireArrowFunctionSniff extends SlevomatSniff
         }
 
         return true;
+    }
+
+    /**
+     * Check whether a closure is in a constant expression, where PHP 8.5 allows a closure but not an arrow function: a
+     * constant's value, a property's or parameter's default, an attribute's argument, or a static variable's value.
+     *
+     * It looks back from the closure, past any brackets it's in, to the start of its statement, or to the parameter
+     * list or attribute it's in.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $closurePointer The position of the `function` keyword.
+     * @return bool True if it is.
+     */
+    private static function isInConstantExpression(File $phpcsFile, int $closurePointer): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        for ($i = ($closurePointer - 1); $i >= 0; $i--) {
+            $code = $tokens[$i]['code'];
+
+            // Skip a whole group before the closure in the same expression, such as an earlier argument or element.
+            if (in_array($code, [T_CLOSE_PARENTHESIS, T_CLOSE_SQUARE_BRACKET, T_CLOSE_SHORT_ARRAY], true)) {
+                $i = (int) ($tokens[$i]['parenthesis_opener'] ?? $tokens[$i]['bracket_opener'] ?? $i);
+                continue;
+            }
+
+            if ($code === T_CLOSE_CURLY_BRACKET) {
+                $owner = $tokens[$i]['scope_condition'] ?? null;
+                if (!is_int($owner) || !in_array($tokens[$owner]['code'], self::EXPRESSION_BODY_OWNERS, true)) {
+                    return self::startsConstantExpression($phpcsFile, $i, $closurePointer);
+                }
+
+                $i = $owner;
+                continue;
+            }
+
+            if ($code === T_ATTRIBUTE) {
+                return true;
+            }
+
+            // A parenthesis it's in: a parameter list, a call's, `new`'s or `array()`'s, which are part of the
+            // expression, or a control structure's, which isn't a constant expression.
+            if ($code === T_OPEN_PARENTHESIS) {
+                $owner = $tokens[$i]['parenthesis_owner'] ?? null;
+                if (!is_int($owner) || $tokens[$owner]['code'] === T_ARRAY) {
+                    continue;
+                }
+
+                return in_array($tokens[$owner]['code'], self::FUNCTION_KEYWORDS, true);
+            }
+
+            if (in_array($code, [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_OPEN_TAG], true)) {
+                return self::startsConstantExpression($phpcsFile, $i, $closurePointer);
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Check whether the statement after a token is a constant, a property, or a static variable.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $boundary The position of the token before the statement, such as a `;` or `{`.
+     * @param int $closurePointer The position of the closure in it.
+     * @return bool True if it is.
+     */
+    private static function startsConstantExpression(File $phpcsFile, int $boundary, int $closurePointer): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        if ($phpcsFile->findNext(T_CONST, ($boundary + 1), $closurePointer) !== false) {
+            return true;
+        }
+
+        $variable = $phpcsFile->findNext(T_VARIABLE, ($boundary + 1), $closurePointer);
+        if ($variable === false) {
+            return false;
+        }
+
+        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($boundary + 1), null, true);
+
+        return Scopes::isOOProperty($phpcsFile, $variable)
+            || ($first !== false && $tokens[$first]['code'] === T_STATIC && $first < $variable
+                && $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($first + 1), null, true) === $variable);
     }
 
     /**

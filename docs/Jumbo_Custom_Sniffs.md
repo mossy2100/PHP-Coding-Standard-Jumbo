@@ -1107,12 +1107,15 @@ extends that sniff.
 - An arrow function captures every outer variable it uses, so `function () { return $x; }`, which doesn't see an outer
   `$x`, would start returning it.
 - A bare `return;` becomes `fn() =>`, which PHP rejects.
+- A closure in a constant expression (PHP 8.5), such as a constant's value, becomes an arrow function, which PHP rejects
+  there.
 
 So a closure is only converted when its `return` has an expression, nothing after the closure continues the expression
 it's in, and every variable in the expression is a parameter, a `use` variable, `$this` or a superglobal. A closure
 nested in the expression counts only its `use` list, and a variable variable or a nested arrow function is never
-treated as safe. A closure that captures a variable by reference is left alone, as by the parent. One with a comment in
-a part the fix would remove is reported, but not fixed.
+treated as safe. A closure that captures a variable by reference is left alone, as by the parent. So is one in a
+constant expression: a constant's value, a property's or parameter's default, an attribute's argument, or a static
+variable's value. One with a comment in a part the fix would remove is reported, but not fixed.
 
 **Auto-fixable:** yes, except for a comment in the way.
 
@@ -1124,6 +1127,11 @@ $double = fn($x) => $x * 2;
 // An outer variable, which an arrow function would capture.
 $read = function () {
     return $outer;
+};
+
+// A constant expression, where an arrow function isn't allowed.
+const DOUBLE = static function (int $x): int {
+    return $x * 2;
 };
 ```
 

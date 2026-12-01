@@ -61,3 +61,40 @@ $q = function () {
     // Why.
     return 3;
 };
+
+// Valid: a closure in a constant expression (PHP 8.5), where an arrow function isn't allowed: a constant's value, in an
+// array or as a named argument to new, a property's and a parameter's default, an attribute's argument, and a static
+// variable's value.
+class ConstantExpressions
+{
+    public const Closure DOUBLE = static function (int $v): int {
+        return $v * 2;
+    };
+    public const array HANDLERS = ['a' => static function (): int {
+        return 1;
+    }, array(static function (): int {
+        return 2;
+    })];
+    public Closure $handler = static function (): int {
+        return 3;
+    };
+
+    #[Hook(static function (): int {
+        return 4;
+    })]
+    public function run(Closure $callback = static function (): int {
+        return 5;
+    }): void {
+        static $cache = static function (): int {
+            return 6;
+        };
+    }
+}
+const HANDLER = new Handler(callback: static function (): int {
+    return 7;
+});
+
+// Invalid: a closure inside one in a constant expression isn't in the constant expression.
+const OUTER = static function (): Closure {
+    return static fn (): int => 8;
+};

@@ -1089,6 +1089,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `PERCS31.Formatting.ExpressionFormat` didn't split a call with one that was too long, or join one that fit.
   `Jumbo.PHP.FunctionCalls` fixed `intval(?)` to `(int) (?)`, which PHP rejects. A placeholder is now read as an
   argument, and `Jumbo.PHP.FunctionCalls` leaves a partial function application alone.
+- **A closure in a constant expression became an arrow function, which PHP rejects, in Jumbo.** PHP 8.5 allows a
+  closure in a constant's value, a property's or parameter's default, an attribute's argument, or a static variable's
+  value, but not an arrow function. `Jumbo.Functions.RequireArrowFunction` now leaves a closure there alone.
 - **An import used only as a typed constant's type was removed, in Jumbo.** `Jumbo.Namespaces.UnusedUses` reported the
   `use` for `Handler` in `public const ?Handler NONE = null;` as unused, and its fix broke the constant. Fixed in
   `slevomat/coding-standard` 8.32.0, which is now the minimum version.

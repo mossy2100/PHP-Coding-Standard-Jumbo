@@ -35,6 +35,8 @@ class RequireArrowFunctionUnitTest extends AbstractSniffTestCase
             74 => 1,
             // A comment the fix would remove: reported, not fixed.
             80 => 1,
+            // A closure inside one in a constant expression.
+            119 => 1,
         ];
     }
 
