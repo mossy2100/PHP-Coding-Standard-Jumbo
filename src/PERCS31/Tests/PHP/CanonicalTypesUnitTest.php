@@ -24,6 +24,9 @@ class CanonicalTypesUnitTest extends AbstractSniffTestCase
             'CanonicalTypesUnitTest.2.inc' => array_fill_keys([18, 19, 20, 23, 24, 25, 26, 29, 30], 1),
             // Doc types: long names and other cases, in each kind of tag, and inside generics.
             'CanonicalTypesUnitTest.3.inc' => [15 => 1, 16 => 2, 17 => 1, 21 => 1, 25 => 1, 26 => 2],
+            // Long names in a declaration: two not imported, one with a class of that name declared in the file, an
+            // enum's backing type, and a cast.
+            'CanonicalTypesUnitTest.4.inc' => [21 => 2, 26 => 1, 29 => 1, 32 => 1],
             default => [
                 // A typed constant, a property, two parameters and a return type, and a cast.
                 23 => 1,

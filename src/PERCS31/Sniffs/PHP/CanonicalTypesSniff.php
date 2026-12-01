@@ -11,6 +11,8 @@ use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
 use PHPCSUtils\Utils\Constants;
+use PHPCSUtils\Utils\Namespaces;
+use PHPCSUtils\Utils\UseStatements;
 use Throwable;
 
 /**
@@ -27,8 +29,11 @@ use Throwable;
  * property, a typed constant and a backed enum's type), and every type in a doc comment, including inside generics, as
  * section 2.5 isn't limited to native types.
  *
- * In a type declaration, `integer $x` declares a class named `integer`, so fixing it to `int` changes the code. PER
- * requires the short name, so the unqualified name is fixed; `\integer` is left alone, as it's deliberate.
+ * In a type declaration, `integer $x` names a class called `integer`, so fixing it to `int` would change the code. Only
+ * an import or a qualified name shows the class is meant, as PHP's own warning says, so an imported name, matched in
+ * any case, and a qualified one such as `\integer` aren't reported. Any other long name in a declaration is reported,
+ * but not fixed, as the class may be in another file of the same namespace, which needs no import. An enum's backing
+ * type can only be `int` or `string`, so a long name there is fixed.
  *
  * A type that PHP_CodeSniffer reads as a keyword, such as `SELF`, `STATIC` or `CALLABLE`, is left to
  * PERCS31.PHP.LowerCaseKeyword, which reports it.
@@ -269,7 +274,7 @@ class CanonicalTypesSniff implements Sniff
 
         $type = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($colon + 1), null, true);
         if ($type !== false) {
-            self::processRange($phpcsFile, $type, $type, 'an enum\'s backing type');
+            self::processRange($phpcsFile, $type, $type, 'an enum\'s backing type', true);
         }
     }
 
@@ -305,9 +310,16 @@ class CanonicalTypesSniff implements Sniff
      * @param int $start The position of the range's first token.
      * @param int $end The position of its last token.
      * @param string $place Where the type is, for the error message.
+     * @param bool $canOnlyBeNative Whether the type can only be PHP's, as an enum's backing type can, so a long name in
+     * it is never a class.
      */
-    private static function processRange(File $phpcsFile, int $start, int $end, string $place): void
-    {
+    private static function processRange(
+        File $phpcsFile,
+        int $start,
+        int $end,
+        string $place,
+        bool $canOnlyBeNative = false,
+    ): void {
         $tokens = $phpcsFile->getTokens();
         for ($i = $start; $i <= $end; $i++) {
             // An attribute's arguments are expressions.
@@ -318,10 +330,48 @@ class CanonicalTypesSniff implements Sniff
 
             $name = $tokens[$i]['content'];
             $expected = self::canonical($name, self::NATIVE_TYPES);
-            if ($expected !== null && self::report($phpcsFile, $i, $name, $expected, $place)) {
+            if ($expected === null) {
+                continue;
+            }
+
+            // A long name may be a class. An import shows it's meant, and otherwise the class may be in another file.
+            $isLongName = isset(self::LONG_NAMES[strtolower($name)]);
+            if ($isLongName && !$canOnlyBeNative && self::isImported($phpcsFile, $i, $name)) {
+                continue;
+            }
+
+            $canFix = !$isLongName || $canOnlyBeNative;
+            if (self::report($phpcsFile, $i, $name, $expected, $place, $canFix)) {
                 $phpcsFile->fixer->replaceToken($i, $expected);
             }
         }
+    }
+
+    /**
+     * Check whether a name is imported by a `use` statement before it, in its namespace. PHP matches an import in any
+     * case.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the name.
+     * @param string $name The name.
+     * @return bool True if it is.
+     */
+    private static function isImported(File $phpcsFile, int $stackPtr, string $name): bool
+    {
+        $namespace = Namespaces::findNamespacePtr($phpcsFile, $stackPtr);
+        $start = $namespace === false ? 0 : $namespace;
+        for ($use = $phpcsFile->findNext(T_USE, $start, $stackPtr); $use !== false;) {
+            if (UseStatements::isImportUse($phpcsFile, $use)) {
+                $aliases = array_keys(UseStatements::splitImportUseStatement($phpcsFile, $use)['name']);
+                if (in_array(strtolower($name), array_map(strtolower(...), $aliases), true)) {
+                    return true;
+                }
+            }
+
+            $use = $phpcsFile->findNext(T_USE, ($use + 1), $stackPtr);
+        }
+
+        return false;
     }
 
     /**
@@ -381,12 +431,25 @@ class CanonicalTypesSniff implements Sniff
      * @param string $name The name, as written.
      * @param string $expected Its canonical spelling.
      * @param string $place Where the type is, for the message.
+     * @param bool $canFix Whether it can be fixed.
      * @return bool True if it's to be fixed now.
      */
-    private static function report(File $phpcsFile, int $stackPtr, string $name, string $expected, string $place): bool
-    {
+    private static function report(
+        File $phpcsFile,
+        int $stackPtr,
+        string $name,
+        string $expected,
+        string $place,
+        bool $canFix = true,
+    ): bool {
         if (isset(self::LONG_NAMES[strtolower($name)])) {
             $error = 'Use the short type name "%s", not "%s", in %s';
+            if (!$canFix) {
+                $error .= '. If "%s" is a class, import it or write its qualified name';
+                $phpcsFile->addError($error, $stackPtr, self::CODE_LONG_NAME, [$expected, $name, $place, $name]);
+
+                return false;
+            }
 
             return $phpcsFile->addFixableError($error, $stackPtr, self::CODE_LONG_NAME, [$expected, $name, $place]);
         }

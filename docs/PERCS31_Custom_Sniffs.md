@@ -2770,7 +2770,7 @@ Requires the canonical spelling of a type, wherever it's written. This replaces 
 `PSR12.Keywords.ShortFormTypeKeywords`, and, in Jumbo, `SlevomatCodingStandard.TypeHints.LongTypeHints`.
 
 - **The short name** (`LongName`): `boolean`, `integer`, `double` and `binary` are fixed to `bool`, `int`, `float` and
-  `string`.
+  `string`, except in a declaration (see below).
 - **Lower case** (`NotLowerCase`): PHP's own types, such as `INT`, `Bool` or `NULL`, are lowered. A class name is left
   alone. In a doc comment, `resource` and `scalar` count too, as in php-cs-fixer's `phpdoc_types`.
 
@@ -2779,9 +2779,13 @@ property, a typed constant and a backed enum's type), and every type in a doc co
 `@property`, `@method` and the rest), including inside generics. A doc comment's types are all fixed at once, and only
 the types change; the rest of the comment is kept as written.
 
-In a type declaration, `integer $x` declares a class named `integer`, so fixing it to `int` changes the code. As PER
-requires the short name, the unqualified name is fixed, and `\integer` is left alone, as it's deliberate. A type that
-PHP_CodeSniffer reads as a keyword, such as `SELF`, `STATIC` or `CALLABLE`, is left to
+In a type declaration, `integer $x` names a class called `integer`, so fixing it to `int` would change the code. Only
+an import or a qualified name shows the class is meant, as PHP's own warning says, so an imported name, matched in any
+case, and a qualified one such as `\integer` aren't reported. Any other long name in a declaration is reported, but not
+fixed, as the class may be in another file of the same namespace, which needs no import. An enum's backing type can
+only be `int` or `string`, so a long name there is fixed.
+
+A type that PHP_CodeSniffer reads as a keyword, such as `SELF`, `STATIC` or `CALLABLE`, is left to
 [`PERCS31.PHP.LowerCaseKeyword`](#percs31phplowercasekeyword), which reports it. A binary string's prefix, as in
 `b'abc'`, isn't a cast.
 
@@ -2792,7 +2796,7 @@ names as casts. The inherited sniffs each cover part: the Generic sniff doesn't 
 enum's type, the PSR-12 sniff only knows `(boolean)` and `(integer)`, Slevomat's TypeCast deletes a `(binary)` cast,
 which is an alias of `(string)`, and its LongTypeHints only knows `integer` and `boolean` in doc comments.
 
-**Auto-fixable:** yes.
+**Auto-fixable:** yes, except a long name in a declaration.
 
 **Good:**
 

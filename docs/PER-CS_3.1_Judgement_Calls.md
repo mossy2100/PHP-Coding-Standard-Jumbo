@@ -665,6 +665,35 @@ instead.
 
 ---
 
+### Long Type Names in a Declaration
+
+**Issue:** [Section 2.5](https://www.php-fig.org/per/coding-style/#25-keywords-and-types) says:
+
+> Short form of type keywords MUST be used i.e. `bool` instead of `boolean`, `int` instead of `integer` etc.
+
+In a declaration, PHP reads `integer` as a class name, so `function foo(integer $a)` asks for an object of a class
+called `integer`, not an `int`. It's unclear whether it's a type keyword there.
+
+**Decision:** `boolean`, `integer`, `double`, and `binary`, in any case, are reported in a declaration, but not fixed.
+One that's imported, by its name or an alias, or qualified, as in `\integer`, isn't reported. An enum's backing type
+is fixed, as it can only be `int` or `string`.
+
+```php
+use Vendor\Money\double;
+
+function total(double $amount): integer // Only integer is reported.
+{
+    // ...
+}
+```
+
+**Why:** A long name in a declaration is nearly always a slip for the short one. PHP itself warns that `integer` "will
+be interpreted as a class name. Did you mean "int"?", and only an import or a qualified name silences it, so those two
+show the class is meant. The fix isn't safe, as the class may be in another file of the same namespace, which needs no
+import.
+
+---
+
 ## 2.6 Trailing Commas
 
 ### Which Lists

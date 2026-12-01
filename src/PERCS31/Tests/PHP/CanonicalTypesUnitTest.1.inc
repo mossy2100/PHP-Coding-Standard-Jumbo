@@ -72,7 +72,7 @@ enum Upper: STRING
 
 enum Mixed: Int {}
 
-// Long names: an unqualified one is fixed, a fully qualified one is left alone, as it's deliberate.
+// Long names: an unqualified one may be a class, so it's reported but not fixed. A fully qualified one is left alone.
 final class LongNames
 {
     public integer $count = 0;

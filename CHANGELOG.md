@@ -699,8 +699,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   a cast, every native type declaration, and every type in a doc comment, including inside generics. `boolean`,
   `integer`, `double` and `binary` are reported as `LongName`, and fixed to `bool`, `int`, `float` and `string`. PHP's
   own types in another case, such as `INT` or `Mixed`, are reported as `NotLowerCase`, and lowered. Both are new for
-  doc types in PERCS31, and long names are new in declarations, where `integer $x` is now fixed to `int $x`. It
-  replaces `PERCS31.PHP.LowerCaseType` and `PERCS31.PHP.TypeCast` (see Removed).
+  doc types in PERCS31, and long names are new in declarations. There, `integer $x` names a class, so a long name is
+  reported but not fixed, and one that's imported, or qualified as in `\integer`, isn't reported. It replaces
+  `PERCS31.PHP.LowerCaseType` and `PERCS31.PHP.TypeCast` (see Removed).
 - **Invisible characters, in Jumbo (breaking).** The new `Jumbo.PHP.DisallowInvisibleCharacters` reports any
   invisible or non-printable character except a space and a line feed, such as a tab, a no-break or zero-width space,
   or a bidirectional control, as `InvisibleCharacter`. In a string it's fixed to an escape, such as `\u{00A0}`, and in
