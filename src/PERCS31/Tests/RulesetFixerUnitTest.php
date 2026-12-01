@@ -812,9 +812,10 @@ class RulesetFixerUnitTest extends TestCase
 
     /**
      * Test that a CRLF in a string, after an LF first line, is an error, with no warning that the file has mixed line
-     * endings, and that phpcbf converts it to LF. Generic.Files.LineEndings only looked at the first line.
+     * endings, and that phpcbf escapes its CR, so the value doesn't change. A CRLF before a nowdoc's closing marker
+     * isn't part of the value, so it becomes LF. Generic.Files.LineEndings only looked at the first line.
      */
-    public function testCrlfInStringAfterLfFirstLineIsFixed(): void
+    public function testCrlfInStringAfterLfFirstLineIsEscaped(): void
     {
         $source = "<?php\n\n\$a = 'x\r\ny';\n\$b = <<<'EOT'\n    x\r\n    EOT;\n";
         $file = $this->copyToTempFile(null, $source);
@@ -832,7 +833,7 @@ class RulesetFixerUnitTest extends TestCase
         $code = 'PERCS31.Files.LineEndings.InvalidEOLChar';
 
         $this->assertSame(["3 error {$code}", "6 error {$code}"], $reports, $result['output']);
-        $this->assertSame(str_replace("\r\n", "\n", $source), $fixed);
+        $this->assertSame("<?php\n\n\$a = \"x\\r\ny\";\n\$b = <<<'EOT'\n    x\n    EOT;\n", $fixed);
     }
 
     #endregion
