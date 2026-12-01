@@ -12,13 +12,14 @@ use PHP_CodeSniffer\Sniffs\Sniff;
 /**
  * Requires a control structure's header on one line if it fits, and split over lines if it doesn't.
  *
- * It covers `if`, `elseif`, `while`, including a `do`-`while`'s, `foreach`, `for`, `switch` and `match`:
+ * It covers `if`, `elseif`, `while`, including a `do`-`while`'s, `foreach`, `for`, `switch`, `match` and `catch`:
  * - A header split over lines is joined if the whole resulting line fits: the text before the opening parenthesis, the
  *   joined header, and the text after the closing parenthesis on its line, such as ` {`. So the fix never creates a
  *   line that's too long. See SingleLineHelper for the headers that are never joined, such as one with a comment.
  * - A header on one line too long for the line length is split. The condition goes on its own line after the `(`,
  *   indented once, and the `)` starts the next line, level with the keyword's line, as PER Coding Style 3.1, section 5,
- *   shows. A `for` header's expressions go on a line each.
+ *   shows. A `for` header's expressions go on a line each, and so do a multi-catch's types, each after the first
+ *   starting with its `|`, which has no space around it when joined.
  *
  * The condition itself is left as it is. PERCS31.Formatting.ExpressionFormat splits it further, if it's still too long
  * on its own line, and PERCS31.ControlStructures.ControlStructureSpacing checks the rest of the split layout, such as a
@@ -44,7 +45,7 @@ class HeaderLayoutSniff implements Sniff
      */
     public function register(): array
     {
-        return [T_IF, T_ELSEIF, T_WHILE, T_FOREACH, T_FOR, T_SWITCH, T_MATCH];
+        return [T_IF, T_ELSEIF, T_WHILE, T_FOREACH, T_FOR, T_SWITCH, T_MATCH, T_CATCH];
     }
 
     /**
@@ -70,6 +71,11 @@ class HeaderLayoutSniff implements Sniff
         $collapsed = SingleLineHelper::collapse($phpcsFile, $openPtr, $closePtr, $this->maxLineLength);
         if ($collapsed === null) {
             return;
+        }
+
+        // A multi-catch's types are a union, which has no space around its `|`.
+        if ($tokens[$stackPtr]['code'] === T_CATCH) {
+            $collapsed = (string) preg_replace('/\s*\|\s*/', '|', $collapsed);
         }
 
         $fix = $phpcsFile->addFixableError(
@@ -122,6 +128,16 @@ class HeaderLayoutSniff implements Sniff
                 $next = $phpcsFile->findNext(T_WHITESPACE, ($i + 1), $closePtr, true);
                 if ($tokens[$i]['code'] === T_SEMICOLON && $next !== false) {
                     self::setGap($phpcsFile, $i, $next, $innerBreak);
+                }
+            }
+        }
+
+        // A multi-catch's types go on a line each, each after the first starting with its `|`.
+        if ($tokens[$stackPtr]['code'] === T_CATCH) {
+            for ($i = ($first + 1); $i < $closePtr; $i++) {
+                $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($i - 1), $openPtr, true);
+                if ($tokens[$i]['content'] === '|' && $previous !== false) {
+                    self::setGap($phpcsFile, $previous, $i, $innerBreak);
                 }
             }
         }

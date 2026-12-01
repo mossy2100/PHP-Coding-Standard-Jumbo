@@ -51,6 +51,12 @@ class HeaderLayoutUnitTest extends AbstractSniffTestCase
             119 => 1,
             123 => 1,
             128 => 1,
+            // catch: split but fits, twice, then too long, with a variable, with one type, and with none.
+            140 => 1,
+            144 => 1,
+            149 => 1,
+            151 => 1,
+            153 => 1,
         ];
     }
 

@@ -846,17 +846,18 @@ $speed = 0;// Not moving.
 ## Jumbo.ControlStructures.HeaderLayout
 
 Requires a control structure's header on one line if it fits, and split over lines if it doesn't. It covers `if`,
-`elseif`, `while`, including a `do`-`while`'s, `foreach`, `for`, `switch` and `match`.
+`elseif`, `while`, including a `do`-`while`'s, `foreach`, `for`, `switch`, `match` and `catch`.
 
 **Why:** PER allows either layout for a header that fits on one line, so joining one is an extra rule, in Jumbo only.
 For one that doesn't fit, PER shows the layout but no sniff produces it. A header split over lines is also often left
 over after `PERCS31.Formatting.ExpressionFormat` joins the array inside it.
 
 - **A header split over lines** is joined if the whole resulting line, up to and including ` {`, fits within
-  `maxLineLength`. A header with a comment, heredoc, multi-line string or brace body is left alone. Reported as
-  `ShouldBeSingleLine`.
+  `maxLineLength`. A header with a comment, heredoc, multi-line string or brace body is left alone. A multi-catch's
+  types are joined with no space around the `|`. Reported as `ShouldBeSingleLine`.
 - **A header on one line that's too long** is split. Its condition goes on its own line after the `(`, indented once,
-  and `) {` goes on the next line, level with the keyword's line. A `for` header's expressions go on a line each.
+  and `) {` goes on the next line, level with the keyword's line. A `for` header's expressions go on a line each, and a
+  multi-catch's types do too, each after the first starting with its `|`, and the variable on the last type's line.
   Reported as `ShouldBeMultiLine`.
 
 The condition itself isn't changed. If it's still too long on its own line,
@@ -877,6 +878,16 @@ if (
 ) {
     return true;
 }
+
+try {
+    // ...
+} catch (
+    InvalidArgumentException
+    |UnexpectedValueException
+    |Vendor\Package\Exceptions\VeryLongExceptionNameThatPushesTheLinePastTheLimit $e
+) {
+    // ...
+}
 ```
 
 **Bad:**
@@ -884,6 +895,14 @@ if (
 ```php
 foreach (
     [$m->inv(), $m->pow(-1)] as $inverse
+) {
+    // ...
+}
+
+try {
+    // ...
+} catch (
+    \RuntimeException $e
 ) {
     // ...
 }

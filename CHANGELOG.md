@@ -587,8 +587,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   or variable variable in the function, no closure or arrow function using the name, and the new name not taken.
   Superglobals such as `$_GET` are exempt.
 - **`Jumbo.ControlStructures.HeaderLayout` (breaking).** Requires a control structure's header on one line if it fits,
-  and split over lines if it doesn't, with its condition on its own line after the `(`, and a `for` header's
-  expressions on a line each. It covers `if`, `elseif`, `while`, `foreach`, `for`, `switch` and `match`. Auto-fixable.
+  and split over lines if it doesn't, with its condition on its own line after the `(`, a `for` header's expressions on
+  a line each, and a multi-catch's types on a line each. It covers `if`, `elseif`, `while`, `foreach`, `for`, `switch`,
+  `match` and `catch`. Auto-fixable.
 - **`PERCS31.WhiteSpace.ArrowSpacing` (breaking).** Requires one space before and after `=>` in a `match` arm, so arms
   aren't aligned, and at least one in an array. No stock sniff checks these. Jumbo requires exactly one in an array too,
   so array arrows are never aligned, and in a `yield`, which PER Coding Style 3.1 leaves undefined. Auto-fixable.

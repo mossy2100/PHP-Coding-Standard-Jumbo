@@ -122,3 +122,32 @@ $label = match (
 if ($this->someVeryLongRepositoryName->findEverythingMatchingTheseCriteria($firstCriterion, $secondCriterion)) {
     echo $a;
 }
+
+// catch: split but fits, so joined, with no space around a multi-catch's |. Too long, so split, one type per line.
+try {
+    run();
+} catch (\Exception $e) {
+    run();
+} catch (LogicException|RuntimeException $e) {
+    run();
+} catch (
+    VeryLongNamespace\SomeVeryLongLogicExceptionName
+    |VeryLongNamespace\SomeVeryLongRuntimeExceptionName
+    |Custom $e
+) {
+    run();
+} catch (
+    VeryLongNamespace\SomeVeryLongLogicExceptionName\ThatGoesOnAndOn\AndOnForeverAndEverAndEverAndEverAgainAndMore $e
+) {
+    run();
+} catch (
+    VeryLongNamespace\SomeVeryLongLogicExceptionName\ThatGoesOnAndOnAndOn
+    |VeryLongNamespace\SomeVeryLongOneMoreAgain
+) {
+    run();
+} catch (
+    // A comment, so it isn't joined.
+    \Error $e
+) {
+    run();
+}
