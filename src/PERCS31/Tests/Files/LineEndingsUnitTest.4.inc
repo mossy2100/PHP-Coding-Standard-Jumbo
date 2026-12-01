@@ -1,0 +1,1 @@
+<?php// Every line ends in CR, so the file is reported once, on line 1, and every line is fixed.$a = 'xy';

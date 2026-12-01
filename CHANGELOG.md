@@ -703,8 +703,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   reported but not fixed, and one that's imported, or qualified as in `\integer`, isn't reported. It replaces
   `PERCS31.PHP.LowerCaseType` and `PERCS31.PHP.TypeCast` (see Removed).
 - **Invisible characters, in Jumbo (breaking).** The new `Jumbo.PHP.DisallowInvisibleCharacters` reports any
-  invisible or non-printable character except a space and a line feed, such as a tab, a no-break or zero-width space,
-  or a bidirectional control, as `InvisibleCharacter`. In a string it's fixed to an escape, such as `\u{00A0}`, and in
+  invisible or non-printable character except a space, a line feed and a carriage return, which
+  `PERCS31.Files.LineEndings` checks, such as a tab, a no-break or zero-width space, or a bidirectional control, as
+  `InvisibleCharacter`. In a string it's fixed to an escape, such as `\u{00A0}`, and in
   code or a comment to a space, or removed if it has no width. In a name or inline HTML it's reported only. Set
   `allowTabs` to allow a tab outside a string.
 - **Short echo tags, in Jumbo (breaking).** `Jumbo.PHP.EmbeddedPhp` now reports a semicolon before a short echo tag's
@@ -1141,8 +1142,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   of the line it ends.
 - **A CRLF line ending after the first line.** `Generic.Files.LineEndings` only checked the file's first line ending,
   so a CRLF after it in a string, a heredoc or markup wasn't reported or fixed, only warned about as mixed line endings.
-  The new `PERCS31.Files.LineEndings` replaces it, reporting each line that ends in CRLF, and fixing it to LF.
-  Reference its `InvalidEOLChar` code instead of `Generic.Files.LineEndings.InvalidEOLChar`.
+  The new `PERCS31.Files.LineEndings` replaces it. A file that's all CR or all CRLF is still reported once and
+  converted whole. In a file with a mix, each CR is reported: in code it's fixed to LF, in a string's value it becomes
+  a `\r` escape, so the value doesn't change, and in markup it isn't fixed. Reference its `InvalidEOLChar` code
+  instead of `Generic.Files.LineEndings.InvalidEOLChar`.
 - **A comment after the last trait `use`.** `use A; // Why.` as the last thing in a class was reported as missing a
   blank line after it, and `phpcbf` failed, as two fixes undid each other. A comment at the end of the line now belongs
   to the `use`. The check moves from `PSR12.Traits.UseDeclaration.NoBlankLineAfterUse` to

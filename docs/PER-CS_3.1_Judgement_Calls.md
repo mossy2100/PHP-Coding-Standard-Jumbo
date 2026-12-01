@@ -417,6 +417,35 @@ person.
 
 ---
 
+## 2.2 Files
+
+### Line Endings in a Value
+
+**Issue:** [Section 2.2](https://www.php-fig.org/per/coding-style/#22-files) says:
+
+> All PHP files MUST use the Unix LF (linefeed) line ending only.
+
+A line break inside a string, a heredoc or markup is part of the value, so removing its CR changes what the code does.
+The spec doesn't say whether such a line ending is fixed.
+
+**Decision:** It depends on the file:
+
+| File                                   | Outside a value       | In a string's value       | In markup          |
+| -------------------------------------- | --------------------- | ------------------------- | ------------------ |
+| Only CRs, or only CRLF pairs           | Fixed to LF           | Fixed to LF               | Fixed to LF        |
+| A mix                                  | Each CR fixed to LF   | Each CR escaped as `\r`   | Each CR, no fix    |
+
+A file with a mix gets an error for each CR. A single-quoted string or a nowdoc becomes double-quoted, or a heredoc,
+to hold the escape. The line breaks after a heredoc's opening marker and before its closing one aren't part of its
+value, and nor is one inside an interpolated expression, so they're fixed as code.
+
+**Why:** A file saved with one kind of line ending throughout was saved that way by an editor or a checkout, so the
+line endings in its strings were never meant either. In a file with a mix, one that differs from the rest may be meant,
+so the escape keeps the value, and shows the CR. Markup can't hold an escape, and its output may need CRLF, as CSV,
+iCalendar or an email does, so the author decides.
+
+---
+
 ## 2.3 Lines
 
 ### Line Length

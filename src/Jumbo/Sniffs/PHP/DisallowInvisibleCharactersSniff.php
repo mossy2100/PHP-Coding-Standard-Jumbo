@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\PHP;
 
 use IntlChar;
+use PERCS31\Helpers\StringLiteralHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -14,20 +15,20 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * Such a character can hide what code does: a bidirectional control can make code read differently from how it runs
  * ("Trojan Source"), and a zero-width or no-break space looks like nothing, or like a space. What counts, by Unicode
- * category: control characters (`Cc`) except a line feed, such as a tab, carriage return or NUL; format characters
+ * category: control characters (`Cc`) except a line feed or a carriage return, such as a tab or NUL; format characters
  * (`Cf`), such as a zero-width space or joiner, a soft hyphen, a byte order mark and the bidirectional controls; and
  * separators (`Zs`, `Zl`, `Zp`) except a space, such as a no-break or em space. A byte order mark at the very start of
- * the file is left to Generic.Files.ByteOrderMark.
+ * the file is left to Generic.Files.ByteOrderMark. A carriage return is left to PERCS31.Files.LineEndings, which
+ * checks every one, as PHP reads it as a line break.
  *
  * The fix depends on where the character is:
- * - In a double-quoted string or a heredoc, it's rewritten as an escape (`\t`, `\r`, `\v`, `\f`, `\e`, `\0`, `\x1F`
+ * - In a double-quoted string or a heredoc, it's rewritten as an escape (`\t`, `\v`, `\f`, `\e`, `\0`, `\x1F`
  *   or `\u{00A0}`), which keeps the value and makes the character visible. One inside or straight after an
  *   interpolated variable isn't fixed, as the escape could change what's interpolated.
  * - A single-quoted string on one line, or a nowdoc, can't hold an escape, so it becomes a double-quoted string or a
  *   heredoc, if it has no `$` or `\` that would then mean something. Otherwise it's reported only.
  * - In code or a comment, it becomes a space, or is removed if it has no width (a format character). A tab becomes
- *   spaces to the next tab stop, as Generic.WhiteSpace.DisallowTabIndent's fix does, and a carriage return before a
- *   line feed is removed, as the line endings sniff's fix does.
+ *   spaces to the next tab stop, as Generic.WhiteSpace.DisallowTabIndent's fix does.
  * - In a name, such as a variable's, or in inline HTML, it's reported only, as a fix would change the name or the
  *   output.
  *
@@ -42,21 +43,15 @@ class DisallowInvisibleCharactersSniff implements Sniff
     public const string CODE_INVISIBLE_CHARACTER = 'InvisibleCharacter';
 
     /**
-     * The characters checked: control, format and separator characters, except a line feed and a space.
+     * The characters checked: control, format and separator characters, except a line feed, a carriage return and a
+     * space.
      */
-    private const string PATTERN = '/(?![\n ])[\p{Cc}\p{Cf}\p{Z}]/u';
+    private const string PATTERN = '/(?![\r\n ])[\p{Cc}\p{Cf}\p{Z}]/u';
 
     /**
      * The control characters checked, for text that isn't valid UTF-8.
      */
-    private const string BYTE_PATTERN = '/[\x00-\x09\x0B-\x1F\x7F]/';
-
-    /**
-     * The escapes for control characters that have a letter.
-     *
-     * @var array<string, string>
-     */
-    private const array LETTER_ESCAPES = ["\t" => '\t', "\r" => '\r', "\v" => '\v', "\f" => '\f', "\e" => '\e'];
+    private const string BYTE_PATTERN = '/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F]/';
 
     /**
      * The names of the control characters most often found, which have no Unicode name, only an alias.
@@ -68,7 +63,6 @@ class DisallowInvisibleCharactersSniff implements Sniff
         0x09 => 'CHARACTER TABULATION',
         0x0B => 'LINE TABULATION',
         0x0C => 'FORM FEED',
-        0x0D => 'CARRIAGE RETURN',
         0x1B => 'ESCAPE',
         0x7F => 'DELETE',
     ];
@@ -213,7 +207,7 @@ class DisallowInvisibleCharactersSniff implements Sniff
 
     /**
      * Fix code or a comment: each character becomes a space, or is removed if it has no width. A tab becomes spaces
-     * to the next tab stop, and a carriage return before a line feed is removed.
+     * to the next tab stop.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the token.
@@ -227,18 +221,16 @@ class DisallowInvisibleCharactersSniff implements Sniff
         $fixed = '';
         $chars = preg_split('//u', $content, -1, PREG_SPLIT_NO_EMPTY);
         $chars = is_array($chars) ? $chars : str_split($content);
-        foreach ($chars as $index => $char) {
+        foreach ($chars as $char) {
             $replacement = $char;
             if ($char === "\t" && !$this->allowTabs) {
                 $replacement = str_repeat(' ', $tabWidth - (($column - 1) % $tabWidth));
-            } elseif ($char === "\r") {
-                $replacement = ($chars[($index + 1)] ?? '') === "\n" ? '' : "\n";
             } elseif ($char !== "\t" && self::findCharacters($char) !== []) {
                 $replacement = preg_match('/\p{Cf}/u', $char) === 1 ? '' : ' ';
             }
 
             $fixed .= $replacement;
-            $column = $replacement === "\n" || $char === "\n" ? 1 : $column + mb_strlen($replacement);
+            $column = $char === "\n" ? 1 : $column + mb_strlen($replacement);
         }
 
         return $fixed;
@@ -268,7 +260,7 @@ class DisallowInvisibleCharactersSniff implements Sniff
             }
 
             $body = str_replace('"', '\"', $body);
-            $escaped = self::escape($body, array_keys(self::findCharacters($body)), false);
+            $escaped = StringLiteralHelper::escapeCharacters($body, array_keys(self::findCharacters($body)), false);
 
             return [substr($content, 0, $prefix) . "\"{$escaped}\"", array_keys($characters)];
         }
@@ -281,7 +273,7 @@ class DisallowInvisibleCharactersSniff implements Sniff
             }
         }
 
-        return [self::escape($content, $fixable, true), $fixable];
+        return [StringLiteralHelper::escapeCharacters($content, $fixable, true), $fixable];
     }
 
     /**
@@ -308,7 +300,10 @@ class DisallowInvisibleCharactersSniff implements Sniff
             }
         }
 
-        return [self::escape($content, array_keys($characters), false), array_keys($characters)];
+        return [
+            StringLiteralHelper::escapeCharacters($content, array_keys($characters), false),
+            array_keys($characters),
+        ];
     }
 
     /**
@@ -362,55 +357,6 @@ class DisallowInvisibleCharactersSniff implements Sniff
         }
 
         return strlen($character) > 1 && preg_match('/\$[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*$/', $unescaped) === 1;
-    }
-
-    /**
-     * Rewrite characters as escapes.
-     *
-     * @param string $content The text.
-     * @param list<int> $offsets The byte offsets of the characters to rewrite.
-     * @param bool $checkBackslashes Whether a backslash before a character may be written as one, so it needs
-     * escaping too: in a double-quoted string or a heredoc, `\` then a tab is a backslash and a tab.
-     * @return string The text with escapes.
-     */
-    private static function escape(string $content, array $offsets, bool $checkBackslashes): string
-    {
-        rsort($offsets);
-        foreach ($offsets as $offset) {
-            $character = (string) mb_substr(substr($content, $offset), 0, 1);
-            $escape = self::escapeFor($character, $content[($offset + strlen($character))] ?? '');
-            if ($checkBackslashes && (strspn(strrev(substr($content, 0, $offset)), '\\') % 2) === 1) {
-                $escape = "\\{$escape}";
-            }
-
-            $content = substr($content, 0, $offset) . $escape . substr($content, ($offset + strlen($character)));
-        }
-
-        return $content;
-    }
-
-    /**
-     * Get the escape for a character in a double-quoted string.
-     *
-     * @param string $character The character.
-     * @param string $next The byte after it, as `\0` before an octal digit would read it.
-     * @return string The escape.
-     */
-    private static function escapeFor(string $character, string $next): string
-    {
-        if (isset(self::LETTER_ESCAPES[$character])) {
-            return self::LETTER_ESCAPES[$character];
-        }
-
-        if ($character === "\0") {
-            return preg_match('/[0-7]/', $next) === 1 ? '\x00' : '\0';
-        }
-
-        if (strlen($character) === 1) {
-            return sprintf('\x%02X', ord($character));
-        }
-
-        return sprintf('\u{%04X}', mb_ord($character));
     }
 
     /**

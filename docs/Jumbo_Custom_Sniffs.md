@@ -1420,26 +1420,27 @@ return $this->__tostring();
 
 ## Jumbo.PHP.DisallowInvisibleCharacters
 
-Disallows any invisible or non-printable character except a space and a line feed, as `InvisibleCharacter`. By
-Unicode category, that's:
+Disallows any invisible or non-printable character except a space, a line feed and a carriage return, as
+`InvisibleCharacter`. By Unicode category, that's:
 
-- Control characters (`Cc`) except a line feed: a tab, carriage return, form feed, NUL and the rest.
+- Control characters (`Cc`) except a line feed and a carriage return: a tab, form feed, NUL and the rest.
 - Format characters (`Cf`): a zero-width space, joiner or non-joiner, a soft hyphen, a byte order mark inside the
   file, and the bidirectional controls used in "Trojan Source" attacks.
 - Separators (`Zs`, `Zl`, `Zp`) except a space: a no-break, thin or em space, and the line and paragraph separators.
 
-A byte order mark at the very start of the file is left to `Generic.Files.ByteOrderMark`.
+A byte order mark at the very start of the file is left to `Generic.Files.ByteOrderMark`, and a carriage return to
+[`PERCS31.Files.LineEndings`](PERCS31_Custom_Sniffs.md#percs31fileslineendings), which checks every one.
 
 **The fix depends on where the character is:**
 
-- **A double-quoted string or a heredoc:** an escape, such as `\t`, `\r`, `\0`, `\x1F` or `\u{00A0}`, which keeps the
+- **A double-quoted string or a heredoc:** an escape, such as `\t`, `\0`, `\x1F` or `\u{00A0}`, which keeps the
   value. One inside or straight after an interpolated variable is reported only.
 - **A single-quoted string or a nowdoc:** these can't hold an escape, so the string becomes double-quoted, or the
   nowdoc a heredoc, if it has no `$` or `\` that would then mean something. Otherwise it's reported only, as is a
   single-quoted string over several lines.
 - **Code or a comment:** a space, or nothing for a character with no width (a format character). A tab becomes spaces
-  to the next tab stop, and a carriage return before a line feed is removed, so the fixes agree with
-  `Generic.WhiteSpace.DisallowTabIndent` and the line endings sniff, which report some of the same characters.
+  to the next tab stop, so the fix agrees with `Generic.WhiteSpace.DisallowTabIndent`, which reports some of the same
+  tabs.
 - **A name or inline HTML:** reported only, as a fix would change the name, or the output.
 
 **Why:** an invisible character can hide what code does. A bidirectional control can make code read differently from

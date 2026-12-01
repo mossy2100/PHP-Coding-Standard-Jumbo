@@ -27,7 +27,7 @@ sniff that conflicts with PER Coding Style. Each section gives the reason.
 | `PERCS31.Files.DeclareStatement`                           | No spaces in `declare(...)`, with one directive or several              | Yes     |
 | `PERCS31.Files.Encoding`                                   | A file is encoded in UTF-8                                              | No      |
 | `PERCS31.Files.FileHeader`                                 | The file header, allowing `<?php declare(...) ?>` above markup          | Yes     |
-| `PERCS31.Files.LineEndings`                                | Every line ends in LF, in strings and markup too                        | Yes     |
+| `PERCS31.Files.LineEndings`                                | Every line ends in LF, with a CR in a value escaped                     | Mostly  |
 | `PERCS31.Formatting.AfterClosingBrace`                     | No statement after a `}`, or comment after a class's or function's      | Partly  |
 | `PERCS31.Formatting.DisallowMultipleStatements`            | One statement per line, allowing `{ get; set; }`                        | Yes     |
 | `PERCS31.Formatting.EmptyBody`                             | An empty class, function, closure or anonymous class body is `{}`       | Yes     |
@@ -1369,13 +1369,38 @@ The parent only compares the line ending found on the file's first line. When th
 passed, with only PHP_CodeSniffer's warning that the file has mixed line endings. One after code or a comment was
 reported as trailing white space, but one in a string, a heredoc or markup wasn't reported or fixed at all.
 
-When the first line ends in CRLF, the parent reports the file once, on line 1. Otherwise, each line that ends in CRLF is
-reported, as `InvalidEOLChar`, wherever it is. The ruleset turns off `Internal.LineEndings.Mixed`, as each line is
-reported instead. A CRLF after code or a comment also gets `Squiz.WhiteSpace.SuperfluousWhitespace.EndLine`, as that
-sniff sees the CR as trailing white space.
+A file whose line endings are all CR, or all CRLF, was saved that way by an editor or a checkout, so a line ending in
+one of its strings was never meant either. The parent reports it once, on line 1, and converts every line ending,
+strings included.
 
-**Auto-fixable:** yes. Each CRLF becomes LF, in a string or heredoc too, as the parent's fix does for a file that's
-CRLF throughout.
+In a file with a mix, each CR is reported, as `InvalidEOLChar`, wherever it is:
+
+- **Code or a comment:** a CRLF loses its CR, and a CR alone becomes an LF, so the lines don't join. PHP reads a CR
+  alone as a line break, so it ends a `//` comment.
+- **A string's value:** the CR may be meant, so it becomes a `\r` escape, which keeps the value. A CRLF keeps its LF,
+  so the line break stays. A single-quoted string becomes double-quoted, and a nowdoc a heredoc, re-escaped as needed.
+  The line break after a heredoc's opening marker, the one before its closing marker, and one inside an interpolated
+  expression aren't part of the value, so they're fixed as code. A string inside an interpolated expression is a value
+  again.
+- **Markup outside the PHP tags:** reported only. The output may need CRLF, as CSV, iCalendar or an email does.
+
+The ruleset turns off `Internal.LineEndings.Mixed`, as each CR is reported instead. A CRLF after code or a comment also
+gets `Squiz.WhiteSpace.SuperfluousWhitespace.EndLine`, as that sniff sees the CR as trailing white space.
+
+**Auto-fixable:** yes, except in markup.
+
+**Good:**
+
+```php
+$header = "Name,Total\r\n";
+```
+
+**Bad**, in a file whose other lines end in LF, with a CRLF line break inside the string:
+
+```php
+$header = "Name,Total
+";
+```
 
 ---
 
