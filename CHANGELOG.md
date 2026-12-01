@@ -15,8 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `print`, `throw` or `yield` (`InStatement`), or inside any other expression, as in `$a = $b = foo();`
   (`InExpression`). Each can be turned off, with `checkInCondition`, `checkInWhileCondition`, `checkInStatement` and
   `checkInExpression`. An assignment to a plain variable that's the whole condition, or its leftmost operand, of an
-  `if`, `switch` or `match` is moved to a statement before it, and a chain that's a whole statement is split, where
-  every target but the first is a plain variable. It replaces `Generic.CodeAnalysis.AssignmentInCondition` and
+  `if`, `switch` or `match` is moved to a statement before it, so is one to a plain variable after a keyword that
+  starts its statement, as in `return $total = 5;`, and a chain that's a whole statement is split, where every target
+  but the first is a plain variable. It replaces `Generic.CodeAnalysis.AssignmentInCondition` and
   `Squiz.PHP.DisallowMultipleAssignments`, which have no fix, and both reported an assignment in an `if` condition.
   Change any reference to them, or to their codes, to the new sniff and codes.
 - **One import per `use` statement is fixed, in Jumbo.** The new `Jumbo.Namespaces.OneImportPerStatement` splits a

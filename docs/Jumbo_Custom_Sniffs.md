@@ -1330,7 +1330,13 @@ its own code, as `while ($line = fgets($handle))` is an idiom some projects allo
   first is a plain variable, so reading it again gives the value assigned, as a property can go through a hook or
   `__set()`. The first target is a variable, or a property read through names only, so nothing in it runs before the
   value where it ran after. There's no comment between the targets.
-- `InWhileCondition` and `InStatement` aren't fixed.
+- `InStatement`: the assignment moves to a statement before, leaving its variable in its place, so
+  `return $total = 5;` becomes `$total = 5;`, then `return $total;`. It's the first thing after the keyword, so it
+  always runs, and runs first. That's done only where the keyword starts a statement of its own line, ending with `;`,
+  so not `$x = yield $v = 1;` or a `match` arm's `throw`; the target is a plain variable, so reading it again gives the
+  value assigned; the value ends at the `;`, or at a comma in `echo`, not at `and`, `or` or `xor`; it's a plain `=`,
+  not `= &`; and there's no comment in it.
+- `InWhileCondition` isn't fixed.
 
 **Good:**
 

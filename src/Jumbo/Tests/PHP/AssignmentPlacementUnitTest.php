@@ -23,8 +23,9 @@ class AssignmentPlacementUnitTest extends AbstractSniffTestCase
             // InExpression: fixed, then not fixed.
             'AssignmentPlacementUnitTest.2.inc'
                 => [11 => 1, 12 => 2, 13 => 1, 14 => 1] + [20 => 1, 21 => 1, 22 => 1, 23 => 1, 24 => 1],
-            // InStatement: after echo, print, yield, throw and return.
-            'AssignmentPlacementUnitTest.3.inc' => [6 => 1, 7 => 1, 8 => 1, 9 => 1, 11 => 1],
+            // InStatement: fixed, with InExpression for the chain on line 15, then not fixed.
+            'AssignmentPlacementUnitTest.3.inc' => [6 => 1, 7 => 1, 8 => 1, 9 => 1, 10 => 1, 12 => 1, 15 => 2]
+                + [22 => 1, 23 => 1, 24 => 1, 25 => 1, 26 => 1, 27 => 1],
             default => [],
         };
     }

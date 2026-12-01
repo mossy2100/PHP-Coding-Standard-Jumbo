@@ -1,28 +1,44 @@
 <?php
 
-// InStatement: after return, echo, print, throw and yield.
+// InStatement, fixed: after echo, print, yield, yield from, throw and return, an echo with more values, and a chain.
 function a(): iterable
 {
     echo $b = 2;
-    print $c = 3;
+    print $c = trim(' 3 ');
     yield $d = 4;
-    throw $e = new Exception();
+    yield from $e = make();
+    echo $f = first(), second();
+    if ($b) {
+        throw $g = new Exception();
+    }
 
-    return $total = 5;
+    return $h = $i = 5;
+}
+
+// InStatement, not fixed: a property, an array element, a comment in the value, and, or or xor after it, a reference,
+// not starting its line, and in an expression.
+function b(array $items): mixed
+{
+    echo $this->label = 'a';
+    echo $items[0] = 'b';
+    echo $j = 1 /* one */;
+    echo $k = 1 and $items;
+    echo $l = &$items;
+    $m = 1; return $n = 2;
 }
 
 // Each check turned off.
 // phpcs:set Jumbo.PHP.AssignmentPlacement checkInCondition false
-if ($f = foo()) {
+if ($o = foo()) {
 }
 // phpcs:set Jumbo.PHP.AssignmentPlacement checkInCondition true
 // phpcs:set Jumbo.PHP.AssignmentPlacement checkInWhileCondition false
-while ($g = foo()) {
+while ($p = foo()) {
 }
 // phpcs:set Jumbo.PHP.AssignmentPlacement checkInWhileCondition true
 // phpcs:set Jumbo.PHP.AssignmentPlacement checkInStatement false
-echo $h = 1;
+echo $q = 1;
 // phpcs:set Jumbo.PHP.AssignmentPlacement checkInStatement true
 // phpcs:set Jumbo.PHP.AssignmentPlacement checkInExpression false
-$i = $j = 1;
+$r = $s = 1;
 // phpcs:set Jumbo.PHP.AssignmentPlacement checkInExpression true

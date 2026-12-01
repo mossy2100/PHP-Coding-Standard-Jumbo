@@ -24,7 +24,11 @@ use PHP_CodeSniffer\Util\Tokens;
  * - InWhileCondition (`checkInWhileCondition`): a warning for one in a `while` or `do ... while` condition, where it
  *   runs on each pass. Not fixed. It has its own code, as `while ($line = fgets($handle))` is an idiom some allow.
  * - InStatement (`checkInStatement`): an assignment after `return`, `echo`, `print`, `throw`, `yield` or
- *   `yield from`, as in `return $total = 5;`. Not fixed.
+ *   `yield from`, as in `return $total = 5;`. It's moved to a statement before, leaving its variable in its place:
+ *   `$total = 5;`, then `return $total;`. It runs first and always, so that's safe where the keyword starts a
+ *   statement of its own line, ending with `;`, the target is a plain variable, so reading it again gives the value
+ *   assigned, the value ends at the `;` or at a comma in `echo`, not at `and`, `or` or `xor`, and there's no comment
+ *   in it.
  * - InExpression (`checkInExpression`): any other assignment that doesn't start its statement, as in
  *   `$a = $b = foo();`, `foo($a = 1)` or `[$b = 1]`. A chain that's a whole statement, on lines of its own, is split
  *   from the innermost out, `$b = foo();` then `$a = $b;`, where every target but the first is a plain variable, so
@@ -252,7 +256,7 @@ class AssignmentPlacementSniff implements Sniff
         $error = 'Assignments must be the first block of code on a line';
         if (isset(self::STATEMENT_KEYWORDS[$tokens[$before]['code']])) {
             if ($this->checkInStatement) {
-                $phpcsFile->addError($error, $stackPtr, self::CODE_IN_STATEMENT);
+                self::reportInStatement($phpcsFile, $stackPtr, $before, $variable);
             }
 
             return;
@@ -271,6 +275,108 @@ class AssignmentPlacementSniff implements Sniff
         if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_IN_EXPRESSION)) {
             self::split($phpcsFile, $chain);
         }
+    }
+
+    /**
+     * Report an assignment after a statement keyword, and move it to a statement before where that's safe.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the `=`.
+     * @param int $keyword The position of the keyword.
+     * @param int $variable The position of the variable assigned to.
+     */
+    private static function reportInStatement(File $phpcsFile, int $stackPtr, int $keyword, int $variable): void
+    {
+        $error = 'Assignments must be the first block of code on a line';
+        $valueEnd = self::findStatementValueEnd($phpcsFile, $stackPtr, $keyword, $variable);
+        if ($valueEnd === null) {
+            $phpcsFile->addError($error, $stackPtr, self::CODE_IN_STATEMENT);
+            return;
+        }
+
+        if (!$phpcsFile->addFixableError($error, $stackPtr, self::CODE_IN_STATEMENT)) {
+            return;
+        }
+
+        $tokens = $phpcsFile->getTokens();
+        $lineStart = $keyword;
+        while ($lineStart > 0 && $tokens[$lineStart - 1]['line'] === $tokens[$keyword]['line']) {
+            $lineStart--;
+        }
+
+        $indent = ($tokens[$lineStart]['code'] === T_WHITESPACE) ? $tokens[$lineStart]['content'] : '';
+        $assignment = $phpcsFile->getTokensAsString($variable, ($valueEnd - $variable + 1));
+        $phpcsFile->fixer->beginChangeset();
+        $phpcsFile->fixer->addContentBefore($keyword, "{$assignment};{$phpcsFile->eolChar}{$indent}");
+        for ($i = ($variable + 1); $i <= $valueEnd; $i++) {
+            $phpcsFile->fixer->replaceToken($i, '');
+        }
+
+        $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
+     * Find the last token of the value of an assignment after a statement keyword, if it can be moved to a statement
+     * before: the keyword starts a statement of its own line, ending with `;`, the target is a plain variable, and the
+     * value ends at the `;`, or at a comma in `echo`, with no comment in it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the `=`.
+     * @param int $keyword The position of the keyword.
+     * @param int $variable The position of the variable assigned to.
+     * @return ?int The position of the value's last token, or null if it can't be moved.
+     */
+    private static function findStatementValueEnd(File $phpcsFile, int $stackPtr, int $keyword, int $variable): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($keyword - 1), null, true);
+        $afterVariable = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($variable + 1), null, true);
+        $beforeVariable = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($variable - 1), null, true);
+        $valueStart = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $startsLine = $keyword === 0 || $tokens[$keyword - 1]['line'] !== $tokens[$keyword]['line']
+            || ($tokens[$keyword - 1]['code'] === T_WHITESPACE
+                && ($keyword < 2 || $tokens[$keyword - 2]['line'] !== $tokens[$keyword]['line']));
+        if (
+            ($previous !== false && !isset(self::STATEMENT_STARTS[$tokens[$previous]['code']])) || !$startsLine
+            || $tokens[$variable]['content'] === '$this' || $afterVariable !== $stackPtr || $beforeVariable !== $keyword
+            || $valueStart === false || $tokens[$valueStart]['code'] === T_BITWISE_AND
+        ) {
+            return null;
+        }
+
+        // The value runs to the `;`, or to a comma in `echo`, skipping brackets. The statement must end with `;`.
+        $isEcho = $tokens[$keyword]['code'] === T_ECHO;
+        $end = null;
+        $count = count($tokens);
+        for ($i = ($stackPtr + 1); $i < $count; $i++) {
+            $code = $tokens[$i]['code'];
+            if ($end === null && ($code === T_SEMICOLON || ($isEcho && $code === T_COMMA))) {
+                $end = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($i - 1), null, true);
+                if ($phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($stackPtr + 1), $i) !== false) {
+                    return null;
+                }
+            }
+
+            if ($code === T_SEMICOLON) {
+                return $end;
+            }
+
+            if ($end === null && in_array($code, [T_LOGICAL_AND, T_LOGICAL_OR, T_LOGICAL_XOR, T_COMMA], true)) {
+                return null;
+            }
+
+            if ($code === T_CLOSE_TAG) {
+                return null;
+            }
+
+            $closer = $tokens[$i]['parenthesis_closer'] ?? $tokens[$i]['bracket_closer'] ?? $tokens[$i]['scope_closer']
+                ?? null;
+            if (is_int($closer) && $closer > $i) {
+                $i = $closer;
+            }
+        }
+
+        return null;
     }
 
     /**
