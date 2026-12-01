@@ -57,7 +57,7 @@ sections link to it.
 | `SlevomatCodingStandard.ControlStructures.LanguageConstructWithParentheses`              | No `echo(...)`, through a Jumbo sniff                          | Yes     |
 | `SlevomatCodingStandard.ControlStructures.RequireNullCoalesceEqualOperator`              | `??=` where possible                                           | Yes     |
 | `SlevomatCodingStandard.ControlStructures.RequireNullCoalesceOperator`                   | `??` where possible                                            | Yes     |
-| `SlevomatCodingStandard.ControlStructures.RequireNullSafeObjectOperator`                 | `?->` where possible                                           | Yes     |
+| `SlevomatCodingStandard.ControlStructures.RequireNullSafeObjectOperator`                 | `?->` where possible, through a Jumbo sniff                    | Yes     |
 | `SlevomatCodingStandard.ControlStructures.RequireShortTernaryOperator`                   | `?:` where possible, through a Jumbo sniff                     | Yes     |
 | `SlevomatCodingStandard.ControlStructures.RequireTernaryOperator`                        | A ternary where possible                                       | Partly  |
 | `SlevomatCodingStandard.ControlStructures.UselessIfConditionWithReturn`                  | No `if` that only returns `true` or `false`                    | Partly  |
@@ -548,7 +548,8 @@ Requires `??` when possible.
 
 ## SlevomatCodingStandard.ControlStructures.RequireNullSafeObjectOperator
 
-Requires `?->` when possible.
+Requires `?->` when possible. Used through [`Jumbo.ControlStructures.RequireNullSafeObjectOperator`](Jumbo_Custom_Sniffs.md#jumbocontrolstructuresrequirenullsafeobjectoperator), which skips a method
+call that makes a closure, as in `$a->b(...)`.
 
 **Auto-fixable:** yes.
 

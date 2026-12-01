@@ -518,7 +518,9 @@
 
     <rule ref="SlevomatCodingStandard.ControlStructures.RequireNullCoalesceEqualOperator"/>
     <rule ref="SlevomatCodingStandard.ControlStructures.RequireNullCoalesceOperator"/>
-    <rule ref="SlevomatCodingStandard.ControlStructures.RequireNullSafeObjectOperator"/>
+    <!-- The Jumbo version of RequireNullSafeObjectOperator, which skips a method call that makes a closure, $a->b(...)
+         or $a->b(?), as the parent's fix to ?-> is one PHP rejects -->
+    <rule ref="Jumbo.ControlStructures.RequireNullSafeObjectOperator"/>
     <!-- A long ternary is split by PERCS31.Formatting.ExpressionFormat, in place of
          SlevomatCodingStandard.ControlStructures.RequireMultiLineTernaryOperator -->
     <!-- The Jumbo version of RequireShortTernaryOperator, which skips the ? in set(?int $value), as the parent crashes on

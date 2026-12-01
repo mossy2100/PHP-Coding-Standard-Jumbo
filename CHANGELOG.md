@@ -1089,6 +1089,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `PERCS31.Formatting.ExpressionFormat` didn't split a call with one that was too long, or join one that fit.
   `Jumbo.PHP.FunctionCalls` fixed `intval(?)` to `(int) (?)`, which PHP rejects. A placeholder is now read as an
   argument, and `Jumbo.PHP.FunctionCalls` leaves a partial function application alone.
+- **A nullsafe fix made a closure, which PHP rejects, in Jumbo.**
+  `SlevomatCodingStandard.ControlStructures.RequireNullSafeObjectOperator` fixed `$a !== null ? $a->b(...) : null` to
+  `$a?->b(...)`, and the same with a partial function application, `$a->b(?)`. It's replaced by
+  `Jumbo.ControlStructures.RequireNullSafeObjectOperator`, which skips a method call that makes a closure. Update any
+  `phpcs:ignore` comments or `<exclude>` rules that name the old codes.
 - **A global constant's docblock was read as the file docblock.** `PERCS31.Files.FileHeader` reported a docblock
   before a global `const` as a misplaced file docblock. In Jumbo, which requires that docblock, phpcbf then failed to
   fix the file. A docblock directly before `const`, past any attributes, is now the constant's.

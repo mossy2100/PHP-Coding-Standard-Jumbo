@@ -27,7 +27,8 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.ControlStructures.HeaderLayout`                     | A header on one line if it fits, else split with its condition  | Yes     |
 | `Jumbo.ControlStructures.LanguageConstructWithParentheses` | No `echo('x')`, allowing `exit()` and `die()`                   | Yes     |
 | `Jumbo.ControlStructures.MatchArmWrapIndent`               | One line if it fits, else a wrapped `match` arm indented once   | Yes     |
-| `Jumbo.ControlStructures.RequireShortTernaryOperator`      | `$a ?: $b`, skipping a nullable type in a `set` hook            | Yes     |
+| `Jumbo.ControlStructures.RequireNullSafeObjectOperator`    | `$a?->b()`, skipping a call that makes a closure                | Yes     |
+| `Jumbo.ControlStructures.RequireShortTernaryOperator`      | `$a ?: $b`, skipping a `?` that isn't a ternary's               | Yes     |
 | `Jumbo.ControlStructures.SimplifyForLoop`                  | `while ($a)`, not `for (; $a;)`, and `while (true)`             | Yes     |
 | `Jumbo.Formatting.RequireSingleLineStatement`              | A split statement or `case` label fits on a line                | Yes     |
 | `Jumbo.Functions.RequireArrowFunction`                     | An arrow function for a closure that only returns, if it's safe | Yes     |
@@ -972,6 +973,20 @@ $label = match ($code) {
 | --------------- | ---- | ------- | -------------------------------------------- |
 | `indent`        | int  | 4       | The number of spaces in one indent level.    |
 | `maxLineLength` | int  | 120     | Maximum line length for an arm's first line. |
+
+---
+
+## Jumbo.ControlStructures.RequireNullSafeObjectOperator
+
+Requires `$a?->b()` instead of `$a !== null ? $a->b() : null`. This replaces
+`SlevomatCodingStandard.ControlStructures.RequireNullSafeObjectOperator`.
+
+**Why:** PHP doesn't allow a nullsafe call that makes a closure: a first-class callable, as in `$a?->b(...)`, or a
+partial function application, as in `$a?->b(?)` (PHP 8.6). The Slevomat sniff fixes `$a !== null ? $a->b(...) : null`
+to `$a?->b(...)` anyway, which PHP rejects. This sniff skips a comparison whose statement has a method call like that,
+and leaves everything else to the parent.
+
+**Auto-fixable:** yes, as the parent.
 
 ---
 
