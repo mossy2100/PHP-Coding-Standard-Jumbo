@@ -29,6 +29,9 @@ use PHPCSUtils\Utils\UseStatements;
  * trailing comma in `list()` is an empty slot at the end, which PHP ignores, so adding or removing one doesn't change
  * the code.
  *
+ * Squiz.Arrays.ArrayDeclaration skips a short list after a `foreach`'s `as`, as in `foreach ($rows as [$a, $b,])`, so
+ * this sniff reports a comma in one on a single line.
+ *
  * Like Slevomat's call sniffs, this doesn't require a comma in an anonymous class's arguments, or `clone()`'s,
  * `exit()`'s, `die()`'s or such a call's, when the closing parenthesis follows the last one on its line, as in
  * `new class (function () {\n}) {`. Parentheses after `clone` followed by `->`, `?->`, `::` or `[` may only group an
@@ -87,6 +90,14 @@ class TrailingCommaSniff implements Sniff
         $code = $tokens[$stackPtr]['code'];
         if (in_array($code, self::LISTS_OTHER_SNIFFS_CHECK, true)) {
             self::checkCommaBeforeComment($phpcsFile, $stackPtr);
+
+            // Squiz.Arrays.ArrayDeclaration skips a short list after a foreach's `as`, so its comma is checked here.
+            $closer = $tokens[$stackPtr]['bracket_closer'] ?? null;
+            $isOneLine = is_int($closer) && $tokens[$stackPtr]['line'] === $tokens[$closer]['line'];
+            if ($code === T_OPEN_SHORT_ARRAY && $isOneLine && self::isForeachList($phpcsFile, $stackPtr)) {
+                self::checkList($phpcsFile, $stackPtr, $closer, 'list', false);
+            }
+
             return;
         }
 
@@ -302,6 +313,32 @@ class TrailingCommaSniff implements Sniff
                 $phpcsFile->fixer->addContent($last, ',');
             }
         }
+    }
+
+    /**
+     * Check whether a short array is a list after a `foreach`'s `as`, as Squiz.Arrays.ArrayDeclaration finds one.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the `[`.
+     * @return bool True if it is.
+     */
+    private static function isForeachList(File $phpcsFile, int $stackPtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $parentheses = $tokens[$stackPtr]['nested_parenthesis'] ?? [];
+        $opener = array_key_last($parentheses);
+        if ($opener === null) {
+            return false;
+        }
+
+        $owner = $tokens[$parentheses[$opener]]['parenthesis_owner'] ?? null;
+        if (!is_int($owner) || $tokens[$owner]['code'] !== T_FOREACH) {
+            return false;
+        }
+
+        $as = $phpcsFile->findNext(T_AS, ($opener + 1), $parentheses[$opener]);
+
+        return $as !== false && $as < $stackPtr;
     }
 
     /**

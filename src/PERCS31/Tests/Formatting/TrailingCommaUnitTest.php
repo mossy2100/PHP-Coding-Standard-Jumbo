@@ -78,6 +78,11 @@ class TrailingCommaUnitTest extends AbstractSniffTestCase
             220 => 1,
             222 => 1,
             224 => 1,
+            // A comma in a short list on one line after a foreach's `as`.
+            237 => 1,
+            239 => 1,
+            241 => 1,
+            243 => 1,
         ];
     }
 

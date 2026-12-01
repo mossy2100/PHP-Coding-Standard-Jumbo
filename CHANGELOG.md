@@ -1089,6 +1089,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A trailing comma in a one-line short list in a `foreach` passed.** `Squiz.Arrays.ArrayDeclaration` skips a short
+  list after a `foreach`'s `as`, so `foreach ($rows as [$a, $b,])` wasn't reported. `PERCS31.Formatting.TrailingComma`
+  now reports it as `Disallowed`, and removes the comma.
 - **An argument on a new line after a split closure passed.** `PERCS31.Functions.FunctionCallLayout` read
   `foo(function () {` ... `},` then `$b);` as a call on one line, as did the PSR-2 sniff it extends, so the first
   argument stayed on the call's line. The same went for a `match`. Section 4.7 only exempts a single argument split

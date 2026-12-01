@@ -231,3 +231,21 @@ $notHiddenSplit = [
 $notHiddenImport = function () use ($c) {
     return $c;
 };
+
+// A short list after a foreach's `as`, which Squiz.Arrays.ArrayDeclaration skips: a comma on one line, with keys,
+// after a key, and in a nested list. Without one, or split over lines, it's right.
+foreach ($rows as [$a, $b]) {
+}
+foreach ($rows as ['a' => $a, 'b' => $b]) {
+}
+foreach ($rows as $k => [$a, $b]) {
+}
+foreach ($rows as [[$a, $b], $c]) {
+}
+foreach ($rows as [$a, $b]) {
+}
+foreach ($rows as [
+    $a,
+    $b,
+]) {
+}

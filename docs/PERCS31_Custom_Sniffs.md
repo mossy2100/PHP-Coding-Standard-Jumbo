@@ -1937,7 +1937,8 @@ list, so a comma after it is reported, as [`PERCS31.Functions.DisallowTrailingCo
 
 It also reports a trailing comma with a comment after it, on one line, in a parameter list, a closure's `use` list, an
 array and a short list, as in `[1, 2, /* Why. */]`. The sniffs that check those lists look for the comma straight before
-the closing bracket, so the comment hides it from them.
+the closing bracket, so the comment hides it from them. `Squiz.Arrays.ArrayDeclaration` also skips a short list after a
+`foreach`'s `as`, so a comma in one on a single line, as in `foreach ($rows as [$a, $b,])`, is reported here.
 
 **Auto-fixable:** yes. A missing comma goes after the last item, before any comment. A comma that isn't allowed is
 removed, and a comment after it is kept.
