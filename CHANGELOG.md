@@ -1089,6 +1089,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `PERCS31.Formatting.ExpressionFormat` didn't split a call with one that was too long, or join one that fit.
   `Jumbo.PHP.FunctionCalls` fixed `intval(?)` to `(int) (?)`, which PHP rejects. A placeholder is now read as an
   argument, and `Jumbo.PHP.FunctionCalls` leaves a partial function application alone.
+- **A global constant's docblock was read as the file docblock.** `PERCS31.Files.FileHeader` reported a docblock
+  before a global `const` as a misplaced file docblock. In Jumbo, which requires that docblock, phpcbf then failed to
+  fix the file. A docblock directly before `const`, past any attributes, is now the constant's.
 - **A closure in a constant expression became an arrow function, which PHP rejects, in Jumbo.** PHP 8.5 allows a
   closure in a constant's value, a property's or parameter's default, an attribute's argument, or a static variable's
   value, but not an arrow function. `Jumbo.Functions.RequireArrowFunction` now leaves a closure there alone.

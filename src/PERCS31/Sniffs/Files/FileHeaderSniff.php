@@ -204,7 +204,8 @@ class FileHeaderSniff extends Psr12Sniff
     public function getHeaderLines(File $phpcsFile, int $stackPtr): array
     {
         $tokens = $phpcsFile->getTokens();
-        $lines = self::completeUseLines($phpcsFile, parent::getHeaderLines($phpcsFile, $stackPtr));
+        $lines = self::dropConstantDocblock($phpcsFile, parent::getHeaderLines($phpcsFile, $stackPtr));
+        $lines = self::completeUseLines($phpcsFile, $lines);
         $lines = self::includeTrailingComments($phpcsFile, $lines);
 
         // Code on the first line's opening tag is reported by PSR12.Files.OpenTag, so the tag's blank line isn't.
@@ -231,6 +232,39 @@ class FileHeaderSniff extends Psr12Sniff
         $lines[] = ['type' => 'declare', 'start' => $next, 'end' => $tokens[$next]['scope_closer']];
 
         return $lines;
+    }
+
+    /**
+     * Remove a docblock on a global constant, which the parent took for the file docblock.
+     *
+     * The parent counts a docblock as code's when the code after it, past any attributes, is a keyword with a body,
+     * such as `function` or `class`, or a modifier. A `const` has no body, so its docblock was read as the file's.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param array<int, array<string, mixed>> $lines The header's lines, from the parent.
+     * @return array<int, array<string, mixed>> The header's lines.
+     */
+    private static function dropConstantDocblock(File $phpcsFile, array $lines): array
+    {
+        $tokens = $phpcsFile->getTokens();
+        foreach ($lines as $key => $line) {
+            $end = $line['end'] ?? null;
+            if ($line['type'] !== 'docblock' || !is_int($end)) {
+                continue;
+            }
+
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($end + 1), null, true);
+            while ($next !== false && $tokens[$next]['code'] === T_ATTRIBUTE) {
+                $closer = (int) ($tokens[$next]['attribute_closer'] ?? $next);
+                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+            }
+
+            if ($next !== false && $tokens[$next]['code'] === T_CONST) {
+                unset($lines[$key]);
+            }
+        }
+
+        return array_values($lines);
     }
 
     /**

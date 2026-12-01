@@ -101,7 +101,9 @@ class FileHeaderUnitTest extends AbstractSniffTestCase
             // The other files use a declare statement between PHP tags on the first line, which is allowed, with a
             // comment in file 34, several imports in one use statement, or markup with no declare statement, or start
             // with markup, so have no file header. Files 16 and 17 are templates whose only PHP tag shares the first
-            // line with a statement or a docblock, which section 3 allows in a file with markup.
+            // line with a statement or a docblock, which section 3 allows in a file with markup. Files 35 and 36 have
+            // a docblock on a global constant, after the imports and straight after the opening tag, which isn't the
+            // file docblock.
             return [];
         }
 

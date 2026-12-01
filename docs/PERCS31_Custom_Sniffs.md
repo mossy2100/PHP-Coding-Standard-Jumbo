@@ -1330,6 +1330,10 @@ Code after the opening tag on the first line, as in `<?php echo 1;`, is reported
 `NotAlone`. The parent reported it again, as a missing blank line after the tag, so this sniff leaves the tag's line
 out of the header then. Once the code moves, the blank line after the tag is checked as usual.
 
+The parent counts a docblock as code's only when the code after it, past any attributes, is a keyword with a body, such
+as `function` or `class`, or a modifier. So it took a global constant's docblock for the file docblock, and reported it
+as out of place. This sniff counts a docblock directly before `const` as the constant's.
+
 Section 3 says a header block MUST NOT contain a blank line, and the file docblock is one of them. So a line inside it
 that's empty, or only spaces, is reported, as `SpacingInsideDocblockBlock`, and fixed to a `*` line, lined up with the
 other stars. A line with only a `*` isn't blank. A docblock with no stars isn't fixed. See
