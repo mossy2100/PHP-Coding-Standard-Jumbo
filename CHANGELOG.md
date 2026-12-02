@@ -1116,6 +1116,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **Two spaces after a trait's `use` are reported once.** `PSR12.Traits.UseDeclaration.SpaceAfterUse` is excluded, as
+  `PERCS31.WhiteSpace.LanguageConstructSpacing` reports the same space.
+
 - **`ConsistentIndent` no longer reports a line starting with `)` after a closure's `}`**, as in a closure in
   parentheses as an array value.
 

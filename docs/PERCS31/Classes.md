@@ -139,8 +139,9 @@ $session = new Session;
 
 Checks a class's trait `use` statements: where they go, and the spacing in them. Several traits in one statement are
 reported by [`SlevomatCodingStandard.Classes.TraitUseDeclaration`](#slevomatcodingstandardclassestraitusedeclaration),
-and the conflict block's lines and the blank line after the last `use` by
-[`PERCS31.Classes.TraitUseBlock`](#percs31classestraituseblock).
+the conflict block's lines and the blank line after the last `use` by
+[`PERCS31.Classes.TraitUseBlock`](#percs31classestraituseblock), and the space after `use` by
+[`PERCS31.WhiteSpace.LanguageConstructSpacing`](WhiteSpace.md#percs31whitespacelanguageconstructspacing).
 
 **Good:**
 
@@ -178,7 +179,6 @@ class Talker
 - `UseAfterBrace`: the first `use` not on the line after the class's `{`, apart from comments.
 - `NotGrouped`: a `use` after other members, apart from the first group.
 - `SpacingBeforeImport`: code before a `use` on its line.
-- `SpaceAfterUse`: not one space after `use`.
 - `SpaceBeforeAs` and `SpaceAfterAs`, `SpaceBeforeInsteadof` and `SpaceAfterInsteadof`: not one space each side of
   `as` or `insteadof`.
 - `SpaceBeforeComma` and `SpaceAfterComma`: the spacing around a comma, as in `insteadof A, B`.

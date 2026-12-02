@@ -70,6 +70,9 @@
         <!-- Covered by PERCS31.Formatting.DisallowMultipleStatements, which reports the same two statements on a line
              (4.2) -->
         <exclude name="PSR12.Traits.UseDeclaration.ConflictSameLine"/>
+        <!-- Covered by PERCS31.WhiteSpace.LanguageConstructSpacing, which reports the same space or line break after a
+             trait's use (4.2) -->
+        <exclude name="PSR12.Traits.UseDeclaration.SpaceAfterUse"/>
         <!-- Covered by Squiz.WhiteSpace.ScopeKeywordSpacing, which reports the same space after a promoted parameter's
              visibility, set-visibility or readonly (4.6) -->
         <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterVisibility"/>

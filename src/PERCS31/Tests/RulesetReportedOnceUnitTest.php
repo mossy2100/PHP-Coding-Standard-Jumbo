@@ -161,8 +161,8 @@ class RulesetReportedOnceUnitTest extends TestCase
     /**
      * Test that each problem that two sniffs used to report is reported once, and that phpcbf fixes them all: the space
      * after a class's or a promoted parameter's modifier, between a type and a property or a promoted parameter, a
-     * trait's conflict statements on one line, a closing brace after code, or indented wrongly, a type written as a
-     * keyword, and code on the opening tag's line.
+     * trait's conflict statements on one line, the space after a trait's use, a closing brace after code, or indented
+     * wrongly, a type written as a keyword, and code on the opening tag's line.
      */
     public function testProblemsOnceReportedTwiceAreReportedOnce(): void
     {
@@ -178,6 +178,7 @@ class RulesetReportedOnceUnitTest extends TestCase
                 }
                 use Second {
                     Second::e as f; }
+                use  Third;
 
                 public array  $items = [];
 
@@ -225,12 +226,13 @@ class RulesetReportedOnceUnitTest extends TestCase
                 '5 Squiz.WhiteSpace.ScopeKeywordSpacing.Incorrect',
                 '8 PERCS31.Formatting.DisallowMultipleStatements.SameLine',
                 '11 PERCS31.Classes.TraitUseBlock.CloseBraceNotOnOwnLine',
-                '13 PERCS31.Classes.PropertyDeclaration.SpacingAfterType',
-                '15 Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterHint',
-                '15 Squiz.WhiteSpace.ScopeKeywordSpacing.Incorrect',
-                '18 PERCS31.WhiteSpace.ScopeIndent.IncorrectExact',
-                '20 PERCS31.PHP.LowerCaseKeyword.Found',
-                '25 PERCS31.Classes.ClassDeclaration.CloseBraceAfterBody',
+                '12 PERCS31.WhiteSpace.LanguageConstructSpacing.IncorrectSingle',
+                '14 PERCS31.Classes.PropertyDeclaration.SpacingAfterType',
+                '16 Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterHint',
+                '16 Squiz.WhiteSpace.ScopeKeywordSpacing.Incorrect',
+                '19 PERCS31.WhiteSpace.ScopeIndent.IncorrectExact',
+                '21 PERCS31.PHP.LowerCaseKeyword.Found',
+                '26 PERCS31.Classes.ClassDeclaration.CloseBraceAfterBody',
             ],
             ['1 PSR12.Files.OpenTag.NotAlone'],
             ['5 PERCS31.WhiteSpace.ScopeIndent.IncorrectExact'],
