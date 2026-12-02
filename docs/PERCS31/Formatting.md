@@ -351,9 +351,9 @@ and otherwise one value per line, the first after `echo`, each later one indente
 
 ### Chains
 
-A chain with two or more `->` or `?->`, as in `$query->where($a)->get()`, that's too long for its line puts each arrow at
-the start of a line of its own, property accesses included, indented once past the line with the object, as PER's own
-example does. Each link is then laid out in its own line's room, so a link's call can hug its argument.
+A chain with two or more `->` or `?->`, as in `$query->where($a)->get()`, that's too long for its line puts each arrow
+at the start of a line of its own, property accesses included, indented once past the line with the object, as PER's
+own example does. Each link is then laid out in its own line's room, so a link's call can hug its argument.
 
 A `::` never starts a line, so a static call stays with its class, as in `Foo::create()`. A single arrow is part of a
 call, as in `$this->process(`, so only its arguments are split. A chain that's an expression's last operand doesn't
