@@ -323,8 +323,13 @@ class CompoundTypeHelper
             $start--;
         }
 
+        // A catch with no variable ends at its closing parenthesis, which would otherwise read as a DNF type's.
+        $closer = $limit === -1 ? null : ($tokens[$limit]['parenthesis_closer'] ?? null);
         $end = $stackPtr;
-        while (isset($tokens[($end + 1)]) && self::isTypeToken($tokens[($end + 1)]['code'], true)) {
+        while (
+            isset($tokens[($end + 1)]) && (!is_int($closer) || ($end + 1) < $closer)
+            && self::isTypeToken($tokens[($end + 1)]['code'], true)
+        ) {
             $end++;
         }
 

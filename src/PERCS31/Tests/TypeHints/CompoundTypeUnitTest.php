@@ -65,6 +65,8 @@ class CompoundTypeUnitTest extends AbstractSniffTestCase
                 // null not first, in a native type and a doc type.
                 29 => 1,
                 31 => 1,
+                // Not sorted: a multi-catch with no variable.
+                45 => 1,
             ];
         }
 

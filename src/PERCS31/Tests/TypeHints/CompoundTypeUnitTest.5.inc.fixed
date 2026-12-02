@@ -37,3 +37,11 @@ function anywhere(int|null|string $a): void {}
 
 // phpcs:set PERCS31.TypeHints.CompoundType nullPosition last
 // phpcs:set PERCS31.TypeHints.CompoundType checkShortNullable true
+
+// phpcs:set PERCS31.TypeHints.CompoundType sortTypes true
+// A multi-catch with no variable, whose closing parenthesis isn't part of its types.
+try {
+    run();
+} catch (C|D) {
+}
+// phpcs:set PERCS31.TypeHints.CompoundType sortTypes false

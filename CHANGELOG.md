@@ -1090,6 +1090,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **Sorting a multi-catch with no variable broke it, in Jumbo.** `PERCS31.TypeHints.CompoundType` took the catch's
+  closing parenthesis for part of its types, so with `sortTypes` on, `catch (B|A) {` became `catch (A)|B {`, which PHP
+  rejects. phpcbf could then crash in `PERCS31.Formatting.ExpressionFormat`, as when Slevomat's
+  `RequireNonCapturingCatch` had removed the variable first. The types now end at the parenthesis.
 - **A line break between a `catch`'s type and its variable passed.** `PERCS31.ControlStructures.CatchVariableSpacing`
   now reports it, as it reports two spaces, and fixes it to one space. A split multi-catch keeps its line breaks before
   each `|`, with the variable on the last type's line.
