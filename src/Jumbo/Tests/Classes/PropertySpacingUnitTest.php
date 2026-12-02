@@ -16,8 +16,13 @@ class PropertySpacingUnitTest extends AbstractSniffTestCase
      *
      * @return array<int, int> Line number => error count.
      */
-    protected function getErrorList(): array
+    protected function getErrorList(string $testFile = ''): array
     {
+        // A final class whose closing brace is on the last line, as `final` is a property modifier too.
+        if ($testFile === 'PropertySpacingUnitTest.2.inc') {
+            return [5 => 1];
+        }
+
         return [
             // Too many blank lines after it. The parent still checks it.
             5 => 1,
