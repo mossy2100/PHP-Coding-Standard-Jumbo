@@ -468,7 +468,7 @@ The 120-character rule is a MUST that only requires a soft limit. The 80-charact
 - A line over 80 characters is a severity 4 warning, hidden by default.
 
 **Why:** A soft limit is a warning by definition. The 80-character SHOULD is kept, but out of sight unless asked for.
-See [Line Length](../LineLength.md) to change the limit.
+See [Changing the Line Length](../../README.md#changing-the-line-length) to change the limit.
 
 ---
 

@@ -31,7 +31,7 @@ Jumbo is installed with the `mossy2100/phpcs-jumbo` package, and registered with
 </ruleset>
 ```
 
-The line length limit is 120. To change it, see [Line Length](../LineLength.md).
+The line length limit is 120. To change it, see [Changing the Line Length](../../README.md#changing-the-line-length).
 
 To turn off a sniff or one of its checks, change a sniff's settings, or report something as a warning instead of an
 error, see [Customising](../../README.md#customising).
@@ -43,7 +43,7 @@ error, see [Customising](../../README.md#customising).
 The complete [PERCS31](../PERCS31/Index.md) standard is included, which is built on PSR-12. These are Jumbo's changes to it:
 
 - `Generic.Files.LineLength` has `absoluteLineLimit`, which holds the soft limit, set from the ruleset's `lineLength`
-  entity. See [Line Length](../LineLength.md).
+  entity. See [Changing the Line Length](../../README.md#changing-the-line-length).
 - `PERCS31.WhiteSpace.ArrowSpacing` requires exactly one space around a `match` arm's, an array's or a `yield`'s `=>`,
   where PERCS31 allows more (`allowSeveralSpaces` set to `false`). A `=>` that starts a wrapped line is still allowed.
   It replaces Squiz `ArrayDeclaration`'s arrow spacing checks.
