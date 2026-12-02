@@ -837,4 +837,56 @@ class RulesetFixerUnitTest extends TestCase
     }
 
     #endregion
+
+    /**
+     * Test that two or more attribute blocks before a closure stay on one line when everything is, and otherwise are
+     * fixed to a continuation, each block and the closure on a line of its own, indented once, with its body.
+     */
+    public function testAttributedClosuresAreFixedToTheContinuationLayout(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            $oneLine = #[A] #[B] static fn($x) => $x;
+            $notIndented = #[A]
+            #[B]
+            static fn($x) => $x;
+            $closure = #[A] #[B] static function ($x) {
+                return $x;
+            };
+            $oneBlock = #[A] static function ($x) {
+                return $x;
+            };
+
+            PHP;
+        $file = $this->copyToTempFile(null, $source);
+
+        try {
+            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $fixed = (string) file_get_contents($file);
+            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
+        } finally {
+            unlink($file);
+        }
+
+        $expected = <<<'PHP'
+            <?php
+
+            $oneLine = #[A] #[B] static fn($x) => $x;
+            $notIndented = #[A]
+                #[B]
+                static fn($x) => $x;
+            $closure = #[A]
+                #[B]
+                static function ($x) {
+                    return $x;
+                };
+            $oneBlock = #[A] static function ($x) {
+                return $x;
+            };
+
+            PHP;
+        $this->assertSame($expected, $fixed);
+        $this->assertSame(0, $result['exitCode'], $result['output']);
+    }
 }

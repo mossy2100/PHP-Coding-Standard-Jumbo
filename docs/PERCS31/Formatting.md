@@ -405,6 +405,8 @@ still checks the first.
   `return`, a `key => value` pair that starts its line, a condition on its own line, or an argument or value on its own
   line in a call or array split over lines. Anywhere else, a split would clash with the layout around it.
 - A ternary with another inside it that isn't in brackets.
+- An expression with two or more attribute blocks before a closure, whose layout is
+  [`AttributeLayout`](Attributes.md#percs31attributesattributelayout)'s.
 
 ### String Expressions
 

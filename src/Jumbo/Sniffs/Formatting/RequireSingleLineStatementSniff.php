@@ -173,7 +173,8 @@ class RequireSingleLineStatementSniff implements Sniff
 
             // Grouping parentheses are part of an expression, laid out by PERCS31.Formatting.ExpressionFormat.
             $closer = TokenHelper::findCloser($tokens[$i]);
-            if (!is_int($closer) || $closer <= $i || ExpressionHelper::isGrouping($phpcsFile, $i)) {
+            $isGrouping = ExpressionHelper::isGrouping($phpcsFile, $i) && !self::isAttributeGroup($phpcsFile, $i);
+            if (!is_int($closer) || $closer <= $i || $isGrouping) {
                 continue;
             }
 
@@ -281,6 +282,12 @@ class RequireSingleLineStatementSniff implements Sniff
                 continue;
             }
 
+            // Attributes before a closure in an expression, as in `$f = #[A] fn() => 1;`, are part of the statement.
+            if ($code === T_ATTRIBUTE_END && self::isInExpression($phpcsFile, $i)) {
+                $i = $tokens[$i]['attribute_opener'];
+                continue;
+            }
+
             $isLabelColon = $code === T_COLON && isset($tokens[$i]['scope_condition']);
             if ($isLabelColon || in_array($code, self::STATEMENT_BOUNDARIES, true)) {
                 break;
@@ -290,6 +297,53 @@ class RequireSingleLineStatementSniff implements Sniff
         $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($i + 1), $stackPtr, true);
 
         return $start === false ? $stackPtr : $start;
+    }
+
+    /**
+     * Check whether an attribute block is in an expression, before a closure, rather than before a declaration: the
+     * token before its run of blocks doesn't end a statement.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $closer The position of the attribute block's closer.
+     * @return bool True if the statement carries on before it.
+     */
+    private static function isInExpression(File $phpcsFile, int $closer): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $opener = $tokens[$closer]['attribute_opener'] ?? null;
+        if (!is_int($opener)) {
+            return false;
+        }
+
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($opener - 1), null, true);
+        while ($previous !== false && $tokens[$previous]['code'] === T_ATTRIBUTE_END) {
+            $previous = $phpcsFile->findPrevious(
+                Tokens::EMPTY_TOKENS,
+                ($tokens[$previous]['attribute_opener'] - 1),
+                null,
+                true,
+            );
+        }
+
+        return $previous !== false && !in_array($tokens[$previous]['code'], self::STATEMENT_BOUNDARIES, true)
+            && !($tokens[$previous]['code'] === T_COLON && isset($tokens[$previous]['scope_condition']));
+    }
+
+    /**
+     * Check whether grouping parentheses hold attributes and a closure laid out over lines, as in `$f = (` then `#[A]`,
+     * which PERCS31.Attributes.AttributeLayout's parenthesiseClosure lays out.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the `(`.
+     * @return bool True if the first token inside starts a line and is an attribute block.
+     */
+    private static function isAttributeGroup(File $phpcsFile, int $opener): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($opener + 1), null, true);
+
+        return $first !== false && $tokens[$first]['code'] === T_ATTRIBUTE
+            && $tokens[$first]['line'] !== $tokens[$opener]['line'];
     }
 
     /**

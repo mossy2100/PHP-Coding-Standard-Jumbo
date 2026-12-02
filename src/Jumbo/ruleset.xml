@@ -643,6 +643,14 @@
 
     <!-- ====== ATTRIBUTES (12) ====== -->
 
+    <!-- Two or more attribute blocks after code, before a closure that doesn't fit on one line, in parentheses, each
+         on a line of its own, where PERCS31 allows them to continue the statement -->
+    <rule ref="PERCS31.Attributes.AttributeLayout">
+        <properties>
+            <property name="parenthesiseClosure" value="true"/>
+            <property name="maxLineLength" value="&lineLength;"/>
+        </properties>
+    </rule>
 
     <rule ref="SlevomatCodingStandard.Attributes.AttributesOrder">
         <properties>

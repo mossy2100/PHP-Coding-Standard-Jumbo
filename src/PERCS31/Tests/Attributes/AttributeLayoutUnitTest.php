@@ -33,6 +33,11 @@ class AttributeLayoutUnitTest extends AbstractSniffTestCase
             ];
         }
 
+        // Two or more blocks before a closure go in parentheses, with parenthesiseClosure on.
+        if ($testFile === 'AttributeLayoutUnitTest.3.inc') {
+            return self::getParenthesisedErrorList();
+        }
+
         return [
             // Class.
             42 => 1,
@@ -40,8 +45,8 @@ class AttributeLayoutUnitTest extends AbstractSniffTestCase
             44 => 1,
             // Property.
             46 => 1,
-            // Method, after a second attribute.
-            48 => 1,
+            // Method, after a second attribute, which is on the first one's line.
+            48 => 2,
             // Parameter in a multi-line parameter list.
             53 => 1,
             // A comment between the attribute and its target (not fixable), which is reported too.
@@ -109,13 +114,12 @@ class AttributeLayoutUnitTest extends AbstractSniffTestCase
             // An enum case on its attribute's line, and two spaces after an attribute on a closure outside a call.
             369 => 1,
             372 => 1,
-            // Two or more attribute blocks on an enum case, one block holding two attributes, and one not fixable.
-            378 => 1,
+            // Two or more attribute blocks on an enum case, sharing its line, one block holding two attributes, and
+            // one not fixable.
+            378 => 2,
             381 => 1,
             383 => 1,
-            385 => 2,
-            // Two attribute blocks on a short hook.
-            391 => 1,
+            385 => 3,
             // Two spaces between inline blocks in a single-line parameter list, and three in an argument list.
             402 => 1,
             404 => 1,
@@ -124,9 +128,9 @@ class AttributeLayoutUnitTest extends AbstractSniffTestCase
             // A readonly anonymous class, with its attribute on the line of `new`, and on the line of `readonly`.
             417 => 1,
             421 => 1,
-            // A hook with a body in braces: one attribute block on its line, and two.
+            // A hook with a body in braces: one attribute block on its line, and two, which share a line.
             432 => 1,
-            445 => 1,
+            445 => 2,
             // An attribute with no space before its target.
             457 => 1,
             459 => 1,
@@ -148,6 +152,46 @@ class AttributeLayoutUnitTest extends AbstractSniffTestCase
             // before the blocks passes.
             546 => 1,
             548 => 1,
+            // Two blocks with two spaces between them, where everything is on one line.
+            597 => 1,
+            // Two blocks on one line before a class, and before a short hook on the next line, then with a comment
+            // between them (not fixable), and after the end of another statement.
+            601 => 1,
+            607 => 1,
+            612 => 2,
+            616 => 2,
+            // Two blocks sharing a closure's line: a `function` closure, a wrapped arrow function, in an array, and
+            // after `return`.
+            621 => 2,
+            624 => 2,
+            627 => 2,
+            634 => 2,
+            // A continuation not indented once.
+            640 => 1,
+            641 => 1,
+            643 => 1,
+            644 => 1,
+            647 => 1,
+        ];
+    }
+
+    /**
+     * Returns the lines where errors should occur in the fixture with parenthesiseClosure on.
+     *
+     * @return array<int, int> Line number => error count.
+     */
+    private static function getParenthesisedErrorList(): array
+    {
+        return [
+            // A `function` closure, inline, as a continuation, and in an array.
+            35 => 1,
+            38 => 1,
+            44 => 1,
+            // An arrow function too long for its line, and one in parentheses of its own.
+            50 => 1,
+            51 => 1,
+            // A comment between the blocks (not fixable), which is reported too.
+            54 => 2,
         ];
     }
 

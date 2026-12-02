@@ -183,3 +183,20 @@ $a
         return 1;
     })
     ->c();
+
+// Valid: a closure's attributes in parentheses of their own, laid out by PERCS31.Attributes.AttributeLayout.
+$d = (
+    #[A]
+    #[B]
+    static function ($x) {
+        return $x;
+    }
+);
+$g = (
+    #[A]
+    #[B]
+    static fn(int $value): int => $value * $value + $value * 3 + $value ** 2 + $value * 4 + $value ** 5 + $value * 6
+)(5) + 100;
+
+// Invalid: a closure's attributes continue the statement, so they're part of it, and it fits.
+$b = #[A] #[B] static fn($x) => $x;

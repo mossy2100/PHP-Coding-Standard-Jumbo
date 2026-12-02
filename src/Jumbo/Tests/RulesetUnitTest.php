@@ -329,4 +329,25 @@ class RulesetUnitTest extends TestCase
     }
 
     #endregion
+
+    /**
+     * Test that two or more attribute blocks before a closure that doesn't fit on one line are fixed into parentheses
+     * in Jumbo, and that one that fits is joined onto one line.
+     */
+    public function testAttributedClosuresGoInParenthesesInJumbo(): void
+    {
+        $good = self::FIXTURES . '/AttributedClosuresGood.inc';
+        $file = $this->copyToTempFile(self::FIXTURES . '/AttributedClosuresBad.inc');
+
+        try {
+            $fixer = $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $this->assertStringNotContainsString('FAILED TO FIX', $fixer['output']);
+            $this->assertSame(file_get_contents($good), file_get_contents($file));
+        } finally {
+            unlink($file);
+        }
+
+        $result = $this->runTool('phpcs', ['--standard=Jumbo', '--report=emacs', $good]);
+        $this->assertSame(0, $result['exitCode'], $result['output']);
+    }
 }

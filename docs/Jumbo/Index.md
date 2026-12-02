@@ -105,6 +105,9 @@ The complete [PERCS31](../PERCS31/Index.md) standard is included, which is built
   `__HIDDEN`, `TWO__WORDS`, and `TRAILING_` are reported, as `ConstantNotUpperSnakeCase`. PERCS31 allows them.
 - `PERCS31.NamingConventions.ValidConstantName`'s `EnumConstantNotPascalCase` warning has a severity of 4, not 5, so
   it's hidden by default, as Jumbo uses UPPER_CASE for every constant. Run `phpcs --warning-severity=4` to see it.
+- `PERCS31.Attributes.AttributeLayout` puts two or more attribute blocks after code, before a closure that doesn't fit on
+  one line, in parentheses, each block and the closure on a line of its own (`parenthesiseClosure` set to `true`).
+  PERCS31 lets the blocks continue the statement, as PER does.
 
 ---
 

@@ -226,16 +226,19 @@ class ExpressionFormatSniff implements Sniff
             $this->checked = [];
         }
 
-        // On PHP 8.4, a pipe operator is read as `|` and `>`, so an expression with one can't be laid out.
+        // On PHP 8.4, a pipe operator is read as `|` and `>`, so an expression with one can't be laid out. Nor is one
+        // with two or more attribute blocks before a closure, whose layout is PERCS31.Attributes.AttributeLayout's.
         $region = ExpressionHelper::findOutermostExpression($phpcsFile, $stackPtr, $this->strict);
         if (
             $region === null || isset($this->checked[$region[0]])
             || OperatorHelper::hasSplitPipe($phpcsFile, $region[0], $region[1])
+            || self::hasAttributedClosure($phpcsFile, $region[0], $region[1])
         ) {
             return;
         }
 
         $this->checked[$region[0]] = true;
+
         $expression = ExpressionHelper::read($phpcsFile, $stackPtr, $region);
         if ($expression === null) {
             return;
@@ -336,6 +339,51 @@ class ExpressionFormatSniff implements Sniff
         }
 
         return ($column + $root->flatLength + $rest) <= $this->maxLineLength;
+    }
+
+    /**
+     * Check whether an expression holds two or more attribute blocks before a closure. Where their lines break is
+     * PERCS31.Attributes.AttributeLayout's, as section 12.2 puts two blocks in a multi-line context on separate lines,
+     * so a break before `=` or `=>` would leave them in a layout that sniff reports.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of the expression's first token.
+     * @param int $end The position of its last token.
+     * @return bool True if it holds them.
+     */
+    private static function hasAttributedClosure(File $phpcsFile, int $start, int $end): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        for ($i = $start; $i <= $end; $i++) {
+            $closer = $tokens[$i]['attribute_closer'] ?? null;
+            if ($tokens[$i]['code'] !== T_ATTRIBUTE || !is_int($closer)) {
+                continue;
+            }
+
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+            if ($next === false || $tokens[$next]['code'] !== T_ATTRIBUTE) {
+                $i = $closer;
+                continue;
+            }
+
+            // Two or more blocks: find the token after the last one.
+            while ($next !== false && isset($tokens[$next]['attribute_closer'])) {
+                $next
+                    = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($tokens[$next]['attribute_closer'] + 1), null, true);
+            }
+
+            if ($next !== false && $tokens[$next]['code'] === T_STATIC) {
+                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($next + 1), null, true);
+            }
+
+            if ($next !== false && in_array($tokens[$next]['code'], [T_CLOSURE, T_FN], true)) {
+                return true;
+            }
+
+            $i = $closer;
+        }
+
+        return false;
     }
 
     /**

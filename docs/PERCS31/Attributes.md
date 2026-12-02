@@ -167,12 +167,15 @@ final class Session {}
   [8. Anonymous Classes](https://www.php-fig.org/per/coding-style/#8-anonymous-classes)
 - **Fixable:** yes, unless a comment is between the attribute and its target, or in a joined block
 
-Checks where each attribute block goes, and that a block split over lines holds one attribute.
+Checks where each attribute block goes, that separate blocks are on separate lines, and that a block split over lines
+holds one attribute.
 
-`SlevomatCodingStandard.Attributes.AttributeAndTargetSpacing` and `DisallowAttributesJoining` cover some of this, so
-PERCS31 doesn't use them. The first can only allow or disallow an attribute on its target's line everywhere, and its fix
-for a blank line deletes a comment between the attribute and its target. The second disallows several attributes in one
-block, which 12.3 allows, and its fix leaves a block written over lines in a poor layout.
+`SlevomatCodingStandard.Attributes.AttributeAndTargetSpacing`, `DisallowAttributesJoining` and
+`DisallowMultipleAttributesPerLine` cover some of this, so PERCS31 doesn't use them. The first can only allow or
+disallow an attribute on its target's line everywhere, and its fix for a blank line deletes a comment between the
+attribute and its target. The second disallows several attributes in one block, which 12.3 allows, and its fix leaves a
+block written over lines in a poor layout. The third reports two blocks in a single-line list, which 12.2 allows, and
+misses a property hook.
 
 ### Where an Attribute Goes
 
@@ -203,9 +206,17 @@ space, or on the line before.
 `class` on the line after them at the same indent. A comment may come between `new` and the first attribute, but a blank
 line may not.
 
-**Two or more blocks** each go on their own line, with the target on the line after them. In a single-line parameter or
-argument list they stay inline, each followed by a single space, as 12.2 only separates blocks "in a multi-line
-context".
+**Two or more blocks** each go on their own line, with the target on the line after them, as 12.2 separates blocks "in a
+multi-line context". Where the blocks and their target are all on one line, it isn't one, so they may share it, each
+followed by a single space:
+
+- In a single-line parameter or argument list.
+- Before an arrow function outside a call that's all on the line, as in `$pure = #[A] #[B] static fn($x) => $x;`.
+- Before a short hook, or one with no body, as in `#[A] #[B] get => 'a';`.
+
+A `function` closure's body is on lines of its own, so its blocks always go on lines of their own. When code comes
+before the blocks, as in `$pure = #[A]`, the blocks after the first, and the closure, continue the statement, so each
+starts a line indented once past it. See [Two Blocks on One Line](PER-CS_3.1_Judgement_Calls.md#two-blocks-on-one-line).
 
 ### What's Between an Attribute and Its Target
 
@@ -248,6 +259,12 @@ $handler = new
     };
 
 $doubled = array_map(#[Pure] static fn($x) => $x * 2, $items);
+$tripled = #[Pure] #[Label] static fn($x) => $x * 3;
+$handler = #[Marker]
+    #[Label]
+    static function (int $x): int {
+        return $x * 4;
+    };
 ```
 
 **Bad:**
@@ -277,6 +294,13 @@ final class Report {}
 $handler = new #[Marker] class {
     public int $retries = 3;
 };
+
+#[Marker] #[Label]
+final class Audit {}
+
+$handler = #[Marker] #[Label] static function (int $x): int {
+    return $x * 4;
+};
 ```
 
 **Codes:**
@@ -285,7 +309,7 @@ $handler = new #[Marker] class {
 - `NotOnOwnLine`: an attribute after other code on its line, as in `public int $a = 1; #[Label]`.
 - `SameLineSpacing`: not a single space between an attribute and its target on the same line.
 - `ParameterSpacing`: not a single space between an attribute and its parameter.
-- `BlockSpacing`: not a single space between two blocks in a single-line list.
+- `BlockSpacing`: not a single space between two blocks on one line.
 - `ClosureSpacing`: a closure's attribute that isn't inline, after a single space, in a single-line argument list.
 - `ClosureIndent`: a closure's attribute not at the closure's indent, in a split argument list.
 - `AnonClass`: an anonymous class's attributes not laid out as section 8 says.
@@ -293,42 +317,28 @@ $handler = new #[Marker] class {
 - `BlankLineAfter`: a blank line between the last attribute and its target.
 - `CommentBeforeTarget`: a comment between an attribute and its target.
 - `Joined`: several attributes in a block split over lines.
+- `BlocksOnOneLine`: two blocks on one line, where they and their target aren't all on it.
+- `ContinuationIndent`: a block after the first, or the closure, that continues a statement, not indented once past it.
+- `ClosureParentheses`: with `parenthesiseClosure` on, two or more blocks after code, before a closure that doesn't fit
+  on one line, not in parentheses.
 
----
+**Settings:**
 
-## PERCS31.Attributes.DisallowMultipleAttributesPerLine
+| Property              | Default | Description                                                                       |
+| --------------------- | ------- | --------------------------------------------------------------------------------- |
+| `parenthesiseClosure` | `false` | Put two or more blocks before a closure that doesn't fit on a line in parentheses |
+| `maxLineLength`       | `120`   | The line length `parenthesiseClosure` measures against                            |
 
-- **From:** PERCS31, a subclass of `SlevomatCodingStandard.Attributes.DisallowMultipleAttributesPerLine`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [12.2 Placement](https://www.php-fig.org/per/coding-style/#122-placement): "If two separate attribute
-  blocks are used in a multi-line context, they MUST be on separate lines"
-- **Fixable:** yes, unless a comment is between the blocks
-
-Requires separate attribute blocks on separate lines. The subclass fixes three problems in the Slevomat sniff:
-
-- It reported blocks in a single-line parameter or argument list, as in `function f(#[A] #[B] int $c) {}`, which 12.2
-  allows. [`AttributeLayout`](#percs31attributesattributelayout) checks the single space after each block there.
-- It missed blocks on a property hook, as PHP_CodeSniffer doesn't know about hooks.
-- When code came before the blocks on their line, as in `$pure = #[A] #[B]`, its fix lined the next block up with the
-  line. The subclass indents it one level more, as a continuation of the statement.
-
-**Good:**
-
-```php
-#[Marker]
-#[Label]
-final class Session {}
-
-function connect(#[Marker] #[Label] string $host) {}
-```
-
-**Bad:**
-
-```php
-#[Marker] #[Label]
-final class Session {}
-```
-
-**Codes:**
-
-- `DisallowedMultipleAttributesPerLine`: two blocks on one line.
+> [!TIP]
+> With `parenthesiseClosure` on, as in [Jumbo](../Jumbo/Index.md#percs31), the parentheses keep the blocks lined up with
+> each other and with the closure:
+>
+> ```php
+> $handler = (
+>     #[Marker]
+>     #[Label]
+>     static function (int $x): int {
+>         return $x * 4;
+>     }
+> );
+> ```

@@ -31,6 +31,8 @@ class RequireSingleLineStatementUnitTest extends AbstractSniffTestCase
             164 => 1,
             170 => 1,
             173 => 1,
+            // A closure's attributes that continue the statement.
+            214 => 1,
         ];
     }
 

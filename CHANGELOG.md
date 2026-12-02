@@ -10,6 +10,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **Attribute blocks before a closure go in parentheses, in Jumbo (breaking).** Two or more blocks after code, before a
+  closure that doesn't fit on one line, as in `$cb = #[A] #[B] static function () {`, are reported as
+  `PERCS31.Attributes.AttributeLayout.ClosureParentheses`, and fixed by putting the closure in parentheses, each block
+  and the closure on a line of its own. One that fits on one line is joined. PERCS31 has it as the
+  `parenthesiseClosure` setting, off.
+- **The indent of attribute blocks that continue a statement is checked.** In `$pure = #[A]`, the blocks after the
+  first, and the closure, must be indented once past the statement's line, as
+  `PERCS31.Attributes.AttributeLayout.ContinuationIndent`.
 - **Tested on PHP 8.4, 8.5, and 8.6.** Both standards now pass their tests on each, and check PHP 8.6's partial
   function application, as in `foo(1, ?)`.
 - **No backtick operator, in Jumbo (breaking).** `Generic.PHP.BacktickOperator` reports the backtick operator, as in
@@ -807,6 +815,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
     (an `assert()`, not an inline `@var`). Most are auto-fixable.
 
 ### Changed
+
+- **`DisallowMultipleAttributesPerLine` is folded into `AttributeLayout` (breaking).** Two attribute blocks on one line
+  are reported as `PERCS31.Attributes.AttributeLayout.BlocksOnOneLine`, and no longer where the blocks and their target
+  are all on one line, as before an arrow function on one line, as in `$pure = #[A] #[B] static fn($x) => $x;`, or a
+  short property hook. Change any reference to `PERCS31.Attributes.DisallowMultipleAttributesPerLine` to the new code.
+- **`ExpressionFormat` leaves an expression with two or more attribute blocks before a closure alone**, where it split
+  before `=`, leaving a layout `AttributeLayout` then rejected.
 
 - **The sniff docs are reorganised.** Each standard now has a page for each group of sniffs, such as Arrays or Classes,
   in `docs/PERCS31/` and `docs/Jumbo/`, linked from its `Index.md`. Each sniff's entry gives the PER Coding Style

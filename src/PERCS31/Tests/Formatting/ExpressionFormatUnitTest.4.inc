@@ -12,3 +12,8 @@ $total = $someLongVariableName * $anotherLongVariableName + $yetAnotherLongVaria
 // Left alone: a condition that shares its line with `if (`.
 if ($someLongVariableName > $anotherLongVariableName && $yetAnotherLongVariableName > $finalLongVariableName || $other) {
 }
+
+// Left alone: two attribute blocks before a closure, whose layout is PERCS31.Attributes.AttributeLayout's. One block
+// isn't.
+$pureCallbackForTheThing = #[Attribute1] #[Attribute2] static fn(int $value): int => $value * $value + $value * 3 + $value ** 2 + $value;
+$pureCallbackForTheThings = #[Attribute1] static fn(int $value): int => $value * $value + $value * 3 + $value ** 2 + $value;

@@ -70,8 +70,9 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
         }
 
         if ($testFile === 'ExpressionFormatUnitTest.4.inc') {
-            // Not strict: only the expression written on one line that's too long.
-            return [10 => 1];
+            // Not strict: only the expression written on one line that's too long, and one with one attribute block
+            // before a closure.
+            return [10 => 1, 19 => 1];
         }
 
         if ($testFile === 'ExpressionFormatUnitTest.2.inc') {

@@ -403,7 +403,7 @@ function blockSpacing(#[A]  #[B] int $c): void {}
 
 usort($items, #[A]   #[B] fn($x) => $x);
 
-// Code before the blocks, so the target is indented one level more.
+// Code before the blocks, over two lines, so the target goes on a line of its own.
 $pure = #[A]
     #[B] fn($x) => $x;
 
@@ -547,3 +547,103 @@ class CommentBetweenBlocks
 
     public function commentBeforeParameter(#[A] #[B] /* Before the parameter. */ int $a = 1): void {}
 }
+
+// === TWO OR MORE BLOCKS: WHERE EVERYTHING IS ON ONE LINE ===
+
+// An arrow function all on the blocks' line, outside a call.
+$oneLine = #[A] #[B] static fn($x) => $x;
+$handlers = [
+    'save' => #[A] #[B] static fn($x) => $x,
+];
+$named = array_map(
+    callback: #[A] #[B] static fn($x) => $x,
+    array: $items,
+);
+
+interface ShortHooks
+{
+    public string $a { #[A] #[B] get; }
+}
+
+// One block may always stay on the closure's line.
+$oneBlock = #[A] static function ($x) {
+    return $x;
+};
+$oneBlockWrapped = #[A] static fn($x)
+    => $x ** 3;
+
+// Two blocks over several lines, as a continuation, indented once.
+$continued = #[A]
+    #[B]
+    static fn($x) => $x;
+$continuedClosure = #[A]
+    #[B]
+    static function ($x) {
+        return $x;
+    };
+$ownParentheses = (#[A]
+    #[B]
+    static fn(int $value): int => $value * $value
+)(5) + 100;
+$parenthesised = (
+    #[A]
+    #[B]
+    static function ($x) {
+        return $x;
+    }
+);
+
+// Two blocks too close together on one line.
+$spaced = #[A]  #[B] static fn($x) => $x;
+
+// === TWO OR MORE BLOCKS: OVER SEVERAL LINES ===
+
+#[A] #[B]
+class TwoBlocksOnClass {}
+
+class TwoBlocksOnHooks
+{
+    public string $a {
+        #[A] #[B]
+        get => 'a';
+    }
+
+    public string $b {
+        #[A] /* A comment. */ #[B]
+        get => 'b';
+    }
+
+    public int $c = 1; #[A] #[B]
+    public int $d = 2;
+}
+
+// A `function` closure is always over several lines, and so is a wrapped arrow function.
+$closure = #[A] #[B] static function ($x) {
+    return $x;
+};
+$wrapped = #[A] #[B] static fn($x)
+    => $x;
+$inArray = [
+    'save' => #[A] #[B] static function ($x) {
+        return $x;
+    },
+];
+
+function returned(): Closure
+{
+    return #[A] #[B] static fn($x)
+        => $x;
+}
+
+// A continuation not indented once: not indented, lined up with the first block, and a closure's body moves too.
+$notIndented = #[A]
+#[B]
+static fn($x) => $x;
+$linedUp = #[A]
+           #[B]
+           static fn($x) => $x;
+$closureBody = #[A]
+    #[B]
+static function ($x) {
+    return $x;
+};

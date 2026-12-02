@@ -3116,10 +3116,13 @@ It doesn't mention enum cases, property hooks, or closures.
 - An enum case: the attribute goes on the line before, as for a constant.
 - A hook with a body in braces, as in `get {`: the attribute goes on the line before, as for a method.
 - A short hook, as in `get => 1;`, or one with no body, as in `get;`: the attribute may be on its line, followed by a
-  single space, or on the line before.
+  single space, or on the line before. So may two or more blocks, as the hook is all on one line.
 - A closure as a call's argument follows the parameter rule. Elsewhere, such as in an assignment or an array, its
-  attribute may be on the closure's line or the line before. One on the closure's line is followed by a single space,
-  and two or more blocks go on lines of their own, before the closure.
+  attribute may be on the closure's line or the line before, and one on the closure's line is followed by a single
+  space. Two or more blocks may share the line of an arrow function that's all on it. Otherwise they go on lines of
+  their own, as a `function` closure's body always makes it a multi-line context. When code comes before the blocks, as
+  in `$pure = #[A]`, the blocks after the first, and the closure, continue the statement, so each starts a line indented
+  once past it. See [Continuation Lines](#continuation-lines).
 
 ```php
 enum Suit
@@ -3138,6 +3141,13 @@ class Box
         #[Pure] set => $value;
     }
 }
+
+$pure = #[Pure] #[Label] static fn(int $x): int => $x * 2;
+$handler = #[Pure]
+    #[Label]
+    static function (int $x): int {
+        return $x * 2;
+    };
 ```
 
 An attribute that must be on the line before its target must also have that line to itself, so one that follows other
@@ -3148,24 +3158,33 @@ code on its line is reported, as in `case Hearts; #[A]`, and so is `#[Deprecated
 constant's. A hook with a body in braces is laid out like a method, so its attribute goes where a method's does. A short
 hook or a hook with no body fits on a line, and a promoted property's hook has to, "defined on a single line", so the
 attribute may share it. The single space follows the rule for a parameter in a single-line list. Two blocks "in a
-multi-line context" go on separate lines, and a closure outside a single-line list is one.
+multi-line context" go on separate lines, and a statement is one only when it's over more than one line. See
+[Two Blocks on One Line](#two-blocks-on-one-line).
 
 ---
 
-### Two Blocks in a Single-line List
+### Two Blocks on One Line
 
 **Issue:** [Section 12.2](https://www.php-fig.org/per/coding-style/#122-placement) says:
 
 > If two separate attribute blocks are used in a multi-line context, they MUST be on separate lines with no blank lines
 > between them.
 
-It doesn't say whether two blocks may share a single-line parameter list, as in `function a(#[A] #[B] int $b)`.
+It doesn't say what a multi-line context is, or whether two blocks may share a line, as in
+`function a(#[A] #[B] int $b)`.
 
-**Decision:** They may. The blocks stay inline, each followed by exactly one space. The same goes for a closure in a
-single-line argument list.
+**Decision:** A multi-line context is one over more than one line. So two or more blocks may share a line where they
+and their target are all on it, each followed by exactly one space:
 
-**Why:** A single-line list isn't a multi-line context, and in one, "the attribute MUST be placed inline with the
-parameter it describes, separated by a single space".
+- A parameter in a single-line parameter list, or a closure in a single-line argument list.
+- An arrow function that's all on the blocks' line, outside a call, as in `$pure = #[A] #[B] static fn($x) => $x;`.
+- A short hook, or one with no body, on the blocks' line, as in `#[A] #[B] get => 1;`.
+
+A `function` closure's body is on lines of its own, so its blocks always go on lines of their own. So do the blocks
+before a target on a later line, and before an arrow function that's split over lines.
+
+**Why:** Where everything is on one line, there's no multi-line context, and in a single-line parameter list, "the
+attribute MUST be placed inline with the parameter it describes, separated by a single space".
 
 ---
 
@@ -3220,7 +3239,7 @@ function b(#[Foo] #[Bar] /* Before the parameter. */ int $a): void {}
 This applies to every target, including a parameter, where the rule only says "prior to".
 
 **Why:** It's the same reading in both layouts. A block that describes a target is as close to it as the other blocks
-allow, as in [Two Blocks in a Single-line List](#two-blocks-in-a-single-line-list), where each block is followed by a single space. A comment at the end of a
+allow, as in [Two Blocks on One Line](#two-blocks-on-one-line), where each block is followed by a single space. A comment at the end of a
 line doesn't move an attribute any further from its target.
 
 ---

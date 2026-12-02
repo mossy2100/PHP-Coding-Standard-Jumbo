@@ -107,13 +107,6 @@ class SingleLineHelper
                 continue;
             }
 
-            if ($code === T_ATTRIBUTE_END) {
-                $nextPtr = $phpcsFile->findNext(T_WHITESPACE, ($i + 1), ($closePtr + 1), true);
-                if ($nextPtr !== false && $tokens[$nextPtr]['code'] === T_ATTRIBUTE) {
-                    return null;
-                }
-            }
-
             // A line break inside any other token, such as a multi-line string, is part of the value.
             if (str_contains($tokens[$i]['content'], "\n")) {
                 return null;
