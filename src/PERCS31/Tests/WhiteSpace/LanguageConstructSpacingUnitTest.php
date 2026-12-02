@@ -48,6 +48,9 @@ class LanguageConstructSpacingUnitTest extends AbstractSniffTestCase
             78 => 1,
             79 => 1,
             81 => 1,
+            // Two spaces, and a line break, after global.
+            93 => 1,
+            94 => 1,
         ];
     }
 

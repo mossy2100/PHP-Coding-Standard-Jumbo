@@ -86,3 +86,11 @@ function newAndOthers()
         #[Attribute]
         class {};
 }
+
+function globals()
+{
+    global $a;
+    global  $b;
+    global
+        $c;
+}

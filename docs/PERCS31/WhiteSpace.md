@@ -434,8 +434,8 @@ function total(array $items): int
 - **Fixable:** yes
 
 Requires a single space after a language construct, with no line break: `new`, `echo`, `print`, `return`, `include`,
-`include_once`, `require`, `require_once`, `yield`, `yield from`, `throw`, `namespace`, `use`, and `goto`. Nobody means
-to write `new  Foo()`. See
+`include_once`, `require`, `require_once`, `yield`, `yield from`, `throw`, `namespace`, `use`, `goto`, and `global`.
+Nobody means to write `new  Foo()`. The Generic sniff doesn't check `global`, so this subclass adds it. See
 [Spacing Shown by Example](PER-CS_3.1_Judgement_Calls.md#spacing-shown-by-example).
 
 The Generic sniff gets two cases wrong, which this subclass skips:

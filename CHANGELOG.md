@@ -816,6 +816,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **The space after `global` is checked.** `PERCS31.WhiteSpace.LanguageConstructSpacing` requires a single space after
+  it, with no line break, as after `return` or `echo`.
+
 - **`DisallowMultipleAttributesPerLine` is folded into `AttributeLayout` (breaking).** Two attribute blocks on one line
   are reported as `PERCS31.Attributes.AttributeLayout.BlocksOnOneLine`, and no longer where the blocks and their target
   are all on one line, as before an arrow function on one line, as in `$pure = #[A] #[B] static fn($x) => $x;`, or a
