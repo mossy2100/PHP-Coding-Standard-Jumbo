@@ -259,8 +259,9 @@ page describes every sniff in it, inherited and custom, with examples, its codes
 ## Variable and Property Names
 
 In Jumbo, variables, parameters and properties must use `$camelCase`, with no leading underscore. PERCS31 only checks a
-property's leading underscore, as PER Coding Style has no rule for the rest. See [Variable and Property Names](docs/VariableAndPropertyNames.md) for which
-sniff checks each kind of name, and why Jumbo uses camelCase.
+property's leading underscore, as PER Coding Style has no rule for the rest. See
+[`Jumbo.NamingConventions.ValidVariableName`](docs/Jumbo/NamingConventions.md#jumbonamingconventionsvalidvariablename)
+for which sniff checks each kind of name, and why Jumbo uses camelCase.
 
 ---
 
