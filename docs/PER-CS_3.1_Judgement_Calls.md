@@ -1993,7 +1993,8 @@ statements.
 ```php
 interface Named
 {
-    public string $name { get; set; } // Right.
+    // Right.
+    public string $name { get; set; }
 }
 
 class Person
