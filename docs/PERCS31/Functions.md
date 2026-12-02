@@ -1,0 +1,757 @@
+# PERCS31: Functions and Methods
+
+The sniffs that check functions, methods, closures, and arrow functions, both where they're declared and where they're
+called, for [Section 4.4](https://www.php-fig.org/per/coding-style/#44-methods-and-functions) to
+[Section 4.8](https://www.php-fig.org/per/coding-style/#48-function-callable-references) and
+[Section 7](https://www.php-fig.org/per/coding-style/#7-closures) of PER Coding Style 3.1. A method's visibility is
+checked by [`PERCS31.Classes.MemberVisibility`](Classes.md#percs31classesmembervisibility), and an empty body by
+[`PERCS31.Formatting.EmptyBody`](Formatting.md#percs31formattingemptybody). [Jumbo](../Jumbo/Functions.md) adds more.
+
+Back to [PERCS31](Index.md).
+
+---
+
+## PSR1.Methods.CamelCapsMethodName
+
+- **From:** PHP_CodeSniffer, PSR-1 standard
+- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which
+  requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "Method names MUST be declared in `camelCase`"
+- **Fixable:** no, as renaming a method breaks the code that calls it
+
+Requires a method's name in camelCase. A magic method, such as `__construct()`, is allowed. Other naming rules are on
+[Naming Conventions](NamingConventions.md).
+
+**Good:**
+
+```php
+public function getName(): string {}
+```
+
+**Bad:**
+
+```php
+public function get_name(): string {}
+```
+
+**Codes:**
+
+- `NotCamelCaps`: a method name not in camelCase.
+
+---
+
+## PSR2.Methods.FunctionClosingBrace
+
+- **From:** PHP_CodeSniffer, PSR-2 standard
+- **PER-CS:** [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "the
+  closing brace MUST go on the next line following the body"
+- **Fixable:** yes
+
+Disallows a blank line before a function's or method's `}`.
+
+**Good:**
+
+```php
+function greet(): string
+{
+    return 'Hello';
+}
+```
+
+**Bad:**
+
+```php
+function greet(): string
+{
+    return 'Hello';
+
+}
+```
+
+**Codes:**
+
+- `SpacingBeforeClose`: a blank line before the `}`.
+
+---
+
+## PSR2.Methods.MethodDeclaration
+
+- **From:** PHP_CodeSniffer, PSR-2 standard
+- **PER-CS:** [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "Method
+  names MUST NOT be prefixed with a single underscore", and
+  [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): `abstract` or `final` before
+  the visibility, and `static` after it
+- **Fixable:** yes, apart from the underscore, as renaming a method breaks the code that calls it
+
+Disallows a leading underscore on a method's name, and requires a method's modifiers in the order section 4.6 sets.
+PSR-12 makes the underscore an error, not PSR-2's warning.
+
+**Good:**
+
+```php
+final public static function make(): static {}
+```
+
+**Bad:**
+
+```php
+public final function make(): static {}
+
+static public function create(): static {}
+
+private function _hidden(): void {}
+```
+
+**Codes:**
+
+- `Underscore`: a method name that starts with `_`.
+- `AbstractAfterVisibility` and `FinalAfterVisibility`: `abstract` or `final` after the visibility.
+- `StaticBeforeVisibility`: `static` before the visibility.
+
+---
+
+## PSR12.Functions.ReturnTypeDeclaration
+
+- **From:** PHP_CodeSniffer, PSR-12 standard
+- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters):
+  "The colon and declaration MUST be on the same line as the argument list closing parenthesis with no spaces between
+  the two characters", and one space after the colon
+- **Fixable:** yes
+
+Requires no space before a return type's `:`, and one space after it.
+
+**Good:**
+
+```php
+function greet(): string {}
+```
+
+**Bad:**
+
+```php
+function greet() : string {}
+
+function wave():string {}
+```
+
+**Codes:**
+
+- `SpaceBeforeColon`: a space before the `:`.
+- `SpaceBeforeReturnType`: not one space between the `:` and the type.
+
+---
+
+## PEAR.Functions.ValidDefaultValue
+
+- **From:** PHP_CodeSniffer, PEAR standard
+- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters):
+  "Method and function parameters with default values MUST go at the end of the argument list"
+- **Fixable:** no
+
+Requires the parameters with default values to come after the ones without. PHP treats a default before a required
+parameter as required anyway, and warns.
+
+**Good:**
+
+```php
+function greet(string $name, string $greeting = 'Hello') {}
+```
+
+**Bad:**
+
+```php
+function greet(string $greeting = 'Hello', string $name) {}
+```
+
+**Codes:**
+
+- `NotAtEnd`: a parameter with a default value before one without.
+
+---
+
+## Squiz.Functions.FunctionDeclarationArgumentSpacing
+
+- **From:** PHP_CodeSniffer, Squiz standard
+- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters):
+  "there MUST NOT be a space before each comma", "There MUST NOT be a space after the opening parenthesis, and there
+  MUST NOT be a space before the closing parenthesis"
+- **Fixable:** yes
+
+Checks the spacing in a parameter list: none just inside the parentheses or before a comma, and one between a
+parameter's type and its name.
+
+PERCS31 excludes its codes for the spacing after a visibility, a set-visibility, or `readonly`, which
+`Squiz.WhiteSpace.ScopeKeywordSpacing` checks everywhere, after `&` and `...`, which the operator sniffs check, and
+around a default value's `=`. Section 4.5 has no rule for that `=`, so PERCS31 allows any spacing, and
+[Jumbo](../Jumbo/Index.md#percs31) requires one space each side.
+
+**Good:**
+
+```php
+function greet(string $name, int ...$times): void {}
+```
+
+**Bad:**
+
+```php
+function greet( string  $name , int ...$times ): void {}
+```
+
+**Codes:**
+
+- `SpacingAfterOpen` and `SpacingBeforeClose`: a space just inside the parentheses.
+- `SpacingBetween`: a space in an empty parameter list.
+- `SpaceBeforeComma`: a space before a comma.
+- `SpacingAfterHint`: not one space between a parameter's type and its name.
+
+---
+
+## SlevomatCodingStandard.Functions.ArrowFunctionDeclaration
+
+- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **PER-CS:** [7.1 Short Closures](https://www.php-fig.org/per/coding-style/#71-short-closures): "The `fn` keyword MUST
+  NOT be succeeded by a space", and "The `=>` symbol MUST be preceded and succeeded by a space"
+- **Fixable:** yes
+
+Requires no space after `fn`, and one space each side of `=>`. The expression may be on the next line, with `=>`
+starting it, as section 7.1 allows.
+
+**Good:**
+
+```php
+$double = fn($x) => $x * 2;
+```
+
+**Bad:**
+
+```php
+$double = fn ($x)=>$x * 2;
+```
+
+**Codes:**
+
+- `IncorrectSpacesAfterKeyword`: a space after `fn`.
+- `IncorrectSpacesBeforeArrow` and `IncorrectSpacesAfterArrow`: not one space each side of `=>`.
+
+**Settings:**
+
+| Property                  | Default | PERCS31 | Description                                 |
+| ------------------------- | ------- | ------- | ------------------------------------------- |
+| `spacesCountAfterKeyword` | `1`     | `0`     | The number of spaces after `fn`             |
+| `spacesCountBeforeArrow`  | `1`     |         | The number of spaces before `=>`            |
+| `spacesCountAfterArrow`   | `1`     |         | The number of spaces after `=>`             |
+| `allowMultiLine`          | `false` | `true`  | Allow a line break before or after `=>`     |
+| `disallowReturnTypeHint`  | `false` |         | Disallow a return type on an arrow function |
+
+---
+
+## SlevomatCodingStandard.Functions.DisallowTrailingCommaInClosureUse
+
+- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If that list is
+  contained on a single line, then the last item MUST NOT have a trailing comma"
+- **Fixable:** yes
+
+Disallows a trailing comma in a closure's `use` list on one line.
+
+**Good:**
+
+```php
+$add = function () use ($a, $b) {
+    log($a, $b);
+};
+```
+
+**Bad:**
+
+```php
+$add = function () use ($a, $b,) {
+    log($a, $b);
+};
+```
+
+**Codes:**
+
+- `DisallowedTrailingComma`: a trailing comma in a `use` list on one line.
+
+**Settings:**
+
+| Property         | Default | PERCS31 | Description                   |
+| ---------------- | ------- | ------- | ----------------------------- |
+| `onlySingleLine` | `false` | `true`  | Check a list on one line only |
+
+---
+
+## SlevomatCodingStandard.Functions.DisallowTrailingCommaInDeclaration
+
+- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If that list is
+  contained on a single line, then the last item MUST NOT have a trailing comma"
+- **Fixable:** yes
+
+Disallows a trailing comma in a parameter list on one line. For a call,
+[`PERCS31.Functions.DisallowTrailingCommaInCall`](#percs31functionsdisallowtrailingcommaincall) does the same.
+
+**Good:**
+
+```php
+function add(int $a, int $b) {}
+```
+
+**Bad:**
+
+```php
+function add(int $a, int $b,) {}
+```
+
+**Codes:**
+
+- `DisallowedTrailingComma`: a trailing comma in a parameter list on one line.
+
+**Settings:**
+
+| Property         | Default | PERCS31 | Description                   |
+| ---------------- | ------- | ------- | ----------------------------- |
+| `onlySingleLine` | `false` | `true`  | Check a list on one line only |
+
+---
+
+## SlevomatCodingStandard.Functions.NamedArgumentSpacing
+
+- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls):
+  "the colon MUST immediately follow the name ... and be followed by a single space"
+- **Fixable:** yes
+
+Requires no space before a named argument's `:`, and one space after it.
+
+**Good:**
+
+```php
+$user = find(id: 5);
+```
+
+**Bad:**
+
+```php
+$user = find(id : 5);
+$user = find(id:5);
+```
+
+**Codes:**
+
+- `WhitespaceBeforeColon`: a space before the `:`.
+- `NoWhitespaceAfterColon`: no space after the `:`.
+
+---
+
+## SlevomatCodingStandard.Functions.RequireTrailingCommaInClosureUse
+
+- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If the list is
+  split across multiple lines, then the last item MUST have a trailing comma"
+- **Fixable:** yes
+
+Requires a trailing comma in a closure's `use` list split over lines.
+
+**Good:**
+
+```php
+$add = function () use (
+    $first,
+    $second,
+) {
+    log($first, $second);
+};
+```
+
+**Bad:**
+
+```php
+$add = function () use (
+    $first,
+    $second
+) {
+    log($first, $second);
+};
+```
+
+**Codes:**
+
+- `MissingTrailingComma`: no trailing comma in a `use` list split over lines.
+
+---
+
+## SlevomatCodingStandard.Functions.RequireTrailingCommaInDeclaration
+
+- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If the list is
+  split across multiple lines, then the last item MUST have a trailing comma"
+- **Fixable:** yes
+
+Requires a trailing comma in a parameter list split over lines. For a call,
+[`PERCS31.Functions.RequireTrailingCommaInCall`](#percs31functionsrequiretrailingcommaincall) does the same.
+
+**Good:**
+
+```php
+function add(
+    int $first,
+    int $second,
+) {}
+```
+
+**Bad:**
+
+```php
+function add(
+    int $first,
+    int $second
+) {}
+```
+
+**Codes:**
+
+- `MissingTrailingComma`: no trailing comma in a parameter list split over lines.
+
+---
+
+## PERCS31.Functions.ArrowFunctionSpacing
+
+- **From:** PERCS31, new
+- **PER-CS:** [7.1 Short Closures](https://www.php-fig.org/per/coding-style/#71-short-closures): "The semicolon at the
+  end of the expression MUST NOT be preceded by a space", "The `fn` keyword MUST NOT be succeeded by a space", and when
+  the expression is split, "the `=>` MUST be on the second line"
+- **Fixable:** yes, unless a comment follows `fn` on its line
+
+Checks three things about an arrow function that
+[`SlevomatCodingStandard.Functions.ArrowFunctionDeclaration`](#slevomatcodingstandardfunctionsarrowfunctiondeclaration)
+doesn't:
+
+- **No space or line break before the `;`** that ends it. PER has no such rule for other statements, so `$a = 1 ;`
+  isn't checked.
+- **No line break after `fn`.** The Slevomat sniff reports a space there, but its `allowMultiLine` setting, which lets
+  `=>` start the next line, turns that check off for a line break.
+- **No blank line before a wrapped `=>`**, as it goes on the second line.
+
+**Good:**
+
+```php
+$double = fn(int $x): int => $x * 2;
+
+$triple = fn(int $x): int
+    => $x * 3;
+```
+
+**Bad:**
+
+```php
+$double = fn(int $x): int => $x * 2 ;
+
+$triple = fn
+(int $x): int => $x * 3;
+```
+
+**Codes:**
+
+- `SpaceBefore`: a space or line break before the `;`.
+- `LineBreakAfterFn`: a line break after `fn`.
+- `BlankLineBeforeArrow`: a blank line before a wrapped `=>`.
+
+---
+
+## PERCS31.Functions.DisallowTrailingCommaInCall
+
+- **From:** PERCS31, a subclass of `SlevomatCodingStandard.Functions.DisallowTrailingCommaInCall`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas), and
+  [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls): "A single
+  argument being split across multiple lines (as might be the case with a closure or array) does not constitute
+  splitting the argument list itself"
+- **Fixable:** yes
+
+Disallows a trailing comma after a call's last argument, unless the argument list is split over lines. A list is split
+when its first argument starts on the line after the `(`, or its `)` is on a line of its own. So in `foo([` ... `],);`,
+the list isn't split, and the comma isn't allowed.
+
+The Slevomat sniff checks every call, or with `onlySingleLine`, only one whose parentheses are on the same line, which
+misses `],);`. The subclass skips a split list, and leaves the rest to the parent.
+[`PERCS31.Formatting.TrailingComma`](Formatting.md#percs31formattingtrailingcomma) applies the same rule to the
+arguments of an anonymous class, `clone()`, `exit()`, and `die()`.
+
+**Good:**
+
+```php
+$total = sum([
+    1,
+    2,
+]);
+
+$total = sum(
+    [1, 2],
+    $precision,
+);
+```
+
+**Bad:**
+
+```php
+$total = sum([
+    1,
+    2,
+],);
+
+$total = sum($first, $second,);
+```
+
+**Codes:**
+
+- `DisallowedTrailingComma`: a trailing comma after the last argument of a list that isn't split.
+
+---
+
+## PERCS31.Functions.FunctionCallLayout
+
+- **From:** PERCS31, a subclass of `PSR2.Methods.FunctionCallSignature`, from PHP_CodeSniffer
+- **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls):
+  "there MUST NOT be a space between the method or function name and the opening parenthesis", no space just inside
+  the parentheses, and "Argument lists MAY be split across multiple lines, where each subsequent line is indented once.
+  When doing so, the first item in the list MUST be on the next line, and there MUST be only one argument per line"
+- **Fixable:** yes, apart from a space before the `(` with a comment in it
+
+Checks a call's argument list: no space before the `(` or just inside the parentheses, and when it's split, the first
+argument on the line after the `(`, one argument per line, each indented once, and the `)` on a line of its own.
+
+It's named Layout, not Signature like its parent, as a function's signature is its declaration. The subclass fixes
+these gaps in the PSR-2 sniff:
+
+- **`clone()`,** which section 4.7 calls a function, is checked. Parentheses that may only group the object, as in
+  `clone ($a)->b`, aren't an argument list.
+- **A comment before the `(`,** as in `foo /* Why. */ ($a)`, is reported with no fix. The PSR-2 fix deleted it.
+- **A `set` hook's parameter list,** as in `set (string $value)`, is skipped. The PSR-2 sniff read it as a call to
+  `set()`. [`PERCS31.Classes.PropertyHooks`](Classes.md#percs31classespropertyhooks) checks it instead.
+- **A first-class callable split over lines,** as in `foo(` then `...` then `)`, is skipped. The PSR-2 sniff read the
+  `...` as an argument, and its fixes fought those of `Universal.WhiteSpace.FirstClassCallableSpacing`, which reports
+  the split, as section 4.8 says the `...` MUST NOT have white space around it.
+- **`require` and `include`,** and their `_once` forms, are skipped. They're language constructs, so the parentheses in
+  `include ($a ? 'x' : 'y') . '.php';` only group an expression. PER has no rule for them.
+- **An argument after a closure or `match` split over lines,** as in `foo(function () {` ... `},` then `$b);`, splits
+  the list. The PSR-2 sniff found the argument's end at the closure's `}`, not the comma after it, so it read the call
+  as one line. Section 4.7 only exempts "A single argument being split across multiple lines".
+- **A blank line in a split list.** The PSR-2 sniff reported every one, as `EmptyLine`. Section 2.3 allows blank lines
+  "except where explicitly forbidden", and nothing forbids one between two arguments. So PERCS31 excludes `EmptyLine`,
+  and this sniff reports only a blank line straight after the `(`, as the first argument goes on the next line. One
+  straight before the `)` has its own code, which PERCS31 excludes, and [Jumbo](../Jumbo/Index.md#percs31) turns on.
+
+PSR-12 turns off the PSR-2 sniff's `SpaceAfterCloseBracket` and `OpeningIndent` codes, so they're off here too.
+
+**Good:**
+
+```php
+$copy = clone($original, [
+    'name' => 'Copy',
+]);
+
+$total = sum(
+    $first,
+    $second,
+);
+
+$length = strlen(...);
+```
+
+**Bad:**
+
+```php
+$copy = clone ( $original );
+
+$total = sum($first,
+    $second);
+
+$total = sum(
+    $first, $second,
+);
+```
+
+**Codes:**
+
+- `SpaceBeforeOpenBracket`: a space before the `(`.
+- `SpaceAfterOpenBracket` and `SpaceBeforeCloseBracket`: a space just inside the parentheses.
+- `ContentAfterOpenBracket` and `FirstArgumentPosition`: the first argument of a split list not on the line after the
+  `(`.
+- `MultipleArguments`: more than one argument on a line, in a split list.
+- `Indent`: a line of a split list not indented once.
+- `CloseBracketLine`: the `)` of a split list not on its own line.
+- `BlankLine`: a blank line straight after the `(`.
+- `BlankLineBeforeCloseBracket`: a blank line straight before the `)`. Excluded in PERCS31.
+
+---
+
+## PERCS31.Functions.MultiLineFunctionDeclaration
+
+- **From:** PERCS31, a subclass of `Squiz.Functions.MultiLineFunctionDeclaration`, from PHP_CodeSniffer
+- **PER-CS:** [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "The
+  opening brace MUST go on its own line",
+  [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters):
+  when split, "the first item in the list MUST be on the next line, and there MUST be only one argument per line", and
+  [7. Closures](https://www.php-fig.org/per/coding-style/#7-closures)
+- **Fixable:** yes
+
+Checks the layout of a function, method, closure, or arrow function declaration: the spacing around `function` and
+`use`, where the `{` goes, and a parameter list or `use` list split over lines. It replaces the Squiz sniff, and changes
+these:
+
+- **An empty body written as `{}`** on one line, as in `function reset(): void {}`, is allowed, as sections 4.4 and 7
+  ask for it. [`PERCS31.Formatting.EmptyBody`](Formatting.md#percs31formattingemptybody) checks it.
+- **Blank lines in a split list.** The Squiz sniff reported every one. Section 2.3 allows blank lines, and section
+  12.4's example has one between two parameters. So PERCS31 excludes its `EmptyLine` code, and this sniff reports only
+  a blank line straight after the `(`, or after a parameter's attributes, which section 12.2 forbids. One straight
+  before the `)` has its own code, which PERCS31 excludes, and [Jumbo](../Jumbo/Index.md#percs31) turns on.
+- **A default value wrapped at an operator,** as in `string $name = 'a'` then `. 'b',`, continues its parameter, so
+  section 6.4 indents it once more. The Squiz sniff wanted every line of the list at the same indent. So PERCS31
+  excludes its `Indent` code, and this sniff checks only a line that starts a parameter, a `use` variable, or their
+  attributes, and each closing parenthesis. A continuation line is left to
+  [`PERCS31.Operators.OperatorPlacement`](Operators.md#percs31operatorsoperatorplacement).
+- **A list split only by an attribute,** as in `function a(#[Sensitive]` then `$password)`, is split, so the first
+  parameter goes on the line after `(`. The Squiz sniff read it as one line.
+- **An arrow function's split parameter list** is checked, as section 7.1 says an arrow function follows a closure's
+  rules: the first parameter on the line after `fn(`, one per line, each indented once, and the `)` on its own line.
+  The Squiz sniff didn't check arrow functions.
+- **A promoted parameter's hook list split over lines** is left alone, as
+  [`PERCS31.Classes.PropertyHooks`](Classes.md#percs31classespropertyhooks) reports it, and the Squiz sniff's indent
+  fought [`PERCS31.WhiteSpace.ScopeIndent`](WhiteSpace.md#percs31whitespacescopeindent) until `phpcbf` failed.
+- **A closure's `use` on the line after the `)`** is joined to the `)`'s line. The Squiz fixes for it undid each other
+  until `phpcbf` failed. This is a workaround for a bug in `PEAR.Functions.FunctionDeclaration`, to remove once that's
+  fixed.
+
+**Good:**
+
+```php
+function process(
+    int $first,
+
+    int $second,
+): int {
+    return $first;
+}
+
+$add = function (int $a) use ($b) {
+    return $a + $b;
+};
+```
+
+**Bad:**
+
+```php
+function process(int $first) {
+    return $first;
+}
+
+function combine(
+
+    int $first,
+    int $second,
+)
+{
+    return $first;
+}
+
+function split(int $first,
+    int $second) {}
+
+$add = function (int $a)
+    use ($b) {
+    return $a + $b;
+};
+```
+
+**Codes:**
+
+- `BraceOnSameLine`: a function's or method's `{` on the line with its signature, when the signature is on one line.
+- `NewlineBeforeOpenBrace`: the `{` not on the `)` line, when the parameter list is split.
+- `SpaceAfterFunction`: not one space after a closure's `function`.
+- `SpaceBeforeUse` and `SpaceAfterUse`: not one space each side of a closure's `use`.
+- `FirstParamSpacing`: the first parameter of a split list not on the line after the `(`.
+- `OneParamPerLine`: more than one parameter on a line, in a split list.
+- `CloseBracketLine`: the `)` of a split list not on its own line.
+- `ParameterIndent`: a line that starts a parameter, or a closing parenthesis, not indented as it should be.
+- `BlankLine`: a blank line straight after the `(`, or after a parameter's attributes.
+- `BlankLineBeforeCloseBracket`: a blank line straight before the `)`. Excluded in PERCS31.
+
+---
+
+## PERCS31.Functions.NullableTypeDeclaration
+
+- **From:** PERCS31, a subclass of `PSR12.Functions.NullableTypeDeclaration`, from PHP_CodeSniffer
+- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters):
+  "there MUST NOT be a space between the question mark and the type"
+- **Fixable:** yes, unless a comment comes after the `?`
+
+Disallows a space between the `?` of a nullable type and the type, wherever a type can appear. The PSR-12 sniff checks
+every place but one: PHP_CodeSniffer doesn't know about property hooks, so it doesn't see the `?` in a `set` hook's
+parameter. The subclass adds that. It also replaces the same check in
+`SlevomatCodingStandard.Classes.PropertyDeclaration`, which only covers a property.
+
+**Good:**
+
+```php
+class Counter
+{
+    public ?int $count {
+        set(?int $value) => $value;
+    }
+}
+```
+
+**Bad:**
+
+```php
+class Counter
+{
+    public ? int $count {
+        set(? int $value) => $value;
+    }
+}
+```
+
+**Codes:**
+
+- `WhitespaceFound`: a space after a nullable type's `?`.
+
+---
+
+## PERCS31.Functions.RequireTrailingCommaInCall
+
+- **From:** PERCS31, a subclass of `SlevomatCodingStandard.Functions.RequireTrailingCommaInCall`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If the list is
+  split across multiple lines, then the last item MUST have a trailing comma"
+- **Fixable:** yes
+
+Requires a trailing comma after the last argument of a call split over lines.
+
+The Slevomat sniff reads the `...` of a first-class callable as the last argument. So for one split over lines, its fix
+adds a comma, giving `...,`, which is a parse error. It has no setting to turn that off, so the subclass skips a
+first-class callable, and leaves everything else to the parent. `Universal.WhiteSpace.FirstClassCallableSpacing`
+reports the split, and fixes it to `foo(...)`.
+
+**Good:**
+
+```php
+$largest = max(
+    $first,
+    $second,
+);
+```
+
+**Bad:**
+
+```php
+$largest = max(
+    $first,
+    $second
+);
+```
+
+**Codes:**
+
+- `MissingTrailingComma`: no trailing comma after the last argument of a split call.
