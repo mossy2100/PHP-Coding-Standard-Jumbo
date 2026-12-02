@@ -1,0 +1,676 @@
+# PERCS31: White Space
+
+The sniffs for indentation, trailing whitespace, and the space around commas, casts, `->`, `::`, `=>`, keywords, and
+the spread operator. The space around binary and unary operators is on the [Operators](Operators.md) page, and the
+space in a function's declaration or call on the [Functions and Methods](Functions.md) page.
+
+Back to [PERCS31](Index.md).
+
+---
+
+## Generic.WhiteSpace.DisallowTabIndent
+
+- **From:** PHP_CodeSniffer, Generic standard, by way of PSR-12
+- **PER-CS:** [2.4 Indenting](https://www.php-fig.org/per/coding-style/#24-indenting): "Code MUST use an indent of 4
+  spaces for each indent level, and MUST NOT use tabs for indenting."
+- **Fixable:** yes
+
+Disallows a tab in an indent. The fix uses PHP_CodeSniffer's `tab-width`, which PSR-12 sets to 4.
+
+**Codes:**
+
+- `TabsUsed`: an indent with a tab.
+- `NonIndentTabsUsed`: a tab after the first non-whitespace character, in a docblock or comment.
+- `HeredocCloser`: a tab in a heredoc or nowdoc's closing marker indent. Not fixed, as the body's indent would change.
+
+---
+
+## Generic.WhiteSpace.IncrementDecrementSpacing
+
+- **From:** PHP_CodeSniffer, Generic standard, by way of PSR-12
+- **PER-CS:** [6.1 Unary Operators](https://www.php-fig.org/per/coding-style/#61-unary-operators): "The increment/
+  decrement operators MUST NOT have any space between the operator and operand."
+- **Fixable:** yes, unless a comment is in the way
+
+Disallows a space between `++` or `--` and its variable.
+
+**Good:**
+
+```php
+$count++;
+--$count;
+```
+
+**Bad:**
+
+```php
+$count ++;
+-- $count;
+```
+
+**Codes:**
+
+- `SpaceAfterIncrement` and `SpaceAfterDecrement`: a space after a prefix `++` or `--`.
+- `SpaceAfterVariable` (and the like for a property or array element): a space before a postfix `++` or `--`.
+
+---
+
+## Generic.WhiteSpace.SpreadOperatorSpacingAfter
+
+- **From:** PHP_CodeSniffer, Generic standard
+- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters),
+  which disallows a space after a variadic parameter's `...`
+- **Fixable:** yes, unless a comment follows the `...`
+
+Disallows white space, including a line break, after a spread `...`, wherever it's used: a variadic parameter, as in
+`int ...$rest`, a call's arguments, as in `foo(...$args)`, and an array, as in `[...$a]`. Section 4.5 states the rule
+for a parameter, and it's read as the rule for the operator, as PSR-12's own sniff only checks a parameter.
+
+A first-class callable's `...`, as in `foo(...)`, isn't a spread, so it's skipped, and
+[`Universal.WhiteSpace.FirstClassCallableSpacing`](#universalwhitespacefirstclasscallablespacing) checks it.
+
+**Good:**
+
+```php
+function sum(int ...$numbers): int
+{
+    return array_sum([...$numbers]);
+}
+```
+
+**Bad:**
+
+```php
+function sum(int ... $numbers): int
+{
+    return array_sum([... $numbers]);
+}
+```
+
+**Codes:**
+
+- `TooMuchSpace`: white space after a `...`.
+- `CommentFound`: a comment after a `...`. Not fixed.
+- `NoSpace` and `TooLittleSpace`: too little space, with `spacing` above 0.
+
+**Settings:**
+
+| Property         | Default | Description                      |
+| ---------------- | ------- | -------------------------------- |
+| `spacing`        | `0`     | The spaces after a `...`         |
+| `ignoreNewlines` | `false` | Allow a line break after a `...` |
+
+---
+
+## Squiz.WhiteSpace.CastSpacing
+
+- **From:** PHP_CodeSniffer, Squiz standard, by way of PSR-12
+- **PER-CS:** [6.1 Unary Operators](https://www.php-fig.org/per/coding-style/#61-unary-operators): "Type casting
+  operators MUST NOT have any space within the parentheses."
+- **Fixable:** yes
+
+Disallows a space inside a cast's parentheses. The space after a cast is
+[`Generic.Formatting.SpaceAfterCast`](Formatting.md#genericformattingspaceaftercast)'s.
+
+**Good:**
+
+```php
+$count = (int) $input;
+```
+
+**Bad:**
+
+```php
+$count = ( int ) $input;
+```
+
+**Codes:**
+
+- `ContainsWhiteSpace`: a space inside a cast's parentheses.
+
+---
+
+## Squiz.WhiteSpace.ControlStructureSpacing
+
+- **From:** PHP_CodeSniffer, Squiz standard, by way of PSR-12
+- **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures), whose examples put
+  the body on the line after the opening brace, and the closing brace on the line after the body
+- **Fixable:** yes
+
+Disallows a blank line at the start or end of a control structure's body. PSR-12 only uses these two of its codes. The
+space inside a control structure's parentheses is
+[`PERCS31.ControlStructures.ControlStructureSpacing`](ControlStructures.md#percs31controlstructurescontrolstructurespacing)'s.
+
+**Good:**
+
+```php
+if ($ready) {
+    start();
+}
+```
+
+**Bad:**
+
+```php
+if ($ready) {
+
+    start();
+
+}
+```
+
+**Codes:**
+
+- `SpacingAfterOpen`: a blank line after the `{`.
+- `SpacingBeforeClose`: a blank line before the `}`.
+- `SpacingAfterOpenBrace`, `SpaceBeforeCloseBrace`, `LineAfterClose`, and `NoLineAfterClose`: not used by PSR-12.
+
+---
+
+## Squiz.WhiteSpace.ScopeKeywordSpacing
+
+- **From:** PHP_CodeSniffer, Squiz standard, by way of PSR-12
+- **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants) and
+  [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions), whose examples have one
+  space after each modifier
+- **Fixable:** yes
+
+Requires one space after a modifier, such as `public`, `static`, `readonly`, `final`, or `abstract`, on a class, a
+member, or a promoted constructor parameter.
+
+**Good:**
+
+```php
+final class Order
+{
+    private static int $count = 0;
+}
+```
+
+**Bad:**
+
+```php
+final  class Order
+{
+    private  static int $count = 0;
+}
+```
+
+**Codes:**
+
+- `Incorrect`: not one space after a modifier.
+
+---
+
+## Squiz.WhiteSpace.SuperfluousWhitespace
+
+- **From:** PHP_CodeSniffer, Squiz standard, by way of PSR-12
+- **PER-CS:** [2.3 Lines](https://www.php-fig.org/per/coding-style/#23-lines): "There MUST NOT be trailing whitespace at
+  the end of lines."
+- **Fixable:** yes
+
+Disallows whitespace at the end of a line, blank lines included. PSR-12 turns off its other codes, as blank lines MAY be
+added to improve readability. A blank line at the start or end of the file is left to
+[`PERCS31.Files.FileHeader`](Files.md#percs31filesfileheader) and
+[`PSR2.Files.EndFileNewline`](Files.md#psr2filesendfilenewline).
+
+**Codes:**
+
+- `EndLine`: whitespace at the end of a line.
+- `StartFile`, `EndFile`, and `EmptyLines`: whitespace at the start or end of the file, or two or more blank lines in a
+  row. Turned off by PSR-12.
+
+---
+
+## Universal.WhiteSpace.CommaSpacing
+
+- **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
+- **PER-CS:** [3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements),
+  [4.7](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls),
+  [5.2](https://www.php-fig.org/per/coding-style/#52-switch-case-match),
+  [11](https://www.php-fig.org/per/coding-style/#11-arrays), and
+  [12.3](https://www.php-fig.org/per/coding-style/#123-compound-attributes), whose examples all have no space before a
+  comma and one after
+- **Fixable:** yes
+
+Requires no space before a comma and one after, in an attribute block, as in `#[Foo, Bar]`, and in any other list, such
+as an array, a compound namespace, `match` conditions, or `clone()`. It also covers lists with no example, such as
+`echo 1, 2;` and `global $a, $b;`.
+
+Its codes ending in `InFunctionCall` check a comma inside a call's parentheses. They replace
+`Generic.Functions.FunctionCallArgumentSpacing`, which misses a comma on the line after a heredoc's closing marker, and
+one in an array or a `match` inside the call, as in `foo([1,2])`. Its codes for parameter, closure `use`, and `declare`
+lists aren't used, as other sniffs check those.
+
+**Good:**
+
+```php
+$point = [1, 2];
+echo max($a, $b);
+```
+
+**Bad:**
+
+```php
+$point = [1 ,2];
+echo max($a,$b);
+```
+
+**Codes:**
+
+- `SpaceBefore`, `NoSpaceAfter`, and `TooMuchSpaceAfter`: the space around a comma in a list.
+- The same three ending in `InFunctionCall`: in a call's arguments.
+- The same three ending in `InAttributeBlock`: in an attribute block.
+- `CommaAfterComment`: a comma after a comment, which the fix moves before it.
+- The codes ending in `InFunctionDeclaration`, `InClosureUse`, and `InDeclare`, and
+  `TooMuchSpaceAfterCommaBeforeTrailingComment`: not used.
+
+---
+
+## Universal.WhiteSpace.FirstClassCallableSpacing
+
+- **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
+- **PER-CS:** [4.8 Function Callable References](https://www.php-fig.org/per/coding-style/#48-function-callable-references),
+  whose examples write `foo(...)`
+- **Fixable:** yes
+
+Requires a first-class callable written as `foo(...)`, with no white space or line break inside the parentheses.
+
+**Good:**
+
+```php
+$trim = trim(...);
+```
+
+**Bad:**
+
+```php
+$trim = trim( ... );
+```
+
+**Codes:**
+
+- `SpacingBefore`: white space between the `(` and the `...`.
+- `SpacingAfter`: white space between the `...` and the `)`.
+
+**Settings:**
+
+| Property  | Default | Description                       |
+| --------- | ------- | --------------------------------- |
+| `spacing` | `0`     | The spaces each side of the `...` |
+
+---
+
+## PERCS31.WhiteSpace.ArrowSpacing
+
+- **From:** PERCS31, new
+- **PER-CS:** [5.2 `switch`, `case`, `match`](https://www.php-fig.org/per/coding-style/#52-switch-case-match) and
+  [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays), whose examples have one space each side of `=>`
+- **Fixable:** yes
+
+Requires at least one space before and after the `=>` in a `match` arm, an array element, and a `yield`, so arrows can
+be lined up. No inherited sniff checks a `match` arm, which has its own token.
+
+Section 5.2 shows a `match` expression with one space each side of `=>`, and says to "note the placement of
+parentheses, spaces, and braces". Section 11's example, which "shows correct array usage", has one space each side of an
+array's `=>` too. Neither lines its arrows up, but each has too few arrows to rule that out, and
+[section 6](https://www.php-fig.org/per/coding-style/#6-operators) says "multiple spaces MAY be used for readability
+purposes". See [`=>` in a `match` Arm, an Array or `yield`](PER-CS_3.1_Judgement_Calls.md#-in-a-match-arm-an-array-or-yield).
+
+- PER says nothing about a `yield`'s `=>`, so it's treated as an array's is, for consistency.
+- A `foreach`'s, an arrow function's, and a property hook's `=>` have their own sniffs.
+- A line break before or after the arrow is allowed, for wrapping a long arm, element, or value.
+
+**Good:**
+
+```php
+$label = match ($size) {
+    1 => 'one',
+    default => 'many',
+};
+
+$label = match ($size) {
+    1       => 'one',
+    default => 'many',
+};
+```
+
+**Bad:**
+
+```php
+$label = match ($size) {
+    1=>'one',
+    default =>'many',
+};
+```
+
+**Codes:**
+
+- `SpacingBefore`: no space, or with `allowSeveralSpaces` off, not one space, before a `=>`.
+- `SpacingAfter`: the same after a `=>`.
+
+**Settings:**
+
+| Property             | Default | Description                                                |
+| -------------------- | ------- | ---------------------------------------------------------- |
+| `allowSeveralSpaces` | `true`  | Allow more than one space each side, so arrows can line up |
+
+---
+
+## PERCS31.WhiteSpace.ConsistentIndent
+
+- **From:** PERCS31, a subclass of `PhpCollective.WhiteSpace.ConsistentIndent`, from
+  [PhpCollective](https://github.com/php-collective/code-sniffer)
+- **PER-CS:** [2.4 Indenting](https://www.php-fig.org/per/coding-style/#24-indenting): "Code MUST use an indent of 4
+  spaces for each indent level". Section 5 says a structure's body is indented once.
+- **Fixable:** yes
+
+Reports a line indented further than its scope, when the line before it ends a statement.
+[`PERCS31.WhiteSpace.ScopeIndent`](#percs31whitespacescopeindent) reports too little indent, and too much on a body's
+first line. This sniff reports a later line indented too far.
+
+### What the Subclass Changes
+
+The PhpCollective sniff skips continuation lines and arrays, which it can't judge safely. This subclass changes it:
+
+- **Closures, anonymous classes, and `switch` bodies:** the original skips them, as it counts levels from column 0, so
+  this sniff checks them itself, measuring from the line each one opens on.
+- **Continuation lines:** every binary operator section 6.4 allows a statement to be split at may start one, and those
+  lines are skipped. The original's list predates `|>`, so it reported section 6.4's own example. It also missed `%`,
+  `**`, `instanceof`, bitwise, comparison, and assignment operators, `::`, and the `=>` of an arrow function or a
+  `match` arm.
+- **PHP in markup:** the lines under a PHP open tag that isn't at the start of its line, as in a template, are skipped.
+  The original measures from column 1, so it reported PHP indented to match the markup around it. So in a block, either
+  0 or 1 levels past the tags is allowed, as PER doesn't say, and its example in section 3 uses 1.
+- **Counting spaces:** the original counts whole levels, rounding down, so a line indented 1 to 3 spaces too far passed.
+  This sniff makes the original's check itself, copied from PhpCollective 0.6.10, counting spaces, and gives the real
+  number in its message.
+- **Two more lines** are checked, each indented exactly: a value wrapped after an array's `=>`, once past the key's
+  line, and dead code in a `switch` after the statement that ends a case, level with that statement. A heredoc or
+  nowdoc is left to [`PERCS31.Strings.HeredocLayout`](Strings.md#percs31stringsheredoclayout).
+
+A comment's indent isn't checked by default, as PER has no rule for it. With `checkComments` on, as in Jumbo, a comment
+indented further than its scope after a complete statement is reported. A comment at the top level isn't checked, and
+one over several lines isn't fixed.
+
+**Good:**
+
+```php
+function total(array $items): int
+{
+    $sum = array_sum($items);
+    return $sum;
+}
+```
+
+**Bad:**
+
+```php
+function total(array $items): int
+{
+    $sum = array_sum($items);
+        return $sum;
+}
+```
+
+**Codes:**
+
+- `Incorrect`: a line indented further than its scope.
+- `Comment`: a comment indented further than its scope, with `checkComments` on.
+
+**Settings:**
+
+| Property        | Default | Jumbo  | Description                                                         |
+| --------------- | ------- | ------ | ------------------------------------------------------------------- |
+| `checkComments` | `false` | `true` | Report a comment indented further than its scope, after a statement |
+
+---
+
+## PERCS31.WhiteSpace.LanguageConstructSpacing
+
+- **From:** PERCS31, a subclass of `Generic.WhiteSpace.LanguageConstructSpacing`, from PHP_CodeSniffer
+- **PER-CS:** every example writes one space after these, as in `new Foo();`, `return 'foo';`, and
+  `namespace Vendor\Package;`
+- **Fixable:** yes
+
+Requires a single space after a language construct, with no line break: `new`, `echo`, `print`, `return`, `include`,
+`include_once`, `require`, `require_once`, `yield`, `yield from`, `throw`, `namespace`, `use`, and `goto`. Nobody means
+to write `new  Foo()`. See
+[Spacing Shown by Example](PER-CS_3.1_Judgement_Calls.md#spacing-shown-by-example).
+
+The Generic sniff gets two cases wrong, which this subclass skips:
+
+- **`new` before an anonymous class's attributes:** [section 8](https://www.php-fig.org/per/coding-style/#8-anonymous-classes)
+  says "If an anonymous class has attributes, they MUST be placed starting on the next line after the `new` keyword",
+  but the Generic sniff reports the line break.
+- **A `yield` with no value** before `)`, `]`, or `,`: the Generic sniff's fix turns `(yield)` into `(yield )`.
+
+A comment after a construct isn't reported, as the parent leaves it alone.
+
+**Good:**
+
+```php
+$order = new Order($items);
+
+return $order->total();
+```
+
+**Bad:**
+
+```php
+$order = new  Order($items);
+
+return
+    $order->total();
+```
+
+**Codes:**
+
+- `IncorrectSingle`: not one space after a construct, or a line break after it.
+- `Incorrect`, `IncorrectYieldFrom`, and `IncorrectYieldFromWithComment`: the same, in the forms the parent reports
+  for `yield from`.
+
+---
+
+## PERCS31.WhiteSpace.ObjectOperatorSpacing
+
+- **From:** PERCS31, a subclass of `Squiz.WhiteSpace.ObjectOperatorSpacing`, from PHP_CodeSniffer
+- **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls),
+  whose "lines [that] show correct calls" have `$foo->bar($arg1);` and `Foo::bar($arg2, $arg3);`
+- **Fixable:** yes
+
+Disallows white space around `->`, `?->`, and `::`, except a line break before `->` or `?->` that starts a line in a
+split chain. A line break around `::` is reported.
+
+Section 6 doesn't list these, and says "All operators not described here are left undefined". That means section 6 has
+no rule for them, not that no other section may. Section 4.7's calls, and section 4.2's `A::smallTalk insteadof B;`,
+which "MUST be used as follows taking note of indentation, spacing, and new lines", are templates, which makes each a
+rule. Every other example agrees, such as `self::Spades` in section 9. See
+[Operators Not Listed](PER-CS_3.1_Judgement_Calls.md#operators-not-listed).
+
+The Squiz sniff's `ignoreNewlines` property allows a line break around all three, or none. A split chain needs one
+before `->` and `?->`, but `::` takes none, so this subclass turns the property on by default, and off for `::`. A `->`
+at the end of a line is reported by [`PERCS31.Formatting.MethodChaining`](Formatting.md#percs31formattingmethodchaining).
+
+**Good:**
+
+```php
+$user = $repository->find($id);
+$name = $user?->name;
+$limit = self::LIMIT;
+
+$repository
+    ->query()
+    ->run();
+```
+
+**Bad:**
+
+```php
+$user = $repository -> find($id);
+$name = $user?-> name;
+$limit = self :: LIMIT;
+
+$limit = self
+    ::LIMIT;
+```
+
+**Codes:**
+
+- `Before`: white space before an operator.
+- `After`: white space after an operator.
+
+**Settings:**
+
+| Property         | Default | Description                                             |
+| ---------------- | ------- | ------------------------------------------------------- |
+| `ignoreNewlines` | `true`  | Allow a line break before `->` or `?->`. Never for `::` |
+
+---
+
+## PERCS31.WhiteSpace.ScopeClosingBrace
+
+- **From:** PERCS31, a subclass of `Squiz.WhiteSpace.ScopeClosingBrace`, from PHP_CodeSniffer
+- **PER-CS:** [4. Classes, Properties, and Methods](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods),
+  [4.4](https://www.php-fig.org/per/coding-style/#44-methods-and-functions), and
+  [7. Closures](https://www.php-fig.org/per/coding-style/#7-closures), which allow an empty body as `{}` on one line
+- **Fixable:** yes
+
+Requires a scope's closing brace on a line by itself, except in an empty body written as `{}` on one line, as in
+`class Foo {}` or `function () {}`. The Squiz sniff rejects that, which PER requires for a closure and recommends for a
+class or function. See [`PERCS31.Formatting.EmptyBody`](Formatting.md#percs31formattingemptybody).
+
+It also skips:
+
+- **A control structure's empty body** written as `{}`, which
+  [`PERCS31.ControlStructures.BodyOnNextLine`](ControlStructures.md#percs31controlstructuresbodyonnextline) allows.
+- **`case` and `default`,** which have no braces. The parent treats a case's terminating statement, such as `break`, as
+  its closing brace. Where that statement goes is checked by
+  [`PERCS31.ControlStructures.SwitchDeclaration`](ControlStructures.md#percs31controlstructuresswitchdeclaration),
+  [`PERCS31.Formatting.DisallowMultipleStatements`](Formatting.md#percs31formattingdisallowmultiplestatements), and
+  [`PERCS31.Formatting.AfterClosingBrace`](Formatting.md#percs31formattingafterclosingbrace).
+- **The closing brace of a class, interface, trait, enum, or anonymous class,** and of a trait's conflict block, as code
+  before one of those is already reported, by
+  [`PERCS31.Classes.ClassDeclaration`](Classes.md#percs31classesclassdeclaration), `PSR12.Classes.AnonClassDeclaration`,
+  or [`PERCS31.Classes.TraitUseBlock`](Classes.md#percs31classestraituseblock).
+
+**Good:**
+
+```php
+if ($ready) {
+    start();
+}
+
+$noop = static function (): void {};
+```
+
+**Bad:**
+
+```php
+if ($ready) {
+    start(); }
+```
+
+**Codes:**
+
+- `ContentBefore`: code before a closing brace on its line.
+- `Indent`: a closing brace not level with its opener's line. Excluded in PERCS31, as
+  [`PERCS31.WhiteSpace.ScopeIndent`](#percs31whitespacescopeindent) reports the same brace, and doesn't take a brace
+  inside a PHP block in markup for an indented one.
+
+---
+
+## PERCS31.WhiteSpace.ScopeIndent
+
+- **From:** PERCS31, a fork of `Generic.WhiteSpace.ScopeIndent`, from PHP_CodeSniffer 4.0.4. It isn't a subclass, as
+  every change is inside `process()`, one long method with no smaller one to override.
+- **PER-CS:** [2.4 Indenting](https://www.php-fig.org/per/coding-style/#24-indenting): "Code MUST use an indent of 4
+  spaces for each indent level, and MUST NOT use tabs for indenting."
+- **Fixable:** yes
+
+Checks that code is indented correctly, including property hooks and an anonymous class with attributes. Every change
+is marked with a `PERCS31:` comment in the source, so a diff against the original shows only these.
+
+### What the Fork Changes
+
+- **Property hooks:** PHP_CodeSniffer's tokenizer doesn't treat a hook's braces as a scope, so the original doesn't
+  check the indent inside a hook.
+- **An anonymous class with attributes:** [section 8](https://www.php-fig.org/per/coding-style/#8-anonymous-classes)
+  indents it once from the line with `new`, and its body from `class`. The original expects `class` at the statement's
+  indent. See [`PERCS31.Attributes.AttributeLayout`](Attributes.md#percs31attributesattributelayout).
+- **A `match` arm:** a line starting an arm must be indented exactly once past the line the `match`'s `{` is on, as
+  section 5.2 shows. A later condition in an arm, split over lines, isn't checked, as PER says nothing about it. The
+  original only reports an indent that's too small.
+- **A body's first line:** it must be indented exactly once, past the line its `{` is on, or past the line a `)` before
+  the `{` opens on. After a return type, that's the parameter or `use` list's `(`, as the type may be split over lines.
+  This includes closures, `case` bodies, and property hooks.
+- **PHP in markup:** the code in a PHP block may be level with its open tag, or indented once past it, and the indent
+  of `?>` isn't checked, as PER has no rule on either. The original reports a `?>` that isn't level with its `<?php`.
+- **`phpcs:set`:** a `phpcs:set` comment for this sniff's own code sets its `exact` property, as one for the original's
+  code does there.
+- **A braced `case` body:** after one, the original never finished on `} default:`, as its jump over a scope on one line
+  could move back. The fork's jump never does.
+- **A fall-through into a braced `case` body:** the original wanted the braced `case`, its body, and its `}` indented
+  once more, and its fix never finished. The fork places that label as it places any label after a fall-through.
+- **A block comment's later lines:** a line inside a block comment, after its first, isn't checked. Only the comment's
+  first line is placed like code.
+
+A comment's indent isn't checked in PERCS31, as PER has no rule for it. Jumbo checks a `//` or block comment's.
+
+**Good:**
+
+```php
+class User
+{
+    public string $name {
+        get {
+            return $this->name;
+        }
+        set {
+            $this->name = trim($value);
+        }
+    }
+}
+```
+
+**Bad:**
+
+```php
+class User
+{
+    public string $name {
+    get {
+        return $this->name;
+    }
+    }
+}
+```
+
+**Codes:**
+
+- `Incorrect`: a line indented less than it should be.
+- `IncorrectExact`: a line not indented exactly as it should be, where that's required: a body's first line, a `match`
+  arm, or any line with `exact` on.
+
+**Settings:**
+
+These are the original's properties, all left at their defaults, which PER needs. Only `ignoreIndentationTokens`'s
+default differs from the original's, which is empty.
+
+| Property                  | Default                               | Jumbo                    | Description                         |
+| ------------------------- | ------------------------------------- | ------------------------ | ----------------------------------- |
+| `indent`                  | `4`                                   |                          | The spaces for each level           |
+| `exact`                   | `false`                               |                          | Require exactly the expected indent |
+| `tabIndent`               | `false`                               |                          | Fix with tabs; PER requires spaces  |
+| `ignoreIndentationTokens` | `T_COMMENT`, `T_DOC_COMMENT_OPEN_TAG` | `T_DOC_COMMENT_OPEN_TAG` | Tokens whose indent isn't checked   |
+
+> [!TIP]
+> PER requires 4 spaces, but a project that wants 2 can set it:
+>
+> ```xml
+> <rule ref="PERCS31.WhiteSpace.ScopeIndent">
+>     <properties>
+>         <property name="indent" value="2"/>
+>     </properties>
+> </rule>
+> ```
