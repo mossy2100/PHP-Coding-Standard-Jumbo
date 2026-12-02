@@ -44,7 +44,7 @@ The complete [PERCS31](../PERCS31/Index.md) standard is included, which is built
 
 - `Generic.Files.LineLength` has `absoluteLineLimit`, which holds the soft limit, set from the ruleset's `lineLength`
   entity. See [Changing the Line Length](../../README.md#changing-the-line-length).
-- `PERCS31.WhiteSpace.ArrowSpacing` requires exactly one space around a `match` arm's, an array's or a `yield`'s `=>`,
+- `PERCS31.WhiteSpace.ArrowSpacing` requires exactly one space around a `match` arm's, an array's, or a `yield`'s `=>`,
   where PERCS31 allows more (`allowSeveralSpaces` set to `false`). A `=>` that starts a wrapped line is still allowed.
   It replaces Squiz `ArrayDeclaration`'s arrow spacing checks.
 - `PERCS31.WhiteSpace.ScopeIndent` checks the indent of a comment on its own line, as it does a statement's
@@ -56,14 +56,13 @@ The complete [PERCS31](../PERCS31/Index.md) standard is included, which is built
   array, as PER forbids no other. Jumbo turns on the codes it excludes:
   `PERCS31.Functions.MultiLineFunctionDeclaration.BlankLineBeforeCloseBracket`, for a parameter list and a closure's
   `use` list, and `PERCS31.Functions.FunctionCallLayout.BlankLineBeforeCloseBracket`, for an argument list. See
-  [Blank Lines in a List](../PERCS31/PER-CS_3.1_Judgement_Calls.md#blank-lines-in-a-list). The same goes for a split control
-  structure header, with `PERCS31.ControlStructures.ControlStructureSpacing.BlankLineBeforeCloseParenthesis`.
-- No blank line in a trait's conflict block, with `PERCS31.Classes.TraitUseBlock.BlankLine`. PERCS31 excludes it,
-  as only PER's example shows the block with none.
-- No blank line between two trait `use` statements, with `PERCS31.Classes.TraitUseBlock.BlankLineBetweenUses`, and
-  so exactly one after the last, with `PhpCollective.WhiteSpace.EmptyLines`. PERCS31 excludes the first, and allows
-  any number after the last, as section 4.2 only says there MUST be a blank line there. See
-  [Blank Lines Around `use`](../PERCS31/PER-CS_3.1_Judgement_Calls.md#blank-lines-around-use).
+  [Blank Lines in a List](../PERCS31/PER-CS_3.1_Judgement_Calls.md#blank-lines-in-a-list). The same goes for a split control structure header, with
+  `PERCS31.ControlStructures.ControlStructureSpacing.BlankLineBeforeCloseParenthesis`.
+- No blank line in a trait's conflict block, with `PERCS31.Classes.TraitUseBlock.BlankLine`. PERCS31 excludes it, as
+  only PER's example shows the block with none.
+- No blank line between two trait `use` statements, with `PERCS31.Classes.TraitUseBlock.BlankLineBetweenUses`, and so
+  exactly one after the last, with `PhpCollective.WhiteSpace.EmptyLines`. PERCS31 excludes the first, and allows any
+  number after the last, as section 4.2 only says there MUST be a blank line there. See [Blank Lines Around `use`](../PERCS31/PER-CS_3.1_Judgement_Calls.md#blank-lines-around-use).
 - One constant per `const` statement at file scope too, and one space after its `const` keyword. PERCS31 only checks a
   class's constants, as section 4 is about classes (`checkGlobalConstants` set to `true` on
   `PERCS31.Classes.ConstantDeclaration`). A `define()` call can only declare one constant.
@@ -71,52 +70,48 @@ The complete [PERCS31](../PERCS31/Index.md) standard is included, which is built
   `PERCS31.ControlStructures.SwitchDeclaration`'s `BodyOnNextLineCASE` and `BodyOnNextLineDEFAULT` codes, which report
   that and code on the label's line, and turns off `StatementOnLabelLine`, which reports the second alone.
 - `PERCS31.Formatting.EmptyBody` requires every empty body as `{}`, as an error (`strict` set to `true`). PERCS31 only
-  warns for a class or a function, where PER says SHOULD, and doesn't check a control structure, where PER says
-  nothing.
+  warns for a class or a function, where PER says SHOULD, and doesn't check a control structure, where PER says nothing.
 - `PERCS31.Formatting.ExpressionFormat` requires every expression on one line if it fits, otherwise split only before
   its loosest operators, and rewrites string expressions as the fewest strings, as errors (`strict` and
-  `reflowStringExpressions` set to `true`). PERCS31 only warns about an expression written on one line that's too
-  long, as PER allows a split before any operator.
+  `reflowStringExpressions` set to `true`). PERCS31 only warns about an expression written on one line that's too long,
+  as PER allows a split before any operator.
 - `PERCS31.ControlStructures.ControlStructureSpacing` gives a `foreach` or `match` header that's split over lines the
   layout the other control structures have: the first expression on the line after `(`, and `) {` on a line of their
   own. A `foreach`'s `as` starts a line too, with its variables after it. PER has no rule for either, so PERCS31 leaves
-  them alone (`splitForeachAndMatch` set to `true`). A header that fits on one line is still joined, by
-  [`HeaderLayout`](../Jumbo_Custom_Sniffs.md#jumbocontrolstructuresheaderlayout).
+  them alone (`splitForeachAndMatch` set to `true`). A header that fits on one line is still joined, by [`HeaderLayout`](ControlStructures.md#jumbocontrolstructuresheaderlayout).
 - `PERCS31.Arrays.MultiLineArrayLayout` lets an array that starts such a header start a line, where PERCS31 requires
   `foreach ([` and `match ([` (`splitForeachAndMatch` set to `true`).
 - `PERCS31.Operators.OperatorPlacement` requires a line in a control structure's condition to be indented exactly once
   past the `(` line if it starts with `&&` or `||`, and exactly once past its operand's line if it starts with any other
   operator. PERCS31 allows at least once (`requireExactConditionIndent` set to `true`).
-- `PERCS31.TypeHints.CompoundType` reports `T|null`, which should be `?T`, as an error, not a warning. It also sorts
-  the types in each union and intersection (`sortTypes`), reports repeated and redundant doc types
-  (`checkRedundantTypes`), and joins a type split across lines that fits on one (`joinSplitTypes`).
+- `PERCS31.TypeHints.CompoundType` reports `T|null`, which should be `?T`, as an error, not a warning. It also sorts the
+  types in each union and intersection (`sortTypes`), reports repeated and redundant doc types (`checkRedundantTypes`),
+  and joins a type split across lines that fits on one (`joinSplitTypes`).
 - `PERCS31.Operators.OperatorSpacing` also reports more than one space around an operator, with `ignoreNewlines` on and
-  `ignoreSpacingBeforeAssignments` off. See [`Squiz.WhiteSpace.OperatorSpacing`](../Jumbo_Inherited_Sniffs.md#squizwhitespaceoperatorspacing).
+  `ignoreSpacingBeforeAssignments` off. See [its settings](../PERCS31/Operators.md#percs31operatorsoperatorspacing).
 - `Squiz.Functions.FunctionDeclarationArgumentSpacing` requires exactly one space around a default value's `=`, using
   the `SpaceBeforeEquals` and `SpaceAfterEquals` codes PERCS31 excludes (`PERCS31.Operators.OperatorSpacing` has
   `checkDefaultValues` set to `false`).
-- `PSR2.Files.ClosingTag` is excluded, as [`Zend.Files.ClosingTag`](../Jumbo_Inherited_Sniffs.md#zendfilesclosingtag) reports the same closing tags, and more.
-- `PERCS31.Operators.UnaryOperatorSpacing` also disallows whitespace after a prefix unary `+`, `-`, `!`, `~` and `@`,
-  as in `- $a` and `! $a`. PERCS31 only checks the reference `&` with it, as PER leaves the others
-  undefined. Each has its own property, such as `checkNotOperator`, and Jumbo sets them all to `true`.
+- `PSR2.Files.ClosingTag` is excluded, as [`Zend.Files.ClosingTag`](Files.md#zendfilesclosingtag) reports the same closing tags, and more.
+- `PERCS31.Operators.UnaryOperatorSpacing` also disallows whitespace after a prefix unary `+`, `-`, `!`, `~`, and `@`,
+  as in `- $a` and `! $a`. PERCS31 only checks the reference `&` with it, as PER leaves the others undefined. Each has
+  its own property, such as `checkNotOperator`, and Jumbo sets them all to `true`.
 - `PERCS31.NamingConventions.ValidConstantName` has `checkGlobalConstants` set to `true`, so a global constant, from
   `const` or `define()`, and an alias of a constant, must be in UPPER_CASE, and one from a `const` statement can't start
   with a single underscore. PERCS31 doesn't check these, as PER doesn't require them.
-- `PERCS31.NamingConventions.ValidConstantName` also has `requireUpperSnakeCase` set to `true`, so a constant in
-  upper case must be in strict UPPER_SNAKE_CASE: words of capitals and digits, separated by single underscores. That
-  covers class constants, global constants from `const` or `define()`, and an enum constant that isn't in PascalCase.
-  So `__HIDDEN`, `TWO__WORDS` and `TRAILING_` are reported, as `ConstantNotUpperSnakeCase`. PERCS31 allows them.
+- `PERCS31.NamingConventions.ValidConstantName` also has `requireUpperSnakeCase` set to `true`, so a constant in upper
+  case must be in strict UPPER_SNAKE_CASE: words of capitals and digits, separated by single underscores. That covers
+  class constants, global constants from `const` or `define()`, and an enum constant that isn't in PascalCase. So
+  `__HIDDEN`, `TWO__WORDS`, and `TRAILING_` are reported, as `ConstantNotUpperSnakeCase`. PERCS31 allows them.
 - `PERCS31.NamingConventions.ValidConstantName`'s `EnumConstantNotPascalCase` warning has a severity of 4, not 5, so
-  it's hidden by default, as Jumbo uses UPPER_CASE for every constant. Run `phpcs --warning-severity=4` to see
-  it.
+  it's hidden by default, as Jumbo uses UPPER_CASE for every constant. Run `phpcs --warning-severity=4` to see it.
 
 ---
 
 ## Sniffs
 
 These pages list only the sniffs Jumbo adds. Each starts with a link to the PERCS31 page for the same group, as every
-PERCS31 sniff runs in Jumbo too. The pages follow the [PERCS31](../PERCS31/Index.md#sniffs) layout: inherited sniffs
-first, then custom ones.
+PERCS31 sniff runs in Jumbo too. The pages follow the [PERCS31](../PERCS31/Index.md#sniffs) layout: inherited sniffs first, then custom ones.
 
 | Page                                       | Adds                                                                                            |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
