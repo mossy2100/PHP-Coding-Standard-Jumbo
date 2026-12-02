@@ -1090,6 +1090,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A partly keyed array was reported twice, in Jumbo.** `SlevomatCodingStandard.Arrays.DisallowPartiallyKeyed`
+  and `Squiz.Arrays.ArrayDeclaration`'s `KeySpecified` or `NoKeySpecified` both reported a multi-line array that
+  mixes keyed and unkeyed values. The Squiz codes are excluded again, as in PERCS31, as they only check a multi-line
+  array.
 - **Sorting a multi-catch with no variable broke it, in Jumbo.** `PERCS31.TypeHints.CompoundType` took the catch's
   closing parenthesis for part of its types, so with `sortTypes` on, `catch (B|A) {` became `catch (A)|B {`, which PHP
   rejects. phpcbf could then crash in `PERCS31.Formatting.ExpressionFormat`, as when Slevomat's

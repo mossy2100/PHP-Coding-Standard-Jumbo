@@ -605,15 +605,6 @@
 
     <!-- ====== ARRAYS (11) ====== -->
 
-    <!-- Arrays: the check PERCS31 leaves out. No mix of keyed and unkeyed values. The spacing around => is left to
-         PERCS31.WhiteSpace.ArrowSpacing, which covers every array. -->
-    <rule ref="Squiz.Arrays.ArrayDeclaration.KeySpecified">
-        <severity>5</severity>
-    </rule>
-    <rule ref="Squiz.Arrays.ArrayDeclaration.NoKeySpecified">
-        <severity>5</severity>
-    </rule>
-
     <!-- An array that starts a split foreach or match header may start a line, as that header's first expression goes
          on the line after its ( in Jumbo. See PERCS31.ControlStructures.ControlStructureSpacing, above. -->
     <rule ref="PERCS31.Arrays.MultiLineArrayLayout">
@@ -633,7 +624,12 @@
 
     <rule ref="SlevomatCodingStandard.Arrays.ArrayAccess"/>
     <rule ref="SlevomatCodingStandard.Arrays.DisallowImplicitArrayCreation"/>
+
+    <!-- Keys on all of an array's values, or none. Squiz.Arrays.ArrayDeclaration's KeySpecified and NoKeySpecified,
+         which PERCS31 excludes, stay excluded, as they report the same problem, and only in a multi-line array. -->
     <rule ref="SlevomatCodingStandard.Arrays.DisallowPartiallyKeyed"/>
+
+
     <rule ref="SlevomatCodingStandard.PHP.ShortList"/>
 
     <!-- No key repeated in an array, where PHP silently keeps the last value -->
