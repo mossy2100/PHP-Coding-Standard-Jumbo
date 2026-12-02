@@ -19,18 +19,12 @@ class ArrowFunctionSpacingUnitTest extends AbstractSniffTestCase
     protected function getErrorList(): array
     {
         return [
-            // A space before the semicolon.
-            12 => 1,
-            // A nested arrow function, reported once.
-            13 => 1,
-            // A line break before the semicolon.
-            16 => 1,
             // A line break after fn. The last has a comment in the way, so it isn't fixable.
-            19 => 1,
-            21 => 1,
-            23 => 1,
+            13 => 1,
+            15 => 1,
+            17 => 1,
             // A blank line before a wrapped =>.
-            29 => 1,
+            23 => 1,
         ];
     }
 

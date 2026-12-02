@@ -418,17 +418,15 @@ function add(
 ## PERCS31.Functions.ArrowFunctionSpacing
 
 - **From:** PERCS31, new
-- **PER-CS:** [7.1 Short Closures](https://www.php-fig.org/per/coding-style/#71-short-closures): "The semicolon at the
-  end of the expression MUST NOT be preceded by a space", "The `fn` keyword MUST NOT be succeeded by a space", and when
-  the expression is split, "the `=>` MUST be on the second line"
+- **PER-CS:** [7.1 Short Closures](https://www.php-fig.org/per/coding-style/#71-short-closures): "The `fn` keyword MUST
+  NOT be succeeded by a space", and when the expression is split, "the `=>` MUST be on the second line"
 - **Fixable:** yes, unless a comment follows `fn` on its line
 
-Checks three things about an arrow function that
+Checks two things about an arrow function that
 [`SlevomatCodingStandard.Functions.ArrowFunctionDeclaration`](#slevomatcodingstandardfunctionsarrowfunctiondeclaration)
-doesn't:
+doesn't. The space before the `;` that ends it is
+[`Squiz.WhiteSpace.SemicolonSpacing`](WhiteSpace.md#squizwhitespacesemicolonspacing)'s.
 
-- **No space or line break before the `;`** that ends it. PER has no such rule for other statements, so `$a = 1 ;`
-  isn't checked.
 - **No line break after `fn`.** The Slevomat sniff reports a space there, but its `allowMultiLine` setting, which lets
   `=>` start the next line, turns that check off for a line break.
 - **No blank line before a wrapped `=>`**, as it goes on the second line.
@@ -445,7 +443,9 @@ $triple = fn(int $x): int
 **Bad:**
 
 ```php
-$double = fn(int $x): int => $x * 2 ;
+$double = fn(int $x): int
+
+    => $x * 2;
 
 $triple = fn
 (int $x): int => $x * 3;
@@ -453,7 +453,6 @@ $triple = fn
 
 **Codes:**
 
-- `SpaceBefore`: a space or line break before the `;`.
 - `LineBreakAfterFn`: a line break after `fn`.
 - `BlankLineBeforeArrow`: a blank line before a wrapped `=>`.
 

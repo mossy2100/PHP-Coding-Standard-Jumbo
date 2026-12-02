@@ -111,33 +111,6 @@ function total(): int
 
 ---
 
-## Squiz.WhiteSpace.SemicolonSpacing
-
-- **From:** PHP_CodeSniffer, Squiz standard
-- **Fixable:** yes
-
-Disallows white space before a semicolon, including a line break. In a `for` header,
-[`Squiz.ControlStructures.ForLoopDeclaration`](../PERCS31/ControlStructures.md#squizcontrolstructuresforloopdeclaration)
-reports the same space, and both fixes agree.
-
-**Good:**
-
-```php
-$total = 0;
-```
-
-**Bad:**
-
-```php
-$total = 0 ;
-```
-
-**Codes:**
-
-- `Incorrect`: white space before a semicolon.
-
----
-
 ## PhpCollective.WhiteSpace.EmptyLines
 
 - **From:** [PhpCollective](https://github.com/php-collective/code-sniffer)

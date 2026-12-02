@@ -435,9 +435,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `:`, as in `$a ? : $b`, is an error (new code `PERCS31.Operators.OperatorSpacing.SplitShortTernary`), as PER Coding
   Style 3.1 treats `?:` as a binary operator, and its examples write it as one. Auto-fixable, unless there's a comment
   between them.
-- **`PERCS31.Functions.ArrowFunctionSpacing` (breaking).** No space before the semicolon that ends an arrow function,
-  and no line break between `fn` and its `(`, as PER Coding Style 3.1 requires. A space after `fn` on the same line was
-  already reported, but a line break passed. Auto-fixable, unless a comment follows `fn`.
+- **`PERCS31.Functions.ArrowFunctionSpacing` (breaking).** No line break between `fn` and its `(`, as PER Coding Style
+  3.1 requires. A space after `fn` on the same line was already reported, but a line break passed. Auto-fixable,
+  unless a comment follows `fn`.
 - **Arrow function parameter lists (breaking).** `PERCS31.Functions.MultiLineFunctionDeclaration` now checks an arrow
   function's split parameter list, as PER Coding Style 3.1 requires: the first parameter on the next line, one parameter
   per line, each indented once, and the closing parenthesis on a line of its own. Auto-fixable.
@@ -815,6 +815,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
     (an `assert()`, not an inline `@var`). Most are auto-fixable.
 
 ### Changed
+
+- **No white space before a semicolon, in PERCS31 too (breaking).** `Squiz.WhiteSpace.SemicolonSpacing` moves from
+  Jumbo to PERCS31, as no PER example has a space before a semicolon. So `$total = 0 ;` and `use Greeter ;` are
+  reported, and fixed. It also reports the space before the semicolon that ends an arrow function.
 
 - **The space after `global` is checked.** `PERCS31.WhiteSpace.LanguageConstructSpacing` requires a single space after
   it, with no line break, as after `return` or `echo`.

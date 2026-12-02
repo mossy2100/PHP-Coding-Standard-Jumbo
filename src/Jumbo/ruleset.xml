@@ -125,10 +125,6 @@
         </properties>
     </rule>
 
-    <!-- No white space before a semicolon, including a line break. In a for header,
-         Squiz.ControlStructures.ForLoopDeclaration reports the same space, and both fixes agree. -->
-    <rule ref="Squiz.WhiteSpace.SemicolonSpacing"/>
-
     <!-- No space inside grouping parentheses, as in ($a + $b) * 2. A line break is left to
          PERCS31.Formatting.ExpressionFormat and PERCS31.Operators.OperatorPlacement. -->
     <rule ref="Generic.WhiteSpace.ArbitraryParenthesesSpacing">

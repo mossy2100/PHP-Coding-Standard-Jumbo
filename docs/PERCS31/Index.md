@@ -70,7 +70,7 @@ Each sniff links to the section of PER Coding Style 3.1 it applies, with example
 | [PHP](PHP.md)                              | Keywords and types in lower case, canonical type names, PHP tags, `exit()`, and `clone()`     |
 | [Strings](Strings.md)                      | Heredoc and nowdoc                                                                            |
 | [Type Hints](TypeHints.md)                 | Union, intersection, and DNF types                                                            |
-| [White Space](WhiteSpace.md)               | Indentation, and the spacing around commas, `=>`, `->`, `::`, and language constructs         |
+| [White Space](WhiteSpace.md)               | Indentation, and the spacing around commas, `=>`, `->`, `::`, `;`, and language constructs    |
 
 ---
 

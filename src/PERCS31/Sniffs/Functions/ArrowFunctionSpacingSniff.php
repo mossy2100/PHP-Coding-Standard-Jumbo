@@ -11,17 +11,15 @@ use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Disallows a space before the semicolon that ends an arrow function's expression, a line break after `fn`, and a blank
- * line before a wrapped `=>`.
+ * Disallows a line break after `fn`, and a blank line before a wrapped `=>`.
  *
- * PER Coding Style 3.1, section 7.1, says the semicolon at the end of a short closure's expression MUST NOT be
- * preceded by a space. SlevomatCodingStandard.Functions.ArrowFunctionDeclaration checks the spacing around `fn` and
- * `=>`, but not this. Squiz.WhiteSpace.SemicolonSpacing would, but it checks every semicolon, which PER doesn't
- * require. The fix removes the space, or line break, before the semicolon.
+ * PER Coding Style 3.1, section 7.1, says the `fn` keyword MUST NOT be succeeded by a space.
+ * SlevomatCodingStandard.Functions.ArrowFunctionDeclaration checks that, but not when a line break follows `fn`, as its
+ * allowMultiLine property turns that check off, and PERCS31 needs the property on so that `=>` may start the next
+ * line. So this sniff reports a line break after `fn`, and the fix removes it.
  *
- * Section 7.1 also says the `fn` keyword MUST NOT be succeeded by a space. The Slevomat sniff checks that, but not when
- * a line break follows `fn`, as its allowMultiLine property turns that check off, and PERCS31 needs the property on so
- * that `=>` may start the next line. So this sniff reports a line break after `fn`, and the fix removes it.
+ * The space before the semicolon that ends the expression, which section 7.1 also forbids, is
+ * Squiz.WhiteSpace.SemicolonSpacing's.
  *
  * Section 7.1 also says that if the expression is split to a subsequent line, the `=>` MUST be included on the second
  * line. So a blank line before a wrapped `=>` is reported, as BlankLineBeforeArrow, and the fix removes it.
@@ -31,7 +29,6 @@ class ArrowFunctionSpacingSniff implements Sniff
     /**
      * The error codes this sniff reports.
      */
-    public const string CODE_SPACE_BEFORE = 'SpaceBefore';
     public const string CODE_LINE_BREAK_AFTER_FN = 'LineBreakAfterFn';
     public const string CODE_BLANK_LINE_BEFORE_ARROW = 'BlankLineBeforeArrow';
 
@@ -55,38 +52,6 @@ class ArrowFunctionSpacingSniff implements Sniff
     {
         self::checkLineBreakAfterFn($phpcsFile, $stackPtr);
         self::checkBlankLineBeforeArrow($phpcsFile, $stackPtr);
-
-        $tokens = $phpcsFile->getTokens();
-        $closer = $tokens[$stackPtr]['scope_closer'] ?? null;
-        if (
-            !is_int($closer) || $tokens[$closer]['code'] !== T_SEMICOLON
-            || $tokens[($closer - 1)]['code'] !== T_WHITESPACE
-        ) {
-            return;
-        }
-
-        // An arrow function nested in another shares its semicolon, so only the outermost reports it.
-        for ($i = ($stackPtr - 1); $i >= 0 && $tokens[$i]['code'] !== T_SEMICOLON; $i--) {
-            if ($tokens[$i]['code'] === T_FN && ($tokens[$i]['scope_closer'] ?? null) === $closer) {
-                return;
-            }
-        }
-
-        $fix = $phpcsFile->addFixableError(
-            'There must be no space before the semicolon that ends an arrow function',
-            $closer,
-            self::CODE_SPACE_BEFORE,
-        );
-        if (!$fix) {
-            return;
-        }
-
-        $expressionEnd = $phpcsFile->findPrevious(T_WHITESPACE, ($closer - 1), null, true);
-        if ($expressionEnd === false) {
-            return;
-        }
-
-        FixerHelper::replaceBetween($phpcsFile, $expressionEnd, $closer, '');
     }
 
     /**

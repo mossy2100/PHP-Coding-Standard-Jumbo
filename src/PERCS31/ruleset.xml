@@ -492,6 +492,10 @@
          no value before ), ] or , -->
     <rule ref="PERCS31.WhiteSpace.LanguageConstructSpacing"/>
 
+    <!-- No white space before a semicolon, including a line break, as every example shows. In a for header,
+         Squiz.ControlStructures.ForLoopDeclaration reports the same space, and both fixes agree -->
+    <rule ref="Squiz.WhiteSpace.SemicolonSpacing"/>
+
     <!-- A wrapped binary operator, and an arrow function's =>, at the start of the line (5.1, 6.4, 7.1). A ternary
          split at ? or : takes three lines, with ? and : leading, indented once (6.4). -->
     <rule ref="PERCS31.Operators.OperatorPlacement"/>
@@ -511,8 +515,7 @@
         </properties>
     </rule>
 
-    <!-- No space before the semicolon that ends an arrow function, no line break after fn, and no blank line before a
-         wrapped => (7.1) -->
+    <!-- No line break after fn, and no blank line before a wrapped => (7.1) -->
     <rule ref="PERCS31.Functions.ArrowFunctionSpacing"/>
 
     <!-- No () on an anonymous class without arguments (8) -->

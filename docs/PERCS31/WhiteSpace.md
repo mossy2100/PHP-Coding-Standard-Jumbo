@@ -202,6 +202,35 @@ final  class Order
 
 ---
 
+## Squiz.WhiteSpace.SemicolonSpacing
+
+- **From:** PHP_CodeSniffer, Squiz standard
+- **PER-CS:** every example writes a semicolon with no space before it. See
+  [Spacing Shown by Example](PER-CS_3.1_Judgement_Calls.md#spacing-shown-by-example).
+- **Fixable:** yes
+
+Disallows white space before a semicolon, including a line break. In a `for` header,
+[`Squiz.ControlStructures.ForLoopDeclaration`](ControlStructures.md#squizcontrolstructuresforloopdeclaration) reports
+the same space, and both fixes agree.
+
+**Good:**
+
+```php
+$total = 0;
+```
+
+**Bad:**
+
+```php
+$total = 0 ;
+```
+
+**Codes:**
+
+- `Incorrect`: white space before a semicolon.
+
+---
+
 ## Squiz.WhiteSpace.SuperfluousWhitespace
 
 - **From:** PHP_CodeSniffer, Squiz standard, by way of PSR-12
