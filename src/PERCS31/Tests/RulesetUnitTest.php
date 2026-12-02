@@ -592,5 +592,35 @@ class RulesetUnitTest extends TestCase
         $this->assertStringNotContainsString(':12:', $severity4['output'], 'An unbreakable comment is exempt.');
     }
 
+    /**
+     * Test that setting eolChar on the line endings sniff is an error, as LF is the only line ending section 2.2
+     * allows. Generic.Files.LineEndings had the property, and PERCS31.Files.LineEndings doesn't extend it.
+     */
+    public function testLineEndingsHasNoEolCharProperty(): void
+    {
+        $ruleset = $this->copyToTempFile(null, <<<'XML'
+            <?xml version="1.0"?>
+            <ruleset name="EolChar">
+                <rule ref="PERCS31.Files.LineEndings">
+                    <properties>
+                        <property name="eolChar" value="\r\n"/>
+                    </properties>
+                </rule>
+            </ruleset>
+            XML, '.xml');
+        $file = $this->copyToTempFile(null, "<?php\n\n\$a = 1;\n");
+
+        try {
+            $result = $this->runTool('phpcs', ["--standard={$ruleset}", $file]);
+        } finally {
+            unlink($ruleset);
+            unlink($file);
+        }
+
+        $this->assertNotSame(0, $result['exitCode']);
+        $error = 'Property "eolChar" does not exist on sniff PERCS31.Files.LineEndings';
+        $this->assertStringContainsString($error, $result['output']);
+    }
+
     #endregion
 }

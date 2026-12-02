@@ -7,18 +7,20 @@ namespace PERCS31\Sniffs\Files;
 use PERCS31\Helpers\LineEndingHelper;
 use PERCS31\Helpers\StringLiteralHelper;
 use PHP_CodeSniffer\Files\File;
-use PHP_CodeSniffer\Standards\Generic\Sniffs\Files\LineEndingsSniff as GenericSniff;
+use PHP_CodeSniffer\Sniffs\Sniff;
 
 /**
- * Ensures every line of a file ends in LF, not only the first, without changing a string's value.
+ * Ensures every line of a file ends in LF, without changing a string's value.
  *
- * PER Coding Style 3.1, section 2.2, says "All PHP files MUST use the Unix LF (linefeed) line ending only".
- * Generic.Files.LineEndings only compares the line ending PHP_CodeSniffer found on the file's first line. If that one
- * is right, a CRLF on a later line passes, with only an internal warning that the file has mixed line endings.
+ * PER Coding Style 3.1, section 2.2, says "All PHP files MUST use the Unix LF (linefeed) line ending only". This
+ * replaces Generic.Files.LineEndings, which only compares the line ending PHP_CodeSniffer found on the file's first
+ * line, so a CRLF on a later line passed, with only an internal warning that the file has mixed line endings. Its
+ * eolChar property is gone too, as LF is the only line ending the spec allows, so setting it in a ruleset is an error.
+ * This sniff reads the whole file instead.
  *
  * A file whose line endings are all CR, or all CRLF, was saved that way by an editor or a checkout, so a line ending in
- * one of its strings was never meant either. It's left to the parent, which reports it once, on line 1, and converts
- * every line ending, strings included.
+ * one of its strings was never meant either. It's reported once, on line 1, and every line ending is converted,
+ * strings included.
  *
  * In a file with a mix, each CR is reported as InvalidEOLChar, wherever it is:
  * - In code or a comment, a CRLF loses its CR, and a CR alone becomes an LF, so the lines don't join. PHP reads a CR
@@ -31,11 +33,29 @@ use PHP_CodeSniffer\Standards\Generic\Sniffs\Files\LineEndingsSniff as GenericSn
  *
  * In a docblock, PHP_CodeSniffer puts the CR of a CRLF at the end of one token, and the LF in the next, so a CR is
  * read with the token after it.
- *
- * A project that sets eolChar to anything but `\n` gets the parent's check only.
  */
-class LineEndingsSniff extends GenericSniff
+class LineEndingsSniff implements Sniff
 {
+    /**
+     * The error codes this sniff reports.
+     */
+    public const string CODE_INVALID_EOL_CHAR = 'InvalidEOLChar';
+
+    /**
+     * The message for a line ending that isn't LF.
+     */
+    private const string ERROR = 'End of line character is invalid; expected "\\n" but found "%s"';
+
+    /**
+     * Returns an array of tokens this test wants to listen for.
+     *
+     * @return array<int|string>
+     */
+    public function register(): array
+    {
+        return [T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO];
+    }
+
     /**
      * Processes this test, when one of its tokens is encountered.
      *
@@ -45,23 +65,53 @@ class LineEndingsSniff extends GenericSniff
      */
     public function process(File $phpcsFile, int $stackPtr): int
     {
-        $expected = str_replace(['\n', '\r'], ["\n", "\r"], $this->eolChar);
-        if ($expected !== "\n" || LineEndingHelper::findKind($phpcsFile) !== LineEndingHelper::MIXED) {
-            return parent::process($phpcsFile, $stackPtr);
+        $kind = LineEndingHelper::findKind($phpcsFile);
+        $metric = [LineEndingHelper::LF => '\n', LineEndingHelper::CR => '\r', LineEndingHelper::CRLF => '\r\n'];
+        $phpcsFile->recordMetric($stackPtr, 'EOL char', $metric[$kind] ?? 'mixed');
+        if ($kind === LineEndingHelper::LF) {
+            return $phpcsFile->numTokens;
+        }
+
+        if ($kind !== LineEndingHelper::MIXED) {
+            self::processWholeFile($phpcsFile, $metric[$kind]);
+            return $phpcsFile->numTokens;
         }
 
         for ($i = 0; $i < $phpcsFile->numTokens; $i++) {
             $literal = StringLiteralHelper::findLiteral($phpcsFile, $i);
             if ($literal === null) {
-                $this->processToken($phpcsFile, $i);
+                self::processToken($phpcsFile, $i);
                 continue;
             }
 
-            $this->processLiteral($phpcsFile, $literal[0], $literal[1]);
+            self::processLiteral($phpcsFile, $literal[0], $literal[1]);
             $i = $literal[1];
         }
 
         return $phpcsFile->numTokens;
+    }
+
+    /**
+     * Report a file whose line endings are all CR, or all CRLF, once, on line 1, and convert every line ending.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param string $found The file's line ending, as written in the message.
+     */
+    private static function processWholeFile(File $phpcsFile, string $found): void
+    {
+        if (!$phpcsFile->addFixableError(self::ERROR, 0, self::CODE_INVALID_EOL_CHAR, [$found])) {
+            return;
+        }
+
+        $phpcsFile->fixer->beginChangeset();
+        for ($i = 0; $i < $phpcsFile->numTokens; $i++) {
+            $content = self::content($phpcsFile, $i);
+            if (str_contains($content, "\r")) {
+                $phpcsFile->fixer->replaceToken($i, str_replace(["\r\n", "\r"], "\n", $content));
+            }
+        }
+
+        $phpcsFile->fixer->endChangeset();
     }
 
     /**
@@ -70,7 +120,7 @@ class LineEndingsSniff extends GenericSniff
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the token.
      */
-    private function processToken(File $phpcsFile, int $stackPtr): void
+    private static function processToken(File $phpcsFile, int $stackPtr): void
     {
         $content = self::content($phpcsFile, $stackPtr);
         if (!str_contains($content, "\r")) {
@@ -78,7 +128,7 @@ class LineEndingsSniff extends GenericSniff
         }
 
         $canFix = $phpcsFile->getTokens()[$stackPtr]['code'] !== T_INLINE_HTML;
-        if (!$this->report($phpcsFile, $stackPtr, $canFix)) {
+        if (!self::report($phpcsFile, $stackPtr, $canFix)) {
             return;
         }
 
@@ -97,7 +147,7 @@ class LineEndingsSniff extends GenericSniff
      * @param int $start The position of the literal's first token.
      * @param int $end The position of its last token.
      */
-    private function processLiteral(File $phpcsFile, int $start, int $end): void
+    private static function processLiteral(File $phpcsFile, int $start, int $end): void
     {
         $code = $phpcsFile->getTokensAsString($start, ($end - $start + 1), true);
         if (!str_contains($code, "\r")) {
@@ -108,7 +158,7 @@ class LineEndingsSniff extends GenericSniff
         $fix = false;
         for ($i = $start; $i <= $end; $i++) {
             if (str_contains(self::content($phpcsFile, $i), "\r")) {
-                $fix = $this->report($phpcsFile, $i, $rewritten !== null) || $fix;
+                $fix = self::report($phpcsFile, $i, $rewritten !== null) || $fix;
             }
         }
 
@@ -133,18 +183,17 @@ class LineEndingsSniff extends GenericSniff
      * @param bool $canFix Whether they can be fixed.
      * @return bool True if they're to be fixed now.
      */
-    private function report(File $phpcsFile, int $stackPtr, bool $canFix): bool
+    private static function report(File $phpcsFile, int $stackPtr, bool $canFix): bool
     {
         $content = self::content($phpcsFile, $stackPtr);
-        $error = 'End of line character is invalid; expected "%s" but found "%s"';
         $fix = false;
         for ($offset = strpos($content, "\r"); $offset !== false; $offset = strpos($content, "\r", ($offset + 1))) {
             $next = $content[($offset + 1)] ?? self::nextByte($phpcsFile, $stackPtr);
-            $data = [$this->eolChar, $next === "\n" ? '\r\n' : '\r'];
+            $data = [$next === "\n" ? '\r\n' : '\r'];
             if ($canFix) {
-                $fix = $phpcsFile->addFixableError($error, $stackPtr, 'InvalidEOLChar', $data) || $fix;
+                $fix = $phpcsFile->addFixableError(self::ERROR, $stackPtr, self::CODE_INVALID_EOL_CHAR, $data) || $fix;
             } else {
-                $phpcsFile->addError($error, $stackPtr, 'InvalidEOLChar', $data);
+                $phpcsFile->addError(self::ERROR, $stackPtr, self::CODE_INVALID_EOL_CHAR, $data);
             }
         }
 

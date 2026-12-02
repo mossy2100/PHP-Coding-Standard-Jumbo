@@ -1165,7 +1165,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   The new `PERCS31.Files.LineEndings` replaces it. A file that's all CR or all CRLF is still reported once and
   converted whole. In a file with a mix, each CR is reported: in code it's fixed to LF, in a string's value it becomes
   a `\r` escape, so the value doesn't change, and in markup it isn't fixed. Reference its `InvalidEOLChar` code
-  instead of `Generic.Files.LineEndings.InvalidEOLChar`.
+  instead of `Generic.Files.LineEndings.InvalidEOLChar`. It has no `eolChar` property, as LF is the only line ending
+  PER allows, so a ruleset that sets one gets an error.
 - **A comment after the last trait `use`.** `use A; // Why.` as the last thing in a class was reported as missing a
   blank line after it, and `phpcbf` failed, as two fixes undid each other. A comment at the end of the line now belongs
   to the `use`. The check moves from `PSR12.Traits.UseDeclaration.NoBlankLineAfterUse` to

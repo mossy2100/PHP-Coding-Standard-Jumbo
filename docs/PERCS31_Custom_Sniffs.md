@@ -1371,16 +1371,18 @@ header is reported, as in any PHP file. If markup or a `<?=` block comes first, 
 
 ## PERCS31.Files.LineEndings
 
-Requires every line of a file to end in LF. This replaces `Generic.Files.LineEndings`.
+Requires every line of a file to end in LF. This replaces `Generic.Files.LineEndings`, but doesn't extend it.
 
 **Why:** [PER Coding Style 3.1, Section 2.2](https://www.php-fig.org/per/coding-style/#22-files) says "All PHP files MUST use the Unix LF (linefeed) line ending only".
-The parent only compares the line ending found on the file's first line. When that one is LF, a CRLF on a later line
-passed, with only PHP_CodeSniffer's warning that the file has mixed line endings. One after code or a comment was
-reported as trailing white space, but one in a string, a heredoc or markup wasn't reported or fixed at all.
+The Generic sniff only compares the line ending found on the file's first line. When that one is LF, a CRLF on a later
+line passed, with only PHP_CodeSniffer's warning that the file has mixed line endings. One after code or a comment was
+reported as trailing white space, but one in a string, a heredoc or markup wasn't reported or fixed at all. This sniff
+reads the whole file instead. It has no `eolChar` property, as LF is the only line ending the spec allows, so setting
+one in a ruleset is an error.
 
 A file whose line endings are all CR, or all CRLF, was saved that way by an editor or a checkout, so a line ending in
-one of its strings was never meant either. The parent reports it once, on line 1, and converts every line ending,
-strings included.
+one of its strings was never meant either. It's reported once, on line 1, and every line ending is converted, strings
+included.
 
 In a file with a mix, each CR is reported, as `InvalidEOLChar`, wherever it is:
 
