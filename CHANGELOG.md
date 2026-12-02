@@ -495,7 +495,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   A line over 80 now gets a `Generic.Files.LineLength.TooLong` warning with a severity of 4. It's hidden by default; run
   `phpcs --warning-severity=4` to see it. A line over 120 characters is still a warning, but its code is now
   `Generic.Files.LineLength.MaxExceeded`, so update any `phpcs:ignore` comments or `<exclude>` rules that name
-  `TooLong`. The soft limit is now the sniff's `absoluteLineLimit` property (see `docs/LineLength.md`).
+  `TooLong`. The soft limit is now the sniff's `absoluteLineLimit` property (see [Changing the Line Length](README.md#changing-the-line-length)).
 - **The PERCS31 ruleset.** A second ruleset in the package, for [PER Coding Style 3.1](https://www.php-fig.org/per/coding-style/) and nothing more, built on PSR-12.
   Use `<rule ref="PERCS31"/>` to follow PER Coding Style without the extra rules. The Jumbo ruleset is PERCS31 plus
   extra rules. PERCS31's custom sniffs are `PERCS31.*`, and the ones Jumbo adds are `Jumbo.*`. See [PERCS31](docs/PERCS31/Index.md).
@@ -808,6 +808,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **The sniff docs are reorganised.** Each standard now has a page for each group of sniffs, such as Arrays or Classes,
+  in `docs/PERCS31/` and `docs/Jumbo/`, linked from its `Index.md`. Each sniff's entry gives the PER Coding Style
+  section it applies, whether it's fixable, good and bad examples checked with `phpcs`, its codes, and its settings. A
+  custom sniff's entry says whether it's new, a subclass, or a fork. Jumbo's pages list only what it adds to PERCS31.
+  `docs/PERCS31_Custom_Sniffs.md`, `PERCS31_Inherited_Sniffs.md`, `Jumbo_Custom_Sniffs.md`, `Jumbo_Inherited_Sniffs.md`,
+  `LineLength.md`, and `VariableAndPropertyNames.md` are gone. Their content is on the new pages, and in the README's
+  [Changing the Line Length](README.md#changing-the-line-length).
+
 - **`PERCS31.Classes.PropertyDeclaration` checks less (breaking).** A property's visibility and `var` moved to
   `PERCS31.Classes.MemberVisibility`, so its `ScopeMissing` and `VarUsed` codes are gone. The sniff no longer extends
   `PSR2.Classes.PropertyDeclaration`, so the codes the ruleset excluded from it are gone too: `Multiple`, `Underscore`,
@@ -962,8 +970,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Line length is a soft limit (breaking).** A line over 120 characters is now a warning from
   `Generic.Files.LineLength`, PSR-12's own sniff, not an error from `SlevomatCodingStandard.Files.LineLength`, as PER
   Coding Style 3.1 says there must be no hard limit. `phpcs` still exits with a non-zero code on warnings by default. To
-  change the limit, set `lineLimit` on the Generic sniff (see `docs/LineLength.md`). Update any `phpcs:ignore` comments
-  or `<exclude>` rules that name `SlevomatCodingStandard.Files.LineLength.LineTooLong`.
+  change the limit, set `lineLimit` on the Generic sniff (see [Changing the Line Length](README.md#changing-the-line-length)). Update any `phpcs:ignore`
+  comments or `<exclude>` rules that name `SlevomatCodingStandard.Files.LineLength.LineTooLong`.
 - **An empty class or function body can be `{}` (breaking).** `PSR2.Classes.ClassDeclaration`,
   `Squiz.Functions.MultiLineFunctionDeclaration`, `Squiz.WhiteSpace.ScopeClosingBrace` and
   `SlevomatCodingStandard.Classes.EmptyLinesAroundClassBraces` rejected it. Each is replaced by a version that allows

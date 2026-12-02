@@ -523,12 +523,21 @@ Checks two things about a class instantiation's parentheses.
 8.4 allows `new Foo()->bar()`. As it's a SHOULD, it's a warning. Only parentheses that group an expression, and hold
 exactly one `new` expression, are reported, so `make(new Foo())->bar()` and `($cached ?: new Foo())->bar()` pass.
 
+- **A keyword before the parentheses** doesn't make them a call's, so `echo (new Foo())->bar()` and
+  `include (new Foo())->path()` are reported, as `echo`, `include`, and `require` aren't functions.
+- **`new` with no argument list,** as in `(new Foo)->bar()`, is left until `PSR12.Classes.ClassInstantiation` has
+  added the `()`, as PHP needs them.
+- **`clone(new Foo())->bar`** is a clone of `bar`, so its parentheses group `new Foo()` too. They're
+  [`PERCS31.PHP.RequireCloneParentheses`](PHP.md#percs31phprequirecloneparentheses)'s, whose fix keeps a pair for
+  `clone`, giving `clone(new Foo()->bar)`.
+
 `SlevomatCodingStandard.PHP.UselessParentheses` has a similar check, but it misses `::`, and its fix removes the
 parentheses from `(new Foo() ?: new Bar())->baz()`, which changes what it does.
 
 **An argument list after `new (expression)`,** as in `new (className())()`. `PSR12.Classes.ClassInstantiation` takes
 the expression's parentheses for the argument list, so it misses this. Slevomat's `NewWithParentheses` catches it, but
-its fix turns `new Foo instanceof Bar` into `new Foo instanceof Bar()`, which PHP rejects.
+its fix turns `new Foo instanceof Bar` into `new Foo instanceof Bar()`, which PHP rejects. This check only looks at a
+`new` followed by `(`, so the PSR-12 sniff still checks every other form.
 
 **Good:**
 
