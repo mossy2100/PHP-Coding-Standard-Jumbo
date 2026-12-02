@@ -225,7 +225,6 @@
         <properties>
             <property name="minLinesCountBeforeWithoutComment" value="1"/>
         </properties>
-        <exclude name="Jumbo.Classes.ConstantSpacing.IncorrectCountOfBlankLinesAfterConstant"/>
     </rule>
     <rule ref="Jumbo.Classes.EnumCaseSpacing">
         <properties>

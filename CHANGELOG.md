@@ -1120,6 +1120,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Classes.ConstantSpacing` reported nothing (breaking).** The Jumbo ruleset excluded its only code, so two
+  class constants with no blank line between them passed, where two properties or enum cases are reported. It now
+  requires one blank line after a constant, as for properties and enum cases.
+
 - **`Jumbo.Classes.PropertySpacing` checked nothing in a file ending with a final, readonly or abstract class.** It
   skipped the rest of the file there, as those keywords are property modifiers too. Now it skips only the member on the
   file's last line, so files may get new reports. `EnumCaseSpacing` and `ConstantSpacing` had the same fix.

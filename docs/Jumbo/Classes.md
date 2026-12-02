@@ -526,9 +526,6 @@ Requires one blank line after each class constant, when another constant follows
 The subclass skips a constant on the file's last line, which crashes the parent, and the whole `phpcs` run with it.
 Jumbo's ruleset uses it with `PropertySpacing` and `EnumCaseSpacing`, and the same settings.
 
-> [!WARNING]
-> Jumbo excludes this sniff's only code, so it reports nothing at present. This is being looked into.
-
 **Good:**
 
 ```php
@@ -546,7 +543,7 @@ public const int LIMIT = 10;
 
 **Codes:**
 
-- `IncorrectCountOfBlankLinesAfterConstant`: not one blank line after a constant. Excluded in Jumbo.
+- `IncorrectCountOfBlankLinesAfterConstant`: not one blank line after a constant.
 
 **Settings:** as for [`EnumCaseSpacing`](#jumboclassesenumcasespacing).
 

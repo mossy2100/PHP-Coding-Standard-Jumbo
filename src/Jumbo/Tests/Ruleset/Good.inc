@@ -22,6 +22,7 @@ final class Inventory implements Countable, Stringable
      * A limit on the number of items an inventory holds.
      */
     public const int MAX_ITEMS = 100;
+
     /**
      * A limit on the number of items an inventory holds.
      */
