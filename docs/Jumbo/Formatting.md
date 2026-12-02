@@ -1,0 +1,83 @@
+# Jumbo: Formatting
+
+The formatting sniff Jumbo adds to [PERCS31's](../PERCS31/Formatting.md), which all run in Jumbo too. PER Coding Style
+has no rule for it. Jumbo's changes to PERCS31's formatting sniffs, such as turning on `ExpressionFormat`'s `strict`
+and `reflowStringExpressions`, are listed under [PERCS31](Index.md#percs31).
+
+Back to [Jumbo](Index.md).
+
+---
+
+## Jumbo.Formatting.RequireSingleLineStatement
+
+- **From:** Jumbo, new
+- **Fixable:** yes
+
+Requires a statement or `case` label split over lines to be joined, if the whole line fits. PER lets a statement be
+split at an operator, so this is an extra rule.
+
+It's the catch-all for line breaks no other sniff lays out, such as a break after `return`, `throw`, or `yield`, in a
+`global` or `static` list, or in a `case` label. It only reports a line break that another sniff doesn't, so those keep
+their own messages:
+
+- [`PERCS31.Formatting.ExpressionFormat`](../PERCS31/Formatting.md#percs31formattingexpressionformat) lays out an
+  expression it reads: at its operators, an assignment, a ternary's `?` or `:`, grouping parentheses, a call's or
+  array's brackets, a chain, or an `echo` list.
+- [`PERCS31.TypeHints.CompoundType`](../PERCS31/TypeHints.md#percs31typehintscompoundtype) joins a split type.
+- `Generic.WhiteSpace.IncrementDecrementSpacing` reports a break beside `++` or `--`.
+- [`RequireSingleLineMethodSignature`](Classes.md#jumboclassesrequiresinglelinemethodsignature),
+  [`RequireSingleLineSignature`](Functions.md#jumbofunctionsrequiresinglelinesignature),
+  [`RequireSingleLineClassHeader`](Classes.md#jumboclassesrequiresinglelineclassheader), and
+  [`HeaderLayout`](ControlStructures.md#jumbocontrolstructuresheaderlayout) join a signature, a class header, and a
+  control structure's header.
+
+A statement with a closure, `match`, or anonymous class body, or a call or array too long for one line, can't be joined
+whole. So the lines around it are joined instead, and it moves left to match:
+
+```php
+$a = $b
+    ? function () {
+        return 1;
+    }
+    : null;
+
+// Becomes:
+$a = $b ? function () {
+    return 1;
+} : null;
+```
+
+These are skipped:
+
+- A chain of two or more methods, each on its own line, which `ExpressionFormat` lays out. A single wrapped `->` is
+  joined.
+- An import or a function declaration, which have their own rules.
+- A heredoc or nowdoc, and any part of a statement with a comment or a multi-line string.
+
+**Good:**
+
+```php
+return $total;
+
+global $config, $logger;
+```
+
+**Bad:**
+
+```php
+return
+    $total;
+
+global $config,
+    $logger;
+```
+
+**Codes:**
+
+- `ShouldBeSingleLine`: a split statement that fits on one line.
+
+**Settings:**
+
+| Property        | Default | Jumbo | Description                                  |
+| --------------- | ------- | ----- | -------------------------------------------- |
+| `maxLineLength` | `120`   | `120` | The longest line a joined statement may make |
