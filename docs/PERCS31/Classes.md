@@ -366,14 +366,20 @@ misses a statement with a `{ }` block, as in `use A, B {`.
 **Good:**
 
 ```php
-use Greeter;
-use Waver;
+class Talker
+{
+    use Greeter;
+    use Waver;
+}
 ```
 
 **Bad:**
 
 ```php
-use Greeter, Waver;
+class Talker
+{
+    use Greeter, Waver;
+}
 ```
 
 **Codes:**
@@ -645,7 +651,7 @@ enum Suit
 {
     case Hearts;
 
-    private const string RED = 'red';
+    private const string Red = 'red';
 
     public static function first(): self
     {
@@ -661,7 +667,7 @@ enum Suit
 {
     case Hearts;
 
-    protected const string RED = 'red';
+    protected const string Red = 'red';
 
     static function first(): self
     {

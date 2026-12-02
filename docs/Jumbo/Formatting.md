@@ -59,7 +59,7 @@ These are skipped:
 ```php
 return $total;
 
-global $config, $logger;
+throw new RuntimeException("No order with the ID {$id} was found.");
 ```
 
 **Bad:**
@@ -68,8 +68,8 @@ global $config, $logger;
 return
     $total;
 
-global $config,
-    $logger;
+throw
+    new RuntimeException("No order with the ID {$id} was found.");
 ```
 
 **Codes:**

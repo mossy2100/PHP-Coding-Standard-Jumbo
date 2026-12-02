@@ -74,18 +74,23 @@ this sniff in its place. A file that ends in HTML has no `?>` at its end, so it 
 
 ```php
 <html>
-<?php echo $title; ?>
+<?= $title ?>
 </html>
-<?php echo $footer;
+<?php
+
+echo $footer;
 ```
 
 **Bad:**
 
 ```php
 <html>
-<?php echo $title; ?>
+<?= $title ?>
 </html>
-<?php echo $footer; ?>
+<?php
+
+echo $footer;
+?>
 ```
 
 **Codes:**
@@ -103,15 +108,7 @@ Disallows functions declared in the same file as a class, interface, trait, or e
 autoloader, but only when the class is first used, so a function beside it may not exist when it's called. A file of
 functions can be loaded by Composer's `files` autoloading instead.
 
-**Good:**
-
-```php
-// Thing.php
-final class Thing {}
-
-// functions.php
-function helper(): void {}
-```
+**Good:** `final class Thing {}` in `Thing.php`, and `function helper(): void {}` in `functions.php`.
 
 **Bad:**
 

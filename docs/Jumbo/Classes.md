@@ -72,16 +72,16 @@ Disallows `$this` in a static method, which PHP only rejects when the line runs.
 **Good:**
 
 ```php
-public static function make(): static
+public static function make(): self
 {
-    return new static();
+    return new self();
 }
 ```
 
 **Bad:**
 
 ```php
-public static function make(): static
+public static function make(): self
 {
     return $this->copy();
 }
@@ -403,6 +403,7 @@ public function veryLongMethodName(
     string $firstArgument,
     string $secondArgument,
     string $thirdArgument,
+    int $fourth,
 ): int {
     return 0;
 }
@@ -444,13 +445,29 @@ Requires `self::` instead of the class's own name, inside the class. A rename th
 **Good:**
 
 ```php
-return self::START;
+final class Counter
+{
+    public const int START = 0;
+
+    public function start(): int
+    {
+        return self::START;
+    }
+}
 ```
 
 **Bad:**
 
 ```php
-return Counter::START;
+final class Counter
+{
+    public const int START = 0;
+
+    public function start(): int
+    {
+        return Counter::START;
+    }
+}
 ```
 
 **Codes:**
@@ -469,15 +486,21 @@ Requires a class's trait `use` statements in alphabetical order.
 **Good:**
 
 ```php
-use Greeter;
-use Waver;
+final class Talker
+{
+    use Greeter;
+    use Waver;
+}
 ```
 
 **Bad:**
 
 ```php
-use Waver;
-use Greeter;
+final class Talker
+{
+    use Waver;
+    use Greeter;
+}
 ```
 
 **Codes:**
@@ -659,6 +682,11 @@ final class Price implements Stringable
         return '';
     }
 
+    /**
+     * The data to store when the price is serialized.
+     *
+     * @return array<string, mixed>
+     */
     public function __serialize(): array
     {
         return [];
@@ -715,7 +743,7 @@ The first two are php-cs-fixer's `protected_to_private` and `static_private_meth
 **Good:**
 
 ```php
-final class Price
+final class Price implements Stringable
 {
     private int $cents = 0;
 
@@ -734,7 +762,7 @@ final class Price
 **Bad:**
 
 ```php
-final class Price
+final class Price implements Stringable
 {
     protected int $cents = 0;
 
@@ -807,9 +835,7 @@ line must fit, so the fix can't make a line that's too long.
 **Good:**
 
 ```php
-final class Header extends Base implements Countable
-{
-}
+final class Header extends Base implements Countable {}
 ```
 
 **Bad:**

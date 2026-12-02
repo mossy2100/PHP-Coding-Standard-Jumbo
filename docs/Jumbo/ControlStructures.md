@@ -305,7 +305,7 @@ puts a `foreach`'s `as` on its own line.
 
 ```php
 foreach ([$m->inv(), $m->pow(-1)] as $inverse) {
-    // ...
+    $this->check($inverse);
 }
 
 if (
@@ -315,13 +315,13 @@ if (
 }
 
 try {
-    // ...
+    $this->run();
 } catch (
     InvalidArgumentException
     |UnexpectedValueException
     |Vendor\Package\Exceptions\VeryLongExceptionNameThatPushesTheLinePastTheLimit $e
 ) {
-    // ...
+    $this->log($e);
 }
 ```
 
