@@ -1,10 +1,10 @@
 # Jumbo Inherited Sniffs
 
-The sniffs the [Jumbo](Jumbo.md) standard adds on top of [PERCS31](PERCS31.md), from PHP_CodeSniffer's Generic, Squiz and Zend standards, from
+The sniffs the [Jumbo](Jumbo/Index.md) standard adds on top of [PERCS31](PERCS31/Index.md), from PHP_CodeSniffer's Generic, Squiz and Zend standards, from
 [Slevomat](https://github.com/slevomat/coding-standard), from [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra) (`Universal`) and from [php-collective/code-sniffer](https://github.com/php-collective/code-sniffer). They're extra rules, not PER rules. Each
 section summarises what the sniff checks in Jumbo.
 
-Where Jumbo changes a sniff PERCS31 already uses, see [PERCS31](Jumbo.md#percs31). The sniffs written for Jumbo are in [Jumbo Custom Sniffs](Jumbo_Custom_Sniffs.md).
+Where Jumbo changes a sniff PERCS31 already uses, see [PERCS31](Jumbo/Index.md#percs31). The sniffs written for Jumbo are in [Jumbo Custom Sniffs](Jumbo_Custom_Sniffs.md).
 Some Slevomat sniffs here are used through a Jumbo sniff that extends them, to fix a bug or skip a case, and their
 sections link to it.
 
@@ -968,7 +968,7 @@ Ensures strings use single quotes unless double quotes are necessary.
 ## Squiz.WhiteSpace.FunctionOpeningBraceSpace.SpacingAfter
 
 No blank line straight after the opening brace of a function, method or closure. PER only rules one out before the
-closing brace, so PERCS31 allows it. See [A Blank Line at the Start of a Body](PER-CS_3.1_Judgement_Calls.md#a-blank-line-at-the-start-of-a-body).
+closing brace, so PERCS31 allows it. See [A Blank Line at the Start of a Body](PERCS31/PER-CS_3.1_Judgement_Calls.md#a-blank-line-at-the-start-of-a-body).
 
 **Auto-fixable:** yes.
 

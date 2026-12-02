@@ -22,7 +22,7 @@ Neither limit is auto-fixable, as only a person can choose where to split a line
 
 ## Changing the Limit
 
-In the [PERCS31](PERCS31.md) standard, two sniffs use the limit: `Generic.Files.LineLength`, whose `absoluteLineLimit`
+In the [PERCS31](PERCS31/Index.md) standard, two sniffs use the limit: `Generic.Files.LineLength`, whose `absoluteLineLimit`
 holds it, as its `lineLimit` holds the recommended 80, and `PERCS31.Formatting.ExpressionFormat`, whose
 `maxLineLength` holds it. Set both to change it. The rest of this section is about the Jumbo standard.
 

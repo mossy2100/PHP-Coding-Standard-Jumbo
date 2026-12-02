@@ -1,10 +1,10 @@
 # PERCS31 Inherited Sniffs
 
-The sniffs the [PERCS31](PERCS31.md) standard takes from PHP_CodeSniffer's Generic and Squiz standards, from [Slevomat](https://github.com/slevomat/coding-standard) and from
+The sniffs the [PERCS31](PERCS31/Index.md) standard takes from PHP_CodeSniffer's Generic and Squiz standards, from [Slevomat](https://github.com/slevomat/coding-standard) and from
 [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra) (`Universal`), each for a rule in [PER Coding Style 3.1](https://www.php-fig.org/per/coding-style/). Each section summarises what the sniff checks in
 PERCS31, including any codes it excludes, and which section of the spec it's for.
 
-PSR-12's own sniffs are covered in [PSR-12](PERCS31.md#psr-12). The sniffs written for PERCS31 are in [PERCS31 Custom Sniffs](PERCS31_Custom_Sniffs.md). Three of those
+PSR-12's own sniffs are covered in [PSR-12](PERCS31/Index.md#psr-12). The sniffs written for PERCS31 are in [PERCS31 Custom Sniffs](PERCS31_Custom_Sniffs.md). Three of those
 extend sniffs from [php-collective/code-sniffer](https://github.com/php-collective/code-sniffer): [`PERCS31.Arrays.ArrayBracketSpacing`](PERCS31_Custom_Sniffs.md#percs31arraysarraybracketspacing),
 [`PERCS31.ControlStructures.ControlStructureEmptyStatement`](PERCS31_Custom_Sniffs.md#percs31controlstructurescontrolstructureemptystatement) and [`PERCS31.WhiteSpace.ConsistentIndent`](PERCS31_Custom_Sniffs.md#percs31whitespaceconsistentindent).
 
@@ -360,7 +360,7 @@ Requires `final` before the visibility on a constant, as in `final public const 
 ## Universal.ControlStructures.DisallowAlternativeSyntax
 
 Disallows the alternative syntax, e.g. `if ($a): ... endif;`, as a structure's body must be in braces. See
-[The Alternative Syntax](PER-CS_3.1_Judgement_Calls.md#the-alternative-syntax).
+[The Alternative Syntax](PERCS31/PER-CS_3.1_Judgement_Calls.md#the-alternative-syntax).
 
 **PER Coding Style 3.1:** [Section 5](https://www.php-fig.org/per/coding-style/#5-control-structures).
 

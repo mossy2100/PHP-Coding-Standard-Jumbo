@@ -1,6 +1,6 @@
 # Jumbo Custom Sniffs
 
-The sniffs written for the [Jumbo](Jumbo.md) standard. Each one fills a gap in the [inherited sniffs](Jumbo_Inherited_Sniffs.md), or replaces an inherited sniff
+The sniffs written for the [Jumbo](Jumbo/Index.md) standard. Each one fills a gap in the [inherited sniffs](Jumbo_Inherited_Sniffs.md), or replaces an inherited sniff
 that misreads modern PHP. Each section gives the reason. The custom sniffs for PER Coding Style itself are in
 [PERCS31 Custom Sniffs](PERCS31_Custom_Sniffs.md).
 
@@ -2047,10 +2047,10 @@ Disallows a blank line straight after the opening brace, or straight before the 
 property's hook list and a hook's body. A blank line between two statements, or between two hooks, isn't reported.
 
 **Why:** PER only rules these blank lines out for a class and a control structure, and at the end of a function's body.
-It has no rule for a block `declare` or a property hook, so the [PERCS31](PERCS31.md) standard allows them. This is an extra
+It has no rule for a block `declare` or a property hook, so the [PERCS31](PERCS31/Index.md) standard allows them. This is an extra
 rule, so that every block in braces starts and ends the same way. See
-[Blank Lines in a Block `declare`](PER-CS_3.1_Judgement_Calls.md#blank-lines-in-a-block-declare) and
-[Blank Lines Inside a Hook's Braces](PER-CS_3.1_Judgement_Calls.md#blank-lines-inside-a-hooks-braces).
+[Blank Lines in a Block `declare`](PERCS31/PER-CS_3.1_Judgement_Calls.md#blank-lines-in-a-block-declare) and
+[Blank Lines Inside a Hook's Braces](PERCS31/PER-CS_3.1_Judgement_Calls.md#blank-lines-inside-a-hooks-braces).
 
 No inherited sniff covers these blocks. `Squiz.WhiteSpace.ControlStructureSpacing` has a fixed list of control
 structures, without `declare`, and PHP_CodeSniffer doesn't read a hook's braces as a scope. The start of a function's

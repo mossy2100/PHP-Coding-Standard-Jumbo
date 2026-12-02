@@ -13,8 +13,8 @@ Two PHP_CodeSniffer coding standards for PHP 8.4, developed by Shaun Moss.
 Two rulesets are provided, each usable as a PHP_CodeSniffer standard:
 
 - **PERCS31**: [PER Coding Style 3.1](https://www.php-fig.org/per/coding-style/), and nothing more, built on PSR-12. No complete PHP_CodeSniffer standard for PER
-  Coding Style existed. See [PERCS31](docs/PERCS31.md).
-- **Jumbo**: PERCS31 plus extra rules to improve consistency and support modern PHP 8.4+ code. See [Jumbo](docs/Jumbo.md).
+  Coding Style existed. See [PERCS31](docs/PERCS31/Index.md).
+- **Jumbo**: PERCS31 plus extra rules to improve consistency and support modern PHP 8.4+ code. See [Jumbo](docs/Jumbo/Index.md).
 
 Use PERCS31 to follow PER Coding Style 3.1 exactly, or Jumbo to include the extra rules. [Usage](#usage) shows how to set either.
 
@@ -103,20 +103,58 @@ The default maximum line length is 120. To change it, see [Line Length](docs/Lin
 
 ---
 
+## Customising
+
+PERCS31 and Jumbo are ordinary PHP_CodeSniffer rulesets, so your `phpcs.xml` can change any part of them. Each sniff's
+page lists its codes and settings. Run `vendor/bin/phpcs -s` to see the code behind each message.
+
+To turn off a sniff, or one of its codes:
+
+```xml
+<rule ref="Jumbo">
+    <exclude name="SlevomatCodingStandard.Arrays.DisallowPartiallyKeyed"/>
+    <exclude name="Squiz.Arrays.ArrayDeclaration.IndexNoNewline"/>
+</rule>
+```
+
+To change a sniff's settings, here to write `[ 1, 2, 3 ]`:
+
+```xml
+<rule ref="SlevomatCodingStandard.Arrays.SingleLineArrayWhitespace">
+    <properties>
+        <property name="spacesAroundBrackets" value="1"/>
+    </properties>
+</rule>
+```
+
+To report a sniff's problems as warnings, not errors:
+
+```xml
+<rule ref="SlevomatCodingStandard.Arrays.TrailingArrayComma">
+    <type>warning</type>
+</rule>
+```
+
+To turn on a code the standard excludes:
+
+```xml
+<rule ref="Squiz.Arrays.ArrayDeclaration.KeySpecified">
+    <severity>5</severity>
+</rule>
+```
+
+---
+
 ## Included Sniffs
 
-Each standard has its own pages, listing the sniffs it uses, inherited and custom, with the reason for each. PSR-12's
-own sniffs are listed only where PERCS31 changes or replaces them.
+Each standard has an index page, linking to a page for each group of sniffs, such as Arrays or Classes. Each group's
+page describes every sniff in it, inherited and custom, with examples, its codes and settings, and the reason for it.
 
-- [PERCS31](docs/PERCS31.md): how PERCS31 uses PSR-12, and what it doesn't check.
-- [PERCS31 Inherited Sniffs](docs/PERCS31_Inherited_Sniffs.md): the sniffs PERCS31 takes from Generic, Squiz, Slevomat and PHPCSExtra (`Universal`).
-- [PERCS31 Custom Sniffs](docs/PERCS31_Custom_Sniffs.md): the sniffs written for PERCS31, three of which extend php-collective's.
-- [Jumbo](docs/Jumbo.md): what Jumbo changes in PERCS31.
-- [Jumbo Inherited Sniffs](docs/Jumbo_Inherited_Sniffs.md): the Generic, Squiz, Zend, Slevomat, PHPCSExtra and php-collective sniffs Jumbo adds as extra
-  rules.
-- [Jumbo Custom Sniffs](docs/Jumbo_Custom_Sniffs.md): the sniffs written for Jumbo.
-- [PER-CS 3.1 Judgement Calls](docs/PER-CS_3.1_Judgement_Calls.md): how PERCS31 reads the points PER Coding Style 3.1 leaves unclear, contradicts or leaves
-  out, and why.
+- [PERCS31](docs/PERCS31/Index.md): the sniffs for PER Coding Style 3.1, how PERCS31 uses PSR-12, and what it doesn't
+  check.
+- [Jumbo](docs/Jumbo/Index.md): the sniffs Jumbo adds, and what it changes in PERCS31.
+- [PER-CS 3.1 Judgement Calls](docs/PERCS31/PER-CS_3.1_Judgement_Calls.md): how PERCS31 reads the points PER Coding
+  Style 3.1 leaves unclear, contradicts, or leaves out, and why.
 
 ---
 

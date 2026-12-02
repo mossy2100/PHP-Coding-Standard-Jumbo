@@ -1,6 +1,6 @@
 # PERCS31 Custom Sniffs
 
-The sniffs written for the [PERCS31](PERCS31.md) standard. Each one fills a gap in the [inherited sniffs](PERCS31_Inherited_Sniffs.md), or replaces an inherited
+The sniffs written for the [PERCS31](PERCS31/Index.md) standard. Each one fills a gap in the [inherited sniffs](PERCS31_Inherited_Sniffs.md), or replaces an inherited
 sniff that conflicts with PER Coding Style. Each section gives the reason.
 
 | Sniff                                                      | Checks                                                                  | Fixable |
@@ -114,7 +114,7 @@ allowed, as each has to start a line:
 PER's own example puts a nested array's `[` on its own line, hence the first exception. [Section 4.7](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls) puts each argument
 of a split argument list on its own line, hence the second, and a `match` arm starts a line too. Sections 5.1 to 5.4 put
 the first condition of a split control structure on the line after the `(`, hence the fourth. A `foreach` and a `match`
-have no such rule, so `foreach ([` and `match ([` are required, unless `splitForeachAndMatch` is on, as it is in [Jumbo](Jumbo.md),
+have no such rule, so `foreach ([` and `match ([` are required, unless `splitForeachAndMatch` is on, as it is in [Jumbo](Jumbo/Index.md),
 which gives both the split rule. No inherited sniff checks it.
 
 **The values.** Each value starts on a new line, including the first, reported as `ValueNoNewline`. Section 11 says that
@@ -396,7 +396,7 @@ and has no property to add to those. So this subclass registers an anonymous cla
 
 Section 8's example writes `new class ($a) extends \Foo`, with one space after the arguments.
 `PSR12.Classes.AnonClassDeclaration` reports more than one space there, but not none, so this sniff reports
-`new class ($a)extends Foo`, as `SpaceAfterArguments`. See [After the Arguments](PER-CS_3.1_Judgement_Calls.md#after-the-arguments).
+`new class ($a)extends Foo`, as `SpaceAfterArguments`. See [After the Arguments](PERCS31/PER-CS_3.1_Judgement_Calls.md#after-the-arguments).
 
 The parent also requires the brace on the declaration's line, as `BraceOnNewLine`. Section 8 allows the next line, and
 requires it after a wrapped list of interfaces, so the ruleset excludes that code. An empty body, `{}`, is left to
@@ -446,7 +446,7 @@ as `InterfaceNotOnOwnLine`.
 
 Section 4.1 also forbids a blank line after the opening brace, which this sniff reports as `BlankLineAfterOpenBrace`.
 That replaces `PSR12.Classes.OpeningBraceSpace`, which also reports an anonymous class. Section 8 gives an anonymous
-class the closure rules, which allow a blank line there. See [PER-CS 3.1 Judgement Calls](PER-CS_3.1_Judgement_Calls.md#blank-lines-in-an-anonymous-classs-body).
+class the closure rules, which allow a blank line there. See [PER-CS 3.1 Judgement Calls](PERCS31/PER-CS_3.1_Judgement_Calls.md#blank-lines-in-an-anonymous-classs-body).
 
 The ruleset excludes the parent's `SpaceBeforeKeyword` and `NewlineBeforeKeyword`, for the space before `class`, as
 `Squiz.WhiteSpace.ScopeKeywordSpacing` reports the space after every modifier, as in `final  readonly class`.
@@ -515,7 +515,7 @@ its name, and a single space after an enum case's `case` keyword. A line break c
 
 **Why:** [PER Coding Style 3.1, Section 4.6](https://www.php-fig.org/per/coding-style/#46-modifier-keywords) says keywords MUST be on a single line, separated by a single space, and
 [section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants) says there MUST be a space between a property's type and its name. Neither names a constant's type or name,
-but a constant is declared like a property, so the same spacing is required. See [PER-CS 3.1 Judgement Calls](PER-CS_3.1_Judgement_Calls.md#spacing-in-a-constant-declaration).
+but a constant is declared like a property, so the same spacing is required. See [PER-CS 3.1 Judgement Calls](PERCS31/PER-CS_3.1_Judgement_Calls.md#spacing-in-a-constant-declaration).
 
 `Squiz.WhiteSpace.ScopeKeywordSpacing` checks the space after a visibility or `final`, but not after `const` or the
 type. `SlevomatCodingStandard.Classes.PropertyDeclaration` makes these checks for a property only, and
@@ -532,7 +532,7 @@ Jumbo does. Slevomat 8.31.3 or later is needed, which stops it flagging a comma 
 `const I = new Complex(0, 1);`.
 
 An enum case is declared like a constant, and section 9's example writes `case Hearts = 'H';`, so one space after `case`
-is required too, reported as `SpaceAfterCase`. See [The Space After `case`](PER-CS_3.1_Judgement_Calls.md#the-space-after-case).
+is required too, reported as `SpaceAfterCase`. See [The Space After `case`](PERCS31/PER-CS_3.1_Judgement_Calls.md#the-space-after-case).
 
 **Auto-fixable:** yes, unless a comment is in the way.
 
@@ -822,7 +822,7 @@ something after the `use`. It then asks for a blank line before the closing brac
 
 A blank line between two trait `use` statements has its own code, `BlankLineBetweenUses`, which the ruleset excludes, as
 section 4.2 only requires a blank line after the last. A comment between them may stay, with no blank line around it.
-[Jumbo](Jumbo.md) turns it on.
+[Jumbo](Jumbo/Index.md) turns it on.
 
 **Auto-fixable:** yes, unless a comment is in the way.
 
@@ -866,7 +866,7 @@ PHP_CodeSniffer 4.0.4 with its message and code. It changes one thing: an empty 
 sniff makes the check with that exception.
 
 A comment after the brace on its line is allowed, as by the Squiz check. An empty body isn't checked, so `{}`, `{ }` and
-braces on separate lines all pass. The [Jumbo standard](Jumbo.md) requires `{}`, with the `strict` property of
+braces on separate lines all pass. The [Jumbo standard](Jumbo/Index.md) requires `{}`, with the `strict` property of
 [`PERCS31.Formatting.EmptyBody`](#percs31formattingemptybody).
 
 **Auto-fixable:** yes.
@@ -953,7 +953,7 @@ do {
 ```
 
 **Auto-fixable:** yes. A structure with parentheses gets its braces on two lines, and `else;` becomes `else {}`. Both
-pass, as an empty body isn't checked. The [Jumbo standard](Jumbo.md) then asks for `{}` on one line. An `else` with a comment before
+pass, as an empty body isn't checked. The [Jumbo standard](Jumbo/Index.md) then asks for `{}` on one line. An `else` with a comment before
 its `;` is left to a person.
 
 **Good:**
@@ -988,7 +988,7 @@ line is reported, as `CloseParenthesisNotOnOwnLine`. A blank line before the `)`
 code, `BlankLineBeforeCloseParenthesis`, which the ruleset excludes. Both replace the parent's `CloseParenthesisLine`,
 which reports either, and which the ruleset excludes.
 
-A standard that wants one layout for every split header, as [Jumbo](Jumbo.md) does, turns `splitForeachAndMatch` on. A multi-line
+A standard that wants one layout for every split header, as [Jumbo](Jumbo/Index.md) does, turns `splitForeachAndMatch` on. A multi-line
 `foreach` or `match` then gets the parent's rule too: the first expression on the line after `(`, and `)` on a line of
 its own. A `foreach`'s `as` also starts a line, level with the expression, with the loop's variables after it:
 
@@ -1009,7 +1009,7 @@ start a line.
 For every other control structure, a condition that spans lines is split, even when only a call or array in it does, as
 in `if (foo(`. So its first condition goes on the line after `(`, and `)` with `{` on a line of their own. Section 4.7's
 exemption for a single argument split over lines is only for a call's argument list. See "A Condition Split Only Inside
-a Call" in [PER-CS 3.1 Judgement Calls](PER-CS_3.1_Judgement_Calls.md#a-condition-split-only-inside-a-call).
+a Call" in [PER-CS 3.1 Judgement Calls](PERCS31/PER-CS_3.1_Judgement_Calls.md#a-condition-split-only-inside-a-call).
 
 **Auto-fixable:** yes.
 
@@ -1167,7 +1167,7 @@ below.
 Code on a label's line, after the colon, is reported as `StatementOnLabelLine`. A comment there is allowed, as in
 `case 1: // The first.` The original's `BodyOnNextLineCASE` and `BodyOnNextLineDEFAULT` codes report the same, and a
 blank line straight after a label too, which section 5.2 doesn't forbid. So the ruleset excludes them. See
-[Blank Line After a `case` Label](PER-CS_3.1_Judgement_Calls.md#blank-line-after-a-case-label).
+[Blank Line After a `case` Label](PERCS31/PER-CS_3.1_Judgement_Calls.md#blank-line-after-a-case-label).
 
 The original's `caseNotLower` and `defaultNotLower` codes are excluded, as [`PERCS31.PHP.LowerCaseKeyword`](#percs31phplowercasekeyword) reports an
 upper-case `CASE` or `DEFAULT` already.
@@ -1183,14 +1183,14 @@ must be on the line after `(`, and each line must be indented at least once past
 lines only because a call or array in it does is multi-line too, so `case foo(` over several lines is wrapped, as
 `case (`, then `foo(` on the next line. The `):` line is level with the `case`, as the example in section 5.2 shows. One
 indented further is reported as `MultiLineConditionCloserIndent`, and one indented too little by
-[`PERCS31.WhiteSpace.ScopeIndent`](#percs31whitespacescopeindent). See [Further Indents](PER-CS_3.1_Judgement_Calls.md#further-indents).
+[`PERCS31.WhiteSpace.ScopeIndent`](#percs31whitespacescopeindent). See [Further Indents](PERCS31/PER-CS_3.1_Judgement_Calls.md#further-indents).
 
 A `case` or `default` body wrapped in braces is reported as `CaseBodyInBraces`, and fixed by removing the braces. It's
 wrapped when a block starts straight
 after the label, and its `}` is followed by the next label or the switch's `}`. A block followed by more of the body,
 even just `break`, passes, as section 5.2 only forbids wrapping the body, and the case gets every other check, measured
 from its colon. The original reports every block straight after a label. It also crashes after a braced body, so the
-rest of the file wasn't checked, and `phpcbf` stopped, which the fork fixes. See [A Block in a `case`](PER-CS_3.1_Judgement_Calls.md#a-block-in-a-case).
+rest of the file wasn't checked, and `phpcbf` stopped, which the fork fixes. See [A Block in a `case`](PERCS31/PER-CS_3.1_Judgement_Calls.md#a-block-in-a-case).
 
 **Auto-fixable:** yes. The fix removes the braces around a body, adds `break;` before the `}`, adds the parentheses,
 moves the `)` to its own line, moves the first condition to the next line, or indents a line. It's left to a person when
@@ -1245,7 +1245,7 @@ removes whatever is between them, then adds one space.
 
 A directive's name in upper or mixed case, as in `declare(STRICT_TYPES=1);`, is reported as `DirectiveNotLowercase`, and
 fixed. PHP accepts any case, but the spec writes what PHP defines in lower case, apart from the magic constants. See
-[The Case of a Directive](PER-CS_3.1_Judgement_Calls.md#the-case-of-a-directive).
+[The Case of a Directive](PERCS31/PER-CS_3.1_Judgement_Calls.md#the-case-of-a-directive).
 
 The original's check that a block declare's closing brace is on a new line is removed, as
 `PERCS31.WhiteSpace.ScopeClosingBrace` makes it. With both fixes, the result had a blank line before the brace.
@@ -1346,7 +1346,7 @@ place.
 Section 3 says a header block MUST NOT contain a blank line, and the file docblock is one of them. So a line inside it
 that's empty, or only spaces, is reported, as `SpacingInsideDocblockBlock`, and fixed to a `*` line, lined up with the
 other stars. A line with only a `*` isn't blank. A docblock with no stars isn't fixed. See
-[Blank Lines in the Header](PER-CS_3.1_Judgement_Calls.md#blank-lines-in-the-header).
+[Blank Lines in the Header](PERCS31/PER-CS_3.1_Judgement_Calls.md#blank-lines-in-the-header).
 
 Section 3 puts the imports before the rest of the code, and says that in a file with markup they MUST be at the top. The
 parent only looks at the header, so this sniff reports an import after the rest of the code, as `ImportAfterCode`. A
@@ -1538,7 +1538,7 @@ comment isn't empty.
 Section 5 has no rule for a control structure's empty body, so it isn't checked. Both `catch (Exception $e) {}` and the
 braces on separate lines pass.
 
-Set `strict` to make every empty body that isn't `{}` an error, including a control structure's, as the [Jumbo standard](Jumbo.md)
+Set `strict` to make every empty body that isn't `{}` an error, including a control structure's, as the [Jumbo standard](Jumbo/Index.md)
 does.
 
 Section 7 also says an empty closure SHOULD be replaced with an arrow function, "if possible", as in `fn() => null`. An
@@ -1604,7 +1604,7 @@ soft.
 - **Not strict (default):** an expression written on one line that's too long is reported, as `TooLong`, and split.
   Any split already written is left alone.
 - **`strict`:** the one layout below is required: on one line if it fits, otherwise split only before its loosest
-  operators. The [Jumbo standard](Jumbo.md) sets it, and makes the reports errors.
+  operators. The [Jumbo standard](Jumbo/Index.md) sets it, and makes the reports errors.
 
 **Why:** [PER Coding Style 3.1, section 2.3](https://www.php-fig.org/per/coding-style/#23-lines) says a line SHOULD
 NOT be longer than 80 characters, and longer lines SHOULD be split into multiple subsequent lines, and
@@ -2265,7 +2265,7 @@ line, it disallows a space after the `{` or before the `}`.
 
 **Why:** [PER Coding Style 3.1, Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements) shows a compound namespace on one line, and one split with a name on each line.
 Its text sets no layout, so the two examples are read as the two allowed forms, as for a single-line and a multi-line
-array. See [PER-CS 3.1 Judgement Calls](PER-CS_3.1_Judgement_Calls.md#a-compound-namespace-split-over-lines). No inherited sniff checks which line a name is on, its indent, or the space
+array. See [PER-CS 3.1 Judgement Calls](PERCS31/PER-CS_3.1_Judgement_Calls.md#a-compound-namespace-split-over-lines). No inherited sniff checks which line a name is on, its indent, or the space
 inside the braces.
 
 Section 3 also says a block of the file header MUST NOT contain a blank line, and a compound namespace is part of the
@@ -2430,7 +2430,7 @@ passes on a method.
 **Global constants.** A global constant isn't checked by default, as neither PSR-1 nor PER has a rule for it, and the
 underscore rule is about showing visibility, which only a class constant has. Set `checkGlobalConstants` to check one:
 UPPER_CASE for a constant from `const` or `define()`, and for an alias of a constant, as in `use const Foo\BAR as BAZ;`,
-reported as `ConstantNotUpperCase`, and no leading underscore on one from `const`. The [Jumbo standard](Jumbo.md) turns it on.
+reported as `ConstantNotUpperCase`, and no leading underscore on one from `const`. The [Jumbo standard](Jumbo/Index.md) turns it on.
 
 **UPPER_SNAKE_CASE.** Set `requireUpperSnakeCase` to require strict UPPER_SNAKE_CASE of every constant in upper case
 that the sniff checks: words of capitals and digits, separated by single underscores. So `__HIDDEN`, `TWO__WORDS` and
@@ -2684,7 +2684,7 @@ as [`PERCS31.WhiteSpace.ArrowSpacing`](#percs31whitespacearrowspacing) for a `ma
 
 It extends `Squiz.WhiteSpace.OperatorSpacing`, which requires exactly one space, and covers PSR-12's operators too. The
 ruleset excludes the codes for more than one space, `SpacingBefore` and `SpacingAfter` and their `Amp` versions, so only
-a missing space is reported. A standard that wants exactly one space turns them back on, as the [Jumbo standard](Jumbo.md) does.
+a missing space is reported. A standard that wants exactly one space turns them back on, as the [Jumbo standard](Jumbo/Index.md) does.
 
 The `=` of a parameter's default value is a binary operator too, so `int $a    = 1` passes and `int $a=1` is reported.
 `Squiz.Functions.FunctionDeclarationArgumentSpacing` wants exactly one space, so the ruleset excludes its
@@ -2747,7 +2747,7 @@ PERCS31 reads that as the rule for the operator, wherever it's used:
 
 A bitwise `&` isn't a reference, so it's skipped, including in a parameter's default value.
 
-[Section 6](https://www.php-fig.org/per/coding-style/#6-operators) leaves the other five operators undefined, so their checks are off. A standard that wants them, as [Jumbo](Jumbo.md) does,
+[Section 6](https://www.php-fig.org/per/coding-style/#6-operators) leaves the other five operators undefined, so their checks are off. A standard that wants them, as [Jumbo](Jumbo/Index.md) does,
 turns each on with its property. A binary `+` or `-` is skipped, as [`PERCS31.Operators.OperatorSpacing`](#percs31operatorsoperatorspacing) checks it. The
 space in `- -$a` and `+ +$a` is left alone, as without it PHP reads `--` or `++`.
 
@@ -3043,7 +3043,7 @@ It also checks a `set` hook's parameter type, e.g. `set(int|string $value)`, and
 parentheses there, as `SpaceInsideParentheses`. PHP_CodeSniffer reads that type as an expression, so the Slevomat sniff
 doesn't see it.
 
-Section 2.5 doesn't set the indent. See [The Indent of a Split Type](PER-CS_3.1_Judgement_Calls.md#the-indent-of-a-split-type).
+Section 2.5 doesn't set the indent. See [The Indent of a Split Type](PERCS31/PER-CS_3.1_Judgement_Calls.md#the-indent-of-a-split-type).
 
 **`null`.** `null` must be the last type in a union, reported as `NullPosition`, and a union of one type with `null`
 should be written `?T`, reported as `ShortNullable`, a warning. Both are checked wherever a type can appear, doc
@@ -3064,7 +3064,7 @@ So this sniff makes both checks everywhere. `?T` is a SHOULD, so a warning.
 
 **Doc comments.** A compound type in `@param`, `@return`, `@var` or any other tag follows the same rules, including
 inside generics, as in `array<string, int|null>` (see
-[Compound Types in Doc Comments](PER-CS_3.1_Judgement_Calls.md#compound-types-in-doc-comments)). A doc type split over
+[Compound Types in Doc Comments](PERCS31/PER-CS_3.1_Judgement_Calls.md#compound-types-in-doc-comments)). A doc type split over
 lines is reported, but not fixed. All of a doc comment's types are fixed at once, and the rest of it is kept as
 written. In Jumbo, this replaces `SlevomatCodingStandard.TypeHints.NullTypeHintOnLastPosition`.
 
@@ -3190,7 +3190,7 @@ one space each side of an array's `=>` too. So a space each side is required.
 
 Neither example lines its arrows up, but each has too few arrows to rule that out, and [Section 6](https://www.php-fig.org/per/coding-style/#6-operators) says "multiple spaces
 MAY be used for readability purposes" wherever space is permitted around an operator. So more than one space is allowed.
-The [Jumbo standard](Jumbo.md) turns `allowSeveralSpaces` off, to require exactly one.
+The [Jumbo standard](Jumbo/Index.md) turns `allowSeveralSpaces` off, to require exactly one.
 
 PER says nothing about a `yield`'s `=>`, so it's treated as an array's is, for consistency. A `foreach`'s, an arrow
 function's and a property hook's `=>` have their own sniffs.
@@ -3251,7 +3251,7 @@ and the `=>` of an arrow function or a `match` arm.
 It also skips the lines under a PHP opening tag that isn't at the start of its line, as in a template. The original
 measures from column 1, so it reported PHP indented to match the markup around it. So in a block, either 0 or 1 levels
 past the tags is allowed, as PER doesn't say, and its example in section 3 uses 1. `PERCS31.WhiteSpace.ScopeIndent`
-accepts both too, and doesn't check the indent of `?>`, as PER has no rule on it. The [Jumbo standard](Jumbo.md) requires 0 levels,
+accepts both too, and doesn't check the indent of `?>`, as PER has no rule on it. The [Jumbo standard](Jumbo/Index.md) requires 0 levels,
 and `?>` level with `<?php`.
 
 The original counts whole levels, rounding down, so a line indented 1 to 3 spaces too far passed, and its message gave
@@ -3261,7 +3261,7 @@ decide which lines can be judged.
 
 The original skips a line that starts with a comment, and PER has no rule for a comment's indent, so that's the default
 here. Set `checkComments` to report a comment indented further than its scope after a complete statement, as the
-[Jumbo standard](Jumbo.md) does. It's reported as `Comment`. A comment at the top level isn't checked, and a comment over several
+[Jumbo standard](Jumbo/Index.md) does. It's reported as `Comment`. A comment at the top level isn't checked, and a comment over several
 lines isn't fixed.
 
 Two more lines are checked, each indented exactly, as section 2.4 sets:
@@ -3350,7 +3350,7 @@ each one a rule:
   with `A::smallTalk insteadof B;`.
 
 Every other example agrees, such as `self::Spades` in [Section 9](https://www.php-fig.org/per/coding-style/#9-enumerations). See "Operators Not Listed" in
-[PER-CS 3.1 Judgement Calls](PER-CS_3.1_Judgement_Calls.md#operators-not-listed).
+[PER-CS 3.1 Judgement Calls](PERCS31/PER-CS_3.1_Judgement_Calls.md#operators-not-listed).
 
 The Squiz sniff's `ignoreNewlines` property allows a line break around all three, or none. A split chain needs one
 before `->` and `?->`, but `::` takes none, so this sniff turns the property on by default, and off for `::`. A `->` at

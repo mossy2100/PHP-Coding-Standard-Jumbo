@@ -1,18 +1,17 @@
 # Jumbo Coding Standard
 
-A PHP_CodeSniffer standard for PHP 8.4 and later: [PERCS31](PERCS31.md), for PER Coding Style 3.1, plus extra rules reflecting my
+A PHP_CodeSniffer standard for PHP 8.4 and later: [PERCS31](../PERCS31/Index.md), for PER Coding Style 3.1, plus extra rules reflecting my
 preferences and habits developed coding PHP for over 20 years. These add consistent naming, modern PHP, and stricter
 choices where PER allows more than one layout.
 
 Everything PERCS31 checks, Jumbo checks too, apart from the changes listed under [PERCS31](#percs31). This page documents what Jumbo
-adds. For the PER rules, see [PERCS31](PERCS31.md).
+adds. For the PER rules, see [PERCS31](../PERCS31/Index.md).
 
 **Contents:**
 
 - [Usage](#usage)
 - [PERCS31](#percs31)
-- [Inherited Sniffs](#inherited-sniffs)
-- [Custom Sniffs](#custom-sniffs)
+- [Sniffs](#sniffs)
 - [Not Checked](#not-checked)
 
 ---
@@ -20,7 +19,7 @@ adds. For the PER rules, see [PERCS31](PERCS31.md).
 ## Usage
 
 Jumbo is installed with the `mossy2100/phpcs-jumbo` package, and registered with PHP_CodeSniffer the same way. See
-[Installation](../README.md#installation). Then reference it in your `phpcs.xml`:
+[Installation](../../README.md#installation). Then reference it in your `phpcs.xml`:
 
 ```xml
 <?xml version="1.0"?>
@@ -32,16 +31,19 @@ Jumbo is installed with the `mossy2100/phpcs-jumbo` package, and registered with
 </ruleset>
 ```
 
-The line length limit is 120. To change it, see [Line Length](LineLength.md).
+The line length limit is 120. To change it, see [Line Length](../LineLength.md).
+
+To turn off a sniff or one of its checks, change a sniff's settings, or report something as a warning instead of an
+error, see [Customising](../../README.md#customising).
 
 ---
 
 ## PERCS31
 
-The complete [PERCS31](PERCS31.md) standard is included, which is built on PSR-12. These are Jumbo's changes to it:
+The complete [PERCS31](../PERCS31/Index.md) standard is included, which is built on PSR-12. These are Jumbo's changes to it:
 
 - `Generic.Files.LineLength` has `absoluteLineLimit`, which holds the soft limit, set from the ruleset's `lineLength`
-  entity. See [Line Length](LineLength.md).
+  entity. See [Line Length](../LineLength.md).
 - `PERCS31.WhiteSpace.ArrowSpacing` requires exactly one space around a `match` arm's, an array's or a `yield`'s `=>`,
   where PERCS31 allows more (`allowSeveralSpaces` set to `false`). A `=>` that starts a wrapped line is still allowed.
   It replaces Squiz `ArrayDeclaration`'s arrow spacing checks.
@@ -54,14 +56,14 @@ The complete [PERCS31](PERCS31.md) standard is included, which is built on PSR-1
   array, as PER forbids no other. Jumbo turns on the codes it excludes:
   `PERCS31.Functions.MultiLineFunctionDeclaration.BlankLineBeforeCloseBracket`, for a parameter list and a closure's
   `use` list, and `PERCS31.Functions.FunctionCallLayout.BlankLineBeforeCloseBracket`, for an argument list. See
-  [Blank Lines in a List](PER-CS_3.1_Judgement_Calls.md#blank-lines-in-a-list). The same goes for a split control
+  [Blank Lines in a List](../PERCS31/PER-CS_3.1_Judgement_Calls.md#blank-lines-in-a-list). The same goes for a split control
   structure header, with `PERCS31.ControlStructures.ControlStructureSpacing.BlankLineBeforeCloseParenthesis`.
 - No blank line in a trait's conflict block, with `PERCS31.Classes.TraitUseBlock.BlankLine`. PERCS31 excludes it,
   as only PER's example shows the block with none.
 - No blank line between two trait `use` statements, with `PERCS31.Classes.TraitUseBlock.BlankLineBetweenUses`, and
   so exactly one after the last, with `PhpCollective.WhiteSpace.EmptyLines`. PERCS31 excludes the first, and allows
   any number after the last, as section 4.2 only says there MUST be a blank line there. See
-  [Blank Lines Around `use`](PER-CS_3.1_Judgement_Calls.md#blank-lines-around-use).
+  [Blank Lines Around `use`](../PERCS31/PER-CS_3.1_Judgement_Calls.md#blank-lines-around-use).
 - One constant per `const` statement at file scope too, and one space after its `const` keyword. PERCS31 only checks a
   class's constants, as section 4 is about classes (`checkGlobalConstants` set to `true` on
   `PERCS31.Classes.ConstantDeclaration`). A `define()` call can only declare one constant.
@@ -79,7 +81,7 @@ The complete [PERCS31](PERCS31.md) standard is included, which is built on PSR-1
   layout the other control structures have: the first expression on the line after `(`, and `) {` on a line of their
   own. A `foreach`'s `as` starts a line too, with its variables after it. PER has no rule for either, so PERCS31 leaves
   them alone (`splitForeachAndMatch` set to `true`). A header that fits on one line is still joined, by
-  [`HeaderLayout`](Jumbo_Custom_Sniffs.md#jumbocontrolstructuresheaderlayout).
+  [`HeaderLayout`](../Jumbo_Custom_Sniffs.md#jumbocontrolstructuresheaderlayout).
 - `PERCS31.Arrays.MultiLineArrayLayout` lets an array that starts such a header start a line, where PERCS31 requires
   `foreach ([` and `match ([` (`splitForeachAndMatch` set to `true`).
 - `PERCS31.Operators.OperatorPlacement` requires a line in a control structure's condition to be indented exactly once
@@ -88,13 +90,12 @@ The complete [PERCS31](PERCS31.md) standard is included, which is built on PSR-1
 - `PERCS31.TypeHints.CompoundType` reports `T|null`, which should be `?T`, as an error, not a warning. It also sorts
   the types in each union and intersection (`sortTypes`), reports repeated and redundant doc types
   (`checkRedundantTypes`), and joins a type split across lines that fits on one (`joinSplitTypes`).
-- [`Squiz.Arrays.ArrayDeclaration`](Jumbo_Inherited_Sniffs.md#squizarraysarraydeclaration) also runs the checks PERCS31 leaves out.
 - `PERCS31.Operators.OperatorSpacing` also reports more than one space around an operator, with `ignoreNewlines` on and
-  `ignoreSpacingBeforeAssignments` off. See [`Squiz.WhiteSpace.OperatorSpacing`](Jumbo_Inherited_Sniffs.md#squizwhitespaceoperatorspacing).
+  `ignoreSpacingBeforeAssignments` off. See [`Squiz.WhiteSpace.OperatorSpacing`](../Jumbo_Inherited_Sniffs.md#squizwhitespaceoperatorspacing).
 - `Squiz.Functions.FunctionDeclarationArgumentSpacing` requires exactly one space around a default value's `=`, using
   the `SpaceBeforeEquals` and `SpaceAfterEquals` codes PERCS31 excludes (`PERCS31.Operators.OperatorSpacing` has
   `checkDefaultValues` set to `false`).
-- `PSR2.Files.ClosingTag` is excluded, as [`Zend.Files.ClosingTag`](Jumbo_Inherited_Sniffs.md#zendfilesclosingtag) reports the same closing tags, and more.
+- `PSR2.Files.ClosingTag` is excluded, as [`Zend.Files.ClosingTag`](../Jumbo_Inherited_Sniffs.md#zendfilesclosingtag) reports the same closing tags, and more.
 - `PERCS31.Operators.UnaryOperatorSpacing` also disallows whitespace after a prefix unary `+`, `-`, `!`, `~` and `@`,
   as in `- $a` and `! $a`. PERCS31 only checks the reference `&` with it, as PER leaves the others
   undefined. Each has its own property, such as `checkNotOperator`, and Jumbo sets them all to `true`.
@@ -111,19 +112,35 @@ The complete [PERCS31](PERCS31.md) standard is included, which is built on PSR-1
 
 ---
 
-## Inherited Sniffs
+## Sniffs
 
-Jumbo adds sniffs from PHP_CodeSniffer's Generic, Squiz and Zend standards, Slevomat, PHPCSExtra and php-collective, as
-extra rules. See [Jumbo Inherited Sniffs](Jumbo_Inherited_Sniffs.md).
+These pages list only the sniffs Jumbo adds. Each starts with a link to the PERCS31 page for the same group, as every
+PERCS31 sniff runs in Jumbo too. The pages follow the [PERCS31](../PERCS31/Index.md#sniffs) layout: inherited sniffs
+first, then custom ones.
 
----
-
-## Custom Sniffs
-
-Custom sniffs fill the gaps in the inherited sniffs, or replace ones that misread modern PHP. See [Jumbo Custom Sniffs](Jumbo_Custom_Sniffs.md).
+| Page                                       | Adds                                                                                            |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| [Arrays](Arrays.md)                        | No duplicate keys, partly keyed arrays, or implicit creation, and where an element's comma goes |
+| [Attributes](Attributes.md)                | Attributes in alphabetical order                                                                |
+| [Classes](Classes.md)                      | Member spacing, single-line headers, constructor promotion, `self`, and class length            |
+| [Code Analysis](CodeAnalysis.md)           | Unused parameters, empty statements, useless code, variable variables, and deep nesting         |
+| [Commenting](Commenting.md)                | When a docblock is required, its structure and tags, and the style of other comments            |
+| [Constants](Constants.md)                  | Magic constants in upper case                                                                   |
+| [Control Structures](ControlStructures.md) | Shorter forms where they fit, such as `??=` and `?->`, and a header's layout                    |
+| [Files](Files.md)                          | No executable bit, closing tag, or merge conflict markers, and functions apart from classes     |
+| [Formatting](Formatting.md)                | A statement that fits on one line is written on one                                             |
+| [Functions and Methods](Functions.md)      | Arrow functions and static closures where they fit, single-line signatures, and length          |
+| [Namespaces](Namespaces.md)                | One import per statement, sorted and used, and no fully qualified names in code                 |
+| [Naming Conventions](NamingConventions.md) | camelCase for variables, properties, functions, and methods, and namespace names                |
+| [Operators](Operators.md)                  | Combined assignment operators, `&&` and `\|\|` over `and` and `or`, and increment style         |
+| [PHP](PHP.md)                              | Forbidden and deprecated functions, `eval`, `goto`, `global`, and the case of built-in names    |
+| [Strings](Strings.md)                      | Single quotes unless interpolating, and how variables are interpolated                          |
+| [Testing](Testing.md)                      | PHPUnit test classes, and dedicated assertions                                                  |
+| [Type Hints](TypeHints.md)                 | `declare(strict_types=1)`, and type hints for parameters, properties, and return values         |
+| [White Space](WhiteSpace.md)               | Blank lines in blocks and around docblocks, and no duplicate spaces                             |
 
 ---
 
 ## Not Checked
 
-Jumbo adds no gaps of its own. Everything listed under [Not Checked in PERCS31](PERCS31.md#not-checked) applies here too.
+Jumbo adds no gaps of its own. Everything listed under [Not Checked in PERCS31](../PERCS31/Index.md#not-checked) applies here too.
