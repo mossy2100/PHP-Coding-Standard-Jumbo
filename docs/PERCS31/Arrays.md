@@ -119,7 +119,6 @@ $options = [
 - `IndexNoNewline`: two keyed values on one line, in a multi-line array whose values all have keys.
   `PERCS31.Arrays.MultiLineArrayLayout` checks every other multi-line array.
 - `SpaceInEmptyArray`: a space or line break in `[]`.
-- `SpaceAfterKeyword`: a space after `array` in `array ()`. It only matters with long array syntax.
 
 ---
 
