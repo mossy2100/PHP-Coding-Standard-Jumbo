@@ -295,9 +295,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   closure, `match` or anonymous class body, or a call or array too long for one line, the lines around it are joined. A
   chain of two or more methods is left alone, and so is a comment or a heredoc. Auto-fixable. PERCS31 doesn't check
   this, as PER allows the splits.
-- **`Jumbo.WhiteSpace.LanguageConstructSpacing` (breaking).** In the Jumbo standard, a language construct such as
-  `return`, `echo` or `throw` must be followed by a single space, so no line break. `new` and a `yield` with no value
-  are left out. Auto-fixable. PERCS31 doesn't check this.
+- **`PERCS31.WhiteSpace.LanguageConstructSpacing` (breaking).** A language construct such as `new`, `return`, `echo`
+  or `throw` must be followed by a single space, so no line break, as every example in PER Coding Style 3.1 shows. `new`
+  before an anonymous class's attributes on the next line, and a `yield` with no value, are left out. Auto-fixable.
 - **`Jumbo.PHP.EmbeddedPhp` (breaking).** In the Jumbo standard, a multi-line PHP block in a file with markup must have
   nothing after `<?php` on its line, and nothing before `?>` on its line, with `?>` level with the line `<?php` is on.
   The code is level with that line, or one level past it if markup comes before `<?php`. A short echo tag must be on one

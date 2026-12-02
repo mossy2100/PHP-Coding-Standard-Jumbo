@@ -55,6 +55,7 @@ sniff that conflicts with PER Coding Style. Each section gives the reason.
 | `PERCS31.TypeHints.CompoundType`                           | A compound type's spacing and split lines, and `null` last              | Yes     |
 | `PERCS31.WhiteSpace.ArrowSpacing`                          | The space around `=>` in `match` arms and arrays                        | Yes     |
 | `PERCS31.WhiteSpace.ConsistentIndent`                      | No line indented further than its scope, after a statement              | Yes     |
+| `PERCS31.WhiteSpace.LanguageConstructSpacing`              | One space after `new`, `return`, `echo` and others, with no line break  | Yes     |
 | `PERCS31.WhiteSpace.ObjectOperatorSpacing`                 | No white space around `->`, `?->` and `::`                              | Yes     |
 | `PERCS31.WhiteSpace.ScopeClosingBrace`                     | A closing brace on its own line, allowing `{}`                          | Yes     |
 | `PERCS31.WhiteSpace.ScopeIndent`                           | Indentation, including property hooks and anonymous classes             | Yes     |
@@ -3295,6 +3296,40 @@ function total(array $items): int
 | Property        | Type | Default | Description                                                          |
 | --------------- | ---- | ------- | -------------------------------------------------------------------- |
 | `checkComments` | bool | false   | Report a comment indented further than its scope, after a statement. |
+
+---
+
+## PERCS31.WhiteSpace.LanguageConstructSpacing
+
+Requires a single space after a language construct, with no line break: `new`, `echo`, `print`, `return`, `include`,
+`include_once`, `require`, `require_once`, `yield`, `yield from`, `throw`, `namespace`, `use` and `goto`. This replaces
+`Generic.WhiteSpace.LanguageConstructSpacing`, which it extends.
+
+**Why:** Every example in PER Coding Style 3.1 writes one space after these, as in `new Foo();`, `return 'foo';` and
+`namespace Vendor\Package;`, and nobody means to write `new  Foo()`. See "Spacing Shown by Example" in the Judgement
+Calls. The Generic sniff also reports `new` at the end of its line before an anonymous class's attributes, where
+[Section 8](https://www.php-fig.org/per/coding-style/#8-anonymous-classes) says "If an anonymous class has attributes, they MUST be placed starting on the next line after the `new`
+keyword", and its fix turns `(yield)` into `(yield )`. This sniff skips both, and leaves everything else to the parent.
+A comment after a construct isn't reported, as the parent leaves it alone.
+
+**Auto-fixable:** yes, as the parent.
+
+**Good:**
+
+```php
+$order = new Order($items);
+
+return $order->total();
+```
+
+**Bad:**
+
+```php
+$order = new  Order($items);
+
+return
+    $order->total();
+```
 
 ---
 

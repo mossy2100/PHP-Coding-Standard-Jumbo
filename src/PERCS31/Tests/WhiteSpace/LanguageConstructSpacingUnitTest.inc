@@ -65,3 +65,24 @@ function invalid()
         return 1;
     };
 }
+
+// Two spaces after new, before a class and an anonymous class, and after the other constructs. A line break after new.
+function newAndOthers()
+{
+    $a = new  Foo();
+    $b = new  class {};
+    echo  $a;
+    print  $a;
+    throw  new \RuntimeException();
+    return  1;
+    yield  1;
+    goto  end;
+    end:
+    $c = new
+        Foo();
+    // A comment before an anonymous class's attributes, on the line after new, is allowed too.
+    $d = new
+        // Why.
+        #[Attribute]
+        class {};
+}

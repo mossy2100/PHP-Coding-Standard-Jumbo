@@ -273,7 +273,8 @@ name". Many others it only shows: one space between `function` and a function's 
 property's name. It has no general rule for spacing, as it has for blank lines.
 
 **Decision:** Where every example writes a construct with the same spacing, that spacing is required, as with one space
-between a keyword and the name after it. This is different from a blank line, which is allowed wherever the text doesn't
+between a keyword and the name after it, or after a language construct such as `new`, `return`, `echo` or `throw`, with
+no line break. This is different from a blank line, which is allowed wherever the text doesn't
 explicitly forbid one (see [Blank Lines](#blank-lines)). So PERCS31 infers a spacing rule from the examples, but never a ban on a blank
 line.
 

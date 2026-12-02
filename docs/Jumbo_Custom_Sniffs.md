@@ -56,7 +56,6 @@ that misreads modern PHP. Each section gives the reason. The custom sniffs for P
 | `Jumbo.WhiteSpace.BlockBlankLines`                         | No blank line at either end of a block `declare` or a hook      | Yes     |
 | `Jumbo.WhiteSpace.DocBlockSpacing`                         | No blank line after a doc comment, before any declaration       | Yes     |
 | `Jumbo.WhiteSpace.DuplicateSpaces`                         | No run of spaces, allowing lined-up comments after code         | Yes     |
-| `Jumbo.WhiteSpace.LanguageConstructSpacing`                | One space after `return`, `echo` and others, with no line break | Yes     |
 
 ## Jumbo.Arrays.ElementComma
 
@@ -2145,32 +2144,4 @@ $total = 120;   // Lined up.
 ```php
 $count  = 10;
 foo($a,  $b);
-```
-
----
-
-## Jumbo.WhiteSpace.LanguageConstructSpacing
-
-Requires a single space after a language construct, with no line break: `echo`, `print`, `return`, `include`,
-`include_once`, `require`, `require_once`, `yield`, `yield from`, `throw`, `namespace`, `use` and `goto`. This replaces
-`Generic.WhiteSpace.LanguageConstructSpacing`.
-
-**Why:** PER has no such rule, so `return` then a line break is allowed in the [PERCS31](PERCS31.md) standard. The Generic sniff also
-checks `new`, which PER's section 8 puts on its own line before an anonymous class's attributes, and its fix turns
-`(yield)` into `(yield )`. This sniff skips both, and leaves everything else to the parent. A comment after a construct
-isn't reported, as the parent leaves it alone.
-
-**Auto-fixable:** yes, as the parent.
-
-**Good:**
-
-```php
-return $total;
-```
-
-**Bad:**
-
-```php
-return
-    $total;
 ```

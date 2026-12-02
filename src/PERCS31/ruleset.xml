@@ -484,6 +484,11 @@
          example writes them (4.2, 4.7, 9) -->
     <rule ref="PERCS31.WhiteSpace.ObjectOperatorSpacing"/>
 
+    <!-- One space after a language construct, such as new, return, echo, namespace and throw, with no line break, as
+         every example shows. Skips new before an anonymous class's attributes on the next line (8), and a yield with
+         no value before ), ] or , -->
+    <rule ref="PERCS31.WhiteSpace.LanguageConstructSpacing"/>
+
     <!-- A wrapped binary operator, and an arrow function's =>, at the start of the line (5.1, 6.4, 7.1). A ternary
          split at ? or : takes three lines, with ? and : leading, indented once (6.4). -->
     <rule ref="PERCS31.Operators.OperatorPlacement"/>

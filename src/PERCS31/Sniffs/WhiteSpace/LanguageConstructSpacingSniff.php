@@ -2,33 +2,27 @@
 
 declare(strict_types=1);
 
-namespace Jumbo\Sniffs\WhiteSpace;
+namespace PERCS31\Sniffs\WhiteSpace;
 
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Standards\Generic\Sniffs\WhiteSpace\LanguageConstructSpacingSniff as GenericSniff;
+use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Requires a single space after a language construct, such as `return`, `echo` or `throw`, with no line break.
+ * Requires a single space after a language construct, such as `new`, `return`, `echo` or `throw`, with no line break.
  *
- * Generic.WhiteSpace.LanguageConstructSpacing does this, but it also checks `new`, which PER Coding Style 3.1, section
- * 8, puts on its own line before an anonymous class's attributes. This sniff registers every token the parent does
- * except `new`.
+ * PER Coding Style 3.1 shows one space after each of these in every example, as in `new Foo();` and `return 'foo';`,
+ * and "Spacing Shown by Example" in the Judgement Calls doc makes that a rule.
+ * Generic.WhiteSpace.LanguageConstructSpacing checks it, but also reports `new` at the end of its line before an
+ * anonymous class's attributes, where section 8 says "If an anonymous class has attributes, they MUST be placed
+ * starting on the next line after the `new` keyword". This sniff skips `new` there, with or without a comment before
+ * the attributes.
  *
  * The parent also wants a space after a `yield` with no value before `)`, `]` or `,`, so its fix writes `(yield )`.
  * This sniff skips those, and leaves everything else to the parent.
  */
 class LanguageConstructSpacingSniff extends GenericSniff
 {
-    /**
-     * Returns an array of tokens this test wants to listen for.
-     *
-     * @return array<int|string>
-     */
-    public function register(): array
-    {
-        return array_values(array_filter(parent::register(), static fn(int|string $token): bool => $token !== T_NEW));
-    }
-
     /**
      * Processes this test, when one of its tokens is encountered.
      *
@@ -44,6 +38,15 @@ class LanguageConstructSpacingSniff extends GenericSniff
             = in_array($next, [T_CLOSE_PARENTHESIS, T_CLOSE_SQUARE_BRACKET, T_CLOSE_SHORT_ARRAY, T_COMMA], true);
         if ($tokens[$stackPtr]['code'] === T_YIELD && $endsExpression) {
             return null;
+        }
+
+        // Section 8 puts an anonymous class's attributes on the line after `new`.
+        if ($tokens[$stackPtr]['code'] === T_NEW) {
+            $attribute = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+            $isLineBreak = $next === T_WHITESPACE && str_contains($tokens[($stackPtr + 1)]['content'], "\n");
+            if ($isLineBreak && $attribute !== false && $tokens[$attribute]['code'] === T_ATTRIBUTE) {
+                return null;
+            }
         }
 
         $result = parent::process($phpcsFile, $stackPtr);
