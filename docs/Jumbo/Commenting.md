@@ -497,9 +497,9 @@ block aren't checked.
 
 ### Code Examples
 
-Code between `<code>` and `</code>` lines, or `@code` and `@endcode` lines, is fenced where it is. An `@example` followed
-by code, on its line or the next, becomes `Example:` and its title, if it has one, then the fenced code, without the
-indent its lines share.
+Code between `<code>` and `</code>` lines, or `@code` and `@endcode` lines, is fenced where it is. An `@example`
+followed by code, on its line or the next, becomes `Example:` and its title, if it has one, then the fenced code,
+without the indent its lines share.
 
 - Indented code runs until the indented lines stop, blank lines included, and other code to the first blank line.
 - One in the description, or before any other tag, stays where it is. One after another tag moves to the end of the
@@ -755,8 +755,8 @@ The description itself isn't touched.
 The `*Misplaced` codes report a tag in the docblock of something it can't describe. A docblock before any other
 statement, or the file docblock, isn't checked.
 
-`MissingDeprecated`: phpDocumentor reads only the tag, not the `#[\Deprecated]` attribute. The tag is added at the end of
-the tags, built from the attribute's `since` and message where each is a plain string, as in
+`MissingDeprecated`: phpDocumentor reads only the tag, not the `#[\Deprecated]` attribute. The tag is added at the end
+of the tags, built from the attribute's `since` and message where each is a plain string, as in
 `@deprecated 2.0.0 Use format() instead.` An element with no docblock isn't reported here.
 
 ### `@see`, `@link`, and `@example`
