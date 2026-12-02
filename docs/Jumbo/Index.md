@@ -132,7 +132,7 @@ PERCS31 sniff runs in Jumbo too. The pages follow the [PERCS31](../PERCS31/Index
 | [Strings](Strings.md)                      | Single quotes unless interpolating, and how variables are interpolated                          |
 | [Testing](Testing.md)                      | PHPUnit test classes, and dedicated assertions                                                  |
 | [Type Hints](TypeHints.md)                 | `declare(strict_types=1)`, and type hints for parameters, properties, and return values         |
-| [White Space](WhiteSpace.md)               | Blank lines in blocks and around docblocks, and no duplicate spaces                             |
+| [White Space](WhiteSpace.md)               | Blank lines, duplicate spaces, and the space inside parentheses and before `;`                  |
 
 ---
 

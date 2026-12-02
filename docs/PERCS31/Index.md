@@ -63,11 +63,11 @@ Each sniff links to the section of PER Coding Style 3.1 it applies, with example
 | [Control Structures](ControlStructures.md) | `if`, `switch`, `match`, loops, and `try`: braces, spacing, and split conditions              |
 | [Files](Files.md)                          | Encoding, line endings, line length, the file header, and `declare`                           |
 | [Formatting](Formatting.md)                | One statement per line, empty bodies, closing braces, trailing commas, and long expressions   |
-| [Functions and Methods](Functions.md)      | Declarations, parameters, calls, closures, and arrow functions                                |
+| [Functions and Methods](Functions.md)      | Declarations, method names, parameters, calls, closures, and arrow functions                  |
 | [Namespaces](Namespaces.md)                | `namespace` and import `use` statements                                                       |
-| [Naming Conventions](NamingConventions.md) | Class, method, and constant names                                                             |
+| [Naming Conventions](NamingConventions.md) | Class, constant, and enum case names, and acronyms                                            |
 | [Operators](Operators.md)                  | Spacing around operators, and where a split expression's operators go                         |
-| [PHP](PHP.md)                              | Keywords and types in lower case, canonical type names, and PHP tags                          |
+| [PHP](PHP.md)                              | Keywords and types in lower case, canonical type names, PHP tags, `exit()`, and `clone()`     |
 | [Strings](Strings.md)                      | Heredoc and nowdoc                                                                            |
 | [Type Hints](TypeHints.md)                 | Union, intersection, and DNF types                                                            |
 | [White Space](WhiteSpace.md)               | Indentation, and the spacing around commas, `=>`, `->`, `::`, and language constructs         |

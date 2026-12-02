@@ -116,12 +116,35 @@ A warning for a method that only calls the parent method of the same name, with 
 removed. It doesn't compare signatures, so an override that only widens the visibility or narrows a type needs a
 `// phpcs:ignore`.
 
+**Good:**
+
+```php
+final class Admin extends User
+{
+    /**
+     * Returns the user's name, marked as an admin.
+     */
+    #[\Override]
+    public function name(): string
+    {
+        return parent::name() . ' (admin)';
+    }
+}
+```
+
 **Bad:**
 
 ```php
-public function name(): string
+final class Admin extends User
 {
-    return parent::name();
+    /**
+     * Returns the user's name.
+     */
+    #[\Override]
+    public function name(): string
+    {
+        return parent::name();
+    }
 }
 ```
 
