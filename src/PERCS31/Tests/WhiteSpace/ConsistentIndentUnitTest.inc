@@ -55,3 +55,14 @@ $label = match (true) {
         => 'Admin',
     default => 'User',
 };
+
+// A closing bracket after a closure's closing brace doesn't start a statement.
+$handlers = [
+    'save' => (
+        #[A]
+        #[B]
+        static function () {
+            return 1;
+        }
+    ),
+];

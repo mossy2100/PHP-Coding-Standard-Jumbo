@@ -157,8 +157,10 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
             return;
         }
 
+        // A line that starts with a closing bracket doesn't start a statement, even after a closure's `}`.
+        $closers = [T_CLOSE_CURLY_BRACKET, T_CLOSE_PARENTHESIS, T_CLOSE_SHORT_ARRAY, T_CLOSE_SQUARE_BRACKET];
         $next = $phpcsFile->findNext(T_WHITESPACE, ($stackPtr + 1), null, true);
-        if ($next === false || $tokens[$next]['line'] !== $line || $tokens[$next]['code'] === T_CLOSE_CURLY_BRACKET) {
+        if ($next === false || $tokens[$next]['line'] !== $line || in_array($tokens[$next]['code'], $closers, true)) {
             return;
         }
 

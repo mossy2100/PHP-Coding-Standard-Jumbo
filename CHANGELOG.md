@@ -1098,6 +1098,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`ConsistentIndent` no longer reports a line starting with `)` after a closure's `}`**, as in a closure in
+  parentheses as an array value.
+
 - **A partly keyed array was reported twice, in Jumbo.** `SlevomatCodingStandard.Arrays.DisallowPartiallyKeyed`
   and `Squiz.Arrays.ArrayDeclaration`'s `KeySpecified` or `NoKeySpecified` both reported a multi-line array that
   mixes keyed and unkeyed values. The Squiz codes are excluded again, as in PERCS31, as they only check a multi-line
