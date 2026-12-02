@@ -133,8 +133,8 @@ letters of a string. A variable is certainly a number when:
   arithmetic on it and numeric literals.
 - Nothing else may write to it: not `&`, `global`, `static`, `foreach`, `list()`, a call that may take it by reference,
   or `extract()`, `eval()`, `include`, or a variable variable in the function.
-- For a decrement, it's also defined, as `--` does nothing to `null`: a typed parameter, or a first use that assigns it a
-  number, directly in the function's body.
+- For a decrement, it's also defined, as `--` does nothing to `null`: a typed parameter, or a first use that assigns it
+  a number, directly in the function's body.
 
 ### A Statement of Its Own
 
