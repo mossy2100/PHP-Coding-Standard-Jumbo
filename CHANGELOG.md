@@ -605,9 +605,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   line, as PER Coding Style 3.1 requires, e.g.
   `public function __construct(public string $name { set => trim($value); })`. Otherwise, declare the property in the
   class body. `PERCS31.Classes.PropertyHooks` reports it as `TooComplex`. Not auto-fixable.
-- **`Jumbo.Classes.RequireSingleLineMethodSignature`, `Jumbo.TypeHints.ParameterTypeHint` and
-  `Jumbo.TypeHints.ParameterTypeHintSpacing`.** Replace the Slevomat sniffs of the same names, which misread a hook on a
-  promoted constructor parameter. They skip a function with one, and check everything else as before.
+- **`Jumbo.Classes.RequireSingleLineMethodSignature` and `Jumbo.TypeHints.ParameterTypeHint`.** Replace the Slevomat
+  sniffs of the same names, which misread a hook on a promoted constructor parameter. They skip a function with one,
+  and check everything else as before.
   `Jumbo.Classes.RequireSingleLineMethodSignature` also skips a signature with a comment, string, heredoc or nowdoc
   that has a line break in it, which the Slevomat fix would break or change.
 - **`Universal.Constants.ModifierKeywordOrder` (breaking).** `final` must come before the visibility on a constant, as

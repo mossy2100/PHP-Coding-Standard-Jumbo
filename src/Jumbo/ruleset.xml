@@ -146,10 +146,9 @@
     <!-- true, false and null, not \true, \false and \null -->
     <rule ref="Universal.PHP.NoFQNTrueFalseNull"/>
 
-    <!-- The Jumbo versions of ParameterTypeHintSpacing and ParameterTypeHint, which skip a function with a hook on a
-         promoted constructor parameter, as the parents read the variables in the hook as parameters -->
-    <rule ref="Jumbo.TypeHints.ParameterTypeHintSpacing"/>
-    <!-- A @param, @return or @var that only repeats the native type, with no description, is removed -->
+    <!-- The Jumbo version of ParameterTypeHint, which skips a function with a hook on a promoted constructor parameter,
+         as the parent reads the variables in the hook as parameters. A @param, @return or @var that only repeats the
+         native type, with no description, is removed -->
     <rule ref="Jumbo.TypeHints.ParameterTypeHint"/>
     <rule ref="SlevomatCodingStandard.TypeHints.ReturnTypeHintSpacing"/>
     <!-- ?T for a nullable type is an error here, not PERCS31's warning -->
