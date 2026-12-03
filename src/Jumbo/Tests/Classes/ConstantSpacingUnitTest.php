@@ -16,8 +16,13 @@ class ConstantSpacingUnitTest extends AbstractSniffTestCase
      *
      * @return array<int, int> Line number => error count.
      */
-    protected function getErrorList(): array
+    protected function getErrorList(string $testFile = ''): array
     {
+        // Two constants sharing a docblock, with allowGroups off.
+        if ($testFile === 'ConstantSpacingUnitTest.2.inc') {
+            return [9 => 1];
+        }
+
         return [
             // Too many blank lines after it. The parent still checks it.
             5 => 1,

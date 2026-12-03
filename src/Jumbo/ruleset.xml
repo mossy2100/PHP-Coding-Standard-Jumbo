@@ -220,12 +220,9 @@
 
     <rule ref="SlevomatCodingStandard.Classes.ClassMemberSpacing"/>
     <!-- The Jumbo versions of ConstantSpacing, EnumCaseSpacing and PropertySpacing, which skip a member on a file's
-         last line, as the parents crash the whole run on one -->
-    <rule ref="Jumbo.Classes.ConstantSpacing">
-        <properties>
-            <property name="minLinesCountBeforeWithoutComment" value="1"/>
-        </properties>
-    </rule>
+         last line, as the parents crash the whole run on one. Constants without their own docblock may be grouped
+         under the one before (allowGroups, on by default) -->
+    <rule ref="Jumbo.Classes.ConstantSpacing"/>
     <rule ref="Jumbo.Classes.EnumCaseSpacing">
         <properties>
             <property name="minLinesCountBeforeWithoutComment" value="1"/>

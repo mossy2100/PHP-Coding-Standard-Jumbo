@@ -521,31 +521,51 @@ final class Talker
   [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
 - **Fixable:** yes
 
-Requires one blank line after each class constant, when another constant follows.
+Requires one blank line before a class constant with a docblock, when another constant comes before it. A constant
+without its own docblock may follow the one before it with no blank line, so related constants can share one docblock.
 
 The subclass skips a constant on the file's last line, which crashes the parent, and the whole `phpcs` run with it.
-Jumbo's ruleset uses it with `PropertySpacing` and `EnumCaseSpacing`, and the same settings.
 
 **Good:**
 
 ```php
+/**
+ * The first page.
+ */
 public const int START = 0;
 
-public const int LIMIT = 10;
+/**
+ * The error codes this sniff reports.
+ */
+public const string CODE_TOO_LONG = 'TooLong';
+public const string CODE_TOO_SHORT = 'TooShort';
 ```
 
 **Bad:**
 
 ```php
+/**
+ * The first page.
+ */
 public const int START = 0;
+/**
+ * The most pages.
+ */
 public const int LIMIT = 10;
 ```
 
 **Codes:**
 
-- `IncorrectCountOfBlankLinesAfterConstant`: not one blank line after a constant.
+- `IncorrectCountOfBlankLinesAfterConstant`: the wrong number of blank lines after a constant.
 
-**Settings:** as for [`EnumCaseSpacing`](#jumboclassesenumcasespacing).
+**Settings:**
+
+| Property      | Default | Description                                                                         |
+| ------------- | ------- | ----------------------------------------------------------------------------------- |
+| `allowGroups` | `true`  | Let a constant without its own docblock follow the one before it with no blank line |
+
+The settings shared with [`EnumCaseSpacing`](#jumboclassesenumcasespacing) work too, at their defaults in Jumbo.
+`allowGroups` off raises `minLinesCountBeforeWithoutComment` to at least `1`.
 
 ---
 
@@ -636,7 +656,8 @@ enum Suit
 
 **Settings:**
 
-These are shared by `ConstantSpacing`, `EnumCaseSpacing`, and `PropertySpacing`. Each counts the blank lines before a
+These are shared by `ConstantSpacing`, `EnumCaseSpacing`, and `PropertySpacing`. The Jumbo column is for
+`EnumCaseSpacing` and `PropertySpacing`; `ConstantSpacing` keeps the defaults. Each counts the blank lines before a
 member, and the right number depends on whether the member has a comment before it, or is written over several lines.
 
 | Property                            | Default | Jumbo | Description                                            |
