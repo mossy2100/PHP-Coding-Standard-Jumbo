@@ -177,7 +177,7 @@ exit;
 
 Requires the canonical spelling of a type, wherever it's written. Neither rule in section 2.5 is limited to native
 types, so doc types are checked too. See
-[Compound Types in Doc Comments](PER-CS_3.1_Judgement_Calls.md#compound-types-in-doc-comments). PHP 8.5 deprecates all
+[Compound Types in Doc Comments](JudgementCalls.md#compound-types-in-doc-comments). PHP 8.5 deprecates all
 four long names as casts.
 
 It replaces `Generic.PHP.LowerCaseType` and `PSR12.Keywords.ShortFormTypeKeywords`, and, in Jumbo,

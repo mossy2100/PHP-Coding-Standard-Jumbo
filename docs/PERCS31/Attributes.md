@@ -216,7 +216,7 @@ followed by a single space:
 
 A `function` closure's body is on lines of its own, so its blocks always go on lines of their own. When code comes
 before the blocks, as in `$pure = #[A]`, the blocks after the first, and the closure, continue the statement, so each
-starts a line indented once past it. See [Two Blocks on One Line](PER-CS_3.1_Judgement_Calls.md#two-blocks-on-one-line).
+starts a line indented once past it. See [Two Blocks on One Line](JudgementCalls.md#two-blocks-on-one-line).
 
 ### What's Between an Attribute and Its Target
 

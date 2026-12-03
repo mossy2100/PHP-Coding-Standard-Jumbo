@@ -14,7 +14,7 @@ Back to [Jumbo](Index.md).
 
 Requires a magic constant in upper case, as in `__DIR__`, not `__dir__`. PHP ignores their case. PER's rule that
 keywords are in lower case isn't read as covering them, so PERCS31 doesn't check their case. See
-[Magic Constants](../PERCS31/PER-CS_3.1_Judgement_Calls.md#magic-constants).
+[Magic Constants](../PERCS31/JudgementCalls.md#magic-constants).
 
 **Good:**
 

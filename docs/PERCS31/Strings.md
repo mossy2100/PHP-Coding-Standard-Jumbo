@@ -49,7 +49,7 @@ $text = <<<EOT
 
 Requires a heredoc or nowdoc to begin on the line of its context, and its body and closing marker to be indented once
 past the line the `<<<` is on, as the spec's examples are. No inherited sniff checks it. See
-[Placement and Indent](PER-CS_3.1_Judgement_Calls.md#placement-and-indent).
+[Placement and Indent](JudgementCalls.md#placement-and-indent).
 
 - **The context's line:** the `<<<` can't follow `=`, `=>`, or a keyword such as `return` on an earlier line. `$x`
   followed by `= <<<` on the next line is reported too: section 10 says the heredoc MUST be on the same line as the

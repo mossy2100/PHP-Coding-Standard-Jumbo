@@ -11,7 +11,7 @@ and php-collective where they fit, and custom sniffs where nothing did.
 > [!IMPORTANT]
 > The PER-CS 3.1 specification is untidy at best. There are many ambiguities, inconsistencies, apparent omissions, and
 > outright errors. Where the spec is unclear, contradicts itself, or says nothing,
-> [PER-CS 3.1 Judgement Calls](PER-CS_3.1_Judgement_Calls.md) gives the reading this coding standard takes, and why.
+> [PER-CS 3.1 Judgement Calls](JudgementCalls.md) gives the reading this coding standard takes, and why.
 
 **Contents:**
 
@@ -157,7 +157,7 @@ a parameter's included.
 ## Not Checked
 
 - **Whitespace after a unary `+`, `-`, `!`, `~`, or `@`.** The spec leaves these operators undefined, as
-  [Operators Not Listed](PER-CS_3.1_Judgement_Calls.md#operators-not-listed) explains. Each has a property on [`PERCS31.Operators.UnaryOperatorSpacing`](Operators.md#percs31operatorsunaryoperatorspacing) to check it, as the
+  [Operators Not Listed](JudgementCalls.md#operators-not-listed) explains. Each has a property on [`PERCS31.Operators.UnaryOperatorSpacing`](Operators.md#percs31operatorsunaryoperatorspacing) to check it, as the
   [Jumbo standard](../Jumbo/Index.md) does.
 - **Whether a fall-through comment is clear.** Any comment just before the next `case` or `default` passes, as the spec
   doesn't set any wording.
@@ -170,10 +170,10 @@ a parameter's included.
 - **A comment after an anonymous class's, closure's, `match`'s, or control structure's closing brace.** The spec says
   "Any closing brace MUST NOT be followed by any comment or statement on the same line", but each of these is part of a
   larger expression or statement, so a comment is allowed there. A statement is reported after any closing brace. See
-  ["Any Closing Brace"](PER-CS_3.1_Judgement_Calls.md#any-closing-brace).
+  ["Any Closing Brace"](JudgementCalls.md#any-closing-brace).
 - **The case of a magic constant.** The spec says "All PHP reserved keywords and types MUST be in lower case", and PHP's
   reserved keywords include the magic constants, such as `__DIR__`. They're conventionally upper case, so their case
-  isn't checked. See [Magic Constants](PER-CS_3.1_Judgement_Calls.md#magic-constants).
+  isn't checked. See [Magic Constants](JudgementCalls.md#magic-constants).
 - **The pipe operator `|>` on PHP 8.4.** It's only checked when PHP_CodeSniffer runs on PHP 8.5. On PHP 8.4, where `|>`
   is a parse error, PHP_CodeSniffer reads it as `|` and `>`. `PERCS31.Operators.OperatorSpacing` leaves the two alone,
   and `PERCS31.Formatting.ExpressionFormat` skips an expression with one, so a fix doesn't split the operator.

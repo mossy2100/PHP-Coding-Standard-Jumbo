@@ -76,7 +76,7 @@ Besides parameters, return types, properties, and typed constants, it checks:
   there. PHP_CodeSniffer reads that type as an expression, so the Slevomat sniff doesn't see it.
 - **A doc comment's types,** in `@param`, `@return`, `@var`, or any other tag, including inside generics, as in
   `array<string, int|null>`. See
-  [Compound Types in Doc Comments](PER-CS_3.1_Judgement_Calls.md#compound-types-in-doc-comments). A doc type split over
+  [Compound Types in Doc Comments](JudgementCalls.md#compound-types-in-doc-comments). A doc type split over
   lines is reported, but not fixed. All of a doc comment's types are fixed at once, and the rest of it is kept as
   written.
 
@@ -101,7 +101,7 @@ Each line that starts with a `|` or `&` must be indented as the type's first lin
 - **Once past it,** when other code comes before the type, as in `public A`, `public const A`, or `): A`.
 
 Section 2.5 doesn't set the indent. See
-[The Indent of a Split Type](PER-CS_3.1_Judgement_Calls.md#the-indent-of-a-split-type).
+[The Indent of a Split Type](JudgementCalls.md#the-indent-of-a-split-type).
 
 ### `null`
 

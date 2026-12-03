@@ -251,7 +251,7 @@ page describes every sniff in it, inherited and custom, with examples, its codes
 - [PERCS31](docs/PERCS31/Index.md): the sniffs for PER Coding Style 3.1, how PERCS31 uses PSR-12, and what it doesn't
   check.
 - [Jumbo](docs/Jumbo/Index.md): the sniffs Jumbo adds, and what it changes in PERCS31.
-- [PER-CS 3.1 Judgement Calls](docs/PERCS31/PER-CS_3.1_Judgement_Calls.md): how PERCS31 reads the points PER Coding
+- [PER-CS 3.1 Judgement Calls](docs/PERCS31/JudgementCalls.md): how PERCS31 reads the points PER Coding
   Style 3.1 leaves unclear, contradicts, or leaves out, and why.
 
 ---

@@ -182,7 +182,7 @@ for ($i = 0 ;$i < 10;  $i++) {
 - **Fixable:** yes
 
 Disallows the alternative syntax, as in `if ($a): ... endif;`, as a structure's body must be in braces. See
-[The Alternative Syntax](PER-CS_3.1_Judgement_Calls.md#the-alternative-syntax).
+[The Alternative Syntax](JudgementCalls.md#the-alternative-syntax).
 
 **Good:**
 
@@ -364,7 +364,7 @@ a split `foreach` or `match`, this sniff only checks the space just inside the p
 **A condition split only inside a call.** For every other control structure, a condition that spans lines is split,
 even when only a call or array in it does, as in `if (foo(`. Section 4.7's exemption for a single argument split over
 lines is only for a call's argument list. See
-[A Condition Split Only Inside a Call](PER-CS_3.1_Judgement_Calls.md#a-condition-split-only-inside-a-call).
+[A Condition Split Only Inside a Call](JudgementCalls.md#a-condition-split-only-inside-a-call).
 
 **The `)` of a split header.** Sections 5.1 to 5.4 put it and the `{` "together on their own line", so a `)` on the
 last expression's line is reported, as `CloseParenthesisNotOnOwnLine`. A blank line before the `)` isn't forbidden, so
@@ -551,9 +551,9 @@ keeps the PSR-2 sniff's codes and messages, apart from two renamed for clarity, 
 - A case condition split over lines is wrapped in parentheses, with `):` on a line of its own, level with the `case`.
   The first condition goes on the line after the `(`, and each line is indented at least once past the `case`. A
   condition that spans lines only because a call or array in it does counts. See
-  [Further Indents](PER-CS_3.1_Judgement_Calls.md#further-indents).
+  [Further Indents](JudgementCalls.md#further-indents).
 - A case's body isn't wrapped in braces. A block followed by more of the body, even just `break`, passes, as section
-  5.2 only forbids wrapping the body. See [A Block in a `case`](PER-CS_3.1_Judgement_Calls.md#a-block-in-a-case).
+  5.2 only forbids wrapping the body. See [A Block in a `case`](JudgementCalls.md#a-block-in-a-case).
 
 It's a fork, not a subclass, as two of the PSR-2 sniff's problems are in the middle of its one long check. It reported
 every block straight after a label, and it crashed after a braced body, so the rest of the file wasn't checked, and
@@ -563,7 +563,7 @@ PERCS31 excludes five of its codes:
 
 - `BodyOnNextLineCASE` and `BodyOnNextLineDEFAULT` report a blank line straight after a label, which section 5.2
   doesn't forbid, as well as code on the label's line. This sniff's own `StatementOnLabelLine` reports only the code.
-  See [Blank Line After a `case` Label](PER-CS_3.1_Judgement_Calls.md#blank-line-after-a-case-label).
+  See [Blank Line After a `case` Label](JudgementCalls.md#blank-line-after-a-case-label).
   [Jumbo](../Jumbo/Index.md#percs31) swaps them back.
 - `caseNotLower` and `defaultNotLower`, as [`PERCS31.PHP.LowerCaseKeyword`](PHP.md#percs31phplowercasekeyword)
   reports an upper-case `CASE` or `DEFAULT` already.

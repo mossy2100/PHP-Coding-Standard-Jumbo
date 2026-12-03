@@ -249,7 +249,7 @@ PHP_CodeSniffer handles several directives. It also changes these:
 
 - **A directive's name in upper or mixed case**, as in `declare(STRICT_TYPES=1);`, is reported, and fixed. PHP accepts
   any case, but the spec writes what PHP defines in lower case. See
-  [The Case of a Directive](PER-CS_3.1_Judgement_Calls.md#the-case-of-a-directive).
+  [The Case of a Directive](JudgementCalls.md#the-case-of-a-directive).
 - **The space before a block declare's `{`.** The PSR-12 fix never ended on `){`, with no space at all. The fork's fix
   removes whatever is between them, and adds one space.
 - **A block declare's `}`.** The check that it's on a new line is removed, as
@@ -355,7 +355,7 @@ The PSR-12 sniff makes these checks. The subclass fixes how it reads a header in
   with the line after it, so it's never the file docblock.
 - **A blank line inside the file docblock** is reported, as `SpacingInsideDocblockBlock`, as a header block MUST NOT
   contain one. It's fixed to a `*` line, lined up with the other stars. See
-  [Blank Lines in the Header](PER-CS_3.1_Judgement_Calls.md#blank-lines-in-the-header).
+  [Blank Lines in the Header](JudgementCalls.md#blank-lines-in-the-header).
 
 ### Declare Statements
 

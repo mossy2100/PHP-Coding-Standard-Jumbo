@@ -125,7 +125,7 @@ line, it disallows a space after the `{` or before the `}`.
 
 The spec's text sets no layout, so its two examples are read as the two allowed forms, as for a single-line and a
 multi-line array. See
-[PER-CS 3.1 Judgement Calls](PER-CS_3.1_Judgement_Calls.md#a-compound-namespace-split-over-lines). No inherited sniff
+[PER-CS 3.1 Judgement Calls](JudgementCalls.md#a-compound-namespace-split-over-lines). No inherited sniff
 checks which line a name is on, its indent, or the space inside the braces.
 
 - **No blank line:** section 3 says a block of the file header MUST NOT contain a blank line, and a compound namespace

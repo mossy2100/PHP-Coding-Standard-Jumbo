@@ -206,7 +206,7 @@ final  class Order
 
 - **From:** PHP_CodeSniffer, Squiz standard
 - **PER-CS:** every example writes a semicolon with no space before it. See
-  [Spacing Shown by Example](PER-CS_3.1_Judgement_Calls.md#spacing-shown-by-example).
+  [Spacing Shown by Example](JudgementCalls.md#spacing-shown-by-example).
 - **Fixable:** yes
 
 Disallows white space before a semicolon, including a line break. In a `for` header,
@@ -344,7 +344,7 @@ Section 5.2 shows a `match` expression with one space each side of `=>`, and say
 parentheses, spaces, and braces". Section 11's example, which "shows correct array usage", has one space each side of an
 array's `=>` too. Neither lines its arrows up, but each has too few arrows to rule that out, and
 [section 6](https://www.php-fig.org/per/coding-style/#6-operators) says "multiple spaces MAY be used for readability
-purposes". See [`=>` in a `match` Arm, an Array or `yield`](PER-CS_3.1_Judgement_Calls.md#-in-a-match-arm-an-array-or-yield).
+purposes". See [`=>` in a `match` Arm, an Array or `yield`](JudgementCalls.md#-in-a-match-arm-an-array-or-yield).
 
 - PER says nothing about a `yield`'s `=>`, so it's treated as an array's is, for consistency.
 - A `foreach`'s, an arrow function's, and a property hook's `=>` have their own sniffs.
@@ -465,7 +465,7 @@ function total(array $items): int
 Requires a single space after a language construct, with no line break: `new`, `echo`, `print`, `return`, `include`,
 `include_once`, `require`, `require_once`, `yield`, `yield from`, `throw`, `namespace`, `use`, `goto`, and `global`.
 Nobody means to write `new  Foo()`. The Generic sniff doesn't check `global`, so this subclass adds it. See
-[Spacing Shown by Example](PER-CS_3.1_Judgement_Calls.md#spacing-shown-by-example).
+[Spacing Shown by Example](JudgementCalls.md#spacing-shown-by-example).
 
 The Generic sniff gets two cases wrong, which this subclass skips:
 
@@ -515,7 +515,7 @@ Section 6 doesn't list these, and says "All operators not described here are lef
 no rule for them, not that no other section may. Section 4.7's calls, and section 4.2's `A::smallTalk insteadof B;`,
 which "MUST be used as follows taking note of indentation, spacing, and new lines", are templates, which makes each a
 rule. Every other example agrees, such as `self::Spades` in section 9. See
-[Operators Not Listed](PER-CS_3.1_Judgement_Calls.md#operators-not-listed).
+[Operators Not Listed](JudgementCalls.md#operators-not-listed).
 
 The Squiz sniff's `ignoreNewlines` property allows a line break around all three, or none. A split chain needs one
 before `->` and `?->`, but `::` takes none, so this subclass turns the property on by default, and off for `::`. A `->`

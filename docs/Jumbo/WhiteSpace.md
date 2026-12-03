@@ -158,8 +158,8 @@ PER only rules these blank lines out for a class and a control structure, and at
 no rule for a block `declare` or a property hook, and section 8 gives an anonymous class the closure rules, which have
 none for these lines, so PERCS31 allows them. This is an extra rule, so that every block in
 braces starts and ends the same way. See
-[Blank Lines in a Block `declare`](../PERCS31/PER-CS_3.1_Judgement_Calls.md#blank-lines-in-a-block-declare) and
-[Blank Lines Inside a Hook's Braces](../PERCS31/PER-CS_3.1_Judgement_Calls.md#blank-lines-inside-a-hooks-braces).
+[Blank Lines in a Block `declare`](../PERCS31/JudgementCalls.md#blank-lines-in-a-block-declare) and
+[Blank Lines Inside a Hook's Braces](../PERCS31/JudgementCalls.md#blank-lines-inside-a-hooks-braces).
 
 No inherited sniff covers these blocks. `Squiz.WhiteSpace.ControlStructureSpacing` has a fixed list of control
 structures, without `declare`, and PHP_CodeSniffer doesn't read a hook's braces as a scope. The start of a function's

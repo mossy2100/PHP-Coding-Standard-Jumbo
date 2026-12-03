@@ -129,7 +129,7 @@ $options = [
 - **Fixable:** yes
 
 Disallows a space inside a single-line array's brackets. The spec has no rule for it, but every example in it is written
-this way. [Spacing Shown by Example](PER-CS_3.1_Judgement_Calls.md#spacing-shown-by-example) explains why that counts.
+this way. [Spacing Shown by Example](JudgementCalls.md#spacing-shown-by-example) explains why that counts.
 
 **Good:**
 

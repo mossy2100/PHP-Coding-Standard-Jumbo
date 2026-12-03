@@ -5,7 +5,7 @@ by [`PSR1.Methods.CamelCapsMethodName`](Functions.md#psr1methodscamelcapsmethodn
 underscore by [`PERCS31.Classes.PropertyDeclaration`](Classes.md#percs31classespropertydeclaration). PER Coding Style has
 no rule for the case of a variable, function, or property name, so PERCS31 doesn't check one.
 
-PascalCase, on this page, is as the [Judgement Calls](PER-CS_3.1_Judgement_Calls.md#pascalcase-psr-1) define it: a
+PascalCase, on this page, is as the [Judgement Calls](JudgementCalls.md#pascalcase-psr-1) define it: a
 capital first letter, only letters and digits, and at least one lower-case letter. So a name with no lower-case letter,
 such as `HTTP`, is UPPER_CASE, not PascalCase.
 
@@ -23,7 +23,7 @@ Back to [PERCS31](Index.md).
 
 A warning for an acronym in capitals in a name: a class, interface, trait, enum, enum case, enum constant, namespace,
 function, method, property, parameter, variable, global constant, import alias, or trait alias. See
-[Acronyms](PER-CS_3.1_Judgement_Calls.md#acronyms) for why only this part of section 2.7 is checked.
+[Acronyms](JudgementCalls.md#acronyms) for why only this part of section 2.7 is checked.
 
 ### Finding the Words
 
@@ -168,13 +168,13 @@ Other class, interface, and trait constants are left to the parent.
 ### The Underscore
 
 A double underscore, as in `__A`, passes, as section 4.3 says "a single underscore", and it passes on a method. See
-[A Double Underscore Prefix](PER-CS_3.1_Judgement_Calls.md#a-double-underscore-prefix).
+[A Double Underscore Prefix](JudgementCalls.md#a-double-underscore-prefix).
 
 ### Global Constants
 
 A global constant isn't checked by default, as neither PSR-1 nor PER has a rule for it, and the underscore rule is about
 showing visibility, which only a class constant has. See
-[Global Constants](PER-CS_3.1_Judgement_Calls.md#global-constants-psr-1).
+[Global Constants](JudgementCalls.md#global-constants-psr-1).
 
 With `checkGlobalConstants` on, a constant from `const` or `define()`, and an alias of a constant, as in
 `use const Foo\BAR as BAZ;`, must be in UPPER_CASE, and one from `const` mustn't have a leading underscore.

@@ -5,7 +5,7 @@ is on the [Formatting](Formatting.md#genericformattingspaceaftercast) page, the 
 `&` on the [Type Hints](TypeHints.md) page, and the space around `=>` on the [White Space](WhiteSpace.md) page.
 
 [Section 6](https://www.php-fig.org/per/coding-style/#6-operators) says "All operators not described here are left
-undefined." See [Operators Not Listed](PER-CS_3.1_Judgement_Calls.md#operators-not-listed) for how PERCS31 reads that.
+undefined." See [Operators Not Listed](JudgementCalls.md#operators-not-listed) for how PERCS31 reads that.
 
 Back to [PERCS31](Index.md).
 
@@ -24,7 +24,7 @@ Back to [PERCS31](Index.md).
 Requires a binary operator to start the next line when a statement wraps at it, not end this one, and that line to be
 indented once past the line its expression starts on. Operators within a line aren't affected. The spec says "a
 statement", and that's read as applying wherever an expression is split, including a list item. See
-[Where a Wrapped Operator Goes](PER-CS_3.1_Judgement_Calls.md#where-a-wrapped-operator-goes).
+[Where a Wrapped Operator Goes](JudgementCalls.md#where-a-wrapped-operator-goes).
 
 It covers every binary operator: assignment, arithmetic, comparison, bitwise, and logical operators, including `&&` and
 `||` in a condition, `??`, `.`, `instanceof`, the short ternary `?:`, an arrow function's `=>`, and the pipe operator
@@ -50,7 +50,7 @@ indent:
 - **Grouping parentheses:** exactly once past the line with the `(`, as in `$x = $a && (`. So when the group's first
   value is on the line after the `(`, a wrapped operator lines up with it. That's the layout section 5.1's example gives
   a condition's parentheses: the lines in a group read as one level, and the group's own line shows that it continues
-  the statement. See [Operators in Grouping Parentheses](PER-CS_3.1_Judgement_Calls.md#operators-in-grouping-parentheses).
+  the statement. See [Operators in Grouping Parentheses](JudgementCalls.md#operators-in-grouping-parentheses).
 - **An arrow function's `=>`:** exactly once past the line its own `fn` starts on, in grouping parentheses or not. So a
   nested arrow function's wrapped `=>` is indented once more than the one before it, at each level. The same goes for
   an operator wrapped in its body.
@@ -85,7 +85,7 @@ A ternary split at its `?` or `:` takes three lines, with `?` and `:` each start
 
 `SlevomatCodingStandard.ControlStructures.DisallowTrailingMultiLineTernaryOperator` only reports a `?` at the end of a
 line, so it isn't used. No inherited sniff reports a ternary on two lines, a trailing `:`, or the wrong indent. See
-[When a Ternary Is Split](PER-CS_3.1_Judgement_Calls.md#when-a-ternary-is-split).
+[When a Ternary Is Split](JudgementCalls.md#when-a-ternary-is-split).
 
 A ternary nested in another's middle operand is checked as a ternary of its own, so it's indented once past the line it
 starts on:
@@ -198,7 +198,7 @@ space is reported. A standard that wants exactly one space turns them back on, a
 - **`=&`:** the parent skips an `=` directly followed by `&`, so this sniff checks it. PHP has no `=&` operator. It
   reads an `=` and a reference `&`, so `$x=&$a` and `$x =&$a` are reported. This sniff adds the space after the `=`,
   and [`PERCS31.Operators.UnaryOperatorSpacing`](#percs31operatorsunaryoperatorspacing) removes any after the `&`, so
-  `$x =& $a` is fixed to `$x = &$a` too. See [6.2 Binary Operators](PER-CS_3.1_Judgement_Calls.md#62-binary-operators).
+  `$x =& $a` is fixed to `$x = &$a` too. See [6.2 Binary Operators](JudgementCalls.md#62-binary-operators).
 - **`=>`:** not checked, as section 6.2 doesn't list it. Each use of `=>` has its own sniff, such as
   [`PERCS31.WhiteSpace.ArrowSpacing`](WhiteSpace.md#percs31whitespacearrowspacing) for a `match` arm's and an array's.
 - **A default value's `=`** is a binary operator too, so `int $a    = 1` passes and `int $a=1` is reported.

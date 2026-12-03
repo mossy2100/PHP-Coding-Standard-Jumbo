@@ -405,7 +405,7 @@ the body on the next line, as for a closure. The parent also requires the `{` on
 
 Section 8's example also writes `new class ($a) extends \Foo`. `PSR12.Classes.AnonClassDeclaration` reports more than
 one space after the arguments, but not none, so this sniff reports that. See
-[After the Arguments](PER-CS_3.1_Judgement_Calls.md#after-the-arguments).
+[After the Arguments](JudgementCalls.md#after-the-arguments).
 
 **Good:**
 
@@ -458,7 +458,7 @@ braces go on. It replaces `PSR2.Classes.ClassDeclaration`, and changes three thi
   line. So PERCS31 excludes that code, and this sniff reports `InterfaceNotOnOwnLine` instead.
 - **A blank line after the `{`** is reported, as section 4.1 forbids it. That replaces
   `PSR12.Classes.OpeningBraceSpace`, which also reported an anonymous class, whose closure rules allow one. See
-  [Blank Lines in an Anonymous Class's Body](PER-CS_3.1_Judgement_Calls.md#blank-lines-in-an-anonymous-classs-body).
+  [Blank Lines in an Anonymous Class's Body](JudgementCalls.md#blank-lines-in-an-anonymous-classs-body).
 
 The space before `class`, after a modifier, is left to `Squiz.WhiteSpace.ScopeKeywordSpacing`, which checks the space
 after every modifier, so PERCS31 excludes the parent's codes for it.
@@ -578,8 +578,8 @@ name, and a single space after an enum case's `case`. A line break counts as mor
 
 Neither 4.3 nor 4.6 names a constant's type, but a constant is declared like a property, so the same spacing applies.
 Section 9's example writes `case Hearts = 'H';`, so the same goes for `case`. See
-[Spacing in a Constant Declaration](PER-CS_3.1_Judgement_Calls.md#spacing-in-a-constant-declaration) and
-[The Space After `case`](PER-CS_3.1_Judgement_Calls.md#the-space-after-case).
+[Spacing in a Constant Declaration](JudgementCalls.md#spacing-in-a-constant-declaration) and
+[The Space After `case`](JudgementCalls.md#the-space-after-case).
 
 No inherited sniff checks a constant's spacing alone. Slevomat's `DisallowMultiConstantDefinition` checks one constant
 per statement, but has no setting to skip a global `const`, which section 4 doesn't cover. So this sniff calls it for a
