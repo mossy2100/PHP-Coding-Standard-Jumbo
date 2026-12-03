@@ -9,8 +9,16 @@ use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
 use PHPCSUtils\Utils\Constants;
 use PHPStan\PhpDocParser\Ast\Attribute;
+use PHPStan\PhpDocParser\Ast\PhpDoc\ParamClosureThisTagValueNode;
+use PHPStan\PhpDocParser\Ast\PhpDoc\ParamImmediatelyInvokedCallableTagValueNode;
+use PHPStan\PhpDocParser\Ast\PhpDoc\ParamLaterInvokedCallableTagValueNode;
+use PHPStan\PhpDocParser\Ast\PhpDoc\ParamOutTagValueNode;
+use PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode;
+use PHPStan\PhpDocParser\Ast\PhpDoc\TypelessParamTagValueNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use PHPStan\PhpDocParser\Lexer\Lexer;
+use PHPStan\PhpDocParser\Parser\TokenIterator;
+use SlevomatCodingStandard\Helpers\PhpDocParserHelper;
 use Throwable;
 
 /**
@@ -20,6 +28,40 @@ use Throwable;
  */
 class DocBlockHelper
 {
+    /**
+     * The tags about a parameter, by main name: without their `phpstan-` or `psalm-` prefix.
+     */
+    public const array PARAM_TAGS = [
+        'param',
+        'param-out',
+        'param-closure-this',
+        'param-immediately-invoked-callable',
+        'param-later-invoked-callable',
+    ];
+
+    /**
+     * Find the parameter a tag about a parameter names, such as `@param` or `@phpstan-param-out`.
+     *
+     * @param string $name The tag's name, in lower case, without the `@`.
+     * @param string $value The tag's value.
+     * @return ?string The parameter's name, with its `$`, or null if the tag names none.
+     */
+    public static function findParameterName(string $name, string $value): ?string
+    {
+        $lexTokens = PhpDocParserHelper::getLexer()->tokenize($value);
+        $node = PhpDocParserHelper::getParser()->parseTagValue(new TokenIterator($lexTokens), "@{$name}");
+        if (
+            $node instanceof ParamTagValueNode || $node instanceof TypelessParamTagValueNode
+            || $node instanceof ParamOutTagValueNode || $node instanceof ParamClosureThisTagValueNode
+            || $node instanceof ParamImmediatelyInvokedCallableTagValueNode
+            || $node instanceof ParamLaterInvokedCallableTagValueNode
+        ) {
+            return $node->parameterName;
+        }
+
+        return null;
+    }
+
     /**
      * Find the kind of thing a docblock documents.
      *

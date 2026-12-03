@@ -591,11 +591,16 @@ follows PHPStan and Psalm. `Generic.Commenting.DocComment`'s `ParamNotFirst`, `P
 `@param` tags first and every tag with the others of its name, and `PhpCollective.Commenting.DocBlockTagOrder` orders
 every tag.
 
-- **The block:** the `@template` tags, with their variants and `phpstan-` and `psalm-` forms, then the `@param` tags,
+- **The block:** the `@template` tags, with their variants and `phpstan-` and `psalm-` forms, then the `@param` group,
   then the `@return` tag and its static analysis forms, then the `@throws` tags, with no other tag between them. A
   blank line may separate two groups.
-- **The `@param` order:** each `@param` in the order of the parameters, followed by its `@phpstan-param` or
-  `@psalm-param` and its `@param-out`. One with no `@param` goes after the group's last tag.
+- **The `@param` group:** the tags about a parameter: `@param`, `@param-out`, `@param-closure-this`,
+  `@param-immediately-invoked-callable`, and `@param-later-invoked-callable`, with their `phpstan-` and `psalm-` forms.
+  Each parameter's tags are together, in the order of the parameters, with its `@param` first, if it has one, and the
+  others in any order. So when a redundant `@param` is removed, the parameter's other tags keep their place. A tag
+  that names no parameter, such as `@param-out int`, goes last.
+- **A name that matches no parameter** is reported by `Jumbo.Commenting.PhpDocTags` as `UnknownParam`. While a
+  docblock has one, its tags aren't moved, as where the tag belongs depends on the name it should have.
 - **Other tags** may go before or after the block, in any order. A fix moves the block's tags to where its first tag
   is, with any other tag inside it moved after it, each with the lines that continue it.
 - **Stray text** is checked in every docblock. Lines in a `{ ... }` block, such as WordPress's hash notation, are
@@ -637,7 +642,9 @@ function matching(array $items): array {}
 **Codes:**
 
 - `TemplateNotFirst`: the `@template` tags aren't together, at the start of the block.
-- `ParamOrder`: the `@param` tags aren't in the order of the parameters, each with its static analysis tags.
+- `ParamOrder`: a parameter's tags aren't together, in the order of the parameters, or a tag that names no parameter
+  isn't last.
+- `ParamTagOrder`: a `@param` after another tag about its parameter.
 - `ParamsNotTogether`: another tag between the `@param` tags.
 - `ReturnNotAfterParams`: a `@return` or `@throws` before a `@param`.
 - `ReturnNotTogether`: another tag between the `@return` tag and its static analysis tags.
@@ -825,7 +832,8 @@ final class Basket
 - `InlineFormat`: an inline tag not written `{@name description}`, such as `@{see Foo}`.
 - `InheritDocAlone`: a docblock holding only `{@inheritDoc}`, which becomes the `@inheritDoc` tag.
 - `InheritDocInTags`: an inline `{@inheritDoc}` among the tags. Not fixed.
-- `UnknownParam`: a `@param` whose name matches no parameter. Not fixed.
+- `UnknownParam`: a tag about a parameter, such as `@param` or `@param-out`, whose name matches no parameter. Not
+  fixed.
 - `DuplicateParam`: a `@param` that repeats one before it. Removed if it's identical.
 - `ParamTypeMismatch`: a `@param` type that doesn't match the parameter's native type. Not fixed.
 - `ReturnTypeMismatch`: a `@return` type that doesn't match the native return type. Not fixed.

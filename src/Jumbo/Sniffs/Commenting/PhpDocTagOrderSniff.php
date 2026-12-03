@@ -17,8 +17,9 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * block of tags, in this order, with no other tag between them:
  *
  * 1. The `@template` tags, with their variants and their `phpstan-` and `psalm-` forms.
- * 2. The `@param` tags, in the order of the parameters, each followed by its `@phpstan-param` or `@psalm-param` and its
- *    `@param-out`, if it has them.
+ * 2. The tags about a parameter: `@param`, `@param-out`, `@param-closure-this`, `@param-immediately-invoked-callable`
+ *    and `@param-later-invoked-callable`, with their `phpstan-` and `psalm-` forms. Each parameter's tags are together,
+ *    in the order of the parameters, with its `@param` first, if it has one. Any tag that names no parameter goes last.
  * 3. The `@return` tag, and its `@phpstan-return` or `@psalm-return`.
  * 4. The `@throws` tags.
  *
@@ -27,7 +28,8 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * docblock, every line among the tags is blank, starts with a tag, or continues the tag above it.
  *
  * A fix rebuilds the tags, moving each with the lines that continue it. Tags with a stray line among them aren't
- * moved, as where the line belongs isn't clear.
+ * moved, as where the line belongs isn't clear, and nor are tags with one that names a parameter the function doesn't
+ * have, as where it belongs depends on the name it should have. Jumbo.Commenting.PhpDocTags reports that name.
  *
  * @phpstan-type Entry array{start: int, end: int, name: string, group: ?string, variable: ?string, blankBefore: bool}
  */
@@ -38,6 +40,7 @@ class PhpDocTagOrderSniff implements Sniff
      */
     public const string CODE_TEMPLATE_NOT_FIRST = 'TemplateNotFirst';
     public const string CODE_PARAM_ORDER = 'ParamOrder';
+    public const string CODE_PARAM_TAG_ORDER = 'ParamTagOrder';
     public const string CODE_PARAMS_NOT_TOGETHER = 'ParamsNotTogether';
     public const string CODE_RETURN_NOT_AFTER_PARAMS = 'ReturnNotAfterParams';
     public const string CODE_RETURN_NOT_TOGETHER = 'ReturnNotTogether';
@@ -121,7 +124,8 @@ class PhpDocTagOrderSniff implements Sniff
 
             return false;
         };
-        $isFixable = $strays === [];
+        $hasUnknown = array_filter($entries, static fn(array $entry): bool => self::isUnknown($entry, $parameters));
+        $isFixable = $strays === [] && $hasUnknown === [];
         $isOrderFixing = self::checkOrder($entries, $parameters, $report, $isFixable);
         $isOrdered = !self::hasOrderProblem($entries, $parameters);
         $newLines = $isOrderFixing ? self::rebuild($lines, $entries, $parameters) : null;
@@ -176,13 +180,12 @@ class PhpDocTagOrderSniff implements Sniff
                 }
 
                 $name = strtolower($matches[1] ?? '');
-                $hasVariable = preg_match('/\s&?(?:\.\.\.)?(\$\w+)/', $rest, $variable) === 1;
                 $current = [
                     'start' => $i,
                     'end' => $i,
                     'name' => $name,
                     'group' => self::findGroup($name),
-                    'variable' => $hasVariable ? $variable[1] : null,
+                    'variable' => null,
                     'blankBefore' => $previous === 'blank',
                 ];
             } elseif ($current !== null && $previous === 'blank' && $kind === 'text' && !$isInBraces) {
@@ -198,7 +201,45 @@ class PhpDocTagOrderSniff implements Sniff
             $entries[] = $current;
         }
 
+        foreach ($entries as $index => $entry) {
+            if ($entry['group'] === 'param') {
+                $entries[$index]['variable'] = self::findVariable($lines, $entry);
+            }
+        }
+
         return [$entries, $strays];
+    }
+
+    /**
+     * Find the parameter a tag about a parameter names, reading its value over all its lines.
+     *
+     * @param list<string> $lines The docblock's lines.
+     * @param Entry $entry The tag.
+     * @return ?string The parameter's name, with its `$`, or null if the tag names none.
+     */
+    private static function findVariable(array $lines, array $entry): ?string
+    {
+        $parts = [];
+        for ($i = $entry['start']; $i <= $entry['end']; $i++) {
+            $parts[] = trim(preg_replace('/^[ \t]*\*?[ \t]?/', '', $lines[$i]) ?? '');
+        }
+
+        $value = preg_replace('/^@[A-Za-z][\w-]*/', '', implode(' ', $parts)) ?? '';
+
+        return DocBlockHelper::findParameterName($entry['name'], trim($value));
+    }
+
+    /**
+     * Check whether a tag about a parameter names one the function doesn't have.
+     *
+     * @param Entry $entry The tag.
+     * @param list<string> $parameters The function's parameters.
+     * @return bool True if it does.
+     */
+    private static function isUnknown(array $entry, array $parameters): bool
+    {
+        return $entry['group'] === 'param' && $entry['variable'] !== null
+            && !in_array($entry['variable'], $parameters, true);
     }
 
     /**
@@ -213,7 +254,7 @@ class PhpDocTagOrderSniff implements Sniff
 
         return match (true) {
             preg_match('/^template(?:-covariant|-contravariant)?$/', $name) === 1 => 'template',
-            $name === 'param' || $name === 'param-out' => 'param',
+            in_array($name, DocBlockHelper::PARAM_TAGS, true) => 'param',
             $name === 'return' => 'return',
             $name === 'throws' => 'throws',
             default => null,
@@ -302,21 +343,52 @@ class PhpDocTagOrderSniff implements Sniff
             $lastGroup = $group;
         }
 
-        $paramOrder = self::sortParams(
-            array_values(array_filter($entries, static fn(array $entry): bool => $entry['group'] === 'param')),
-            $parameters,
-        );
-        $previous = -1;
-        foreach ($paramOrder as $position => $entry) {
-            $actual = (int) array_search($entry, $entries, true);
-            if ($position > 0 && $actual < $previous) {
-                $error = 'The @param tags must be in the order of the parameters, each with its static analysis tags '
-                    . 'after it';
-                $isFixing = $report($entry['start'], $error, self::CODE_PARAM_ORDER, $isFixable) || $isFixing;
-                break;
+        return self::checkParamOrder($entries, $parameters, $report, $isFixable) || $isFixing;
+    }
+
+    /**
+     * Report the tags about a parameter that are out of the order of the parameters, and a `@param` after another tag
+     * about its parameter, each once.
+     *
+     * @param list<Entry> $entries The tags.
+     * @param list<string> $parameters The function's parameters.
+     * @param callable(int, string, string, bool): bool $report Reports a problem at a line, and says whether to fix it.
+     * @param bool $isFixable Whether the tags can be moved.
+     * @return bool True if any report is to be fixed now.
+     */
+    private static function checkParamOrder(array $entries, array $parameters, callable $report, bool $isFixable): bool
+    {
+        $isFixing = false;
+        $order = array_flip($parameters);
+        $highest = -1;
+        $hasOtherTag = [];
+        $isOrderReported = false;
+        $isTagOrderReported = false;
+        foreach ($entries as $entry) {
+            if ($entry['group'] !== 'param' || self::isUnknown($entry, $parameters)) {
+                continue;
             }
 
-            $previous = $actual;
+            $variable = $entry['variable'];
+            $position = $variable === null ? PHP_INT_MAX : ($order[$variable] ?? PHP_INT_MAX);
+            if (!$isOrderReported && $position < $highest) {
+                $error = 'The tags for each parameter must be together, in the order of the parameters, with any tag '
+                    . 'that names no parameter last';
+                $isFixing = $report($entry['start'], $error, self::CODE_PARAM_ORDER, $isFixable) || $isFixing;
+                $isOrderReported = true;
+            }
+
+            if ($variable !== null && $entry['name'] === 'param' && isset($hasOtherTag[$variable])) {
+                if (!$isTagOrderReported) {
+                    $error = 'A parameter\'s @param tag must come before its other tags';
+                    $isFixing = $report($entry['start'], $error, self::CODE_PARAM_TAG_ORDER, $isFixable) || $isFixing;
+                    $isTagOrderReported = true;
+                }
+            } elseif ($variable !== null && $entry['name'] !== 'param') {
+                $hasOtherTag[$variable] = true;
+            }
+
+            $highest = max($highest, $position);
         }
 
         return $isFixing;
@@ -355,7 +427,10 @@ class PhpDocTagOrderSniff implements Sniff
      */
     private static function hasOrderProblem(array $entries, array $parameters): bool
     {
-        $block = array_values(array_filter($entries, static fn(array $entry): bool => $entry['group'] !== null));
+        $block = array_values(array_filter(
+            $entries,
+            static fn(array $entry): bool => $entry['group'] !== null && !self::isUnknown($entry, $parameters),
+        ));
 
         return $block !== self::sortBlock($block, $parameters) || !self::isBlockTogether($entries);
     }
@@ -403,8 +478,9 @@ class PhpDocTagOrderSniff implements Sniff
     }
 
     /**
-     * Sort the `@param` group: each `@param` in the order of the parameters, followed by its static analysis tags, then
-     * any static analysis tag with no `@param`.
+     * Sort the `@param` group: each parameter's tags in the order of the parameters, with its `@param` first and the
+     * others in their order, then the tags that name no parameter. A tag that names a parameter the function doesn't
+     * have is left out.
      *
      * @param list<Entry> $params The tags in the group.
      * @param list<string> $parameters The function's parameters.
@@ -412,32 +488,28 @@ class PhpDocTagOrderSniff implements Sniff
      */
     private static function sortParams(array $params, array $parameters): array
     {
-        $main = array_values(array_filter($params, static fn(array $entry): bool => $entry['name'] === 'param'));
-        $order = array_flip($parameters);
-        $position = static fn(array $entry): int => $order[(string) $entry['variable']] ?? PHP_INT_MAX;
-        usort($main, static fn(array $a, array $b): int => $position($a) <=> $position($b));
+        $byParameter = array_fill_keys($parameters, []);
+        $noParameter = [];
+        foreach ($params as $entry) {
+            $variable = $entry['variable'];
+            if ($variable === null) {
+                $noParameter[] = $entry;
+            } elseif (isset($byParameter[$variable])) {
+                $byParameter[$variable][] = $entry;
+            }
+        }
+
         $sorted = [];
-        $used = [];
-        foreach ($main as $entry) {
-            $sorted[] = $entry;
-            foreach ($params as $index => $other) {
-                if (
-                    $other['name'] !== 'param' && $other['variable'] !== null
-                    && $other['variable'] === $entry['variable']
-                ) {
-                    $sorted[] = $other;
-                    $used[$index] = true;
-                }
-            }
+        foreach ($byParameter as $tags) {
+            usort(
+                $tags,
+                static fn(array $a, array $b): int
+                    => ($a['name'] === 'param' ? 0 : 1) <=> ($b['name'] === 'param' ? 0 : 1),
+            );
+            $sorted = [...$sorted, ...$tags];
         }
 
-        foreach ($params as $index => $other) {
-            if ($other['name'] !== 'param' && !isset($used[$index])) {
-                $sorted[] = $other;
-            }
-        }
-
-        return $sorted;
+        return [...$sorted, ...$noParameter];
     }
 
     /**

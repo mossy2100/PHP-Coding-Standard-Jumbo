@@ -19,10 +19,9 @@ class PhpDocTagOrderUnitTest extends AbstractSniffTestCase
     protected function getErrorList(): array
     {
         return [
-            // A @param out of order, @throws before @return, and @return before a @param.
-            54 => 1,
+            // @throws before @return, and @return before a @param that's out of order.
             56 => 1,
-            57 => 1,
+            57 => 2,
             // A @template after a @param, and another tag inside the block.
             65 => 1,
             67 => 1,
@@ -33,11 +32,20 @@ class PhpDocTagOrderUnitTest extends AbstractSniffTestCase
             85 => 1,
             86 => 1,
             // A static analysis tag away from its @param.
-            95 => 1,
+            96 => 1,
             // A @param out of order, not fixed because of the stray line after it, and stray lines.
-            103 => 1,
+            104 => 1,
             106 => 1,
             116 => 1,
+            // A @param after another tag about its parameter.
+            161 => 1,
+            // A parameter with no @param out of order, after a tag that names no parameter.
+            171 => 1,
+            // Out of order, and a @param after another tag about its parameter.
+            181 => 1,
+            182 => 1,
+            // Out of order, not fixed because a tag names a parameter the function doesn't have.
+            190 => 1,
         ];
     }
 

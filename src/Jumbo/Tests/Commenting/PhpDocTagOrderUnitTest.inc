@@ -116,3 +116,79 @@ class TagOrder
  * More text.
  */
 class Stray {}
+
+class ParamTags
+{
+    // === VALID ===
+
+    /**
+     * Each parameter's tags together, with its @param first, and the others in any order.
+     *
+     * @param callable(int $x): void $callback The callback.
+     * @param-later-invoked-callable $callback
+     * @phpstan-param-closure-this Foo $callback
+     * @psalm-param callable(int): void $callback
+     * @param int $count The count.
+     * @param-out positive-int $count
+     * @phpstan-param int<0, max> $count
+     */
+    public function one(callable $callback, int &$count): void {}
+
+    /**
+     * A parameter with no @param keeps its place.
+     *
+     * @param int $a The value.
+     * @phpstan-param positive-int $b
+     * @param-out int $b
+     * @param int $c The last value.
+     */
+    public function two(int $a, int &$b, int $c): void {}
+
+    /**
+     * A tag that names no parameter goes last.
+     *
+     * @param int $a The value.
+     * @param-out int
+     */
+    public function three(int &$a): void {}
+
+    // === INVALID ===
+
+    /**
+     * A @param after another tag about its parameter.
+     *
+     * @phpstan-param positive-int $a
+     * @param int $a The value.
+     * @param-immediately-invoked-callable $b
+     * @param callable $b The callback.
+     */
+    public function four(int $a, callable $b): void {}
+
+    /**
+     * A parameter with no @param out of order, and a tag that names no parameter before the others.
+     *
+     * @param-out int
+     * @param int $c The last value.
+     * @phpstan-param positive-int $b
+     * @param int $a The value.
+     */
+    public function five(int $a, int &$b, int $c): void {}
+
+    /**
+     * Out of order, and a @param after another tag about its parameter.
+     *
+     * @param int $b The other value.
+     * @param-out int $a
+     * @param int $a The value.
+     */
+    public function six(int &$a, int $b): void {}
+
+    /**
+     * A tag that names a parameter the function doesn't have stops the tags being moved.
+     *
+     * @param int $b The other value.
+     * @param int $a The value.
+     * @param-out int $vaule
+     */
+    public function seven(int &$a, int $b): void {}
+}

@@ -100,6 +100,12 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
             80 => 1,
             85 => 1,
             90 => 1,
+            // Tags about a parameter, other than @param, that name one the function doesn't have.
+            106 => 1,
+            107 => 1,
+            108 => 1,
+            109 => 1,
+            110 => 1,
         ];
     }
 

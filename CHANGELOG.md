@@ -60,6 +60,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `ThrowsNotTogether`) and the block whole (`BlockNotTogether`), with no blank line inside a group
   (`BlankLineInGroup`) and one around the block (`BlankLineAroundBlock`). A line among the tags that isn't blank, a
   tag or a continuation is reported (`StrayText`).
+- **Each parameter's tags together, in Jumbo (breaking).** `Jumbo.Commenting.PhpDocTagOrder` now puts `@param-out`,
+  `@param-closure-this`, `@param-immediately-invoked-callable` and `@param-later-invoked-callable`, with their
+  `phpstan-` and `psalm-` forms, in the `@param` group. Each parameter's tags go together, in the order of the
+  parameters (`ParamOrder`), with its `@param` first (`ParamTagOrder`), so a parameter whose redundant `@param` is
+  removed keeps its place. `Jumbo.Commenting.PhpDocTags.UnknownParam` now reports a name that matches no parameter in
+  any of these tags, and while a docblock has one, its tags aren't moved.
 - **`@see` and `@link` targets, in Jumbo (breaking).** `Jumbo.Commenting.PhpDocTags` now keeps a web page's URL in an
   `@link` and anything else in an `@see` (`SeeUrl`, `LinkNotUrl`), shortens a fully qualified name in an `@see`,
   importing it (`SeeQualifiedName`), names a member of the same class with `self::` (`SeeSelf`), adds `()` after a

@@ -96,3 +96,18 @@ class Invalid
      */
     public function variableLater(): int {}
 }
+
+class UnknownParamTags
+{
+    /**
+     * Tags about a parameter that name one the function doesn't have, after a callable type with its own parameter.
+     *
+     * @param callable(int $x): void $callback The callback.
+     * @phpstan-param positive-int $vaule
+     * @param-out int $vaule
+     * @phpstan-param-closure-this Foo $cb
+     * @param-immediately-invoked-callable $cb
+     * @param-later-invoked-callable $cb
+     */
+    public function unknown(callable $callback, int &$value): void {}
+}

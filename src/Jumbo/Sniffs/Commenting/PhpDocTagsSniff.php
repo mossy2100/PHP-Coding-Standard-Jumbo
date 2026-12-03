@@ -141,8 +141,14 @@ class PhpDocTagsSniff implements Sniff
     /**
      * The tags in a function's block of tags, by main name, which a blank line separates from the other tags.
      */
-    private const array BLOCK_TAGS
-        = ['template', 'template-covariant', 'template-contravariant', 'param', 'param-out', 'return', 'throws'];
+    private const array BLOCK_TAGS = [
+        'template',
+        'template-covariant',
+        'template-contravariant',
+        ...DocBlockHelper::PARAM_TAGS,
+        'return',
+        'throws',
+    ];
 
     /**
      * The tags whose first part, before the description, is always there: a type, a target or a URL.
@@ -482,7 +488,9 @@ class PhpDocTagsSniff implements Sniff
         $firstTags = [];
         foreach ($tokens[$opener]['comment_tags'] as $tag) {
             $name = self::mainName($tokens[$tag]['content'], false);
-            if ($name !== 'param' && $name !== 'return') {
+            $unprefixed = self::mainName($tokens[$tag]['content']);
+            $isOtherParamTag = $name !== 'param' && in_array($unprefixed, DocBlockHelper::PARAM_TAGS, true);
+            if ($name !== 'param' && $name !== 'return' && !$isOtherParamTag) {
                 continue;
             }
 
@@ -490,6 +498,15 @@ class PhpDocTagsSniff implements Sniff
             $hasValue = ($tokens[$stringPtr]['code'] ?? null) === T_DOC_COMMENT_STRING
                 && $tokens[$stringPtr]['line'] === $tokens[$tag]['line'];
             $value = $hasValue ? DocBlockHelper::splitValue($phpcsFile, $stringPtr)[0] : '';
+            if ($isOtherParamTag) {
+                $variable = DocBlockHelper::findParameterName($name, $value);
+                if ($variable !== null) {
+                    self::checkParamName($phpcsFile, $tag, $variable, $parameters);
+                }
+
+                continue;
+            }
+
             if ($name === 'return' && $hasValue && self::checkSelfReference($phpcsFile, $stringPtr, $value)) {
                 continue;
             }
@@ -582,7 +599,7 @@ class PhpDocTagsSniff implements Sniff
     }
 
     /**
-     * Report a `@param` whose name matches no parameter.
+     * Report a tag about a parameter, such as `@param` or `@param-out`, whose name matches no parameter.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $tag The position of the tag.
@@ -592,8 +609,9 @@ class PhpDocTagsSniff implements Sniff
     private static function checkParamName(File $phpcsFile, int $tag, string $variable, array $parameters): void
     {
         if (!isset($parameters[$variable])) {
-            $error = 'The @param tag for %s matches no parameter';
-            $phpcsFile->addError($error, $tag, self::CODE_UNKNOWN_PARAM, [$variable]);
+            $error = 'The @%s tag for %s matches no parameter';
+            $data = [substr($phpcsFile->getTokens()[$tag]['content'], 1), $variable];
+            $phpcsFile->addError($error, $tag, self::CODE_UNKNOWN_PARAM, $data);
         }
     }
 
