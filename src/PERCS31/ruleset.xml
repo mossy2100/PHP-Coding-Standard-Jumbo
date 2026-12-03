@@ -364,7 +364,7 @@
         </properties>
     </rule>
 
-    <!-- Properties: no leading underscore, and one space between the type and the name (4.3) -->
+    <!-- Properties: no leading underscore (4.3) -->
     <rule ref="PERCS31.Classes.PropertyDeclaration"/>
 
     <!-- A visibility on every method, property and constant, fixed by adding public, no var (4.3, 4.4), and private,
