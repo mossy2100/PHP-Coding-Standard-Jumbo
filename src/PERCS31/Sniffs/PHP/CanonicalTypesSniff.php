@@ -37,6 +37,10 @@ use Throwable;
  *
  * A type that PHP_CodeSniffer reads as a keyword, such as `SELF`, `STATIC` or `CALLABLE`, is left to
  * PERCS31.PHP.LowerCaseKeyword, which reports it.
+ *
+ * It replaces Generic.PHP.LowerCaseType, which doesn't see a `set` hook's parameter or an enum's type, and
+ * PSR12.Keywords.ShortFormTypeKeywords, which only knows `(boolean)` and `(integer)`. In Jumbo, it also replaces
+ * SlevomatCodingStandard.TypeHints.LongTypeHints, which only knows `integer` and `boolean` in doc comments.
  */
 class CanonicalTypesSniff implements Sniff
 {

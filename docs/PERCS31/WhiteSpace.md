@@ -643,6 +643,10 @@ is marked with a `PERCS31:` comment in the source, so a diff against the origina
   once more, and its fix never finished. The fork places that label as it places any label after a fall-through.
 - **A block comment's later lines:** a line inside a block comment, after its first, isn't checked. Only the comment's
   first line is placed like code.
+- **A block in a `case`, with statements after it:** its `}` isn't checked. PHP_CodeSniffer reads the block as the
+  case's whole body, so the original wanted the `}` level with `case`, and its fix left the statements after it
+  indented wrongly. PER doesn't forbid the braces, so PERCS31 allows them. Jumbo reports them, with
+  [`Jumbo.PHP.RemoveUselessCode`](../Jumbo/PHP.md#jumbophpremoveuselesscode).
 
 A comment's indent isn't checked in PERCS31, as PER has no rule for it. Jumbo checks a `//` or block comment's.
 

@@ -30,6 +30,10 @@ use PHP_CodeSniffer\Util\Tokens;
  * that, wherever a spread is used, so it isn't checked here. Generic.WhiteSpace.IncrementDecrementSpacing checks `++`
  * and `--`. A cast keeps the single space after it that section 6.1 requires.
  *
+ * It replaces Squiz.Functions.FunctionDeclarationArgumentSpacing's SpacingAfterReference, which only checks a
+ * parameter. SlevomatCodingStandard.PHP.ReferenceSpacing isn't used, as it reads a bitwise `&` in a parameter's default
+ * value as a reference, and its fix then fights the one that puts the space back.
+ *
  * A comment between an operator and its operand would have to move, so that's reported with no fix. The whitespace
  * in `- -$a` and `+ +$a` is needed, as without it PHP reads `--` or `++`, so that's left alone.
  */

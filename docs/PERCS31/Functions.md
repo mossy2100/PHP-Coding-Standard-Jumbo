@@ -473,7 +473,9 @@ when its first argument starts on the line after the `(`, or its `)` is on a lin
 the list isn't split, and the comma isn't allowed.
 
 The Slevomat sniff checks every call, or with `onlySingleLine`, only one whose parentheses are on the same line, which
-misses `],);`. The subclass skips a split list, and leaves the rest to the parent.
+misses `],);`. The subclass skips a split list, and leaves the rest to the parent. When a comment follows the comma,
+as in `foo($a, /* Why. */);`, it removes only the comma. The Slevomat fix removed everything from the comma to the `)`,
+comment and all.
 [`PERCS31.Formatting.TrailingComma`](Formatting.md#percs31formattingtrailingcomma) applies the same rule to the
 arguments of an anonymous class, `clone()`, `exit()`, and `die()`.
 
@@ -540,6 +542,9 @@ these gaps in the PSR-2 sniff:
   "except where explicitly forbidden", and nothing forbids one between two arguments. So PERCS31 excludes `EmptyLine`,
   and this sniff reports only a blank line straight after the `(`, as the first argument goes on the next line. One
   straight before the `)` has its own code, which PERCS31 excludes, and [Jumbo](../Jumbo/Index.md#percs31) turns on.
+- **A heredoc or nowdoc argument's closing marker** is left alone by the indent fix. The PSR-2 fix moved the marker
+  with the `<<<` line, but not the body, and a body indented less than its marker is a parse error.
+  [`PERCS31.Strings.HeredocLayout`](Strings.md#percs31stringsheredoclayout) moves them together.
 
 PSR-12 turns off the PSR-2 sniff's `SpaceAfterCloseBracket` and `OpeningIndent` codes, so they're off here too.
 
