@@ -125,7 +125,7 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
   **Squiz.WhiteSpace.ScopeClosingBrace**, by versions that allow an empty body as `{}`. See
   [`PERCS31.Formatting.EmptyBody`](Formatting.md#percs31formattingemptybody).
 - **Squiz.Scope.MethodScope**, by [`PERCS31.Classes.MemberVisibility`](Classes.md#percs31classesmembervisibility), which adds the missing `public`.
-- **PSR2.Classes.PropertyDeclaration** and **Generic.WhiteSpace.ScopeIndent**, by [`PERCS31.Classes.PropertyDeclaration`](Classes.md#percs31classespropertydeclaration)
+- **PSR2.Classes.PropertyDeclaration** and **Generic.WhiteSpace.ScopeIndent**, by [`PERCS31.NamingConventions.ValidPropertyName`](NamingConventions.md#percs31namingconventionsvalidpropertyname)
   and [`PERCS31.WhiteSpace.ScopeIndent`](WhiteSpace.md#percs31whitespacescopeindent), which support property hooks (PHP 8.4).
 - **Squiz.ControlStructures.ControlSignature** is kept, but its `NewlineAfterOpenBrace` code is replaced by
   [`PERCS31.ControlStructures.BodyOnNextLine`](ControlStructures.md#percs31controlstructuresbodyonnextline), which allows an empty body as `{}`.

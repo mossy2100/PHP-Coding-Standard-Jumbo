@@ -546,7 +546,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `final` or `abstract` and before any other modifier. Replaces `var` with `public` (`VarUsed`). Requires a non-public
   method or constant in an enum to be `private`, not `protected` (`EnumProtected`). It replaces
   `Squiz.Scope.MethodScope`, `PSR12.Properties.ConstantVisibility` (a warning), and
-  `PERCS31.Classes.PropertyDeclaration`'s `ScopeMissing` and `VarUsed`, none of which had a fix, so change any
+  `PERCS31.NamingConventions.ValidPropertyName`'s `ScopeMissing` and `VarUsed`, none of which had a fix, so change any
   reference to them. Auto-fixable, apart from a property with no modifier at all.
 - **`PERCS31.NamingConventions.ValidEnumCaseName` (breaking).** Requires enum case names to be in PascalCase, as PER
   Coding Style 3.1 requires, e.g. `case BigJoker;`, not `case BIG_JOKER;`, `case bigJoker;` or `case A;`. An enum
@@ -846,7 +846,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `LineLength.md`, and `VariableAndPropertyNames.md` are gone. Their content is on the new pages, and in the README's
   [Changing the Line Length](README.md#changing-the-line-length).
 
-- **`PERCS31.Classes.PropertyDeclaration` checks less (breaking).** A property's visibility and `var` moved to
+- **`PERCS31.NamingConventions.ValidPropertyName` checks less (breaking).** A property's visibility and `var` moved to
   `PERCS31.Classes.MemberVisibility`, so its `ScopeMissing` and `VarUsed` codes are gone. The sniff no longer extends
   `PSR2.Classes.PropertyDeclaration`, so the codes the ruleset excluded from it are gone too: `Multiple`, `Underscore`,
   `StaticBeforeVisibility`, `ReadonlyBeforeVisibility`, `FinalAfterVisibility`, `AbstractAfterVisibility` and
@@ -1031,7 +1031,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `Squiz.WhiteSpace.OperatorSpacing` and `SlevomatCodingStandard.Arrays.MultiLineArrayEndBracketPlacement`. Run
   `phpcbf` to reformat existing code. Update any `phpcs:ignore` comments or `<exclude>` rules that name one of the old
   sniff's codes, such as `ListShouldBeSingleLine`.
-- **`PERCS31.Classes.PropertyDeclaration.LeadingUnderscore` replaces the `Underscore` warning, as an error, and covers
+- **`PERCS31.NamingConventions.ValidPropertyName.LeadingUnderscore` replaces the `Underscore` warning, as an error, and covers
   promoted constructor parameters (breaking).** A property named like `$_name` was a warning, and a promoted one wasn't
   reported at all. PER Coding Style 3.1 says property names must not start with a single underscore, so a double one, as
   in `$__name`, passes, as it does on a method and, in `PERCS31.NamingConventions.ValidConstantName`, a constant. Every
@@ -1114,7 +1114,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `#[Attribute, Deprecated]`, are now allowed, as PER Coding Style 3.1 allows them.
 - **`SlevomatCodingStandard.Functions.DisallowEmptyFunction`.** It required a comment in an empty function body, so PER
   Coding Style 3.1's recommended `public function reset(): void {}` was an error.
-- **Seven `PERCS31.Classes.PropertyDeclaration` error codes, which duplicated Slevomat sniffs already in the standard.**
+- **Seven `PERCS31.NamingConventions.ValidPropertyName` error codes, which duplicated Slevomat sniffs already in the standard.**
   Each case is still reported, and fixed, by the Slevomat sniff. Remove any references to the old codes:
   - `Multiple`, now reported by `SlevomatCodingStandard.Classes.DisallowMultiPropertyDefinition`.
   - `SpacingAfterType`, `AvizKeywordOrder`, `StaticBeforeVisibility`, `ReadonlyBeforeVisibility`, `FinalAfterVisibility`

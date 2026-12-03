@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PERCS31\Sniffs\Classes;
+namespace PERCS31\Sniffs\NamingConventions;
 
 use Exception;
 use PERCS31\Helpers\PropertyHookHelper;
@@ -24,6 +24,7 @@ use PHP_CodeSniffer\Util\Tokens;
  *   PSR2.Methods.MethodDeclaration reads the same rule that way for methods. PSR2's Underscore warning can't skip
  *   it.
  * - It checks every property in a statement that declares several, as in `public $a, $_b;`.
+ * - It's named for what it checks, a property's name, as the declaration's other checks are made by other sniffs.
  * - It leaves out PSR2's checks that other sniffs make: a property's visibility and `var`, by
  *   PERCS31.Classes.MemberVisibility, modifier order and the space between the type and the name, by
  *   SlevomatCodingStandard.Classes.PropertyDeclaration, and several properties in one statement, by
@@ -32,7 +33,7 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * `get` before `set` in a property's hooks is checked by PERCS31.Classes.PropertyHooks.
  */
-class PropertyDeclarationSniff extends AbstractVariableSniff
+class ValidPropertyNameSniff extends AbstractVariableSniff
 {
     /**
      * The error codes this sniff reports.

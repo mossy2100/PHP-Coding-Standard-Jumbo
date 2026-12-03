@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PERCS31\Tests\Classes;
+namespace PERCS31\Tests\NamingConventions;
 
 use PHP_CodeSniffer\Tests\Standards\AbstractSniffTestCase;
 
 /**
- * Unit tests for PERCS31.Classes.PropertyDeclaration sniff.
+ * Unit tests for PERCS31.NamingConventions.ValidPropertyName sniff.
  */
-class PropertyDeclarationUnitTest extends AbstractSniffTestCase
+class ValidPropertyNameUnitTest extends AbstractSniffTestCase
 {
     /**
      * Returns the lines where errors should occur.
@@ -19,9 +19,9 @@ class PropertyDeclarationUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(string $testFile = ''): array
     {
-        // PropertyDeclarationUnitTest.1.inc is a live-coding case with an unterminated property, which must produce no
+        // ValidPropertyNameUnitTest.1.inc is a live-coding case with an unterminated property, which must produce no
         // errors.
-        if ($testFile !== 'PropertyDeclarationUnitTest.inc') {
+        if ($testFile !== 'ValidPropertyNameUnitTest.inc') {
             return [];
         }
 

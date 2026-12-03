@@ -90,16 +90,16 @@ Squiz's own convention.
 Two sniffs check variable and property names between them. "Variable or parameter" covers function and method
 parameters, local variables, closure and arrow function parameters, `foreach` variables, and global variables.
 
-| Name                                                            | camelCase | Leading underscore                              |
-| --------------------------------------------------------------- | --------- | ----------------------------------------------- |
-| Property: any visibility, static, or promoted                   | Error     | Error, by `PERCS31.Classes.PropertyDeclaration` |
-| Variable or parameter inside a class, enum, trait, or interface | Error     | Warning                                         |
-| Variable or parameter anywhere else                             | Error     | Error                                           |
-| Superglobal, such as `$_GET`                                    | Allowed   | Allowed                                         |
+| Name                                                            | camelCase | Leading underscore                                      |
+| --------------------------------------------------------------- | --------- | ------------------------------------------------------- |
+| Property: any visibility, static, or promoted                   | Error     | Error, by `PERCS31.NamingConventions.ValidPropertyName` |
+| Variable or parameter inside a class, enum, trait, or interface | Error     | Warning                                                 |
+| Variable or parameter anywhere else                             | Error     | Error                                                   |
+| Superglobal, such as `$_GET`                                    | Allowed   | Allowed                                                 |
 
 Everything but a property's leading underscore is this sniff's. A property's is
-[`PERCS31.Classes.PropertyDeclaration`](../PERCS31/Classes.md#percs31classespropertydeclaration)'s, as PER Coding Style
-says property names MUST NOT start with one. An acronym in any of these names, such as `$userID`, gets a warning from
+[`PERCS31.NamingConventions.ValidPropertyName`](../PERCS31/NamingConventions.md#percs31namingconventionsvalidpropertyname)'s, as PER Coding Style says property names MUST NOT start with one.
+An acronym in any of these names, such as `$userID`, gets a warning from
 [`PERCS31.NamingConventions.AcronymCasing`](../PERCS31/NamingConventions.md#percs31namingconventionsacronymcasing).
 
 ### The Fix

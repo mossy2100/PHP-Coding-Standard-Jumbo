@@ -24,7 +24,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * Squiz's PublicHasUnderscore and PrivateNoUnderscore codes are gone, as Jumbo left them out. Squiz strips a leading
  * underscore inside a class before checking camel caps, as its own convention prefixes private members with one. So a
  * variable or parameter there with one, whose rest is camel caps, is a warning, as Underscore. A property's leading
- * underscore is PERCS31.Classes.PropertyDeclaration's.
+ * underscore is PERCS31.NamingConventions.ValidPropertyName's.
  *
  * A local variable is renamed throughout its function, as all its uses are there: `$user_name` becomes `$userName`,
  * `$HTTP_CODE` becomes `$httpCode`, and `$_local` becomes `$local`. All of these must hold:

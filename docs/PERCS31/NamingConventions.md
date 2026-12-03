@@ -1,9 +1,8 @@
 # PERCS31: Naming Conventions
 
-The sniffs for the names of classes, constants, and enum cases, and for acronyms in any name. A method's name is checked
-by [`PSR1.Methods.CamelCapsMethodName`](Functions.md#psr1methodscamelcapsmethodname), and a property's leading
-underscore by [`PERCS31.Classes.PropertyDeclaration`](Classes.md#percs31classespropertydeclaration). PER Coding Style has
-no rule for the case of a variable, function, or property name, so PERCS31 doesn't check one.
+The sniffs for the names of classes, constants, enum cases, and properties, and for acronyms in any name. A method's
+name is checked by [`PSR1.Methods.CamelCapsMethodName`](Functions.md#psr1methodscamelcapsmethodname). PER Coding Style
+has no rule for the case of a variable, function, or property name, so PERCS31 doesn't check one.
 
 PascalCase, on this page, is as the [Judgement Calls](JudgementCalls.md#pascalcase-psr-1) define it: a
 capital first letter, only letters and digits, and at least one lower-case letter. So a name with no lower-case letter,
@@ -269,3 +268,49 @@ enum Suit
 **Codes:**
 
 - `NotPascalCase`: a case name not in PascalCase.
+
+---
+
+## PERCS31.NamingConventions.ValidPropertyName
+
+- **From:** PERCS31, new. It replaces `PSR2.Classes.PropertyDeclaration`.
+- **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants):
+  "Property or constant names MUST NOT be prefixed with a single underscore"
+- **Fixable:** no, as renaming a property breaks the code that uses it.
+
+Disallows a leading underscore on a property's name. Every property in a statement that declares several is checked.
+
+The PSR-2 sniff read variables in a property hook's body, such as `$value` and `$this`, as property declarations, and
+reported them. It also read a hook list as a second property, and only warned about a leading underscore, which is a
+MUST. This sniff skips hook bodies, reports an error, and checks a promoted constructor parameter too.
+
+Section 4.3 says "a single underscore", so a double one, as in `$__a`, passes, as it does on a method. The PSR-2
+sniff's other checks are made elsewhere: visibility and `var` by
+[`MemberVisibility`](Classes.md#percs31classesmembervisibility), and modifier order, the space after the type, and several
+properties in a statement by Slevomat sniffs.
+
+**Good:**
+
+```php
+class User
+{
+    private string $secret = '';
+
+    public function __construct(private int $id) {}
+}
+```
+
+**Bad:**
+
+```php
+class User
+{
+    private string $_secret = '';
+
+    public function __construct(private int $_id) {}
+}
+```
+
+**Codes:**
+
+- `LeadingUnderscore`: a property name that starts with a single `_`.

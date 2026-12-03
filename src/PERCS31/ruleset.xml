@@ -365,7 +365,7 @@
     </rule>
 
     <!-- Properties: no leading underscore (4.3) -->
-    <rule ref="PERCS31.Classes.PropertyDeclaration"/>
+    <rule ref="PERCS31.NamingConventions.ValidPropertyName"/>
 
     <!-- A visibility on every method, property and constant, fixed by adding public, no var (4.3, 4.4), and private,
          not protected, for a non-public method or constant in an enum (9) -->

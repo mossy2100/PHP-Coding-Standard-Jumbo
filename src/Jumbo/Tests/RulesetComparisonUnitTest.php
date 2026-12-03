@@ -1046,7 +1046,7 @@ class RulesetComparisonUnitTest extends TestCase
 
     /**
      * Test that a leading underscore on a property is an error in both standards, as LeadingUnderscore, not the
-     * warning from PSR-2's sniff, which PERCS31.Classes.PropertyDeclaration replaces.
+     * warning from PSR-2's sniff, which PERCS31.NamingConventions.ValidPropertyName replaces.
      */
     #[DataProvider('standardProvider')]
     public function testPropertyUnderscoreIsAnError(string $standard): void
@@ -1071,7 +1071,7 @@ class RulesetComparisonUnitTest extends TestCase
             unlink($file);
         }
 
-        $this->assertMatchesRegularExpression('/:7:\\d+: error - .*PropertyDeclaration\\.LeadingUnderscore/', $output);
+        $this->assertMatchesRegularExpression('/:7:\\d+: error - .*ValidPropertyName\\.LeadingUnderscore/', $output);
         $this->assertStringNotContainsString('PSR2.Classes.PropertyDeclaration', $output);
     }
 
