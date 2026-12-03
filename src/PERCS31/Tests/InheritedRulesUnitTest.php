@@ -44,6 +44,11 @@ class InheritedRulesUnitTest extends TestCase
             'Universal.UseStatements.LowercaseFunctionConst.NotLowercase',
             'error',
         ],
+        'an import with a leading backslash' => [
+            "<?php\n\nuse \\Foo\\Bar;\n",
+            'Universal.UseStatements.NoLeadingBackslash.LeadingBackslashFound',
+            'error',
+        ],
         'a space inside a DNF type\'s parentheses' => [
             "<?php\n\nfunction a(( A&B )|null \$b): void {}\n",
             'SlevomatCodingStandard.TypeHints.DNFTypeHintFormat.DisallowedWhitespaceInsideParentheses',
@@ -253,8 +258,6 @@ class InheritedRulesUnitTest extends TestCase
         ],
         'new with no parentheses'
             => ["<?php\n\n\$a = new Foo;\n", 'PSR12.Classes.ClassInstantiation.MissingParentheses', 'error'],
-        'an import with a leading backslash'
-            => ["<?php\n\nuse \\Foo\\Bar;\n", 'PSR12.Files.ImportStatement.LeadingSlash', 'error'],
         'a statement on the opening tag\'s line' => ["<?php echo 1;\n", 'PSR12.Files.OpenTag.NotAlone', 'error'],
         'a space before a return type\'s colon'
             => ["<?php\n\nfunction a() : void {}\n", 'PSR12.Functions.ReturnTypeDeclaration.SpaceBeforeColon', 'error'],

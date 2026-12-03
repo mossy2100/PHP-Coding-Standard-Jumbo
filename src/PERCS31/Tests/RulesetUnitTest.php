@@ -622,5 +622,61 @@ class RulesetUnitTest extends TestCase
         $this->assertStringContainsString($error, $result['output']);
     }
 
+    /**
+     * Test that a leading backslash on a later name in an import is reported where the file header isn't checked: in a
+     * file with more than one namespace, and after other code.
+     */
+    public function testLeadingBackslashOutsideHeaderIsReported(): void
+    {
+        $sources = [
+            'two namespaces' => [
+                <<<'PHP'
+                    <?php
+
+                    namespace A {
+                        use B\D, \B\E;
+
+                        foo();
+                    }
+
+                    namespace C {
+                        use B\D, \B\E;
+
+                        bar();
+                    }
+
+                    PHP,
+                ['4:14', '10:14'],
+            ],
+            'after code' => [
+                <<<'PHP'
+                    <?php
+
+                    namespace A;
+
+                    foo();
+
+                    use B\D, \B\E;
+                    use const B\X, \B\Y;
+
+                    PHP,
+                ['7:10', '8:16'],
+            ],
+        ];
+
+        foreach ($sources as $name => [$source, $positions]) {
+            $file = $this->copyToTempFile(null, $source);
+
+            try {
+                $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
+            } finally {
+                unlink($file);
+            }
+
+            preg_match_all('/:(\d+:\d+): error - .*NoLeadingBackslash\.LeadingBackslashFound/', $result['output'], $m);
+            $this->assertSame($positions, $m[1], $name);
+        }
+    }
+
     #endregion
 }

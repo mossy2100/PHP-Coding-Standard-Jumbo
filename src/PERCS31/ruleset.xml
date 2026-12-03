@@ -35,6 +35,8 @@
         <!-- Replaced by a PERCS31 version that allows <?php declare(strict_types=1) ?> on the first line of a file with
              markup (3) -->
         <exclude name="PSR12.Files.FileHeader"/>
+        <!-- Replaced by Universal.UseStatements.NoLeadingBackslash, which checks every name, not only the first (3) -->
+        <exclude name="PSR12.Files.ImportStatement"/>
         <!-- Replaced by a PERCS31 version that accepts a declare statement with several directives (3) -->
         <exclude name="PSR12.Files.DeclareStatement"/>
         <!-- Replaced by a PERCS31 version without PSR-12's rules for a multi-line foreach or match (5.2, 5.5) -->
@@ -195,6 +197,9 @@
 
     <!-- One space after use, function and const, and each side of as, in an import (3) -->
     <rule ref="Universal.UseStatements.KeywordSpacing"/>
+
+    <!-- No leading backslash on any name in an import, wherever the statement is (3) -->
+    <rule ref="Universal.UseStatements.NoLeadingBackslash"/>
 
     <!-- A warning for an acronym in capitals in a name, as it's RECOMMENDED to write it like a word (2.7) -->
     <rule ref="PERCS31.NamingConventions.AcronymCasing"/>

@@ -112,6 +112,39 @@ use CONST Vendor\Package\LIMIT;
 
 ---
 
+## Universal.UseStatements.NoLeadingBackslash
+
+- **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
+- **PER-CS:** [Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements):
+  "Import statements MUST never begin with a leading backslash, as imported names are always resolved from the
+  namespace root."
+- **Fixable:** yes
+
+Disallows a `\` at the start of any name in an import, including each name after a comma, wherever the statement is in
+the file. A trait's `use` and a closure's `use` aren't checked.
+
+**Good:**
+
+```php
+use Vendor\Package\ClassA, Vendor\Package\ClassB;
+
+use function Vendor\Package\helper;
+```
+
+**Bad:**
+
+```php
+use \Vendor\Package\ClassA, \Vendor\Package\ClassB;
+
+use function \Vendor\Package\helper;
+```
+
+**Codes:**
+
+- `LeadingBackslashFound`: a `\` at the start of a name in an import.
+
+---
+
 ## PERCS31.Namespaces.CompoundNamespaceLayout
 
 - **From:** PERCS31, new

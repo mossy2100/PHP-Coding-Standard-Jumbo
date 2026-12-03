@@ -104,35 +104,6 @@ Requires a file to end with exactly one line break, after its last line, with no
 
 ---
 
-## PSR12.Files.ImportStatement
-
-- **From:** PHP_CodeSniffer, PSR-12 standard
-- **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements):
-  "Import statements MUST never begin with a leading backslash as they must always be fully qualified"
-- **Fixable:** yes
-
-Disallows a `\` at the start of an import statement's name. An import's name is always fully qualified, so the `\` adds
-nothing. This sniff checks a statement's first name only, so
-[`PERCS31.Files.FileHeader`](#percs31filesfileheader) checks the rest, as in `use A, \B;`.
-
-**Good:**
-
-```php
-use Vendor\Package\Thing;
-```
-
-**Bad:**
-
-```php
-use \Vendor\Package\Thing;
-```
-
-**Codes:**
-
-- `LeadingSlash`: a `\` at the start of an import's first name.
-
----
-
 ## PSR12.Files.OpenTag
 
 - **From:** PHP_CodeSniffer, PSR-12 standard
@@ -339,8 +310,6 @@ The PSR-12 sniff makes these checks. The subclass fixes how it reads a header in
 
 - **Several names in one statement,** as in `use A, B;`. The PSR-12 sniff ended a statement at its first comma, so it
   asked for a blank line before `B`. Section 3 doesn't forbid it, so the subclass reads the statement to its `;`.
-- **A leading `\` on a later name,** as in `use A, \B;`, is reported and removed, as `LeadingSlash`.
-  `PSR12.Files.ImportStatement` only checks the first name.
 - **An import after the rest of the code** is reported, as `ImportAfterCode`. Section 3 puts the imports first, and
   says that in a file with markup they MUST be at the top. A file with more than one namespace is skipped, as each
   namespace has its own imports.
@@ -428,7 +397,6 @@ use Vendor\Package\Late;
 - `IncorrectOrder`: blocks out of order.
 - `IncorrectGrouping`: an import apart from the others of its kind.
 - `HeaderPosition`: a header that doesn't start the file.
-- `LeadingSlash`: a `\` at the start of an import's later name.
 - `ImportAfterCode`: an import after the rest of the code.
 - `StrictTypesNotOnFirstLine`: a `strict_types` declaration in a file with markup, not on the first line.
 

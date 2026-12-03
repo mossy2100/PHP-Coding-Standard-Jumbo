@@ -100,6 +100,8 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
   directives, such as `declare(ticks=1,strict_types=1);`, or a string value, such as `declare(encoding='UTF-8');`.
 - **PSR12.Files.FileHeader**, by [`PERCS31.Files.FileHeader`](Files.md#percs31filesfileheader), which allows `<?php declare(strict_types=1) ?>` on the
   first line of a file with markup.
+- **PSR12.Files.ImportStatement**, by [`Universal.UseStatements.NoLeadingBackslash`](Namespaces.md#universalusestatementsnoleadingbackslash), which checks every
+  name in an import, not only the first, wherever the statement is.
 - **PSR12.Functions.NullableTypeDeclaration**, by [`PERCS31.Functions.NullableTypeDeclaration`](Functions.md#percs31functionsnullabletypedeclaration), which also checks a `set`
   hook's parameter.
 - **PSR12.Operators.OperatorSpacing**, by [`PERCS31.Operators.OperatorSpacing`](Operators.md#percs31operatorsoperatorspacing), which also covers the pipe operator `|>`.

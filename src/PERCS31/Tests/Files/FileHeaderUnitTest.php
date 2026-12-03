@@ -97,12 +97,6 @@ class FileHeaderUnitTest extends AbstractSniffTestCase
             return [3 => 1];
         }
 
-        if ($testFile === 'FileHeaderUnitTest.41.inc') {
-            // A leading backslash on a name after the first in a use statement, which PSR12.Files.ImportStatement
-            // doesn't check. A compound namespace's names can't have one.
-            return [7 => 1, 10 => 1];
-        }
-
         if ($testFile === 'FileHeaderUnitTest.39.inc') {
             // A docblock with a description after a declare statement, before code that isn't a declaration, is the
             // file docblock out of order.
