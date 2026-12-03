@@ -888,8 +888,8 @@ if (isset($a) && isset($b)) {
 - **Fixable:** mostly: all but `MaskedCatch`, unless a comment is in the code the fix would remove
 
 Requires code that does nothing to be removed. `$this` is never null, the `b` prefix has done nothing since PHP 6 was
-dropped, braces don't make a scope in PHP, a function returns at its end anyway, and an earlier `catch` takes a masked
-type first.
+dropped, braces don't make a scope in PHP, a function returns at its end anyway, an earlier `catch` takes a masked type
+first, and `echo`, `print`, and `<?=` convert their arguments to strings.
 
 - **Braces:** a block that isn't a control structure's, function's, or class's, including one inside a `case` body,
   followed by more of it. Braces that wrap a whole `case` body are
@@ -903,6 +903,10 @@ type first.
   declares the rest. It isn't fixed, as its code was usually meant to run, with the catches in the wrong order, so a
   person decides whether to reorder or remove them. It replaces `SlevomatCodingStandard.Exceptions.DeadCatch`, which
   only finds a `catch` after one for `Throwable`.
+- **A string conversion:** a `(string)` cast or `->__toString()` call around a whole argument of `echo`, `print`, or
+  `<?=`, as in `echo (string) $total;`. One in a concatenation is left to
+  [`PERCS31.Formatting.ExpressionFormat`](../PERCS31/Formatting.md#percs31formattingexpressionformat), which drops it as
+  part of rewriting the string.
 
 **Good:**
 
@@ -935,3 +939,4 @@ try {
 - `UnneededBraces`: braces around a block on its own.
 - `UselessReturn`: `return;` at the end of a function.
 - `MaskedCatch`: a type in a `catch` that an earlier `catch` already catches. Not fixed.
+- `UnneededStringConversion`: a `(string)` or `->__toString()` around an argument of `echo`, `print`, or `<?=`.

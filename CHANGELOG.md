@@ -648,10 +648,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **String expressions, in Jumbo (breaking).** `PERCS31.Formatting.ExpressionFormat` has a new
   `reflowStringExpressions` property, on in Jumbo. It rewrites a chain of `.` operations as the fewest strings it can
   be, interpolating variables, property reads and method calls, so `'Hello, ' . $name . '!'` becomes `"Hello, $name!"`.
-  It drops `(string)` and `->__toString()` where they're redundant, and grouping parentheses around what becomes one
+  It drops `(string)` and `->__toString()` in a concatenation, and grouping parentheses around what becomes one
   string. A string too long for its line is split, after the last space that fits where it can, and a piece that's
-  just a variable is written without quotes. Reported as `IncorrectStringFormat`, and a redundant conversion in `echo`,
-  `print` or `<?=` as `UnnecessaryStringConversion`. Auto-fixable.
+  just a variable is written without quotes. Reported as `IncorrectStringFormat`. Auto-fixable.
 - **`Jumbo.Strings.InterpolatedVariables` (breaking).** Checks variables interpolated in double-quoted strings and
   heredocs. Requires braces around each one, so `"Hi $name"` becomes `"Hi {$name}"`, and `"$row[id]"` becomes
   `"{$row['id']}"` (`MissingBraces`). Removes the quotes around a string that's just one variable where it's converted
@@ -758,7 +757,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `while ($a)` and `while (true)`. It replaces `Generic.CodeAnalysis.ForLoopShouldBeWhileLoop`, which only warned.
 - **Code that does nothing, in Jumbo (breaking).** The new `Jumbo.PHP.RemoveUselessCode` reports `$this?->`
   (`NullsafeThis`), the `b` prefix on a string (`BinaryString`), braces around a block on its own (`UnneededBraces`),
-  and `return;` at the end of a function (`UselessReturn`), all auto-fixable, unless a comment is in the way. It also
+  `return;` at the end of a function (`UselessReturn`), and a `(string)` or `->__toString()` around an argument of
+  `echo`, `print` or `<?=` (`UnneededStringConversion`), all auto-fixable, unless a comment is in the way. It also
   reports a type in a `catch` that an earlier `catch` already catches (`MaskedCatch`), not fixed: after `Throwable`,
   the same class twice, or a subclass after one of PHP's own parent classes, alone or in a union. It replaces
   `SlevomatCodingStandard.Exceptions.DeadCatch`, which only finds a `catch` after one for `Throwable`.

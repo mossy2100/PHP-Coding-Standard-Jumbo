@@ -10,7 +10,6 @@ use PERCS31\Helpers\ExpressionParser;
 use PERCS31\Helpers\FixerHelper;
 use PERCS31\Helpers\LayoutHelper;
 use PERCS31\Helpers\OperatorHelper;
-use PERCS31\Helpers\StringConversionHelper;
 use PERCS31\Helpers\StringHelper;
 use PERCS31\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
@@ -70,7 +69,6 @@ class ExpressionFormatSniff implements Sniff
     public const string CODE_TOO_LONG = 'TooLong';
     public const string CODE_INCORRECT_STRING_FORMAT = 'IncorrectStringFormat';
     public const string CODE_USE_HEREDOC = 'UseHeredoc';
-    public const string CODE_UNNECESSARY_STRING_CONVERSION = 'UnnecessaryStringConversion';
 
     /**
      * Tokens after which an expression on one line that's too long may be split.
@@ -200,10 +198,6 @@ class ExpressionFormatSniff implements Sniff
         }
 
         if (in_array($code, [T_ECHO, T_PRINT, T_OPEN_TAG_WITH_ECHO], true)) {
-            if ($this->reflowStringExpressions) {
-                StringConversionHelper::process($phpcsFile, $stackPtr, self::CODE_UNNECESSARY_STRING_CONVERSION);
-            }
-
             // An `echo` with several values is laid out as a list, from its first value.
             $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
             $value = $code === T_ECHO && $first !== false ? ExpressionHelper::findExpression($phpcsFile, $first) : null;

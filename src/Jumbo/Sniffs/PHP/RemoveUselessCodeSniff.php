@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\PHP;
 
+use PERCS31\Helpers\ExpressionHelper;
+use PERCS31\Helpers\ExpressionNode;
+use PERCS31\Helpers\ExpressionParser;
 use PERCS31\Helpers\FixerHelper;
 use PERCS31\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
@@ -29,6 +32,9 @@ use SlevomatCodingStandard\Helpers\CatchHelper;
  *   `catch` can never run. It isn't fixed, as the code was usually meant to run, and the catches put in the wrong
  *   order: a person decides whether to reorder or remove them. It replaces SlevomatCodingStandard.Exceptions.DeadCatch,
  *   which only finds a `catch` after one for `Throwable`.
+ * - UnneededStringConversion: a `(string)` cast or `->__toString()` call around a whole argument of `echo`, `print`
+ *   or `<?=`, which convert their arguments to strings anyway. One in a concatenation is left to
+ *   PERCS31.Formatting.ExpressionFormat, as part of rewriting the string expression.
  *
  * A fix never deletes a comment: where one is in the code a fix would remove, it's reported, not fixed.
  */
@@ -42,6 +48,7 @@ class RemoveUselessCodeSniff implements Sniff
     public const string CODE_UNNEEDED_BRACES = 'UnneededBraces';
     public const string CODE_USELESS_RETURN = 'UselessReturn';
     public const string CODE_MASKED_CATCH = 'MaskedCatch';
+    public const string CODE_UNNEEDED_STRING_CONVERSION = 'UnneededStringConversion';
 
     /**
      * The tokens a statement can start after.
@@ -75,6 +82,9 @@ class RemoveUselessCodeSniff implements Sniff
             T_OPEN_CURLY_BRACKET,
             T_RETURN,
             T_TRY,
+            T_ECHO,
+            T_PRINT,
+            T_OPEN_TAG_WITH_ECHO,
         ];
     }
 
@@ -91,6 +101,7 @@ class RemoveUselessCodeSniff implements Sniff
             T_OPEN_CURLY_BRACKET => self::checkBraces($phpcsFile, $stackPtr),
             T_RETURN => self::checkReturn($phpcsFile, $stackPtr),
             T_TRY => self::checkCatches($phpcsFile, $stackPtr),
+            T_ECHO, T_PRINT, T_OPEN_TAG_WITH_ECHO => self::checkStringConversions($phpcsFile, $stackPtr),
             default => self::checkBinaryString($phpcsFile, $stackPtr),
         };
     }
@@ -316,5 +327,80 @@ class RemoveUselessCodeSniff implements Sniff
         }
 
         return new ReflectionClass($name)->isInternal();
+    }
+
+    /**
+     * Check each argument of `echo`, `print` or `<?=` for a `(string)` cast or `->__toString()` call, which isn't
+     * needed, as they convert their arguments to strings.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the keyword or tag.
+     */
+    private static function checkStringConversions(File $phpcsFile, int $stackPtr): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $ptr = $stackPtr;
+        do {
+            $argument = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($ptr + 1), null, true);
+            $region = $argument === false ? null : ExpressionHelper::findExpression($phpcsFile, $argument);
+            if ($region === null) {
+                return;
+            }
+
+            [$start, $end, , $after] = $region;
+            $node = ExpressionParser::parse($phpcsFile, $start, $end);
+            if ($node !== null && $node->kind !== ExpressionNode::LEVEL) {
+                self::checkStringConversion($phpcsFile, $stackPtr, $start, $end);
+            }
+
+            $ptr = $after;
+        } while ($tokens[$stackPtr]['code'] !== T_PRINT && ($tokens[$ptr]['code'] ?? null) === T_COMMA);
+    }
+
+    /**
+     * Report a `(string)` cast or `->__toString()` call around a whole argument of `echo`, `print` or `<?=`, and fix it
+     * by removing the conversion. The cast's whitespace goes with it, up to the next token, so a comment after it
+     * stays.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $keyword The position of the keyword or tag.
+     * @param int $start The position of the argument's first token.
+     * @param int $end The position of its last token.
+     */
+    private static function checkStringConversion(File $phpcsFile, int $keyword, int $start, int $end): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $from = null;
+        $to = null;
+        if ($tokens[$start]['code'] === T_STRING_CAST && $start < $end) {
+            $from = $start;
+            $to = (int) $phpcsFile->findNext(T_WHITESPACE, ($start + 1), null, true) - 1;
+        } elseif (
+            ($end - 4) >= $start && $tokens[$end]['code'] === T_CLOSE_PARENTHESIS
+            && $tokens[($end - 1)]['code'] === T_OPEN_PARENTHESIS && $tokens[($end - 2)]['code'] === T_STRING
+            && strtolower($tokens[($end - 2)]['content']) === '__tostring'
+            && $tokens[($end - 3)]['code'] === T_OBJECT_OPERATOR
+        ) {
+            $from = $end - 3;
+            $to = $end;
+        }
+
+        if ($from === null) {
+            return;
+        }
+
+        $keywordName
+            = $tokens[$keyword]['code'] === T_OPEN_TAG_WITH_ECHO ? '<?=' : strtolower($tokens[$keyword]['content']);
+        $error = 'The string conversion isn\'t needed, as %s converts its arguments to strings';
+        if (!$phpcsFile->addFixableError($error, $from, self::CODE_UNNEEDED_STRING_CONVERSION, [$keywordName])) {
+            return;
+        }
+
+        $phpcsFile->fixer->beginChangeset();
+        for ($i = $from; $i <= $to; $i++) {
+            $phpcsFile->fixer->replaceToken($i, '');
+        }
+
+        $phpcsFile->fixer->endChangeset();
     }
 }

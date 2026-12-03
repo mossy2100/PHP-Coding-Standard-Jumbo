@@ -138,3 +138,17 @@ try {
 } catch (\App\NotFound $e) {
     log3($e);
 }
+
+// UnneededStringConversion: around a whole argument of echo, print or <?=, and with a comment after the cast, which
+// stays.
+echo $x;
+echo $x, $y;
+print foo();
+echo /* Why. */ $x;
+
+// Allowed: a conversion in a concatenation, which PERCS31.Formatting.ExpressionFormat removes, and a comment in the
+// call.
+echo (string) $a . 'b';
+echo $x->/* Why. */__toString();
+?>
+<?= $total ?>

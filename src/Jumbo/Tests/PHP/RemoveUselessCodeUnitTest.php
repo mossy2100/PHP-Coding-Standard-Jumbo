@@ -50,6 +50,12 @@ class RemoveUselessCodeUnitTest extends AbstractSniffTestCase
             122 => 1,
             124 => 1,
             132 => 1,
+            // String conversions: in echo, two in one echo, in print, with a comment after the cast, and in <?=.
+            149 => 1,
+            150 => 2,
+            151 => 1,
+            152 => 1,
+            159 => 1,
         ];
     }
 

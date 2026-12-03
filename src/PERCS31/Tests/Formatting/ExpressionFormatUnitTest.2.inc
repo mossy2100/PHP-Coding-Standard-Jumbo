@@ -65,13 +65,5 @@ $result = $n < 0
     : $monkeys->monkeyNames();
 $result = $cachedValueFromSomewhere ?? 'Some long message about the ' . $thing . ' that goes on and on and on past the limit of the line';
 
-// Invalid: a string conversion that echo, print or <?= does already.
-echo (string) $x;
-echo $x->__toString(), (string) $y;
-print (string) foo();
-?>
-<?= (string) $total ?>
-<?php
-
 // phpcs:set PERCS31.Formatting.ExpressionFormat reflowStringExpressions false
 // phpcs:set PERCS31.Formatting.ExpressionFormat strict false

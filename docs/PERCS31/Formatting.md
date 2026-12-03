@@ -417,8 +417,9 @@ then laid out. A string expression is a chain of `.` operations, a string litera
 - Text is merged: `'cat ' . 'dog'` becomes `'cat dog'`.
 - A variable, with any property reads, nullsafe property reads, method calls, or array accesses, is interpolated:
   `'Age: ' . $user->age` becomes `"Age: $user->age"`. It gets braces where it needs them, as in `"{$d}km"`.
-- `(string)` and `->__toString()` are dropped where the value is converted to a string anyway: in a concatenation, and
-  around a whole argument of `echo`, `print`, or `<?=`.
+- `(string)` and `->__toString()` are dropped in a concatenation, where the value is converted to a string anyway.
+  Around a whole argument of `echo`, `print`, or `<?=`, Jumbo reports them with
+  [`Jumbo.PHP.RemoveUselessCode`](../Jumbo/PHP.md#jumbophpremoveuselesscode).
 - A decimal integer is merged as text. Anything else stays an operand of `.`: a call, a constant, a static property,
   arithmetic, a float, a ternary, and the like.
 - Grouping parentheses are dropped around a concatenation inside a concatenation, and around anything that becomes one
@@ -511,8 +512,6 @@ $total = $price
 
 $message = 'Hello, ' . $name . '!';
 
-echo (string) $total;
-
 $labels = [
     'description' => 'A long description that fits on a line of its own, so the line breaks before its => to put it '
         . 'there.',
@@ -527,8 +526,6 @@ $labels = [
 - `IncorrectStringFormat`: a string expression not written or laid out as above. Only with `reflowStringExpressions`.
 - `UseHeredoc`: a string with two or more line breaks that doesn't fit, not written as a heredoc. Only with
   `reflowStringExpressions`.
-- `UnnecessaryStringConversion`: a `(string)` or `->__toString()` around an argument of `echo`, `print`, or `<?=`.
-  Only with `reflowStringExpressions`.
 
 **Settings:**
 
