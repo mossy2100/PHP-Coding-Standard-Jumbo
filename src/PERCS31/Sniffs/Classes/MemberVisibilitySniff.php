@@ -27,6 +27,8 @@ use PHPCSUtils\Utils\Scopes;
  * - ConstantMissing: section 4.3 says "Visibility MUST be declared on all constants". This covers a constant in a
  *   class, interface, trait or enum. An enum case and a global constant can't have one. It replaces
  *   PSR12.Properties.ConstantVisibility, which only gives a warning, and has no fix.
+ *   SlevomatCodingStandard.Classes.ClassConstantVisibility reports the same, with the same fix, but the check is kept
+ *   here so one sniff covers every member's visibility.
  * - EnumProtected: section 9 says non-public methods and constants in an enum MUST use `private` instead of
  *   `protected`, as enums don't support inheritance. The fix swaps the keyword, which doesn't change behaviour, since
  *   nothing can extend an enum. It also removes `final` if present, as PHP warns that a private method can't be final,

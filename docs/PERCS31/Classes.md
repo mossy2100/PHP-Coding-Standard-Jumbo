@@ -658,8 +658,10 @@ The fix adds `public`, which is PHP's default, after `final` or `abstract`, as s
 is removed, as PHP rejects a final private constant.
 
 It replaces four inherited checks, none of which can be fixed: `Squiz.Scope.MethodScope`,
-`PSR12.Properties.ConstantVisibility`, which was only a warning, and `PSR2.Classes.PropertyDeclaration`'s
-`ScopeMissing` and `VarUsed`, which missed a promoted constructor parameter.
+`PSR12.Properties.ConstantVisibility`, which was only a warning, and `PSR2.Classes.PropertyDeclaration`'s `ScopeMissing`
+and `VarUsed`, which missed a promoted constructor parameter. `SlevomatCodingStandard.Classes.ClassConstantVisibility`
+reports a constant the same way, with the same fix, but the check is kept here so one sniff covers every member's
+visibility.
 
 **Good:**
 
