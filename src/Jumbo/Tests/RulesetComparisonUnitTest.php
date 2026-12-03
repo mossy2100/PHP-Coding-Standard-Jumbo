@@ -392,7 +392,7 @@ class RulesetComparisonUnitTest extends TestCase
 
         $this->assertStringNotContainsString(':7:', $per);
         $this->assertStringContainsString(':13:1: error', $per);
-        $this->assertStringContainsString(':7:16: error', $jumbo);
+        $this->assertStringContainsString(':8:1: error', $jumbo);
     }
 
     /**

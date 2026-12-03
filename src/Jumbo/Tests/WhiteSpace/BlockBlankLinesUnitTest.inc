@@ -71,3 +71,15 @@ class Invalid
 
     }
 }
+
+// An anonymous class: empty, then laid out well, then with a blank line after its opening brace. The one before its
+// closing brace is PSR12.Classes.AnonClassDeclaration's.
+$empty = new class {};
+$good = new class {
+    public int $a = 1;
+};
+$bad = new class {
+
+    public int $a = 1;
+
+};

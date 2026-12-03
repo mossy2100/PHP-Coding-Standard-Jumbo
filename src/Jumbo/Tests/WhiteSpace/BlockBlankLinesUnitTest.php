@@ -34,6 +34,8 @@ class BlockBlankLinesUnitTest extends AbstractSniffTestCase
             // A hook list with a short hook.
             69 => 1,
             71 => 1,
+            // An anonymous class.
+            82 => 1,
         ];
     }
 

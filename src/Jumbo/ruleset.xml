@@ -234,13 +234,6 @@
         </properties>
     </rule>
     <rule ref="SlevomatCodingStandard.Classes.DisallowStringExpressionPropertyFetch"/>
-    <!-- Replaced by Jumbo.Classes.EmptyLinesAroundClassBraces, which allows an empty body as {} -->
-    <rule ref="Jumbo.Classes.EmptyLinesAroundClassBraces">
-        <properties>
-            <property name="linesCountAfterOpeningBrace" value="0"/>
-            <property name="linesCountBeforeClosingBrace" value="0"/>
-        </properties>
-    </rule>
     <rule ref="SlevomatCodingStandard.Classes.MethodSpacing"/>
     <rule ref="SlevomatCodingStandard.Classes.ModernClassNameReference"/>
     <rule ref="SlevomatCodingStandard.Classes.RequireSelfReference"/>

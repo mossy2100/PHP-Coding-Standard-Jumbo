@@ -997,8 +997,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **An empty class or function body can be `{}` (breaking).** `PSR2.Classes.ClassDeclaration`,
   `Squiz.Functions.MultiLineFunctionDeclaration`, `Squiz.WhiteSpace.ScopeClosingBrace` and
   `SlevomatCodingStandard.Classes.EmptyLinesAroundClassBraces` rejected it. Each is replaced by a version that allows
-  it, e.g. `PERCS31.Classes.ClassDeclaration`, or `Jumbo.Classes.EmptyLinesAroundClassBraces` for the Slevomat one, so
-  their error codes change prefix. Update any `phpcs:ignore` comments or `<exclude>` rules that name them.
+  it, e.g. `PERCS31.Classes.ClassDeclaration`, or removed, as the Slevomat one is (see Removed), so their error codes
+  change prefix. Update any `phpcs:ignore` comments or `<exclude>` rules that name them.
 - **No space after `fn` (breaking).** Arrow functions are now written `fn($x) => $x`, not `fn ($x) => $x`, as PER Coding
   Style 3.1 requires. Run `phpcbf` to reformat.
 - **`null` must be last in a union type (breaking).** `int|null` and `null|int|string` are now errors, as PER Coding
@@ -1040,6 +1040,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `return` or in a `global` list. It also no longer joins `$a = $b && (` onto one line before a multi-line group.
 
 ### Removed
+
+- **`SlevomatCodingStandard.Classes.EmptyLinesAroundClassBraces`, in Jumbo.** `PERCS31.Classes.ClassDeclaration`
+  reports the same blank lines inside a class's braces, `Jumbo.WhiteSpace.BlockBlankLines` now reports one after an
+  anonymous class's opening brace, and `PSR12.Classes.AnonClassDeclaration` already reported one before its closing
+  brace. Update any `phpcs:ignore` comments or `<exclude>` rules that name it.
 
 - **`SlevomatCodingStandard.Commenting.DeprecatedAnnotationDeclaration`, from Jumbo.** A `@deprecated` tag no longer
   needs a description.

@@ -11,12 +11,14 @@ use PHP_CodeSniffer\Sniffs\Sniff;
 
 /**
  * Disallows a blank line straight after the opening brace, or straight before the closing brace, of a block declare, a
- * property's hook list and a hook's body.
+ * property's hook list and a hook's body, and straight after an anonymous class's opening brace.
  *
  * PER Coding Style 3.1 only rules these blank lines out for a class (4.1) and a control structure (5), and the end of
- * a function's body (4.4, 7). It has no rule for a block declare, or for a property hook, so PERCS31 allows them, as
- * section 2.3 allows a blank line wherever nothing forbids one. This is an extra rule, so that every block in braces
- * starts and ends the same way. A blank line between two statements, or between two hooks, isn't reported.
+ * a function's body (4.4, 7). It has no rule for a block declare or a property hook, and section 8 gives an anonymous
+ * class the closure rules, which have none for these lines, so PERCS31 allows them, as section 2.3 allows a blank line
+ * wherever nothing forbids one. This is an extra rule, so that every block in braces starts and ends the same way. A
+ * blank line between two statements, or between two hooks, isn't reported. PSR12.Classes.AnonClassDeclaration already
+ * reports a blank line before an anonymous class's closing brace, as CloseBraceAfterBody.
  *
  * No inherited sniff covers these blocks. Squiz.WhiteSpace.ControlStructureSpacing has a fixed list of control
  * structures, without `declare`, and PHP_CodeSniffer's tokenizer doesn't give a property hook's braces a scope. The
@@ -53,18 +55,22 @@ class BlockBlankLinesSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         foreach (PropertyHookHelper::findHookScopes($phpcsFile) as $opener => $closer) {
-            self::checkBlock($phpcsFile, $opener, $closer, 'property hook');
+            self::checkBlock($phpcsFile, $opener, $closer, 'a property hook');
         }
 
-        $declare = $phpcsFile->findNext(T_DECLARE, ($stackPtr + 1));
-        while ($declare !== false) {
-            $opener = $tokens[$declare]['scope_opener'] ?? null;
-            $closer = $tokens[$declare]['scope_closer'] ?? null;
+        $owners = [T_DECLARE, T_ANON_CLASS];
+        $owner = $phpcsFile->findNext($owners, ($stackPtr + 1));
+        while ($owner !== false) {
+            $opener = $tokens[$owner]['scope_opener'] ?? null;
+            $closer = $tokens[$owner]['scope_closer'] ?? null;
             if (is_int($opener) && is_int($closer) && $tokens[$opener]['code'] === T_OPEN_CURLY_BRACKET) {
-                self::checkBlock($phpcsFile, $opener, $closer, 'block declare');
+                // PSR12.Classes.AnonClassDeclaration reports a blank line before an anonymous class's closing brace.
+                $isDeclare = $tokens[$owner]['code'] === T_DECLARE;
+                $kind = $isDeclare ? 'a block declare' : 'an anonymous class';
+                self::checkBlock($phpcsFile, $opener, $closer, $kind, $isDeclare);
             }
 
-            $declare = $phpcsFile->findNext(T_DECLARE, ($declare + 1));
+            $owner = $phpcsFile->findNext($owners, ($owner + 1));
         }
 
         return $phpcsFile->numTokens;
@@ -76,16 +82,26 @@ class BlockBlankLinesSniff implements Sniff
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the opening brace.
      * @param int $closer The position of the closing brace.
-     * @param string $kind The kind of block, for the message.
+     * @param string $kind The kind of block, with its article, for the message.
+     * @param bool $checkEnd Whether to check before the closing brace too.
      */
-    private static function checkBlock(File $phpcsFile, int $opener, int $closer, string $kind): void
-    {
+    private static function checkBlock(
+        File $phpcsFile,
+        int $opener,
+        int $closer,
+        string $kind,
+        bool $checkEnd = true,
+    ): void {
         $firstContent = $phpcsFile->findNext(T_WHITESPACE, ($opener + 1), null, true);
         foreach (LayoutHelper::findBlankLinesAtStartAndEnd($phpcsFile, $opener, $closer) as $blankLine) {
             $isAtStart = $firstContent === false || $blankLine < $firstContent;
+            if (!$isAtStart && !$checkEnd) {
+                continue;
+            }
+
             $error = $isAtStart
-                ? 'Blank line not allowed after the opening brace of a %s'
-                : 'Blank line not allowed before the closing brace of a %s';
+                ? 'Blank line not allowed after the opening brace of %s'
+                : 'Blank line not allowed before the closing brace of %s';
             $code = $isAtStart ? self::CODE_AFTER_OPENING_BRACE : self::CODE_BEFORE_CLOSING_BRACE;
             if ($phpcsFile->addFixableError($error, $blankLine, $code, [$kind])) {
                 $phpcsFile->fixer->replaceToken($blankLine, '');

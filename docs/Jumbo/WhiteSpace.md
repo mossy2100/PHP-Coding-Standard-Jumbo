@@ -150,10 +150,13 @@ $b = 2;
 - **Fixable:** yes
 
 Disallows a blank line straight after the opening brace, or straight before the closing brace, of a block `declare`, a
-property's hook list, and a hook's body. A blank line between two statements, or between two hooks, isn't reported.
+property's hook list, and a hook's body, and straight after an anonymous class's opening brace. One before an anonymous
+class's closing brace is `PSR12.Classes.AnonClassDeclaration`'s. A blank line between two statements, or between two
+hooks, isn't reported.
 
 PER only rules these blank lines out for a class and a control structure, and at the end of a function's body. It has
-no rule for a block `declare` or a property hook, so PERCS31 allows them. This is an extra rule, so that every block in
+no rule for a block `declare` or a property hook, and section 8 gives an anonymous class the closure rules, which have
+none for these lines, so PERCS31 allows them. This is an extra rule, so that every block in
 braces starts and ends the same way. See
 [Blank Lines in a Block `declare`](../PERCS31/PER-CS_3.1_Judgement_Calls.md#blank-lines-in-a-block-declare) and
 [Blank Lines Inside a Hook's Braces](../PERCS31/PER-CS_3.1_Judgement_Calls.md#blank-lines-inside-a-hooks-braces).
