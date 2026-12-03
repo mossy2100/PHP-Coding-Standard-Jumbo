@@ -319,8 +319,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`PERCS31.WhiteSpace.ConsistentIndent` (breaking).** Reports a line indented further than its scope after a complete
   statement, as PER Coding Style 3.1 requires an indent of 4 spaces per level. It extends php-collective's
   `ConsistentIndent`, adding the pipe operator and the other binary operators to the lines it treats as continuation
-  lines. `php-collective/code-sniffer` is now a dependency. It also checks a value wrapped after an array's `=>`, and
-  dead code in a `switch`, each indented exactly. Auto-fixable.
+  lines. `php-collective/code-sniffer` is now a dependency. It also checks dead code in a `switch`, indented exactly.
+  Auto-fixable.
 - **`Squiz.PHP.NonExecutableCode` in Jumbo.** A warning for code that can never run, such as code after a `return`.
 - **`Universal.ControlStructures.DisallowAlternativeSyntax` (breaking).** The alternative syntax for a control
   structure, such as `if ($a): ... endif;`, is now reported directly, as PER Coding Style 3.1 says a structure's body
@@ -523,6 +523,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   requires, e.g. `return [`, not `return` then `[` on the next line. An array that's an element of a multi-line array is
   allowed, and so is one that's an argument in an argument list, or a condition of a `match` arm.
   `PERCS31.Arrays.MultiLineArrayLayout` reports it, as `OwnLine`. Auto-fixable.
+- **A value wrapped after its `=>` in an array (breaking).** It must be indented once past the line the `=>` is on, as
+  PER Coding Style 3.1 says each subsequent line of an array is indented once. `PERCS31.Arrays.MultiLineArrayLayout`
+  reports it, as `ValueIndent`. Auto-fixable.
 - **The pipe operator `|>` (PHP 8.5) (breaking).** As PER Coding Style 3.1 requires, `|>` needs a space either side, and
   starts the line when a statement wraps at it. `PERCS31.Operators.OperatorSpacing` checks the spacing, and
   `PERCS31.Operators.OperatorPlacement` now covers `|>`. Only checked when PHPCS runs on PHP 8.5. Auto-fixable.

@@ -414,9 +414,9 @@ The PhpCollective sniff skips continuation lines and arrays, which it can't judg
 - **Counting spaces:** the original counts whole levels, rounding down, so a line indented 1 to 3 spaces too far passed.
   This sniff makes the original's check itself, copied from PhpCollective 0.6.10, counting spaces, and gives the real
   number in its message.
-- **Two more lines** are checked, each indented exactly: a value wrapped after an array's `=>`, once past the key's
-  line, and dead code in a `switch` after the statement that ends a case, level with that statement. A heredoc or
-  nowdoc is left to [`PERCS31.Strings.HeredocLayout`](Strings.md#percs31stringsheredoclayout).
+- **One more line** is checked, indented exactly: dead code in a `switch` after the statement that ends a case, level
+  with that statement. A value wrapped after an array's `=>` is checked by
+  [`PERCS31.Arrays.MultiLineArrayLayout`](Arrays.md#percs31arraysmultilinearraylayout).
 
 A comment's indent isn't checked by default, as PER has no rule for it. With `checkComments` on, as in Jumbo, a comment
 indented further than its scope after a complete statement is reported. A comment at the top level isn't checked, and

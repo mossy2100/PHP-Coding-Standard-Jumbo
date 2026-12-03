@@ -252,10 +252,11 @@ $values = [
 
 - **From:** PERCS31, new
 - **PER-CS:** [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays): "the opening bracket MUST NOT be placed
-  on its own line", "the first value in the array MUST be on the next line, and there MUST be only one value per line"
+  on its own line", "the first value in the array MUST be on the next line, and there MUST be only one value per line",
+  and "each subsequent line is indented once"
 - **Fixable:** yes, except a `[` after a comment
 
-Checks two things in a multi-line array. No inherited sniff checks the first. The second replaces
+Checks three things in a multi-line array. No inherited sniff checks the first or the third. The second replaces
 `Squiz.Arrays.ArrayDeclaration`'s `ValueNoNewline`, which can't be fixed by a subclass.
 
 **The `[` isn't on a line of its own,** as it would be after `=` or `return`. Some arrays have to start a line, so these
@@ -275,8 +276,12 @@ unkeyed values, which the Squiz check missed. An attribute is part of its value,
 line of its own is fine. An array whose values all have keys is left to `Squiz.Arrays.ArrayDeclaration`'s
 `IndexNoNewline`.
 
-The fix moves the `[` up to the end of the line before, or starts the value on a new line.
-`Generic.Arrays.ArrayIndent` then indents the elements.
+**A value wrapped after its `=>` is indented once,** past the line the `=>` is on. A heredoc or nowdoc is left to
+[`PERCS31.Strings.HeredocLayout`](Strings.md#percs31stringsheredoclayout). The `=>` of a `foreach`, a `yield`, or a
+`match` arm isn't an array's, so it isn't checked.
+
+The fix moves the `[` up to the end of the line before, starts the value on a new line, or sets a wrapped value's
+indent. `Generic.Arrays.ArrayIndent` then indents the elements.
 
 **Good:**
 
@@ -311,12 +316,18 @@ $payload =
 $values = ['first',
     'second', 'third',
 ];
+
+$labels = [
+    'description' =>
+            'A value on the line after its key.',
+];
 ```
 
 **Codes:**
 
 - `OwnLine`: a `[` on a line of its own.
 - `ValueNoNewline`: a value that doesn't start a line.
+- `ValueIndent`: a value on the line after its `=>`, not indented once.
 
 **Settings:**
 

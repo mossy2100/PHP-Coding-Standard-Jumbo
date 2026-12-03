@@ -25,6 +25,11 @@ class MultiLineArrayLayoutUnitTest extends AbstractSniffTestCase
             return [27 => 1, 36 => 1, 46 => 1];
         }
 
+        // A value wrapped after its =>: indented too far, too little, and in a long array.
+        if ($testFile === 'MultiLineArrayLayoutUnitTest.4.inc') {
+            return [72 => 1, 74 => 1, 79 => 1];
+        }
+
         // Each value on a line of its own.
         if ($testFile === 'MultiLineArrayLayoutUnitTest.2.inc') {
             return [

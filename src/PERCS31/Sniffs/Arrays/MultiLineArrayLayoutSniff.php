@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PERCS31\Sniffs\Arrays;
 
 use PERCS31\Helpers\FixerHelper;
+use PERCS31\Helpers\LayoutHelper;
 use PERCS31\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
@@ -14,8 +15,8 @@ use PHPCSUtils\Utils\Context;
 use PHPCSUtils\Utils\PassedParameters;
 
 /**
- * Checks the layout of a multi-line array: its opening bracket isn't on a line of its own, and each value starts a
- * line.
+ * Checks the layout of a multi-line array: its opening bracket isn't on a line of its own, each value starts a line,
+ * and a value wrapped after its `=>` is indented once.
  *
  * The opening bracket: PER Coding Style 3.1, section 11, says that when an array declaration is split across multiple
  * lines, the opening bracket MUST NOT be placed on its own line, as it is after `=` or `return` on the line before.
@@ -44,6 +45,10 @@ use PHPCSUtils\Utils\PassedParameters;
  * The Squiz check reads an attribute on a value, as in `#[Pure] static fn() => 1,`, as an earlier value on the line, so
  * it reports a value that's already on a line of its own. A subclass can't fix that, as the check is in the middle of
  * processMultiLineArray(). Here, an attribute is part of its value.
+ *
+ * A wrapped value: section 11 also says "each subsequent line is indented once". So a value on the line after its
+ * `=>` is indented once past the line the `=>` is on, and reported as ValueIndent otherwise. A heredoc or nowdoc is
+ * left to PERCS31.Strings.HeredocLayout.
  */
 class MultiLineArrayLayoutSniff implements Sniff
 {
@@ -52,6 +57,7 @@ class MultiLineArrayLayoutSniff implements Sniff
      */
     public const string CODE_OWN_LINE = 'OwnLine';
     public const string CODE_VALUE_NO_NEWLINE = 'ValueNoNewline';
+    public const string CODE_VALUE_INDENT = 'ValueIndent';
 
     /**
      * Tokens that end the previous statement, so a `[` after them starts a destructuring assignment.
@@ -98,6 +104,7 @@ class MultiLineArrayLayoutSniff implements Sniff
         }
 
         self::checkValues($phpcsFile, $stackPtr);
+        self::checkWrappedValues($phpcsFile, $stackPtr);
     }
 
     /**
@@ -235,6 +242,43 @@ class MultiLineArrayLayoutSniff implements Sniff
             }
 
             FixerHelper::breakLineBefore($phpcsFile, $first);
+        }
+    }
+
+    /**
+     * Report each value on the line after its `=>` that isn't indented once past the `=>`'s line, and fix its indent.
+     * A heredoc or nowdoc is left to PERCS31.Strings.HeredocLayout.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the array keyword or the opening bracket.
+     */
+    private static function checkWrappedValues(File $phpcsFile, int $stackPtr): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        foreach (PassedParameters::getParameters($phpcsFile, $stackPtr, 0, true) as $item) {
+            $start = (int) $item['start'];
+            $end = (int) $item['end'];
+            $arrow = $start > $end ? false : Arrays::getDoubleArrowPtr($phpcsFile, $start, $end);
+            if ($arrow === false) {
+                continue;
+            }
+
+            $value = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($arrow + 1), ($end + 1), true);
+            if (
+                $value === false || $tokens[$value]['line'] === $tokens[$arrow]['line']
+                || in_array($tokens[$value]['code'], [T_START_HEREDOC, T_START_NOWDOC], true)
+                || !LayoutHelper::startsLine($phpcsFile, $value)
+            ) {
+                continue;
+            }
+
+            $expected = LayoutHelper::lineIndent($phpcsFile, $arrow) + LayoutHelper::INDENT;
+            $found = $tokens[$value]['column'] - 1;
+            if ($found !== $expected) {
+                $error = 'A value on the line after its => must be indented once; expected %s spaces, found %s spaces';
+                $data = [$expected, $found];
+                FixerHelper::reportIndent($phpcsFile, $value, $expected, $error, self::CODE_VALUE_INDENT, $data);
+            }
         }
     }
 

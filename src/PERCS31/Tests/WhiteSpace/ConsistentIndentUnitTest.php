@@ -43,12 +43,9 @@ class ConsistentIndentUnitTest extends AbstractSniffTestCase
 
         if ($testFile === 'ConsistentIndentUnitTest.4.inc') {
             return [
-                // A value wrapped after an array's =>, over and under-indented.
-                38 => 1,
-                40 => 1,
                 // Dead code after a break and a return, over and under-indented.
-                47 => 1,
-                51 => 1,
+                24 => 1,
+                28 => 1,
             ];
         }
 
@@ -69,7 +66,7 @@ class ConsistentIndentUnitTest extends AbstractSniffTestCase
         }
 
         if ($testFile === 'ConsistentIndentUnitTest.6.inc') {
-            // A walk back over a keyword that owns parentheses, which once never finished.
+            // Dead code after a case that returns a closure, level with the return.
             return [];
         }
 

@@ -47,10 +47,10 @@ use PHPCSUtils\Utils\Conditions;
  * default. With checkComments on, as in the Jumbo standard, a comment indented further than its scope after a complete
  * statement is reported too.
  *
- * Two more lines are checked, each indented exactly as section 2.4 sets: a value wrapped after `=>` in an array, once
- * past the key's line, and dead code after a `break` or other statement that ends a switch case, with no case to
- * measure from, level with that statement. A compound namespace's names are checked by
- * PERCS31.Namespaces.CompoundNamespaceLayout.
+ * One more line is checked, indented exactly as section 2.4 sets: dead code after a `break` or other statement that
+ * ends a switch case, with no case to measure from, level with that statement. A compound namespace's names are checked
+ * by PERCS31.Namespaces.CompoundNamespaceLayout, and a value wrapped after an array's `=>` by
+ * PERCS31.Arrays.MultiLineArrayLayout.
  */
 class ConsistentIndentSniff extends PhpCollectiveSniff
 {
@@ -77,7 +77,7 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
      */
     public function register(): array
     {
-        return [...parent::register(), T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_DOUBLE_ARROW];
+        return [...parent::register(), T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO];
     }
 
     /**
@@ -90,14 +90,6 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
     public function process(File $phpcsFile, $stackPtr): void
     {
         $token = $phpcsFile->getTokens()[$stackPtr];
-        if ($token['code'] === T_DOUBLE_ARROW) {
-            if (!$this->isAfterIndentedTag) {
-                self::checkWrappedArrayValue($phpcsFile, $stackPtr);
-            }
-
-            return;
-        }
-
         if ($token['code'] !== T_WHITESPACE) {
             $this->isAfterIndentedTag = $token['column'] > 1;
             return;
@@ -476,66 +468,6 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
         $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($i + 1), $endPtr, true);
 
         return $start === false ? $endPtr : $start;
-    }
-
-    /**
-     * Check a value wrapped onto the line after an array's `=>`, which is indented once past the key's line.
-     *
-     * A heredoc or nowdoc is left to PERCS31.Strings.HeredocLayout.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $arrowPtr The position of the `=>`.
-     */
-    private static function checkWrappedArrayValue(File $phpcsFile, int $arrowPtr): void
-    {
-        $tokens = $phpcsFile->getTokens();
-        $value = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($arrowPtr + 1), null, true);
-        if (
-            $value === false || $tokens[$value]['line'] === $tokens[$arrowPtr]['line']
-            || in_array($tokens[$value]['code'], [T_START_HEREDOC, T_START_NOWDOC], true)
-            || !LayoutHelper::startsLine($phpcsFile, $value) || !self::isInArray($phpcsFile, $arrowPtr)
-        ) {
-            return;
-        }
-
-        $expected = LayoutHelper::lineIndent($phpcsFile, $arrowPtr) + LayoutHelper::INDENT;
-        $found = $tokens[$value]['column'] - 1;
-        if ($found !== $expected) {
-            self::reportIndent($phpcsFile, $value, $expected, $found);
-        }
-    }
-
-    /**
-     * Check whether a `=>` is between an array's keys and values, not in a `foreach` or after `yield`.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $arrowPtr The position of the `=>`.
-     * @return bool True if it is.
-     */
-    private static function isInArray(File $phpcsFile, int $arrowPtr): bool
-    {
-        $tokens = $phpcsFile->getTokens();
-        for ($i = ($arrowPtr - 1); $i >= 0; $i--) {
-            $code = $tokens[$i]['code'];
-            if ($code === T_OPEN_SHORT_ARRAY) {
-                return true;
-            }
-
-            if ($code === T_OPEN_PARENTHESIS) {
-                $owner = $tokens[$i]['parenthesis_owner'] ?? null;
-
-                return is_int($owner) && $tokens[$owner]['code'] === T_ARRAY;
-            }
-
-            if (in_array($code, [T_OPEN_SQUARE_BRACKET, T_OPEN_CURLY_BRACKET, T_SEMICOLON, T_YIELD], true)) {
-                return false;
-            }
-
-            // Skip back over anything nested in the key, such as a call's arguments.
-            $i = TokenHelper::findOpener($tokens[$i]) ?? $i;
-        }
-
-        return false;
     }
 
     /**
