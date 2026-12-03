@@ -613,7 +613,6 @@
          which PERCS31 excludes, stay excluded, as they report the same problem, and only in a multi-line array. -->
     <rule ref="SlevomatCodingStandard.Arrays.DisallowPartiallyKeyed"/>
 
-
     <rule ref="SlevomatCodingStandard.PHP.ShortList"/>
 
     <!-- No key repeated in an array, where PHP silently keeps the last value -->
