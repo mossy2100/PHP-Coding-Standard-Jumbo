@@ -59,10 +59,10 @@
         <!-- Covered by PERCS31.Classes.ClassDeclaration.CloseBraceAfterBody, which reports the same blank line before
              the class's closing brace (4.1, 4.2) -->
         <exclude name="PSR12.Traits.UseDeclaration.BlankLineAfterLastUse"/>
-        <!-- Replaced by PERCS31.Classes.TraitUseBlock.NoBlankLineAfterUse, as this code takes a comment at the end of
+        <!-- Replaced by PERCS31.Classes.TraitUseLayout.NoBlankLineAfterUse, as this code takes a comment at the end of
              the last use statement's line for something after it, and its fix then loops (4.2) -->
         <exclude name="PSR12.Traits.UseDeclaration.NoBlankLineAfterUse"/>
-        <!-- Replaced by PERCS31.Classes.TraitUseBlock's StatementOnOpenBraceLine and CloseBraceNotOnOwnLine, as these
+        <!-- Replaced by PERCS31.Classes.TraitUseLayout's StatementOnOpenBraceLine and CloseBraceNotOnOwnLine, as these
              codes also report a blank line in a trait's conflict block, which nothing forbids (2.3, 4.2) -->
         <exclude name="PSR12.Traits.UseDeclaration.SpaceAfterOpeningBrace"/>
         <exclude name="PSR12.Traits.UseDeclaration.SpaceBeforeClosingBrace"/>
@@ -322,12 +322,12 @@
     <!-- The { } block of a trait use: one space after a visibility or final in an as clause, as in
          sayBye as private myBye;, no statement on the opening brace's line, and the closing brace on a line of its
          own (4.2). PSR12.Traits.UseDeclaration checks the space each side of as and insteadof. -->
-    <rule ref="PERCS31.Classes.TraitUseBlock">
+    <rule ref="PERCS31.Classes.TraitUseLayout">
         <!-- A blank line in a trait's conflict block isn't forbidden, as only 4.2's example shows none (2.3) -->
-        <exclude name="PERCS31.Classes.TraitUseBlock.BlankLine"/>
+        <exclude name="PERCS31.Classes.TraitUseLayout.BlankLine"/>
         <!-- A blank line between two trait use statements isn't forbidden, as 4.2 only requires one after the last
              (2.3) -->
-        <exclude name="PERCS31.Classes.TraitUseBlock.BlankLineBetweenUses"/>
+        <exclude name="PERCS31.Classes.TraitUseLayout.BlankLineBetweenUses"/>
     </rule>
 
     <!-- abstract or final before readonly on a class (4.6) -->

@@ -106,13 +106,13 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
   hook's parameter.
 - **PSR12.Operators.OperatorSpacing**, by [`PERCS31.Operators.OperatorSpacing`](Operators.md#percs31operatorsoperatorspacing), which also covers the pipe operator `|>`.
 - **PSR12.Traits.UseDeclaration** is kept. Its `NoBlankLineAfterUse` code is replaced by
-  [`PERCS31.Classes.TraitUseBlock`](Classes.md#percs31classestraituseblock), as it takes a comment at the end of the last `use` statement's line for something
+  [`PERCS31.Classes.TraitUseLayout`](Classes.md#percs31classestraituselayout), as it takes a comment at the end of the last `use` statement's line for something
   after it. A blank line between two `use` statements, and more than one after the last, are allowed, as section 4.2
   forbids neither. Its `BlankLineAfterLastUse` code is excluded, as [`PERCS31.Classes.ClassDeclaration`](Classes.md#percs31classesclassdeclaration) reports the same
   blank line before the class's closing brace. Its `MultipleImport` code is replaced by
   `SlevomatCodingStandard.Classes.TraitUseDeclaration`, which also reports several traits in a `use` statement with a `{
   }` block. Its `SpaceAfterOpeningBrace` and `SpaceBeforeClosingBrace` codes are replaced by
-  [`PERCS31.Classes.TraitUseBlock`](Classes.md#percs31classestraituseblock), as they also report a blank line in the block. Its `ConflictSameLine` code is
+  [`PERCS31.Classes.TraitUseLayout`](Classes.md#percs31classestraituselayout), as they also report a blank line in the block. Its `ConflictSameLine` code is
   excluded, as [`PERCS31.Formatting.DisallowMultipleStatements`](Formatting.md#percs31formattingdisallowmultiplestatements) reports the same two statements on a line.
 - **PSR12.Classes.AnonClassDeclaration** is kept, but its three comma spacing codes are replaced by
   `Universal.WhiteSpace.CommaSpacing`, which reports the same. Its six codes for the layout of the argument list are

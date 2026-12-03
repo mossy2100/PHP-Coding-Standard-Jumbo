@@ -275,7 +275,7 @@ class RulesetUnitTest extends TestCase
 
         $this->assertSame(0, $result['exitCode'], $result['output']);
         $this->assertSame(1, substr_count($lastResult['output'], 'error - '), $lastResult['output']);
-        $this->assertStringContainsString('TraitUseBlock.NoBlankLineAfterUse', $lastResult['output']);
+        $this->assertStringContainsString('TraitUseLayout.NoBlankLineAfterUse', $lastResult['output']);
         $this->assertSame($expected, $fixed);
     }
 

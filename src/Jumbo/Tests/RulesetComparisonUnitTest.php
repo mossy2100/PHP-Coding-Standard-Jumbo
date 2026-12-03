@@ -469,10 +469,10 @@ class RulesetComparisonUnitTest extends TestCase
             unlink($commentedFile);
         }
 
-        $this->assertSame(1, substr_count($result['output'], 'TraitUseBlock.BlankLineBetweenUses'), $result['output']);
+        $this->assertSame(1, substr_count($result['output'], 'TraitUseLayout.BlankLineBetweenUses'), $result['output']);
         $this->assertSame(1, substr_count($result['output'], 'WhiteSpace.EmptyLines.EmptyLines'), $result['output']);
-        $this->assertSame(1, substr_count($lastResult['output'], 'TraitUseBlock.'), $lastResult['output']);
-        $this->assertStringContainsString('TraitUseBlock.NoBlankLineAfterUse', $lastResult['output']);
+        $this->assertSame(1, substr_count($lastResult['output'], 'TraitUseLayout.'), $lastResult['output']);
+        $this->assertStringContainsString('TraitUseLayout.NoBlankLineAfterUse', $lastResult['output']);
         $this->assertStringNotContainsString('PSR12.Traits.UseDeclaration', $lastResult['output']);
         $this->assertSame(0, $commentedResult['exitCode'], $commentedResult['output']);
         $expected = "{$header}class Between\n{\n    use First;\n    use Second;\n\n    public int \$a = 1;\n}\n";

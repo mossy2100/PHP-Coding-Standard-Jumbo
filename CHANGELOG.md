@@ -203,7 +203,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   split compound type that's indented wrongly, as `Indent`. A line starting with `|` or `&` must be level with the
   type's first line when the type starts that line, as in a parameter list or a multi-catch, and indented once past it
   when other code comes first, as in `public A`, `public const A` or `): A`. It wasn't checked. Auto-fixable.
-- **`PERCS31.Classes.TraitUseBlock` (breaking).** Requires a single space after a visibility or `final` in a trait's
+- **`PERCS31.Classes.TraitUseLayout` (breaking).** Requires a single space after a visibility or `final` in a trait's
   `as` clause. `sayBye as private  myBye;` passed, though PER Coding Style 3.1 sets the spacing there by its example.
   Auto-fixable, unless a comment is in the way.
 - **A blank line just inside a multi-line array, or anywhere in a compound namespace (breaking).** A blank line after a
@@ -912,7 +912,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
     a new code, `BlankLineBeforeCloseBracket`, in `PERCS31.Functions.MultiLineFunctionDeclaration` and
     `PERCS31.Functions.FunctionCallLayout`, which PERCS31 excludes and Jumbo turns on. One after the opening
     parenthesis is still `BlankLine`, in both.
-  - A blank line in a trait's conflict block, the `{ ... }` after `use A, B`. `PERCS31.Classes.TraitUseBlock` now
+  - A blank line in a trait's conflict block, the `{ ... }` after `use A, B`. `PERCS31.Classes.TraitUseLayout` now
     reports a statement on the opening brace's line, as `StatementOnOpenBraceLine`, and a closing brace on a
     statement's line, as `CloseBraceNotOnOwnLine`, and a blank line as `BlankLine`, which PERCS31 excludes and Jumbo
     turns on. They replace `PSR12.Traits.UseDeclaration`'s `SpaceAfterOpeningBrace` and `SpaceBeforeClosingBrace`, so a
@@ -930,7 +930,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
     `PERCS31.ControlStructures.SwitchDeclaration.StatementOnLabelLine` in PERCS31. Jumbo keeps `BodyOnNextLineCASE` and
     `BodyOnNextLineDEFAULT`, which report both.
   - A blank line between two trait `use` statements, and more than one after the last. Jumbo reports the first as
-    `PERCS31.Classes.TraitUseBlock.BlankLineBetweenUses`, which PERCS31 excludes, and the second with
+    `PERCS31.Classes.TraitUseLayout.BlankLineBetweenUses`, which PERCS31 excludes, and the second with
     `PhpCollective.WhiteSpace.EmptyLines`. They replace `SlevomatCodingStandard.Classes.TraitUseSpacing`, whose fix
     deleted a comment at the end of the last `use` statement's line, so a `phpcs:ignore` that names it needs updating.
 - **A blank line between two items of a list (breaking).** PER Coding Style 3.1 allows blank lines "except where
@@ -1234,7 +1234,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **A comment after the last trait `use`.** `use A; // Why.` as the last thing in a class was reported as missing a
   blank line after it, and `phpcbf` failed, as two fixes undid each other. A comment at the end of the line now belongs
   to the `use`. The check moves from `PSR12.Traits.UseDeclaration.NoBlankLineAfterUse` to
-  `PERCS31.Classes.TraitUseBlock.NoBlankLineAfterUse`, so update any reference to the old code.
+  `PERCS31.Classes.TraitUseLayout.NoBlankLineAfterUse`, so update any reference to the old code.
 - **A block that's only part of a `case` body.** `PERCS31.ControlStructures.SwitchDeclaration` reported any block
   straight after a `case` or `default` label, even one followed by more of the body, such as `break`. Now it's only
   reported when the block is the whole body: its `}` is followed by the next label or the switch's `}`. A switch with

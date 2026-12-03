@@ -23,7 +23,7 @@ use PHP_CodeSniffer\Standards\Squiz\Sniffs\WhiteSpace\ScopeClosingBraceSniff as 
  *
  * It skips the closing brace of a class, interface, trait, enum or anonymous class, and of a trait's conflict block,
  * as in `use A { ... }`. Code before one of those on its line is already reported, by
- * PERCS31.Classes.ClassDeclaration, PSR12.Classes.AnonClassDeclaration or PERCS31.Classes.TraitUseBlock, so the
+ * PERCS31.Classes.ClassDeclaration, PSR12.Classes.AnonClassDeclaration or PERCS31.Classes.TraitUseLayout, so the
  * parent's ContentBefore would report it a second time. The parent's Indent code, for any closing brace, is excluded
  * in the ruleset, as PERCS31.WhiteSpace.ScopeIndent reports the same.
  */

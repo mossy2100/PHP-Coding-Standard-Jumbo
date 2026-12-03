@@ -226,7 +226,7 @@ class RulesetReportedOnceUnitTest extends TestCase
             [
                 '5 Squiz.WhiteSpace.ScopeKeywordSpacing.Incorrect',
                 '8 PERCS31.Formatting.DisallowMultipleStatements.SameLine',
-                '11 PERCS31.Classes.TraitUseBlock.CloseBraceNotOnOwnLine',
+                '11 PERCS31.Classes.TraitUseLayout.CloseBraceNotOnOwnLine',
                 '12 PERCS31.WhiteSpace.LanguageConstructSpacing.IncorrectSingle',
                 '14 SlevomatCodingStandard.Classes.PropertyDeclaration.MultipleSpacesBetweenTypeHintAndProperty',
                 '16 Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterHint',

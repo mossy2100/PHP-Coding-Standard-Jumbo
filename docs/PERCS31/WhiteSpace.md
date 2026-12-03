@@ -581,7 +581,7 @@ It also skips:
 - **The closing brace of a class, interface, trait, enum, or anonymous class,** and of a trait's conflict block, as code
   before one of those is already reported, by
   [`PERCS31.Classes.ClassDeclaration`](Classes.md#percs31classesclassdeclaration), `PSR12.Classes.AnonClassDeclaration`,
-  or [`PERCS31.Classes.TraitUseBlock`](Classes.md#percs31classestraituseblock).
+  or [`PERCS31.Classes.TraitUseLayout`](Classes.md#percs31classestraituselayout).
 
 **Good:**
 

@@ -58,9 +58,9 @@ The complete [PERCS31](../PERCS31/Index.md) standard is included, which is built
   `use` list, and `PERCS31.Functions.FunctionCallLayout.BlankLineBeforeCloseBracket`, for an argument list. See
   [Blank Lines in a List](../PERCS31/JudgementCalls.md#blank-lines-in-a-list). The same goes for a split control structure header, with
   `PERCS31.ControlStructures.ControlStructureSpacing.BlankLineBeforeCloseParenthesis`.
-- No blank line in a trait's conflict block, with `PERCS31.Classes.TraitUseBlock.BlankLine`. PERCS31 excludes it, as
+- No blank line in a trait's conflict block, with `PERCS31.Classes.TraitUseLayout.BlankLine`. PERCS31 excludes it, as
   only PER's example shows the block with none.
-- No blank line between two trait `use` statements, with `PERCS31.Classes.TraitUseBlock.BlankLineBetweenUses`, and so
+- No blank line between two trait `use` statements, with `PERCS31.Classes.TraitUseLayout.BlankLineBetweenUses`, and so
   exactly one after the last, with `PhpCollective.WhiteSpace.EmptyLines`. PERCS31 excludes the first, and allows any
   number after the last, as section 4.2 only says there MUST be a blank line there. See [Blank Lines Around `use`](../PERCS31/JudgementCalls.md#blank-lines-around-use).
 - One constant per `const` statement at file scope too, and one space after its `const` keyword. PERCS31 only checks a

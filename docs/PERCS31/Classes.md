@@ -140,7 +140,7 @@ $session = new Session;
 Checks a class's trait `use` statements: where they go, and the spacing in them. Several traits in one statement are
 reported by [`SlevomatCodingStandard.Classes.TraitUseDeclaration`](#slevomatcodingstandardclassestraitusedeclaration),
 the conflict block's lines and the blank line after the last `use` by
-[`PERCS31.Classes.TraitUseBlock`](#percs31classestraituseblock), and the space after `use` by
+[`PERCS31.Classes.TraitUseLayout`](#percs31classestraituselayout), and the space after `use` by
 [`PERCS31.WhiteSpace.LanguageConstructSpacing`](WhiteSpace.md#percs31whitespacelanguageconstructspacing).
 
 **Good:**
@@ -881,7 +881,7 @@ interface Named
 
 ---
 
-## PERCS31.Classes.TraitUseBlock
+## PERCS31.Classes.TraitUseLayout
 
 - **From:** PERCS31, new
 - **PER-CS:** [4.2 Using Traits](https://www.php-fig.org/per/coding-style/#42-using-traits): "it MUST have a blank line

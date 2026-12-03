@@ -12,9 +12,9 @@ use PHP_CodeSniffer\Util\Tokens;
 use PHPCSUtils\Utils\UseStatements;
 
 /**
- * Checks the `{ ... }` block of a trait `use`, where its conflicts are resolved: a single space after a visibility or
- * `final` in an `as` clause, as in `sayBye as private myBye;`, and each statement and the closing brace on a line of
- * its own.
+ * Checks the layout of a trait `use`: a blank line after the last one and none between them, and in its `{ ... }`
+ * block, where its conflicts are resolved, a single space after a visibility or `final` in an `as` clause, as in
+ * `sayBye as private myBye;`, and each statement and the closing brace on a line of its own.
  *
  * PER Coding Style 3.1, section 4.2, says `insteadof` and `as` MUST be used as its example shows, "taking note of
  * indentation, spacing, and new lines". PSR12.Traits.UseDeclaration checks the space each side of `as`, but not the
@@ -44,7 +44,7 @@ use PHPCSUtils\Utils\UseStatements;
  * replaces SlevomatCodingStandard.Classes.TraitUseSpacing in Jumbo, whose fix deletes a comment at the end of the last
  * `use` statement's line.
  */
-class TraitUseBlockSniff implements Sniff
+class TraitUseLayoutSniff implements Sniff
 {
     /**
      * The error codes this sniff reports.
@@ -182,7 +182,8 @@ class TraitUseBlockSniff implements Sniff
             return;
         }
 
-        // Only the last trait use is checked, as the parent did. A later one is reported as NotGrouped instead.
+        // Only the last trait use is checked, as PSR12.Traits.UseDeclaration does. A later one is reported as
+        // NotGrouped instead.
         for ($i = ($end + 1); $i < $classCloser; $i++) {
             if ($tokens[$i]['code'] === T_USE && UseStatements::isTraitUse($phpcsFile, $i)) {
                 return;

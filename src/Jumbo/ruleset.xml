@@ -67,7 +67,7 @@
     </rule>
 
     <!-- No blank line in a trait's conflict block. PERCS31 excludes this code, as PER only shows the block with none. -->
-    <rule ref="PERCS31.Classes.TraitUseBlock.BlankLine">
+    <rule ref="PERCS31.Classes.TraitUseLayout.BlankLine">
         <severity>5</severity>
     </rule>
 
@@ -91,7 +91,7 @@
 
     <!-- No blank line between trait use statements. PERCS31 excludes this code, as PER only requires a blank line after
          the last (4.2). PhpCollective.WhiteSpace.EmptyLines allows no more than one there. -->
-    <rule ref="PERCS31.Classes.TraitUseBlock.BlankLineBetweenUses">
+    <rule ref="PERCS31.Classes.TraitUseLayout.BlankLineBetweenUses">
         <severity>5</severity>
     </rule>
 
