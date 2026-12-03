@@ -348,7 +348,9 @@
     <!-- One property per statement (4.3) -->
     <rule ref="SlevomatCodingStandard.Classes.DisallowMultiPropertyDefinition"/>
 
-    <!-- Property modifier order, including a promoted parameter's (4.6) -->
+    <!-- Property modifier order, including a promoted parameter's (4.6), and one space between a property's type and
+         its name (4.3). Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterHint reports the same space on a
+         promoted parameter, with the same fix. -->
     <rule ref="SlevomatCodingStandard.Classes.PropertyDeclaration">
         <!-- A space after the ? of a nullable type is reported by PERCS31.Functions.NullableTypeDeclaration -->
         <exclude name="SlevomatCodingStandard.Classes.PropertyDeclaration.WhitespaceAfterNullabilitySymbol"/>
@@ -357,11 +359,6 @@
         <exclude name="SlevomatCodingStandard.Classes.PropertyDeclaration.MultipleSpacesBeforeTypeHint"/>
         <exclude name="SlevomatCodingStandard.Classes.PropertyDeclaration.NoSpaceBeforeNullabilitySymbol"/>
         <exclude name="SlevomatCodingStandard.Classes.PropertyDeclaration.MultipleSpacesBeforeNullabilitySymbol"/>
-        <!-- The space between the type and the name is reported by PERCS31.Classes.PropertyDeclaration.SpacingAfterType
-             for a property, and Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterHint for a promoted
-             parameter, as for any parameter (4.3) -->
-        <exclude name="SlevomatCodingStandard.Classes.PropertyDeclaration.NoSpaceBetweenTypeHintAndProperty"/>
-        <exclude name="SlevomatCodingStandard.Classes.PropertyDeclaration.MultipleSpacesBetweenTypeHintAndProperty"/>
         <properties>
             <property name="checkPromoted" value="true"/>
         </properties>

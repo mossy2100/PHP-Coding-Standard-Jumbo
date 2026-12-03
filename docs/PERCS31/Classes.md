@@ -319,12 +319,18 @@ public int $width = 0, $height = 0;
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
 - **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): "When present,
-  they MUST be in the following order"
+  they MUST be in the following order", and [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants):
+  "There MUST be a space between type declaration and property name"
 - **Fixable:** yes
 
 Requires a property's modifiers in the order section 4.6 gives: `abstract` or `final`, then the visibility, the
-set-visibility, `static`, and `readonly`. A promoted constructor parameter is checked too. PERCS31 excludes its codes
-for spacing, as other sniffs check it everywhere a modifier or type appears.
+set-visibility, `static`, and `readonly`, and one space between its type and its name. A promoted constructor parameter
+is checked too, so the space after its type is also reported by
+[`Squiz.Functions.FunctionDeclarationArgumentSpacing`](Functions.md#squizfunctionsfunctiondeclarationargumentspacing),
+with the same fix. PERCS31 excludes its codes for the space after a modifier, as
+[`Squiz.WhiteSpace.ScopeKeywordSpacing`](WhiteSpace.md#squizwhitespacescopekeywordspacing) checks it after any modifier,
+and for the space after a nullable type's `?`, as
+[`PERCS31.Functions.NullableTypeDeclaration`](Functions.md#percs31functionsnullabletypedeclaration) does.
 
 **Good:**
 
@@ -336,13 +342,15 @@ final protected private(set) string $name;
 **Bad:**
 
 ```php
-static public int $total = 0;
-protected final private(set) string $name;
+static public int  $total = 0;
+protected final private(set) string$name;
 ```
 
 **Codes:**
 
 - `IncorrectOrderOfModifiers`: a property's modifiers out of order.
+- `NoSpaceBetweenTypeHintAndProperty` and `MultipleSpacesBetweenTypeHintAndProperty`: not one space between a
+  property's type and its name.
 
 **Settings:**
 
@@ -699,12 +707,10 @@ enum Suit
 
 - **From:** PERCS31, new. It replaces `PSR2.Classes.PropertyDeclaration`.
 - **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants):
-  "Property or constant names MUST NOT be prefixed with a single underscore", and "There MUST be a space between type
-  declaration and property name"
-- **Fixable:** partly. The space after the type is fixed, unless a comment is in it. A leading underscore isn't, as
-  renaming a property breaks the code that uses it.
+  "Property or constant names MUST NOT be prefixed with a single underscore"
+- **Fixable:** no, as renaming a property breaks the code that uses it.
 
-Disallows a leading underscore on a property's name, and requires one space between its type and its name.
+Disallows a leading underscore on a property's name. Every property in a statement that declares several is checked.
 
 The PSR-2 sniff read variables in a property hook's body, such as `$value` and `$this`, as property declarations, and
 reported them. It also read a hook list as a second property, and only warned about a leading underscore, which is a
@@ -712,8 +718,8 @@ MUST. This sniff skips hook bodies, reports an error, and checks a promoted cons
 
 Section 4.3 says "a single underscore", so a double one, as in `$__a`, passes, as it does on a method. The PSR-2
 sniff's other checks are made elsewhere: visibility and `var` by
-[`MemberVisibility`](#percs31classesmembervisibility), and modifier order and several properties in a statement by
-Slevomat sniffs.
+[`MemberVisibility`](#percs31classesmembervisibility), and modifier order, the space after the type, and several
+properties in a statement by Slevomat sniffs.
 
 **Good:**
 
@@ -731,7 +737,7 @@ class User
 ```php
 class User
 {
-    private string  $_secret = '';
+    private string $_secret = '';
 
     public function __construct(private int $_id) {}
 }
@@ -740,7 +746,6 @@ class User
 **Codes:**
 
 - `LeadingUnderscore`: a property name that starts with a single `_`.
-- `SpacingAfterType`: not one space between a property's type and its name.
 
 ---
 

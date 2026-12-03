@@ -160,9 +160,10 @@ class RulesetReportedOnceUnitTest extends TestCase
 
     /**
      * Test that each problem that two sniffs used to report is reported once, and that phpcbf fixes them all: the space
-     * after a class's or a promoted parameter's modifier, between a type and a property or a promoted parameter, a
-     * trait's conflict statements on one line, the space after a trait's use, a closing brace after code, or indented
-     * wrongly, a type written as a keyword, and code on the opening tag's line.
+     * after a class's or a promoted parameter's modifier, between a type and a property, a trait's conflict statements
+     * on one line, the space after a trait's use, a closing brace after code, or indented wrongly, a type written as a
+     * keyword, and code on the opening tag's line. The space between a promoted parameter's type and its name is
+     * reported twice, as a property's and as a parameter's, and the two fixes agree.
      */
     public function testProblemsOnceReportedTwiceAreReportedOnce(): void
     {
@@ -227,8 +228,9 @@ class RulesetReportedOnceUnitTest extends TestCase
                 '8 PERCS31.Formatting.DisallowMultipleStatements.SameLine',
                 '11 PERCS31.Classes.TraitUseBlock.CloseBraceNotOnOwnLine',
                 '12 PERCS31.WhiteSpace.LanguageConstructSpacing.IncorrectSingle',
-                '14 PERCS31.Classes.PropertyDeclaration.SpacingAfterType',
+                '14 SlevomatCodingStandard.Classes.PropertyDeclaration.MultipleSpacesBetweenTypeHintAndProperty',
                 '16 Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterHint',
+                '16 SlevomatCodingStandard.Classes.PropertyDeclaration.MultipleSpacesBetweenTypeHintAndProperty',
                 '16 Squiz.WhiteSpace.ScopeKeywordSpacing.Incorrect',
                 '19 PERCS31.WhiteSpace.ScopeIndent.IncorrectExact',
                 '21 PERCS31.PHP.LowerCaseKeyword.Found',

@@ -63,10 +63,10 @@ class ErrorProperties
     // Several properties: no error, as Slevomat's DisallowMultiPropertyDefinition reports it.
     public $first, $second;
 
-    // SpacingAfterType: none, fixed.
-    public string$noSpace = '';
+    // LeadingUnderscore: on a later property of a statement too.
+    public int $third = 1, $_fourth = 2;
 
-    // SpacingAfterType: two spaces, fixed.
+    // No error: the space after the type is Slevomat's PropertyDeclaration's.
     public string  $twoSpaces = '';
 
     // Modifier order: no error, as Slevomat's PropertyDeclaration reports it.
@@ -98,13 +98,6 @@ class MoreProperties
             $this->explicit = trim($value);
         }
     }
-
-    // SpacingAfterType: a line break, fixed.
-    public string
-        $splitType;
-
-    // SpacingAfterType: a comment in the way, so not fixed.
-    public string  /* note */ $commented;
 
     // Valid: local variables and variables in strings are not properties.
     public function run(): string

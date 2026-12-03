@@ -26,16 +26,12 @@ class PropertyDeclarationUnitTest extends AbstractSniffTestCase
         }
 
         return [
-            // LeadingUnderscore.
+            // LeadingUnderscore, on a first and a later property.
             58 => 1,
-            // SpacingAfterType: none, two spaces, a line break, and a comment in the way.
             67 => 1,
-            70 => 1,
-            103 => 1,
-            107 => 1,
             // LeadingUnderscore: promoted constructor parameters.
-            127 => 1,
-            128 => 1,
+            120 => 1,
+            121 => 1,
         ];
     }
 

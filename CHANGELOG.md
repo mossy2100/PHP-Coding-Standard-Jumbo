@@ -1031,7 +1031,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`PERCS31.Classes.PropertyDeclaration.LeadingUnderscore` replaces the `Underscore` warning, as an error, and covers
   promoted constructor parameters (breaking).** A property named like `$_name` was a warning, and a promoted one wasn't
   reported at all. PER Coding Style 3.1 says property names must not start with a single underscore, so a double one, as
-  in `$__name`, passes, as it does on a method and, in `PERCS31.NamingConventions.ValidConstantName`, a constant.
+  in `$__name`, passes, as it does on a method and, in `PERCS31.NamingConventions.ValidConstantName`, a constant. Every
+  property in a statement that declares several is checked, as in `public $a, $_b;`, where only the first was.
 - **Requires `slevomat/coding-standard` 8.27 or later** (was 8.25). Earlier versions report
   `SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingTraversableTypeHintSpecification` on `#[Override]` methods
   that inherit their array shape from the parent's docblock, and 8.25.0 also misreports hooked properties as multiple
@@ -1251,8 +1252,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
     `Squiz.Functions.FunctionDeclarationArgumentSpacing`'s `SpacingAfterVisibility`, `SpacingAfterSetVisibility` and
     `SpacingAfterReadonly`, and `PERCS31.Classes.ClassDeclaration`'s `SpaceBeforeKeyword` and `NewlineBeforeKeyword`.
     `Squiz.WhiteSpace.ScopeKeywordSpacing` reports each.
-  - The space between a property's type and its name: Slevomat's `NoSpaceBetweenTypeHintAndProperty` and
-    `MultipleSpacesBetweenTypeHintAndProperty`. `PERCS31.Classes.PropertyDeclaration.SpacingAfterType` reports it now.
   - A closing brace indented wrongly: `PERCS31.WhiteSpace.ScopeClosingBrace.Indent` and
     `PERCS31.Files.DeclareStatement.CloseBracketNotAligned`. `PERCS31.WhiteSpace.ScopeIndent` reports each.
   - Two trait conflict statements on a line: `PSR12.Traits.UseDeclaration.ConflictSameLine`.
