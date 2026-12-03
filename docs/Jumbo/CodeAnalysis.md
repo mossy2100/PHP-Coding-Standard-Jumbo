@@ -64,49 +64,6 @@ if (true) {
 
 ---
 
-## Generic.CodeAnalysis.UnusedFunctionParameter
-
-- **From:** PHP_CodeSniffer, Generic standard
-- **Fixable:** no, as removing a parameter breaks the code that calls it
-
-A warning for a parameter the function's body never uses. Jumbo excludes two groups of its codes:
-
-- **A class that extends a class or implements an interface** is skipped, as the parent or the interface may fix the
-  signature.
-- **An unused parameter before a used one** is allowed, as it can't be dropped without moving the used one, which a
-  callback's caller may not allow, as in `fn($value, $key) => $key > 0`.
-
-**Good:**
-
-```php
-function total(int $price, int $quantity): int
-{
-    return $price * $quantity;
-}
-```
-
-**Bad:**
-
-```php
-function total(int $price, int $quantity): int
-{
-    return $price;
-}
-```
-
-**Codes:**
-
-- `Found` and `FoundAfterLastUsed`: a warning for an unused parameter.
-- `FoundBeforeLastUsed`, and the six `FoundInExtendedClass` and `FoundInImplementedInterface` codes. Excluded in Jumbo.
-
-**Settings:**
-
-| Property          | Default | Description                              |
-| ----------------- | ------- | ---------------------------------------- |
-| `ignoreTypeHints` | `[]`    | Skip a parameter with one of these types |
-
----
-
 ## Generic.CodeAnalysis.UselessOverridingMethod
 
 - **From:** PHP_CodeSniffer, Generic standard

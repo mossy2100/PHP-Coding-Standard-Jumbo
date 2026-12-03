@@ -654,9 +654,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   replacing `SlevomatCodingStandard.Strings.DisallowVariableParsing`, which has no fix. Each check can be turned off,
   with `requireBraces`, `removeUnnecessaryQuotes` or `disallowDollarBraces`. Auto-fixable. PERCS31 is unchanged, as
   PER Coding Style 3.1 has no rule for it.
-- **More extra rules in Jumbo (breaking).** Jumbo now includes 13 more sniffs from PHP_CodeSniffer, Slevomat and
+- **More extra rules in Jumbo (breaking).** Jumbo now includes 12 more sniffs from PHP_CodeSniffer, Slevomat and
   PHPCSExtra:
-  - `Generic.CodeAnalysis.UnusedFunctionParameter`: a warning for an unused parameter.
   - `Generic.Metrics.NestingLevel`: blocks nested no more than 5 deep.
   - `Generic.WhiteSpace.ArbitraryParenthesesSpacing`: no space inside grouping parentheses. Auto-fixable.
   - `SlevomatCodingStandard.Classes.ClassLength`: a class of no more than 1000 lines of code.

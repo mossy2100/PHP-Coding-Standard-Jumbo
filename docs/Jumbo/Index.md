@@ -121,7 +121,7 @@ PERCS31 sniff runs in Jumbo too. The pages follow the [PERCS31](../PERCS31/Index
 | [Arrays](Arrays.md)                        | No duplicate keys, partly keyed arrays, or implicit creation, and where an element's comma goes |
 | [Attributes](Attributes.md)                | Attributes in alphabetical order                                                                |
 | [Classes](Classes.md)                      | Member spacing, single-line headers, constructor promotion, `self`, and class length            |
-| [Code Analysis](CodeAnalysis.md)           | Unused parameters, empty statements, useless code, variable variables, and deep nesting         |
+| [Code Analysis](CodeAnalysis.md)           | Empty statements, useless code, variable variables, and deep nesting                            |
 | [Commenting](Commenting.md)                | When a docblock is required, its structure and tags, and the style of other comments            |
 | [Constants](Constants.md)                  | Magic constants in upper case                                                                   |
 | [Control Structures](ControlStructures.md) | Shorter forms where they fit, such as `??=` and `?->`, and a header's layout                    |
