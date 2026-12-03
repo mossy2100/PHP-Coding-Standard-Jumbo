@@ -247,6 +247,7 @@ class MultiLineArrayLayoutSniff implements Sniff
 
     /**
      * Report each value on the line after its `=>` that isn't indented once past the `=>`'s line, and fix its indent.
+     *
      * A heredoc or nowdoc is left to PERCS31.Strings.HeredocLayout.
      *
      * @param File $phpcsFile The file being scanned.
