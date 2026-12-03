@@ -350,17 +350,17 @@ class MultiLineFunctionDeclarationSniff extends SquizSniff
 
             // The text only puts the first item on the line after the opening parenthesis, so a blank line before
             // the closing one has its own code, which the PERCS31 ruleset excludes.
-            $last = $phpcsFile->findPrevious(T_WHITESPACE, ($closer - 1), $opener, true);
-            foreach (array_unique($blankLines) as $blankLine) {
-                $isAtEnd = $last !== false && $last !== $opener && $blankLine > $last;
-                $error = $isAtEnd
-                    ? 'Blank line not allowed before the closing parenthesis of a multi-line function declaration'
-                    : 'Blank line not allowed here in a multi-line function declaration';
-                $code = $isAtEnd ? self::CODE_BLANK_LINE_BEFORE_CLOSE_BRACKET : self::CODE_BLANK_LINE;
-                if ($phpcsFile->addFixableError($error, $blankLine, $code)) {
-                    $phpcsFile->fixer->replaceToken($blankLine, '');
-                }
-            }
+            FixerHelper::reportBlankLinesInList(
+                $phpcsFile,
+                $opener,
+                $closer,
+                array_values(array_unique($blankLines)),
+                ['Blank line not allowed here in a multi-line function declaration', self::CODE_BLANK_LINE],
+                [
+                    'Blank line not allowed before the closing parenthesis of a multi-line function declaration',
+                    self::CODE_BLANK_LINE_BEFORE_CLOSE_BRACKET,
+                ],
+            );
         }
     }
 

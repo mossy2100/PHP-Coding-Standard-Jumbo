@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PERCS31\Sniffs\Operators;
 
 use PERCS31\Helpers\CompoundTypeHelper;
+use PERCS31\Helpers\ExpressionHelper;
 use PERCS31\Helpers\FixerHelper;
 use PERCS31\Helpers\LayoutHelper;
 use PERCS31\Helpers\OperatorHelper;
@@ -257,7 +258,7 @@ class OperatorPlacementSniff implements Sniff
         // An arrow function's `=>` and body are indented once past the line its `fn` is on, in a group or not. In a
         // nested arrow function, that's the innermost `fn`.
         $fnPtr = self::findArrowFunction($phpcsFile, $stackPtr, $boundary);
-        $isGroup = $fnPtr === null && self::isGroupingParenthesis($phpcsFile, $boundary);
+        $isGroup = $fnPtr === null && $boundary >= 0 && ExpressionHelper::isGrouping($phpcsFile, $boundary);
         $base = $fnPtr ?? ($isGroup ? $boundary : $start);
         $expected = LayoutHelper::lineIndent($phpcsFile, $base) + LayoutHelper::INDENT;
         $found = $tokens[$stackPtr]['column'] - 1;
@@ -295,25 +296,6 @@ class OperatorPlacementSniff implements Sniff
         }
 
         return null;
-    }
-
-    /**
-     * Check whether a token is a parenthesis that only groups an expression, as in `$a && ($b || $c)`. One that
-     * holds a call's arguments, a declaration's parameters or a control structure's condition isn't.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $ptr The position of the token, or -1.
-     * @return bool True if it is.
-     */
-    private static function isGroupingParenthesis(File $phpcsFile, int $ptr): bool
-    {
-        $tokens = $phpcsFile->getTokens();
-        if ($ptr < 0 || $tokens[$ptr]['code'] !== T_OPEN_PARENTHESIS || isset($tokens[$ptr]['parenthesis_owner'])) {
-            return false;
-        }
-
-        // Parentheses after something that can be called, or that takes arguments, hold arguments.
-        return !TokenHelper::isArgumentListOpener($phpcsFile, $ptr);
     }
 
     /**

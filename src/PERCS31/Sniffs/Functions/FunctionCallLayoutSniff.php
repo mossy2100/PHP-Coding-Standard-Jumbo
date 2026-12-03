@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PERCS31\Sniffs\Functions;
 
+use PERCS31\Helpers\FixerHelper;
 use PERCS31\Helpers\LayoutHelper;
 use PERCS31\Helpers\PropertyHookHelper;
 use PERCS31\Helpers\TokenHelper;
@@ -205,17 +206,17 @@ class FunctionCallLayoutSniff extends Psr2Sniff
 
         // Section 4.7 only puts the first argument on the line after the opening parenthesis, so a blank line before
         // the closing one has its own code, which the PERCS31 ruleset excludes.
-        $last = $phpcsFile->findPrevious(T_WHITESPACE, ($closer - 1), $opener, true);
-        foreach (LayoutHelper::findBlankLinesAtStartAndEnd($phpcsFile, $opener, $closer) as $blankLine) {
-            $isAtEnd = $last !== false && $last !== $opener && $blankLine > $last;
-            $error = $isAtEnd
-                ? 'Blank line not allowed straight before the closing parenthesis of a function call'
-                : 'Blank line not allowed straight after the opening parenthesis of a function call';
-            $code = $isAtEnd ? self::CODE_BLANK_LINE_BEFORE_CLOSE_BRACKET : self::CODE_BLANK_LINE;
-            if ($phpcsFile->addFixableError($error, $blankLine, $code)) {
-                $phpcsFile->fixer->replaceToken($blankLine, '');
-            }
-        }
+        FixerHelper::reportBlankLinesInList(
+            $phpcsFile,
+            $opener,
+            $closer,
+            LayoutHelper::findBlankLinesAtStartAndEnd($phpcsFile, $opener, $closer),
+            ['Blank line not allowed straight after the opening parenthesis of a function call', self::CODE_BLANK_LINE],
+            [
+                'Blank line not allowed straight before the closing parenthesis of a function call',
+                self::CODE_BLANK_LINE_BEFORE_CLOSE_BRACKET,
+            ],
+        );
     }
 
     /**

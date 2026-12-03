@@ -366,7 +366,9 @@ class CompoundTypeSniff implements Sniff
             $error = 'null must be the %s type in a union; found "%s"';
             $data = [(string) $this->nullPosition, $type];
             $nullPtr = $members[$nullIndex][0];
-            if (self::reportFixable($phpcsFile, $error, $nullPtr, self::CODE_NULL_POSITION, $fixable, $data)) {
+            if (
+                FixerHelper::addFixableErrorIf($phpcsFile, $fixable, $error, $nullPtr, self::CODE_NULL_POSITION, $data)
+            ) {
                 self::replaceType($phpcsFile, $start, $end, $this->canonicalText($phpcsFile, $members, true));
             }
         }
@@ -403,7 +405,7 @@ class CompoundTypeSniff implements Sniff
         $error = 'The types in a compound type must be in alphabetical order; found "%s", expected "%s"';
         $data = [self::typeText($phpcsFile, $start, $end), $sorted];
         $fixable = self::isFixable($phpcsFile, $start, $end);
-        if (self::reportFixable($phpcsFile, $error, $start, self::CODE_NOT_SORTED, $fixable, $data)) {
+        if (FixerHelper::addFixableErrorIf($phpcsFile, $fixable, $error, $start, self::CODE_NOT_SORTED, $data)) {
             self::replaceType($phpcsFile, $start, $end, $sorted);
         }
     }
@@ -511,34 +513,6 @@ class CompoundTypeSniff implements Sniff
         }
 
         $phpcsFile->fixer->endChangeset();
-    }
-
-    /**
-     * Report an error, as fixable if it can be.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param string $error The message.
-     * @param int $ptr The position to report at.
-     * @param string $code The error code.
-     * @param bool $fixable Whether it can be fixed.
-     * @param list<string> $data The message's values.
-     * @return bool True if it's to be fixed now.
-     */
-    private static function reportFixable(
-        File $phpcsFile,
-        string $error,
-        int $ptr,
-        string $code,
-        bool $fixable,
-        array $data,
-    ): bool {
-        if (!$fixable) {
-            $phpcsFile->addError($error, $ptr, $code, $data);
-
-            return false;
-        }
-
-        return $phpcsFile->addFixableError($error, $ptr, $code, $data);
     }
 
     /**
@@ -914,7 +888,14 @@ class CompoundTypeSniff implements Sniff
             $this->spaced[spl_object_id($node)] = true;
             $error = 'Expected no space around the | and & in a compound type; found "%s"';
             $data = [self::docTypeSource($node, $docTokens)];
-            $fix = self::reportFixable($phpcsFile, $error, $ptr, self::CODE_SPACE_AROUND_OPERATOR, $fixable, $data);
+            $fix = FixerHelper::addFixableErrorIf(
+                $phpcsFile,
+                $fixable,
+                $error,
+                $ptr,
+                self::CODE_SPACE_AROUND_OPERATOR,
+                $data,
+            );
         }
 
         $texts = array_values(array_map(static fn(TypeNode $type): string => $printer->print($type), $node->types));
@@ -922,7 +903,8 @@ class CompoundTypeSniff implements Sniff
         if ($nullIndex !== null && count($node->types) > 1 && !$this->isNullPlaced($nullIndex, count($node->types))) {
             $error = 'null must be the %s type in a union; found "%s"';
             $data = [(string) $this->nullPosition, $whole];
-            $fix = self::reportFixable($phpcsFile, $error, $ptr, self::CODE_NULL_POSITION, $fixable, $data) || $fix;
+            $fix = FixerHelper::addFixableErrorIf($phpcsFile, $fixable, $error, $ptr, self::CODE_NULL_POSITION, $data)
+                || $fix;
         }
 
         $other = $nullIndex === null || count($node->types) !== 2 ? null : $node->types[(1 - $nullIndex)];
@@ -939,7 +921,8 @@ class CompoundTypeSniff implements Sniff
         $sorted = TypeSetHelper::sort($others, static fn(string $text): string => $text);
         if ($this->sortTypes && $sorted !== $others) {
             $error = 'The types in a compound type must be in alphabetical order; found "%s"';
-            $fix = self::reportFixable($phpcsFile, $error, $ptr, self::CODE_NOT_SORTED, $fixable, [$whole]) || $fix;
+            $fix = FixerHelper::addFixableErrorIf($phpcsFile, $fixable, $error, $ptr, self::CODE_NOT_SORTED, [$whole])
+                || $fix;
         }
 
         return $this->checkRedundantDocTypes($phpcsFile, $ptr, $node, $texts, $fixable) || $fix;
@@ -974,8 +957,14 @@ class CompoundTypeSniff implements Sniff
             if (isset($seen[$key])) {
                 $error = 'The type "%s" is repeated in "%s"';
                 $data = [$texts[$index], $whole];
-                $fix
-                    = self::reportFixable($phpcsFile, $error, $ptr, self::CODE_DUPLICATE_TYPE, $fixable, $data) || $fix;
+                $fix = FixerHelper::addFixableErrorIf(
+                    $phpcsFile,
+                    $fixable,
+                    $error,
+                    $ptr,
+                    self::CODE_DUPLICATE_TYPE,
+                    $data,
+                ) || $fix;
                 continue;
             }
 

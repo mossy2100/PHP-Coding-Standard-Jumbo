@@ -224,6 +224,37 @@ class FixerHelper
     }
 
     /**
+     * Report each blank line in a list's parentheses, and fix it by removing it.
+     *
+     * One after the list's last item, straight before the closing parenthesis, gets its own message and code, as a
+     * standard may allow it. Any other gets the first message and code.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the opening parenthesis.
+     * @param int $closer The position of the closing parenthesis.
+     * @param list<int> $blankLines The positions of the blank lines, each a whitespace token that starts its line.
+     * @param array{string, string} $report The message and code for a blank line before the last item.
+     * @param array{string, string} $endReport The message and code for one after the last item.
+     */
+    public static function reportBlankLinesInList(
+        File $phpcsFile,
+        int $opener,
+        int $closer,
+        array $blankLines,
+        array $report,
+        array $endReport,
+    ): void {
+        $last = $phpcsFile->findPrevious(T_WHITESPACE, ($closer - 1), $opener, true);
+        foreach ($blankLines as $blankLine) {
+            $isAtEnd = $last !== false && $last !== $opener && $blankLine > $last;
+            [$error, $code] = $isAtEnd ? $endReport : $report;
+            if ($phpcsFile->addFixableError($error, $blankLine, $code)) {
+                $phpcsFile->fixer->replaceToken($blankLine, '');
+            }
+        }
+    }
+
+    /**
      * Set the indent of a token that starts its line, replacing the whitespace before it or adding some.
      *
      * @param File $phpcsFile The file being scanned.
