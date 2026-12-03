@@ -32,7 +32,7 @@
          space, or a bidirectional control ("Trojan Source"). In a string, it's fixed to an escape. -->
     <rule ref="Jumbo.PHP.DisallowInvisibleCharacters"/>
 
-    <!-- A warning for a merge conflict marker left in a comment, heredoc, nowdoc or inline HTML, where PHP accepts it -->
+    <!-- No merge conflict marker left in a comment, heredoc, nowdoc or inline HTML, where PHP accepts it -->
     <rule ref="Generic.VersionControl.GitMergeConflict"/>
 
     <!-- No executable PHP file -->
