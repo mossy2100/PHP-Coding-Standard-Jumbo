@@ -11,8 +11,8 @@ Back to [PERCS31](Index.md).
 ## PSR12.Namespaces.CompoundNamespaceDepth
 
 - **From:** PHP_CodeSniffer, PSR-12 standard
-- **PER-CS:** [Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements):
-  "Compound namespaces with a depth of more than two MUST NOT be used."
+- **PER-CS:** [Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements): "When using compound namespaces, there MUST NOT be more than two sub-namespaces within the
+  group."
 - **Fixable:** no
 
 Limits the names inside a compound namespace's braces to two levels, as in `SubnamespaceOne\ClassB`. The depth counts

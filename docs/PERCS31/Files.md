@@ -107,8 +107,9 @@ Requires a file to end with exactly one line break, after its last line, with no
 ## PSR12.Files.OpenTag
 
 - **From:** PHP_CodeSniffer, PSR-12 standard
-- **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements):
-  "The opening `<?php` tag MUST be on its own line"
+- **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements): "When the opening `<?php` tag is on the first
+  line of the file, it MUST be on its own line with no other statements unless it is a file containing markup outside of
+  PHP opening and closing tags."
 - **Fixable:** yes
 
 Requires a PHP-only file's opening `<?php` to be alone on its line. A file with markup may have code after it, as
@@ -205,9 +206,8 @@ $message = 'A line of 80 characters or fewer.';
 ## Jumbo.Files.DeclareStatement
 
 - **From:** Jumbo, a fork of `PSR12.Files.DeclareStatement`, from PHP_CodeSniffer 4.0.4
-- **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements):
-  "Declare statements MUST NOT contain any spaces and MUST be exactly `declare(strict_types=1)`", and a block declare
-  "MUST be formatted as follows"
+- **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements): "Declare statements MUST NOT contain any spaces
+  inside the parentheses", and "Block declare statements are allowed and MUST be formatted as below"
 - **Fixable:** yes
 
 Checks the format of a declare statement: no spaces inside the parentheses or before the `;`, a lower-case directive,

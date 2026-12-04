@@ -15,8 +15,8 @@ Back to [PERCS31](Index.md).
 ## Generic.Formatting.SpaceAfterCast
 
 - **From:** PHP_CodeSniffer, Generic standard
-- **PER-CS:** [6.1 Unary Operators](https://www.php-fig.org/per/coding-style/#61-unary-operators): "Type casting
-  operators ... MUST have exactly one space after"
+- **PER-CS:** [6.1 Unary Operators](https://www.php-fig.org/per/coding-style/#61-unary-operators): "Type casting operators ... MUST be separated from the variable they are operating on
+  by exactly one space"
 - **Fixable:** yes, unless a comment is in the way
 
 Requires exactly one space after a cast, as in `(int) $value`.

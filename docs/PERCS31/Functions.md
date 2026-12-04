@@ -285,8 +285,8 @@ function add(int $a, int $b,) {}
 ## SlevomatCodingStandard.Functions.NamedArgumentSpacing
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls):
-  "the colon MUST immediately follow the name ... and be followed by a single space"
+- **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls): "there MUST NOT be a space between the argument name and colon, and there
+  MUST be a single space between the colon and the argument value"
 - **Fixable:** yes
 
 Requires no space before a named argument's `:`, and one space after it.
@@ -385,8 +385,8 @@ function add(
 ## Jumbo.Functions.ArrowFunctionSpacing
 
 - **From:** Jumbo, new
-- **PER-CS:** [7.1 Short Closures](https://www.php-fig.org/per/coding-style/#71-short-closures): "The `fn` keyword MUST
-  NOT be succeeded by a space", and when the expression is split, "the `=>` MUST be on the second line"
+- **PER-CS:** [7.1 Short Closures](https://www.php-fig.org/per/coding-style/#71-short-closures): "The `fn` keyword MUST NOT be succeeded by a space", and when the expression is split,
+  "the `=>` MUST be included on the second line"
 - **Fixable:** yes, unless a comment follows `fn` on its line
 
 Checks two things about an arrow function that
