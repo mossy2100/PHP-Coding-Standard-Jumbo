@@ -97,3 +97,40 @@ class Off
 
 // phpcs:set PERCS31.NamingConventions.ValidFunctionName checkMethods true
 // phpcs:set PERCS31.NamingConventions.ValidFunctionName checkGlobalFunctions false
+
+// Aliases aren't checked by default.
+use function Foo\run as Run_Now;
+
+trait Greets
+{
+    public function greet(): void {}
+}
+
+class DefaultGreeter
+{
+    use Greets {
+        greet as Say_Hello;
+    }
+}
+
+// With checkFunctionAlias and checkTraitAlias on: camelCase passes, anything else doesn't, in a group use too. An
+// import of a class or constant isn't this sniff's, nor is a change of visibility alone, nor a magic method's name.
+// phpcs:set PERCS31.NamingConventions.ValidFunctionName checkFunctionAlias true
+// phpcs:set PERCS31.NamingConventions.ValidFunctionName checkTraitAlias true
+use function Foo\run as runNow;
+use function Foo\stop as Stop_Now;
+use Foo\{function alpha as alphaRun, function beta as Beta_Run};
+use Foo\Bar as bar_class;
+use const Foo\LIMIT as limit;
+
+class Greeter
+{
+    use Greets {
+        greet as sayHello;
+        greet as protected Say_Hi;
+        greet as protected;
+        greet as __invoke;
+    }
+}
+// phpcs:set PERCS31.NamingConventions.ValidFunctionName checkFunctionAlias false
+// phpcs:set PERCS31.NamingConventions.ValidFunctionName checkTraitAlias false

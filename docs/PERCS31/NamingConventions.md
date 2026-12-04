@@ -112,7 +112,7 @@ class HTTPClient
 
 Requires class, interface, trait, and enum names in PascalCase. PSR-1 says class names MUST be in `StudlyCaps`, and
 [section 4](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods) says "class" covers classes,
-interfaces, traits, and enums. The Squiz sniff allows a name with no lower-case letter, and this subclass reports one.
+interfaces, traits, and enums. The Squiz sniff allows a name with no lower-case letter, and this one reports it.
 
 - **Passes:** `Client`, `HttpClient`, `HTTPClient`, `Http2`, `ClassA`, `Vector3D`, `X509Certificate`, and `IAnimal`.
 - **Fails:** `FOO`, `HTTP`, `A`, `C2`, `B2B`, `HTTP2`, `client`, and `Foo_Bar`.
@@ -136,9 +136,19 @@ class http_client {}
 interface JSON {}
 ```
 
+PER has no rule for an alias, so an import's alias, as in `use Foo\Bar as Baz;`, is only checked with
+`checkImportAlias` on. An import doesn't say whether it names a class or a namespace, and both are PascalCase.
+
 **Codes:**
 
 - `NotPascalCase`: a name not in PascalCase.
+- `ImportAliasNotPascalCase`: an import's alias not in PascalCase, with `checkImportAlias` on.
+
+**Settings:**
+
+| Property           | Default | Description                                                    |
+| ------------------ | ------- | -------------------------------------------------------------- |
+| `checkImportAlias` | `false` | Check an import's alias too, including in a compound namespace |
 
 ---
 
@@ -301,6 +311,10 @@ A magic method, such as `__construct()`, and one of the `SoapClient` methods a s
 `__doRequest()`, is skipped, in any case. PER has no rule for a function's name, so it's only checked with
 `checkGlobalFunctions` on. A function declared inside another function or a method counts as a function.
 
+Nor has it one for an alias. A function import's alias, as in `use function Foo\run as runNow;`, is checked with
+`checkFunctionAlias` on, and a trait method's alias, as in `go as goNow;` or `go as protected goNow;`, with
+`checkTraitAlias` on. A trait alias that's a magic method's name is skipped, and `go as protected;` gives no alias.
+
 It replaces `PSR1.Methods.CamelCapsMethodName` and `PSR2.Methods.MethodDeclaration`'s `Underscore`. Both strip leading
 underscores before checking camelCase, then check for exactly one or two, so `___get()` passed.
 
@@ -334,13 +348,17 @@ class User
 
 - `MethodNotCamelCase`: a method name not in camelCase.
 - `FunctionNotCamelCase`: a function name not in camelCase, with `checkGlobalFunctions` on.
+- `FunctionAliasNotCamelCase`: a function import's alias not in camelCase, with `checkFunctionAlias` on.
+- `TraitAliasNotCamelCase`: a trait method's alias not in camelCase, with `checkTraitAlias` on.
 
 **Settings:**
 
-| Property               | Default | Description              |
-| ---------------------- | ------- | ------------------------ |
-| `checkMethods`         | `true`  | Check method names       |
-| `checkGlobalFunctions` | `false` | Check function names too |
+| Property               | Default | Description                         |
+| ---------------------- | ------- | ----------------------------------- |
+| `checkMethods`         | `true`  | Check method names                  |
+| `checkGlobalFunctions` | `false` | Check function names too            |
+| `checkFunctionAlias`   | `false` | Check a function import's alias too |
+| `checkTraitAlias`      | `false` | Check a trait method's alias too    |
 
 ---
 

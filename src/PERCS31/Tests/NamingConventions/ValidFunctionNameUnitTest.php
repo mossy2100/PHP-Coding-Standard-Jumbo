@@ -43,6 +43,10 @@ class ValidFunctionNameUnitTest extends AbstractSniffTestCase
             79 => 1,
             80 => 1,
             86 => 1,
+            // FunctionAliasNotCamelCase, in a use and a group use, and TraitAliasNotCamelCase, with the flags on.
+            121 => 1,
+            122 => 1,
+            130 => 1,
         ];
     }
 

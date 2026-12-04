@@ -10,7 +10,6 @@ use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHPCSUtils\Utils\Scopes;
 use PHPCSUtils\Utils\TextStrings;
-use PHPCSUtils\Utils\UseStatements;
 
 /**
  * Requires every declared name to be in ASCII.
@@ -111,7 +110,7 @@ class RequireAsciiNamesSniff implements Sniff
                 Scopes::isOOConstant($phpcsFile, $stackPtr) => 'Class constant name',
                 default => 'Global constant name',
             },
-            T_AS => self::findAliasKind($phpcsFile, $stackPtr, $namePtr),
+            T_AS => self::findAliasKind($phpcsFile, $stackPtr),
             T_VARIABLE => self::findVariableKind($phpcsFile, $stackPtr),
             T_GOTO_LABEL => 'Label',
             default => 'Global constant name',
@@ -124,22 +123,14 @@ class RequireAsciiNamesSniff implements Sniff
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $asPtr The position of `as`.
-     * @param int $namePtr The position of the alias.
      * @return string The kind.
      */
-    private static function findAliasKind(File $phpcsFile, int $asPtr, int $namePtr): string
+    private static function findAliasKind(File $phpcsFile, int $asPtr): string
     {
-        $usePtr = $phpcsFile->findPrevious(T_USE, ($asPtr - 1));
-        if ($usePtr === false || !UseStatements::isImportUse($phpcsFile, $usePtr)) {
-            return 'Trait method alias';
-        }
-
-        $alias = (string) $phpcsFile->getTokens()[$namePtr]['content'];
-        $imports = UseStatements::splitImportUseStatement($phpcsFile, $usePtr);
-
         return match (true) {
-            isset($imports['function'][$alias]) => 'Function alias',
-            isset($imports['const'][$alias]) => 'Constant alias',
+            NamingHelper::findTraitAlias($phpcsFile, $asPtr) !== false => 'Trait method alias',
+            NamingHelper::findImportAlias($phpcsFile, $asPtr, 'function') !== false => 'Function alias',
+            NamingHelper::findConstantAlias($phpcsFile, $asPtr) !== false => 'Constant alias',
             default => 'Import alias',
         };
     }

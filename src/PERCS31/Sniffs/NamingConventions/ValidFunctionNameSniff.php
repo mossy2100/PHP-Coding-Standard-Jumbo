@@ -22,7 +22,9 @@ use PHPCSUtils\Utils\Scopes;
  * `__doRequest()`, is skipped, in any case. Its case isn't checked here.
  *
  * PER has no rule for a function's name, so it's only checked with checkGlobalFunctions on, as in Jumbo. A function
- * declared inside another function or a method counts as a function.
+ * declared inside another function or a method counts as a function. Nor has it one for an alias: with
+ * checkFunctionAlias on, a function import's alias, as in `use function Foo\run as runNow;`, must be in camelCase, and
+ * with checkTraitAlias on, a trait method's alias, as in `go as goNow;`. Jumbo turns both on.
  *
  * It replaces PSR1.Methods.CamelCapsMethodName and PSR2.Methods.MethodDeclaration's Underscore, and, in Jumbo,
  * Squiz.NamingConventions.ValidFunctionName. Each strips leading underscores before checking camelCase, then checks
@@ -36,12 +38,14 @@ class ValidFunctionNameSniff implements Sniff
      */
     public const string CODE_METHOD_NOT_CAMEL_CASE = 'MethodNotCamelCase';
     public const string CODE_FUNCTION_NOT_CAMEL_CASE = 'FunctionNotCamelCase';
+    public const string CODE_FUNCTION_ALIAS_NOT_CAMEL_CASE = 'FunctionAliasNotCamelCase';
+    public const string CODE_TRAIT_ALIAS_NOT_CAMEL_CASE = 'TraitAliasNotCamelCase';
 
     /**
      * The error message, with the kind of name and the name as its values.
      */
     private const string ERROR
-        = '%s name "%s" must be in camelCase: a lower-case first letter, then only letters and digits';
+        = '%s "%s" must be in camelCase: a lower-case first letter, then only letters and digits';
 
     /**
      * Whether to check method names, as PSR-1 requires.
@@ -55,13 +59,24 @@ class ValidFunctionNameSniff implements Sniff
     public bool $checkGlobalFunctions = false;
 
     /**
+     * Whether to check a function import's alias, as in `use function Foo\run as runNow;`. Off by default; the Jumbo
+     * standard turns it on.
+     */
+    public bool $checkFunctionAlias = false;
+
+    /**
+     * Whether to check a trait method's alias, as in `go as goNow;`. Off by default; the Jumbo standard turns it on.
+     */
+    public bool $checkTraitAlias = false;
+
+    /**
      * Returns an array of tokens this test wants to listen for.
      *
      * @return array<int|string>
      */
     public function register(): array
     {
-        return [T_FUNCTION];
+        return [T_FUNCTION, T_AS];
     }
 
     /**
@@ -72,6 +87,11 @@ class ValidFunctionNameSniff implements Sniff
      */
     public function process(File $phpcsFile, int $stackPtr): void
     {
+        if ($phpcsFile->getTokens()[$stackPtr]['code'] === T_AS) {
+            $this->checkAlias($phpcsFile, $stackPtr);
+            return;
+        }
+
         $name = FunctionDeclarations::getName($phpcsFile, $stackPtr);
         if ($name === null || $name === '' || NamingHelper::isCamelCase($name)) {
             return;
@@ -79,14 +99,47 @@ class ValidFunctionNameSniff implements Sniff
 
         if (Scopes::isOOMethod($phpcsFile, $stackPtr)) {
             if ($this->checkMethods && !FunctionDeclarations::isSpecialMethodName($name)) {
-                $phpcsFile->addError(self::ERROR, $stackPtr, self::CODE_METHOD_NOT_CAMEL_CASE, ['Method', $name]);
+                $phpcsFile->addError(self::ERROR, $stackPtr, self::CODE_METHOD_NOT_CAMEL_CASE, ['Method name', $name]);
             }
 
             return;
         }
 
         if ($this->checkGlobalFunctions) {
-            $phpcsFile->addError(self::ERROR, $stackPtr, self::CODE_FUNCTION_NOT_CAMEL_CASE, ['Function', $name]);
+            $phpcsFile->addError(self::ERROR, $stackPtr, self::CODE_FUNCTION_NOT_CAMEL_CASE, ['Function name', $name]);
+        }
+    }
+
+    /**
+     * Check the alias after an `as`: a function import's, with checkFunctionAlias on, or a trait method's, with
+     * checkTraitAlias on. A trait method's alias that's a magic method's name is skipped, as a method's is.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $asPtr The position of `as`.
+     */
+    private function checkAlias(File $phpcsFile, int $asPtr): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $aliasPtr = $this->checkFunctionAlias ? NamingHelper::findImportAlias($phpcsFile, $asPtr, 'function') : false;
+        if ($aliasPtr !== false) {
+            $alias = (string) $tokens[$aliasPtr]['content'];
+            if (!NamingHelper::isCamelCase($alias)) {
+                $data = ['Function alias', $alias];
+                $phpcsFile->addError(self::ERROR, $aliasPtr, self::CODE_FUNCTION_ALIAS_NOT_CAMEL_CASE, $data);
+            }
+
+            return;
+        }
+
+        $aliasPtr = $this->checkTraitAlias ? NamingHelper::findTraitAlias($phpcsFile, $asPtr) : false;
+        if ($aliasPtr === false) {
+            return;
+        }
+
+        $alias = (string) $tokens[$aliasPtr]['content'];
+        if (!NamingHelper::isCamelCase($alias) && !FunctionDeclarations::isSpecialMethodName($alias)) {
+            $data = ['Trait method alias', $alias];
+            $phpcsFile->addError(self::ERROR, $aliasPtr, self::CODE_TRAIT_ALIAS_NOT_CAMEL_CASE, $data);
         }
     }
 }

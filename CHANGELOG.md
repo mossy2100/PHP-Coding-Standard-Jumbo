@@ -747,6 +747,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `Function name "prixCafé" must be in ASCII`. It covers namespaces, class-likes, enum cases, functions, methods,
   properties, parameters, variables, constants, `define()` names, import and trait method aliases, and goto labels. A
   variable is reported once in its scope. Not fixable.
+- **Alias case, in Jumbo (breaking).** New settings, on in Jumbo and off in PERCS31: `ValidClassName`'s
+  `checkImportAlias` reports an import's alias not in PascalCase, as `ImportAliasNotPascalCase`, and
+  `ValidFunctionName`'s `checkFunctionAlias` and `checkTraitAlias` report a function import's alias or a trait method's
+  alias not in camelCase, as `FunctionAliasNotCamelCase` and `TraitAliasNotCamelCase`. Not fixable.
 - **`$i++`, not `++$i` or `$i += 1`, in Jumbo (breaking).** The new `Jumbo.Operators.IncrementStyle` reports a
   standalone increment or decrement written before its variable, as `PreIncrement`, as a statement or a `for` loop's
   step. Auto-fixable. It also reports adding or subtracting 1, as in `$i += 1` or `$i = $i - 1`, as

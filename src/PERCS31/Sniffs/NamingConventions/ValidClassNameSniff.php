@@ -18,6 +18,10 @@ use PHP_CodeSniffer\Util\Tokens;
  * `B2B` are reported. A name with one passes, such as `HttpClient`, `HTTPClient` or `ClassA`.
  *
  * It replaces Squiz.Classes.ValidClassName, from PSR-1, which allows a name with no lower-case letter.
+ *
+ * With checkImportAlias on, as in Jumbo, an import's alias, as in `use Foo\Bar as Baz;`, must be in PascalCase too, as
+ * ImportAliasNotPascalCase. An import doesn't say whether it names a class or a namespace, and both are PascalCase. PER
+ * has no rule for an alias, so it's off by default.
  */
 class ValidClassNameSniff implements Sniff
 {
@@ -25,6 +29,13 @@ class ValidClassNameSniff implements Sniff
      * The error codes this sniff reports.
      */
     public const string CODE_NOT_PASCAL_CASE = 'NotPascalCase';
+    public const string CODE_IMPORT_ALIAS_NOT_PASCAL_CASE = 'ImportAliasNotPascalCase';
+
+    /**
+     * Whether to check an import's alias too, as in `use Foo\Bar as Baz;`. PER doesn't require it, so it's off by
+     * default. The Jumbo standard turns it on.
+     */
+    public bool $checkImportAlias = false;
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -33,7 +44,7 @@ class ValidClassNameSniff implements Sniff
      */
     public function register(): array
     {
-        return [T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM];
+        return [T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM, T_AS];
     }
 
     /**
@@ -45,6 +56,17 @@ class ValidClassNameSniff implements Sniff
     public function process(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
+        if ($tokens[$stackPtr]['code'] === T_AS) {
+            $aliasPtr = $this->checkImportAlias ? NamingHelper::findImportAlias($phpcsFile, $stackPtr, 'name') : false;
+            if ($aliasPtr !== false && !NamingHelper::isPascalCase($tokens[$aliasPtr]['content'])) {
+                $error = 'Import alias "%s" must be in PascalCase';
+                $data = [$tokens[$aliasPtr]['content']];
+                $phpcsFile->addError($error, $aliasPtr, self::CODE_IMPORT_ALIAS_NOT_PASCAL_CASE, $data);
+            }
+
+            return;
+        }
+
         $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
         if ($namePtr === false || $tokens[$namePtr]['code'] !== T_STRING) {
             return;

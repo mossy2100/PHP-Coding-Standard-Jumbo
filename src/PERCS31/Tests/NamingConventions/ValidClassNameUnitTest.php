@@ -34,6 +34,10 @@ class ValidClassNameUnitTest extends AbstractSniffTestCase
             70 => 1,
             72 => 1,
             74 => 1,
+            // ImportAliasNotPascalCase, with checkImportAlias on: snake_case, no lower-case letter, and in a group use.
+            83 => 1,
+            84 => 1,
+            85 => 1,
         ];
     }
 

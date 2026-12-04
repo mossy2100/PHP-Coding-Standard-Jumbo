@@ -356,10 +356,20 @@
         </properties>
     </rule>
 
-    <!-- A function's name in camelCase, with no underscores, as a method's must be -->
+    <!-- A function's name in camelCase, with no underscores, as a method's must be, and so a function import's alias
+         and a trait method's alias -->
     <rule ref="PERCS31.NamingConventions.ValidFunctionName">
         <properties>
             <property name="checkGlobalFunctions" value="true"/>
+            <property name="checkFunctionAlias" value="true"/>
+            <property name="checkTraitAlias" value="true"/>
+        </properties>
+    </rule>
+
+    <!-- An import's alias in PascalCase, as the class or namespace it names must be -->
+    <rule ref="PERCS31.NamingConventions.ValidClassName">
+        <properties>
+            <property name="checkImportAlias" value="true"/>
         </properties>
     </rule>
 

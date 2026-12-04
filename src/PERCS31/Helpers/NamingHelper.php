@@ -297,8 +297,21 @@ class NamingHelper
      */
     public static function findConstantAlias(File $phpcsFile, int $asPtr): false|int
     {
-        $tokens = $phpcsFile->getTokens();
+        return self::findImportAlias($phpcsFile, $asPtr, 'const');
+    }
 
+    /**
+     * Find the alias after an `as` in an import of a given type: `name` for a class or namespace, as in
+     * `use Foo\Bar as Baz;`, `function`, or `const`. A group use counts.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $asPtr The position of `as`.
+     * @param string $type The type of import: `name`, `function` or `const`.
+     * @return false|int The alias's position, or false if this `as` doesn't give an import of that type an alias.
+     */
+    public static function findImportAlias(File $phpcsFile, int $asPtr, string $type): false|int
+    {
+        $tokens = $phpcsFile->getTokens();
         if (Context::inForeachCondition($phpcsFile, $asPtr) === 'as') {
             return false;
         }
@@ -315,7 +328,33 @@ class NamingHelper
 
         $imports = UseStatements::splitImportUseStatement($phpcsFile, $usePtr);
 
-        return isset($imports['const'][$tokens[$namePtr]['content']]) ? $namePtr : false;
+        return isset($imports[$type][$tokens[$namePtr]['content']]) ? $namePtr : false;
+    }
+
+    /**
+     * Find the alias a trait's `use` gives a method after an `as`, as in `go as goNow;` or `go as protected goNow;`.
+     *
+     * One that only changes the visibility, as in `go as protected;`, gives none.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $asPtr The position of `as`.
+     * @return false|int The alias's position, or false if this `as` doesn't give a trait method an alias.
+     */
+    public static function findTraitAlias(File $phpcsFile, int $asPtr): false|int
+    {
+        $tokens = $phpcsFile->getTokens();
+        if (Context::inForeachCondition($phpcsFile, $asPtr) === 'as') {
+            return false;
+        }
+
+        $usePtr = $phpcsFile->findPrevious(T_USE, ($asPtr - 1));
+        if ($usePtr === false || !UseStatements::isTraitUse($phpcsFile, $usePtr)) {
+            return false;
+        }
+
+        $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS + Tokens::METHOD_MODIFIERS, ($asPtr + 1), null, true);
+
+        return $namePtr !== false && $tokens[$namePtr]['code'] === T_STRING ? $namePtr : false;
     }
 
     /**

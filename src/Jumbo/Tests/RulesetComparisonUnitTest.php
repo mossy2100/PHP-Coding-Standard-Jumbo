@@ -987,6 +987,49 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
+     * Test that an import's alias must be in PascalCase, and a function import's alias and a trait method's alias in
+     * camelCase, in Jumbo only.
+     */
+    public function testAliasCaseIsCheckedInJumboOnly(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            use Foo\Bar as bar_alias;
+            use function Foo\run as Run_Now;
+
+            trait Walks
+            {
+                public function walk(): void {}
+            }
+
+            class Walker
+            {
+                use Walks {
+                    walk as Stroll;
+                }
+            }
+
+            PHP;
+        $file = $this->copyToTempFile(null, $source);
+        $sniffs = '--sniffs=PERCS31.NamingConventions.ValidClassName,PERCS31.NamingConventions.ValidFunctionName';
+
+        try {
+            $per = $this->runTool('phpcs', ['--standard=PERCS31', $sniffs, '-s', '--report=emacs', $file])['output'];
+            $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', $sniffs, '-s', '--report=emacs', $file])['output'];
+        } finally {
+            unlink($file);
+        }
+
+        preg_match_all('/:(\d+):\d+: error - .*\.(\w+)\)$/m', $jumbo, $matches, PREG_SET_ORDER);
+        $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
+
+        $this->assertStringNotContainsString('Alias', $per);
+        $expected = ['3 ImportAliasNotPascalCase', '4 FunctionAliasNotCamelCase', '14 TraitAliasNotCamelCase'];
+        $this->assertSame($expected, $reports, $jumbo);
+    }
+
+    /**
      * Test that two or more attribute blocks go on separate lines in both standards, with the target on the next
      * line, except where they and their target are all on one line, in a single-line list or before an arrow function,
      * where they stay inline, and that phpcbf gives the same result in each.
