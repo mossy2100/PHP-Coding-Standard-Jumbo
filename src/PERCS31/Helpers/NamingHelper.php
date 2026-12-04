@@ -9,12 +9,33 @@ use PHP_CodeSniffer\Util\Tokens;
 use PHPCSUtils\Utils\Context;
 use PHPCSUtils\Utils\PassedParameters;
 use PHPCSUtils\Utils\UseStatements;
+use PHPCSUtils\Utils\Variables;
 
 /**
  * Helper class for checking the case of names.
  */
 class NamingHelper
 {
+    /**
+     * The tokens findDeclaredNames() finds a name from.
+     *
+     * @var list<int|string>
+     */
+    public const array DECLARATION_TOKENS = [
+        T_CLASS,
+        T_INTERFACE,
+        T_TRAIT,
+        T_ENUM,
+        T_ENUM_CASE,
+        T_NAMESPACE,
+        T_FUNCTION,
+        T_VARIABLE,
+        T_AS,
+        T_CONST,
+        T_STRING,
+        T_NAME_FULLY_QUALIFIED,
+    ];
+
     /**
      * Check whether a name is in PascalCase.
      *
@@ -209,6 +230,27 @@ class NamingHelper
     }
 
     /**
+     * Find the names a token declares: a class-like's, enum case's, namespace's, function's or method's name after its
+     * keyword, each constant's in a `const` statement, the name given to `define()`, an import or trait alias, or a
+     * variable, which can be a property or a parameter. A variable read statically, as in `self::$count`, or one of
+     * PHP's reserved variables, such as `$_GET`, isn't one.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of one of DECLARATION_TOKENS.
+     * @return list<int> The names' positions.
+     */
+    public static function findDeclaredNames(File $phpcsFile, int $stackPtr): array
+    {
+        if ($phpcsFile->getTokens()[$stackPtr]['code'] === T_CONST) {
+            return self::findConstantNames($phpcsFile, $stackPtr);
+        }
+
+        $namePtr = self::findDeclaredName($phpcsFile, $stackPtr);
+
+        return $namePtr === false ? [] : [$namePtr];
+    }
+
+    /**
      * Find the names in a `const` statement: each token before an `=` at the statement's own level, not one inside a
      * value. A statement can declare several, as in `const A = 1, B = 2;`.
      *
@@ -304,5 +346,75 @@ class NamingHelper
         $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $name['start'], ($name['end'] + 1), true);
 
         return $namePtr !== false && $tokens[$namePtr]['code'] === T_CONSTANT_ENCAPSED_STRING ? $namePtr : false;
+    }
+
+    /**
+     * Find the token holding the name a token declares.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the keyword or variable.
+     * @return false|int The name's position, or false if there's none to check.
+     */
+    private static function findDeclaredName(File $phpcsFile, int $stackPtr): false|int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $code = $tokens[$stackPtr]['code'];
+        if ($code === T_VARIABLE) {
+            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+            $isStaticAccess = $previous !== false && $tokens[$previous]['code'] === T_DOUBLE_COLON;
+
+            return $isStaticAccess || Variables::isPHPReservedVarName($tokens[$stackPtr]['content'])
+                ? false
+                : $stackPtr;
+        }
+
+        if ($code === T_AS) {
+            return self::findAlias($phpcsFile, $stackPtr);
+        }
+
+        if ($code === T_STRING || $code === T_NAME_FULLY_QUALIFIED) {
+            return self::findDefinedConstantName($phpcsFile, $stackPtr);
+        }
+
+        $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+
+        // A function that returns by reference has a `&` before its name.
+        if ($namePtr !== false && $tokens[$namePtr]['code'] === T_BITWISE_AND) {
+            $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($namePtr + 1), null, true);
+        }
+
+        if ($namePtr === false) {
+            return false;
+        }
+
+        $nameCode = $tokens[$namePtr]['code'];
+        $isName = $nameCode === T_STRING || ($code === T_NAMESPACE && $nameCode === T_NAME_QUALIFIED);
+
+        return $isName ? $namePtr : false;
+    }
+
+    /**
+     * Find the alias after an `as` in an import or a trait's `use`. A trait's `as` might only change a method's
+     * visibility, and give no alias.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of `as`.
+     * @return false|int The alias's position, or false if there's nothing to check.
+     */
+    private static function findAlias(File $phpcsFile, int $stackPtr): false|int
+    {
+        $tokens = $phpcsFile->getTokens();
+
+        if (Context::inForeachCondition($phpcsFile, $stackPtr) === 'as') {
+            return false;
+        }
+
+        $skip = Tokens::EMPTY_TOKENS + Tokens::METHOD_MODIFIERS;
+        $namePtr = $phpcsFile->findNext($skip, ($stackPtr + 1), null, true);
+        if ($namePtr === false || $tokens[$namePtr]['code'] !== T_STRING) {
+            return false;
+        }
+
+        return $namePtr;
     }
 }

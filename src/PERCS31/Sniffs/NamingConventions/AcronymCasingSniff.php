@@ -7,11 +7,8 @@ namespace PERCS31\Sniffs\NamingConventions;
 use PERCS31\Helpers\NamingHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
-use PHP_CodeSniffer\Util\Tokens;
-use PHPCSUtils\Utils\Context;
 use PHPCSUtils\Utils\Scopes;
 use PHPCSUtils\Utils\TextStrings;
-use PHPCSUtils\Utils\Variables;
 
 /**
  * Warns about an acronym in capitals in a name.
@@ -48,13 +45,6 @@ class AcronymCasingSniff implements Sniff
     public const string CODE_ACRONYM_NOT_LIKE_WORD = 'AcronymNotLikeWord';
 
     /**
-     * The tokens that declare a class, interface, trait, enum or enum case.
-     *
-     * @var list<int|string>
-     */
-    private const array CLASS_LIKE_TOKENS = [T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM, T_ENUM_CASE];
-
-    /**
      * Names to allow, as a comma-separated list, e.g. `PERCS31,legacyID`. Matching is case-sensitive, and a variable's
      * `$` is optional. It's null if a `phpcs:set` comment clears it.
      */
@@ -67,16 +57,7 @@ class AcronymCasingSniff implements Sniff
      */
     public function register(): array
     {
-        return [
-            ...self::CLASS_LIKE_TOKENS,
-            T_NAMESPACE,
-            T_FUNCTION,
-            T_VARIABLE,
-            T_AS,
-            T_CONST,
-            T_STRING,
-            T_NAME_FULLY_QUALIFIED,
-        ];
+        return NamingHelper::DECLARATION_TOKENS;
     }
 
     /**
@@ -165,98 +146,23 @@ class AcronymCasingSniff implements Sniff
     }
 
     /**
-     * Find the tokens holding the names to check. A global `const` statement can declare several.
+     * Find the names to check: every declared name but a class constant outside an enum, which must be in UPPER_CASE,
+     * as PERCS31.NamingConventions.ValidConstantName checks. Only an enum's can be in PascalCase.
      *
      * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the keyword or variable.
+     * @param int $stackPtr The position of the token the sniff was called for.
      * @return list<int> The names' positions.
      */
     private static function findNames(File $phpcsFile, int $stackPtr): array
     {
         if ($phpcsFile->getTokens()[$stackPtr]['code'] === T_CONST) {
-            // A class constant must be in UPPER_CASE, which PERCS31.NamingConventions.ValidConstantName checks.
-            // Only an enum's can be in PascalCase.
             $isClassConstant = Scopes::isOOConstant($phpcsFile, $stackPtr);
             if ($isClassConstant && Scopes::validDirectScope($phpcsFile, $stackPtr, T_ENUM) === false) {
                 return [];
             }
-
-            return NamingHelper::findConstantNames($phpcsFile, $stackPtr);
         }
 
-        $namePtr = self::findName($phpcsFile, $stackPtr);
-
-        return $namePtr === false ? [] : [$namePtr];
-    }
-
-    /**
-     * Find the token holding the name to check.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the keyword or variable.
-     * @return false|int The name's position, or false if there's nothing to check.
-     */
-    private static function findName(File $phpcsFile, int $stackPtr): false|int
-    {
-        $tokens = $phpcsFile->getTokens();
-        $code = $tokens[$stackPtr]['code'];
-        if ($code === T_VARIABLE) {
-            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
-            $isStaticAccess = $previous !== false && $tokens[$previous]['code'] === T_DOUBLE_COLON;
-
-            return $isStaticAccess || Variables::isPHPReservedVarName($tokens[$stackPtr]['content'])
-                ? false
-                : $stackPtr;
-        }
-
-        if ($code === T_AS) {
-            return self::findAlias($phpcsFile, $stackPtr);
-        }
-
-        if ($code === T_STRING || $code === T_NAME_FULLY_QUALIFIED) {
-            return NamingHelper::findDefinedConstantName($phpcsFile, $stackPtr);
-        }
-
-        $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
-
-        // A function that returns by reference has a `&` before its name.
-        if ($namePtr !== false && $tokens[$namePtr]['code'] === T_BITWISE_AND) {
-            $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($namePtr + 1), null, true);
-        }
-
-        if ($namePtr === false) {
-            return false;
-        }
-
-        $nameCode = $tokens[$namePtr]['code'];
-        $isName = $nameCode === T_STRING || ($code === T_NAMESPACE && $nameCode === T_NAME_QUALIFIED);
-
-        return $isName ? $namePtr : false;
-    }
-
-    /**
-     * Find the alias after an `as` in an import or a trait's `use`. A trait's `as` might only change a method's
-     * visibility, and give no alias.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of `as`.
-     * @return false|int The alias's position, or false if there's nothing to check.
-     */
-    private static function findAlias(File $phpcsFile, int $stackPtr): false|int
-    {
-        $tokens = $phpcsFile->getTokens();
-
-        if (Context::inForeachCondition($phpcsFile, $stackPtr) === 'as') {
-            return false;
-        }
-
-        $skip = Tokens::EMPTY_TOKENS + Tokens::METHOD_MODIFIERS;
-        $namePtr = $phpcsFile->findNext($skip, ($stackPtr + 1), null, true);
-        if ($namePtr === false || $tokens[$namePtr]['code'] !== T_STRING) {
-            return false;
-        }
-
-        return $namePtr;
+        return NamingHelper::findDeclaredNames($phpcsFile, $stackPtr);
     }
 
     /**

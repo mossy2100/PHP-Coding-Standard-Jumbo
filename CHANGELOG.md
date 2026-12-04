@@ -742,8 +742,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Short echo tags, in Jumbo (breaking).** `Jumbo.PHP.EmbeddedPhp` now reports a semicolon before a short echo tag's
   `?>`, as `ShortEchoSemicolon`, and a tag on one line that only echoes, as `ShortEchoTag`, so `<?php echo $x; ?>`
   becomes `<?= $x ?>`. Both are auto-fixable.
-- **ASCII namespace names, in Jumbo (breaking).** The new `Jumbo.NamingConventions.ValidNamespaceName` reports a
-  namespace name with a non-ASCII character, such as a look-alike letter, as `NonAscii`. Not fixable.
+- **ASCII names, in Jumbo (breaking).** The new `Jumbo.NamingConventions.RequireAsciiNames` reports a declared name
+  with a non-ASCII character, such as a look-alike letter, as `NonAscii`, with a message naming its kind, as in
+  `Function name "prixCafé" must be in ASCII`. It covers namespaces, class-likes, enum cases, functions, methods,
+  properties, parameters, variables, constants, `define()` names, import and trait method aliases, and goto labels. A
+  variable is reported once in its scope. Not fixable.
 - **`$i++`, not `++$i` or `$i += 1`, in Jumbo (breaking).** The new `Jumbo.Operators.IncrementStyle` reports a
   standalone increment or decrement written before its variable, as `PreIncrement`, as a statement or a `for` loop's
   step. Auto-fixable. It also reports adding or subtracting 1, as in `$i += 1` or `$i = $i - 1`, as

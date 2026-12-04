@@ -195,8 +195,8 @@
          SlevomatCodingStandard.Namespaces.DisallowGroupUse and MultipleUsesPerLine, which have no fix. -->
     <rule ref="Jumbo.Namespaces.OneImportPerStatement"/>
     <rule ref="SlevomatCodingStandard.Namespaces.NamespaceDeclaration"/>
-    <!-- A namespace's name in ASCII, so no two names look the same -->
-    <rule ref="Jumbo.NamingConventions.ValidNamespaceName"/>
+    <!-- Every declared name in ASCII, so no two names look the same -->
+    <rule ref="Jumbo.NamingConventions.RequireAsciiNames"/>
     <!-- Every class name imported, in code and in docblocks, as in @param Collection $items and @throws NotFound -->
     <rule ref="SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly">
         <properties>

@@ -15,33 +15,47 @@ Back to [Jumbo](Index.md).
 
 ---
 
-## Jumbo.NamingConventions.ValidNamespaceName
+## Jumbo.NamingConventions.RequireAsciiNames
 
 - **From:** Jumbo, new. It widens PHP-CS-Fixer's `no_homoglyph_names`.
-- **Fixable:** no, as there's no safe transliteration, and renaming one use of a namespace breaks the others
+- **Fixable:** no, as there's no safe transliteration, and renaming a name breaks the code that uses it
 
-Requires a namespace's name to be in ASCII. PHP accepts any byte from `\x80` in a name, so any Unicode character,
-including invisible ones and look-alike letters, such as a Cyrillic `а` for a Latin `a`. Two names can look the same
-and be different. An accent can also be one character, or a letter and a combining mark.
+Requires every declared name to be in ASCII. PHP accepts any byte from `\x80` in a name, so any Unicode character,
+including invisible ones and look-alike letters, such as a Cyrillic `а` for a Latin `a`. Two names can look the same and
+be different. An accent can also be one character, or a letter and a combining mark.
 
-Jumbo's other naming sniffs already reject a non-ASCII class, function, method, property, constant, or variable name,
-as their case patterns only allow ASCII. This one covers a namespace.
+It checks a namespace, class, interface, trait, enum, enum case, function, method, property, parameter, variable,
+constant, `define()` name, import alias, trait method alias, and goto label, where it's declared. A name that's only
+used, such as a vendor's function, isn't checked, as it can't be renamed here. A variable is reported once in its
+scope, at its first use: its function, method, or closure, or the file. An arrow function shares its parent's scope.
+
+A name that a case check also reports, such as `$prixCafé`, gets both.
 
 **Good:**
 
 ```php
 namespace Vendor\Cafe;
+
+function prixCafe(int $total): int
+{
+    return $total;
+}
 ```
 
 **Bad:**
 
 ```php
 namespace Vendor\Café;
+
+function prixCafé(int $totalÉ): int
+{
+    return $totalÉ;
+}
 ```
 
 **Codes:**
 
-- `NonAscii`: a namespace name with a character outside ASCII.
+- `NonAscii`: a declared name with a character outside ASCII, as in `Function name "prixCafé" must be in ASCII`.
 
 ---
 

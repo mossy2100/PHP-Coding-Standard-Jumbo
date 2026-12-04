@@ -128,7 +128,7 @@ PERCS31 sniff runs in Jumbo too. The pages follow the [PERCS31](../PERCS31/Index
 | [Formatting](Formatting.md)                | A statement that fits on one line is written on one                                             |
 | [Functions and Methods](Functions.md)      | Arrow functions and static closures where they fit, single-line signatures, and length          |
 | [Namespaces](Namespaces.md)                | One import per statement, sorted and used, and no fully qualified names in code                 |
-| [Naming Conventions](NamingConventions.md) | camelCase for variables, properties, functions, and methods, and namespace names                |
+| [Naming Conventions](NamingConventions.md) | camelCase for variables, properties, functions, and methods, and ASCII names                    |
 | [Operators](Operators.md)                  | Combined assignment operators, `&&` and `\|\|` over `and` and `or`, and increment style         |
 | [PHP](PHP.md)                              | Forbidden and deprecated functions, `eval`, `goto`, `global`, and the case of built-in names    |
 | [Strings](Strings.md)                      | Single quotes unless interpolating, and how variables are interpolated                          |
