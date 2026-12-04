@@ -19,3 +19,9 @@ if ($someLongVariableName > $anotherLongVariableName && $yetAnotherLongVariableN
 $pureCallbackForTheThing = #[Attribute1] #[Attribute2] static fn(int $value): int => $value * $value + $value * 3 + $value ** 2 + $value;
 $pureCallbackForTheThings
     = #[Attribute1] static fn(int $value): int => $value * $value + $value * 3 + $value ** 2 + $value;
+
+// Not strict: a line break after a pair's `=>` is allowed, as PER allows it.
+$labels = [
+    'description' =>
+        'A long description that fits on a line of its own, so the line breaks before its => to put it there.',
+];

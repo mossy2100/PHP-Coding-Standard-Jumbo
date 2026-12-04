@@ -1507,6 +1507,10 @@ class ExpressionFormatSniff implements Sniff
 
             if ($next !== false && $tokens[$next]['line'] !== $tokens[$operator]['line']) {
                 $current[$operator] = true;
+
+                // With strict, a pair's `=>` always starts its line. OperatorPlacement checks every other operator.
+                $isPairArrow = in_array($tokens[$operator]['code'], [T_DOUBLE_ARROW, T_MATCH_ARROW], true);
+                $misplaced = $misplaced || ($this->strict && $isPairArrow);
             }
         }
 

@@ -276,5 +276,19 @@ $result = calculate(
     $thirdValue,
 );
 $short = foo(?, $b);
+// A pair split after its `=>`, whose value fits on a line of its own: the break goes before the `=>`.
+$customer = [
+    'surname'
+        => 'Hemsworth-Smithington',
+];
+function names(): Generator
+{
+    yield 'surname'
+        => 'Hemsworth-Smithington';
+}
+$name = match ($key) {
+    'surname'
+        => 'Hemsworth-Smithington',
+};
 // phpcs:set PERCS31.Formatting.ExpressionFormat strict false
 // phpcs:set PERCS31.Formatting.ExpressionFormat maxLineLength 120
