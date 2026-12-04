@@ -89,7 +89,9 @@ class ValidConstantNameSniff implements Sniff
                 = $this->checkGlobalConstants ? NamingHelper::findDefinedConstantName($phpcsFile, $stackPtr) : false;
             if ($namePtr !== false) {
                 $error = 'Global constant name "%s" must be in UPPER_CASE';
-                $name = TextStrings::stripQuotes($tokens[$namePtr]['content']);
+                // A name with a namespace defines the constant in it, so only the part after the last `\` is its name.
+                $parts = explode('\\', TextStrings::stripQuotes($tokens[$namePtr]['content']));
+                $name = end($parts);
                 self::checkUpperCase($phpcsFile, $namePtr, $name, $error, self::CODE_GLOBAL_CONSTANT_NOT_UPPER_CASE);
             }
 

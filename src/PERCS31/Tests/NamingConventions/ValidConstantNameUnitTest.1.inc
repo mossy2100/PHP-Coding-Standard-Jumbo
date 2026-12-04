@@ -167,3 +167,11 @@ enum CaseEnum
     public const _ = 1;
     public const _Pascal = 2;
 }
+
+// A name with a namespace: only the part after the last backslash is checked.
+// phpcs:set PERCS31.NamingConventions.ValidConstantName checkGlobalConstants true
+define('App\\MAX_SIZE', 1);
+define('App\\maxSize', 2);
+define('\\App\\Config\\_HIDDEN', 3);
+define("App\\Config\\LIMIT", 4);
+// phpcs:set PERCS31.NamingConventions.ValidConstantName checkGlobalConstants false

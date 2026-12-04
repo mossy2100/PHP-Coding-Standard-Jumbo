@@ -223,7 +223,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `PERCS31.NamingConventions.ValidConstantName` reports one at the start (`LeadingUnderscore`, which replaces
   `Underscore`), two or more in a row (`DoubleUnderscore`), and one at the end (`TrailingUnderscore`), in a name of any
   case. So `__HIDDEN`, `TWO__WORDS` and `TRAILING_` are reported. In Jumbo, `checkGlobalConstants` applies the same to
-  global constants, from `const` or `define()`, and aliases.
+  global constants, from `const` or `define()`, and aliases. A `define()` name with a namespace, as in
+  `define('App\\MAX_SIZE', 1)`, has only its own name checked, after the last `\`.
 - **Constant name case, in `PERCS31.NamingConventions.ValidConstantName` (breaking).** The sniff no longer extends
   `Generic.NamingConventions.UpperCaseConstantName`, so every name in `const A = 1, b = 2;` is checked, not only the
   first, and only ASCII letters count as capitals, so `IS_CAFé` is reported. A name that's only wrong in its

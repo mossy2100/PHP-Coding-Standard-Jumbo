@@ -189,6 +189,8 @@ showing visibility, which only a class constant has. See
 
 With `checkGlobalConstants` on, a constant from `const` or `define()`, and an alias of a constant, as in
 `use const Foo\BAR as BAZ;`, must be in UPPER_CASE, as `GlobalConstantNotUpperCase`, and gets the underscore checks.
+A `define()` name with a namespace, as in `define('App\\MAX_SIZE', 1)`, defines the constant in that namespace, so only
+the part after the last `\` is checked.
 
 **Good:**
 

@@ -89,6 +89,9 @@ class ValidConstantNameUnitTest extends AbstractSniffTestCase
             // An enum constant of only an underscore, and one with a leading underscore and a lower-case letter.
             167 => 1,
             168 => 2,
+            // A `define()` name with a namespace: only its own name is checked.
+            174 => 1,
+            175 => 1,
         ];
     }
 
