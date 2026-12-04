@@ -24,7 +24,7 @@ class DisallowInvisibleCharactersUnitTest extends AbstractSniffTestCase
             return [6 => 1];
         }
 
-        // A carriage return, which PERCS31.Files.LineEndings checks.
+        // A carriage return, which Jumbo.Files.LineEndings checks.
         if ($testFile === 'DisallowInvisibleCharactersUnitTest.3.inc') {
             return [];
         }

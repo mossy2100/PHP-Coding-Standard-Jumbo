@@ -44,73 +44,73 @@ The complete [PERCS31](../PERCS31/Index.md) standard is included, which is built
 
 - `Generic.Files.LineLength` has `absoluteLineLimit`, which holds the soft limit, set from the ruleset's `lineLength`
   entity. See [Changing the Line Length](../../README.md#changing-the-line-length).
-- `PERCS31.WhiteSpace.ArrowSpacing` requires exactly one space around a `match` arm's, an array's, or a `yield`'s `=>`,
+- `Jumbo.WhiteSpace.ArrowSpacing` requires exactly one space around a `match` arm's, an array's, or a `yield`'s `=>`,
   where PERCS31 allows more (`allowSeveralSpaces` set to `false`). A `=>` that starts a wrapped line is still allowed.
   It replaces Squiz `ArrayDeclaration`'s arrow spacing checks.
-- `PERCS31.WhiteSpace.ScopeIndent` checks the indent of a comment on its own line, as it does a statement's
+- `Jumbo.WhiteSpace.ScopeIndent` checks the indent of a comment on its own line, as it does a statement's
   (`ignoreIndentationTokens` set to docblocks only). PERCS31 doesn't check a comment's indent, as PER has no rule for
   it. A docblock's indent isn't checked.
-- `PERCS31.WhiteSpace.ConsistentIndent` also reports a comment indented further than its scope, when the line before it
+- `Jumbo.WhiteSpace.ConsistentIndent` also reports a comment indented further than its scope, when the line before it
   ends a statement (`checkComments` set to `true`). A comment at the top level isn't checked.
 - No multi-line list starts or ends with a blank line. PERCS31 only reports one at the start, and at the end of an
   array, as PER forbids no other. Jumbo turns on the codes it excludes:
-  `PERCS31.Functions.MultiLineFunctionDeclaration.BlankLineBeforeCloseBracket`, for a parameter list and a closure's
-  `use` list, and `PERCS31.Functions.FunctionCallLayout.BlankLineBeforeCloseBracket`, for an argument list. See
+  `Jumbo.Functions.MultiLineFunctionDeclaration.BlankLineBeforeCloseBracket`, for a parameter list and a closure's
+  `use` list, and `Jumbo.Functions.FunctionCallLayout.BlankLineBeforeCloseBracket`, for an argument list. See
   [Blank Lines in a List](../PERCS31/JudgementCalls.md#blank-lines-in-a-list). The same goes for a split control structure header, with
-  `PERCS31.ControlStructures.ControlStructureSpacing.BlankLineBeforeCloseParenthesis`.
-- No blank line in a trait's conflict block, with `PERCS31.Classes.TraitUseLayout.BlankLine`. PERCS31 excludes it, as
+  `Jumbo.ControlStructures.ControlStructureSpacing.BlankLineBeforeCloseParenthesis`.
+- No blank line in a trait's conflict block, with `Jumbo.Classes.TraitUseLayout.BlankLine`. PERCS31 excludes it, as
   only PER's example shows the block with none.
-- No blank line between two trait `use` statements, with `PERCS31.Classes.TraitUseLayout.BlankLineBetweenUses`, and so
+- No blank line between two trait `use` statements, with `Jumbo.Classes.TraitUseLayout.BlankLineBetweenUses`, and so
   exactly one after the last, with `PhpCollective.WhiteSpace.EmptyLines`. PERCS31 excludes the first, and allows any
   number after the last, as section 4.2 only says there MUST be a blank line there. See [Blank Lines Around `use`](../PERCS31/JudgementCalls.md#blank-lines-around-use).
 - One constant per `const` statement at file scope too, and one space after its `const` keyword. PERCS31 only checks a
   class's constants, as section 4 is about classes (`checkGlobalConstants` set to `true` on
-  `PERCS31.Classes.ConstantDeclaration`). A `define()` call can only declare one constant.
+  `Jumbo.Classes.ConstantDeclaration`). A `define()` call can only declare one constant.
 - No blank line after a `case` or `default` label, which PERCS31 allows. Jumbo turns on
-  `PERCS31.ControlStructures.SwitchDeclaration`'s `BodyOnNextLineCASE` and `BodyOnNextLineDEFAULT` codes, which report
+  `Jumbo.ControlStructures.SwitchDeclaration`'s `BodyOnNextLineCASE` and `BodyOnNextLineDEFAULT` codes, which report
   that and code on the label's line, and turns off `StatementOnLabelLine`, which reports the second alone.
-- `PERCS31.Formatting.EmptyBody` requires every empty body as `{}`, as an error (`strict` set to `true`). PERCS31 only
+- `Jumbo.Formatting.EmptyBody` requires every empty body as `{}`, as an error (`strict` set to `true`). PERCS31 only
   warns for a class or a function, where PER says SHOULD, and doesn't check a control structure, where PER says nothing.
-- `PERCS31.Formatting.ExpressionFormat` requires every expression on one line if it fits, otherwise split only before
+- `Jumbo.Formatting.ExpressionFormat` requires every expression on one line if it fits, otherwise split only before
   its loosest operators, and rewrites string expressions as the fewest strings, as errors (`strict` and
   `reflowStringExpressions` set to `true`). PERCS31 only warns about an expression written on one line that's too long,
   as PER allows a split before any operator.
-- `PERCS31.ControlStructures.ControlStructureSpacing` gives a `foreach` or `match` header that's split over lines the
+- `Jumbo.ControlStructures.ControlStructureSpacing` gives a `foreach` or `match` header that's split over lines the
   layout the other control structures have: the first expression on the line after `(`, and `) {` on a line of their
   own. A `foreach`'s `as` starts a line too, with its variables after it. PER has no rule for either, so PERCS31 leaves
   them alone (`splitForeachAndMatch` set to `true`). A header that fits on one line is still joined, by [`HeaderLayout`](ControlStructures.md#jumbocontrolstructuresheaderlayout).
-- `PERCS31.Arrays.MultiLineArrayLayout` lets an array that starts such a header start a line, where PERCS31 requires
+- `Jumbo.Arrays.MultiLineArrayLayout` lets an array that starts such a header start a line, where PERCS31 requires
   `foreach ([` and `match ([` (`splitForeachAndMatch` set to `true`).
-- `PERCS31.Operators.OperatorPlacement` requires a line in a control structure's condition to be indented exactly once
+- `Jumbo.Operators.OperatorPlacement` requires a line in a control structure's condition to be indented exactly once
   past the `(` line if it starts with `&&` or `||`, and exactly once past its operand's line if it starts with any other
   operator. PERCS31 allows at least once (`requireExactConditionIndent` set to `true`).
-- `PERCS31.TypeHints.CompoundType` reports `T|null`, which should be `?T`, as an error, not a warning. It also sorts the
+- `Jumbo.TypeHints.CompoundType` reports `T|null`, which should be `?T`, as an error, not a warning. It also sorts the
   types in each union and intersection (`sortTypes`), reports repeated and redundant doc types (`checkRedundantTypes`),
   and joins a type split across lines that fits on one (`joinSplitTypes`).
-- `PERCS31.Operators.OperatorSpacing` also reports more than one space around an operator, with `ignoreNewlines` on and
-  `ignoreSpacingBeforeAssignments` off. See [its settings](../PERCS31/Operators.md#percs31operatorsoperatorspacing).
+- `Jumbo.Operators.OperatorSpacing` also reports more than one space around an operator, with `ignoreNewlines` on and
+  `ignoreSpacingBeforeAssignments` off. See [its settings](../PERCS31/Operators.md#jumbooperatorsoperatorspacing).
 - `Squiz.Functions.FunctionDeclarationArgumentSpacing` requires exactly one space around a default value's `=`, using
-  the `SpaceBeforeEquals` and `SpaceAfterEquals` codes PERCS31 excludes (`PERCS31.Operators.OperatorSpacing` has
+  the `SpaceBeforeEquals` and `SpaceAfterEquals` codes PERCS31 excludes (`Jumbo.Operators.OperatorSpacing` has
   `checkDefaultValues` set to `false`).
 - `PSR2.Files.ClosingTag` is excluded, as [`Zend.Files.ClosingTag`](Files.md#zendfilesclosingtag) reports the same closing tags, and more.
-- `PERCS31.Operators.UnaryOperatorSpacing` also disallows whitespace after a prefix unary `+`, `-`, `!`, `~`, and `@`,
+- `Jumbo.Operators.UnaryOperatorSpacing` also disallows whitespace after a prefix unary `+`, `-`, `!`, `~`, and `@`,
   as in `- $a` and `! $a`. PERCS31 only checks the reference `&` with it, as PER leaves the others undefined. Each has
   its own property, such as `checkNotOperator`, and Jumbo sets them all to `true`.
-- `PERCS31.NamingConventions.ValidConstantName` has `checkGlobalConstants` set to `true`, so a global constant, from
+- `Jumbo.NamingConventions.ValidConstantName` has `checkGlobalConstants` set to `true`, so a global constant, from
   `const` or `define()`, and an alias of a constant, must be in UPPER_CASE, with no leading, trailing, or doubled
   underscores, as a class constant must. PERCS31 doesn't check these, as PER doesn't require them.
-- `PERCS31.NamingConventions.ValidConstantName`'s `EnumConstantNotPascalCase` warning has a severity of 4, not 5, so
+- `Jumbo.NamingConventions.ValidConstantName`'s `EnumConstantNotPascalCase` warning has a severity of 4, not 5, so
   it's hidden by default, as Jumbo uses UPPER_CASE for every constant. Run `phpcs --warning-severity=4` to see it.
-- `PERCS31.NamingConventions.ValidFunctionName` has `checkGlobalFunctions` set to `true`, so a function's name must be
+- `Jumbo.NamingConventions.ValidFunctionName` has `checkGlobalFunctions` set to `true`, so a function's name must be
   in camelCase, with no underscores, as a method's must. PERCS31 doesn't check it, as PER has no rule for function
   names.
-- `PERCS31.NamingConventions.ValidFunctionName` has `checkFunctionAlias` and `checkTraitAlias` set to `true`, so a
+- `Jumbo.NamingConventions.ValidFunctionName` has `checkFunctionAlias` and `checkTraitAlias` set to `true`, so a
   function import's alias and a trait method's alias must be in camelCase.
-- `PERCS31.NamingConventions.ValidPropertyName` has `checkCamelCase` set to `true`, so a property's name must be in
+- `Jumbo.NamingConventions.ValidPropertyName` has `checkCamelCase` set to `true`, so a property's name must be in
   camelCase where it's declared. PERCS31 doesn't check it, as PER has no case rule for properties.
-- `PERCS31.NamingConventions.ValidClassName` has `checkImportAlias` set to `true`, so an import's alias, as in
+- `Jumbo.NamingConventions.ValidClassName` has `checkImportAlias` set to `true`, so an import's alias, as in
   `use Foo\Bar as Baz;`, must be in PascalCase. PERCS31 doesn't check aliases, as PER has no rule for them.
-- `PERCS31.Attributes.AttributeLayout` puts two or more attribute blocks after code, before a closure that doesn't fit on
+- `Jumbo.Attributes.AttributeLayout` puts two or more attribute blocks after code, before a closure that doesn't fit on
   one line, in parentheses, each block and the closure on a line of its own (`parenthesiseClosure` set to `true`).
   PERCS31 lets the blocks continue the statement, as PER does.
 

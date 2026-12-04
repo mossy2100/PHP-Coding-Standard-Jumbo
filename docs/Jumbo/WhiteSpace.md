@@ -18,8 +18,8 @@ Back to [Jumbo](Index.md).
 
 Disallows a space just inside grouping parentheses, as in `( $a + $b ) * 2`. A line break inside them is allowed, with
 `ignoreNewlines` on, as the layout of a split expression is left to
-[`PERCS31.Formatting.ExpressionFormat`](../PERCS31/Formatting.md#percs31formattingexpressionformat) and
-[`PERCS31.Operators.OperatorPlacement`](../PERCS31/Operators.md#percs31operatorsoperatorplacement).
+[`Jumbo.Formatting.ExpressionFormat`](../PERCS31/Formatting.md#jumboformattingexpressionformat) and
+[`Jumbo.Operators.OperatorPlacement`](../PERCS31/Operators.md#jumbooperatorsoperatorplacement).
 
 **Good:**
 

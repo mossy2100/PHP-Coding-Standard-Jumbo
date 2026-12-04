@@ -11,7 +11,7 @@
         <exclude name="Generic.WhiteSpace.ScopeIndent"/>
         <!-- Replaced by a PERCS31 version that allows { get; set; } on an abstract or interface property (4.10) -->
         <exclude name="Generic.Formatting.DisallowMultipleStatements"/>
-        <!-- Replaced by PERCS31.Classes.ClassDeclaration.BlankLineAfterOpenBrace, which skips an anonymous class, as
+        <!-- Replaced by Jumbo.Classes.ClassDeclaration.BlankLineAfterOpenBrace, which skips an anonymous class, as
              section 8 gives it the closure rules, which allow a blank line after the brace (2.3, 4.1, 8) -->
         <exclude name="PSR12.Classes.OpeningBraceSpace"/>
         <!-- Replaced by PERCS31 versions that allow an empty body as {} (4, 4.4, 7, 8) -->
@@ -20,11 +20,11 @@
         <exclude name="Squiz.WhiteSpace.ScopeClosingBrace"/>
         <!-- Replaced by a PERCS31 version with the switch rules (5.2) -->
         <exclude name="PSR2.ControlStructures.SwitchDeclaration"/>
-        <!-- Replaced by PERCS31.Formatting.AfterClosingBrace, which checks every closing brace (4) -->
+        <!-- Replaced by Jumbo.Formatting.AfterClosingBrace, which checks every closing brace (4) -->
         <exclude name="PSR12.Classes.ClosingBrace"/>
         <!-- Replaced by a PERCS31 version that also covers the pipe operator |> (6.2) -->
         <exclude name="PSR12.Operators.OperatorSpacing"/>
-        <!-- Replaced by PERCS31.Operators.OperatorPlacement, which puts a wrapped && or || in a condition at the start of
+        <!-- Replaced by Jumbo.Operators.OperatorPlacement, which puts a wrapped && or || in a condition at the start of
              its line, like every other operator. This one's fix splits at every && and || in the condition, however
              deeply nested, and puts a mid-line one on its own line too (5.1, 6.4) -->
         <exclude name="PSR12.ControlStructures.BooleanOperatorPlacement"/>
@@ -32,7 +32,7 @@
         <exclude name="Generic.NamingConventions.UpperCaseConstantName"/>
         <!-- Replaced, as a name with no lower-case letter isn't PascalCase (2.1) -->
         <exclude name="Squiz.Classes.ValidClassName"/>
-        <!-- Replaced by PERCS31.NamingConventions.ValidFunctionName, as both strip leading underscores before checking,
+        <!-- Replaced by Jumbo.NamingConventions.ValidFunctionName, as both strip leading underscores before checking,
              so ___a() passed. camelCase has no underscores, so it covers the single leading one too (PSR-1, 4.4). -->
         <exclude name="PSR1.Methods.CamelCapsMethodName"/>
         <exclude name="PSR2.Methods.MethodDeclaration.Underscore"/>
@@ -45,38 +45,38 @@
         <exclude name="PSR12.Files.DeclareStatement"/>
         <!-- Replaced by a PERCS31 version without PSR-12's rules for a multi-line foreach or match (5.2, 5.5) -->
         <exclude name="PSR12.ControlStructures.ControlStructureSpacing"/>
-        <!-- Replaced by PERCS31.ControlStructures.ForEachSpacing, which allows a line break before or after as and =>
+        <!-- Replaced by Jumbo.ControlStructures.ForEachSpacing, which allows a line break before or after as and =>
              (5.5) -->
         <exclude name="Squiz.ControlStructures.ForEachLoopDeclaration"/>
         <!-- Replaced by a PERCS31 version that also covers a set hook's parameter (4.5) -->
         <exclude name="PSR12.Functions.NullableTypeDeclaration"/>
-        <!-- Replaced by PERCS31.PHP.CanonicalTypes, which also checks a set hook's parameter type, an enum's type and
+        <!-- Replaced by Jumbo.PHP.CanonicalTypes, which also checks a set hook's parameter type, an enum's type and
              doc types (2.5) -->
         <exclude name="Generic.PHP.LowerCaseType"/>
         <!-- Replaced by a PERCS31 version that also checks a property hook's name (2.5) -->
         <exclude name="Generic.PHP.LowerCaseKeyword"/>
-        <!-- Covered by PERCS31.PHP.LowerCaseKeyword, which reports the same keywords (2.5) -->
+        <!-- Covered by Jumbo.PHP.LowerCaseKeyword, which reports the same keywords (2.5) -->
         <exclude name="Squiz.ControlStructures.LowercaseDeclaration"/>
         <exclude name="Squiz.Functions.LowercaseFunctionKeywords"/>
-        <!-- Replaced by PERCS31.ControlStructures.BodyOnNextLine, which allows an empty body as {} (5) -->
+        <!-- Replaced by Jumbo.ControlStructures.BodyOnNextLine, which allows an empty body as {} (5) -->
         <exclude name="Squiz.ControlStructures.ControlSignature.NewlineAfterOpenBrace"/>
-        <!-- Covered by PERCS31.Classes.ClassDeclaration.CloseBraceAfterBody, which reports the same blank line before
+        <!-- Covered by Jumbo.Classes.ClassDeclaration.CloseBraceAfterBody, which reports the same blank line before
              the class's closing brace (4.1, 4.2) -->
         <exclude name="PSR12.Traits.UseDeclaration.BlankLineAfterLastUse"/>
-        <!-- Replaced by PERCS31.Classes.TraitUseLayout.NoBlankLineAfterUse, as this code takes a comment at the end of
+        <!-- Replaced by Jumbo.Classes.TraitUseLayout.NoBlankLineAfterUse, as this code takes a comment at the end of
              the last use statement's line for something after it, and its fix then loops (4.2) -->
         <exclude name="PSR12.Traits.UseDeclaration.NoBlankLineAfterUse"/>
-        <!-- Replaced by PERCS31.Classes.TraitUseLayout's StatementOnOpenBraceLine and CloseBraceNotOnOwnLine, as these
+        <!-- Replaced by Jumbo.Classes.TraitUseLayout's StatementOnOpenBraceLine and CloseBraceNotOnOwnLine, as these
              codes also report a blank line in a trait's conflict block, which nothing forbids (2.3, 4.2) -->
         <exclude name="PSR12.Traits.UseDeclaration.SpaceAfterOpeningBrace"/>
         <exclude name="PSR12.Traits.UseDeclaration.SpaceBeforeClosingBrace"/>
         <!-- Replaced by SlevomatCodingStandard.Classes.TraitUseDeclaration, which also reports several traits in a use
              statement with a { } block (4.2) -->
         <exclude name="PSR12.Traits.UseDeclaration.MultipleImport"/>
-        <!-- Covered by PERCS31.Formatting.DisallowMultipleStatements, which reports the same two statements on a line
+        <!-- Covered by Jumbo.Formatting.DisallowMultipleStatements, which reports the same two statements on a line
              (4.2) -->
         <exclude name="PSR12.Traits.UseDeclaration.ConflictSameLine"/>
-        <!-- Covered by PERCS31.WhiteSpace.LanguageConstructSpacing, which reports the same space or line break after a
+        <!-- Covered by Jumbo.WhiteSpace.LanguageConstructSpacing, which reports the same space or line break after a
              trait's use (4.2) -->
         <exclude name="PSR12.Traits.UseDeclaration.SpaceAfterUse"/>
         <!-- Covered by Squiz.WhiteSpace.ScopeKeywordSpacing, which reports the same space after a promoted parameter's
@@ -85,17 +85,17 @@
         <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterSetVisibility"/>
         <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterReadonly"/>
         <!-- A default value's = is a binary operator, so it needs at least one space, not exactly one (6.2). Checked by
-             PERCS31.Operators.OperatorSpacing -->
+             Jumbo.Operators.OperatorSpacing -->
         <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.SpaceBeforeEquals"/>
         <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.SpaceAfterEquals"/>
-        <!-- Replaced by PERCS31.Operators.UnaryOperatorSpacing, which reports a space after every reference &, and
+        <!-- Replaced by Jumbo.Operators.UnaryOperatorSpacing, which reports a space after every reference &, and
              Generic.WhiteSpace.SpreadOperatorSpacingAfter, which reports one after every spread ..., not only a
              parameter's (4.5) -->
         <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterReference"/>
         <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterVariadic"/>
         <!-- Replaced by a PERCS31 version that also checks clone(), and skips a set hook's parameter list (4.7) -->
         <exclude name="PSR2.Methods.FunctionCallSignature"/>
-        <!-- Replaced by PERCS31.PHP.CanonicalTypes, which also reports (double) and (binary), and long names in type
+        <!-- Replaced by Jumbo.PHP.CanonicalTypes, which also reports (double) and (binary), and long names in type
              declarations and doc types (2.5) -->
         <exclude name="PSR12.Keywords.ShortFormTypeKeywords"/>
         <!-- Replaced by Universal.WhiteSpace.CommaSpacing's codes for a call, which also report a comma on the line
@@ -104,7 +104,7 @@
         <exclude name="PSR12.Classes.AnonClassDeclaration.SpaceBeforeComma"/>
         <exclude name="PSR12.Classes.AnonClassDeclaration.NoSpaceAfterComma"/>
         <exclude name="PSR12.Classes.AnonClassDeclaration.TooMuchSpaceAfterComma"/>
-        <!-- Covered by PERCS31.Functions.FunctionCallLayout, which reports the same problems in an anonymous class's
+        <!-- Covered by Jumbo.Functions.FunctionCallLayout, which reports the same problems in an anonymous class's
              argument list (4.7, 8) -->
         <exclude name="PSR12.Classes.AnonClassDeclaration.SpaceAfterOpenBracket"/>
         <exclude name="PSR12.Classes.AnonClassDeclaration.SpaceBeforeCloseBracket"/>
@@ -112,12 +112,12 @@
         <exclude name="PSR12.Classes.AnonClassDeclaration.Indent"/>
         <exclude name="PSR12.Classes.AnonClassDeclaration.OneParamPerLine"/>
         <exclude name="PSR12.Classes.AnonClassDeclaration.CloseBracketLine"/>
-        <!-- Covered by PERCS31.Functions.MultiLineFunctionDeclaration, which reports the space after function and
+        <!-- Covered by Jumbo.Functions.MultiLineFunctionDeclaration, which reports the space after function and
              before the opening parenthesis, with a fix (4.4) -->
         <exclude name="Squiz.Functions.FunctionDeclaration"/>
-        <!-- Replaced by PERCS31.Files.LineEndings, which checks every line, not only the first (2.2) -->
+        <!-- Replaced by Jumbo.Files.LineEndings, which checks every line, not only the first (2.2) -->
         <exclude name="Generic.Files.LineEndings"/>
-        <!-- Replaced by PERCS31.Classes.MemberVisibility, which reports a constant's or method's missing visibility as
+        <!-- Replaced by Jumbo.Classes.MemberVisibility, which reports a constant's or method's missing visibility as
              an error, as sections 4.3 and 4.4 say MUST, and adds public. PSR12's is a warning, and neither has a fix -->
         <exclude name="PSR12.Properties.ConstantVisibility"/>
         <exclude name="Squiz.Scope.MethodScope"/>
@@ -126,11 +126,11 @@
     <!-- ====== GENERAL (2) ====== -->
 
     <!-- A file is encoded in UTF-8 (2.1, PSR-1 2.2). PSR-12 includes Generic.Files.ByteOrderMark for the BOM -->
-    <rule ref="PERCS31.Files.Encoding"/>
+    <rule ref="Jumbo.Files.Encoding"/>
 
     <!-- Every line ends in LF, including a line in a string, a heredoc or markup, after a first line that does (2.2) -->
-    <rule ref="PERCS31.Files.LineEndings"/>
-    <!-- The warning that a file has mixed line endings, as PERCS31.Files.LineEndings reports each wrong one -->
+    <rule ref="Jumbo.Files.LineEndings"/>
+    <!-- The warning that a file has mixed line endings, as Jumbo.Files.LineEndings reports each wrong one -->
     <rule ref="Internal.LineEndings.Mixed">
         <severity>0</severity>
     </rule>
@@ -152,48 +152,48 @@
     </rule>
 
     <!-- One statement per line, allowing { get; set; } on an abstract or interface property (2.3, 4.10) -->
-    <rule ref="PERCS31.Formatting.DisallowMultipleStatements"/>
+    <rule ref="Jumbo.Formatting.DisallowMultipleStatements"/>
 
     <!-- Indentation, including property hooks (2.4, 4.9) and an anonymous class with attributes (8). A comment's indent
          isn't checked, by the sniff's default, as PER has no rule for it. -->
-    <rule ref="PERCS31.WhiteSpace.ScopeIndent"/>
+    <rule ref="Jumbo.WhiteSpace.ScopeIndent"/>
 
     <!-- A line indented further than its scope, after a complete statement (2.4, 5) -->
-    <rule ref="PERCS31.WhiteSpace.ConsistentIndent"/>
+    <rule ref="Jumbo.WhiteSpace.ConsistentIndent"/>
 
     <!-- Brace sniffs, extended to allow an empty body as {} (4, 4.4, 7, 8) -->
-    <rule ref="PERCS31.Classes.ClassDeclaration">
+    <rule ref="Jumbo.Classes.ClassDeclaration">
         <!-- Replaced by the sniff's own InterfaceNotOnOwnLine check, which doesn't report an interface after a blank
              line (2.3, 4.1) -->
-        <exclude name="PERCS31.Classes.ClassDeclaration.InterfaceSameLine"/>
-        <exclude name="PERCS31.Classes.ClassDeclaration.ExtendsInterfaceSameLine"/>
+        <exclude name="Jumbo.Classes.ClassDeclaration.InterfaceSameLine"/>
+        <exclude name="Jumbo.Classes.ClassDeclaration.ExtendsInterfaceSameLine"/>
         <!-- Covered by Squiz.WhiteSpace.ScopeKeywordSpacing, which reports the space after every modifier of a class,
              not only the last one before class (4.6) -->
-        <exclude name="PERCS31.Classes.ClassDeclaration.SpaceBeforeKeyword"/>
-        <exclude name="PERCS31.Classes.ClassDeclaration.NewlineBeforeKeyword"/>
+        <exclude name="Jumbo.Classes.ClassDeclaration.SpaceBeforeKeyword"/>
+        <exclude name="Jumbo.Classes.ClassDeclaration.NewlineBeforeKeyword"/>
     </rule>
-    <rule ref="PERCS31.Functions.MultiLineFunctionDeclaration">
+    <rule ref="Jumbo.Functions.MultiLineFunctionDeclaration">
         <!-- A blank line before a parameter list's or a use list's closing parenthesis isn't forbidden (2.3, 4.5,
              7) -->
-        <exclude name="PERCS31.Functions.MultiLineFunctionDeclaration.BlankLineBeforeCloseBracket"/>
+        <exclude name="Jumbo.Functions.MultiLineFunctionDeclaration.BlankLineBeforeCloseBracket"/>
         <!-- Replaced by the sniff's own BlankLine check, which allows a blank line between two items (2.3, 12.4) -->
-        <exclude name="PERCS31.Functions.MultiLineFunctionDeclaration.EmptyLine"/>
+        <exclude name="Jumbo.Functions.MultiLineFunctionDeclaration.EmptyLine"/>
         <!-- Replaced by the sniff's own ParameterIndent check, which leaves a default value wrapped at an operator to
              the sniffs for 6.4 -->
-        <exclude name="PERCS31.Functions.MultiLineFunctionDeclaration.Indent"/>
+        <exclude name="Jumbo.Functions.MultiLineFunctionDeclaration.Indent"/>
     </rule>
-    <rule ref="PERCS31.WhiteSpace.ScopeClosingBrace">
-        <!-- Covered by PERCS31.WhiteSpace.ScopeIndent, which reports the same closing brace indented wrongly, without
+    <rule ref="Jumbo.WhiteSpace.ScopeClosingBrace">
+        <!-- Covered by Jumbo.WhiteSpace.ScopeIndent, which reports the same closing brace indented wrongly, without
              reading a brace inside a PHP block in markup as indented (2.4) -->
-        <exclude name="PERCS31.WhiteSpace.ScopeClosingBrace.Indent"/>
+        <exclude name="Jumbo.WhiteSpace.ScopeClosingBrace.Indent"/>
     </rule>
 
     <!-- An empty body as {}: a warning for a class or function (4, 4.4), an error for a closure or anonymous class
          (7, 8). A control structure's isn't checked, as section 5 has no rule for it. -->
-    <rule ref="PERCS31.Formatting.EmptyBody"/>
+    <rule ref="Jumbo.Formatting.EmptyBody"/>
 
     <!-- Keywords in lower case, including a property hook's get or set (2.5) -->
-    <rule ref="PERCS31.PHP.LowerCaseKeyword"/>
+    <rule ref="Jumbo.PHP.LowerCaseKeyword"/>
 
     <!-- Keywords in lower case (2.5): ::class, and function and const in a use statement -->
     <rule ref="Universal.Constants.LowercaseClassResolutionKeyword"/>
@@ -206,22 +206,22 @@
     <rule ref="Universal.UseStatements.NoLeadingBackslash"/>
 
     <!-- A warning for an acronym in capitals in a name, as it's RECOMMENDED to write it like a word (2.7) -->
-    <rule ref="PERCS31.NamingConventions.AcronymCasing"/>
+    <rule ref="Jumbo.NamingConventions.AcronymCasing"/>
 
     <!-- Classes, interfaces, traits and enums in PascalCase, which needs a lower-case letter (PSR-1, 2.1, 4) -->
-    <rule ref="PERCS31.NamingConventions.ValidClassName"/>
+    <rule ref="Jumbo.NamingConventions.ValidClassName"/>
 
     <!-- Methods in camelCase, with no underscores, apart from magic methods (PSR-1, 2.1, 4.4) -->
-    <rule ref="PERCS31.NamingConventions.ValidFunctionName"/>
+    <rule ref="Jumbo.NamingConventions.ValidFunctionName"/>
 
     <!-- ====== TYPES (2.5) ====== -->
 
     <!-- The canonical spelling of a type in a cast, a declaration or a doc comment: bool, int, float and string, not
          boolean, integer, double or binary, and PHP's types in lower case (2.5, 9) -->
-    <rule ref="PERCS31.PHP.CanonicalTypes"/>
+    <rule ref="Jumbo.PHP.CanonicalTypes"/>
 
     <!-- No spaces inside the parentheses of a DNF type (2.5). The sniff's other properties are left unset, which turns
-         their checks off. PERCS31.TypeHints.CompoundType checks the space around | and &, as it allows a type
+         their checks off. Jumbo.TypeHints.CompoundType checks the space around | and &, as it allows a type
          split before one. It also checks where null goes, and ?T, as it covers a type with an intersection, a typed
          constant and a set hook's parameter, and this sniff's ?T fix turns a static|null return type into ?, a parse
          error. -->
@@ -236,17 +236,17 @@
          level with the type's first line, or indented once past it when other code comes before the type on that line
          (2.5). null last in a union, and a warning recommending ?T for a union of one type with null, as it's a
          SHOULD, everywhere a type can appear (2.5). -->
-    <rule ref="PERCS31.TypeHints.CompoundType"/>
+    <rule ref="Jumbo.TypeHints.CompoundType"/>
 
     <!-- No space after the ? of a nullable type, wherever a type can appear (4.5) -->
-    <rule ref="PERCS31.Functions.NullableTypeDeclaration"/>
+    <rule ref="Jumbo.Functions.NullableTypeDeclaration"/>
 
     <!-- ====== COMMAS (2.6) ====== -->
 
     <!-- Trailing commas: disallowed on single-line lists, required on multi-line ones (2.6) -->
     <!-- The PERCS31 version also disallows one after a single argument split over lines, as in foo([ ... ],);, as that
          doesn't split the argument list (4.7) -->
-    <rule ref="PERCS31.Functions.DisallowTrailingCommaInCall"/>
+    <rule ref="Jumbo.Functions.DisallowTrailingCommaInCall"/>
     <rule ref="SlevomatCodingStandard.Functions.DisallowTrailingCommaInClosureUse">
         <properties>
             <property name="onlySingleLine" value="true"/>
@@ -259,7 +259,7 @@
     </rule>
     <!-- The PERCS31 version skips a first-class callable, where the Slevomat sniff's fix adds a comma after the ...,
          which is a parse error (4.8) -->
-    <rule ref="PERCS31.Functions.RequireTrailingCommaInCall"/>
+    <rule ref="Jumbo.Functions.RequireTrailingCommaInCall"/>
     <rule ref="SlevomatCodingStandard.Functions.RequireTrailingCommaInClosureUse"/>
     <rule ref="SlevomatCodingStandard.Functions.RequireTrailingCommaInDeclaration"/>
 
@@ -271,7 +271,7 @@
          clone(), exit(), die() or a call through an expression, as in $handlers[$name](, and none on a single line. The
          same for a match arm's conditions. Also no trailing comma hidden by a comment after it, on one line, in a
          parameter list, a closure's use list or an array (2.6). -->
-    <rule ref="PERCS31.Formatting.TrailingComma"/>
+    <rule ref="Jumbo.Formatting.TrailingComma"/>
 
     <!-- No trailing comma in an attribute block (2.6). 12.1 keeps #[ and ] on the attributes' own lines, and 12.3 puts
          split attributes in separate blocks, so a block's list is never split, even when an attribute's arguments are.
@@ -299,29 +299,29 @@
     <rule ref="Universal.PHP.LowercasePHPTag"/>
 
     <!-- The file header (3), allowing a declare statement between PHP tags on the first line of a file with markup -->
-    <rule ref="PERCS31.Files.FileHeader"/>
+    <rule ref="Jumbo.Files.FileHeader"/>
 
     <!-- A compound namespace split across lines: one name per line, indented once, the first on the line after the {,
          and the } on a line of its own, as the examples in 3 show. No blank line in it, as a header block can't contain
          one (3). -->
-    <rule ref="PERCS31.Namespaces.CompoundNamespaceLayout"/>
+    <rule ref="Jumbo.Namespaces.CompoundNamespaceLayout"/>
 
     <!-- No spaces inside a declare statement's parentheses, including one with several directives (3) -->
-    <rule ref="PERCS31.Files.DeclareStatement">
-        <!-- Covered by PERCS31.WhiteSpace.ScopeIndent, which reports the same block declare's closing brace indented
+    <rule ref="Jumbo.Files.DeclareStatement">
+        <!-- Covered by Jumbo.WhiteSpace.ScopeIndent, which reports the same block declare's closing brace indented
              wrongly (2.4) -->
-        <exclude name="PERCS31.Files.DeclareStatement.CloseBracketNotAligned"/>
+        <exclude name="Jumbo.Files.DeclareStatement.CloseBracketNotAligned"/>
     </rule>
 
     <!-- ====== CLASSES, PROPERTIES AND CONSTANTS (4) ====== -->
 
     <!-- No statement after any closing brace, and no comment after a class's, method's, function's or property hook's
          (4, 2.3) -->
-    <rule ref="PERCS31.Formatting.AfterClosingBrace"/>
+    <rule ref="Jumbo.Formatting.AfterClosingBrace"/>
 
     <!-- A warning for new Foo() wrapped in parentheses before ->, ?-> or ::, and an argument list after
          new (expression), which PSR12.Classes.ClassInstantiation misses (4) -->
-    <rule ref="PERCS31.Classes.ClassInstantiationParentheses"/>
+    <rule ref="Jumbo.Classes.ClassInstantiationParentheses"/>
 
     <!-- One trait per use statement, including one with a { } block, as in use A, B { ... } (4.2) -->
     <rule ref="SlevomatCodingStandard.Classes.TraitUseDeclaration"/>
@@ -329,12 +329,12 @@
     <!-- The { } block of a trait use: one space after a visibility or final in an as clause, as in
          sayBye as private myBye;, no statement on the opening brace's line, and the closing brace on a line of its
          own (4.2). PSR12.Traits.UseDeclaration checks the space each side of as and insteadof. -->
-    <rule ref="PERCS31.Classes.TraitUseLayout">
+    <rule ref="Jumbo.Classes.TraitUseLayout">
         <!-- A blank line in a trait's conflict block isn't forbidden, as only 4.2's example shows none (2.3) -->
-        <exclude name="PERCS31.Classes.TraitUseLayout.BlankLine"/>
+        <exclude name="Jumbo.Classes.TraitUseLayout.BlankLine"/>
         <!-- A blank line between two trait use statements isn't forbidden, as 4.2 only requires one after the last
              (2.3) -->
-        <exclude name="PERCS31.Classes.TraitUseLayout.BlankLineBetweenUses"/>
+        <exclude name="Jumbo.Classes.TraitUseLayout.BlankLineBetweenUses"/>
     </rule>
 
     <!-- abstract or final before readonly on a class (4.6) -->
@@ -346,11 +346,11 @@
     <!-- One constant per class constant statement, through Slevomat's DisallowMultiConstantDefinition, and one space
          after its const keyword and between its type and its name (4.3, 4.6). One space after an enum case's case
          keyword (9). -->
-    <rule ref="PERCS31.Classes.ConstantDeclaration"/>
+    <rule ref="Jumbo.Classes.ConstantDeclaration"/>
 
     <!-- Class constants in UPPER_CASE with underscore separators, so no leading, trailing or doubled underscores
          (PSR-1, 4.3), except in an enum, where a warning recommends PascalCase (9) -->
-    <rule ref="PERCS31.NamingConventions.ValidConstantName"/>
+    <rule ref="Jumbo.NamingConventions.ValidConstantName"/>
 
     <!-- One property per statement (4.3) -->
     <rule ref="SlevomatCodingStandard.Classes.DisallowMultiPropertyDefinition"/>
@@ -359,7 +359,7 @@
          its name (4.3). Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterHint reports the same space on a
          promoted parameter, with the same fix. -->
     <rule ref="SlevomatCodingStandard.Classes.PropertyDeclaration">
-        <!-- A space after the ? of a nullable type is reported by PERCS31.Functions.NullableTypeDeclaration -->
+        <!-- A space after the ? of a nullable type is reported by Jumbo.Functions.NullableTypeDeclaration -->
         <exclude name="SlevomatCodingStandard.Classes.PropertyDeclaration.WhitespaceAfterNullabilitySymbol"/>
         <!-- The space after the last modifier is reported by Squiz.WhiteSpace.ScopeKeywordSpacing, after any modifier
              (4.6) -->
@@ -372,16 +372,16 @@
     </rule>
 
     <!-- Properties: no leading underscore, one or more (4.3) -->
-    <rule ref="PERCS31.NamingConventions.ValidPropertyName"/>
+    <rule ref="Jumbo.NamingConventions.ValidPropertyName"/>
 
     <!-- A visibility on every method, property and constant, fixed by adding public, no var (4.3, 4.4), and private,
          not protected, for a non-public method or constant in an enum (9) -->
-    <rule ref="PERCS31.Classes.MemberVisibility"/>
+    <rule ref="Jumbo.Classes.MemberVisibility"/>
 
     <!-- The layout of a property's hook list: its braces, a short hook's =>, and get before set (4.9, 4.10). One space
          before a hook's own {, and a set hook's parameter list spaced like a method's, as the examples in 4.9 show. A
          hook on a promoted constructor parameter only as a single short hook on one line (4.9). -->
-    <rule ref="PERCS31.Classes.PropertyHooks"/>
+    <rule ref="Jumbo.Classes.PropertyHooks"/>
 
     <!-- ====== FUNCTIONS AND CALLS (4.7) ====== -->
 
@@ -390,7 +390,7 @@
 
     <!-- A method chain split across lines: each object operator starts a line, indented once past the line the chain
          starts on, and the first method is on the next line (4.7) -->
-    <rule ref="PERCS31.Formatting.MethodChaining"/>
+    <rule ref="Jumbo.Formatting.MethodChaining"/>
 
     <!-- exit() and die() with parentheses; a warning, as 4.7 says SHOULD -->
     <rule ref="Universal.PHP.RequireExitDieParentheses">
@@ -399,17 +399,17 @@
 
     <!-- A warning for clone without parentheses, e.g. clone $a, or with parentheses that hold only part of what is
          cloned, e.g. clone($a)->b (4.7) -->
-    <rule ref="PERCS31.PHP.RequireCloneParentheses"/>
+    <rule ref="Jumbo.PHP.RequireCloneParentheses"/>
 
     <!-- A call's argument list, including clone()'s, but not a set hook's parameter list (4.7). The parent's EmptyLine
          is replaced by the sniff's own BlankLine check, which allows a blank line between two arguments (2.3). PSR-12
          turns off the parent's SpaceAfterCloseBracket and OpeningIndent codes. -->
-    <rule ref="PERCS31.Functions.FunctionCallLayout">
+    <rule ref="Jumbo.Functions.FunctionCallLayout">
         <!-- A blank line before an argument list's closing parenthesis isn't forbidden (2.3, 4.7) -->
-        <exclude name="PERCS31.Functions.FunctionCallLayout.BlankLineBeforeCloseBracket"/>
-        <exclude name="PERCS31.Functions.FunctionCallLayout.EmptyLine"/>
-        <exclude name="PERCS31.Functions.FunctionCallLayout.SpaceAfterCloseBracket"/>
-        <exclude name="PERCS31.Functions.FunctionCallLayout.OpeningIndent"/>
+        <exclude name="Jumbo.Functions.FunctionCallLayout.BlankLineBeforeCloseBracket"/>
+        <exclude name="Jumbo.Functions.FunctionCallLayout.EmptyLine"/>
+        <exclude name="Jumbo.Functions.FunctionCallLayout.SpaceAfterCloseBracket"/>
+        <exclude name="Jumbo.Functions.FunctionCallLayout.OpeningIndent"/>
     </rule>
 
     <!-- A first-class callable written as (...), with no white space or line break inside (4.8) -->
@@ -421,51 +421,51 @@
     <rule ref="Universal.ControlStructures.DisallowAlternativeSyntax"/>
 
     <!-- Braces on a structure with no body, as in while (next($items)) {}, not while (next($items)); (5) -->
-    <rule ref="PERCS31.ControlStructures.ControlStructureEmptyStatement"/>
+    <rule ref="Jumbo.ControlStructures.ControlStructureEmptyStatement"/>
 
     <!-- A structure's body on the line after its opening brace, allowing an empty body as {} (5) -->
-    <rule ref="PERCS31.ControlStructures.BodyOnNextLine"/>
+    <rule ref="Jumbo.ControlStructures.BodyOnNextLine"/>
 
     <!-- A control structure's parentheses, without PSR-12's rules for a multi-line foreach or match (5, 5.2, 5.5) -->
-    <rule ref="PERCS31.ControlStructures.ControlStructureSpacing">
+    <rule ref="Jumbo.ControlStructures.ControlStructureSpacing">
         <!-- Replaced by the sniff's own CloseParenthesisNotOnOwnLine check, as the parent's code also reports a blank
              line before a split header's closing parenthesis -->
-        <exclude name="PERCS31.ControlStructures.ControlStructureSpacing.CloseParenthesisLine"/>
+        <exclude name="Jumbo.ControlStructures.ControlStructureSpacing.CloseParenthesisLine"/>
         <!-- A blank line before a split header's closing parenthesis isn't forbidden, as 5.1 to 5.4 only put the ) and
              the { together on their own line (2.3) -->
-        <exclude name="PERCS31.ControlStructures.ControlStructureSpacing.BlankLineBeforeCloseParenthesis"/>
+        <exclude name="Jumbo.ControlStructures.ControlStructureSpacing.BlankLineBeforeCloseParenthesis"/>
     </rule>
 
     <!-- One space between a catch's type and its variable, as the example in 5.6 shows -->
-    <rule ref="PERCS31.ControlStructures.CatchVariableSpacing"/>
+    <rule ref="Jumbo.ControlStructures.CatchVariableSpacing"/>
 
     <!-- One space, or a line break, before and after a foreach's as and => (5.5) -->
-    <rule ref="PERCS31.ControlStructures.ForEachSpacing"/>
+    <rule ref="Jumbo.ControlStructures.ForEachSpacing"/>
 
     <!-- switch rules, including a terminating statement in the last case, and parentheses around a multi-line case
          condition (5.2) -->
-    <rule ref="PERCS31.ControlStructures.SwitchDeclaration">
+    <rule ref="Jumbo.ControlStructures.SwitchDeclaration">
         <!-- Replaced by the sniff's own StatementOnLabelLine check. The parent's codes also report a blank line after a
              label, which isn't forbidden (2.3, 5.2) -->
-        <exclude name="PERCS31.ControlStructures.SwitchDeclaration.BodyOnNextLineCASE"/>
-        <exclude name="PERCS31.ControlStructures.SwitchDeclaration.BodyOnNextLineDEFAULT"/>
-        <!-- Covered by PERCS31.PHP.LowerCaseKeyword, which reports the same keywords (2.5) -->
-        <exclude name="PERCS31.ControlStructures.SwitchDeclaration.caseNotLower"/>
-        <exclude name="PERCS31.ControlStructures.SwitchDeclaration.defaultNotLower"/>
+        <exclude name="Jumbo.ControlStructures.SwitchDeclaration.BodyOnNextLineCASE"/>
+        <exclude name="Jumbo.ControlStructures.SwitchDeclaration.BodyOnNextLineDEFAULT"/>
+        <!-- Covered by Jumbo.PHP.LowerCaseKeyword, which reports the same keywords (2.5) -->
+        <exclude name="Jumbo.ControlStructures.SwitchDeclaration.caseNotLower"/>
+        <exclude name="Jumbo.ControlStructures.SwitchDeclaration.defaultNotLower"/>
         <!-- Reported on a throw or exit expression in a case, as in $a ?? throw $e, which PHP_CodeSniffer takes for
              the case's terminating statement. A terminating statement that shares a line is still reported, by
-             BodyOnNextLine, PERCS31.Formatting.DisallowMultipleStatements or PERCS31.Formatting.AfterClosingBrace. -->
-        <exclude name="PERCS31.ControlStructures.SwitchDeclaration.BreakNotNewLine"/>
+             BodyOnNextLine, Jumbo.Formatting.DisallowMultipleStatements or Jumbo.Formatting.AfterClosingBrace. -->
+        <exclude name="Jumbo.ControlStructures.SwitchDeclaration.BreakNotNewLine"/>
     </rule>
 
     <!-- Each match arm on a new line, as in the example in 5.2, and each condition of an arm on a line of its own when
          the arm's conditions are split over lines -->
-    <rule ref="PERCS31.ControlStructures.MatchArmPlacement"/>
+    <rule ref="Jumbo.ControlStructures.MatchArmPlacement"/>
 
     <!-- At least one space around => in a match arm and an array, as in the examples in 5.2 and 11, which are too
          little to rule out lining arrows up. The same for a yield's =>, which PER leaves undefined, for
          consistency. -->
-    <rule ref="PERCS31.WhiteSpace.ArrowSpacing"/>
+    <rule ref="Jumbo.WhiteSpace.ArrowSpacing"/>
 
     <!-- ====== OPERATORS (6) ====== -->
 
@@ -474,18 +474,18 @@
 
     <!-- At least one space around binary operators, including |> (6.2). The codes for more than one space are
          excluded, as PER allows more. -->
-    <rule ref="PERCS31.Operators.OperatorSpacing">
-        <exclude name="PERCS31.Operators.OperatorSpacing.SpacingBefore"/>
-        <exclude name="PERCS31.Operators.OperatorSpacing.SpacingAfter"/>
-        <exclude name="PERCS31.Operators.OperatorSpacing.SpacingBeforeAmp"/>
-        <exclude name="PERCS31.Operators.OperatorSpacing.SpacingAfterAmp"/>
+    <rule ref="Jumbo.Operators.OperatorSpacing">
+        <exclude name="Jumbo.Operators.OperatorSpacing.SpacingBefore"/>
+        <exclude name="Jumbo.Operators.OperatorSpacing.SpacingAfter"/>
+        <exclude name="Jumbo.Operators.OperatorSpacing.SpacingBeforeAmp"/>
+        <exclude name="Jumbo.Operators.OperatorSpacing.SpacingAfterAmp"/>
     </rule>
 
     <!-- No white space after a reference &, wherever it's used: a parameter, an assignment, a foreach, an array, a
          closure's use list, a function that returns by reference and a by-reference hook. 4.5 states the rule for a
          parameter, and it's read as the rule for the operator. The sniff's checks for +, -, !, ~ and @ are off by
          default, as section 6 leaves those undefined. -->
-    <rule ref="PERCS31.Operators.UnaryOperatorSpacing"/>
+    <rule ref="Jumbo.Operators.UnaryOperatorSpacing"/>
 
     <!-- No white space after a spread ..., wherever it's used: a variadic parameter, a call's arguments and an array.
          4.5 states the rule for a parameter, and it's read as the rule for the operator. A first-class callable's ...
@@ -494,12 +494,12 @@
 
     <!-- No white space around ->, ?-> and ::, except a line break before -> or ?-> in a split chain, as every
          example writes them (4.2, 4.7, 9) -->
-    <rule ref="PERCS31.WhiteSpace.ObjectOperatorSpacing"/>
+    <rule ref="Jumbo.WhiteSpace.ObjectOperatorSpacing"/>
 
     <!-- One space after a language construct, such as new, return, echo, namespace and throw, with no line break, as
          every example shows. Skips new before an anonymous class's attributes on the next line (8), and a yield with
          no value before ), ] or , -->
-    <rule ref="PERCS31.WhiteSpace.LanguageConstructSpacing"/>
+    <rule ref="Jumbo.WhiteSpace.LanguageConstructSpacing"/>
 
     <!-- No white space before a semicolon, including a line break, as every example shows. In a for header,
          Squiz.ControlStructures.ForLoopDeclaration reports the same space, and both fixes agree -->
@@ -507,12 +507,12 @@
 
     <!-- A wrapped binary operator, and an arrow function's =>, at the start of the line (5.1, 6.4, 7.1). A ternary
          split at ? or : takes three lines, with ? and : leading, indented once (6.4). -->
-    <rule ref="PERCS31.Operators.OperatorPlacement"/>
+    <rule ref="Jumbo.Operators.OperatorPlacement"/>
 
     <!-- A warning for an expression written on one line that's over the soft line length, fixed by splitting it
          before its loosest operators. Any split someone has written is left alone, as PER allows splitting before any
          operator (2.3, 6.4). -->
-    <rule ref="PERCS31.Formatting.ExpressionFormat"/>
+    <rule ref="Jumbo.Formatting.ExpressionFormat"/>
 
     <!-- ====== CLOSURES AND ANONYMOUS CLASSES (7, 8) ====== -->
 
@@ -525,7 +525,7 @@
     </rule>
 
     <!-- No line break after fn, and no blank line before a wrapped => (7.1) -->
-    <rule ref="PERCS31.Functions.ArrowFunctionSpacing"/>
+    <rule ref="Jumbo.Functions.ArrowFunctionSpacing"/>
 
     <!-- No () on an anonymous class without arguments (8) -->
     <rule ref="Universal.Classes.DisallowAnonClassParentheses"/>
@@ -533,26 +533,26 @@
     <!-- One space before an anonymous class's opening brace on the declaration's line, and nothing after the brace, as
          the examples in 8 show. The brace may be on the next line, so the parent's code for that is excluded. Also a
          space between its arguments and extends or implements, as in new class ($a) extends Foo (8). -->
-    <rule ref="PERCS31.Classes.AnonClassLayout">
-        <exclude name="PERCS31.Classes.AnonClassLayout.BraceOnNewLine"/>
+    <rule ref="Jumbo.Classes.AnonClassLayout">
+        <exclude name="Jumbo.Classes.AnonClassLayout.BraceOnNewLine"/>
     </rule>
 
     <!-- ====== ENUMS (9) ====== -->
 
-    <!-- No space before a backed enum's colon (9). One after it is checked by PERCS31.Classes.ClassDeclaration, as the
+    <!-- No space before a backed enum's colon (9). One after it is checked by Jumbo.Classes.ClassDeclaration, as the
          parent reads the type like an interface name. -->
     <rule ref="SlevomatCodingStandard.Classes.BackedEnumTypeSpacing">
         <exclude name="SlevomatCodingStandard.Classes.BackedEnumTypeSpacing.IncorrectSpacesBeforeType"/>
     </rule>
 
     <!-- Enum cases in PascalCase (9) -->
-    <rule ref="PERCS31.NamingConventions.ValidEnumCaseName"/>
+    <rule ref="Jumbo.NamingConventions.ValidEnumCaseName"/>
 
     <!-- ====== HEREDOC AND NOWDOC (10) ====== -->
 
     <!-- A heredoc or nowdoc begins on its context's line, and its body and closing marker are indented once past that
          line (10) -->
-    <rule ref="PERCS31.Strings.HeredocLayout"/>
+    <rule ref="Jumbo.Strings.HeredocLayout"/>
 
     <!-- A warning for a heredoc that could be a nowdoc (10) -->
     <rule ref="Generic.Strings.UnnecessaryHeredoc"/>
@@ -582,7 +582,7 @@
         <exclude name="Squiz.Arrays.ArrayDeclaration.SpaceBeforeComma"/>
         <exclude name="Squiz.Arrays.ArrayDeclaration.KeySpecified"/>
         <exclude name="Squiz.Arrays.ArrayDeclaration.NoKeySpecified"/>
-        <!-- Covered by PERCS31.PHP.LowerCaseKeyword, which reports the same keyword (2.5) -->
+        <!-- Covered by Jumbo.PHP.LowerCaseKeyword, which reports the same keyword (2.5) -->
         <exclude name="Squiz.Arrays.ArrayDeclaration.NotLowerCase"/>
         <!-- Covered by Generic.Arrays.DisallowLongArraySyntax, which reports every array () (11) -->
         <exclude name="Squiz.Arrays.ArrayDeclaration.SpaceAfterKeyword"/>
@@ -593,7 +593,7 @@
         <exclude name="Squiz.Arrays.ArrayDeclaration.NoCommaAfterLast"/>
         <!-- A closing bracket not on a new line is reported by Generic.Arrays.ArrayIndent -->
         <exclude name="Squiz.Arrays.ArrayDeclaration.CloseBraceNewLine"/>
-        <!-- Replaced by PERCS31.Arrays.MultiLineArrayLayout, as it reads an attribute on a value as an earlier
+        <!-- Replaced by Jumbo.Arrays.MultiLineArrayLayout, as it reads an attribute on a value as an earlier
              value -->
         <exclude name="Squiz.Arrays.ArrayDeclaration.ValueNoNewline"/>
     </rule>
@@ -611,10 +611,10 @@
          match arm's condition, the first condition of a split if, elseif, while, switch or for, or a destructuring
          assignment. One value per line, the first on the next line, in a multi-line array whose values don't all have
          keys. One whose values all have keys is checked by Squiz.Arrays.ArrayDeclaration, above (11). -->
-    <rule ref="PERCS31.Arrays.MultiLineArrayLayout"/>
+    <rule ref="Jumbo.Arrays.MultiLineArrayLayout"/>
 
     <!-- No blank line after a multi-line array's opening bracket, or before its closing bracket (11) -->
-    <rule ref="PERCS31.Arrays.ArrayBracketSpacing"/>
+    <rule ref="Jumbo.Arrays.ArrayBracketSpacing"/>
 
     <!-- ====== ATTRIBUTES (12) ====== -->
 
@@ -631,7 +631,7 @@
          line or comment between them, and the layout of an anonymous class's attributes (8, 12.2). Separate attribute
          blocks on separate lines, except where they and their target are all on one line (12.2). Several attributes
          may share a block on one line, but not one split over lines (12.3). -->
-    <rule ref="PERCS31.Attributes.AttributeLayout"/>
+    <rule ref="Jumbo.Attributes.AttributeLayout"/>
 
     <!-- A comma in an attribute block with no space before it and one after (12.3) -->
     <rule ref="Universal.WhiteSpace.CommaSpacing.SpaceBeforeInAttributeBlock"/>

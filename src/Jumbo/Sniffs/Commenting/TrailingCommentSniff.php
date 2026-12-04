@@ -14,7 +14,7 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * `$a = 1; // Text`. More than one space is allowed, so comments after lines of different lengths can be lined up in
  * a column. In Jumbo, Jumbo.WhiteSpace.DuplicateSpaces leaves those spaces alone, with `ignoreSpacesBeforeComment`.
  *
- * A comment on a line of its own isn't checked here, as PERCS31.WhiteSpace.ScopeIndent places it. Neither is a block
+ * A comment on a line of its own isn't checked here, as Jumbo.WhiteSpace.ScopeIndent places it. Neither is a block
  * comment, which Jumbo.Commenting.BlockComment checks, or a comment after a PHP open tag.
  */
 class TrailingCommentSniff implements Sniff

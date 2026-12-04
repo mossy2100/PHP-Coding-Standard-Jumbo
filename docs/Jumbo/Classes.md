@@ -842,7 +842,7 @@ The subclass fixes two problems in the Slevomat sniff:
 - **A hook on a promoted constructor parameter,** as in `public string $name { set => trim($value); }`. The parent took
   the hook's `;` for the end of the signature, so its fix joined only part of it, and `phpcbf` couldn't finish. PER
   allows a single short hook there, so the subclass skips a method with one. See
-  [`PERCS31.Classes.PropertyHooks`](../PERCS31/Classes.md#percs31classespropertyhooks).
+  [`Jumbo.Classes.PropertyHooks`](../PERCS31/Classes.md#jumboclassespropertyhooks).
 - **A line break inside a token.** The parent's fix replaced every line break in the signature with a space, so a `//`
   comment hid the rest of the code, a heredoc or nowdoc no longer parsed, and a string over several lines changed its
   value. The subclass skips a signature with a comment, string, heredoc, or nowdoc that has a line break in it.

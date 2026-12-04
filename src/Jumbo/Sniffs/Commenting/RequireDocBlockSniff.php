@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\Commenting;
 
 use Jumbo\Helpers\ClassMembersHelper;
-use PERCS31\Helpers\PropertyHookHelper;
+use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;

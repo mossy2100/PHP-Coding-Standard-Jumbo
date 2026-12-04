@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\NamingConventions;
 
-use PERCS31\Helpers\NamingHelper;
-use PERCS31\Helpers\PropertyHookHelper;
+use Jumbo\Helpers\NamingHelper;
+use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHPCSUtils\Utils\Scopes;

@@ -20,10 +20,10 @@ It's the catch-all for line breaks no other sniff lays out, such as a break afte
 `global` or `static` list, or in a `case` label. It only reports a line break that another sniff doesn't, so those keep
 their own messages:
 
-- [`PERCS31.Formatting.ExpressionFormat`](../PERCS31/Formatting.md#percs31formattingexpressionformat) lays out an
+- [`Jumbo.Formatting.ExpressionFormat`](../PERCS31/Formatting.md#jumboformattingexpressionformat) lays out an
   expression it reads: at its operators, an assignment, a ternary's `?` or `:`, grouping parentheses, a call's or
   array's brackets, a chain, or an `echo` list.
-- [`PERCS31.TypeHints.CompoundType`](../PERCS31/TypeHints.md#percs31typehintscompoundtype) joins a split type.
+- [`Jumbo.TypeHints.CompoundType`](../PERCS31/TypeHints.md#jumbotypehintscompoundtype) joins a split type.
 - `Generic.WhiteSpace.IncrementDecrementSpacing` reports a break beside `++` or `--`.
 - [`RequireSingleLineMethodSignature`](Classes.md#jumboclassesrequiresinglelinemethodsignature),
   [`RequireSingleLineSignature`](Functions.md#jumbofunctionsrequiresinglelinesignature),

@@ -1,7 +1,7 @@
 # PERCS31: Strings
 
 The sniffs for heredocs and nowdocs. How a long string is split over lines is
-[`PERCS31.Formatting.ExpressionFormat`](Formatting.md#percs31formattingexpressionformat)'s.
+[`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat)'s.
 
 Back to [PERCS31](Index.md).
 
@@ -39,9 +39,9 @@ $text = <<<EOT
 
 ---
 
-## PERCS31.Strings.HeredocLayout
+## Jumbo.Strings.HeredocLayout
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [10. Heredoc and Nowdoc](https://www.php-fig.org/per/coding-style/#10-heredoc-and-nowdoc): "Declared
   heredocs or nowdocs MUST begin on the same line as the context the declaration is being used in. Subsequent lines in
   the heredoc or nowdoc MUST be indented once past the scope indentation they are declared in."

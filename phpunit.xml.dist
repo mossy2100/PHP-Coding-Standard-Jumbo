@@ -2,17 +2,17 @@
 <phpunit
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
-    bootstrap="src/PERCS31/Tests/bootstrap.php"
+    bootstrap="src/Jumbo/Tests/bootstrap.php"
     colors="true"
     beStrictAboutTestsThatDoNotTestAnything="false"
     failOnWarning="true"
 >
     <testsuites>
-        <testsuite name="PERCS31 Sniff Tests">
-            <directory suffix="UnitTest.php">src/PERCS31/Tests</directory>
-        </testsuite>
-        <testsuite name="Jumbo Sniff Tests">
+        <testsuite name="Sniff Tests">
             <directory suffix="UnitTest.php">src/Jumbo/Tests</directory>
+        </testsuite>
+        <testsuite name="PERCS31 Ruleset Tests">
+            <directory suffix="UnitTest.php">src/PERCS31/Tests</directory>
         </testsuite>
     </testsuites>
 </phpunit>

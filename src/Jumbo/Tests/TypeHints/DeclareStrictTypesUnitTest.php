@@ -51,7 +51,7 @@ class DeclareStrictTypesUnitTest extends AbstractSniffTestCase
             // The declaration between PHP tags on the first line of a file with markup, with and without the `;`, and
             // with a comment, and after a shebang line (17). Then strict_types=1 with another declare statement after
             // it (11, 12), and before it (13), with spaces around the = (5), and as STRICT_TYPES (18), which
-            // PERCS31.Files.DeclareStatement reports.
+            // Jumbo.Files.DeclareStatement reports.
             default => [],
         };
     }

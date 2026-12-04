@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\ControlStructures;
 
-use PERCS31\Helpers\MatchHelper;
+use Jumbo\Helpers\MatchHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -27,7 +27,7 @@ use PHP_CodeSniffer\Util\Tokens;
  *       $second,
  *           => 'value',
  *
- * A line starting with an operator is left to PERCS31.Operators.OperatorPlacement, and the lines inside brackets to the
+ * A line starting with an operator is left to Jumbo.Operators.OperatorPlacement, and the lines inside brackets to the
  * sniffs for those.
  */
 class MatchArmWrapIndentSniff implements Sniff

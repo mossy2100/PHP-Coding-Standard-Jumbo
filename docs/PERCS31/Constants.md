@@ -2,8 +2,8 @@
 
 The sniffs that check how a constant is written: `::class`, and the order of a class constant's modifiers. A class
 constant's declaration, one per statement and its spacing, is checked by
-[`PERCS31.Classes.ConstantDeclaration`](Classes.md#percs31classesconstantdeclaration), and its visibility by
-[`PERCS31.Classes.MemberVisibility`](Classes.md#percs31classesmembervisibility). [Jumbo](../Jumbo/Constants.md) adds
+[`Jumbo.Classes.ConstantDeclaration`](Classes.md#jumboclassesconstantdeclaration), and its visibility by
+[`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility). [Jumbo](../Jumbo/Constants.md) adds
 more.
 
 Back to [PERCS31](Index.md).

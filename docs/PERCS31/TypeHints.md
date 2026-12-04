@@ -1,7 +1,7 @@
 # PERCS31: Type Hints
 
 The sniffs for union, intersection, and DNF types, in code and in doc comments. The spelling and case of a type's name
-are [`PERCS31.PHP.CanonicalTypes`](PHP.md#percs31phpcanonicaltypes)'s, and the space around a return type's `:` is
+are [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes)'s, and the space around a return type's `:` is
 [`PSR12.Functions.ReturnTypeDeclaration`](Functions.md#psr12functionsreturntypedeclaration)'s.
 
 Back to [PERCS31](Index.md).
@@ -17,7 +17,7 @@ Back to [PERCS31](Index.md).
 
 Disallows a space inside the parentheses of a DNF type, as in `( A&B )|null`. Only the `withSpacesInsideParentheses`
 property is set. The sniff's other properties are left unset, which turns their checks off, as
-[`PERCS31.TypeHints.CompoundType`](#percs31typehintscompoundtype) makes them better:
+[`Jumbo.TypeHints.CompoundType`](#jumbotypehintscompoundtype) makes them better:
 
 - **The space around `|` and `&`:** the Slevomat sniff counts a line break as a space, so it rejects every split type,
   including PER's own examples.
@@ -54,9 +54,9 @@ function find(( A&B )|null $item): void {}
 
 ---
 
-## PERCS31.TypeHints.CompoundType
+## Jumbo.TypeHints.CompoundType
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types): "The union
   symbol `|` and intersection symbol `&` MUST NOT have a leading or trailing space." A compound type MAY be split over
   lines, and then "The symbol on which the compound type is split MUST be at the start of each line." "If one of the

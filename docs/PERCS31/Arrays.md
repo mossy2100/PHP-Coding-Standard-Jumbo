@@ -49,7 +49,7 @@ $values = [
 | `indent` | `4`     | The number of spaces per level |
 
 > [!TIP]
-> To change the indent, change it here and in `PERCS31.WhiteSpace.ScopeIndent` too, or the two will disagree.
+> To change the indent, change it here and in `Jumbo.WhiteSpace.ScopeIndent` too, or the two will disagree.
 
 ---
 
@@ -117,7 +117,7 @@ $options = [
 
 - `CommaAfterLast`: a trailing comma in a single-line array.
 - `IndexNoNewline`: two keyed values on one line, in a multi-line array whose values all have keys.
-  `PERCS31.Arrays.MultiLineArrayLayout` checks every other multi-line array.
+  `Jumbo.Arrays.MultiLineArrayLayout` checks every other multi-line array.
 - `SpaceInEmptyArray`: a space or line break in `[]`.
 
 ---
@@ -169,7 +169,7 @@ $values = [ 1, 2, 3 ];
 
 Requires a comma after the last element of a multi-line array, and of a multi-line destructuring list written with
 brackets. A heredoc's closing marker can take the comma, as in `EOT,`. `list()` is checked by
-`PERCS31.Formatting.TrailingComma`.
+`Jumbo.Formatting.TrailingComma`.
 
 **Good:**
 
@@ -206,9 +206,9 @@ $values = [
 
 ---
 
-## PERCS31.Arrays.ArrayBracketSpacing
+## Jumbo.Arrays.ArrayBracketSpacing
 
-- **From:** PERCS31, a subclass of `PhpCollective.Arrays.ArrayBracketSpacing`, from
+- **From:** Jumbo, a subclass of `PhpCollective.Arrays.ArrayBracketSpacing`, from
   [php-collective/code-sniffer](https://github.com/php-collective/code-sniffer)
 - **PER-CS:** [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays): "the first value in the array MUST be on
   the next line", and "The closing bracket MUST be placed on the next line after the last value"
@@ -248,9 +248,9 @@ $values = [
 
 ---
 
-## PERCS31.Arrays.MultiLineArrayLayout
+## Jumbo.Arrays.MultiLineArrayLayout
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays): "the opening bracket MUST NOT be placed
   on its own line", "the first value in the array MUST be on the next line, and there MUST be only one value per line",
   and "each subsequent line is indented once"
@@ -277,7 +277,7 @@ line of its own is fine. An array whose values all have keys is left to `Squiz.A
 `IndexNoNewline`.
 
 **A value wrapped after its `=>` is indented once,** past the line the `=>` is on. A heredoc or nowdoc is left to
-[`PERCS31.Strings.HeredocLayout`](Strings.md#percs31stringsheredoclayout). The `=>` of a `foreach`, a `yield`, or a
+[`Jumbo.Strings.HeredocLayout`](Strings.md#jumbostringsheredoclayout). The `=>` of a `foreach`, a `yield`, or a
 `match` arm isn't an array's, so it isn't checked.
 
 The fix moves the `[` up to the end of the line before, starts the value on a new line, or sets a wrapped value's

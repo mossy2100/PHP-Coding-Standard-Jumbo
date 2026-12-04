@@ -4,8 +4,8 @@ The type hint sniffs Jumbo adds to [PERCS31's](../PERCS31/TypeHints.md), which a
 has no rule for any of these. Together they require a native type wherever PHP allows one, strict types in every file,
 and a doc type only where it says more than the native one.
 
-Jumbo also turns on `PERCS31.TypeHints.CompoundType`'s sorting, joining, and redundant type checks, and makes its `?T`
-warning an error. Those settings are on the [PERCS31 page](../PERCS31/TypeHints.md#percs31typehintscompoundtype).
+Jumbo also turns on `Jumbo.TypeHints.CompoundType`'s sorting, joining, and redundant type checks, and makes its `?T`
+warning an error. Those settings are on the [PERCS31 page](../PERCS31/TypeHints.md#jumbotypehintscompoundtype).
 
 Back to [Jumbo](Index.md).
 
@@ -266,8 +266,8 @@ PERCS31's sniffs.
 - **It accepts** `strict_types=1` in any of the declare statements at the top of the file, in any case, as PHP does, as
   in `declare(ticks=1);` then `declare(strict_types=1);`. A template with only `<?=` tags is checked too.
 - **It leaves the rest to PERCS31.**
-  [`PERCS31.Files.DeclareStatement`](../PERCS31/Files.md#percs31filesdeclarestatement) reports spaces inside the
-  parentheses, and a directive that isn't in lower case. [`PERCS31.Files.FileHeader`](../PERCS31/Files.md#percs31filesfileheader)
+  [`Jumbo.Files.DeclareStatement`](../PERCS31/Files.md#jumbofilesdeclarestatement) reports spaces inside the
+  parentheses, and a directive that isn't in lower case. [`Jumbo.Files.FileHeader`](../PERCS31/Files.md#jumbofilesfileheader)
   checks the blank lines around the declare statements, and that in a file with markup, the declaration is on the first
   line, as in `<?php declare(strict_types=1) ?>`.
 
@@ -321,7 +321,7 @@ The subclass fixes two problems in the parent:
   a parameter, so `$value` or `$this` in the hook is reported as a parameter with no type. The other parameters of that
   function aren't checked either. [Section 4.9](https://www.php-fig.org/per/coding-style/#49-property-hooks) allows a
   single short hook there, so the subclass skips a function with one. See
-  [`PERCS31.Classes.PropertyHooks`](../PERCS31/Classes.md#percs31classespropertyhooks).
+  [`Jumbo.Classes.PropertyHooks`](../PERCS31/Classes.md#jumboclassespropertyhooks).
 - **Line breaks in the fix:** the parent's fix replaces every line break in the signature with a space, even one inside
   a token. A `//` comment then hides the rest of the code, a heredoc or nowdoc no longer parses, and a string written
   over several lines changes its value. So the subclass skips a signature with a comment, string, heredoc, or nowdoc

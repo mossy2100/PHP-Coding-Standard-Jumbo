@@ -59,7 +59,7 @@ final class Cookie {}
 
 Checks the spacing around an anonymous class's `class`, `extends`, and `implements`, and where its `{` goes after a
 wrapped list of interfaces. PERCS31 excludes its codes for commas and the argument list, which
-`Universal.WhiteSpace.CommaSpacing` and `PERCS31.Functions.FunctionCallLayout` check.
+`Universal.WhiteSpace.CommaSpacing` and `Jumbo.Functions.FunctionCallLayout` check.
 
 **Good:**
 
@@ -108,7 +108,7 @@ $logger = new class implements
 - **Fixable:** yes
 
 Requires `()` after the class name in `new`. `new (expression)` is checked by
-[`PERCS31.Classes.ClassInstantiationParentheses`](#percs31classesclassinstantiationparentheses), as this sniff takes
+[`Jumbo.Classes.ClassInstantiationParentheses`](#jumboclassesclassinstantiationparentheses), as this sniff takes
 the expression's parentheses for the argument list.
 
 **Good:**
@@ -140,8 +140,8 @@ $session = new Session;
 Checks a class's trait `use` statements: where they go, and the spacing in them. Several traits in one statement are
 reported by [`SlevomatCodingStandard.Classes.TraitUseDeclaration`](#slevomatcodingstandardclassestraitusedeclaration),
 the conflict block's lines and the blank line after the last `use` by
-[`PERCS31.Classes.TraitUseLayout`](#percs31classestraituselayout), and the space after `use` by
-[`PERCS31.WhiteSpace.LanguageConstructSpacing`](WhiteSpace.md#percs31whitespacelanguageconstructspacing).
+[`Jumbo.Classes.TraitUseLayout`](#jumboclassestraituselayout), and the space after `use` by
+[`Jumbo.WhiteSpace.LanguageConstructSpacing`](WhiteSpace.md#jumbowhitespacelanguageconstructspacing).
 
 **Good:**
 
@@ -226,7 +226,7 @@ $counter = new class () {
 - **Fixable:** yes
 
 Disallows a space before a backed enum's `:`. The one space after it is checked by
-[`PERCS31.Classes.ClassDeclaration`](#percs31classesclassdeclaration), so PERCS31 excludes this sniff's own code for
+[`Jumbo.Classes.ClassDeclaration`](#jumboclassesclassdeclaration), so PERCS31 excludes this sniff's own code for
 it.
 
 **Good:**
@@ -294,7 +294,7 @@ readonly final class Point {}
 - **Fixable:** yes
 
 Disallows several properties in one statement. The same for constants is checked by
-[`PERCS31.Classes.ConstantDeclaration`](#percs31classesconstantdeclaration).
+[`Jumbo.Classes.ConstantDeclaration`](#jumboclassesconstantdeclaration).
 
 **Good:**
 
@@ -330,7 +330,7 @@ is checked too, so the space after its type is also reported by
 with the same fix. PERCS31 excludes its codes for the space after a modifier, as
 [`Squiz.WhiteSpace.ScopeKeywordSpacing`](WhiteSpace.md#squizwhitespacescopekeywordspacing) checks it after any modifier,
 and for the space after a nullable type's `?`, as
-[`PERCS31.Functions.NullableTypeDeclaration`](Functions.md#percs31functionsnullabletypedeclaration) does.
+[`Jumbo.Functions.NullableTypeDeclaration`](Functions.md#jumbofunctionsnullabletypedeclaration) does.
 
 **Good:**
 
@@ -396,9 +396,9 @@ class Talker
 
 ---
 
-## PERCS31.Classes.AnonClassLayout
+## Jumbo.Classes.AnonClassLayout
 
-- **From:** PERCS31, a subclass of `Generic.Classes.OpeningBraceSameLine`, from PHP_CodeSniffer
+- **From:** Jumbo, a subclass of `Generic.Classes.OpeningBraceSameLine`, from PHP_CodeSniffer
 - **PER-CS:** [8. Anonymous Classes](https://www.php-fig.org/per/coding-style/#8-anonymous-classes): "Anonymous
   Classes MUST follow the same guidelines and principles as closures"
 - **Fixable:** yes
@@ -446,9 +446,9 @@ $counter = new class ($start)extends Base {
 
 ---
 
-## PERCS31.Classes.ClassDeclaration
+## Jumbo.Classes.ClassDeclaration
 
-- **From:** PERCS31, a subclass of `PSR2.Classes.ClassDeclaration`, from PHP_CodeSniffer
+- **From:** Jumbo, a subclass of `PSR2.Classes.ClassDeclaration`, from PHP_CodeSniffer
 - **PER-CS:** [4.1 Extends and Implements](https://www.php-fig.org/per/coding-style/#41-extends-and-implements): "The
   `extends` and `implements` keywords MUST be declared on the same line as the class name", "The opening brace for the
   class MUST go on its own line", and a split list of interfaces has "only one interface per line"
@@ -459,7 +459,7 @@ braces go on. It replaces `PSR2.Classes.ClassDeclaration`, and changes three thi
 
 - **An empty body written as `{}`** on the declaration's line is allowed, as
   [section 4](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods) recommends it. The checks on
-  `extends` and `implements` still run. [`PERCS31.Formatting.EmptyBody`](Formatting.md#percs31formattingemptybody)
+  `extends` and `implements` still run. [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody)
   checks the `{}`.
 - **A blank line between two interfaces** in a split list is allowed, as section 2.3 allows blank lines "except where
   explicitly forbidden". The parent's `InterfaceSameLine` reported it, with the same message as for two interfaces on a
@@ -517,9 +517,9 @@ final class Missing
 
 ---
 
-## PERCS31.Classes.ClassInstantiationParentheses
+## Jumbo.Classes.ClassInstantiationParentheses
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [4. Classes, Properties, and Methods](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods):
   "When accessing a class member immediately after instantiating a new class, the instantiation SHOULD NOT be wrapped
   in parentheses", and "parentheses MUST always be present"
@@ -536,7 +536,7 @@ exactly one `new` expression, are reported, so `make(new Foo())->bar()` and `($c
 - **`new` with no argument list,** as in `(new Foo)->bar()`, is left until `PSR12.Classes.ClassInstantiation` has
   added the `()`, as PHP needs them.
 - **`clone(new Foo())->bar`** is a clone of `bar`, so its parentheses group `new Foo()` too. They're
-  [`PERCS31.PHP.RequireCloneParentheses`](PHP.md#percs31phprequirecloneparentheses)'s, whose fix keeps a pair for
+  [`Jumbo.PHP.RequireCloneParentheses`](PHP.md#jumbophprequirecloneparentheses)'s, whose fix keeps a pair for
   `clone`, giving `clone(new Foo()->bar)`.
 
 `SlevomatCodingStandard.PHP.UselessParentheses` has a similar check, but it misses `::`, and its fix removes the
@@ -572,9 +572,9 @@ $handler = new ($this->handlerClass($request));
 
 ---
 
-## PERCS31.Classes.ConstantDeclaration
+## Jumbo.Classes.ConstantDeclaration
 
-- **From:** PERCS31, new. It calls `SlevomatCodingStandard.Classes.DisallowMultiConstantDefinition` for one check.
+- **From:** Jumbo, new. It calls `SlevomatCodingStandard.Classes.DisallowMultiConstantDefinition` for one check.
 - **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants):
   "There MUST NOT be more than one property or constant declared per statement", and
   [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): "All keywords MUST be on a
@@ -637,9 +637,9 @@ enum Suit
 
 ---
 
-## PERCS31.Classes.MemberVisibility
+## Jumbo.Classes.MemberVisibility
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants):
   "Visibility MUST be declared on all properties", "on all constants", and "The `var` keyword MUST NOT be used",
   [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "Visibility MUST be
@@ -705,16 +705,16 @@ enum Suit
 
 ---
 
-## PERCS31.Classes.PropertyHooks
+## Jumbo.Classes.PropertyHooks
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [4.9 Property Hooks](https://www.php-fig.org/per/coding-style/#49-property-hooks) and
   [4.10 Interface and Abstract Properties](https://www.php-fig.org/per/coding-style/#410-interface-and-abstract-properties)
 - **Fixable:** yes, except `TooComplex`, or with a comment in the way
 
 Checks a property's hooks: the layout of the hook list, its braces and a short hook's `=>`, `get` before `set`, and
 which hooks a promoted constructor parameter may have. No inherited sniff knows about property hooks. Indentation is
-checked by [`PERCS31.WhiteSpace.ScopeIndent`](WhiteSpace.md#percs31whitespacescopeindent).
+checked by [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent).
 
 ### The Hook List
 
@@ -835,9 +835,9 @@ interface Named
 
 ---
 
-## PERCS31.Classes.TraitUseLayout
+## Jumbo.Classes.TraitUseLayout
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [4.2 Using Traits](https://www.php-fig.org/per/coding-style/#42-using-traits): "it MUST have a blank line
   after the `use` import statement", and `insteadof` and `as` "MUST be used as follows taking note of indentation,
   spacing, and new lines"
@@ -855,7 +855,7 @@ with no setting to change that.
 and otherwise the class's `}` goes on the next line. A comment at the end of the `use` line belongs to it, so
 `use A; // Why.` followed by the `}` passes. This replaces `PSR12.Traits.UseDeclaration`'s `NoBlankLineAfterUse`,
 which took that comment for something after the `use`, and asked for a blank line that
-[`ClassDeclaration`](#percs31classesclassdeclaration) then removed, until `phpcbf` gave up.
+[`ClassDeclaration`](#jumboclassesclassdeclaration) then removed, until `phpcbf` gave up.
 
 A blank line in the conflict block, and between two trait `use` statements, each have their own code. PERCS31 excludes
 both, as section 2.3 allows blank lines where nothing forbids them. [Jumbo](../Jumbo/Index.md#percs31) turns them on.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PERCS31\Tests;
 
+use Jumbo\Tests\RunsToolsTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
@@ -162,7 +163,7 @@ class RulesetUnitTest extends TestCase
 
             PHP;
         $file = $this->copyToTempFile(null, $source);
-        $args = ['-s', '--standard=PERCS31', '--sniffs=PERCS31.Classes.ConstantDeclaration'];
+        $args = ['-s', '--standard=PERCS31', '--sniffs=Jumbo.Classes.ConstantDeclaration'];
 
         try {
             $result = $this->runTool('phpcs', [...$args, '--report=emacs', $file]);
@@ -282,7 +283,7 @@ class RulesetUnitTest extends TestCase
     /**
      * Test that a comment at the end of the last trait use's line, with the class's closing brace next, passes, and
      * that phpcbf leaves it alone. PSR12.Traits.UseDeclaration asked for a blank line before the brace, and
-     * PERCS31.Classes.ClassDeclaration removed it, until phpcbf failed.
+     * Jumbo.Classes.ClassDeclaration removed it, until phpcbf failed.
      */
     public function testCommentAfterLastTraitUsePasses(): void
     {
@@ -594,14 +595,14 @@ class RulesetUnitTest extends TestCase
 
     /**
      * Test that setting eolChar on the line endings sniff is an error, as LF is the only line ending section 2.2
-     * allows. Generic.Files.LineEndings had the property, and PERCS31.Files.LineEndings doesn't extend it.
+     * allows. Generic.Files.LineEndings had the property, and Jumbo.Files.LineEndings doesn't extend it.
      */
     public function testLineEndingsHasNoEolCharProperty(): void
     {
         $ruleset = $this->copyToTempFile(null, <<<'XML'
             <?xml version="1.0"?>
             <ruleset name="EolChar">
-                <rule ref="PERCS31.Files.LineEndings">
+                <rule ref="Jumbo.Files.LineEndings">
                     <properties>
                         <property name="eolChar" value="\r\n"/>
                     </properties>
@@ -618,7 +619,7 @@ class RulesetUnitTest extends TestCase
         }
 
         $this->assertNotSame(0, $result['exitCode']);
-        $error = 'Property "eolChar" does not exist on sniff PERCS31.Files.LineEndings';
+        $error = 'Property "eolChar" does not exist on sniff Jumbo.Files.LineEndings';
         $this->assertStringContainsString($error, $result['output']);
     }
 

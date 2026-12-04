@@ -390,7 +390,7 @@ whether a name of one word in lower case qualifies, or `HTTPGet`, or a name with
 **Decision:**
 
 - A camelCase name starts with a lower-case letter, and has only letters and digits. This applies to methods, as an
-  error, in `PERCS31.NamingConventions.ValidFunctionName`.
+  error, in `Jumbo.NamingConventions.ValidFunctionName`.
 - A name of one word in lower case passes: `count`, `x`, `get2fa`.
 - Any name with an underscore fails, wherever it is: `get_name`, `getName_`, `_get`, `__get2`, `___get`.
 - Any name starting with a capital fails: `GetName`, `HTTPGet`, `FOO`.
@@ -412,7 +412,7 @@ settle whether `__HIDDEN`, `TWO__WORDS`, or `TRAILING_` qualifies.
 **Decision:**
 
 - An underscore may only separate two words, so a class constant's name has none at the start or the end, and never
-  two or more in a row. This applies as an error, in `PERCS31.NamingConventions.ValidConstantName`, with a code for
+  two or more in a row. This applies as an error, in `Jumbo.NamingConventions.ValidConstantName`, with a code for
   each: `LeadingUnderscore`, `DoubleUnderscore`, and `TrailingUnderscore`.
 - Passes: `MAX_SIZE`, `A`, `HTTP_2`.
 - Fails: `_HIDDEN`, `__HIDDEN`, `TWO__WORDS`, `TRAILING_`.
@@ -432,7 +432,7 @@ leading one also covers [Section 4.3](https://www.php-fig.org/per/coding-style/#
 about global constants.
 
 **Decision:** Only class constants are checked for upper case, and for their underscores. A global constant, from
-`const` or `define()`, is only checked by `PERCS31.NamingConventions.AcronymCasing`, and only if it has a lower-case
+`const` or `define()`, is only checked by `Jumbo.NamingConventions.AcronymCasing`, and only if it has a lower-case
 letter.
 
 ```php
@@ -455,7 +455,7 @@ constant doesn't have.
 **Issue:** PSR-1 says "PHP code MUST use only UTF-8 without BOM". PSR-12 only checks the byte-order mark, and no
 inherited sniff checks the encoding.
 
-**Decision:** `PERCS31.Files.Encoding` reports a file that isn't valid UTF-8, once, at its first invalid line. There's
+**Decision:** `Jumbo.Files.Encoding` reports a file that isn't valid UTF-8, once, at its first invalid line. There's
 no fix.
 
 **Why:** It's a MUST, and it can be checked. The file's real encoding can't be known, so converting it is left to a
@@ -941,7 +941,7 @@ Section 10's example puts the comma straight after a heredoc's closing marker.
 
 It doesn't say which names the rules cover, or what counts as an acronym.
 
-**Decision:** Only the second rule is checked. `PERCS31.NamingConventions.AcronymCasing` applies it to everything except
+**Decision:** Only the second rule is checked. `Jumbo.NamingConventions.AcronymCasing` applies it to everything except
 upper-case constants (global or otherwise) as a severity 5 warning.
 
 - An acronym is a word with no lower-case letter and at least two capitals, so `HTTPClient`, `getID`, `parseURL` and
@@ -1453,7 +1453,7 @@ Read literally, it only rules out a single underscore, and only one meant to sho
 double one is covered, or a single one meant some other way.
 
 **Decision:** a property's name starts with no underscore, one or more, as an error, `LeadingUnderscore`, in
-`PERCS31.NamingConventions.ValidPropertyName`. So `$_a` and `$__a` fail. A class constant's name can't have one either,
+`Jumbo.NamingConventions.ValidPropertyName`. So `$_a` and `$__a` fail. A class constant's name can't have one either,
 as it must be in [UPPER_SNAKE_CASE](#upper_snake_case-psr-1), and a method's can't, as it must be in
 [camelCase](#camelcase-psr-1). So `__A` and `__a()` fail, unless the method is a magic one.
 

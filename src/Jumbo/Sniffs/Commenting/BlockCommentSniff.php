@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Commenting;
 
-use PERCS31\Helpers\FixerHelper;
+use Jumbo\Helpers\FixerHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -16,7 +16,7 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * In a block comment over several lines, each line after the first is indented at least as far as the line the `/*`
  * is on. A blank line is allowed. A `*\/` on a line by itself lines up with the `/*`. Text may share a line with the
- * `/*` or the `*\/`. Where the `/*` itself goes is checked by PERCS31.WhiteSpace.ScopeIndent, as for a statement. A
+ * `/*` or the `*\/`. Where the `/*` itself goes is checked by Jumbo.WhiteSpace.ScopeIndent, as for a statement. A
  * comment with a `*` starting each line is allowed, and its `*\/` may be one column to the right, under the stars.
  *
  * A block comment on one line has one space after `/*` and one before `*\/`, as in `/* Text *\/`. With code before it

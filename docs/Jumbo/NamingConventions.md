@@ -6,9 +6,9 @@ rules.
 
 Jumbo also changes two of PERCS31's sniffs:
 
-- `PERCS31.NamingConventions.ValidConstantName` has `checkGlobalConstants` on, and its warning recommending
+- `Jumbo.NamingConventions.ValidConstantName` has `checkGlobalConstants` on, and its warning recommending
   PascalCase for an enum constant is turned off, as Jumbo prefers UPPER_CASE for every constant.
-- [`PERCS31.NamingConventions.ValidFunctionName`](../PERCS31/NamingConventions.md#percs31namingconventionsvalidfunctionname)
+- [`Jumbo.NamingConventions.ValidFunctionName`](../PERCS31/NamingConventions.md#jumbonamingconventionsvalidfunctionname)
   has `checkGlobalFunctions` on, so a function's name must be in camelCase, as a method's must.
 
 Back to [Jumbo](Index.md).
@@ -84,11 +84,11 @@ parameters, local variables, closure and arrow function parameters, a property h
 | Superglobal, such as `$_GET`                                    | Allowed   | Allowed            |
 
 A property's name is
-[`PERCS31.NamingConventions.ValidPropertyName`](../PERCS31/NamingConventions.md#percs31namingconventionsvalidpropertyname)'s,
+[`Jumbo.NamingConventions.ValidPropertyName`](../PERCS31/NamingConventions.md#jumbonamingconventionsvalidpropertyname)'s,
 with `checkCamelCase` on in Jumbo, and the rest are this sniff's. A property that's only used, as in `$this->count` or
 `self::$count`, isn't checked.
 An acronym in any of these names, such as `$userID`, gets a warning from
-[`PERCS31.NamingConventions.AcronymCasing`](../PERCS31/NamingConventions.md#percs31namingconventionsacronymcasing).
+[`Jumbo.NamingConventions.AcronymCasing`](../PERCS31/NamingConventions.md#jumbonamingconventionsacronymcasing).
 
 ### The Fix
 
@@ -132,7 +132,7 @@ PSR-1, PSR-12, and PER Coding Style 3.1 don't set a naming convention for variab
 > <rule ref="Jumbo">
 >     <exclude name="Jumbo.NamingConventions.ValidVariableName"/>
 > </rule>
-> <rule ref="PERCS31.NamingConventions.ValidPropertyName">
+> <rule ref="Jumbo.NamingConventions.ValidPropertyName">
 >     <properties>
 >         <property name="checkCamelCase" value="false"/>
 >     </properties>

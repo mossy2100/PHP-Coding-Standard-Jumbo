@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Formatting;
 
+use Jumbo\Helpers\ExpressionHelper;
 use Jumbo\Helpers\SingleLineHelper;
-use PERCS31\Helpers\ExpressionHelper;
-use PERCS31\Helpers\TokenHelper;
+use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -15,9 +15,9 @@ use PHP_CodeSniffer\Util\Tokens;
  * Requires a statement or `case` label split across lines to be written on one line if it fits.
  *
  * PER Coding Style 3.1, section 6.4, says a statement MAY be split at an operator, so this is an extra rule. It's the
- * catch-all for line breaks no other sniff lays out. PERCS31.Formatting.ExpressionFormat lays out an expression it
+ * catch-all for line breaks no other sniff lays out. Jumbo.Formatting.ExpressionFormat lays out an expression it
  * reads, at its operators, assignment, ternary, grouping parentheses, calls, arrays, chain or `echo` list;
- * PERCS31.TypeHints.CompoundType joins a split type; Generic.WhiteSpace.IncrementDecrementSpacing a break beside `++`
+ * Jumbo.TypeHints.CompoundType joins a split type; Generic.WhiteSpace.IncrementDecrementSpacing a break beside `++`
  * or `--`; and other sniffs a method signature, a condition and a loop header. This sniff covers the rest, such as a
  * break after `return` or in a `global` list, a `case` label, and an expression ExpressionFormat leaves alone.
  *
@@ -171,7 +171,7 @@ class RequireSingleLineStatementSniff implements Sniff
                 }
             }
 
-            // Grouping parentheses are part of an expression, laid out by PERCS31.Formatting.ExpressionFormat.
+            // Grouping parentheses are part of an expression, laid out by Jumbo.Formatting.ExpressionFormat.
             $closer = TokenHelper::findCloser($tokens[$i]);
             $isGrouping = ExpressionHelper::isGrouping($phpcsFile, $i) && !self::isAttributeGroup($phpcsFile, $i);
             if (!is_int($closer) || $closer <= $i || $isGrouping) {
@@ -213,8 +213,8 @@ class RequireSingleLineStatementSniff implements Sniff
     /**
      * Move the lines after a joined part left, so its brackets or body stay indented from the part's first line.
      *
-     * Nothing else would finish the job: PERCS31.WhiteSpace.ScopeIndent only checks a body's first line, and
-     * PERCS31.WhiteSpace.ConsistentIndent skips a closure.
+     * Nothing else would finish the job: Jumbo.WhiteSpace.ScopeIndent only checks a body's first line, and
+     * Jumbo.WhiteSpace.ConsistentIndent skips a closure.
      *
      * @param File $phpcsFile The file being fixed.
      * @param int $start The position of the part's first token.
@@ -331,7 +331,7 @@ class RequireSingleLineStatementSniff implements Sniff
 
     /**
      * Check whether grouping parentheses hold attributes and a closure laid out over lines, as in `$f = (` then `#[A]`,
-     * which PERCS31.Attributes.AttributeLayout's parenthesiseClosure lays out.
+     * which Jumbo.Attributes.AttributeLayout's parenthesiseClosure lays out.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the `(`.
@@ -401,7 +401,7 @@ class RequireSingleLineStatementSniff implements Sniff
 
     /**
      * Check whether a statement has a line break outside a call or an array, whose own sniffs report those, and outside
-     * an expression's layout, which PERCS31.Formatting.ExpressionFormat reports.
+     * an expression's layout, which Jumbo.Formatting.ExpressionFormat reports.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $start The position of the statement's first token.
@@ -418,7 +418,7 @@ class RequireSingleLineStatementSniff implements Sniff
             }
 
             if ($tokens[$i]['line'] !== $line) {
-                // A break in a compound type is PERCS31.TypeHints.CompoundType's, and one beside `++` or `--` is
+                // A break in a compound type is Jumbo.TypeHints.CompoundType's, and one beside `++` or `--` is
                 // Generic.WhiteSpace.IncrementDecrementSpacing's.
                 $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($i - 1), null, true);
                 $others = [T_TYPE_UNION, T_TYPE_INTERSECTION, T_INC, T_DEC];

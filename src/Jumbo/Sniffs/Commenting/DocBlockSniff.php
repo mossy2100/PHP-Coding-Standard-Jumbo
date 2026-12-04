@@ -6,7 +6,7 @@ namespace Jumbo\Sniffs\Commenting;
 
 use Jumbo\Helpers\CodeBlockHelper;
 use Jumbo\Helpers\DocBlockHelper;
-use PERCS31\Helpers\PropertyHookHelper;
+use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 

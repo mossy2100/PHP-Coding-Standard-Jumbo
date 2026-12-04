@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PERCS31\Tests;
 
+use Jumbo\Tests\RunsToolsTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
@@ -96,7 +97,7 @@ class RulesetReportedOnceUnitTest extends TestCase
 
         preg_match_all('/:(\d+):\d+: error - .*\(([\w.]+)\)$/m', $result['output'], $matches, PREG_SET_ORDER);
         $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
-        $code = 'PERCS31.PHP.LowerCaseKeyword.Found';
+        $code = 'Jumbo.PHP.LowerCaseKeyword.Found';
         $expected = ["3 {$code}", "5 {$code}", "9 {$code}", "11 {$code}", "11 {$code}"];
 
         $this->assertSame($expected, $reports, $result['output']);
@@ -225,19 +226,19 @@ class RulesetReportedOnceUnitTest extends TestCase
         $expected = [
             [
                 '5 Squiz.WhiteSpace.ScopeKeywordSpacing.Incorrect',
-                '8 PERCS31.Formatting.DisallowMultipleStatements.SameLine',
-                '11 PERCS31.Classes.TraitUseLayout.CloseBraceNotOnOwnLine',
-                '12 PERCS31.WhiteSpace.LanguageConstructSpacing.IncorrectSingle',
+                '8 Jumbo.Formatting.DisallowMultipleStatements.SameLine',
+                '11 Jumbo.Classes.TraitUseLayout.CloseBraceNotOnOwnLine',
+                '12 Jumbo.WhiteSpace.LanguageConstructSpacing.IncorrectSingle',
                 '14 SlevomatCodingStandard.Classes.PropertyDeclaration.MultipleSpacesBetweenTypeHintAndProperty',
                 '16 Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterHint',
                 '16 SlevomatCodingStandard.Classes.PropertyDeclaration.MultipleSpacesBetweenTypeHintAndProperty',
                 '16 Squiz.WhiteSpace.ScopeKeywordSpacing.Incorrect',
-                '19 PERCS31.WhiteSpace.ScopeIndent.IncorrectExact',
-                '21 PERCS31.PHP.LowerCaseKeyword.Found',
-                '26 PERCS31.Classes.ClassDeclaration.CloseBraceAfterBody',
+                '19 Jumbo.WhiteSpace.ScopeIndent.IncorrectExact',
+                '21 Jumbo.PHP.LowerCaseKeyword.Found',
+                '26 Jumbo.Classes.ClassDeclaration.CloseBraceAfterBody',
             ],
             ['1 PSR12.Files.OpenTag.NotAlone'],
-            ['5 PERCS31.WhiteSpace.ScopeIndent.IncorrectExact'],
+            ['5 Jumbo.WhiteSpace.ScopeIndent.IncorrectExact'],
         ];
 
         $this->assertSame($expected, $reports);
@@ -274,7 +275,7 @@ class RulesetReportedOnceUnitTest extends TestCase
 
         preg_match_all('/:(\d+):\d+: error - .*\(([\w.]+)\)$/m', $result['output'], $matches, PREG_SET_ORDER);
         $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
-        $code = 'PERCS31.PHP.LowerCaseKeyword.Found';
+        $code = 'Jumbo.PHP.LowerCaseKeyword.Found';
 
         $this->assertSame(["4 {$code}", "7 {$code}"], $reports, $result['output']);
         $this->assertSame(strtolower($source), $fixed);
@@ -367,9 +368,9 @@ class RulesetReportedOnceUnitTest extends TestCase
 
         $this->assertSame(
             [
-                '7 PERCS31.ControlStructures.SwitchDeclaration.StatementOnLabelLine',
-                '9 PERCS31.Formatting.DisallowMultipleStatements.SameLine',
-                '13 PERCS31.Formatting.AfterClosingBrace.StatementAfter',
+                '7 Jumbo.ControlStructures.SwitchDeclaration.StatementOnLabelLine',
+                '9 Jumbo.Formatting.DisallowMultipleStatements.SameLine',
+                '13 Jumbo.Formatting.AfterClosingBrace.StatementAfter',
             ],
             $reports,
             $result['output'],

@@ -347,7 +347,7 @@ Checks the layout of a block comment, `/* ... */`. A docblock, `/** ... */`, isn
 - A comment with a `*` starting each line is allowed, and its `*/` may be one column to the right, under the stars.
 
 Where the `/*` itself goes is checked by
-[`PERCS31.WhiteSpace.ScopeIndent`](../PERCS31/WhiteSpace.md#percs31whitespacescopeindent), as for a statement.
+[`Jumbo.WhiteSpace.ScopeIndent`](../PERCS31/WhiteSpace.md#jumbowhitespacescopeindent), as for a statement.
 
 ### A Comment on One Line
 
@@ -883,7 +883,7 @@ then a space or the end of the line. After `//`, it's the same words in lower ca
 - **Blank lines:** none comes between a marker and an opening brace straight before it or a closing brace straight after
   it, and none after a marker that ends the file.
 - **The indent** of a marker is checked by
-  [`PERCS31.WhiteSpace.ConsistentIndent`](../PERCS31/WhiteSpace.md#percs31whitespaceconsistentindent), with
+  [`Jumbo.WhiteSpace.ConsistentIndent`](../PERCS31/WhiteSpace.md#jumbowhitespaceconsistentindent), with
   `checkComments` on in Jumbo.
 
 **Good:**

@@ -4,8 +4,8 @@ parameters:
     paths:
         - src
     excludePaths:
-        - src/PERCS31/Sniffs/WhiteSpace/ScopeIndentSniff.php
-        - src/PERCS31/Sniffs/Files/DeclareStatementSniff.php
+        - src/Jumbo/Sniffs/WhiteSpace/ScopeIndentSniff.php
+        - src/Jumbo/Sniffs/Files/DeclareStatementSniff.php
         - src/Jumbo/Sniffs/PHP/EmbeddedPhpSniff.php
     treatPhpDocTypesAsCertain: false
     scanDirectories:

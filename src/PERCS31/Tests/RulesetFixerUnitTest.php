@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PERCS31\Tests;
 
+use Jumbo\Tests\RunsToolsTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
@@ -125,8 +126,8 @@ class RulesetFixerUnitTest extends TestCase
 
     /**
      * Test that a reference `&` has no space after it, wherever it's used, and that every spacing of a reference
-     * assignment is fixed to `$x = &$a`. PERCS31.Operators.OperatorSpacing adds the spaces the `=` needs, and
-     * PERCS31.Operators.UnaryOperatorSpacing removes the space after the `&`. A parameter's `&` is reported once, and
+     * assignment is fixed to `$x = &$a`. Jumbo.Operators.OperatorSpacing adds the spaces the `=` needs, and
+     * Jumbo.Operators.UnaryOperatorSpacing removes the space after the `&`. A parameter's `&` is reported once, and
      * one with a comment after it isn't fixed. The other unary operators aren't checked.
      */
     public function testReferenceOperatorHasNoSpaceAfterIt(): void
@@ -236,7 +237,7 @@ class RulesetFixerUnitTest extends TestCase
     /**
      * Test that a `static|null` return type is fixed to `?static`, with null in either position, and still parses.
      *
-     * Slevomat's fix for it left `?` and `?null`, so PERCS31.TypeHints.CompoundType makes the check instead.
+     * Slevomat's fix for it left `?` and `?null`, so Jumbo.TypeHints.CompoundType makes the check instead.
      */
     public function testStaticOrNullReturnTypeIsFixedToShortNullable(): void
     {
@@ -271,7 +272,7 @@ class RulesetFixerUnitTest extends TestCase
         }
 
         $this->assertSame(2, substr_count($result['output'], 'warning - A union of one type and null'));
-        $this->assertSame(1, substr_count($result['output'], 'PERCS31.TypeHints.CompoundType.NullPosition'));
+        $this->assertSame(1, substr_count($result['output'], 'Jumbo.TypeHints.CompoundType.NullPosition'));
         $this->assertStringNotContainsString('SlevomatCodingStandard.TypeHints.DNFTypeHintFormat', $result['output']);
         $this->assertSame(str_replace(['static|null', 'null|static'], '?static', $source), $fixed);
         $this->assertSame(0, $after['exitCode'], $after['output']);
@@ -830,7 +831,7 @@ class RulesetFixerUnitTest extends TestCase
 
         preg_match_all('/:(\d+):\d+: (\w+) - .*\(([\w.]+)\)$/m', $result['output'], $matches, PREG_SET_ORDER);
         $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]} {$match[3]}", $matches);
-        $code = 'PERCS31.Files.LineEndings.InvalidEOLChar';
+        $code = 'Jumbo.Files.LineEndings.InvalidEOLChar';
 
         $this->assertSame(["3 error {$code}", "6 error {$code}"], $reports, $result['output']);
         $this->assertSame("<?php\n\n\$a = \"x\\r\ny\";\n\$b = <<<'EOT'\n    x\n    EOT;\n", $fixed);

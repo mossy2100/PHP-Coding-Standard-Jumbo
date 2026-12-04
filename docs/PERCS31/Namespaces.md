@@ -1,7 +1,7 @@
 # PERCS31: Namespaces
 
 The sniffs for `namespace` and `use` import statements. Where an import goes in the file header, and the blank lines
-around the block of imports, are checked by [`PERCS31.Files.FileHeader`](Files.md#percs31filesfileheader). A trait's
+around the block of imports, are checked by [`Jumbo.Files.FileHeader`](Files.md#jumbofilesfileheader). A trait's
 `use` statement, inside a class, is on the [Classes](Classes.md) page.
 
 Back to [PERCS31](Index.md).
@@ -145,9 +145,9 @@ use function \Vendor\Package\helper;
 
 ---
 
-## PERCS31.Namespaces.CompoundNamespaceLayout
+## Jumbo.Namespaces.CompoundNamespaceLayout
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements),
   which shows a compound namespace on one line, and one split with a name on each line
 - **Fixable:** yes, unless a comment is in the way
@@ -165,7 +165,7 @@ checks which line a name is on, its indent, or the space inside the braces.
   is part of the block of imports.
 - **No space inside the braces:** every single-line example, in section 3 and in the overview, is written
   `{ClassA as A, ClassB}`. That's read as setting the spacing, as it's how the spec writes every list in brackets.
-- **Left to other sniffs:** [`PERCS31.Formatting.TrailingComma`](Formatting.md#percs31formattingtrailingcomma) checks
+- **Left to other sniffs:** [`Jumbo.Formatting.TrailingComma`](Formatting.md#jumboformattingtrailingcomma) checks
   the comma after the last name, `Universal.WhiteSpace.CommaSpacing` the space around each comma, and
   [`Universal.UseStatements.KeywordSpacing`](#universalusestatementskeywordspacing) the space around `as`.
 

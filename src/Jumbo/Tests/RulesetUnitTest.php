@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jumbo\Tests;
 
-use PERCS31\Tests\RunsToolsTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
@@ -69,11 +68,11 @@ class RulesetUnitTest extends TestCase
     }
 
     /**
-     * Test that PERCS31.Formatting.ExpressionFormat and the sniffs that check the same lines agree: phpcbf fixes the
+     * Test that Jumbo.Formatting.ExpressionFormat and the sniffs that check the same lines agree: phpcbf fixes the
      * bad fixture to exactly the good one, without failing to finish, and the good one has no violations.
      *
      * ExpressionFormat works out each new line's indent for the layout it writes, and
-     * PERCS31.Operators.OperatorPlacement checks the indent of the layout as it's written. A difference between their
+     * Jumbo.Operators.OperatorPlacement checks the indent of the layout as it's written. A difference between their
      * rules would leave them undoing each other's fixes. The fixture covers the places where those rules differ:
      * conditions, a foreach header, groups, an argument, an arrow function, a match arm and a ternary.
      */
@@ -269,7 +268,7 @@ class RulesetUnitTest extends TestCase
         }
 
         $expected = [
-            ':7:' => 'PERCS31.WhiteSpace.ScopeIndent',
+            ':7:' => 'Jumbo.WhiteSpace.ScopeIndent',
             ':9:' => 'Jumbo.Commenting.BlockComment.ContentIndent',
             ':11:' => 'Jumbo.Commenting.TrailingComment.NoSpaceBefore',
             ':12:' => 'Squiz.Commenting.InlineComment.NoSpaceBefore',

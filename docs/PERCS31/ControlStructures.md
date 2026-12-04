@@ -51,7 +51,7 @@ if ($a) {
 - **Fixable:** yes
 
 Requires braces around a control structure's body. A structure with no body at all, as in `while (next($items));`, is
-left to [`PERCS31.ControlStructures.ControlStructureEmptyStatement`](#percs31controlstructurescontrolstructureemptystatement).
+left to [`Jumbo.ControlStructures.ControlStructureEmptyStatement`](#jumbocontrolstructurescontrolstructureemptystatement).
 
 **Good:**
 
@@ -92,7 +92,7 @@ Checks the spacing around a control structure's keyword and braces: one space af
 after a `}` that a keyword follows, as in `} else {`. A `do`-`while`'s `;` has no space before it.
 
 Its check that the body starts on the line after the `{` is replaced by
-[`PERCS31.ControlStructures.BodyOnNextLine`](#percs31controlstructuresbodyonnextline), which allows an empty body as
+[`Jumbo.ControlStructures.BodyOnNextLine`](#jumbocontrolstructuresbodyonnextline), which allows an empty body as
 `{}`, so PERCS31 excludes `NewlineAfterOpenBrace`.
 
 **Good:**
@@ -141,7 +141,7 @@ do {
 
 Requires no space before each `;` in a `for` loop's header, and one space after it. A line break after a `;` is allowed,
 as section 5.4 lets the header be split. The space inside the parentheses is left to
-[`PERCS31.ControlStructures.ControlStructureSpacing`](#percs31controlstructurescontrolstructurespacing), so PSR-12 turns
+[`Jumbo.ControlStructures.ControlStructureSpacing`](#jumbocontrolstructurescontrolstructurespacing), so PSR-12 turns
 this sniff's own codes for it off.
 
 **Good:**
@@ -217,9 +217,9 @@ endif;
 
 ---
 
-## PERCS31.ControlStructures.BodyOnNextLine
+## Jumbo.ControlStructures.BodyOnNextLine
 
-- **From:** PERCS31, new. It makes the check of `Squiz.ControlStructures.ControlSignature`'s `NewlineAfterOpenBrace`.
+- **From:** Jumbo, new. It makes the check of `Squiz.ControlStructures.ControlSignature`'s `NewlineAfterOpenBrace`.
 - **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "The body MUST be
   on the next line after the opening brace"
 - **Fixable:** yes
@@ -229,7 +229,7 @@ the `{` on its line is allowed.
 
 Section 5 has no rule for an empty body, which has nothing to put on the next line. So an empty body isn't checked,
 here or by any other PERCS31 sniff, and `{}`, `{ }`, and braces on separate lines all pass. [Jumbo](../Jumbo/Index.md)
-requires `{}`, with the `strict` setting of [`PERCS31.Formatting.EmptyBody`](Formatting.md#percs31formattingemptybody).
+requires `{}`, with the `strict` setting of [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody).
 
 The Squiz check reports `{}`. It's in the middle of that sniff's `process()`, with no setting to change it, so a
 subclass can't skip it. So PERCS31 excludes the Squiz code, and this sniff makes the same check, copied from
@@ -260,9 +260,9 @@ while (next($items)) { count();
 
 ---
 
-## PERCS31.ControlStructures.CatchVariableSpacing
+## Jumbo.ControlStructures.CatchVariableSpacing
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [5.6 `try`, `catch`, `finally`](https://www.php-fig.org/per/coding-style/#56-try-catch-finally):
   `catch (FirstThrowableType $e)`, "Note the placement of parentheses, spaces, and braces"
 - **Fixable:** yes, unless a comment is in the way
@@ -302,9 +302,9 @@ try {
 
 ---
 
-## PERCS31.ControlStructures.ControlStructureEmptyStatement
+## Jumbo.ControlStructures.ControlStructureEmptyStatement
 
-- **From:** PERCS31, a subclass of `PhpCollective.ControlStructures.ControlStructureEmptyStatement`, from
+- **From:** Jumbo, a subclass of `PhpCollective.ControlStructures.ControlStructureEmptyStatement`, from
   [php-collective/code-sniffer](https://github.com/php-collective/code-sniffer)
 - **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "The body of each
   structure MUST be enclosed by braces"
@@ -342,9 +342,9 @@ while (next($items));
 
 ---
 
-## PERCS31.ControlStructures.ControlStructureSpacing
+## Jumbo.ControlStructures.ControlStructureSpacing
 
-- **From:** PERCS31, a subclass of `PSR12.ControlStructures.ControlStructureSpacing`, from PHP_CodeSniffer
+- **From:** Jumbo, a subclass of `PSR12.ControlStructures.ControlStructureSpacing`, from PHP_CodeSniffer
 - **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "There MUST NOT
   be a space after the opening parenthesis", and "before the closing parenthesis", and
   [5.1](https://www.php-fig.org/per/coding-style/#51-if-elseif-else) to
@@ -438,14 +438,14 @@ if (in_array($code, [
 > }
 > ```
 >
-> [`PERCS31.Arrays.MultiLineArrayLayout`](Arrays.md#percs31arraysmultilinearraylayout) has a setting of the same name,
+> [`Jumbo.Arrays.MultiLineArrayLayout`](Arrays.md#jumboarraysmultilinearraylayout) has a setting of the same name,
 > which lets an array that starts such a header start a line. Turn both on together.
 
 ---
 
-## PERCS31.ControlStructures.ForEachSpacing
+## Jumbo.ControlStructures.ForEachSpacing
 
-- **From:** PERCS31, new. It replaces `Squiz.ControlStructures.ForEachLoopDeclaration`.
+- **From:** Jumbo, new. It replaces `Squiz.ControlStructures.ForEachLoopDeclaration`.
 - **PER-CS:** [5.5 `foreach`](https://www.php-fig.org/per/coding-style/#55-foreach):
   `foreach ($iterable as $key => $value)`, "Note the placement of parentheses, spaces, and braces"
 - **Fixable:** yes
@@ -455,7 +455,7 @@ Requires one space, or a line break, before and after a `foreach`'s `as` and `=>
 
 The Squiz sniff, which PSR-12 includes, reports an `as` or `=>` that starts a line, and its fix leaves the line indented
 by one space. It also checks the `=>` of a key in `as ['key' => $value]`, which
-[`PERCS31.WhiteSpace.ArrowSpacing`](WhiteSpace.md#percs31whitespacearrowspacing) checks as a list's. It has no setting
+[`Jumbo.WhiteSpace.ArrowSpacing`](WhiteSpace.md#jumbowhitespacearrowspacing) checks as a list's. It has no setting
 for either. This is a new sniff, not a subclass, as PSR-12 turns the Squiz sniff's other checks off, so nothing of it
 would be left to call.
 
@@ -489,9 +489,9 @@ foreach ($customers  as  $id=>$customer) {
 
 ---
 
-## PERCS31.ControlStructures.MatchArmPlacement
+## Jumbo.ControlStructures.MatchArmPlacement
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [5.2 `switch`, `case`, `match`](https://www.php-fig.org/per/coding-style/#52-switch-case-match): a
   `match` expression looks like the example, which has one arm per line
 - **Fixable:** yes, unless a comment is in the way
@@ -501,7 +501,7 @@ Requires each `match` arm to start on a new line. Several conditions in one arm,
 An arm's conditions are a list, and every list the spec splits over lines has one item per line: arguments, parameters,
 an array's values, and interfaces. So if the conditions don't start and end on the same line, each starts a line. That
 includes a list with a condition that spans lines, such as an array.
-[`PERCS31.Formatting.TrailingComma`](Formatting.md#percs31formattingtrailingcomma) requires the comma after the last
+[`Jumbo.Formatting.TrailingComma`](Formatting.md#jumboformattingtrailingcomma) requires the comma after the last
 one.
 
 **Good:**
@@ -537,9 +537,9 @@ $label = match ($code) {
 
 ---
 
-## PERCS31.ControlStructures.SwitchDeclaration
+## Jumbo.ControlStructures.SwitchDeclaration
 
-- **From:** PERCS31, a fork of `PSR2.ControlStructures.SwitchDeclaration`, from PHP_CodeSniffer 4.0.4
+- **From:** Jumbo, a fork of `PSR2.ControlStructures.SwitchDeclaration`, from PHP_CodeSniffer 4.0.4
 - **PER-CS:** [5.2 `switch`, `case`, `match`](https://www.php-fig.org/per/coding-style/#52-switch-case-match)
 - **Fixable:** yes, apart from a `default` that falls through, or with a comment in the way
 
@@ -565,13 +565,13 @@ PERCS31 excludes five of its codes:
   doesn't forbid, as well as code on the label's line. This sniff's own `StatementOnLabelLine` reports only the code.
   See [Blank Line After a `case` Label](JudgementCalls.md#blank-line-after-a-case-label).
   [Jumbo](../Jumbo/Index.md#percs31) swaps them back.
-- `caseNotLower` and `defaultNotLower`, as [`PERCS31.PHP.LowerCaseKeyword`](PHP.md#percs31phplowercasekeyword)
+- `caseNotLower` and `defaultNotLower`, as [`Jumbo.PHP.LowerCaseKeyword`](PHP.md#jumbophplowercasekeyword)
   reports an upper-case `CASE` or `DEFAULT` already.
 - `BreakNotNewLine`, as PHP_CodeSniffer takes a `throw` or `exit` in an expression, as in `$b = foo() ?? throw $e;`,
   for the statement that ends the case. So it reported code that follows the rules, and its fix never finished. A
   terminating statement that shares a line is still reported, by `StatementOnLabelLine`,
-  [`PERCS31.Formatting.DisallowMultipleStatements`](Formatting.md#percs31formattingdisallowmultiplestatements), or
-  [`PERCS31.Formatting.AfterClosingBrace`](Formatting.md#percs31formattingafterclosingbrace).
+  [`Jumbo.Formatting.DisallowMultipleStatements`](Formatting.md#jumboformattingdisallowmultiplestatements), or
+  [`Jumbo.Formatting.AfterClosingBrace`](Formatting.md#jumboformattingafterclosingbrace).
 
 **Good:**
 

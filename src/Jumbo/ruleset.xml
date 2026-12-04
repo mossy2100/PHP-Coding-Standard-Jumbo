@@ -50,7 +50,7 @@
 
     <!-- One constant per statement, and one space after const, for a global const too. PERCS31 only checks a class's
          constants, as section 4 is about classes. -->
-    <rule ref="PERCS31.Classes.ConstantDeclaration">
+    <rule ref="Jumbo.Classes.ConstantDeclaration">
         <properties>
             <property name="checkGlobalConstants" value="true"/>
         </properties>
@@ -59,39 +59,39 @@
     <!-- No blank line straight before the closing parenthesis of a parameter list, a closure's use list or an argument
          list, so no multi-line list starts or ends with one. PERCS31 excludes these codes, as PER has no rule for
          either. -->
-    <rule ref="PERCS31.Functions.MultiLineFunctionDeclaration.BlankLineBeforeCloseBracket">
+    <rule ref="Jumbo.Functions.MultiLineFunctionDeclaration.BlankLineBeforeCloseBracket">
         <severity>5</severity>
     </rule>
-    <rule ref="PERCS31.Functions.FunctionCallLayout.BlankLineBeforeCloseBracket">
+    <rule ref="Jumbo.Functions.FunctionCallLayout.BlankLineBeforeCloseBracket">
         <severity>5</severity>
     </rule>
 
     <!-- No blank line in a trait's conflict block. PERCS31 excludes this code, as PER only shows the block with none. -->
-    <rule ref="PERCS31.Classes.TraitUseLayout.BlankLine">
+    <rule ref="Jumbo.Classes.TraitUseLayout.BlankLine">
         <severity>5</severity>
     </rule>
 
     <!-- No blank line straight before the closing parenthesis of a split control structure header. PERCS31 excludes
          this code, as PER only puts the ) and the { together on their own line. -->
-    <rule ref="PERCS31.ControlStructures.ControlStructureSpacing.BlankLineBeforeCloseParenthesis">
+    <rule ref="Jumbo.ControlStructures.ControlStructureSpacing.BlankLineBeforeCloseParenthesis">
         <severity>5</severity>
     </rule>
 
     <!-- No blank line after a case or default label. The parent's codes report that, and a statement on the label's
          line, so the code PERCS31 uses for the statement alone is turned off. -->
-    <rule ref="PERCS31.ControlStructures.SwitchDeclaration.BodyOnNextLineCASE">
+    <rule ref="Jumbo.ControlStructures.SwitchDeclaration.BodyOnNextLineCASE">
         <severity>5</severity>
     </rule>
-    <rule ref="PERCS31.ControlStructures.SwitchDeclaration.BodyOnNextLineDEFAULT">
+    <rule ref="Jumbo.ControlStructures.SwitchDeclaration.BodyOnNextLineDEFAULT">
         <severity>5</severity>
     </rule>
-    <rule ref="PERCS31.ControlStructures.SwitchDeclaration.StatementOnLabelLine">
+    <rule ref="Jumbo.ControlStructures.SwitchDeclaration.StatementOnLabelLine">
         <severity>0</severity>
     </rule>
 
     <!-- No blank line between trait use statements. PERCS31 excludes this code, as PER only requires a blank line after
          the last (4.2). PhpCollective.WhiteSpace.EmptyLines allows no more than one there. -->
-    <rule ref="PERCS31.Classes.TraitUseLayout.BlankLineBetweenUses">
+    <rule ref="Jumbo.Classes.TraitUseLayout.BlankLineBetweenUses">
         <severity>5</severity>
     </rule>
 
@@ -101,14 +101,14 @@
 
     <!-- A comment on its own line is indented as a statement would be. PERCS31 doesn't check a comment's indent, as PER
          has no rule for it. A docblock's isn't checked here either. -->
-    <rule ref="PERCS31.WhiteSpace.ScopeIndent">
+    <rule ref="Jumbo.WhiteSpace.ScopeIndent">
         <properties>
             <property name="ignoreIndentationTokens" type="array">
                 <element value="T_DOC_COMMENT_OPEN_TAG"/>
             </property>
         </properties>
     </rule>
-    <rule ref="PERCS31.WhiteSpace.ConsistentIndent">
+    <rule ref="Jumbo.WhiteSpace.ConsistentIndent">
         <properties>
             <property name="checkComments" value="true"/>
         </properties>
@@ -126,7 +126,7 @@
     </rule>
 
     <!-- No space inside grouping parentheses, as in ($a + $b) * 2. A line break is left to
-         PERCS31.Formatting.ExpressionFormat and PERCS31.Operators.OperatorPlacement. -->
+         Jumbo.Formatting.ExpressionFormat and Jumbo.Operators.OperatorPlacement. -->
     <rule ref="Generic.WhiteSpace.ArbitraryParenthesesSpacing">
         <properties>
             <property name="ignoreNewlines" value="true"/>
@@ -148,13 +148,13 @@
     <rule ref="Jumbo.TypeHints.ParameterTypeHint"/>
     <rule ref="SlevomatCodingStandard.TypeHints.ReturnTypeHintSpacing"/>
     <!-- ?T for a nullable type is an error here, not PERCS31's warning -->
-    <rule ref="PERCS31.TypeHints.CompoundType.ShortNullable">
+    <rule ref="Jumbo.TypeHints.CompoundType.ShortNullable">
         <type>error</type>
     </rule>
 
     <!-- The types in each union and intersection sorted, no repeated or redundant type in a doc comment, such as
          true beside bool, and a type split across lines joined if it fits. PER has no rule for any of these. -->
-    <rule ref="PERCS31.TypeHints.CompoundType">
+    <rule ref="Jumbo.TypeHints.CompoundType">
         <properties>
             <property name="sortTypes" value="true"/>
             <property name="checkRedundantTypes" value="true"/>
@@ -276,14 +276,14 @@
 
     <!-- Global constants in UPPER_CASE too, with no leading, trailing or doubled underscores, which PER doesn't
          require -->
-    <rule ref="PERCS31.NamingConventions.ValidConstantName">
+    <rule ref="Jumbo.NamingConventions.ValidConstantName">
         <properties>
             <property name="checkGlobalConstants" value="true"/>
         </properties>
     </rule>
 
     <!-- UPPER_CASE is preferred for every constant, so bury the warning recommending PascalCase for enum constants -->
-    <rule ref="PERCS31.NamingConventions.ValidConstantName.EnumConstantNotPascalCase">
+    <rule ref="Jumbo.NamingConventions.ValidConstantName.EnumConstantNotPascalCase">
         <severity>4</severity>
     </rule>
 
@@ -306,9 +306,9 @@
             <property name="maxLinesLength" value="100"/>
         </properties>
     </rule>
-    <!-- A long call is split by PERCS31.Formatting.ExpressionFormat, outermost first, in place of
+    <!-- A long call is split by Jumbo.Formatting.ExpressionFormat, outermost first, in place of
          SlevomatCodingStandard.Functions.RequireMultiLineCall, which split the innermost call first -->
-    <!-- A call that fits is joined by PERCS31.Formatting.ExpressionFormat, in place of
+    <!-- A call that fits is joined by Jumbo.Formatting.ExpressionFormat, in place of
          SlevomatCodingStandard.Functions.RequireSingleLineCall -->
     <rule ref="SlevomatCodingStandard.Functions.StrictCall"/>
     <rule ref="SlevomatCodingStandard.Functions.UselessParameterDefaultValue"/>
@@ -358,7 +358,7 @@
 
     <!-- A function's name in camelCase, with no underscores, as a method's must be, and so a function import's alias
          and a trait method's alias -->
-    <rule ref="PERCS31.NamingConventions.ValidFunctionName">
+    <rule ref="Jumbo.NamingConventions.ValidFunctionName">
         <properties>
             <property name="checkGlobalFunctions" value="true"/>
             <property name="checkFunctionAlias" value="true"/>
@@ -367,7 +367,7 @@
     </rule>
 
     <!-- An import's alias in PascalCase, as the class or namespace it names must be -->
-    <rule ref="PERCS31.NamingConventions.ValidClassName">
+    <rule ref="Jumbo.NamingConventions.ValidClassName">
         <properties>
             <property name="checkImportAlias" value="true"/>
         </properties>
@@ -392,7 +392,7 @@
 
     <!-- Every empty body as {}, as an error, including a control structure's. PERCS31 warns for a class or function,
          where PER says SHOULD, and doesn't check a control structure, where PER says nothing. -->
-    <rule ref="PERCS31.Formatting.EmptyBody">
+    <rule ref="Jumbo.Formatting.EmptyBody">
         <properties>
             <property name="strict" value="true"/>
         </properties>
@@ -401,7 +401,7 @@
     <!-- A foreach or match header split over lines takes the layout the other control structures do: the first
          expression on the line after (, and ) { on a line of their own. A foreach's as starts a line too. PER has no
          rule for either, so PERCS31 leaves them alone. -->
-    <rule ref="PERCS31.ControlStructures.ControlStructureSpacing">
+    <rule ref="Jumbo.ControlStructures.ControlStructureSpacing">
         <properties>
             <property name="splitForeachAndMatch" value="true"/>
         </properties>
@@ -438,7 +438,7 @@
     <rule ref="SlevomatCodingStandard.Exceptions.RequireNonCapturingCatch"/>
 
     <!-- A control structure's header on one line if it fits, and split with its condition on its own line if it
-         doesn't. PERCS31.Formatting.ExpressionFormat splits the condition itself. -->
+         doesn't. Jumbo.Formatting.ExpressionFormat splits the condition itself. -->
     <rule ref="Jumbo.ControlStructures.HeaderLayout">
         <properties>
             <property name="maxLineLength" value="&lineLength;"/>
@@ -446,7 +446,7 @@
     </rule>
 
     <!-- A wrapped match arm's lines indented one level past its first line, and split conditions level with each other.
-         Where an arm's lines break is PERCS31.Formatting.ExpressionFormat's, so the two layout codes are excluded. -->
+         Where an arm's lines break is Jumbo.Formatting.ExpressionFormat's, so the two layout codes are excluded. -->
     <rule ref="Jumbo.ControlStructures.MatchArmWrapIndent">
         <exclude name="Jumbo.ControlStructures.MatchArmWrapIndent.ShouldBeSingleLine"/>
         <exclude name="Jumbo.ControlStructures.MatchArmWrapIndent.ArrowNotOnOwnLine"/>
@@ -458,7 +458,7 @@
     <!-- An expression on one line if it fits, otherwise split only before its loosest operators, and string
          expressions as the fewest strings, as errors. PER allows a split before any operator, so PERCS31 only warns
          about an expression on one line that's too long (strict set to true). -->
-    <rule ref="PERCS31.Formatting.ExpressionFormat">
+    <rule ref="Jumbo.Formatting.ExpressionFormat">
         <type>error</type>
         <properties>
             <property name="maxLineLength" value="&lineLength;"/>
@@ -505,7 +505,7 @@
     <!-- The Jumbo version of RequireNullSafeObjectOperator, which skips a method call that makes a closure, $a->b(...)
          or $a->b(?), as the parent's fix to ?-> is one PHP rejects -->
     <rule ref="Jumbo.ControlStructures.RequireNullSafeObjectOperator"/>
-    <!-- A long ternary is split by PERCS31.Formatting.ExpressionFormat, in place of
+    <!-- A long ternary is split by Jumbo.Formatting.ExpressionFormat, in place of
          SlevomatCodingStandard.ControlStructures.RequireMultiLineTernaryOperator -->
     <!-- The Jumbo version of RequireShortTernaryOperator, which skips the ? in set(?int $value), as the parent crashes on
          it -->
@@ -525,7 +525,7 @@
     <rule ref="PhpCollective.PHP.NotEqual"/>
 
     <!-- No whitespace after a prefix unary +, -, !, ~ or @, as well as the reference & that PERCS31 checks -->
-    <rule ref="PERCS31.Operators.UnaryOperatorSpacing">
+    <rule ref="Jumbo.Operators.UnaryOperatorSpacing">
         <properties>
             <property name="checkPlusOperator" value="true"/>
             <property name="checkNegationOperator" value="true"/>
@@ -536,8 +536,8 @@
     </rule>
 
     <!-- Exactly one space around operators, including before assignments (no alignment): the codes
-         PERCS31.Operators.OperatorSpacing reports more than one space with, which PERCS31 excludes -->
-    <rule ref="PERCS31.Operators.OperatorSpacing">
+         Jumbo.Operators.OperatorSpacing reports more than one space with, which PERCS31 excludes -->
+    <rule ref="Jumbo.Operators.OperatorSpacing">
         <properties>
             <property name="ignoreNewlines" value="true"/>
             <property name="ignoreSpacingBeforeAssignments" value="false"/>
@@ -551,22 +551,22 @@
     <rule ref="Squiz.Functions.FunctionDeclarationArgumentSpacing.SpaceAfterEquals">
         <severity>5</severity>
     </rule>
-    <rule ref="PERCS31.Operators.OperatorSpacing.SpacingBefore">
+    <rule ref="Jumbo.Operators.OperatorSpacing.SpacingBefore">
         <severity>5</severity>
     </rule>
-    <rule ref="PERCS31.Operators.OperatorSpacing.SpacingAfter">
+    <rule ref="Jumbo.Operators.OperatorSpacing.SpacingAfter">
         <severity>5</severity>
     </rule>
-    <rule ref="PERCS31.Operators.OperatorSpacing.SpacingBeforeAmp">
+    <rule ref="Jumbo.Operators.OperatorSpacing.SpacingBeforeAmp">
         <severity>5</severity>
     </rule>
-    <rule ref="PERCS31.Operators.OperatorSpacing.SpacingAfterAmp">
+    <rule ref="Jumbo.Operators.OperatorSpacing.SpacingAfterAmp">
         <severity>5</severity>
     </rule>
 
     <!-- A line in a control structure's condition indented exactly as needed: once past the ( line for a boolean
          operator, and once past its operand's line for any other operator. PERCS31 allows at least once (5). -->
-    <rule ref="PERCS31.Operators.OperatorPlacement">
+    <rule ref="Jumbo.Operators.OperatorPlacement">
         <properties>
             <property name="requireExactConditionIndent" value="true"/>
         </properties>
@@ -591,8 +591,8 @@
     <!-- ====== ARRAYS (11) ====== -->
 
     <!-- An array that starts a split foreach or match header may start a line, as that header's first expression goes
-         on the line after its ( in Jumbo. See PERCS31.ControlStructures.ControlStructureSpacing, above. -->
-    <rule ref="PERCS31.Arrays.MultiLineArrayLayout">
+         on the line after its ( in Jumbo. See Jumbo.ControlStructures.ControlStructureSpacing, above. -->
+    <rule ref="Jumbo.Arrays.MultiLineArrayLayout">
         <properties>
             <property name="splitForeachAndMatch" value="true"/>
         </properties>
@@ -601,7 +601,7 @@
     <!-- Exactly one space around => in every match arm, array and yield, where PERCS31 allows more so arrows can be
          lined up.
          This replaces Squiz.Arrays.ArrayDeclaration's arrow spacing checks, which cover only a single-line array. -->
-    <rule ref="PERCS31.WhiteSpace.ArrowSpacing">
+    <rule ref="Jumbo.WhiteSpace.ArrowSpacing">
         <properties>
             <property name="allowSeveralSpaces" value="false"/>
         </properties>
@@ -619,7 +619,7 @@
     <!-- No key repeated in an array, where PHP silently keeps the last value -->
     <rule ref="Universal.Arrays.DuplicateArrayKey"/>
 
-    <!-- An array split over lines that fits on one is joined by PERCS31.Formatting.ExpressionFormat -->
+    <!-- An array split over lines that fits on one is joined by Jumbo.Formatting.ExpressionFormat -->
 
     <!-- The comma after a multi-line array's element on the element's last line, replacing Squiz's NoComma, which
          only checks a keyed element and gets a heredoc element wrong -->
@@ -629,7 +629,7 @@
 
     <!-- Two or more attribute blocks after code, before a closure that doesn't fit on one line, in parentheses, each
          on a line of its own, where PERCS31 allows them to continue the statement -->
-    <rule ref="PERCS31.Attributes.AttributeLayout">
+    <rule ref="Jumbo.Attributes.AttributeLayout">
         <properties>
             <property name="parenthesiseClosure" value="true"/>
             <property name="maxLineLength" value="&lineLength;"/>
@@ -750,7 +750,7 @@
     <rule ref="Jumbo.NamingConventions.ValidVariableName"/>
 
     <!-- A property's name in camelCase, where it's declared -->
-    <rule ref="PERCS31.NamingConventions.ValidPropertyName">
+    <rule ref="Jumbo.NamingConventions.ValidPropertyName">
         <properties>
             <property name="checkCamelCase" value="true"/>
         </properties>

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\PHP;
 
-use PERCS31\Helpers\ExpressionHelper;
-use PERCS31\Helpers\ExpressionNode;
-use PERCS31\Helpers\ExpressionParser;
-use PERCS31\Helpers\FixerHelper;
-use PERCS31\Helpers\TokenHelper;
+use Jumbo\Helpers\ExpressionHelper;
+use Jumbo\Helpers\ExpressionNode;
+use Jumbo\Helpers\ExpressionParser;
+use Jumbo\Helpers\FixerHelper;
+use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -24,7 +24,7 @@ use SlevomatCodingStandard\Helpers\CatchHelper;
  * - BinaryString: a string without the `b` prefix, which does nothing. From Laravel Pint's `no_binary_string`.
  * - UnneededBraces: a block on its own, not a control structure's, without its braces, as they don't make a scope.
  *   From Laravel Pint's `no_unneeded_braces`. Braces that wrap a whole `case` body are
- *   PERCS31.ControlStructures.SwitchDeclaration's, as CaseBodyInBraces.
+ *   Jumbo.ControlStructures.SwitchDeclaration's, as CaseBodyInBraces.
  * - UselessReturn: no `return;` as a function's last statement. From Laravel Pint's `no_useless_return`.
  * - MaskedCatch: a type in a `catch` that an earlier `catch` in the same `try` already catches, so it never reaches
  *   this one: `Throwable`, the same class, or a parent class of it. Only PHP's own classes have a parent class that
@@ -34,7 +34,7 @@ use SlevomatCodingStandard\Helpers\CatchHelper;
  *   which only finds a `catch` after one for `Throwable`.
  * - UnneededStringConversion: a `(string)` cast or `->__toString()` call around a whole argument of `echo`, `print`
  *   or `<?=`, which convert their arguments to strings anyway. One in a concatenation is left to
- *   PERCS31.Formatting.ExpressionFormat, as part of rewriting the string expression.
+ *   Jumbo.Formatting.ExpressionFormat, as part of rewriting the string expression.
  *
  * A fix never deletes a comment: where one is in the code a fix would remove, it's reported, not fixed.
  */
@@ -176,7 +176,7 @@ class RemoveUselessCodeSniff implements Sniff
     private static function checkBraces(File $phpcsFile, int $stackPtr): void
     {
         // PHP_CodeSniffer makes the braces after `case 1:` the case's scope. Braces that wrap the whole case body are
-        // PERCS31.ControlStructures.SwitchDeclaration's, as CaseBodyInBraces. Others, followed by more of the body,
+        // Jumbo.ControlStructures.SwitchDeclaration's, as CaseBodyInBraces. Others, followed by more of the body,
         // are a block on its own.
         $tokens = $phpcsFile->getTokens();
         $condition = $tokens[$stackPtr]['scope_condition'] ?? null;

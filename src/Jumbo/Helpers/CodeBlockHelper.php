@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Jumbo\Helpers;
 
-use PERCS31\Helpers\StringHelper;
-
 /**
  * Helper class for the code examples in a docblock, which go in fenced blocks tagged with their language.
  *

@@ -11,9 +11,9 @@ Back to [PERCS31](Index.md).
 
 ---
 
-## PERCS31.NamingConventions.AcronymCasing
+## Jumbo.NamingConventions.AcronymCasing
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [2.7 Naming](https://www.php-fig.org/per/coding-style/#27-naming), quoting the php-src coding standards:
   "Abbreviations, acronyms, and initialisms SHOULD be treated like regular words, thus they SHOULD be written with an
   uppercase first character, followed by lowercase characters."
@@ -87,11 +87,11 @@ class HTTPClient
 
 > [!TIP]
 > `excludedNames` suits a name used in many files, such as a namespace. Matching is case-sensitive, and a variable's `$`
-> is optional. Each part of a namespace counts as a name of its own, so `PERCS31` allows `PERCS31\Sniffs`, but not
+> is optional. Each part of a namespace counts as a name of its own, so `PERCS31` allows `Jumbo\Sniffs`, but not
 > `PERCS31\HTTP`.
 >
 > ```xml
-> <rule ref="PERCS31.NamingConventions.AcronymCasing">
+> <rule ref="Jumbo.NamingConventions.AcronymCasing">
 >     <properties>
 >         <property name="excludedNames" value="PERCS31,legacyID"/>
 >     </properties>
@@ -102,9 +102,9 @@ class HTTPClient
 
 ---
 
-## PERCS31.NamingConventions.ValidClassName
+## Jumbo.NamingConventions.ValidClassName
 
-- **From:** PERCS31, replacing `Squiz.Classes.ValidClassName`, from PHP_CodeSniffer
+- **From:** Jumbo, replacing `Squiz.Classes.ValidClassName`, from PHP_CodeSniffer
 - **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard): "The term
   "StudlyCaps" in PSR-1 MUST be interpreted as PascalCase where the first letter of each word is capitalized including
   the very first letter."
@@ -118,7 +118,7 @@ interfaces, traits, and enums. The Squiz sniff allows a name with no lower-case 
 - **Fails:** `FOO`, `HTTP`, `A`, `C2`, `B2B`, `HTTP2`, `client`, and `Foo_Bar`.
 
 An acronym, as in `HTTPClient`, passes here, and gets a warning from
-[`PERCS31.NamingConventions.AcronymCasing`](#percs31namingconventionsacronymcasing).
+[`Jumbo.NamingConventions.AcronymCasing`](#jumbonamingconventionsacronymcasing).
 
 **Good:**
 
@@ -152,9 +152,9 @@ PER has no rule for an alias, so an import's alias, as in `use Foo\Bar as Baz;`,
 
 ---
 
-## PERCS31.NamingConventions.ValidConstantName
+## Jumbo.NamingConventions.ValidConstantName
 
-- **From:** PERCS31, replacing `Generic.NamingConventions.UpperCaseConstantName`, from PHP_CodeSniffer
+- **From:** Jumbo, replacing `Generic.NamingConventions.UpperCaseConstantName`, from PHP_CodeSniffer
 - **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which
   requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "Class constants MUST be declared in all upper case with
   underscore separators", and
@@ -251,9 +251,9 @@ enum Suit: string
 
 ---
 
-## PERCS31.NamingConventions.ValidEnumCaseName
+## Jumbo.NamingConventions.ValidEnumCaseName
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations): "Enum case declarations MUST
   use PascalCase capitalization."
 - **Fixable:** no, as renaming a case would break references to it in other files
@@ -290,9 +290,9 @@ enum Suit
 
 ---
 
-## PERCS31.NamingConventions.ValidFunctionName
+## Jumbo.NamingConventions.ValidFunctionName
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which
   requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "Method names MUST be declared in `camelCase`", and
   [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "Method names MUST NOT
@@ -304,7 +304,7 @@ Requires method names in camelCase: a lower-case first letter, then only letters
 See [camelCase (PSR-1)](JudgementCalls.md#camelcase-psr-1).
 
 - **Passes:** `getName`, `count`, `x`, `get2fa`, and `getHTTP`, whose acronym gets a warning from
-  [`AcronymCasing`](#percs31namingconventionsacronymcasing).
+  [`AcronymCasing`](#jumbonamingconventionsacronymcasing).
 - **Fails:** `get_name`, `GetName`, `getName_`, `HTTPGet`, `FOO`, `_get`, `__get2`, and `___get`.
 
 A magic method, such as `__construct()`, and one of the `SoapClient` methods a subclass may override, such as
@@ -362,9 +362,9 @@ class User
 
 ---
 
-## PERCS31.NamingConventions.ValidPropertyName
+## Jumbo.NamingConventions.ValidPropertyName
 
-- **From:** PERCS31, new. It replaces `PSR2.Classes.PropertyDeclaration`.
+- **From:** Jumbo, new. It replaces `PSR2.Classes.PropertyDeclaration`.
 - **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants):
   "Property or constant names MUST NOT be prefixed with a single underscore to indicate protected or private visibility.
   That is, an underscore prefix explicitly has no meaning."
@@ -377,7 +377,7 @@ checked, and a promoted constructor parameter.
 The PSR-2 sniff read variables in a property hook's body, such as `$value` and `$this`, as property declarations, and
 reported them. It also read a hook list as a second property, and only warned about a leading underscore, which is a
 MUST. This sniff skips hook bodies, reports an error, and checks a promoted constructor parameter too. The PSR-2 sniff's
-other checks are made elsewhere: visibility and `var` by [`MemberVisibility`](Classes.md#percs31classesmembervisibility),
+other checks are made elsewhere: visibility and `var` by [`MemberVisibility`](Classes.md#jumboclassesmembervisibility),
 and modifier order, the space after the type, and several properties in a statement by Slevomat sniffs.
 
 PER has no case rule for a property's name, so camelCase is only checked with `checkCamelCase` on. Leading underscores

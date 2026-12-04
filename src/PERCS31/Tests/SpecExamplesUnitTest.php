@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PERCS31\Tests;
 
+use Jumbo\Tests\RunsToolsTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -43,32 +44,32 @@ class SpecExamplesUnitTest extends TestCase
         // has no trailing comma, and its ) and { on different lines (4.5).
         '02-2.5.inc' => [
             '13 SlevomatCodingStandard.Functions.RequireTrailingCommaInDeclaration.MissingTrailingComma',
-            '14 PERCS31.TypeHints.CompoundType.ShortNullable',
+            '14 Jumbo.TypeHints.CompoundType.ShortNullable',
             '26 SlevomatCodingStandard.Functions.RequireTrailingCommaInDeclaration.MissingTrailingComma',
-            '26 PERCS31.Functions.MultiLineFunctionDeclaration.CloseBracketLine',
-            '27 PERCS31.Functions.MultiLineFunctionDeclaration.NewlineBeforeOpenBrace',
+            '26 Jumbo.Functions.MultiLineFunctionDeclaration.CloseBracketLine',
+            '27 Jumbo.Functions.MultiLineFunctionDeclaration.NewlineBeforeOpenBrace',
         ],
         // Not allowed: too many namespace segments in a group.
         '06-3.inc' => ['5 PSR12.Namespaces.CompoundNamespaceDepth.TooDeep'],
         // SHOULD be avoided: (new Foo())->someMethod().
-        '12-4.inc' => ['3 PERCS31.Classes.ClassInstantiationParentheses.NewWithUnnecessaryParentheses'],
+        '12-4.inc' => ['3 Jumbo.Classes.ClassInstantiationParentheses.NewWithUnnecessaryParentheses'],
         // A promoted hook with no trailing comma (2.6).
         '41-4.9.inc' => ['6 SlevomatCodingStandard.Functions.RequireTrailingCommaInDeclaration.MissingTrailingComma'],
         // Not allowed: a promoted hook that's too complex. It has no trailing comma either (2.6).
         '42-4.9.inc' => [
-            '6 PERCS31.Classes.PropertyHooks.TooComplex',
+            '6 Jumbo.Classes.PropertyHooks.TooComplex',
             '13 SlevomatCodingStandard.Functions.RequireTrailingCommaInDeclaration.MissingTrailingComma',
         ],
         // abstract class Example { has its brace on the class's line (4.1).
-        '43-4.10.inc' => ['3 PERCS31.Classes.ClassDeclaration.OpenBraceNewLine'],
+        '43-4.10.inc' => ['3 Jumbo.Classes.ClassDeclaration.OpenBraceNewLine'],
         // An empty closure, which SHOULD be an arrow function (7), as the spec's next example shows.
-        '66-7.inc' => ['3 PERCS31.Formatting.EmptyBody.ClosureNotArrowFunction'],
+        '66-7.inc' => ['3 Jumbo.Formatting.EmptyBody.ClosureNotArrowFunction'],
         // An empty constructor body not written as {} (4.4).
-        '72-8.inc' => ['17 PERCS31.Formatting.EmptyBody.NotAbbreviated'],
+        '72-8.inc' => ['17 Jumbo.Formatting.EmptyBody.NotAbbreviated'],
         // Not allowed: a nowdoc on the line after its context.
-        '75-10.inc' => ['4 PERCS31.Strings.HeredocLayout.NotOnContextLine'],
+        '75-10.inc' => ['4 Jumbo.Strings.HeredocLayout.NotOnContextLine'],
         // Not allowed: a nowdoc not indented past its scope.
-        '76-10.inc' => ['10 PERCS31.Strings.HeredocLayout.Indent'],
+        '76-10.inc' => ['10 Jumbo.Strings.HeredocLayout.Indent'],
         // A heredoc with nothing to interpolate, which SHOULD be a nowdoc (10).
         '77-10.inc' => ['5 Generic.Strings.UnnecessaryHeredoc.Found'],
     ];

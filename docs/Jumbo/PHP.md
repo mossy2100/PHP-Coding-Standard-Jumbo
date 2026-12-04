@@ -607,7 +607,7 @@ By Unicode category, it reports:
 
 A byte order mark at the very start of the file is left to
 [`Generic.Files.ByteOrderMark`](../PERCS31/Files.md#genericfilesbyteordermark), and a carriage return to
-[`PERCS31.Files.LineEndings`](../PERCS31/Files.md#percs31fileslineendings).
+[`Jumbo.Files.LineEndings`](../PERCS31/Files.md#jumbofileslineendings).
 
 ### The Fix
 
@@ -893,7 +893,7 @@ first, and `echo`, `print`, and `<?=` convert their arguments to strings.
 
 - **Braces:** a block that isn't a control structure's, function's, or class's, including one inside a `case` body,
   followed by more of it. Braces that wrap a whole `case` body are
-  [`PERCS31.ControlStructures.SwitchDeclaration`](../PERCS31/ControlStructures.md#percs31controlstructuresswitchdeclaration)'s.
+  [`Jumbo.ControlStructures.SwitchDeclaration`](../PERCS31/ControlStructures.md#jumbocontrolstructuresswitchdeclaration)'s.
   A block with a function or class declared in it is left alone, as the braces make the declaration conditional. The
   fix leaves the block's code indented as it was, for the indent sniff to fix.
 - **`return;`:** only the last statement of a function or closure. One that ends a branch early is left alone.
@@ -905,7 +905,7 @@ first, and `echo`, `print`, and `<?=` convert their arguments to strings.
   only finds a `catch` after one for `Throwable`.
 - **A string conversion:** a `(string)` cast or `->__toString()` call around a whole argument of `echo`, `print`, or
   `<?=`, as in `echo (string) $total;`. One in a concatenation is left to
-  [`PERCS31.Formatting.ExpressionFormat`](../PERCS31/Formatting.md#percs31formattingexpressionformat), which drops it as
+  [`Jumbo.Formatting.ExpressionFormat`](../PERCS31/Formatting.md#jumboformattingexpressionformat), which drops it as
   part of rewriting the string.
 
 **Good:**

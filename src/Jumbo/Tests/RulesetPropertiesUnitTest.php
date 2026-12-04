@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jumbo\Tests;
 
-use PERCS31\Tests\RunsToolsTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
@@ -44,7 +43,7 @@ class RulesetPropertiesUnitTest extends TestCase
         $ruleset = $this->copyToTempFile(null, <<<'XML'
             <?xml version="1.0"?>
             <ruleset name="ScopeIndentTwoSpaces">
-                <rule ref="PERCS31.WhiteSpace.ScopeIndent">
+                <rule ref="Jumbo.WhiteSpace.ScopeIndent">
                     <properties>
                         <property name="indent" value="2"/>
                     </properties>
@@ -54,8 +53,7 @@ class RulesetPropertiesUnitTest extends TestCase
 
         try {
             $twoSpaces = $this->runTool('phpcs', ["--standard={$ruleset}", $fixture]);
-            $default
-                = $this->runTool('phpcs', ['--standard=Jumbo', '--sniffs=PERCS31.WhiteSpace.ScopeIndent', $fixture]);
+            $default = $this->runTool('phpcs', ['--standard=Jumbo', '--sniffs=Jumbo.WhiteSpace.ScopeIndent', $fixture]);
         } finally {
             unlink($ruleset);
         }
@@ -100,7 +98,7 @@ class RulesetPropertiesUnitTest extends TestCase
 
     /**
      * Test that Jumbo reports a space inside grouping parentheses on one line, but not a line break inside them, which
-     * PERCS31.Formatting.ExpressionFormat and PERCS31.Operators.OperatorPlacement check.
+     * Jumbo.Formatting.ExpressionFormat and Jumbo.Operators.OperatorPlacement check.
      */
     public function testLineBreakInGroupingParenthesesIsAllowed(): void
     {

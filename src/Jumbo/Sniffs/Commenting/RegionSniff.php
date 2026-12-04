@@ -23,7 +23,7 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * comes before and after each, except next to an opening brace before it or a closing brace after it, and after one
  * that ends the file, where none does.
  *
- * Its indent is checked by PERCS31.WhiteSpace.ConsistentIndent, with `checkComments` on in Jumbo.
+ * Its indent is checked by Jumbo.WhiteSpace.ConsistentIndent, with `checkComments` on in Jumbo.
  */
 class RegionSniff implements Sniff
 {

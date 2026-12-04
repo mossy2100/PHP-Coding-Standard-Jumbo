@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Vendor;
 
 /**
- * Examples of expressions laid out by PERCS31.Formatting.ExpressionFormat.
+ * Examples of expressions laid out by Jumbo.Formatting.ExpressionFormat.
  */
 class Example
 {

@@ -4,8 +4,8 @@ The sniffs that check functions, methods, closures, and arrow functions, both wh
 called, for [Section 4.4](https://www.php-fig.org/per/coding-style/#44-methods-and-functions) to
 [Section 4.8](https://www.php-fig.org/per/coding-style/#48-function-callable-references) and
 [Section 7](https://www.php-fig.org/per/coding-style/#7-closures) of PER Coding Style 3.1. A method's visibility is
-checked by [`PERCS31.Classes.MemberVisibility`](Classes.md#percs31classesmembervisibility), and an empty body by
-[`PERCS31.Formatting.EmptyBody`](Formatting.md#percs31formattingemptybody). [Jumbo](../Jumbo/Functions.md) adds more.
+checked by [`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility), and an empty body by
+[`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody). [Jumbo](../Jumbo/Functions.md) adds more.
 
 Back to [PERCS31](Index.md).
 
@@ -53,7 +53,7 @@ function greet(): string
 - **Fixable:** yes
 
 Requires a method's modifiers in the order section 4.6 sets. Its `Underscore` code is replaced by
-[`PERCS31.NamingConventions.ValidFunctionName`](NamingConventions.md#percs31namingconventionsvalidfunctionname).
+[`Jumbo.NamingConventions.ValidFunctionName`](NamingConventions.md#jumbonamingconventionsvalidfunctionname).
 
 **Good:**
 
@@ -256,7 +256,7 @@ $add = function () use ($a, $b,) {
 - **Fixable:** yes
 
 Disallows a trailing comma in a parameter list on one line. For a call,
-[`PERCS31.Functions.DisallowTrailingCommaInCall`](#percs31functionsdisallowtrailingcommaincall) does the same.
+[`Jumbo.Functions.DisallowTrailingCommaInCall`](#jumbofunctionsdisallowtrailingcommaincall) does the same.
 
 **Good:**
 
@@ -356,7 +356,7 @@ $add = function () use (
 - **Fixable:** yes
 
 Requires a trailing comma in a parameter list split over lines. For a call,
-[`PERCS31.Functions.RequireTrailingCommaInCall`](#percs31functionsrequiretrailingcommaincall) does the same.
+[`Jumbo.Functions.RequireTrailingCommaInCall`](#jumbofunctionsrequiretrailingcommaincall) does the same.
 
 **Good:**
 
@@ -382,9 +382,9 @@ function add(
 
 ---
 
-## PERCS31.Functions.ArrowFunctionSpacing
+## Jumbo.Functions.ArrowFunctionSpacing
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [7.1 Short Closures](https://www.php-fig.org/per/coding-style/#71-short-closures): "The `fn` keyword MUST
   NOT be succeeded by a space", and when the expression is split, "the `=>` MUST be on the second line"
 - **Fixable:** yes, unless a comment follows `fn` on its line
@@ -425,9 +425,9 @@ $triple = fn
 
 ---
 
-## PERCS31.Functions.DisallowTrailingCommaInCall
+## Jumbo.Functions.DisallowTrailingCommaInCall
 
-- **From:** PERCS31, a subclass of `SlevomatCodingStandard.Functions.DisallowTrailingCommaInCall`, from
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Functions.DisallowTrailingCommaInCall`, from
   [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
 - **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas), and
   [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls): "A single
@@ -443,7 +443,7 @@ The Slevomat sniff checks every call, or with `onlySingleLine`, only one whose p
 misses `],);`. The subclass skips a split list, and leaves the rest to the parent. When a comment follows the comma,
 as in `foo($a, /* Why. */);`, it removes only the comma. The Slevomat fix removed everything from the comma to the `)`,
 comment and all.
-[`PERCS31.Formatting.TrailingComma`](Formatting.md#percs31formattingtrailingcomma) applies the same rule to the
+[`Jumbo.Formatting.TrailingComma`](Formatting.md#jumboformattingtrailingcomma) applies the same rule to the
 arguments of an anonymous class, `clone()`, `exit()`, and `die()`.
 
 **Good:**
@@ -477,9 +477,9 @@ $total = sum($first, $second,);
 
 ---
 
-## PERCS31.Functions.FunctionCallLayout
+## Jumbo.Functions.FunctionCallLayout
 
-- **From:** PERCS31, a subclass of `PSR2.Methods.FunctionCallSignature`, from PHP_CodeSniffer
+- **From:** Jumbo, a subclass of `PSR2.Methods.FunctionCallSignature`, from PHP_CodeSniffer
 - **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls):
   "there MUST NOT be a space between the method or function name and the opening parenthesis", no space just inside
   the parentheses, and "Argument lists MAY be split across multiple lines, where each subsequent line is indented once.
@@ -496,7 +496,7 @@ these gaps in the PSR-2 sniff:
   `clone ($a)->b`, aren't an argument list.
 - **A comment before the `(`,** as in `foo /* Why. */ ($a)`, is reported with no fix. The PSR-2 fix deleted it.
 - **A `set` hook's parameter list,** as in `set (string $value)`, is skipped. The PSR-2 sniff read it as a call to
-  `set()`. [`PERCS31.Classes.PropertyHooks`](Classes.md#percs31classespropertyhooks) checks it instead.
+  `set()`. [`Jumbo.Classes.PropertyHooks`](Classes.md#jumboclassespropertyhooks) checks it instead.
 - **A first-class callable split over lines,** as in `foo(` then `...` then `)`, is skipped. The PSR-2 sniff read the
   `...` as an argument, and its fixes fought those of `Universal.WhiteSpace.FirstClassCallableSpacing`, which reports
   the split, as section 4.8 says the `...` MUST NOT have white space around it.
@@ -511,7 +511,7 @@ these gaps in the PSR-2 sniff:
   straight before the `)` has its own code, which PERCS31 excludes, and [Jumbo](../Jumbo/Index.md#percs31) turns on.
 - **A heredoc or nowdoc argument's closing marker** is left alone by the indent fix. The PSR-2 fix moved the marker
   with the `<<<` line, but not the body, and a body indented less than its marker is a parse error.
-  [`PERCS31.Strings.HeredocLayout`](Strings.md#percs31stringsheredoclayout) moves them together.
+  [`Jumbo.Strings.HeredocLayout`](Strings.md#jumbostringsheredoclayout) moves them together.
 
 PSR-12 turns off the PSR-2 sniff's `SpaceAfterCloseBracket` and `OpeningIndent` codes, so they're off here too.
 
@@ -557,9 +557,9 @@ $total = sum(
 
 ---
 
-## PERCS31.Functions.MultiLineFunctionDeclaration
+## Jumbo.Functions.MultiLineFunctionDeclaration
 
-- **From:** PERCS31, a subclass of `Squiz.Functions.MultiLineFunctionDeclaration`, from PHP_CodeSniffer
+- **From:** Jumbo, a subclass of `Squiz.Functions.MultiLineFunctionDeclaration`, from PHP_CodeSniffer
 - **PER-CS:** [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "The
   opening brace MUST go on its own line",
   [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters):
@@ -572,7 +572,7 @@ Checks the layout of a function, method, closure, or arrow function declaration:
 these:
 
 - **An empty body written as `{}`** on one line, as in `function reset(): void {}`, is allowed, as sections 4.4 and 7
-  ask for it. [`PERCS31.Formatting.EmptyBody`](Formatting.md#percs31formattingemptybody) checks it.
+  ask for it. [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody) checks it.
 - **Blank lines in a split list.** The Squiz sniff reported every one. Section 2.3 allows blank lines, and section
   12.4's example has one between two parameters. So PERCS31 excludes its `EmptyLine` code, and this sniff reports only
   a blank line straight after the `(`, or after a parameter's attributes, which section 12.2 forbids. One straight
@@ -581,15 +581,15 @@ these:
   section 6.4 indents it once more. The Squiz sniff wanted every line of the list at the same indent. So PERCS31
   excludes its `Indent` code, and this sniff checks only a line that starts a parameter, a `use` variable, or their
   attributes, and each closing parenthesis. A continuation line is left to
-  [`PERCS31.Operators.OperatorPlacement`](Operators.md#percs31operatorsoperatorplacement).
+  [`Jumbo.Operators.OperatorPlacement`](Operators.md#jumbooperatorsoperatorplacement).
 - **A list split only by an attribute,** as in `function a(#[Sensitive]` then `$password)`, is split, so the first
   parameter goes on the line after `(`. The Squiz sniff read it as one line.
 - **An arrow function's split parameter list** is checked, as section 7.1 says an arrow function follows a closure's
   rules: the first parameter on the line after `fn(`, one per line, each indented once, and the `)` on its own line.
   The Squiz sniff didn't check arrow functions.
 - **A promoted parameter's hook list split over lines** is left alone, as
-  [`PERCS31.Classes.PropertyHooks`](Classes.md#percs31classespropertyhooks) reports it, and the Squiz sniff's indent
-  fought [`PERCS31.WhiteSpace.ScopeIndent`](WhiteSpace.md#percs31whitespacescopeindent) until `phpcbf` failed.
+  [`Jumbo.Classes.PropertyHooks`](Classes.md#jumboclassespropertyhooks) reports it, and the Squiz sniff's indent
+  fought [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) until `phpcbf` failed.
 - **A closure's `use` on the line after the `)`** is joined to the `)`'s line. The Squiz fixes for it undid each other
   until `phpcbf` failed. This is a workaround for a bug in `PEAR.Functions.FunctionDeclaration`, to remove once that's
   fixed.
@@ -650,9 +650,9 @@ $add = function (int $a)
 
 ---
 
-## PERCS31.Functions.NullableTypeDeclaration
+## Jumbo.Functions.NullableTypeDeclaration
 
-- **From:** PERCS31, a subclass of `PSR12.Functions.NullableTypeDeclaration`, from PHP_CodeSniffer
+- **From:** Jumbo, a subclass of `PSR12.Functions.NullableTypeDeclaration`, from PHP_CodeSniffer
 - **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters):
   "there MUST NOT be a space between the question mark and the type"
 - **Fixable:** yes, unless a comment comes after the `?`
@@ -690,9 +690,9 @@ class Counter
 
 ---
 
-## PERCS31.Functions.RequireTrailingCommaInCall
+## Jumbo.Functions.RequireTrailingCommaInCall
 
-- **From:** PERCS31, a subclass of `SlevomatCodingStandard.Functions.RequireTrailingCommaInCall`, from
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Functions.RequireTrailingCommaInCall`, from
   [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
 - **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If the list is
   split across multiple lines, then the last item MUST have a trailing comma"

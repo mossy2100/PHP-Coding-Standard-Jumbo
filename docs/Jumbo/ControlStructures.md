@@ -287,7 +287,7 @@ Requires a control structure's header on one line if it fits, and split over lin
 
 PER allows either layout for a header that fits on one line, so joining one is an extra rule. For one that doesn't fit,
 PER shows the layout, but no other sniff makes it. A header split over lines is also often left over after
-[`PERCS31.Formatting.ExpressionFormat`](../PERCS31/Formatting.md#percs31formattingexpressionformat) joins an array in
+[`Jumbo.Formatting.ExpressionFormat`](../PERCS31/Formatting.md#jumboformattingexpressionformat) joins an array in
 it.
 
 - **A header split over lines** is joined if the whole line, up to and including ` {`, fits. A header with a comment,
@@ -298,7 +298,7 @@ it.
   multi-catch's types, each after the first starting with its `|`, and the variable on the last type's line.
 
 The condition itself isn't changed. If it's still too long on its own line, `ExpressionFormat` splits it, and
-[`PERCS31.ControlStructures.ControlStructureSpacing`](../PERCS31/ControlStructures.md#percs31controlstructurescontrolstructurespacing)
+[`Jumbo.ControlStructures.ControlStructureSpacing`](../PERCS31/ControlStructures.md#jumbocontrolstructurescontrolstructurespacing)
 puts a `foreach`'s `as` on its own line.
 
 **Good:**
@@ -408,7 +408,7 @@ extra rule, which keeps each arm distinct.
   changes one line.
 
 The sniff also has two codes for where an arm's lines break, which Jumbo excludes, as that's
-[`PERCS31.Formatting.ExpressionFormat`](../PERCS31/Formatting.md#percs31formattingexpressionformat)'s job.
+[`Jumbo.Formatting.ExpressionFormat`](../PERCS31/Formatting.md#jumboformattingexpressionformat)'s job.
 
 **Good:**
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\WhiteSpace;
 
-use PERCS31\Helpers\LayoutHelper;
-use PERCS31\Helpers\PropertyHookHelper;
+use Jumbo\Helpers\LayoutHelper;
+use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\PHP;
 
 use IntlChar;
-use PERCS31\Helpers\StringLiteralHelper;
+use Jumbo\Helpers\StringLiteralHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -18,7 +18,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * category: control characters (`Cc`) except a line feed or a carriage return, such as a tab or NUL; format characters
  * (`Cf`), such as a zero-width space or joiner, a soft hyphen, a byte order mark and the bidirectional controls; and
  * separators (`Zs`, `Zl`, `Zp`) except a space, such as a no-break or em space. A byte order mark at the very start of
- * the file is left to Generic.Files.ByteOrderMark. A carriage return is left to PERCS31.Files.LineEndings, which
+ * the file is left to Generic.Files.ByteOrderMark. A carriage return is left to Jumbo.Files.LineEndings, which
  * checks every one, as PHP reads it as a line break.
  *
  * The fix depends on where the character is:

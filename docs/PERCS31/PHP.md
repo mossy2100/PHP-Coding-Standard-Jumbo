@@ -167,9 +167,9 @@ exit;
 
 ---
 
-## PERCS31.PHP.CanonicalTypes
+## Jumbo.PHP.CanonicalTypes
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types): "Short form of
   type keywords MUST be used i.e. `bool` instead of `boolean`, `int` instead of `integer` etc." and "All PHP reserved
   keywords and types MUST be in lower case."
@@ -211,7 +211,7 @@ In a type declaration, `integer $x` names a class called `integer`, so fixing it
 - An enum's backing type can only be `int` or `string`, so a long name there is fixed.
 
 A type that PHP_CodeSniffer reads as a keyword, such as `SELF`, `STATIC`, or `CALLABLE`, is left to
-[`PERCS31.PHP.LowerCaseKeyword`](#percs31phplowercasekeyword). A binary string's prefix, as in `b'abc'`, isn't a cast.
+[`Jumbo.PHP.LowerCaseKeyword`](#jumbophplowercasekeyword). A binary string's prefix, as in `b'abc'`, isn't a cast.
 
 **Good:**
 
@@ -254,9 +254,9 @@ final class Tally
 
 ---
 
-## PERCS31.PHP.LowerCaseKeyword
+## Jumbo.PHP.LowerCaseKeyword
 
-- **From:** PERCS31, a subclass of `Generic.PHP.LowerCaseKeyword`, from PHP_CodeSniffer
+- **From:** Jumbo, a subclass of `Generic.PHP.LowerCaseKeyword`, from PHP_CodeSniffer
 - **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types): "All PHP
   reserved keywords and types MUST be in lower case."
 - **Fixable:** yes
@@ -299,9 +299,9 @@ class Counter
 
 ---
 
-## PERCS31.PHP.RequireCloneParentheses
+## Jumbo.PHP.RequireCloneParentheses
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls),
   which says `clone()` SHOULD always be called with parentheses, as it's a function as of PHP 8.5
 - **Fixable:** yes, when the operand is a variable, variable variable, name, or `new` expression, followed by any `->`,
@@ -315,7 +315,7 @@ such as `clone($a)->b`. As it's a SHOULD, it's a warning. No inherited sniff che
   inside isn't a simple expression, it keeps its parentheses, so `clone($a + $b)->c` becomes `clone(($a + $b)->c)`.
   A member's name may be in braces, as in `->{$name}`.
 - **A space before the parentheses,** as in `clone ($a)`, is reported by
-  [`PERCS31.Functions.FunctionCallLayout`](Functions.md#percs31functionsfunctioncalllayout), as for any other call.
+  [`Jumbo.Functions.FunctionCallLayout`](Functions.md#jumbofunctionsfunctioncalllayout), as for any other call.
 
 **Good:**
 

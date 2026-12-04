@@ -151,7 +151,7 @@ echo $x->__toString(), (string) $y;
 print (string) foo();
 echo (string) /* Why. */ $x;
 
-// Allowed: a conversion in a concatenation, which PERCS31.Formatting.ExpressionFormat removes, and a comment in the
+// Allowed: a conversion in a concatenation, which Jumbo.Formatting.ExpressionFormat removes, and a comment in the
 // call.
 echo (string) $a . 'b';
 echo $x->/* Why. */__toString();

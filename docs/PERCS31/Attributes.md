@@ -158,9 +158,9 @@ final class Session {}
 
 ---
 
-## PERCS31.Attributes.AttributeLayout
+## Jumbo.Attributes.AttributeLayout
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [12.2 Placement](https://www.php-fig.org/per/coding-style/#122-placement): "Attributes on classes,
   methods, functions, constants and properties MUST be placed on their own line, immediately prior to the structure
   being described", [12.3 Compound Attributes](https://www.php-fig.org/per/coding-style/#123-compound-attributes), and

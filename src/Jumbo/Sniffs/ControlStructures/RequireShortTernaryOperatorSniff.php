@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\ControlStructures;
 
-use PERCS31\Helpers\OperatorHelper;
-use PERCS31\Helpers\PropertyHookHelper;
+use Jumbo\Helpers\OperatorHelper;
+use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
 use SlevomatCodingStandard\Sniffs\ControlStructures\RequireShortTernaryOperatorSniff as SlevomatSniff;
 

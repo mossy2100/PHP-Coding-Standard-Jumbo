@@ -14,7 +14,7 @@ function plainFunction(int $_param): int
 
 class Example
 {
-    // Not reported: a property, checked by PERCS31.NamingConventions.ValidPropertyName.
+    // Not reported: a property, checked by Jumbo.NamingConventions.ValidPropertyName.
     private int $_property = 1;
 
     private static int $_static = 1;
@@ -109,7 +109,7 @@ $g = function () use ($file_level) {
 };
 
 // Not reported: a property, where it's declared, read and read statically. A declaration is
-// PERCS31.NamingConventions.ValidPropertyName's.
+// Jumbo.NamingConventions.ValidPropertyName's.
 class Props
 {
     public int $item_count = 0;

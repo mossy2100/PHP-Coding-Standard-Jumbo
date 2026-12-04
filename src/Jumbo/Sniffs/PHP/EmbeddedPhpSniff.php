@@ -13,7 +13,7 @@
  *   `<?php echo $x; ?>` to `<?= $x ?>`.
  * - A blank line just inside the tags is allowed.
  * - Every statement directly in the block is checked for too much indent, not just the first.
- * - A closing tag on its own line must be level with the opening tag. PERCS31.WhiteSpace.ScopeIndent doesn't check it.
+ * - A closing tag on its own line must be level with the opening tag. Jumbo.WhiteSpace.ScopeIndent doesn't check it.
  * - Markup is allowed before the opening tag and after the closing tag, as moving it can change the HTML's whitespace.
  *   With markup before the opening tag, the code is indented one level past that line, and the closing tag is level
  *   with it.
@@ -391,7 +391,7 @@ class EmbeddedPhpSniff implements Sniff
 
     /**
      * Jumbo: reports a statement directly in a block, on its own line, indented past the block's code. Too little
-     * indent is left to PERCS31.WhiteSpace.ScopeIndent.
+     * indent is left to Jumbo.WhiteSpace.ScopeIndent.
      *
      * @param \PHP_CodeSniffer\Files\File $phpcsFile    The file being scanned.
      * @param int                         $stackPtr     The position of the opening tag.

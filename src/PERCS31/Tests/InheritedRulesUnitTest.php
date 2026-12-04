@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PERCS31\Tests;
 
+use Jumbo\Tests\RunsToolsTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

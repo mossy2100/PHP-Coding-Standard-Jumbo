@@ -146,7 +146,7 @@ To turn on a code the standard excludes:
 ### Changing the Line Length
 
 The soft line length limit is 120. In PERCS31, two sniffs use it: `Generic.Files.LineLength`, whose
-`absoluteLineLimit` holds it, and `PERCS31.Formatting.ExpressionFormat`, whose `maxLineLength` holds it. Set both to
+`absoluteLineLimit` holds it, and `Jumbo.Formatting.ExpressionFormat`, whose `maxLineLength` holds it. Set both to
 change it.
 
 In Jumbo, ten sniffs check or wrap long lines, and each has its own line-length setting. The Jumbo ruleset sets all ten
@@ -160,11 +160,11 @@ within the file that defines it, so you can't override it from `phpcs.xml`. Set 
 | `SlevomatCodingStandard.Classes.RequireMultiLineMethodSignature` | `minLineLength`     | length + 1 |
 | `Jumbo.ControlStructures.HeaderLayout`                           | `maxLineLength`     | length     |
 | `Jumbo.ControlStructures.MatchArmWrapIndent`                     | `maxLineLength`     | length     |
-| `PERCS31.Formatting.ExpressionFormat`                            | `maxLineLength`     | length     |
+| `Jumbo.Formatting.ExpressionFormat`                            | `maxLineLength`     | length     |
 | `Jumbo.Formatting.RequireSingleLineStatement`                    | `maxLineLength`     | length     |
 | `Jumbo.Functions.RequireSingleLineSignature`                     | `maxLineLength`     | length     |
 | `Jumbo.Classes.RequireSingleLineClassHeader`                     | `maxLineLength`     | length     |
-| `PERCS31.TypeHints.CompoundType`                                 | `maxLineLength`     | length     |
+| `Jumbo.TypeHints.CompoundType`                                 | `maxLineLength`     | length     |
 
 If you set only some of them, the fixers can create lines over your limit, or leave lines short that could be joined.
 
@@ -210,12 +210,12 @@ set separately:
             <property name="maxLineLength" value="&lineLength;"/>
         </properties>
     </rule>
-    <rule ref="PERCS31.Formatting.ExpressionFormat">
+    <rule ref="Jumbo.Formatting.ExpressionFormat">
         <properties>
             <property name="maxLineLength" value="&lineLength;"/>
         </properties>
     </rule>
-    <rule ref="PERCS31.TypeHints.CompoundType">
+    <rule ref="Jumbo.TypeHints.CompoundType">
         <properties>
             <property name="maxLineLength" value="&lineLength;"/>
         </properties>

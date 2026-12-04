@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jumbo\Tests;
 
-use PERCS31\Tests\RunsToolsTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -63,7 +62,7 @@ class RulesetComparisonUnitTest extends TestCase
     public function testOperatorSpacingAllowsSeveralSpacesInPercs31Only(): void
     {
         $file = $this->copyToTempFile(null, "<?php\n\n\$total = \$price  +  \$tax;\n\$valid = \$a  &&  \$b;\n");
-        $args = ['-s', '--sniffs=PERCS31.Operators.OperatorSpacing', '--report=emacs', $file];
+        $args = ['-s', '--sniffs=Jumbo.Operators.OperatorSpacing', '--report=emacs', $file];
 
         try {
             $percs31 = $this->runTool('phpcs', ['--standard=PERCS31', ...$args]);
@@ -73,7 +72,7 @@ class RulesetComparisonUnitTest extends TestCase
         }
 
         $this->assertSame(0, $percs31['exitCode'], $percs31['output']);
-        $this->assertSame(4, substr_count($jumbo['output'], 'PERCS31.Operators.OperatorSpacing.Spacing'));
+        $this->assertSame(4, substr_count($jumbo['output'], 'Jumbo.Operators.OperatorSpacing.Spacing'));
     }
 
     /**
@@ -99,8 +98,8 @@ class RulesetComparisonUnitTest extends TestCase
 
             TEXT;
         $file = $this->copyToTempFile(null, $source);
-        $sniffs = 'PERCS31.Operators.UnaryOperatorSpacing,Generic.WhiteSpace.SpreadOperatorSpacingAfter,Squiz.Functions'
-            . '.FunctionDeclarationArgumentSpacing';
+        $sniffs = 'Jumbo.Operators.UnaryOperatorSpacing,Generic.WhiteSpace.SpreadOperatorSpacingAfter,Squiz.Functions.F'
+            . 'unctionDeclarationArgumentSpacing';
         $args = ['-s', "--sniffs={$sniffs}", '--report=emacs', $file];
 
         try {
@@ -110,7 +109,7 @@ class RulesetComparisonUnitTest extends TestCase
             unlink($file);
         }
 
-        $code = 'PERCS31.Operators.UnaryOperatorSpacing.WhitespaceAfter';
+        $code = 'Jumbo.Operators.UnaryOperatorSpacing.WhitespaceAfter';
 
         $spreadCode = 'Generic.WhiteSpace.SpreadOperatorSpacingAfter.TooMuchSpace';
 
@@ -356,7 +355,7 @@ class RulesetComparisonUnitTest extends TestCase
     {
         $header = "<?php\n\ndeclare(strict_types=1);\n\nnamespace Vendor\\Package;\n\n";
         $file = $this->copyToTempFile(null, "{$header}while (next(\$items)) {\n}\n");
-        $sniff = '--sniffs=PERCS31.Formatting.EmptyBody';
+        $sniff = '--sniffs=Jumbo.Formatting.EmptyBody';
 
         try {
             $per = $this->runTool('phpcs', ['--standard=PERCS31', $sniff, '-s', '--report=emacs', $file])['output'];
@@ -403,7 +402,7 @@ class RulesetComparisonUnitTest extends TestCase
     {
         $source = "<?php\n\nwhile (\n    next(\$items)\n\n) {\n    run();\n}\n";
         $file = $this->copyToTempFile(null, $source);
-        $sniff = '--sniffs=PERCS31.ControlStructures.ControlStructureSpacing';
+        $sniff = '--sniffs=Jumbo.ControlStructures.ControlStructureSpacing';
 
         try {
             $per = $this->runTool('phpcs', ['--standard=PERCS31', $sniff, '-s', '--report=emacs', $file])['output'];
@@ -427,7 +426,7 @@ class RulesetComparisonUnitTest extends TestCase
     {
         $source = "<?php\n\nfunction total(): int\n{\n    \$a = 1;\n        // Too far.\n    return \$a;\n}\n";
         $file = $this->copyToTempFile(null, $source);
-        $sniff = '--sniffs=PERCS31.WhiteSpace.ConsistentIndent';
+        $sniff = '--sniffs=Jumbo.WhiteSpace.ConsistentIndent';
 
         try {
             $per = $this->runTool('phpcs', ['--standard=PERCS31', $sniff, '-s', '--report=emacs', $file])['output'];
@@ -437,7 +436,7 @@ class RulesetComparisonUnitTest extends TestCase
         }
 
         $this->assertStringNotContainsString('ConsistentIndent', $per);
-        $this->assertStringContainsString('PERCS31.WhiteSpace.ConsistentIndent.Comment', $jumbo);
+        $this->assertStringContainsString('Jumbo.WhiteSpace.ConsistentIndent.Comment', $jumbo);
     }
 
     /**
@@ -489,12 +488,12 @@ class RulesetComparisonUnitTest extends TestCase
         $source
             = "<?php\n\ndeclare(strict_types=1);\n\nnamespace Vendor\\Package;\n\nconst A = 1, B = 2;\nconst  C = 3;\n";
         $file = $this->copyToTempFile(null, $source);
-        $args = ['-s', '--sniffs=PERCS31.Classes.ConstantDeclaration', '--report=emacs'];
+        $args = ['-s', '--sniffs=Jumbo.Classes.ConstantDeclaration', '--report=emacs'];
 
         try {
             $percs31 = $this->runTool('phpcs', ['--standard=PERCS31', ...$args, $file]);
             $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', ...$args, $file]);
-            $this->runTool('phpcbf', ['--standard=Jumbo', '--sniffs=PERCS31.Classes.ConstantDeclaration', $file]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', '--sniffs=Jumbo.Classes.ConstantDeclaration', $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
@@ -515,7 +514,7 @@ class RulesetComparisonUnitTest extends TestCase
         $blank = $this->copyToTempFile(null, "<?php\n\nswitch (\$a) {\n    case 1:\n\n        break;\n}\n");
         $comment = $this->copyToTempFile(null, "<?php\n\nswitch (\$a) {\n    case 1: // Why.\n        break;\n}\n");
         $statement = $this->copyToTempFile(null, "<?php\n\nswitch (\$a) {\n    case 1: break;\n}\n");
-        $sniff = '--sniffs=PERCS31.ControlStructures.SwitchDeclaration';
+        $sniff = '--sniffs=Jumbo.ControlStructures.SwitchDeclaration';
 
         try {
             $perBlank = $this->runTool('phpcs', ['--standard=PERCS31', $sniff, '-s', $blank])['output'];
@@ -753,7 +752,7 @@ class RulesetComparisonUnitTest extends TestCase
     public function testBlankLinesInDeclaration(): void
     {
         $fixture = dirname(__DIR__, 2) . '/Jumbo/Tests/Ruleset/BlankLinesInDeclaration.inc';
-        $sniff = '--sniffs=PERCS31.Functions.MultiLineFunctionDeclaration';
+        $sniff = '--sniffs=Jumbo.Functions.MultiLineFunctionDeclaration';
         foreach (['PERCS31', 'Jumbo'] as $standard) {
             $result = $this->runTool('phpcs', ['-s', "--standard={$standard}", $sniff, '--report=emacs', $fixture]);
 
@@ -773,7 +772,7 @@ class RulesetComparisonUnitTest extends TestCase
     public function testBlankLinesInCall(): void
     {
         $fixture = dirname(__DIR__, 2) . '/Jumbo/Tests/Ruleset/BlankLinesInCall.inc';
-        $sniff = '--sniffs=PERCS31.Functions.FunctionCallLayout';
+        $sniff = '--sniffs=Jumbo.Functions.FunctionCallLayout';
         foreach (['PERCS31', 'Jumbo'] as $standard) {
             $result = $this->runTool('phpcs', ['-s', "--standard={$standard}", $sniff, '--report=emacs', $fixture]);
 
@@ -790,8 +789,8 @@ class RulesetComparisonUnitTest extends TestCase
      */
     public function testEnumConstantCaseWarningNeedsWarningSeverity4InJumbo(): void
     {
-        $fixture = dirname(__DIR__, 2) . '/PERCS31/Tests/NamingConventions/ValidConstantNameUnitTest.1.inc';
-        $args = ['-s', '--standard=Jumbo', '--sniffs=PERCS31.NamingConventions.ValidConstantName', $fixture];
+        $fixture = __DIR__ . '/NamingConventions/ValidConstantNameUnitTest.1.inc';
+        $args = ['-s', '--standard=Jumbo', '--sniffs=Jumbo.NamingConventions.ValidConstantName', $fixture];
         $default = $this->runTool('phpcs', ['--report=emacs', ...$args]);
         $severity4 = $this->runTool('phpcs', ['--report=emacs', '--warning-severity=4', ...$args]);
 
@@ -812,7 +811,7 @@ class RulesetComparisonUnitTest extends TestCase
         try {
             $result = $this->runTool(
                 'phpcs',
-                ['-s', '--standard=Jumbo', '--sniffs=PERCS31.NamingConventions.AcronymCasing', '--report=emacs', $file],
+                ['-s', '--standard=Jumbo', '--sniffs=Jumbo.NamingConventions.AcronymCasing', '--report=emacs', $file],
             );
         } finally {
             unlink($file);
@@ -831,7 +830,7 @@ class RulesetComparisonUnitTest extends TestCase
         $source = <<<'PHP'
             <?php
 
-            // phpcs:set PERCS31.NamingConventions.AcronymCasing excludedNames HTTPClient,getHTTP
+            // phpcs:set Jumbo.NamingConventions.AcronymCasing excludedNames HTTPClient,getHTTP
             class HTTPClient {}
 
             enum foo {}
@@ -947,7 +946,7 @@ class RulesetComparisonUnitTest extends TestCase
 
             TEXT;
         $file = $this->copyToTempFile(null, $source);
-        $sniff = '--sniffs=PERCS31.NamingConventions.ValidConstantName';
+        $sniff = '--sniffs=Jumbo.NamingConventions.ValidConstantName';
         $reports = [];
 
         try {
@@ -973,7 +972,7 @@ class RulesetComparisonUnitTest extends TestCase
     public function testGlobalConstantUnderscoreIsCheckedInJumboOnly(): void
     {
         $file = $this->copyToTempFile(null, "<?php\n\nconst _HIDDEN = 1;\n");
-        $sniff = '--sniffs=PERCS31.NamingConventions.ValidConstantName';
+        $sniff = '--sniffs=Jumbo.NamingConventions.ValidConstantName';
 
         try {
             $per = $this->runTool('phpcs', ['--standard=PERCS31', $sniff, '-s', '--report=emacs', $file])['output'];
@@ -983,7 +982,7 @@ class RulesetComparisonUnitTest extends TestCase
         }
 
         $this->assertStringNotContainsString('ValidConstantName', $per);
-        $this->assertStringContainsString('PERCS31.NamingConventions.ValidConstantName.LeadingUnderscore', $jumbo);
+        $this->assertStringContainsString('Jumbo.NamingConventions.ValidConstantName.LeadingUnderscore', $jumbo);
     }
 
     /**
@@ -1012,7 +1011,7 @@ class RulesetComparisonUnitTest extends TestCase
 
             PHP;
         $file = $this->copyToTempFile(null, $source);
-        $sniffs = '--sniffs=PERCS31.NamingConventions.ValidClassName,PERCS31.NamingConventions.ValidFunctionName';
+        $sniffs = '--sniffs=Jumbo.NamingConventions.ValidClassName,Jumbo.NamingConventions.ValidFunctionName';
 
         try {
             $per = $this->runTool('phpcs', ['--standard=PERCS31', $sniffs, '-s', '--report=emacs', $file])['output'];
@@ -1090,7 +1089,7 @@ class RulesetComparisonUnitTest extends TestCase
 
     /**
      * Test that a leading underscore on a property is an error in both standards, as LeadingUnderscore, not the
-     * warning from PSR-2's sniff, which PERCS31.NamingConventions.ValidPropertyName replaces.
+     * warning from PSR-2's sniff, which Jumbo.NamingConventions.ValidPropertyName replaces.
      */
     #[DataProvider('standardProvider')]
     public function testPropertyUnderscoreIsAnError(string $standard): void
@@ -1141,7 +1140,7 @@ class RulesetComparisonUnitTest extends TestCase
 
             PHP;
         $file = $this->copyToTempFile(null, $source);
-        $sniffs = '--sniffs=PERCS31.NamingConventions.ValidPropertyName,Jumbo.NamingConventions.ValidVariableName';
+        $sniffs = '--sniffs=Jumbo.NamingConventions.ValidPropertyName,Jumbo.NamingConventions.ValidVariableName';
         $reports = [];
 
         try {

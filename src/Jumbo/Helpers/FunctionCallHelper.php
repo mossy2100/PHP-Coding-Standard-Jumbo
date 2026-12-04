@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jumbo\Helpers;
 
-use PERCS31\Helpers\OperatorHelper;
 use PHP_CodeSniffer\Config;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;

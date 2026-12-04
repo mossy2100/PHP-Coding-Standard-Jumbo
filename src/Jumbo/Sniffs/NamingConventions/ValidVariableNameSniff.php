@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\NamingConventions;
 
-use PERCS31\Helpers\NamingHelper;
-use PERCS31\Helpers\PropertyHookHelper;
+use Jumbo\Helpers\NamingHelper;
+use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\AbstractVariableSniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -21,7 +21,7 @@ use PHP_CodeSniffer\Util\Tokens;
  *   underscore counts against it.
  * - StringNotCamelCase: a variable not in camelCase, in a double-quoted string or heredoc.
  *
- * A property, including a promoted parameter, is PERCS31.NamingConventions.ValidPropertyName's, with checkCamelCase on,
+ * A property, including a promoted parameter, is Jumbo.NamingConventions.ValidPropertyName's, with checkCamelCase on,
  * as in Jumbo. A property that's only used, as in `$this->count` or `self::$count`, isn't checked.
  *
  * Squiz's PublicHasUnderscore and PrivateNoUnderscore codes are gone, as Jumbo left them out. Squiz strips a leading
@@ -115,7 +115,7 @@ class ValidVariableNameSniff extends AbstractVariableSniff
     }
 
     /**
-     * Processes class member variables. A property is PERCS31.NamingConventions.ValidPropertyName's, but a property
+     * Processes class member variables. A property is Jumbo.NamingConventions.ValidPropertyName's, but a property
      * hook's parameter or local variable is checked as a variable.
      *
      * @param File $phpcsFile The file where this token was found.

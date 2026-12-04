@@ -6,7 +6,7 @@ rule for any of these. Jumbo's changes to PERCS31's array sniffs are listed unde
 Back to [Jumbo](Index.md).
 
 > [!NOTE]
-> Jumbo joins an array split over lines that would fit on one, with `PERCS31.Formatting.ExpressionFormat`. So the
+> Jumbo joins an array split over lines that would fit on one, with `Jumbo.Formatting.ExpressionFormat`. So the
 > examples here are on one line where they fit.
 
 ---

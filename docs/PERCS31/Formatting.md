@@ -49,9 +49,9 @@ $total = (int)  $value;
 
 ---
 
-## PERCS31.Formatting.AfterClosingBrace
+## Jumbo.Formatting.AfterClosingBrace
 
-- **From:** PERCS31, new. It replaces `PSR12.Classes.ClosingBrace`.
+- **From:** Jumbo, new. It replaces `PSR12.Classes.ClosingBrace`.
 - **PER-CS:** [4. Classes, Properties, and Methods](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods):
   "Any closing brace MUST NOT be followed by any comment or statement on the same line", and
   [2.3 Lines](https://www.php-fig.org/per/coding-style/#23-lines): "There MUST NOT be more than one statement per
@@ -75,19 +75,19 @@ What continues the brace's own statement isn't a new statement, so these are all
 - `} else {`, `} elseif (...) {`, `} catch (...) {`, and `} finally {`.
 - The `} while (...);` of a `do` loop.
 - What follows the brace of a closure, an anonymous class, or a `match`, as in `});`. A statement after its `;` is
-  reported by [`DisallowMultipleStatements`](#percs31formattingdisallowmultiplestatements).
+  reported by [`DisallowMultipleStatements`](#jumboformattingdisallowmultiplestatements).
 
 Also allowed after a brace:
 
 - A phpcs annotation, as it only works on that line.
 - A closing PHP tag.
-- Another closing brace, which [`PERCS31.WhiteSpace.ScopeClosingBrace`](WhiteSpace.md#percs31whitespacescopeclosingbrace)
+- Another closing brace, which [`Jumbo.WhiteSpace.ScopeClosingBrace`](WhiteSpace.md#jumbowhitespacescopeclosingbrace)
   reports.
 - The `,` or `)` after a promoted property's hook list. A comment after that comma is still reported.
-- The next hook after a hook's body, which [`PERCS31.Classes.PropertyHooks`](Classes.md#percs31classespropertyhooks)
+- The next hook after a hook's body, which [`Jumbo.Classes.PropertyHooks`](Classes.md#jumboclassespropertyhooks)
   reports.
 
-A block `declare` in the file header is skipped, as [`PERCS31.Files.FileHeader`](Files.md#percs31filesfileheader)
+A block `declare` in the file header is skipped, as [`Jumbo.Files.FileHeader`](Files.md#jumbofilesfileheader)
 reports what follows it.
 
 **Good:**
@@ -125,9 +125,9 @@ if ($ready) {
 
 ---
 
-## PERCS31.Formatting.DisallowMultipleStatements
+## Jumbo.Formatting.DisallowMultipleStatements
 
-- **From:** PERCS31, a subclass of `Generic.Formatting.DisallowMultipleStatements`, from PHP_CodeSniffer
+- **From:** Jumbo, a subclass of `Generic.Formatting.DisallowMultipleStatements`, from PHP_CodeSniffer
 - **PER-CS:** [2.3 Lines](https://www.php-fig.org/per/coding-style/#23-lines): "There MUST NOT be more than one
   statement per line"
 - **Fixable:** yes
@@ -138,7 +138,7 @@ Requires each statement to be on a line of its own. The subclass changes three t
   but [section 4.10](https://www.php-fig.org/per/coding-style/#410-interface-and-abstract-properties) requires it on
   one line.
 - **The hooks of a promoted constructor parameter** are skipped. Section 4.9 only allows a single short hook there, and
-  [`PERCS31.Classes.PropertyHooks`](Classes.md#percs31classespropertyhooks) reports anything else, which a person has
+  [`Jumbo.Classes.PropertyHooks`](Classes.md#jumboclassespropertyhooks) reports anything else, which a person has
   to move into the class body. Splitting the hooks over lines first would only leave a layout nobody wants.
 - **A statement that starts after a `;` on its line,** and ends on a later line, as in `$a = 1; foo(`, or has no `;`,
   as in `$a = 1; if ($b) {`, is reported. The Generic sniff only compared the lines of two `;`s.
@@ -171,9 +171,9 @@ $c = 1; if ($d) {
 
 ---
 
-## PERCS31.Formatting.EmptyBody
+## Jumbo.Formatting.EmptyBody
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [4. Classes, Properties, and Methods](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods)
   and [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): an empty body
   "SHOULD be abbreviated as `{}`", [7. Closures](https://www.php-fig.org/per/coding-style/#7-closures): an empty
@@ -248,9 +248,9 @@ $fallback = function () {};
 
 ---
 
-## PERCS31.Formatting.ExpressionFormat
+## Jumbo.Formatting.ExpressionFormat
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [2.3 Lines](https://www.php-fig.org/per/coding-style/#23-lines): "Lines SHOULD NOT be longer than 80
   characters; lines longer than that SHOULD be split into multiple subsequent lines",
   [6.4 Operators' Placement](https://www.php-fig.org/per/coding-style/#64-operators-placement): "A statement that
@@ -286,7 +286,7 @@ split it.
 Each new line starts with its operator, and is indented once past the line the expression starts on. In a control
 structure's condition or a loop header, the lines split at `&&` or `||` are indented once past the line with the `(`,
 and a line split at any other operator once past the line its operand starts on. These are the indents
-[`PERCS31.Operators.OperatorPlacement`](Operators.md#percs31operatorsoperatorplacement) checks. This sniff only
+[`Jumbo.Operators.OperatorPlacement`](Operators.md#jumbooperatorsoperatorplacement) checks. This sniff only
 reports where the lines break. A wrong indent, or an operator at the end of a line, is that sniff's to report.
 
 It covers every binary operator, including `.`, `instanceof`, and, on PHP 8.5, `|>`. `and`, `or`, or `xor` ends an
@@ -341,7 +341,7 @@ An expression's last operand that's a call or array too long even on a line of i
 Without `strict`, a call already split over lines isn't changed, but each argument on its own line is checked as an
 expression of its own. With `strict`, a call or array split over lines is checked too: one that fits on one line is
 joined, and one split any other way is laid out again. A closure's, `match`'s, or anonymous class's body isn't changed,
-only where it starts. [`PERCS31.WhiteSpace.ScopeIndent`](WhiteSpace.md#percs31whitespacescopeindent) re-indents a body
+only where it starts. [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) re-indents a body
 that moves. Empty brackets split over lines are joined, and so is a destructuring list, unless it skips an element, as
 in `[$a, , $c]`.
 
@@ -406,7 +406,7 @@ still checks the first.
   line in a call or array split over lines. Anywhere else, a split would clash with the layout around it.
 - A ternary with another inside it that isn't in brackets.
 - An expression with two or more attribute blocks before a closure, whose layout is
-  [`AttributeLayout`](Attributes.md#percs31attributesattributelayout)'s.
+  [`AttributeLayout`](Attributes.md#jumboattributesattributelayout)'s.
 
 ### String Expressions
 
@@ -450,7 +450,7 @@ php-cs-fixer's `multiline_string_to_heredoc` does. That includes a string litera
 
 Its value never changes: `\n` becomes a line break, `\"` a `"`, and in a nowdoc `\'` a `'` and `\\` a `\`. A trailing
 line break keeps an empty line before the closing marker. The body and the marker are indented once past the line the
-`<<<` is on, as [`PERCS31.Strings.HeredocLayout`](Strings.md#percs31stringsheredoclayout) requires.
+`<<<` is on, as [`Jumbo.Strings.HeredocLayout`](Strings.md#jumbostringsheredoclayout) requires.
 
 The marker names the content's language only where that's certain, with no escape or variable in it: `JSON` if it
 starts with `{` or `[` and is valid JSON, `XML` if it starts with `<?xml` and parses, and `HTML` if it starts with
@@ -542,9 +542,9 @@ $labels = [
 
 ---
 
-## PERCS31.Formatting.MethodChaining
+## Jumbo.Formatting.MethodChaining
 
-- **From:** PERCS31, new. It replaces `PEAR.WhiteSpace.ObjectOperatorIndent`.
+- **From:** Jumbo, new. It replaces `PEAR.WhiteSpace.ObjectOperatorIndent`.
 - **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls):
   "Method chaining MAY be put on separate lines, where each subsequent line is indented once. When doing so, the first
   method MUST be on the next line"
@@ -606,9 +606,9 @@ $user = $repository->
 
 ---
 
-## PERCS31.Formatting.TrailingComma
+## Jumbo.Formatting.TrailingComma
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If the list is
   split across multiple lines, then the last item MUST have a trailing comma", and "If that list is contained on a
   single line, then the last item MUST NOT have a trailing comma"
@@ -633,7 +633,7 @@ comes before its `(`, so they miss `$handlers[$name](`, `[$object, 'method'](`, 
 the list's, so it also reports a comma PER requires in a split list.
 
 A single argument split over lines, as in `clone($a, [` ... `]);`, doesn't split the argument list, so a comma after it
-is reported, as [`PERCS31.Functions.DisallowTrailingCommaInCall`](Functions.md#percs31functionsdisallowtrailingcommaincall)
+is reported, as [`Jumbo.Functions.DisallowTrailingCommaInCall`](Functions.md#jumbofunctionsdisallowtrailingcommaincall)
 does for a call.
 
 It also reports a trailing comma with a comment after it, on one line, in a parameter list, a closure's `use` list, an

@@ -11,9 +11,9 @@ Back to [PERCS31](Index.md).
 
 ---
 
-## PERCS31.Operators.OperatorPlacement
+## Jumbo.Operators.OperatorPlacement
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [6.4 Operator's Placement](https://www.php-fig.org/per/coding-style/#64-operators-placement): "A
   statement that includes an operator MAY be split across multiple lines, where each subsequent line is indented once.
   When doing so, the operator MUST be placed at the beginning of the new line; ternaries MUST occupy 3 lines, never 2."
@@ -59,18 +59,18 @@ indent:
   line starting with any other operator exactly once past its operand's line. An expression nested in the condition,
   such as a call's argument, follows the rule above.
 - **A multi-line `case` condition:** not checked here. See
-  [`PERCS31.ControlStructures.SwitchDeclaration`](ControlStructures.md#percs31controlstructuresswitchdeclaration).
+  [`Jumbo.ControlStructures.SwitchDeclaration`](ControlStructures.md#jumbocontrolstructuresswitchdeclaration).
 
 The indent is always 4 spaces, as [section 2.4](https://www.php-fig.org/per/coding-style/#24-indenting) requires. This
-sniff doesn't use the `indent` property of `PERCS31.WhiteSpace.ScopeIndent`.
+sniff doesn't use the `indent` property of `Jumbo.WhiteSpace.ScopeIndent`.
 
 ### What's Left to Other Sniffs
 
 - **`=>` in an array or a `match` arm** isn't checked, as section 6.2 doesn't list it.
 - **An assignment operator before a multi-line array's `[`** on the next line is left to
-  [`PERCS31.Arrays.MultiLineArrayLayout`](Arrays.md#percs31arraysmultilinearraylayout), whose fix gives `$a = [`.
+  [`Jumbo.Arrays.MultiLineArrayLayout`](Arrays.md#jumboarraysmultilinearraylayout), whose fix gives `$a = [`.
 - **A short ternary with something between its `?` and `:`,** such as `$a ? : $b`, is joined by
-  [`PERCS31.Operators.OperatorSpacing`](#percs31operatorsoperatorspacing) first, and checked here as `?:`.
+  [`Jumbo.Operators.OperatorSpacing`](#jumbooperatorsoperatorspacing) first, and checked here as `?:`.
 
 ### A Full Ternary
 
@@ -175,9 +175,9 @@ $this->expectOutputString(
 
 ---
 
-## PERCS31.Operators.OperatorSpacing
+## Jumbo.Operators.OperatorSpacing
 
-- **From:** PERCS31, a subclass of `Squiz.WhiteSpace.OperatorSpacing`, from PHP_CodeSniffer
+- **From:** Jumbo, a subclass of `Squiz.WhiteSpace.OperatorSpacing`, from PHP_CodeSniffer
 - **PER-CS:** [6.2 Binary Operators](https://www.php-fig.org/per/coding-style/#62-binary-operators): all binary
   operators MUST be preceded and followed by at least one space. Section 6 allows more, for readability.
 - **Fixable:** yes, unless a comment is between a short ternary's `?` and `:`
@@ -197,17 +197,17 @@ space is reported. A standard that wants exactly one space turns them back on, a
   reports the missing space before it. Section 6 leaves a unary operator undefined, so this sniff skips it.
 - **`=&`:** the parent skips an `=` directly followed by `&`, so this sniff checks it. PHP has no `=&` operator. It
   reads an `=` and a reference `&`, so `$x=&$a` and `$x =&$a` are reported. This sniff adds the space after the `=`,
-  and [`PERCS31.Operators.UnaryOperatorSpacing`](#percs31operatorsunaryoperatorspacing) removes any after the `&`, so
+  and [`Jumbo.Operators.UnaryOperatorSpacing`](#jumbooperatorsunaryoperatorspacing) removes any after the `&`, so
   `$x =& $a` is fixed to `$x = &$a` too. See [6.2 Binary Operators](JudgementCalls.md#62-binary-operators).
 - **`=>`:** not checked, as section 6.2 doesn't list it. Each use of `=>` has its own sniff, such as
-  [`PERCS31.WhiteSpace.ArrowSpacing`](WhiteSpace.md#percs31whitespacearrowspacing) for a `match` arm's and an array's.
+  [`Jumbo.WhiteSpace.ArrowSpacing`](WhiteSpace.md#jumbowhitespacearrowspacing) for a `match` arm's and an array's.
 - **A default value's `=`** is a binary operator too, so `int $a    = 1` passes and `int $a=1` is reported.
   `Squiz.Functions.FunctionDeclarationArgumentSpacing` wants exactly one space, so the ruleset excludes its
   `SpaceBeforeEquals` and `SpaceAfterEquals` codes, and this sniff checks the `=` instead. Set `checkDefaultValues` to
   `false` to leave it to that sniff, as Jumbo does.
-- **Not operators,** so skipped here and by `PERCS31.Operators.OperatorPlacement`:
+- **Not operators,** so skipped here and by `Jumbo.Operators.OperatorPlacement`:
   - the `|` in a multi-catch, as in `catch (A|B $e)`, which is a union type with no space either side, checked by
-    [`PERCS31.TypeHints.CompoundType`](TypeHints.md#percs31typehintscompoundtype)
+    [`Jumbo.TypeHints.CompoundType`](TypeHints.md#jumbotypehintscompoundtype)
   - the `&` of a by-reference hook, as in `&get => $this->items;`
   - the `|`, `&`, and `?` of a `set` hook's parameter type, as in `set(int|string $value)`
   - a partial function application's placeholder, as in `foo(1, ?)` (PHP 8.6), which PHP_CodeSniffer reads as a
@@ -251,9 +251,9 @@ $name = $given ? : $default;
 
 ---
 
-## PERCS31.Operators.UnaryOperatorSpacing
+## Jumbo.Operators.UnaryOperatorSpacing
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters):
   "When using the reference operator `&` before an argument, there MUST NOT be a space after it."
 - **Fixable:** yes, unless a comment is between the operator and its operand
@@ -271,7 +271,7 @@ Section 4.5's rule is read as the rule for the operator, wherever it's used:
 - a by-reference hook, as in `&get`
 
 A bitwise `&` isn't a reference, so it's skipped, including in a parameter's default value. A binary `+` or `-` is
-skipped, as [`PERCS31.Operators.OperatorSpacing`](#percs31operatorsoperatorspacing) checks it. The space in `- -$a` and
+skipped, as [`Jumbo.Operators.OperatorSpacing`](#jumbooperatorsoperatorspacing) checks it. The space in `- -$a` and
 `+ +$a` is left alone, as without it PHP reads `--` or `++`.
 
 Section 4.5 has the same rule for the spread operator `...`, which

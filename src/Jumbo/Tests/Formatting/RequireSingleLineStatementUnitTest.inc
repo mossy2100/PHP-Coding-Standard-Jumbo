@@ -56,7 +56,7 @@ switch ($a) {
 }
 #[D]
 const E = 1;
-// Left to PERCS31.Formatting.ExpressionFormat: a line break at an assignment's operator, a property's default too,
+// Left to Jumbo.Formatting.ExpressionFormat: a line break at an assignment's operator, a property's default too,
 // before a call's opening bracket, in an `echo` list, at an operator beside a body, inside grouping parentheses, or at
 // a ternary's `?` or `:`.
 $a = (
@@ -108,7 +108,7 @@ $a =
         'abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz',
         'abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz',
     ];
-// Left to PERCS31.Formatting.ExpressionFormat: a line break at a binary operator.
+// Left to Jumbo.Formatting.ExpressionFormat: a line break at a binary operator.
 $a = $b
     + $c;
 $a = $b
@@ -196,7 +196,7 @@ $a
     })
     ->c();
 
-// Valid: a closure's attributes in parentheses of their own, laid out by PERCS31.Attributes.AttributeLayout.
+// Valid: a closure's attributes in parentheses of their own, laid out by Jumbo.Attributes.AttributeLayout.
 $d = (
     #[A]
     #[B]

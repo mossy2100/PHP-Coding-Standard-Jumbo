@@ -9,7 +9,7 @@
     <rule ref="Jumbo"/>
 
     <!-- The standard's name is deliberately in capitals, to match PSR12, and PHP is a sniff category's name -->
-    <rule ref="PERCS31.NamingConventions.AcronymCasing">
+    <rule ref="Jumbo.NamingConventions.AcronymCasing">
         <properties>
             <property name="excludedNames" value="PERCS31,PHP"/>
         </properties>

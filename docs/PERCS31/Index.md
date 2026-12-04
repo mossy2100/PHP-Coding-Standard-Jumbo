@@ -50,7 +50,9 @@ The sniffs are grouped as they are in PHP_CodeSniffer, by the second part of the
 
 1. **Inherited sniffs** first, from the most fundamental standards: PSR-1, PSR-2, PSR-12, and Generic, then Squiz,
    PHPCSExtra, Slevomat, and php-collective.
-2. **Custom sniffs** after them, each saying whether it's new, or a subclass or fork of an inherited sniff.
+2. **Custom sniffs** after them, each saying whether it's new, or a subclass or fork of an inherited sniff. Their codes
+   start with `Jumbo.`, as the package keeps every custom sniff in the Jumbo standard, and each ruleset chooses which
+   ones it runs.
 
 Each sniff links to the section of PER Coding Style 3.1 it applies, with examples, and its error codes and settings.
 
@@ -78,82 +80,82 @@ Each sniff links to the section of PER Coding Style 3.1 it applies, with example
 
 The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included. These PSR-12 sniffs are replaced by PERCS31 versions:
 
-- **Generic.Formatting.DisallowMultipleStatements**, by [`PERCS31.Formatting.DisallowMultipleStatements`](Formatting.md#percs31formattingdisallowmultiplestatements), which allows `{
+- **Generic.Formatting.DisallowMultipleStatements**, by [`Jumbo.Formatting.DisallowMultipleStatements`](Formatting.md#jumboformattingdisallowmultiplestatements), which allows `{
   get; set; }` on an abstract or interface property.
-- **Generic.Files.LineEndings**, by [`PERCS31.Files.LineEndings`](Files.md#percs31fileslineendings), which checks every line, not only the first.
-- **Generic.PHP.LowerCaseKeyword**, by [`PERCS31.PHP.LowerCaseKeyword`](PHP.md#percs31phplowercasekeyword), which also checks a property hook's name.
+- **Generic.Files.LineEndings**, by [`Jumbo.Files.LineEndings`](Files.md#jumbofileslineendings), which checks every line, not only the first.
+- **Generic.PHP.LowerCaseKeyword**, by [`Jumbo.PHP.LowerCaseKeyword`](PHP.md#jumbophplowercasekeyword), which also checks a property hook's name.
   **Squiz.ControlStructures.LowercaseDeclaration** and **Squiz.Functions.LowercaseFunctionKeywords** are excluded, as it
   reports every keyword they do, so an upper-case `IF` or `FUNCTION` was reported twice.
-- **Generic.PHP.LowerCaseType**, by [`PERCS31.PHP.CanonicalTypes`](PHP.md#percs31phpcanonicaltypes), which also checks a `set` hook's parameter type, an
+- **Generic.PHP.LowerCaseType**, by [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes), which also checks a `set` hook's parameter type, an
   enum's type, and doc types.
-- **Generic.NamingConventions.UpperCaseConstantName**, from PSR-1, by [`PERCS31.NamingConventions.ValidConstantName`](NamingConventions.md#percs31namingconventionsvalidconstantname),
+- **Generic.NamingConventions.UpperCaseConstantName**, from PSR-1, by [`Jumbo.NamingConventions.ValidConstantName`](NamingConventions.md#jumbonamingconventionsvalidconstantname),
   which allows PascalCase for an enum constant.
-- **PSR12.Classes.ClosingBrace**, by [`PERCS31.Formatting.AfterClosingBrace`](Formatting.md#percs31formattingafterclosingbrace), which checks every closing brace.
-- **PSR12.Classes.OpeningBraceSpace**, by [`PERCS31.Classes.ClassDeclaration`](Classes.md#percs31classesclassdeclaration), which doesn't report a blank line after an
+- **PSR12.Classes.ClosingBrace**, by [`Jumbo.Formatting.AfterClosingBrace`](Formatting.md#jumboformattingafterclosingbrace), which checks every closing brace.
+- **PSR12.Classes.OpeningBraceSpace**, by [`Jumbo.Classes.ClassDeclaration`](Classes.md#jumboclassesclassdeclaration), which doesn't report a blank line after an
   anonymous class's opening brace.
-- **PSR12.ControlStructures.BooleanOperatorPlacement**, by [`PERCS31.Operators.OperatorPlacement`](Operators.md#percs31operatorsoperatorplacement), which puts a wrapped
+- **PSR12.ControlStructures.BooleanOperatorPlacement**, by [`Jumbo.Operators.OperatorPlacement`](Operators.md#jumbooperatorsoperatorplacement), which puts a wrapped
   `&&` or `||` in a condition at the start of the line, like every other operator (5.1, 6.4). The PSR12 sniff's fix also
   split every `&&` and `||` in the condition, however deeply nested.
-- **PSR12.ControlStructures.ControlStructureSpacing**, by [`PERCS31.ControlStructures.ControlStructureSpacing`](ControlStructures.md#percs31controlstructurescontrolstructurespacing), which
+- **PSR12.ControlStructures.ControlStructureSpacing**, by [`Jumbo.ControlStructures.ControlStructureSpacing`](ControlStructures.md#jumbocontrolstructurescontrolstructurespacing), which
   drops its rules for a multi-line `foreach` or `match`.
-- **PSR12.Files.DeclareStatement**, by [`PERCS31.Files.DeclareStatement`](Files.md#percs31filesdeclarestatement), which accepts a declare statement with several
+- **PSR12.Files.DeclareStatement**, by [`Jumbo.Files.DeclareStatement`](Files.md#jumbofilesdeclarestatement), which accepts a declare statement with several
   directives, such as `declare(ticks=1,strict_types=1);`, or a string value, such as `declare(encoding='UTF-8');`.
-- **PSR12.Files.FileHeader**, by [`PERCS31.Files.FileHeader`](Files.md#percs31filesfileheader), which allows `<?php declare(strict_types=1) ?>` on the
+- **PSR12.Files.FileHeader**, by [`Jumbo.Files.FileHeader`](Files.md#jumbofilesfileheader), which allows `<?php declare(strict_types=1) ?>` on the
   first line of a file with markup.
 - **PSR12.Files.ImportStatement**, by [`Universal.UseStatements.NoLeadingBackslash`](Namespaces.md#universalusestatementsnoleadingbackslash), which checks every
   name in an import, not only the first, wherever the statement is.
-- **PSR12.Functions.NullableTypeDeclaration**, by [`PERCS31.Functions.NullableTypeDeclaration`](Functions.md#percs31functionsnullabletypedeclaration), which also checks a `set`
+- **PSR12.Functions.NullableTypeDeclaration**, by [`Jumbo.Functions.NullableTypeDeclaration`](Functions.md#jumbofunctionsnullabletypedeclaration), which also checks a `set`
   hook's parameter.
-- **PSR12.Operators.OperatorSpacing**, by [`PERCS31.Operators.OperatorSpacing`](Operators.md#percs31operatorsoperatorspacing), which also covers the pipe operator `|>`.
+- **PSR12.Operators.OperatorSpacing**, by [`Jumbo.Operators.OperatorSpacing`](Operators.md#jumbooperatorsoperatorspacing), which also covers the pipe operator `|>`.
 - **PSR12.Traits.UseDeclaration** is kept. Its `NoBlankLineAfterUse` code is replaced by
-  [`PERCS31.Classes.TraitUseLayout`](Classes.md#percs31classestraituselayout), as it takes a comment at the end of the last `use` statement's line for something
+  [`Jumbo.Classes.TraitUseLayout`](Classes.md#jumboclassestraituselayout), as it takes a comment at the end of the last `use` statement's line for something
   after it. A blank line between two `use` statements, and more than one after the last, are allowed, as section 4.2
-  forbids neither. Its `BlankLineAfterLastUse` code is excluded, as [`PERCS31.Classes.ClassDeclaration`](Classes.md#percs31classesclassdeclaration) reports the same
+  forbids neither. Its `BlankLineAfterLastUse` code is excluded, as [`Jumbo.Classes.ClassDeclaration`](Classes.md#jumboclassesclassdeclaration) reports the same
   blank line before the class's closing brace. Its `MultipleImport` code is replaced by
   `SlevomatCodingStandard.Classes.TraitUseDeclaration`, which also reports several traits in a `use` statement with a `{
   }` block. Its `SpaceAfterOpeningBrace` and `SpaceBeforeClosingBrace` codes are replaced by
-  [`PERCS31.Classes.TraitUseLayout`](Classes.md#percs31classestraituselayout), as they also report a blank line in the block. Its `ConflictSameLine` code is
-  excluded, as [`PERCS31.Formatting.DisallowMultipleStatements`](Formatting.md#percs31formattingdisallowmultiplestatements) reports the same two statements on a line.
+  [`Jumbo.Classes.TraitUseLayout`](Classes.md#jumboclassestraituselayout), as they also report a blank line in the block. Its `ConflictSameLine` code is
+  excluded, as [`Jumbo.Formatting.DisallowMultipleStatements`](Formatting.md#jumboformattingdisallowmultiplestatements) reports the same two statements on a line.
 - **PSR12.Classes.AnonClassDeclaration** is kept, but its three comma spacing codes are replaced by
   `Universal.WhiteSpace.CommaSpacing`, which reports the same. Its six codes for the layout of the argument list are
-  excluded, as [`PERCS31.Functions.FunctionCallLayout`](Functions.md#percs31functionsfunctioncalllayout) reports the same problems.
-- **Squiz.Functions.FunctionDeclaration** is excluded, as [`PERCS31.Functions.MultiLineFunctionDeclaration`](Functions.md#percs31functionsmultilinefunctiondeclaration) reports the
+  excluded, as [`Jumbo.Functions.FunctionCallLayout`](Functions.md#jumbofunctionsfunctioncalllayout) reports the same problems.
+- **Squiz.Functions.FunctionDeclaration** is excluded, as [`Jumbo.Functions.MultiLineFunctionDeclaration`](Functions.md#jumbofunctionsmultilinefunctiondeclaration) reports the
   space after `function` and before the opening parenthesis, with a fix.
-- **PSR12.Properties.ConstantVisibility**, by [`PERCS31.Classes.MemberVisibility`](Classes.md#percs31classesmembervisibility), which reports a constant with no
+- **PSR12.Properties.ConstantVisibility**, by [`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility), which reports a constant with no
   visibility as an error, not a warning, as [Section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants) says MUST, and adds `public`.
 - **PSR2.Classes.ClassDeclaration**, **Squiz.Functions.MultiLineFunctionDeclaration** and
   **Squiz.WhiteSpace.ScopeClosingBrace**, by versions that allow an empty body as `{}`. See
-  [`PERCS31.Formatting.EmptyBody`](Formatting.md#percs31formattingemptybody).
-- **Squiz.Scope.MethodScope**, by [`PERCS31.Classes.MemberVisibility`](Classes.md#percs31classesmembervisibility), which adds the missing `public`.
-- **PSR2.Classes.PropertyDeclaration** and **Generic.WhiteSpace.ScopeIndent**, by [`PERCS31.NamingConventions.ValidPropertyName`](NamingConventions.md#percs31namingconventionsvalidpropertyname)
-  and [`PERCS31.WhiteSpace.ScopeIndent`](WhiteSpace.md#percs31whitespacescopeindent), which support property hooks (PHP 8.4).
+  [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody).
+- **Squiz.Scope.MethodScope**, by [`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility), which adds the missing `public`.
+- **PSR2.Classes.PropertyDeclaration** and **Generic.WhiteSpace.ScopeIndent**, by [`Jumbo.NamingConventions.ValidPropertyName`](NamingConventions.md#jumbonamingconventionsvalidpropertyname)
+  and [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent), which support property hooks (PHP 8.4).
 - **Squiz.ControlStructures.ControlSignature** is kept, but its `NewlineAfterOpenBrace` code is replaced by
-  [`PERCS31.ControlStructures.BodyOnNextLine`](ControlStructures.md#percs31controlstructuresbodyonnextline), which allows an empty body as `{}`.
-- **PSR2.ControlStructures.SwitchDeclaration**, by [`PERCS31.ControlStructures.SwitchDeclaration`](ControlStructures.md#percs31controlstructuresswitchdeclaration), which adds PER's
+  [`Jumbo.ControlStructures.BodyOnNextLine`](ControlStructures.md#jumbocontrolstructuresbodyonnextline), which allows an empty body as `{}`.
+- **PSR2.ControlStructures.SwitchDeclaration**, by [`Jumbo.ControlStructures.SwitchDeclaration`](ControlStructures.md#jumbocontrolstructuresswitchdeclaration), which adds PER's
   `switch` rules.
-- **Squiz.ControlStructures.ForEachLoopDeclaration**, by [`PERCS31.ControlStructures.ForEachSpacing`](ControlStructures.md#percs31controlstructuresforeachspacing), which allows a line
+- **Squiz.ControlStructures.ForEachLoopDeclaration**, by [`Jumbo.ControlStructures.ForEachSpacing`](ControlStructures.md#jumbocontrolstructuresforeachspacing), which allows a line
   break before or after `as` and `=>`.
 - **Generic.Functions.FunctionCallArgumentSpacing**, by `Universal.WhiteSpace.CommaSpacing`'s codes for a call, which
   also report a comma on the line after a heredoc's closing marker, and one in an array or a `match` inside a call's
   parentheses.
-- **PSR2.Methods.FunctionCallSignature**, by [`PERCS31.Functions.FunctionCallLayout`](Functions.md#percs31functionsfunctioncalllayout), which also checks `clone()`, and
+- **PSR2.Methods.FunctionCallSignature**, by [`Jumbo.Functions.FunctionCallLayout`](Functions.md#jumbofunctionsfunctioncalllayout), which also checks `clone()`, and
   skips a `set` hook's parameter list, which isn't a call.
-- **Squiz.Classes.ValidClassName**, from PSR-1, by [`PERCS31.NamingConventions.ValidClassName`](NamingConventions.md#percs31namingconventionsvalidclassname), which also reports a name
+- **Squiz.Classes.ValidClassName**, from PSR-1, by [`Jumbo.NamingConventions.ValidClassName`](NamingConventions.md#jumbonamingconventionsvalidclassname), which also reports a name
   with no lower-case letter.
 - **PSR1.Methods.CamelCapsMethodName**, from PSR-1, and **PSR2.Methods.MethodDeclaration**'s `Underscore` code, by
-  [`PERCS31.NamingConventions.ValidFunctionName`](NamingConventions.md#percs31namingconventionsvalidfunctionname), which doesn't strip leading underscores before checking, so
+  [`Jumbo.NamingConventions.ValidFunctionName`](NamingConventions.md#jumbonamingconventionsvalidfunctionname), which doesn't strip leading underscores before checking, so
   `___a()` is reported. `MethodDeclaration` is kept, for the order of a method's modifiers.
-- **PSR12.Keywords.ShortFormTypeKeywords**, by [`PERCS31.PHP.CanonicalTypes`](PHP.md#percs31phpcanonicaltypes), which also reports `(double)` and
+- **PSR12.Keywords.ShortFormTypeKeywords**, by [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes), which also reports `(double)` and
   `(binary)`, and long names in declarations and doc types.
 
 `Squiz.Functions.FunctionDeclarationArgumentSpacing`'s `SpaceBeforeEquals` and `SpaceAfterEquals` are excluded, as a
 default value's `=` is a binary operator, which section 6.2 allows more than one space around.
-[`PERCS31.Operators.OperatorSpacing`](Operators.md#percs31operatorsoperatorspacing) checks it instead.
+[`Jumbo.Operators.OperatorSpacing`](Operators.md#jumbooperatorsoperatorspacing) checks it instead.
 
 Its `SpacingAfterVisibility`, `SpacingAfterSetVisibility`, and `SpacingAfterReadonly` are excluded, as
 `Squiz.WhiteSpace.ScopeKeywordSpacing` reports the same space after a promoted parameter's modifier.
 
-Its `SpacingAfterReference` and `SpacingAfterVariadic` are excluded too. [`PERCS31.Operators.UnaryOperatorSpacing`](Operators.md#percs31operatorsunaryoperatorspacing)
+Its `SpacingAfterReference` and `SpacingAfterVariadic` are excluded too. [`Jumbo.Operators.UnaryOperatorSpacing`](Operators.md#jumbooperatorsunaryoperatorspacing)
 reports a space after every reference `&`, and `Generic.WhiteSpace.SpreadOperatorSpacingAfter` after every spread `...`,
 a parameter's included.
 
@@ -162,7 +164,7 @@ a parameter's included.
 ## Not Checked
 
 - **Whitespace after a unary `+`, `-`, `!`, `~`, or `@`.** The spec leaves these operators undefined, as
-  [Operators Not Listed](JudgementCalls.md#operators-not-listed) explains. Each has a property on [`PERCS31.Operators.UnaryOperatorSpacing`](Operators.md#percs31operatorsunaryoperatorspacing) to check it, as the
+  [Operators Not Listed](JudgementCalls.md#operators-not-listed) explains. Each has a property on [`Jumbo.Operators.UnaryOperatorSpacing`](Operators.md#jumbooperatorsunaryoperatorspacing) to check it, as the
   [Jumbo standard](../Jumbo/Index.md) does.
 - **Whether a fall-through comment is clear.** Any comment just before the next `case` or `default` passes, as the spec
   doesn't set any wording.
@@ -180,8 +182,8 @@ a parameter's included.
   reserved keywords include the magic constants, such as `__DIR__`. They're conventionally upper case, so their case
   isn't checked. See [Magic Constants](JudgementCalls.md#magic-constants).
 - **The pipe operator `|>` on PHP 8.4.** It's only checked when PHP_CodeSniffer runs on PHP 8.5. On PHP 8.4, where `|>`
-  is a parse error, PHP_CodeSniffer reads it as `|` and `>`. `PERCS31.Operators.OperatorSpacing` leaves the two alone,
-  and `PERCS31.Formatting.ExpressionFormat` skips an expression with one, so a fix doesn't split the operator.
+  is a parse error, PHP_CodeSniffer reads it as `|` and `>`. `Jumbo.Operators.OperatorSpacing` leaves the two alone,
+  and `Jumbo.Formatting.ExpressionFormat` skips an expression with one, so a fix doesn't split the operator.
 
 ---
 

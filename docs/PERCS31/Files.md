@@ -142,7 +142,7 @@ echo 'Hello';
 - **Fixable:** no
 
 Disallows a byte order mark at the start of a file. PHP outputs it, as it comes before the `<?php`, so it can break
-headers. [`PERCS31.Files.Encoding`](#percs31filesencoding) checks the rest of the encoding.
+headers. [`Jumbo.Files.Encoding`](#jumbofilesencoding) checks the rest of the encoding.
 
 **Codes:**
 
@@ -196,15 +196,15 @@ $message = 'A line of 80 characters or fewer.';
 
 > [!TIP]
 > To change the limit in PERCS31, set `absoluteLineLimit` here, and `maxLineLength` on
-> [`PERCS31.Formatting.ExpressionFormat`](Formatting.md#percs31formattingexpressionformat), which splits a long line.
+> [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat), which splits a long line.
 > Jumbo has more sniffs that use it: see [Changing the Line Length](../../README.md#changing-the-line-length). To turn
 > off the 80-character check, exclude `Generic.Files.LineLength.TooLong`.
 
 ---
 
-## PERCS31.Files.DeclareStatement
+## Jumbo.Files.DeclareStatement
 
-- **From:** PERCS31, a fork of `PSR12.Files.DeclareStatement`, from PHP_CodeSniffer 4.0.4
+- **From:** Jumbo, a fork of `PSR12.Files.DeclareStatement`, from PHP_CodeSniffer 4.0.4
 - **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements):
   "Declare statements MUST NOT contain any spaces and MUST be exactly `declare(strict_types=1)`", and a block declare
   "MUST be formatted as follows"
@@ -224,10 +224,10 @@ PHP_CodeSniffer handles several directives. It also changes these:
 - **The space before a block declare's `{`.** The PSR-12 fix never ended on `){`, with no space at all. The fork's fix
   removes whatever is between them, and adds one space.
 - **A block declare's `}`.** The check that it's on a new line is removed, as
-  [`PERCS31.WhiteSpace.ScopeClosingBrace`](WhiteSpace.md#percs31whitespacescopeclosingbrace) makes it, and with both
+  [`Jumbo.WhiteSpace.ScopeClosingBrace`](WhiteSpace.md#jumbowhitespacescopeclosingbrace) makes it, and with both
   fixes the result had a blank line before the brace. Its alignment is only checked when it's first on its line, as the
   PSR-12 fix could delete the `;` before it. PERCS31 excludes that code too, `CloseBracketNotAligned`, as
-  [`PERCS31.WhiteSpace.ScopeIndent`](WhiteSpace.md#percs31whitespacescopeindent) reports the same brace.
+  [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) reports the same brace.
 - **The `:` of the alternative syntax**, as in `declare(ticks=1):`, was read as a misplaced `;`. The fork skips it.
   `Universal.ControlStructures.DisallowAlternativeSyntax` reports the syntax itself.
 
@@ -258,9 +258,9 @@ declare( ticks=1, STRICT_TYPES=1 ) ;
 
 ---
 
-## PERCS31.Files.Encoding
+## Jumbo.Files.Encoding
 
-- **From:** PERCS31, new
+- **From:** Jumbo, new
 - **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which
   requires [PSR-1](https://www.php-fig.org/psr/psr-1/#22-character-encoding): "PHP code MUST use only UTF-8 without
   BOM"
@@ -278,9 +278,9 @@ UTF-8. Convert it with a tool such as `iconv -f ISO-8859-1 -t UTF-8`.
 
 ---
 
-## PERCS31.Files.FileHeader
+## Jumbo.Files.FileHeader
 
-- **From:** PERCS31, a subclass of `PSR12.Files.FileHeader`, from PHP_CodeSniffer
+- **From:** Jumbo, a subclass of `PSR12.Files.FileHeader`, from PHP_CodeSniffer
 - **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements):
   "The header of a PHP file may consist of a number of different blocks. If present, each of the blocks below MUST be
   separated by a single blank line, and MUST NOT contain a blank line. Each block MUST be in the order listed below"
@@ -402,9 +402,9 @@ use Vendor\Package\Late;
 
 ---
 
-## PERCS31.Files.LineEndings
+## Jumbo.Files.LineEndings
 
-- **From:** PERCS31, new. It replaces `Generic.Files.LineEndings`.
+- **From:** Jumbo, new. It replaces `Generic.Files.LineEndings`.
 - **PER-CS:** [2.2 Files](https://www.php-fig.org/per/coding-style/#22-files): "All PHP files MUST use the Unix LF
   (linefeed) line ending only"
 - **Fixable:** yes, except in markup

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\ControlStructures;
 
+use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\SingleLineHelper;
-use PERCS31\Helpers\LayoutHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 
@@ -21,8 +21,8 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  *   shows. A `for` header's expressions go on a line each, and so do a multi-catch's types, each after the first
  *   starting with its `|`, which has no space around it when joined.
  *
- * The condition itself is left as it is. PERCS31.Formatting.ExpressionFormat splits it further, if it's still too long
- * on its own line, and PERCS31.ControlStructures.ControlStructureSpacing checks the rest of the split layout, such as a
+ * The condition itself is left as it is. Jumbo.Formatting.ExpressionFormat splits it further, if it's still too long
+ * on its own line, and Jumbo.ControlStructures.ControlStructureSpacing checks the rest of the split layout, such as a
  * `foreach`'s `as` starting its own line.
  */
 class HeaderLayoutSniff implements Sniff
