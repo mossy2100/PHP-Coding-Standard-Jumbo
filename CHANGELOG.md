@@ -219,11 +219,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   auto-fixable.
 - **`PERCS31.Files.Encoding` (breaking).** A file that isn't valid UTF-8 is now reported, as `NotUtf8`, at its first
   invalid line. PSR-1 requires UTF-8, and only the byte-order mark was checked. Not auto-fixable.
-- **Strict UPPER_SNAKE_CASE for constants, in Jumbo (breaking).** `PERCS31.NamingConventions.UpperCaseConstantName` has
-  a new `requireUpperSnakeCase` property, which Jumbo turns on. A constant in upper case must be words of capitals and
-  digits, separated by single underscores, so `__HIDDEN`, `TWO__WORDS` and `TRAILING_` are reported, as
-  `ConstantNotUpperSnakeCase`. It covers class constants, global constants from `const` or `define()`, and an enum
-  constant that isn't in PascalCase. PERCS31 still allows them.
+- **No stray underscores in a constant's name (breaking).** PSR-1 says class constants use "underscore separators", so
+  `PERCS31.NamingConventions.ValidConstantName` reports one at the start (`LeadingUnderscore`, which replaces
+  `Underscore`), two or more in a row (`DoubleUnderscore`), and one at the end (`TrailingUnderscore`), in a name of any
+  case. So `__HIDDEN`, `TWO__WORDS` and `TRAILING_` are reported. In Jumbo, `checkGlobalConstants` applies the same to
+  global constants, from `const` or `define()`, and aliases.
+- **Constant name case, in `PERCS31.NamingConventions.ValidConstantName` (breaking).** The sniff no longer extends
+  `Generic.NamingConventions.UpperCaseConstantName`, so every name in `const A = 1, b = 2;` is checked, not only the
+  first, and only ASCII letters count as capitals, so `IS_CAFé` is reported. A name that's only wrong in its
+  underscores, such as `__HIDDEN` or `_`, gets no case error. The messages are now `Class constant name "%s" must be in
+  UPPER_CASE`, `Global constant name "%s" must be in UPPER_CASE`, `Enum constant name "%s" should be in PascalCase` and
+  `Enum constant name "%s" must be in PascalCase or UPPER_CASE`, with no suggested name.
 - **`PERCS31.Namespaces.CompoundNamespaceLayout` (breaking).** A compound namespace split across lines must have one
   name per line, with the first on the line after the `{`, and the `}` on a line of its own, and each name indented once
   past the `use` line, as `NameIndent`, as PER Coding Style 3.1's example shows. `use A\{B,` then `C,` then `};` passed.
@@ -329,12 +335,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`PERCS31.NamingConventions.AcronymCasing`.** A warning for an acronym in capitals in a name, e.g. `getID()` or
   `$userID`, as PER Coding Style 3.1 recommends writing acronyms like words. It covers classes, interfaces, traits,
   enums, enum cases, namespaces, functions, methods, properties, parameters, variables, import aliases, trait aliases,
-  and enum and global constants with a lower-case letter. An acronym is a word of two or more capitals, so a single
-  capital, as in `ClassA` or `getX`, isn't reported. Set `excludedNames`, a comma-separated list, to allow whole names.
+  and enum and global constants with a lower-case letter. An acronym is a word with no lower-case letter and at least
+  two capitals, with digits in the word before them, so `HTTP2`, `B2B` and `W3C` are acronyms, and a single capital,
+  as in `ClassA`, `getX` or `sizeA1`, isn't reported. Set `excludedNames`, a comma-separated list, to allow whole names.
 - **`PERCS31.NamingConventions.ValidClassName` (breaking).** Replaces `Squiz.Classes.ValidClassName`. Class, interface,
   trait and enum names must be in PascalCase: a capital first, only letters and digits, and at least one lower-case
-  letter. So `FOO`, `A` and `B2B` are now errors. An acronym in capitals, as in `HTTPClient`, gets the `AcronymCasing`
-  warning instead. Not auto-fixable.
+  letter. So `FOO`, `A` and `B2B` are now errors, as `Class name "%s" must be in PascalCase`, or `Interface`, `Trait`
+  or `Enum`. An acronym in capitals, as in `HTTPClient`, gets the `AcronymCasing` warning instead. Not auto-fixable.
 - **`Jumbo.TypeHints.DeclareStrictTypes` writes `strict_types=1`.** Its fix wrote `strict_types = 1`, which PER Coding
   Style 3.1 forbids. For a file starting with a block `declare`, it adds a separate statement on the line above, as
   `strict_types` in one is a fatal error.
@@ -503,8 +510,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   severity of 4, as UPPER_CASE is its house style. Any other class constant still must be in UPPER_CASE. PERCS31 no
   longer checks a global constant, from `const` or `define()`, as PER doesn't require UPPER_CASE for it. Jumbo still
   does, by setting `checkGlobalConstants`, and now requires it of an alias of a constant too. A global `const` is
-  reported as `Constants must be uppercase`, with the `ConstantNotUpperCase` code of a `define()` constant, not as a
-  class constant.
+  reported with the `GlobalConstantNotUpperCase` code, as a `define()` constant is, not as a class constant.
 - **A warning for a line over 80 characters (breaking).** PER Coding Style 3.1 says lines SHOULD NOT be longer than 80.
   A line over 80 now gets a `Generic.Files.LineLength.TooLong` warning with a severity of 4. It's hidden by default; run
   `phpcs --warning-severity=4` to see it. A line over 120 characters is still a warning, but its code is now
@@ -551,6 +557,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`PERCS31.NamingConventions.ValidEnumCaseName` (breaking).** Requires enum case names to be in PascalCase, as PER
   Coding Style 3.1 requires, e.g. `case BigJoker;`, not `case BIG_JOKER;`, `case bigJoker;` or `case A;`. An enum
   constant must be in PascalCase, by the same rule, or UPPER_CASE. Not auto-fixable.
+- **`PERCS31.NamingConventions.ValidFunctionName` (breaking).** Requires a method's name to be in camelCase: a
+  lower-case first letter, then only letters and digits, so no underscores anywhere. Magic methods are skipped. It
+  replaces `PSR1.Methods.CamelCapsMethodName` and `PSR2.Methods.MethodDeclaration.Underscore`, which strip leading
+  underscores, so `__get2()`, `___get()` and `HTTPGet()` are now reported, as `MethodNotCamelCase`. In Jumbo,
+  `checkGlobalFunctions` applies the same rule to a function's name, as `FunctionNotCamelCase`. Update any reference to
+  the old codes. Not auto-fixable.
 - **No whitespace after a prefix unary operator (breaking).** A space or line break between a prefix operator and its
   operand is now an error for `!` (`Generic.Formatting.SpaceAfterNot`, with `spacing` set to 0), and for `+`, `~` and
   `@` (`Jumbo.Operators.UnaryOperatorSpacing`, a new sniff). `-`, `++`, `--`, `&` and `...` were already checked.
@@ -597,9 +609,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   anonymous class follow PER Coding Style 3.1 instead: starting on the line after `new`, indented once, with `class` on
   the line after them. `PERCS31.WhiteSpace.ScopeIndent` indents the class body to match. Auto-fixable.
 - **`Jumbo.NamingConventions.ValidVariableName` (breaking).** Requires variables, parameters and properties in
-  camel caps, and warns about a variable or parameter that starts with an underscore inside a class, enum, trait or
-  interface, which Squiz allows there. It replaces `Squiz.NamingConventions.ValidVariableName`, with its codes
-  `NotCamelCaps`, `MemberNotCamelCaps` and `StringNotCamelCaps`, which has no fix. A local variable is renamed
+  camelCase, and warns about a variable or parameter that starts with an underscore inside a class, enum, trait or
+  interface, which Squiz allows there. A name must start with a lower-case letter, so `$HTTPCode`, which Squiz allows,
+  is reported. It replaces `Squiz.NamingConventions.ValidVariableName`, which has no fix, with the codes `NotCamelCase`,
+  `PropertyNotCamelCase` and `StringNotCamelCase`, and the messages `Variable name "%s" must be in camelCase` and
+  `Property name "%s" must be in camelCase`. A local variable is renamed
   throughout its function where that's safe: not a parameter, global or static, no `compact()`, `extract()`, `eval()`
   or variable variable in the function, no closure or arrow function using the name, and the new name not taken.
   Superglobals such as `$_GET` are exempt.
@@ -794,7 +808,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`#` comments, in Jumbo (breaking).** The new `Jumbo.Commenting.DisallowHashComments` reports a `#` comment as
   `HashComment`, and fixes it to `//`. `#region` and `#endregion` are allowed; set its `exceptions` property to change
   the list. PERCS31 is unchanged, as PER Coding Style 3.1 has no rule for comments.
-- **38 more extra rules in Jumbo (breaking).** Jumbo now includes:
+- **37 more extra rules in Jumbo (breaking).** Jumbo now includes:
   - Bugs and dead code: `Generic.Classes.DuplicateClassName` (a warning),
     `Generic.CodeAnalysis.UnconditionalIfStatement` (a warning), `Generic.CodeAnalysis.UselessOverridingMethod` (a
     warning), `Generic.VersionControl.GitMergeConflict`,
@@ -803,8 +817,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
     `Universal.CodeAnalysis.ForeachUniqueAssignment`.
   - Code: `Jumbo.Operators.BooleanOperatorPrecedence` (parentheses where `&&` and `||` are mixed, partly fixed),
     `Generic.Files.ExecutableFile`, `Generic.PHP.ForbiddenFunctions` (`extract()` only), `Squiz.PHP.GlobalKeyword`,
-    `Squiz.PHP.LowercasePHPFunctions`, `Squiz.NamingConventions.ValidFunctionName` (a global function's name in
-    camelCase, as `NotCamelCaps` and `DoubleUnderscore` only), `Universal.Files.SeparateFunctionsFromOO`,
+    `Squiz.PHP.LowercasePHPFunctions`, `Universal.Files.SeparateFunctionsFromOO`,
     `Universal.FunctionDeclarations.NoLongClosures` (a warning over 10 lines of code, an error over 20) and
     `Universal.PHP.OneStatementInShortEchoTag`.
   - Simpler forms, all auto-fixable: `Modernize.FunctionCalls.Dirname`, `PhpCollective.ControlStructures.UnneededElse`,
@@ -870,8 +883,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   so `//   - recount the items.`, for an indented list, passes.
 - **`PERCS31.NamingConventions.UpperCaseConstantName` merged into `ValidConstantName` (breaking).**
   `PERCS31.NamingConventions.ValidConstantName` now makes both checks: the case, with the old sniff's codes
-  (`ConstantNotUpperCase`, `ConstantNotUpperSnakeCase`, `EnumConstantNotPascalCase` and `EnumConstantInvalidCase`)
-  and properties (`checkGlobalConstants` and `requireUpperSnakeCase`), and the leading underscore, as `Underscore`.
+  (`EnumConstantNotPascalCase` and `EnumConstantInvalidCase`, and `GlobalConstantNotUpperCase`) and its
+  `checkGlobalConstants` property, and the underscores.
   Change any reference to `PERCS31.NamingConventions.UpperCaseConstantName`, in a ruleset or a `phpcs:ignore`, to
   `PERCS31.NamingConventions.ValidConstantName`.
 - **`key => value` pairs, in Jumbo (breaking).** `PERCS31.Formatting.ExpressionFormat` now lays out an array element or
@@ -1034,7 +1047,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`PERCS31.NamingConventions.ValidPropertyName.LeadingUnderscore` replaces the `Underscore` warning, as an error, and covers
   promoted constructor parameters (breaking).** A property named like `$_name` was a warning, and a promoted one wasn't
   reported at all. PER Coding Style 3.1 says property names must not start with a single underscore, so a double one, as
-  in `$__name`, passes, as it does on a method and, in `PERCS31.NamingConventions.ValidConstantName`, a constant. Every
+  in `$__name`, passes, as it does on a constant in `PERCS31.NamingConventions.ValidConstantName`. Every
   property in a statement that declares several is checked, as in `public $a, $_b;`, where only the first was.
 - **Requires `slevomat/coding-standard` 8.27 or later** (was 8.25). Earlier versions report
   `SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingTraversableTypeHintSpecification` on `#[Override]` methods

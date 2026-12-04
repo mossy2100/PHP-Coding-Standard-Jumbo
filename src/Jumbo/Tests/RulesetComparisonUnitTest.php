@@ -907,7 +907,7 @@ class RulesetComparisonUnitTest extends TestCase
             foreach (['PERCS31', 'Jumbo'] as $standard) {
                 $args = ['-s', "--standard={$standard}", '--report=emacs', $file];
                 $output = $this->runTool('phpcs', $args)['output'];
-                $pattern = '/:(\\d+):\\d+: \\w+ - .*\\.(ConstantNotUpperCase|AcronymNotLikeWord)\\)$/m';
+                $pattern = '/:(\\d+):\\d+: \\w+ - .*\\.(GlobalConstantNotUpperCase|AcronymNotLikeWord)\\)$/m';
                 preg_match_all($pattern, $output, $matches, PREG_SET_ORDER);
                 $reports[$standard] = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
             }
@@ -916,21 +916,21 @@ class RulesetComparisonUnitTest extends TestCase
         }
 
         $jumbo = [
-            '3 ConstantNotUpperCase',
-            '5 ConstantNotUpperCase',
-            '9 ConstantNotUpperCase',
+            '3 GlobalConstantNotUpperCase',
+            '5 GlobalConstantNotUpperCase',
+            '9 GlobalConstantNotUpperCase',
             '9 AcronymNotLikeWord',
-            '11 ConstantNotUpperCase',
+            '11 GlobalConstantNotUpperCase',
         ];
         $this->assertSame(['9 AcronymNotLikeWord'], $reports['PERCS31']);
         $this->assertEqualsCanonicalizing($jumbo, $reports['Jumbo']);
     }
 
     /**
-     * Test that a constant with a double underscore passes in PERCS31, and is an error in Jumbo, which requires strict
-     * UPPER_SNAKE_CASE of a class constant, a global constant and a constant from define().
+     * Test that an underscore that separates nothing is an error on a class constant in both standards, and on a global
+     * constant and a constant from define() in Jumbo only, which checks global constants.
      */
-    public function testStrictUpperSnakeCaseIsRequiredInJumboOnly(): void
+    public function testStrayUnderscoresOnGlobalConstantsAreCheckedInJumboOnly(): void
     {
         $source = <<<'TEXT'
             <?php
@@ -954,14 +954,15 @@ class RulesetComparisonUnitTest extends TestCase
             foreach (['PERCS31', 'Jumbo'] as $standard) {
                 $args = ["--standard={$standard}", $sniff, '-s', '--report=emacs', $file];
                 $output = $this->runTool('phpcs', $args)['output'];
-                preg_match_all('/:(\\d+):\\d+: error - .*ConstantNotUpperSnakeCase\\)$/m', $output, $matches);
+                $pattern = '/:(\\d+):\\d+: error - .*\\.(?:Leading|Double|Trailing)Underscore\\)$/m';
+                preg_match_all($pattern, $output, $matches);
                 $reports[$standard] = $matches[1];
             }
         } finally {
             unlink($file);
         }
 
-        $this->assertSame([], $reports['PERCS31']);
+        $this->assertSame(['9'], $reports['PERCS31']);
         $this->assertSame(['3', '5', '9'], $reports['Jumbo']);
     }
 
@@ -982,7 +983,7 @@ class RulesetComparisonUnitTest extends TestCase
         }
 
         $this->assertStringNotContainsString('ValidConstantName', $per);
-        $this->assertStringContainsString('PERCS31.NamingConventions.ValidConstantName.Underscore', $jumbo);
+        $this->assertStringContainsString('PERCS31.NamingConventions.ValidConstantName.LeadingUnderscore', $jumbo);
     }
 
     /**

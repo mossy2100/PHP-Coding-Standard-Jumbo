@@ -382,11 +382,56 @@ the term "class" "refers to all classes, interfaces, traits, and enums", so the 
 
 ---
 
+### camelCase (PSR-1)
+
+**Issue:** PSR-1 says "Method names MUST be declared in `camelCase`", without defining camelCase. That doesn't settle
+whether a name of one word in lower case qualifies, or `HTTPGet`, or a name with an underscore, leading or otherwise.
+
+**Decision:**
+
+- A camelCase name starts with a lower-case letter, and has only letters and digits. This applies to methods, as an
+  error, in `PERCS31.NamingConventions.ValidFunctionName`.
+- A name of one word in lower case passes: `count`, `x`, `get2fa`.
+- Any name with an underscore fails, wherever it is: `get_name`, `getName_`, `_get`, `__get2`, `___get`.
+- Any name starting with a capital fails: `GetName`, `HTTPGet`, `FOO`.
+- Any other name passes: `getName`, `toArray`, `getHTTP`, whose acronym gets `AcronymCasing`'s warning.
+- A magic method, and one of the `SoapClient` methods a subclass may override, is skipped, as PHP sets its name.
+
+**Why:** camelCase starts with a lower-case letter, and joins its words with capitals, not underscores. A name of one
+word has no second word to start with a capital. No underscores also covers
+[Section 4.4](https://www.php-fig.org/per/coding-style/#44-methods-and-functions)'s "Method names MUST NOT be prefixed
+with a single underscore", so that rule needs no check of its own.
+
+---
+
+### UPPER_SNAKE_CASE (PSR-1)
+
+**Issue:** PSR-1 says "Class constants MUST be declared in all upper case with underscore separators". That doesn't
+settle whether `__HIDDEN`, `TWO__WORDS`, or `TRAILING_` qualifies.
+
+**Decision:**
+
+- An underscore may only separate two words, so a class constant's name has none at the start or the end, and never
+  two or more in a row. This applies as an error, in `PERCS31.NamingConventions.ValidConstantName`, with a code for
+  each: `LeadingUnderscore`, `DoubleUnderscore`, and `TrailingUnderscore`.
+- Passes: `MAX_SIZE`, `A`, `HTTP_2`.
+- Fails: `_HIDDEN`, `__HIDDEN`, `TWO__WORDS`, `TRAILING_`.
+- The underscores are checked in a name of any case, so `max__size` gets the case error and `DoubleUnderscore`.
+- An enum constant may be in PascalCase instead (see [Enum Constant Names](#enum-constant-names)), and gets the same
+  underscore checks.
+
+**Why:** An underscore at the start or the end, or a second one next to another, separates nothing. Ruling out a
+leading one also covers [Section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants)'s
+"constant names MUST NOT be prefixed with a single underscore" for class constants.
+
+---
+
 ### Global Constants (PSR-1)
 
-**Issue:** PSR-1 says "Class constants MUST be declared in all upper case". It says nothing about global constants.
+**Issue:** PSR-1 says "Class constants MUST be declared in all upper case with underscore separators". It says nothing
+about global constants.
 
-**Decision:** Only class constants are checked for upper case, and for a leading underscore. A global constant, from
+**Decision:** Only class constants are checked for upper case, and for their underscores. A global constant, from
 `const` or `define()`, is only checked by `PERCS31.NamingConventions.AcronymCasing`, and only if it has a lower-case
 letter.
 
@@ -899,8 +944,11 @@ It doesn't say which names the rules cover, or what counts as an acronym.
 **Decision:** Only the second rule is checked. `PERCS31.NamingConventions.AcronymCasing` applies it to everything except
 upper-case constants (global or otherwise) as a severity 5 warning.
 
-- An acronym is a word of two or more capitals, so `HTTPClient`, `getID`, `parseURL` and `IHeartAI` are reported.
-- A single capital is an initial, not an acronym, so `ClassA`, `EDayOfWeek` and `getX` pass.
+- An acronym is a word with no lower-case letter and at least two capitals, so `HTTPClient`, `getID`, `parseURL` and
+  `IHeartAI` are reported. Digits belong to the word before them, and stay in a run of capitals, so `HTTP2`, `B2B` and
+  `W3C` are acronyms too.
+- A single capital, with or without digits, is an initial, not an acronym, so `ClassA`, `EDayOfWeek`, `getX`, `sizeA1`
+  and `V8Engine` pass.
 - There's no plural rule because code is not always written in English, and different languages form plurals in
   different ways. `getURLs` reads as `get`, `UR`, `Ls`, and is reported. `getIDs` reads as `get`, `I`, `Ds`, and passes.
 - A constant with no lower-case letter, such as `HTTP_OK`, is UPPER_CASE, and isn't checked. That covers a global
@@ -1402,10 +1450,12 @@ there's none, so it stands on its own. PHP_CodeSniffer reads the same PSR-12 wor
 
 It's unclear whether a double one is covered.
 
-**Decision:** `$__a`, `__A` and `__a()` pass.
+**Decision:** `$__a` passes. A class constant's name can't have one, as it must be in
+[UPPER_SNAKE_CASE](#upper_snake_case-psr-1), and a method's can't, as it must be in [camelCase](#camelcase-psr-1). So
+`__A` and `__a()` fail, unless the method is a magic one.
 
-**Why:** "Single" excludes a double underscore, which PHP uses for magic methods. PSR-2's method sniff reads it the same
-way.
+**Why:** "Single" excludes a double underscore, which PHP uses for magic methods. PER has no case rule for a property's
+name, so nothing else rules one out there.
 
 ---
 

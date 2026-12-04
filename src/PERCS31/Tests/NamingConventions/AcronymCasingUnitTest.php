@@ -78,7 +78,9 @@ class AcronymCasingUnitTest extends AbstractSniffTestCase
             220 => 1,
             222 => 1,
             224 => 1,
-            // Capitals next to a digit or an underscore.
+            // Capitals with digits among them, or next to a digit or an underscore.
+            232 => 1,
+            234 => 1,
             236 => 1,
             238 => 1,
             240 => 1,
@@ -97,11 +99,13 @@ class AcronymCasingUnitTest extends AbstractSniffTestCase
             // A trait alias in an anonymous class in a call, and a foreach's variable, not its `as`.
             293 => 1,
             297 => 1,
-            // An acronym before or after a run of digits.
+            // An acronym before or after digits, and digits among capitals.
             312 => 1,
             313 => 1,
             314 => 1,
             315 => 1,
+            318 => 1,
+            319 => 1,
         ];
     }
 }

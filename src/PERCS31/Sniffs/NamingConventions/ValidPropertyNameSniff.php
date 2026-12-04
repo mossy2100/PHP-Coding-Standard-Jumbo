@@ -20,9 +20,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * It replaces PSR2.Classes.PropertyDeclaration, and differs from it in these ways:
  * - It skips a variable in a PHP 8.4 property hook's body, such as `$value`, which PSR2's reads as a property.
  * - It reports a leading underscore as LeadingUnderscore, an error, as section 4.3 says MUST NOT, on every property,
- *   including a promoted one. A double underscore, as in `$__a`, is allowed, as the rule is about a single one, and
- *   PSR2.Methods.MethodDeclaration reads the same rule that way for methods. PSR2's Underscore warning can't skip
- *   it.
+ *   including a promoted one. A double underscore, as in `$__a`, is allowed, as the rule is about a single one.
+ *   PSR2's Underscore warning can't skip it.
  * - It checks every property in a statement that declares several, as in `public $a, $_b;`.
  * - It's named for what it checks, a property's name, as the declaration's other checks are made by other sniffs.
  * - It leaves out PSR2's checks that other sniffs make: a property's visibility and `var`, by

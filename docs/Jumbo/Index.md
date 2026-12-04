@@ -97,14 +97,13 @@ The complete [PERCS31](../PERCS31/Index.md) standard is included, which is built
   as in `- $a` and `! $a`. PERCS31 only checks the reference `&` with it, as PER leaves the others undefined. Each has
   its own property, such as `checkNotOperator`, and Jumbo sets them all to `true`.
 - `PERCS31.NamingConventions.ValidConstantName` has `checkGlobalConstants` set to `true`, so a global constant, from
-  `const` or `define()`, and an alias of a constant, must be in UPPER_CASE, and one from a `const` statement can't start
-  with a single underscore. PERCS31 doesn't check these, as PER doesn't require them.
-- `PERCS31.NamingConventions.ValidConstantName` also has `requireUpperSnakeCase` set to `true`, so a constant in upper
-  case must be in strict UPPER_SNAKE_CASE: words of capitals and digits, separated by single underscores. That covers
-  class constants, global constants from `const` or `define()`, and an enum constant that isn't in PascalCase. So
-  `__HIDDEN`, `TWO__WORDS`, and `TRAILING_` are reported, as `ConstantNotUpperSnakeCase`. PERCS31 allows them.
+  `const` or `define()`, and an alias of a constant, must be in UPPER_CASE, with no leading, trailing, or doubled
+  underscores, as a class constant must. PERCS31 doesn't check these, as PER doesn't require them.
 - `PERCS31.NamingConventions.ValidConstantName`'s `EnumConstantNotPascalCase` warning has a severity of 4, not 5, so
   it's hidden by default, as Jumbo uses UPPER_CASE for every constant. Run `phpcs --warning-severity=4` to see it.
+- `PERCS31.NamingConventions.ValidFunctionName` has `checkGlobalFunctions` set to `true`, so a function's name must be
+  in camelCase, with no underscores, as a method's must. PERCS31 doesn't check it, as PER has no rule for function
+  names.
 - `PERCS31.Attributes.AttributeLayout` puts two or more attribute blocks after code, before a closure that doesn't fit on
   one line, in parentheses, each block and the closure on a line of its own (`parenthesiseClosure` set to `true`).
   PERCS31 lets the blocks continue the statement, as PER does.

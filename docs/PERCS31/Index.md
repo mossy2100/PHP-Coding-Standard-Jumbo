@@ -140,6 +140,9 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
   skips a `set` hook's parameter list, which isn't a call.
 - **Squiz.Classes.ValidClassName**, from PSR-1, by [`PERCS31.NamingConventions.ValidClassName`](NamingConventions.md#percs31namingconventionsvalidclassname), which also reports a name
   with no lower-case letter.
+- **PSR1.Methods.CamelCapsMethodName**, from PSR-1, and **PSR2.Methods.MethodDeclaration**'s `Underscore` code, by
+  [`PERCS31.NamingConventions.ValidFunctionName`](NamingConventions.md#percs31namingconventionsvalidfunctionname), which doesn't strip leading underscores before checking, so
+  `___a()` is reported. `MethodDeclaration` is kept, for the order of a method's modifiers.
 - **PSR12.Keywords.ShortFormTypeKeywords**, by [`PERCS31.PHP.CanonicalTypes`](PHP.md#percs31phpcanonicaltypes), which also reports `(double)` and
   `(binary)`, and long names in declarations and doc types.
 

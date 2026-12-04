@@ -1,8 +1,7 @@
 # PERCS31: Naming Conventions
 
-The sniffs for the names of classes, constants, enum cases, and properties, and for acronyms in any name. A method's
-name is checked by [`PSR1.Methods.CamelCapsMethodName`](Functions.md#psr1methodscamelcapsmethodname). PER Coding Style
-has no rule for the case of a variable, function, or property name, so PERCS31 doesn't check one.
+The sniffs for the names of classes, constants, enum cases, methods, and properties, and for acronyms in any name. PER
+Coding Style has no rule for the case of a variable, function, or property name, so PERCS31 doesn't check one.
 
 PascalCase, on this page, is as the [Judgement Calls](JudgementCalls.md#pascalcase-psr-1) define it: a
 capital first letter, only letters and digits, and at least one lower-case letter. So a name with no lower-case letter,
@@ -29,18 +28,20 @@ function, method, property, parameter, variable, global constant, import alias, 
 The sniff splits a name into words, working back from its last character:
 
 - Underscores separate parts, and each part is split on its own.
-- If the last letter is lower-case, the word goes back to the first capital, which is included.
-- If it's upper-case, the word goes back to the first character that isn't a capital, which isn't included.
-- A run of digits is a word of its own. So `HTTP2Supported` is `HTTP`, `2`, and `Supported`, and `B2B` is `B`, `2`, and
-  `B`.
+- Digits belong to the word before them. At the start of a part, they belong to the word after.
+- If the last letter is lower-case, the word goes back to the first capital, which is included, or to a digit, which
+  isn't.
+- If it's upper-case, the word goes back to the first character that's neither a capital nor a digit.
 
-An acronym is a word of two or more capitals. So `HTTPClient`, `HTTP2Client`, `parseURL`, `getID`, `getURLs`, and
-`IHeartAI` are all reported.
+So `HTTP2Supported` is `HTTP2` and `Supported`, `B2B` is one word, and `utf8Encode` is `utf8` and `Encode`.
+
+An acronym is a word with no lower-case letter and at least two capitals. So `HTTPClient`, `HTTP2Client`, `parseURL`,
+`getID`, `getURLs`, `IHeartAI`, `isB2B`, and `parseW3CDate` are all reported.
 
 ### What Isn't Reported
 
-- **A single capital,** which is an initial, not an acronym, as in `ClassA`, `EDayOfWeek`, `getX`, or `getTType`. So
-  `getIDs` passes, as it's `get`, `I`, and `Ds`.
+- **A single capital,** with or without digits, which is an initial, not an acronym, as in `ClassA`, `EDayOfWeek`,
+  `getX`, `getTType`, `sizeA1`, or `useV8Engine`. So `getIDs` passes, as it's `get`, `I`, and `Ds`.
 - **A constant with no lower-case letter,** such as `HTTP_OK` or `ID`. That's UPPER_CASE, which is how a constant is
   written, not an acronym in a name. It covers a global constant, from `const` or `define()`, and a class, interface,
   trait, or enum constant. Every other name in capitals is reported, such as `$ID`, `ID()`, and `class HTTP`.
@@ -103,7 +104,7 @@ class HTTPClient
 
 ## PERCS31.NamingConventions.ValidClassName
 
-- **From:** PERCS31, a subclass of `Squiz.Classes.ValidClassName`, from PHP_CodeSniffer
+- **From:** PERCS31, replacing `Squiz.Classes.ValidClassName`, from PHP_CodeSniffer
 - **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard): "The term
   "StudlyCaps" in PSR-1 MUST be interpreted as PascalCase where the first letter of each word is capitalized including
   the very first letter."
@@ -143,15 +144,18 @@ interface JSON {}
 
 ## PERCS31.NamingConventions.ValidConstantName
 
-- **From:** PERCS31, a subclass of `Generic.NamingConventions.UpperCaseConstantName`, from PHP_CodeSniffer
-- **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants):
-  "Property or constant names MUST NOT be prefixed with a single underscore to indicate protected or private
-  visibility." [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations) says constants in an enum MAY
-  use either PascalCase or UPPER_CASE, and recommends PascalCase.
+- **From:** PERCS31, replacing `Generic.NamingConventions.UpperCaseConstantName`, from PHP_CodeSniffer
+- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which
+  requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "Class constants MUST be declared in all upper case with
+  underscore separators", and
+  [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "Property or
+  constant names MUST NOT be prefixed with a single underscore to indicate protected or private visibility."
+  [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations) says constants in an enum MAY use either
+  PascalCase or UPPER_CASE, and recommends PascalCase.
 - **Fixable:** no, as renaming a constant is a refactor, not a fix
 
 Checks constant names: class constants in UPPER_CASE, except in an enum, where PascalCase is also allowed, and
-recommended. No constant name may have a single leading underscore.
+recommended. No constant name may have a leading, trailing, or doubled underscore.
 
 ### The Case
 
@@ -164,10 +168,18 @@ every constant. For an enum constant:
 
 Other class, interface, and trait constants are left to the parent.
 
-### The Underscore
+### The Underscores
 
-A double underscore, as in `__A`, passes, as section 4.3 says "a single underscore", and it passes on a method. See
-[A Double Underscore Prefix](JudgementCalls.md#a-double-underscore-prefix).
+PSR-1's "underscore separators" means an underscore only between two words, so one that separates nothing is
+reported, in a name of any case. See [UPPER_SNAKE_CASE](JudgementCalls.md#upper_snake_case-psr-1).
+
+- **At the start:** `_HIDDEN` and `__HIDDEN` get `LeadingUnderscore`. That also covers section 4.3's rule.
+- **Between words:** `TWO__WORDS` gets `DoubleUnderscore`, once however many there are.
+- **At the end:** `TRAILING_` and `TRAILING__` get `TrailingUnderscore`.
+
+So `_A__B_` gets all three, and `max__size` gets `ClassConstantNotUpperCase` and `DoubleUnderscore`. A name that's
+only wrong in its underscores gets no case error, so `__HIDDEN`, `_2A`, and `_` only get `LeadingUnderscore`. Only ASCII
+letters count as capitals, so `IS_CAFé` gets the case error.
 
 ### Global Constants
 
@@ -176,13 +188,7 @@ showing visibility, which only a class constant has. See
 [Global Constants](JudgementCalls.md#global-constants-psr-1).
 
 With `checkGlobalConstants` on, a constant from `const` or `define()`, and an alias of a constant, as in
-`use const Foo\BAR as BAZ;`, must be in UPPER_CASE, and one from `const` mustn't have a leading underscore.
-
-### UPPER_SNAKE_CASE
-
-With `requireUpperSnakeCase` on, every constant in upper case that the sniff checks must be in strict UPPER_SNAKE_CASE:
-words of capitals and digits, separated by single underscores. So `__HIDDEN`, `TWO__WORDS`, and `TRAILING_` are
-reported. A single leading underscore on a `const` is only reported as `Underscore`.
+`use const Foo\BAR as BAZ;`, must be in UPPER_CASE, as `GlobalConstantNotUpperCase`, and gets the underscore checks.
 
 **Good:**
 
@@ -204,6 +210,7 @@ class Retry
 {
     public const int maxRetries = 3;
     public const int _LIMIT = 10;
+    public const int TWO__WORDS = 2;
 }
 
 enum Suit: string
@@ -219,16 +226,16 @@ enum Suit: string
 - `ClassConstantNotUpperCase`: a class, interface, or trait constant not in UPPER_CASE.
 - `EnumConstantNotPascalCase`: a warning for an enum constant in UPPER_CASE.
 - `EnumConstantInvalidCase`: an enum constant in neither PascalCase nor UPPER_CASE.
-- `Underscore`: a constant with a single leading underscore.
-- `ConstantNotUpperCase`: a global constant not in UPPER_CASE, with `checkGlobalConstants` on.
-- `ConstantNotUpperSnakeCase`: a constant not in strict UPPER_SNAKE_CASE, with `requireUpperSnakeCase` on.
+- `LeadingUnderscore`: a constant name that starts with one or more underscores.
+- `DoubleUnderscore`: a constant name with two or more underscores in a row between words.
+- `TrailingUnderscore`: a constant name that ends with one or more underscores.
+- `GlobalConstantNotUpperCase`: a global constant not in UPPER_CASE, with `checkGlobalConstants` on.
 
 **Settings:**
 
-| Property                | Default | Description                                                 |
-| ----------------------- | ------- | ----------------------------------------------------------- |
-| `checkGlobalConstants`  | `false` | Check a global constant, and an alias of a constant, too    |
-| `requireUpperSnakeCase` | `false` | Require strict UPPER_SNAKE_CASE of a constant in upper case |
+| Property               | Default | Description                                              |
+| ---------------------- | ------- | -------------------------------------------------------- |
+| `checkGlobalConstants` | `false` | Check a global constant, and an alias of a constant, too |
 
 ---
 
@@ -271,6 +278,70 @@ enum Suit
 
 ---
 
+## PERCS31.NamingConventions.ValidFunctionName
+
+- **From:** PERCS31, new
+- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which
+  requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "Method names MUST be declared in `camelCase`", and
+  [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "Method names MUST NOT
+  be prefixed with a single underscore"
+- **Fixable:** no, as renaming a method breaks the code that calls it
+
+Requires method names in camelCase: a lower-case first letter, then only letters and digits. A name of one word, such as
+`count`, is camelCase too. Having no underscores, it also covers section 4.4's rule, and a double or triple underscore.
+See [camelCase (PSR-1)](JudgementCalls.md#camelcase-psr-1).
+
+- **Passes:** `getName`, `count`, `x`, `get2fa`, and `getHTTP`, whose acronym gets a warning from
+  [`AcronymCasing`](#percs31namingconventionsacronymcasing).
+- **Fails:** `get_name`, `GetName`, `getName_`, `HTTPGet`, `FOO`, `_get`, `__get2`, and `___get`.
+
+A magic method, such as `__construct()`, and one of the `SoapClient` methods a subclass may override, such as
+`__doRequest()`, is skipped, in any case. PER has no rule for a function's name, so it's only checked with
+`checkGlobalFunctions` on. A function declared inside another function or a method counts as a function.
+
+It replaces `PSR1.Methods.CamelCapsMethodName` and `PSR2.Methods.MethodDeclaration`'s `Underscore`. Both strip leading
+underscores before checking camelCase, then check for exactly one or two, so `___get()` passed.
+
+**Good:**
+
+```php
+class User
+{
+    public function __construct() {}
+
+    public function getName(): string {}
+
+    public function count(): int {}
+}
+```
+
+**Bad:**
+
+```php
+class User
+{
+    public function get_name(): string {}
+
+    public function GetName(): string {}
+
+    private function _count(): int {}
+}
+```
+
+**Codes:**
+
+- `MethodNotCamelCase`: a method name not in camelCase.
+- `FunctionNotCamelCase`: a function name not in camelCase, with `checkGlobalFunctions` on.
+
+**Settings:**
+
+| Property               | Default | Description              |
+| ---------------------- | ------- | ------------------------ |
+| `checkMethods`         | `true`  | Check method names       |
+| `checkGlobalFunctions` | `false` | Check function names too |
+
+---
+
 ## PERCS31.NamingConventions.ValidPropertyName
 
 - **From:** PERCS31, new. It replaces `PSR2.Classes.PropertyDeclaration`.
@@ -284,7 +355,7 @@ The PSR-2 sniff read variables in a property hook's body, such as `$value` and `
 reported them. It also read a hook list as a second property, and only warned about a leading underscore, which is a
 MUST. This sniff skips hook bodies, reports an error, and checks a promoted constructor parameter too.
 
-Section 4.3 says "a single underscore", so a double one, as in `$__a`, passes, as it does on a method. The PSR-2
+Section 4.3 says "a single underscore", so a double one, as in `$__a`, passes. The PSR-2
 sniff's other checks are made elsewhere: visibility and `var` by
 [`MemberVisibility`](Classes.md#percs31classesmembervisibility), and modifier order, the space after the type, and several
 properties in a statement by Slevomat sniffs.

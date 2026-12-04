@@ -4,26 +4,27 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\NamingConventions;
 
+use PERCS31\Helpers\NamingHelper;
 use PERCS31\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Exceptions\RuntimeException;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\AbstractVariableSniff;
-use PHP_CodeSniffer\Util\Common;
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Requires variables and properties in lowerCamelCaps, with no leading underscore on a variable, and renames a local
+ * Requires variables and properties in camelCase, with no leading underscore on a variable, and renames a local
  * variable where that's safe.
  *
  * PER Coding Style 3.1 has no rule for variable names, so this is an extra rule. It replaces
- * Squiz.NamingConventions.ValidVariableName, which reports the same, with the same messages and codes, but has no fix:
- * - NotCamelCaps: a variable or parameter not in camel caps. Outside a class, a leading underscore counts against it.
- * - MemberNotCamelCaps: a property not in camel caps, ignoring a leading underscore, where it's declared or used.
- * - StringNotCamelCaps: a variable not in camel caps, in a double-quoted string or heredoc.
+ * Squiz.NamingConventions.ValidVariableName, which has no fix. A name is checked with NamingHelper::isCamelCase(), so
+ * it must start with a lower-case letter: Squiz also allowed a name to start with an acronym, as in `$HTTPCode`.
+ * - NotCamelCase: a variable or parameter not in camelCase. Outside a class, a leading underscore counts against it.
+ * - PropertyNotCamelCase: a property not in camelCase, ignoring a leading underscore, where it's declared or used.
+ * - StringNotCamelCase: a variable not in camelCase, in a double-quoted string or heredoc.
  *
  * Squiz's PublicHasUnderscore and PrivateNoUnderscore codes are gone, as Jumbo left them out. Squiz strips a leading
- * underscore inside a class before checking camel caps, as its own convention prefixes private members with one. So a
- * variable or parameter there with one, whose rest is camel caps, is a warning, as Underscore. A property's leading
+ * underscore inside a class before checking the case, as its own convention prefixes private members with one. So a
+ * variable or parameter there with one, whose rest is camelCase, is a warning, as Underscore. A property's leading
  * underscore is PERCS31.NamingConventions.ValidPropertyName's.
  *
  * A local variable is renamed throughout its function, as all its uses are there: `$user_name` becomes `$userName`,
@@ -44,9 +45,9 @@ class ValidVariableNameSniff extends AbstractVariableSniff
     /**
      * The error codes this sniff reports.
      */
-    public const string CODE_NOT_CAMEL_CAPS = 'NotCamelCaps';
-    public const string CODE_MEMBER_NOT_CAMEL_CAPS = 'MemberNotCamelCaps';
-    public const string CODE_STRING_NOT_CAMEL_CAPS = 'StringNotCamelCaps';
+    public const string CODE_NOT_CAMEL_CASE = 'NotCamelCase';
+    public const string CODE_PROPERTY_NOT_CAMEL_CASE = 'PropertyNotCamelCase';
+    public const string CODE_STRING_NOT_CAMEL_CASE = 'StringNotCamelCase';
     public const string CODE_UNDERSCORE = 'Underscore';
 
     /**
@@ -94,9 +95,9 @@ class ValidVariableNameSniff extends AbstractVariableSniff
         // A static property, as in MyClass::$_variable, whose visibility isn't known, so an underscore is ignored.
         $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($stackPtr - 1), null, true);
         if ($previous !== false && $tokens[$previous]['code'] === T_DOUBLE_COLON) {
-            if (!Common::isCamelCaps(self::stripUnderscore($varName), false, true, false)) {
-                $error = 'Member variable "%s" is not in valid camel caps format';
-                $phpcsFile->addError($error, $stackPtr, self::CODE_MEMBER_NOT_CAMEL_CAPS, [$content]);
+            if (!NamingHelper::isCamelCase(self::stripUnderscore($varName))) {
+                $error = 'Property name "%s" must be in camelCase';
+                $phpcsFile->addError($error, $stackPtr, self::CODE_PROPERTY_NOT_CAMEL_CASE, [$content]);
             }
 
             return;
@@ -104,13 +105,13 @@ class ValidVariableNameSniff extends AbstractVariableSniff
 
         $isInClass = $phpcsFile->hasCondition($stackPtr, Tokens::OO_SCOPE_TOKENS);
         $checked = ($isInClass && str_starts_with($varName, '_')) ? substr($varName, 1) : $varName;
-        if (!Common::isCamelCaps($checked, false, true, false)) {
-            $error = 'Variable "%s" is not in valid camel caps format';
-            self::report($phpcsFile, $stackPtr, $error, self::CODE_NOT_CAMEL_CAPS, $varName, false);
+        if (!NamingHelper::isCamelCase($checked)) {
+            $error = 'Variable name "%s" must be in camelCase';
+            self::report($phpcsFile, $stackPtr, $error, self::CODE_NOT_CAMEL_CASE, $varName, false);
             return;
         }
 
-        // Inside a class, a leading underscore whose rest is camel caps, which Squiz's convention allowed, on a
+        // Inside a class, a leading underscore whose rest is camelCase, which Squiz's convention allowed, on a
         // variable or a parameter that isn't promoted.
         $isPromoted = isset($tokens[$stackPtr]['nested_parenthesis'])
             && PropertyHookHelper::isPropertyVariable($phpcsFile, $stackPtr);
@@ -121,7 +122,7 @@ class ValidVariableNameSniff extends AbstractVariableSniff
     }
 
     /**
-     * Processes class member variables: a property not in camel caps, ignoring a leading underscore.
+     * Processes class member variables: a property not in camelCase, ignoring a leading underscore.
      *
      * @param File $phpcsFile The file where this token was found.
      * @param int $stackPtr The position where the token was found.
@@ -136,9 +137,9 @@ class ValidVariableNameSniff extends AbstractVariableSniff
         }
 
         $varName = ltrim((string) $phpcsFile->getTokens()[$stackPtr]['content'], '$');
-        if (!Common::isCamelCaps(ltrim($varName, '_'), false, true, false)) {
-            $error = 'Member variable "%s" is not in valid camel caps format';
-            $phpcsFile->addError($error, $stackPtr, self::CODE_MEMBER_NOT_CAMEL_CAPS, [$varName]);
+        if (!NamingHelper::isCamelCase(ltrim($varName, '_'))) {
+            $error = 'Property name "%s" must be in camelCase';
+            $phpcsFile->addError($error, $stackPtr, self::CODE_PROPERTY_NOT_CAMEL_CASE, [$varName]);
         }
     }
 
@@ -157,15 +158,15 @@ class ValidVariableNameSniff extends AbstractVariableSniff
         }
 
         foreach ($matches[1] as $varName) {
-            if (!isset(static::PHP_RESERVED_VARS[$varName]) && !Common::isCamelCaps($varName, false, true, false)) {
-                $error = 'Variable "%s" is not in valid camel caps format';
-                self::report($phpcsFile, $stackPtr, $error, self::CODE_STRING_NOT_CAMEL_CAPS, $varName, false);
+            if (!isset(static::PHP_RESERVED_VARS[$varName]) && !NamingHelper::isCamelCase($varName)) {
+                $error = 'Variable name "%s" must be in camelCase';
+                self::report($phpcsFile, $stackPtr, $error, self::CODE_STRING_NOT_CAMEL_CASE, $varName, false);
             }
         }
     }
 
     /**
-     * Report a property read through `->` or `?->` that isn't in camel caps, ignoring a leading underscore.
+     * Report a property read through `->` or `?->` that isn't in camelCase, ignoring a leading underscore.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the variable before the operator.
@@ -191,9 +192,9 @@ class ValidVariableNameSniff extends AbstractVariableSniff
         }
 
         $property = (string) $tokens[$name]['content'];
-        if (!Common::isCamelCaps(self::stripUnderscore($property), false, true, false)) {
-            $error = 'Member variable "%s" is not in valid camel caps format';
-            $phpcsFile->addError($error, $name, self::CODE_MEMBER_NOT_CAMEL_CAPS, [$property]);
+        if (!NamingHelper::isCamelCase(self::stripUnderscore($property))) {
+            $error = 'Property name "%s" must be in camelCase';
+            $phpcsFile->addError($error, $name, self::CODE_PROPERTY_NOT_CAMEL_CASE, [$property]);
         }
     }
 
@@ -216,8 +217,10 @@ class ValidVariableNameSniff extends AbstractVariableSniff
         string $varName,
         bool $isWarning,
     ): void {
-        $newName = self::toCamelCaps($varName);
-        $plan = ($newName === null) ? null : self::planRename($phpcsFile, $stackPtr, $varName, $newName);
+        $newName = NamingHelper::toCamelCase($varName);
+        $isValid = $newName !== null && $newName !== $varName && $newName !== 'this'
+            && !isset(static::PHP_RESERVED_VARS[$newName]);
+        $plan = $isValid ? self::planRename($phpcsFile, $stackPtr, $varName, $newName) : null;
         if ($plan === null) {
             $isWarning
                 ? $phpcsFile->addWarning($error, $stackPtr, $code, [$varName])
@@ -245,28 +248,6 @@ class ValidVariableNameSniff extends AbstractVariableSniff
         }
 
         $phpcsFile->fixer->endChangeset();
-    }
-
-    /**
-     * Work out a name in camel caps: no leading underscore, the parts between underscores joined, a part all in
-     * capitals in lower case, and the first letter in lower case.
-     *
-     * @param string $varName The name, without the `$`.
-     * @return ?string The new name, or null if there's none that's valid.
-     */
-    private static function toCamelCaps(string $varName): ?string
-    {
-        $parts = array_values(array_filter(explode('_', $varName), static fn(string $part): bool => $part !== ''));
-        $newName = '';
-        foreach ($parts as $index => $part) {
-            $part = (strtoupper($part) === $part) ? strtolower($part) : $part;
-            $newName .= ($index === 0) ? lcfirst($part) : ucfirst($part);
-        }
-
-        $isValid = $newName !== '' && $newName !== $varName && $newName !== 'this'
-            && !isset(static::PHP_RESERVED_VARS[$newName]) && Common::isCamelCaps($newName, false, true, false);
-
-        return $isValid ? $newName : null;
     }
 
     /**

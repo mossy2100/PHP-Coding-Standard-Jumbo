@@ -1,46 +1,17 @@
 # Jumbo: Naming Conventions
 
 The naming sniffs Jumbo adds to [PERCS31's](../PERCS31/NamingConventions.md), which all run in Jumbo too. PER Coding
-Style has no rule for the case of a function, variable, or property name, or for the characters in any name, so these
-are extra rules.
+Style has no rule for the case of a variable or property name, or for the characters in any name, so these are extra
+rules.
 
-Jumbo also changes one of PERCS31's sniffs. `PERCS31.NamingConventions.ValidConstantName` has `checkGlobalConstants` and
-`requireUpperSnakeCase` on, and its warning recommending PascalCase for an enum constant is turned off, as Jumbo prefers
-UPPER_CASE for every constant.
+Jumbo also changes two of PERCS31's sniffs:
+
+- `PERCS31.NamingConventions.ValidConstantName` has `checkGlobalConstants` on, and its warning recommending
+  PascalCase for an enum constant is turned off, as Jumbo prefers UPPER_CASE for every constant.
+- [`PERCS31.NamingConventions.ValidFunctionName`](../PERCS31/NamingConventions.md#percs31namingconventionsvalidfunctionname)
+  has `checkGlobalFunctions` on, so a function's name must be in camelCase, as a method's must.
 
 Back to [Jumbo](Index.md).
-
----
-
-## Squiz.NamingConventions.ValidFunctionName
-
-- **From:** PHP_CodeSniffer, Squiz standard
-- **Fixable:** no
-
-Requires a global function's name in camelCase, without a leading `__`, which is for magic methods. A method's name is
-checked by [`PSR1.Methods.CamelCapsMethodName`](../PERCS31/Functions.md#psr1methodscamelcapsmethodname).
-
-Jumbo only uses the two codes for a function, not the method codes, which require an underscore before a private
-method's name. The case check only allows ASCII, so it also rejects a name with non-ASCII or invisible characters.
-
-**Good:**
-
-```php
-function formatPrice(int $cents): string {}
-```
-
-**Bad:**
-
-```php
-function format_price(int $cents): string {}
-
-function __format(int $cents): string {}
-```
-
-**Codes:**
-
-- `NotCamelCaps`: a function name not in camelCase.
-- `DoubleUnderscore`: a function name starting with `__`.
 
 ---
 
@@ -76,14 +47,14 @@ namespace Vendor\Café;
 
 ## Jumbo.NamingConventions.ValidVariableName
 
-- **From:** Jumbo, a fork of `Squiz.NamingConventions.ValidVariableName`, from PHP_CodeSniffer, with the same messages
-  and codes
+- **From:** Jumbo, a fork of `Squiz.NamingConventions.ValidVariableName`, from PHP_CodeSniffer
 - **Fixable:** partly: a local variable, where it's safe
 
-Requires variables, parameters, and properties in lowerCamelCaps, with no leading underscore on a variable or parameter.
-The Squiz sniff has no fix, and strips a leading underscore inside a class before checking, because its convention
-prefixes private members with one. Its `PublicHasUnderscore` and `PrivateNoUnderscore` codes are gone, as they were
-Squiz's own convention.
+Requires variables, parameters, and properties in camelCase, with no leading underscore on a variable or parameter. A
+camelCase name starts with a lower-case letter, then has only letters and digits, so `$count` passes, and `$HTTPCode`
+doesn't. The Squiz sniff allows a name that starts with an acronym, has no fix, and strips a leading underscore inside a
+class before checking, because its convention prefixes private members with one. Its `PublicHasUnderscore` and
+`PrivateNoUnderscore` codes are gone, as they were Squiz's own convention.
 
 ### Which Sniff Checks Each Name
 
@@ -104,9 +75,10 @@ An acronym in any of these names, such as `$userID`, gets a warning from
 
 ### The Fix
 
-A local variable is renamed throughout its function, as all its uses are there. `$user_name` becomes `$userName`,
-`$HTTP_CODE` becomes `$httpCode`, and `$_local` becomes `$local`. The rename covers the variable in strings, heredocs,
-and `@var` tags. It's done only when:
+A local variable is renamed throughout its function, as all its uses are there. The new name is made from its words,
+each in lower case, and each after the first with a capital: `$user_name` becomes `$userName`, `$HTTP_CODE` and
+`$HTTPCode` become `$httpCode`, `$equinox_TT` becomes `$equinoxTt`, and `$_local` becomes `$local`. The rename covers
+the variable in strings, heredocs, and `@var` tags. It's done only when:
 
 - It isn't a parameter, as a caller may pass it by name, nor a closure's `use` variable, a property, a global, or a
   `static` variable, and it isn't at file scope, where other files can see it.
@@ -185,7 +157,7 @@ final class Order
 
 **Codes:**
 
-- `NotCamelCaps`: a variable or parameter not in camel caps. Outside a class, a leading underscore counts.
-- `MemberNotCamelCaps`: a property not in camel caps, ignoring a leading underscore, declared or read.
-- `StringNotCamelCaps`: a variable not in camel caps, in a double-quoted string or heredoc.
+- `NotCamelCase`: a variable or parameter not in camelCase. Outside a class, a leading underscore counts.
+- `PropertyNotCamelCase`: a property not in camelCase, ignoring a leading underscore, declared or read.
+- `StringNotCamelCase`: a variable not in camelCase, in a double-quoted string or heredoc.
 - `Underscore`: a warning for a leading underscore on a variable or parameter in a class.

@@ -11,34 +11,6 @@ Back to [PERCS31](Index.md).
 
 ---
 
-## PSR1.Methods.CamelCapsMethodName
-
-- **From:** PHP_CodeSniffer, PSR-1 standard
-- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which
-  requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "Method names MUST be declared in `camelCase`"
-- **Fixable:** no, as renaming a method breaks the code that calls it
-
-Requires a method's name in camelCase. A magic method, such as `__construct()`, is allowed. Other naming rules are on
-[Naming Conventions](NamingConventions.md).
-
-**Good:**
-
-```php
-public function getName(): string {}
-```
-
-**Bad:**
-
-```php
-public function get_name(): string {}
-```
-
-**Codes:**
-
-- `NotCamelCaps`: a method name not in camelCase.
-
----
-
 ## PSR2.Methods.FunctionClosingBrace
 
 - **From:** PHP_CodeSniffer, PSR-2 standard
@@ -76,14 +48,12 @@ function greet(): string
 ## PSR2.Methods.MethodDeclaration
 
 - **From:** PHP_CodeSniffer, PSR-2 standard
-- **PER-CS:** [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "Method
-  names MUST NOT be prefixed with a single underscore", and
-  [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): `abstract` or `final` before
-  the visibility, and `static` after it
-- **Fixable:** yes, apart from the underscore, as renaming a method breaks the code that calls it
+- **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): `abstract` or
+  `final` before the visibility, and `static` after it
+- **Fixable:** yes
 
-Disallows a leading underscore on a method's name, and requires a method's modifiers in the order section 4.6 sets.
-PSR-12 makes the underscore an error, not PSR-2's warning.
+Requires a method's modifiers in the order section 4.6 sets. Its `Underscore` code is replaced by
+[`PERCS31.NamingConventions.ValidFunctionName`](NamingConventions.md#percs31namingconventionsvalidfunctionname).
 
 **Good:**
 
@@ -97,13 +67,10 @@ final public static function make(): static {}
 public final function make(): static {}
 
 static public function create(): static {}
-
-private function _hidden(): void {}
 ```
 
 **Codes:**
 
-- `Underscore`: a method name that starts with `_`.
 - `AbstractAfterVisibility` and `FinalAfterVisibility`: `abstract` or `final` after the visibility.
 - `StaticBeforeVisibility`: `static` before the visibility.
 

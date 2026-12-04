@@ -20,9 +20,10 @@ use PHPCSUtils\Utils\Variables;
  * `getHttpClient`, not `getHTTPClient`. This sniff checks a class, interface, trait, enum, enum case, enum constant,
  * namespace, function, method, property, parameter, variable, global constant, import alias or trait alias.
  *
- * NamingHelper splits each name into words. An acronym is a word of two or more capitals, so `HTTPClient`, `parseURL`,
- * `getID`, `getURLs` and `IHeartAI` are all reported. A single capital is an initial, not an acronym, so `ClassA`,
- * `EDayOfWeek`, `getX`, `getIDs` and `whenXIs` aren't.
+ * NamingHelper splits each name into words, with digits in the word before them. An acronym is a word with no
+ * lower-case letter and at least two capitals, so `HTTPClient`, `parseURL`, `getID`, `getURLs`, `IHeartAI`, `HTTP2` and
+ * `isB2B` are all reported. A single capital, with or without digits, is an initial, not an acronym, so `ClassA`,
+ * `EDayOfWeek`, `getX`, `getIDs`, `whenXIs` and `sizeA1` aren't.
  *
  * It doesn't check:
  * - A constant with no lower-case letter, such as `HTTP_OK` or `ID`. It's in UPPER_CASE, which is how a constant is
@@ -109,9 +110,9 @@ class AcronymCasingSniff implements Sniff
             $name = end($parts);
         }
 
-        // A constant with no lower-case letter is in UPPER_CASE, which is how a constant is written, so it has no
-        // acronym to write like a word. Any other name is checked.
-        if (self::isConstant($phpcsFile, $stackPtr) && strtoupper($name) === $name) {
+        // A constant in upper case, wherever its underscores are, is written as a constant is, so it has no acronym to
+        // write like a word. Any other name is checked.
+        if (self::isConstant($phpcsFile, $stackPtr) && NamingHelper::isUpperCase($name)) {
             return;
         }
 

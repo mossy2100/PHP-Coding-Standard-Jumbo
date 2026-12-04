@@ -19,12 +19,12 @@ class ValidVariableNameUnitTest extends AbstractSniffTestCase
     protected function getErrorList(): array
     {
         return [
-            // Outside a class, a leading underscore isn't camel caps: a variable, a parameter, and a renamed local.
+            // Outside a class, a leading underscore isn't camelCase: a variable, a parameter, and a renamed local.
             5 => 1,
             7 => 1,
             9 => 1,
             10 => 2,
-            // Inside a class, the rest of the name isn't camel caps either. The first two are renamed.
+            // Inside a class, the rest of the name isn't camelCase either. The first two are renamed.
             47 => 1,
             48 => 1,
             49 => 1,
@@ -52,6 +52,11 @@ class ValidVariableNameUnitTest extends AbstractSniffTestCase
             // Properties: declared, read, and read statically.
             114 => 1,
             118 => 2,
+            // A name starting with an acronym, an all-capitals name, and an all-capitals part, all renamed.
+            125 => 1,
+            126 => 1,
+            127 => 1,
+            129 => 3,
         ];
     }
 

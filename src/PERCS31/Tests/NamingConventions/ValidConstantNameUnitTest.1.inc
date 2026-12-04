@@ -100,15 +100,15 @@ enum HoldsClosure
     public const Lookup = ['a' => 1, 'b' => [2, 3]], Other = self::A;
 }
 
-// With requireUpperSnakeCase on, a constant in upper case must be in strict UPPER_SNAKE_CASE.
-// phpcs:set PERCS31.NamingConventions.ValidConstantName requireUpperSnakeCase true
+// No underscore that separates nothing: global constants, with checkGlobalConstants on.
+
 // phpcs:set PERCS31.NamingConventions.ValidConstantName checkGlobalConstants true
 const STRICT_VALID = 1;
 const HTTP_2 = 2;
 const __DOUBLE_LEADING = 3;
 const TWO__WORDS = 4;
 const TRAILING_ = 5;
-const _SINGLE_LEADING = 6; // The Underscore check only.
+const _SINGLE_LEADING = 6;
 define('_DEFINED_LEADING', 7);
 define('DEFINED__TWO', 8);
 define('DEFINED_VALID', 9);
@@ -119,6 +119,12 @@ class StrictClass
     public const __DOUBLE = 2;
     public const TWO__WORDS = 3, TRAILING_ = 4;
     public const lower_case = 5; // The case error only.
+    public const _A__B_ = 6;
+    public const A__B__C = 7;
+    public const TRAILING__ = 8;
+    public const _ = 9;
+    public const __ = 10;
+    public const max__size = 11;
 }
 
 enum StrictEnum
@@ -130,4 +136,34 @@ enum StrictEnum
     public const UPPER__NAME = 3;
 }
 // phpcs:set PERCS31.NamingConventions.ValidConstantName checkGlobalConstants false
-// phpcs:set PERCS31.NamingConventions.ValidConstantName requireUpperSnakeCase false
+
+// Class constants are checked without it.
+class DefaultClass
+{
+    public const TWO__WORDS = 1;
+}
+
+// A letter outside ASCII is not upper case, though strtoupper() leaves it alone, and nor is a name with no letter.
+// phpcs:set PERCS31.NamingConventions.ValidConstantName checkGlobalConstants true
+const CONST_É = 1;
+const __ = 2;
+// phpcs:set PERCS31.NamingConventions.ValidConstantName checkGlobalConstants false
+
+// Only ASCII capitals are upper case. Every name in a list is checked. A name of only underscores and digits, or with
+// a capital after a leading underscore, only gets LeadingUnderscore.
+class CaseClass
+{
+    public const IS_CAFÉ = 1;
+    public const IS_CAFé = 2;
+    public const VALID = 3, lowerSecond = 4;
+    public const _2A = 5;
+    public const _2 = 6;
+}
+
+enum CaseEnum
+{
+    case A;
+
+    public const _ = 1;
+    public const _Pascal = 2;
+}

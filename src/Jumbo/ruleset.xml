@@ -274,12 +274,11 @@
         <exclude name="Universal.CodeAnalysis.StaticInFinalClass.ReturnType"/>
     </rule>
 
-    <!-- Global constants in UPPER_CASE too, with no leading underscore, and every constant in upper case in strict
-         UPPER_SNAKE_CASE, none of which PER requires -->
+    <!-- Global constants in UPPER_CASE too, with no leading, trailing or doubled underscores, which PER doesn't
+         require -->
     <rule ref="PERCS31.NamingConventions.ValidConstantName">
         <properties>
             <property name="checkGlobalConstants" value="true"/>
-            <property name="requireUpperSnakeCase" value="true"/>
         </properties>
     </rule>
 
@@ -357,9 +356,12 @@
         </properties>
     </rule>
 
-    <!-- A global function's name in camelCase, without a leading __. A method's name is checked by PSR1. -->
-    <rule ref="Squiz.NamingConventions.ValidFunctionName.NotCamelCaps"/>
-    <rule ref="Squiz.NamingConventions.ValidFunctionName.DoubleUnderscore"/>
+    <!-- A function's name in camelCase, with no underscores, as a method's must be -->
+    <rule ref="PERCS31.NamingConventions.ValidFunctionName">
+        <properties>
+            <property name="checkGlobalFunctions" value="true"/>
+        </properties>
+    </rule>
 
     <!-- A native function's name in lower case, and no function declared inside another -->
     <rule ref="Squiz.PHP.LowercasePHPFunctions"/>
@@ -732,7 +734,7 @@
 
     <!-- ====== VARIABLES (NOT IN PER) ====== -->
 
-    <!-- Variables and properties in lowerCamelCaps, and a warning for a leading underscore on a variable or parameter
+    <!-- Variables and properties in camelCase, and a warning for a leading underscore on a variable or parameter
          in a class, with a local variable renamed where that's safe. Replaces
          Squiz.NamingConventions.ValidVariableName, which has no fix, and allows the underscore in a class. -->
     <rule ref="Jumbo.NamingConventions.ValidVariableName"/>

@@ -31,21 +31,84 @@ class NamingHelper
     }
 
     /**
+     * Check whether a name is in camelCase.
+     *
+     * PSR-1 says "Method names MUST be declared in `camelCase`", without defining it. A camelCase name starts with a
+     * lower-case letter, and has only letters and digits, so it has no underscores. A name of one word, such as
+     * `count`, has no capitals, and passes. An acronym, as in `getHTTP`, passes too, and is left to AcronymCasing.
+     *
+     * @param string $name The name.
+     * @return bool True if it starts with a lower-case letter, and has only letters and digits.
+     */
+    public static function isCamelCase(string $name): bool
+    {
+        return preg_match('/^[a-z][A-Za-z0-9]*$/', $name) === 1;
+    }
+
+    /**
+     * Check whether a name is in upper case: only capitals, digits and underscores, with at least one capital.
+     *
+     * The underscores can go anywhere, so `__HIDDEN` and `TWO__WORDS` pass. isUpperSnakeCase() is the strict version.
+     * Only ASCII letters count, so `CONST_É` isn't in upper case, though strtoupper() leaves it unchanged. A name with
+     * no letter, such as `_`, isn't either.
+     *
+     * @param string $name The name.
+     * @return bool True if it is.
+     */
+    public static function isUpperCase(string $name): bool
+    {
+        return preg_match('/^[A-Z0-9_]+$/', $name) === 1 && preg_match('/[A-Z]/', $name) === 1;
+    }
+
+    /**
+     * Check whether a name is in UPPER_SNAKE_CASE: words of capitals and digits, joined by single underscores.
+     *
+     * PSR-1 says "Class constants MUST be declared in all upper case with underscore separators". A separator only goes
+     * between two words, so `_HIDDEN`, `TWO__WORDS` and `TRAILING_` fail. A name of one word, such as `MAX` or `A`,
+     * passes.
+     *
+     * @param string $name The name.
+     * @return bool True if it starts with a capital, and has only capitals, digits and single underscores between them.
+     */
+    public static function isUpperSnakeCase(string $name): bool
+    {
+        return preg_match('/^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/', $name) === 1;
+    }
+
+    /**
+     * Work out a name in camelCase, from the words splitWords() finds: each in lower case, and each after the first
+     * starting with a capital. So `user_name` becomes `userName`, `HTTP_CODE` and `HTTPCode` `httpCode`, `equinox_TT`
+     * `equinoxTt`, `B2B` `b2b`, and `_local` `local`.
+     *
+     * @param string $name The name, which can include underscores or a variable's `$`.
+     * @return ?string The name in camelCase, or null if there's none, as for `_` or `prix_café`.
+     */
+    public static function toCamelCase(string $name): ?string
+    {
+        $newName = '';
+        foreach (self::splitWords($name) as $index => $word) {
+            $word = strtolower($word);
+            $newName .= ($index === 0) ? $word : ucfirst($word);
+        }
+
+        return self::isCamelCase($newName) ? $newName : null;
+    }
+
+    /**
      * Check whether a name has an acronym in capitals.
      *
-     * An acronym is a word of two or more capitals, as splitWords() finds them, so `AICodingStandard` and `IHeartAI`
-     * each have one. A single capital is an initial, not an acronym, as in `ClassA`, `EDayOfWeek` or `B2B`.
+     * An acronym is a word, as splitWords() finds them, with no lower-case letter and at least two capitals, so
+     * `AICodingStandard`, `IHeartAI`, `HTTP2Client` and `B2BOrder` each have one. A single capital, with or without
+     * digits, is an initial, not an acronym, as in `ClassA`, `EDayOfWeek`, `sizeA1` or `V8Engine`.
      *
      * @param string $name The name, which can include underscores or a variable's `$`.
      * @return bool True if it has one.
      */
     public static function hasAcronym(string $name): bool
     {
-        foreach (explode('_', ltrim($name, '$')) as $part) {
-            foreach (self::splitWords($part) as $word) {
-                if (strlen($word) >= 2 && ctype_upper($word)) {
-                    return true;
-                }
+        foreach (self::splitWords($name) as $word) {
+            if (preg_match('/[a-z]/', $word) === 0 && preg_match_all('/[A-Z]/', $word) >= 2) {
+                return true;
             }
         }
 
@@ -53,16 +116,17 @@ class NamingHelper
     }
 
     /**
-     * Split a name with no underscores into words, working back from its last character.
+     * Split a name into words. A variable's `$` is ignored, and underscores separate parts, each split on its own,
+     * working back from its last character:
+     * - Digits at the end of a word belong to it.
      *
-     * The last character decides what the word is:
-     * - A digit: the word is the run of digits it ends.
-     * - An upper-case letter: the word is the run of capitals it ends.
-     * - A lower-case letter: the word goes back to the capital that starts it, which is included, or to a digit, which
-     *   isn't.
+     * - Before them, a capital: the word is the run of capitals it ends, with any digits among them.
+     * - Before them, a lower-case letter: the word goes back to the capital that starts it, which is included, or to a
+     *   digit, which isn't, as it belongs to the word before.
+     * - Digits at the start of a part have no word before them, so they belong to the word after.
      *
-     * So `HTTPClient` is `HTTP` and `Client`, `HTTP2Supported` is `HTTP`, `2` and `Supported`, `getIDs` is `get`, `I`
-     * and `Ds`, and `B2B` is `B`, `2` and `B`.
+     * So `HTTPClient` is `HTTP` and `Client`, `HTTP2Supported` is `HTTP2` and `Supported`, `getIDs` is `get`, `I` and
+     * `Ds`, `B2B` is `B2B`, `utf8Encode` is `utf8` and `Encode`, and `user_2fa` is `user` and `2fa`.
      *
      * @param string $name The name.
      * @return list<string> The words, in order.
@@ -70,33 +134,78 @@ class NamingHelper
     public static function splitWords(string $name): array
     {
         $words = [];
-        $end = strlen($name);
+        foreach (explode('_', ltrim($name, '$')) as $part) {
+            if ($part !== '') {
+                array_push($words, ...self::splitPart($part));
+            }
+        }
+
+        return $words;
+    }
+
+    /**
+     * Split a part of a name, with no underscores, into words, as splitWords() describes.
+     *
+     * @param string $part The part.
+     * @return list<string> The words, in order.
+     */
+    private static function splitPart(string $part): array
+    {
+        $words = [];
+        $end = strlen($part);
         while ($end > 0) {
-            $start = ($end - 1);
-            if (ctype_digit($name[$start])) {
-                while ($start > 0 && ctype_digit($name[($start - 1)])) {
+            $start = $end;
+            while ($start > 0 && self::isDigit($part[($start - 1)])) {
+                $start--;
+            }
+
+            if ($start > 0 && self::isCapital($part[($start - 1)])) {
+                while ($start > 0 && (self::isCapital($part[($start - 1)]) || self::isDigit($part[($start - 1)]))) {
                     $start--;
                 }
-            } elseif (ctype_upper($name[$start])) {
-                while ($start > 0 && ctype_upper($name[($start - 1)])) {
-                    $start--;
-                }
-            } else {
-                while ($start > 0 && !ctype_upper($name[($start - 1)]) && !ctype_digit($name[($start - 1)])) {
+            } elseif ($start > 0) {
+                while ($start > 0 && !self::isCapital($part[($start - 1)]) && !self::isDigit($part[($start - 1)])) {
                     $start--;
                 }
 
                 // The capital that starts the word belongs to it.
-                if ($start > 0 && ctype_upper($name[($start - 1)])) {
+                if ($start > 0 && self::isCapital($part[($start - 1)])) {
                     $start--;
                 }
+            } elseif ($words !== []) {
+                // Digits at the start of the part belong to the word after them.
+                $words[0] = substr($part, 0, $end) . $words[0];
+                break;
             }
 
-            array_unshift($words, substr($name, $start, ($end - $start)));
+            array_unshift($words, substr($part, $start, ($end - $start)));
             $end = $start;
         }
 
         return $words;
+    }
+
+    /**
+     * Check whether a character is an ASCII capital. ctype_upper() can depend on the locale, and take a byte of a
+     * character outside ASCII as one.
+     *
+     * @param string $char The character.
+     * @return bool True if it is.
+     */
+    private static function isCapital(string $char): bool
+    {
+        return $char >= 'A' && $char <= 'Z';
+    }
+
+    /**
+     * Check whether a character is an ASCII digit.
+     *
+     * @param string $char The character.
+     * @return bool True if it is.
+     */
+    private static function isDigit(string $char): bool
+    {
+        return $char >= '0' && $char <= '9';
     }
 
     /**

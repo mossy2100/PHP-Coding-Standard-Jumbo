@@ -1,6 +1,6 @@
 <?php
 
-// === OUTSIDE A CLASS: a leading underscore isn't camel caps ===
+// === OUTSIDE A CLASS: a leading underscore isn't camelCase ===
 
 $_globalVar = 1;
 
@@ -43,7 +43,7 @@ class Example
         foreach ([1] as $_item) {
         }
 
-        // Not camel caps, as the rest of the name isn't either.
+        // Not camelCase, as the rest of the name isn't either.
         $_snake_case = 1;
         $__double = 1;
         $_ = 1;
@@ -117,4 +117,14 @@ class Props
     {
         return $other->item_count + self::$total_count;
     }
+}
+
+// A name must start with a lower-case letter, so not with an acronym. An acronym is written like a word.
+function acronyms(): int
+{
+    $HTTPCode = 1;
+    $URL = 2;
+    $equinox_TT = 3;
+
+    return $HTTPCode + $URL + $equinox_TT;
 }

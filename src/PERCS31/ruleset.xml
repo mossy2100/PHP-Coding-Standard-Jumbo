@@ -32,6 +32,10 @@
         <exclude name="Generic.NamingConventions.UpperCaseConstantName"/>
         <!-- Replaced, as a name with no lower-case letter isn't PascalCase (2.1) -->
         <exclude name="Squiz.Classes.ValidClassName"/>
+        <!-- Replaced by PERCS31.NamingConventions.ValidFunctionName, as both strip leading underscores before checking,
+             so ___a() passed. camelCase has no underscores, so it covers the single leading one too (PSR-1, 4.4). -->
+        <exclude name="PSR1.Methods.CamelCapsMethodName"/>
+        <exclude name="PSR2.Methods.MethodDeclaration.Underscore"/>
         <!-- Replaced by a PERCS31 version that allows <?php declare(strict_types=1) ?> on the first line of a file with
              markup (3) -->
         <exclude name="PSR12.Files.FileHeader"/>
@@ -207,6 +211,9 @@
     <!-- Classes, interfaces, traits and enums in PascalCase, which needs a lower-case letter (PSR-1, 2.1, 4) -->
     <rule ref="PERCS31.NamingConventions.ValidClassName"/>
 
+    <!-- Methods in camelCase, with no underscores, apart from magic methods (PSR-1, 2.1, 4.4) -->
+    <rule ref="PERCS31.NamingConventions.ValidFunctionName"/>
+
     <!-- ====== TYPES (2.5) ====== -->
 
     <!-- The canonical spelling of a type in a cast, a declaration or a doc comment: bool, int, float and string, not
@@ -341,8 +348,8 @@
          keyword (9). -->
     <rule ref="PERCS31.Classes.ConstantDeclaration"/>
 
-    <!-- Class constants in UPPER_CASE (PSR-1), except in an enum, where a warning recommends PascalCase (9), and no
-         leading underscore on a constant (4.3) -->
+    <!-- Class constants in UPPER_CASE with underscore separators, so no leading, trailing or doubled underscores
+         (PSR-1, 4.3), except in an enum, where a warning recommends PascalCase (9) -->
     <rule ref="PERCS31.NamingConventions.ValidConstantName"/>
 
     <!-- One property per statement (4.3) -->

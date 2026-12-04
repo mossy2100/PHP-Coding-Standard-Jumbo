@@ -33,7 +33,7 @@ final class Invalid
 
     protected const _PROTECTED = 2;
 
-    private const string __DOUBLE = 'x'; // Passes: a double underscore isn't a single one.
+    private const string __DOUBLE = 'x'; // LeadingUnderscore only.
 
     public const A = 1, _B = 2;
 }

@@ -26,12 +26,15 @@ class ValidConstantNameUnitTest extends AbstractSniffTestCase
                 32 => 1,
                 // Untyped protected class constant.
                 34 => 1,
+                // A double one.
+                36 => 1,
                 // The second constant in a statement.
                 38 => 1,
                 // Interface constant.
                 43 => 1,
-                // A global constant, with checkGlobalConstants on.
+                // Global constants, with checkGlobalConstants on.
                 61 => 1,
+                62 => 1,
             ];
         }
 
@@ -50,8 +53,8 @@ class ValidConstantNameUnitTest extends AbstractSniffTestCase
             80 => 1,
             // The second constant in a statement declaring several.
             87 => 1,
-            // With requireUpperSnakeCase: global constants with a double leading underscore, a double underscore
-            // between words, and a trailing one, a single leading underscore, and the same from define().
+            // Global constants with a double leading underscore, a double underscore between words, a trailing one,
+            // and a single leading one, and the same from define(), with checkGlobalConstants on.
             108 => 1,
             109 => 1,
             110 => 1,
@@ -62,8 +65,30 @@ class ValidConstantNameUnitTest extends AbstractSniffTestCase
             119 => 1,
             120 => 2,
             121 => 1,
-            // An enum constant in upper case that isn't in strict UPPER_SNAKE_CASE.
-            130 => 1,
+            // All three; a double underscore twice, reported once; a double trailing one; underscores alone; and a
+            // name in lower case with a double underscore, which gets the case error too.
+            122 => 3,
+            123 => 1,
+            124 => 1,
+            125 => 1,
+            126 => 1,
+            127 => 2,
+            // An enum constant in upper case with a double underscore.
+            136 => 1,
+            // A class constant, with checkGlobalConstants off.
+            143 => 1,
+            // A global constant with a letter outside ASCII, and one of only underscores, which gets LeadingUnderscore.
+            148 => 1,
+            149 => 1,
+            // Class constants with a letter outside ASCII, the second name in a list, and underscores and digits.
+            156 => 1,
+            157 => 1,
+            158 => 1,
+            159 => 1,
+            160 => 1,
+            // An enum constant of only an underscore, and one with a leading underscore and a lower-case letter.
+            167 => 1,
+            168 => 2,
         ];
     }
 
@@ -85,9 +110,10 @@ class ValidConstantNameUnitTest extends AbstractSniffTestCase
             51 => 1,
             52 => 1,
             53 => 1,
-            // Enum constants in upper case, with requireUpperSnakeCase on.
-            129 => 1,
-            130 => 1,
+            // Enum constants in upper case.
+            135 => 1,
+            136 => 1,
+            167 => 1,
         ];
     }
 }

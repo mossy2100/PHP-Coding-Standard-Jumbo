@@ -224,11 +224,6 @@ class InheritedRulesUnitTest extends TestCase
         ],
         'a parameter with a default value before one without'
             => ["<?php\n\nfunction a(\$b = 1, \$c): void {}\n", 'PEAR.Functions.ValidDefaultValue.NotAtEnd', 'error'],
-        'a method name in snake case' => [
-            "<?php\n\nclass A\n{\n    public function do_it(): void {}\n}\n",
-            'PSR1.Methods.CamelCapsMethodName.NotCamelCaps',
-            'error',
-        ],
         'else if as two words' => [
             "<?php\n\nif (\$a) {\n    run();\n} else if (\$b) {\n    stop();\n}\n",
             'PSR2.ControlStructures.ElseIfDeclaration.NotAllowed',
@@ -244,11 +239,6 @@ class InheritedRulesUnitTest extends TestCase
         'static before the visibility of a method' => [
             "<?php\n\nclass A\n{\n    static public function b(): void {}\n}\n",
             'PSR2.Methods.MethodDeclaration.StaticBeforeVisibility',
-            'error',
-        ],
-        'a method name with a leading underscore' => [
-            "<?php\n\nclass A\n{\n    private function _b(): void {}\n}\n",
-            'PSR2.Methods.MethodDeclaration.Underscore',
             'error',
         ],
         'no space after an anonymous class\'s keyword' => [
