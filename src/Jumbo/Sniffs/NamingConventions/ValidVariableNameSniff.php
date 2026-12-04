@@ -6,26 +6,27 @@ namespace Jumbo\Sniffs\NamingConventions;
 
 use PERCS31\Helpers\NamingHelper;
 use PERCS31\Helpers\PropertyHookHelper;
-use PHP_CodeSniffer\Exceptions\RuntimeException;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\AbstractVariableSniff;
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Requires variables and properties in camelCase, with no leading underscore on a variable, and renames a local
- * variable where that's safe.
+ * Requires variables and parameters in camelCase, with no leading underscore, and renames a local variable where that's
+ * safe.
  *
  * PER Coding Style 3.1 has no rule for variable names, so this is an extra rule. It replaces
  * Squiz.NamingConventions.ValidVariableName, which has no fix. A name is checked with NamingHelper::isCamelCase(), so
  * it must start with a lower-case letter: Squiz also allowed a name to start with an acronym, as in `$HTTPCode`.
- * - NotCamelCase: a variable or parameter not in camelCase. Outside a class, a leading underscore counts against it.
- * - PropertyNotCamelCase: a property not in camelCase, ignoring a leading underscore, where it's declared or used.
+ * - NotCamelCase: a variable or parameter not in camelCase, including a property hook's. Outside a class, a leading
+ *   underscore counts against it.
  * - StringNotCamelCase: a variable not in camelCase, in a double-quoted string or heredoc.
+ *
+ * A property, including a promoted parameter, is PERCS31.NamingConventions.ValidPropertyName's, with checkCamelCase on,
+ * as in Jumbo. A property that's only used, as in `$this->count` or `self::$count`, isn't checked.
  *
  * Squiz's PublicHasUnderscore and PrivateNoUnderscore codes are gone, as Jumbo left them out. Squiz strips a leading
  * underscore inside a class before checking the case, as its own convention prefixes private members with one. So a
- * variable or parameter there with one, whose rest is camelCase, is a warning, as Underscore. A property's leading
- * underscore is PERCS31.NamingConventions.ValidPropertyName's.
+ * variable or parameter there with one, whose rest is camelCase, is a warning, as Underscore.
  *
  * A local variable is renamed throughout its function, as all its uses are there: `$user_name` becomes `$userName`,
  * `$HTTP_CODE` becomes `$httpCode`, and `$_local` becomes `$local`. All of these must hold:
@@ -46,7 +47,6 @@ class ValidVariableNameSniff extends AbstractVariableSniff
      * The error codes this sniff reports.
      */
     public const string CODE_NOT_CAMEL_CASE = 'NotCamelCase';
-    public const string CODE_PROPERTY_NOT_CAMEL_CASE = 'PropertyNotCamelCase';
     public const string CODE_STRING_NOT_CAMEL_CASE = 'StringNotCamelCase';
     public const string CODE_UNDERSCORE = 'Underscore';
 
@@ -76,7 +76,8 @@ class ValidVariableNameSniff extends AbstractVariableSniff
     ];
 
     /**
-     * Processes normal variables: a local variable, a parameter, a property read, or a static property.
+     * Processes normal variables: a local variable or a parameter. A static property, or a promoted parameter, which is
+     * a property, isn't checked here.
      *
      * @param File $phpcsFile The file where this token was found.
      * @param int $stackPtr The position where the token was found.
@@ -90,16 +91,11 @@ class ValidVariableNameSniff extends AbstractVariableSniff
             return;
         }
 
-        self::checkPropertyRead($phpcsFile, $stackPtr);
-
-        // A static property, as in MyClass::$_variable, whose visibility isn't known, so an underscore is ignored.
         $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($stackPtr - 1), null, true);
-        if ($previous !== false && $tokens[$previous]['code'] === T_DOUBLE_COLON) {
-            if (!NamingHelper::isCamelCase(self::stripUnderscore($varName))) {
-                $error = 'Property name "%s" must be in camelCase';
-                $phpcsFile->addError($error, $stackPtr, self::CODE_PROPERTY_NOT_CAMEL_CASE, [$content]);
-            }
-
+        $isStaticProperty = $previous !== false && $tokens[$previous]['code'] === T_DOUBLE_COLON;
+        $isPromoted = isset($tokens[$stackPtr]['nested_parenthesis'])
+            && PropertyHookHelper::isPropertyVariable($phpcsFile, $stackPtr);
+        if ($isStaticProperty || $isPromoted) {
             return;
         }
 
@@ -111,35 +107,24 @@ class ValidVariableNameSniff extends AbstractVariableSniff
             return;
         }
 
-        // Inside a class, a leading underscore whose rest is camelCase, which Squiz's convention allowed, on a
-        // variable or a parameter that isn't promoted.
-        $isPromoted = isset($tokens[$stackPtr]['nested_parenthesis'])
-            && PropertyHookHelper::isPropertyVariable($phpcsFile, $stackPtr);
-        if ($isInClass && str_starts_with($varName, '_') && !$isPromoted) {
+        // Inside a class, a leading underscore whose rest is camelCase, which Squiz's convention allowed.
+        if ($isInClass && str_starts_with($varName, '_')) {
             $error = 'Variable "%s" should not be prefixed with an underscore';
             self::report($phpcsFile, $stackPtr, $error, self::CODE_UNDERSCORE, $varName, true);
         }
     }
 
     /**
-     * Processes class member variables: a property not in camelCase, ignoring a leading underscore.
+     * Processes class member variables. A property is PERCS31.NamingConventions.ValidPropertyName's, but a property
+     * hook's parameter or local variable is checked as a variable.
      *
      * @param File $phpcsFile The file where this token was found.
      * @param int $stackPtr The position where the token was found.
      */
     protected function processMemberVar(File $phpcsFile, int $stackPtr): void
     {
-        try {
-            $phpcsFile->getMemberProperties($stackPtr);
-        } catch (RuntimeException) {
-            // A property in an enum is a parse error.
-            return;
-        }
-
-        $varName = ltrim((string) $phpcsFile->getTokens()[$stackPtr]['content'], '$');
-        if (!NamingHelper::isCamelCase(ltrim($varName, '_'))) {
-            $error = 'Property name "%s" must be in camelCase';
-            $phpcsFile->addError($error, $stackPtr, self::CODE_PROPERTY_NOT_CAMEL_CASE, [$varName]);
+        if (PropertyHookHelper::isInsidePropertyHook($phpcsFile, $stackPtr)) {
+            $this->processVariable($phpcsFile, $stackPtr);
         }
     }
 
@@ -162,39 +147,6 @@ class ValidVariableNameSniff extends AbstractVariableSniff
                 $error = 'Variable name "%s" must be in camelCase';
                 self::report($phpcsFile, $stackPtr, $error, self::CODE_STRING_NOT_CAMEL_CASE, $varName, false);
             }
-        }
-    }
-
-    /**
-     * Report a property read through `->` or `?->` that isn't in camelCase, ignoring a leading underscore.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the variable before the operator.
-     */
-    private static function checkPropertyRead(File $phpcsFile, int $stackPtr): void
-    {
-        $tokens = $phpcsFile->getTokens();
-        $operator = $phpcsFile->findNext(T_WHITESPACE, ($stackPtr + 1), null, true);
-        if (
-            $operator === false
-            || !in_array($tokens[$operator]['code'], [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR], true)
-        ) {
-            return;
-        }
-
-        $name = $phpcsFile->findNext(T_WHITESPACE, ($operator + 1), null, true);
-        $after = ($name === false) ? false : $phpcsFile->findNext(T_WHITESPACE, ($name + 1), null, true);
-        if (
-            $name === false || $tokens[$name]['code'] !== T_STRING
-            || ($after !== false && $tokens[$after]['code'] === T_OPEN_PARENTHESIS)
-        ) {
-            return;
-        }
-
-        $property = (string) $tokens[$name]['content'];
-        if (!NamingHelper::isCamelCase(self::stripUnderscore($property))) {
-            $error = 'Property name "%s" must be in camelCase';
-            $phpcsFile->addError($error, $name, self::CODE_PROPERTY_NOT_CAMEL_CASE, [$property]);
         }
     }
 
@@ -393,17 +345,6 @@ class ValidVariableNameSniff extends AbstractVariableSniff
     private static function isStringUse(array $token): bool
     {
         return in_array($token['code'], [T_DOUBLE_QUOTED_STRING, T_HEREDOC], true);
-    }
-
-    /**
-     * Remove one leading underscore from a name.
-     *
-     * @param string $name The name.
-     * @return string The name without it.
-     */
-    private static function stripUnderscore(string $name): string
-    {
-        return str_starts_with($name, '_') ? substr($name, 1) : $name;
     }
 
     /**

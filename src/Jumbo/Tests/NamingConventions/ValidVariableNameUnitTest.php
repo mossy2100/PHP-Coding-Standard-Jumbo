@@ -49,14 +49,17 @@ class ValidVariableNameUnitTest extends AbstractSniffTestCase
             105 => 1,
             106 => 2,
             108 => 1,
-            // Properties: declared, read, and read statically.
-            114 => 1,
-            118 => 2,
             // A name starting with an acronym, an all-capitals name, and an all-capitals part, all renamed.
-            125 => 1,
             126 => 1,
             127 => 1,
-            129 => 3,
+            128 => 1,
+            130 => 3,
+            // A property hook's parameter and local variable, at each use, not renamed. A promoted parameter isn't
+            // reported, as it's a property, but the plain one is.
+            137 => 1,
+            138 => 2,
+            139 => 1,
+            143 => 1,
         ];
     }
 

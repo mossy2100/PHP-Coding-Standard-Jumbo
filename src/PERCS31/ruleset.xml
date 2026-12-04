@@ -371,7 +371,7 @@
         </properties>
     </rule>
 
-    <!-- Properties: no leading underscore (4.3) -->
+    <!-- Properties: no leading underscore, one or more (4.3) -->
     <rule ref="PERCS31.NamingConventions.ValidPropertyName"/>
 
     <!-- A visibility on every method, property and constant, fixed by adding public, no var (4.3, 4.4), and private,

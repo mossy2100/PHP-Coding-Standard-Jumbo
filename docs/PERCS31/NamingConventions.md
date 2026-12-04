@@ -366,19 +366,23 @@ class User
 
 - **From:** PERCS31, new. It replaces `PSR2.Classes.PropertyDeclaration`.
 - **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants):
-  "Property or constant names MUST NOT be prefixed with a single underscore"
+  "Property or constant names MUST NOT be prefixed with a single underscore to indicate protected or private visibility.
+  That is, an underscore prefix explicitly has no meaning."
 - **Fixable:** no, as renaming a property breaks the code that uses it.
 
-Disallows a leading underscore on a property's name. Every property in a statement that declares several is checked.
+Disallows a leading underscore, one or more, on a property's name, so `$__a` fails too. See
+[A Leading Underscore](JudgementCalls.md#a-leading-underscore). Every property in a statement that declares several is
+checked, and a promoted constructor parameter.
 
 The PSR-2 sniff read variables in a property hook's body, such as `$value` and `$this`, as property declarations, and
 reported them. It also read a hook list as a second property, and only warned about a leading underscore, which is a
-MUST. This sniff skips hook bodies, reports an error, and checks a promoted constructor parameter too.
+MUST. This sniff skips hook bodies, reports an error, and checks a promoted constructor parameter too. The PSR-2 sniff's
+other checks are made elsewhere: visibility and `var` by [`MemberVisibility`](Classes.md#percs31classesmembervisibility),
+and modifier order, the space after the type, and several properties in a statement by Slevomat sniffs.
 
-Section 4.3 says "a single underscore", so a double one, as in `$__a`, passes. The PSR-2
-sniff's other checks are made elsewhere: visibility and `var` by
-[`MemberVisibility`](Classes.md#percs31classesmembervisibility), and modifier order, the space after the type, and several
-properties in a statement by Slevomat sniffs.
+PER has no case rule for a property's name, so camelCase is only checked with `checkCamelCase` on. Leading underscores
+are left out of that check, so `$_a` gets only `LeadingUnderscore`, and `$_snake_case` gets both. Only a declaration is
+checked, as a property that's only used, such as a vendor's or a key decoded from JSON, can't be renamed here.
 
 **Good:**
 
@@ -404,4 +408,11 @@ class User
 
 **Codes:**
 
-- `LeadingUnderscore`: a property name that starts with a single `_`.
+- `LeadingUnderscore`: a property name that starts with one or more underscores.
+- `NotCamelCase`: a property name not in camelCase, apart from leading underscores, with `checkCamelCase` on.
+
+**Settings:**
+
+| Property         | Default | Description                       |
+| ---------------- | ------- | --------------------------------- |
+| `checkCamelCase` | `false` | Check that a name is in camelCase |

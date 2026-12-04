@@ -609,15 +609,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `SlevomatCodingStandard.Attributes.AttributeAndTargetSpacing`, whose fix deleted such a comment. Attributes on an
   anonymous class follow PER Coding Style 3.1 instead: starting on the line after `new`, indented once, with `class` on
   the line after them. `PERCS31.WhiteSpace.ScopeIndent` indents the class body to match. Auto-fixable.
-- **`Jumbo.NamingConventions.ValidVariableName` (breaking).** Requires variables, parameters and properties in
-  camelCase, and warns about a variable or parameter that starts with an underscore inside a class, enum, trait or
-  interface, which Squiz allows there. A name must start with a lower-case letter, so `$HTTPCode`, which Squiz allows,
-  is reported. It replaces `Squiz.NamingConventions.ValidVariableName`, which has no fix, with the codes `NotCamelCase`,
-  `PropertyNotCamelCase` and `StringNotCamelCase`, and the messages `Variable name "%s" must be in camelCase` and
-  `Property name "%s" must be in camelCase`. A local variable is renamed
-  throughout its function where that's safe: not a parameter, global or static, no `compact()`, `extract()`, `eval()`
-  or variable variable in the function, no closure or arrow function using the name, and the new name not taken.
-  Superglobals such as `$_GET` are exempt.
+- **`Jumbo.NamingConventions.ValidVariableName` (breaking).** Requires variables and parameters, including a property
+  hook's, in camelCase, and warns about a variable or parameter that starts with an underscore inside a class, enum,
+  trait or interface, which Squiz allows there. A name must start with a lower-case letter, so `$HTTPCode`, which Squiz
+  allows, is reported. It replaces `Squiz.NamingConventions.ValidVariableName`, which has no fix, with the codes
+  `NotCamelCase` and `StringNotCamelCase`, and the message `Variable name "%s" must be in camelCase`. A property's name
+  is `PERCS31.NamingConventions.ValidPropertyName`'s, with `checkCamelCase` on, reported as `NotCamelCase` with
+  `Property name "%s" must be in camelCase` where it's declared, but not where it's only used. A local variable is
+  renamed throughout its function where that's safe: not a parameter, global or static, no `compact()`, `extract()`,
+  `eval()` or variable variable in the function, no closure or arrow function using the name, and the new name not
+  taken. Superglobals such as `$_GET` are exempt.
 - **`Jumbo.ControlStructures.HeaderLayout` (breaking).** Requires a control structure's header on one line if it fits,
   and split over lines if it doesn't, with its condition on its own line after the `(`, a `for` header's expressions on
   a line each, and a multi-catch's types on a line each. It covers `if`, `elseif`, `while`, `foreach`, `for`, `switch`,
@@ -1054,9 +1055,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   sniff's codes, such as `ListShouldBeSingleLine`.
 - **`PERCS31.NamingConventions.ValidPropertyName.LeadingUnderscore` replaces the `Underscore` warning, as an error, and covers
   promoted constructor parameters (breaking).** A property named like `$_name` was a warning, and a promoted one wasn't
-  reported at all. PER Coding Style 3.1 says property names must not start with a single underscore, so a double one, as
-  in `$__name`, passes, as it does on a constant in `PERCS31.NamingConventions.ValidConstantName`. Every
-  property in a statement that declares several is checked, as in `public $a, $_b;`, where only the first was.
+  reported at all. A double one, as in `$__name`, is reported too, as a judgement call on PER Coding Style 3.1's "an
+  underscore prefix explicitly has no meaning". The message is `Property name "%s" must not start with an underscore`.
+  Every property in a statement that declares several is checked, as in `public $a, $_b;`, where only the first was.
 - **Requires `slevomat/coding-standard` 8.27 or later** (was 8.25). Earlier versions report
   `SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingTraversableTypeHintSpecification` on `#[Override]` methods
   that inherit their array shape from the parent's docblock, and 8.25.0 also misreports hooked properties as multiple

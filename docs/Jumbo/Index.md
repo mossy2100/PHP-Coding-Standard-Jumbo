@@ -106,6 +106,8 @@ The complete [PERCS31](../PERCS31/Index.md) standard is included, which is built
   names.
 - `PERCS31.NamingConventions.ValidFunctionName` has `checkFunctionAlias` and `checkTraitAlias` set to `true`, so a
   function import's alias and a trait method's alias must be in camelCase.
+- `PERCS31.NamingConventions.ValidPropertyName` has `checkCamelCase` set to `true`, so a property's name must be in
+  camelCase where it's declared. PERCS31 doesn't check it, as PER has no case rule for properties.
 - `PERCS31.NamingConventions.ValidClassName` has `checkImportAlias` set to `true`, so an import's alias, as in
   `use Foo\Bar as Baz;`, must be in PascalCase. PERCS31 doesn't check aliases, as PER has no rule for them.
 - `PERCS31.Attributes.AttributeLayout` puts two or more attribute blocks after code, before a closure that doesn't fit on

@@ -108,7 +108,8 @@ $g = function () use ($file_level) {
     return $inner_value;
 };
 
-// Not fixed: a property, where it's declared, read and read statically.
+// Not reported: a property, where it's declared, read and read statically. A declaration is
+// PERCS31.NamingConventions.ValidPropertyName's.
 class Props
 {
     public int $item_count = 0;
@@ -127,4 +128,19 @@ function acronyms(): int
     $equinox_TT = 3;
 
     return $HTTPCode + $URL + $equinox_TT;
+}
+
+// A property hook's parameter and local are variables. A promoted parameter is a property.
+class Hooks
+{
+    public string $hooked {
+        set(string $Hook_param) {
+            $local_var = $Hook_param;
+            $this->hooked = $local_var;
+        }
+    }
+
+    public function __construct(private int $promoted_prop = 0, int $plain_param = 0)
+    {
+    }
 }

@@ -64,7 +64,7 @@ function prixCafé(int $totalÉ): int
 - **From:** Jumbo, a fork of `Squiz.NamingConventions.ValidVariableName`, from PHP_CodeSniffer
 - **Fixable:** partly: a local variable, where it's safe
 
-Requires variables, parameters, and properties in camelCase, with no leading underscore on a variable or parameter. A
+Requires variables and parameters in camelCase, with no leading underscore. A
 camelCase name starts with a lower-case letter, then has only letters and digits, so `$count` passes, and `$HTTPCode`
 doesn't. The Squiz sniff allows a name that starts with an acronym, has no fix, and strips a leading underscore inside a
 class before checking, because its convention prefixes private members with one. Its `PublicHasUnderscore` and
@@ -73,17 +73,20 @@ class before checking, because its convention prefixes private members with one.
 ### Which Sniff Checks Each Name
 
 Two sniffs check variable and property names between them. "Variable or parameter" covers function and method
-parameters, local variables, closure and arrow function parameters, `foreach` variables, and global variables.
+parameters, local variables, closure and arrow function parameters, a property hook's parameter and local variables,
+`foreach` variables, and global variables.
 
-| Name                                                            | camelCase | Leading underscore                                      |
-| --------------------------------------------------------------- | --------- | ------------------------------------------------------- |
-| Property: any visibility, static, or promoted                   | Error     | Error, by `PERCS31.NamingConventions.ValidPropertyName` |
-| Variable or parameter inside a class, enum, trait, or interface | Error     | Warning                                                 |
-| Variable or parameter anywhere else                             | Error     | Error                                                   |
-| Superglobal, such as `$_GET`                                    | Allowed   | Allowed                                                 |
+| Name                                                            | camelCase | Leading underscore |
+| --------------------------------------------------------------- | --------- | ------------------ |
+| Property: any visibility, static, or promoted, where declared   | Error     | Error              |
+| Variable or parameter inside a class, enum, trait, or interface | Error     | Warning            |
+| Variable or parameter anywhere else                             | Error     | Error              |
+| Superglobal, such as `$_GET`                                    | Allowed   | Allowed            |
 
-Everything but a property's leading underscore is this sniff's. A property's is
-[`PERCS31.NamingConventions.ValidPropertyName`](../PERCS31/NamingConventions.md#percs31namingconventionsvalidpropertyname)'s, as PER Coding Style says property names MUST NOT start with one.
+A property's name is
+[`PERCS31.NamingConventions.ValidPropertyName`](../PERCS31/NamingConventions.md#percs31namingconventionsvalidpropertyname)'s,
+with `checkCamelCase` on in Jumbo, and the rest are this sniff's. A property that's only used, as in `$this->count` or
+`self::$count`, isn't checked.
 An acronym in any of these names, such as `$userID`, gets a warning from
 [`PERCS31.NamingConventions.AcronymCasing`](../PERCS31/NamingConventions.md#percs31namingconventionsacronymcasing).
 
@@ -122,11 +125,17 @@ PSR-1, PSR-12, and PER Coding Style 3.1 don't set a naming convention for variab
 - WordPress is the exception. It requires `$snake_case` for variables, and either style for properties.
 
 > [!TIP]
-> To use `$snake_case` instead, exclude this sniff in your `phpcs.xml`. PERCS31's property underscore rule still runs.
+> To use `$snake_case` instead, exclude this sniff and turn off the property check in your `phpcs.xml`. PERCS31's
+> property underscore rule still runs.
 >
 > ```xml
 > <rule ref="Jumbo">
 >     <exclude name="Jumbo.NamingConventions.ValidVariableName"/>
+> </rule>
+> <rule ref="PERCS31.NamingConventions.ValidPropertyName">
+>     <properties>
+>         <property name="checkCamelCase" value="false"/>
+>     </properties>
 > </rule>
 > ```
 
@@ -172,6 +181,5 @@ final class Order
 **Codes:**
 
 - `NotCamelCase`: a variable or parameter not in camelCase. Outside a class, a leading underscore counts.
-- `PropertyNotCamelCase`: a property not in camelCase, ignoring a leading underscore, declared or read.
 - `StringNotCamelCase`: a variable not in camelCase, in a double-quoted string or heredoc.
 - `Underscore`: a warning for a leading underscore on a variable or parameter in a class.

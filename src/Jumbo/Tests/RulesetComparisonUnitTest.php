@@ -1120,6 +1120,46 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
+     * Test that a property's name must be in camelCase where it's declared, in Jumbo only, and that a double leading
+     * underscore is an error in both standards.
+     */
+    public function testPropertyCaseIsCheckedInJumboOnly(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            class Box
+            {
+                public int $snake_case = 0;
+                public int $__double = 0;
+
+                public function __construct(private int $promoted_prop = 0)
+                {
+                    echo $this->other_prop;
+                }
+            }
+
+            PHP;
+        $file = $this->copyToTempFile(null, $source);
+        $sniffs = '--sniffs=PERCS31.NamingConventions.ValidPropertyName,Jumbo.NamingConventions.ValidVariableName';
+        $reports = [];
+
+        try {
+            foreach (['PERCS31', 'Jumbo'] as $standard) {
+                $args = ["--standard={$standard}", $sniffs, '-s', '--report=emacs', $file];
+                $output = $this->runTool('phpcs', $args)['output'];
+                preg_match_all('/:(\d+):\d+: error - .*\.(\w+)\)$/m', $output, $matches, PREG_SET_ORDER);
+                $reports[$standard] = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
+            }
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertSame(['6 LeadingUnderscore'], $reports['PERCS31']);
+        $this->assertSame(['5 NotCamelCase', '6 LeadingUnderscore', '8 NotCamelCase'], $reports['Jumbo']);
+    }
+
+    /**
      * The two standards.
      *
      * @return array<string, array{string}>

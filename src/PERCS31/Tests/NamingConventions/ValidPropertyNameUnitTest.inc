@@ -127,10 +127,45 @@ class PromotedProperties
 
 class DoubleUnderscore
 {
-    // A double underscore isn't a single one, so it passes, as on a method.
-    private string $__double = 'ok';
+    // LeadingUnderscore: a double underscore too, and on a promoted parameter.
+    private string $__double = 'bad';
 
     public function __construct(
         private int $__promoted,
     ) {}
 }
+
+// camelCase isn't checked by default.
+class SnakeDefault
+{
+    public int $snake_case = 0;
+}
+
+// With checkCamelCase on: camelCase passes; snake_case, a capital first letter, and a digit first fail, on a static
+// property and a promoted parameter too. Leading underscores are left out of the check, so `$_` and `$__double2` get
+// only LeadingUnderscore. A hook's parameter and local, and a property that's only used, aren't checked.
+// phpcs:set PERCS31.NamingConventions.ValidPropertyName checkCamelCase true
+class CaseChecked
+{
+    public int $camelCase = 0;
+    public int $count = 0;
+    public int $snake_case = 0;
+    public static int $Static_prop = 0;
+    private int $_snake_under = 0;
+    private int $_2a = 0;
+    private int $_ = 0;
+    private int $__double2 = 0;
+
+    public string $hooked {
+        set(string $Hook_param) {
+            $local_var = $Hook_param;
+            $this->hooked = $local_var;
+        }
+    }
+
+    public function __construct(private int $promoted_prop = 0, int $plain_param = 0)
+    {
+        echo $this->other_prop, self::$Other_static, $plain_param;
+    }
+}
+// phpcs:set PERCS31.NamingConventions.ValidPropertyName checkCamelCase false

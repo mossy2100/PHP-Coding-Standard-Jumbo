@@ -1442,20 +1442,24 @@ there's none, so it stands on its own. PHP_CodeSniffer reads the same PSR-12 wor
 
 ## 4.3 Properties and Constants
 
-### A Double Underscore Prefix
+### A Leading Underscore
 
 **Issue:** [Section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants) says:
 
 > Property or constant names MUST NOT be prefixed with a single underscore to indicate protected or private visibility.
+> That is, an underscore prefix explicitly has no meaning.
 
-It's unclear whether a double one is covered.
+Read literally, it only rules out a single underscore, and only one meant to show visibility. It's unclear whether a
+double one is covered, or a single one meant some other way.
 
-**Decision:** `$__a` passes. A class constant's name can't have one, as it must be in
-[UPPER_SNAKE_CASE](#upper_snake_case-psr-1), and a method's can't, as it must be in [camelCase](#camelcase-psr-1). So
-`__A` and `__a()` fail, unless the method is a magic one.
+**Decision:** a property's name starts with no underscore, one or more, as an error, `LeadingUnderscore`, in
+`PERCS31.NamingConventions.ValidPropertyName`. So `$_a` and `$__a` fail. A class constant's name can't have one either,
+as it must be in [UPPER_SNAKE_CASE](#upper_snake_case-psr-1), and a method's can't, as it must be in
+[camelCase](#camelcase-psr-1). So `__A` and `__a()` fail, unless the method is a magic one.
 
-**Why:** "Single" excludes a double underscore, which PHP uses for magic methods. PER has no case rule for a property's
-name, so nothing else rules one out there.
+**Why:** A checker can't tell what an underscore is meant to show, and the second sentence says it has no meaning, so it
+says nothing a reader needs. A double one looks like the prefix PHP reserves for magic methods. Ruling out any number
+treats properties as constants and methods are already treated.
 
 ---
 
