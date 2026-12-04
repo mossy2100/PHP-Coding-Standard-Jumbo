@@ -17,6 +17,8 @@ Back to [PERCS31](Index.md).
 
 Disallows a tab in an indent. The fix uses PHP_CodeSniffer's `tab-width`, which PSR-12 sets to 4.
 
+No examples, as a tab and spaces look the same in one.
+
 **Codes:**
 
 - `TabsUsed`: an indent with a tab.
@@ -242,6 +244,8 @@ Disallows whitespace at the end of a line, blank lines included. PSR-12 turns of
 added to improve readability. A blank line at the start or end of the file is left to
 [`Jumbo.Files.FileHeader`](Files.md#jumbofilesfileheader) and
 [`PSR2.Files.EndFileNewline`](Files.md#psr2filesendfilenewline).
+
+No examples, as whitespace at the end of a line is invisible.
 
 **Codes:**
 

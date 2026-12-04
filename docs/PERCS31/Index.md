@@ -46,10 +46,13 @@ error, see [Customising](../../README.md#customising).
 ## Sniffs
 
 The sniffs are grouped as they are in PHP_CodeSniffer, by the second part of their name, so
-`SlevomatCodingStandard.Arrays.TrailingArrayComma` is in Arrays. Each page covers one group:
+`SlevomatCodingStandard.Arrays.TrailingArrayComma` is in Arrays. A few are on the page where a reader looks for their
+construct instead: `PSR12.Traits.UseDeclaration` in Classes, `PSR2.Methods.FunctionClosingBrace` and
+`PSR2.Methods.MethodDeclaration` in Functions, and `Universal.UseStatements.KeywordSpacing` and
+`Universal.UseStatements.LowercaseFunctionConst` in Namespaces. Each page covers one group:
 
-1. **Inherited sniffs** first, from the most fundamental standards: PSR-1, PSR-2, PSR-12, and Generic, then Squiz,
-   PHPCSExtra, Slevomat, and php-collective.
+1. **Inherited sniffs** first, from the most fundamental standards: PSR-1, PSR-2, PSR-12, Generic, and PEAR, then
+   Squiz, PHPCSExtra, Slevomat, and php-collective.
 2. **Custom sniffs** after them, each saying whether it's new, or a subclass or fork of an inherited sniff. Their codes
    start with `Jumbo.`, as the package keeps every custom sniff in the Jumbo standard, and each ruleset chooses which
    ones it runs.

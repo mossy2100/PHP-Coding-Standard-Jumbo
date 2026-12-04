@@ -97,6 +97,8 @@ echo 'Hello';
 
 Requires a file to end with exactly one line break, after its last line, with no blank lines after it.
 
+No examples, as the line breaks at the end of a file don't show in one.
+
 **Codes:**
 
 - `NoneFound`: no line break after the last line.
@@ -144,6 +146,8 @@ echo 'Hello';
 
 Disallows a byte order mark at the start of a file. PHP outputs it, as it comes before the `<?php`, so it can break
 headers. [`Jumbo.Files.Encoding`](#jumbofilesencoding) checks the rest of the encoding.
+
+No examples, as a byte order mark is invisible.
 
 **Codes:**
 
@@ -271,6 +275,8 @@ UTF-8. Convert it with a tool such as `iconv -f ISO-8859-1 -t UTF-8`.
 
 `Generic.Files.ByteOrderMark` reports a byte order mark, but no inherited sniff checks the encoding itself.
 `Drupal.Files.FileEncoding` does, as a warning, but it isn't worth a dependency on Drupal's standard.
+
+No examples, as this page can't show bytes that aren't UTF-8.
 
 **Codes:**
 

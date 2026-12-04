@@ -219,7 +219,8 @@ endif;
 
 ## Jumbo.ControlStructures.BodyOnNextLine
 
-- **From:** Jumbo, new. It makes the check of `Squiz.ControlStructures.ControlSignature`'s `NewlineAfterOpenBrace`.
+- **From:** Jumbo, a fork of one check of `Squiz.ControlStructures.ControlSignature`, `NewlineAfterOpenBrace`, from
+  PHP_CodeSniffer 4.0.4
 - **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "The body MUST be
   on the next line after the opening brace"
 - **Fixable:** yes

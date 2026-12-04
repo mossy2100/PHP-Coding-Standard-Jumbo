@@ -90,7 +90,7 @@ $values = array(1, 2, 3);
   contained on a single line, then the last item MUST NOT have a trailing comma"
 - **Fixable:** yes
 
-A large sniff with many checks. PERCS31 keeps the four that are PER rules, and excludes the rest.
+A large sniff with many checks. PERCS31 keeps the three that are PER rules, and excludes the rest.
 
 **Good:**
 

@@ -11,8 +11,8 @@ Back to [PERCS31](Index.md).
 ## PSR12.Namespaces.CompoundNamespaceDepth
 
 - **From:** PHP_CodeSniffer, PSR-12 standard
-- **PER-CS:** [Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements): "When using compound namespaces, there MUST NOT be more than two sub-namespaces within the
-  group."
+- **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements): "When using compound namespaces, there MUST NOT
+  be more than two sub-namespaces within the group."
 - **Fixable:** no
 
 Limits the names inside a compound namespace's braces to two levels, as in `SubnamespaceOne\ClassB`. The depth counts
@@ -52,8 +52,8 @@ use Vendor\Package\SomeNamespace\{
 ## Universal.UseStatements.KeywordSpacing
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **PER-CS:** [Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements),
-  whose examples all have one space after each keyword
+- **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements), whose examples all have one space after each
+  keyword
 - **Fixable:** yes
 
 Requires one space after `use`, `function`, and `const`, and each side of `as`, in an import.
@@ -84,8 +84,7 @@ use function  Vendor\Package\helper;
 ## Universal.UseStatements.LowercaseFunctionConst
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **PER-CS:** [Section 2.5](https://www.php-fig.org/per/coding-style/#25-keywords-and-types): "All PHP reserved
-  keywords and types MUST be in lower case."
+- **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types): "All PHP reserved keywords and types MUST be in lower case."
 - **Fixable:** yes
 
 Requires `function` and `const` in lower case in a `use` statement.
@@ -115,9 +114,8 @@ use CONST Vendor\Package\LIMIT;
 ## Universal.UseStatements.NoLeadingBackslash
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **PER-CS:** [Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements):
-  "Import statements MUST never begin with a leading backslash, as imported names are always resolved from the
-  namespace root."
+- **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements): "Import statements MUST never begin with a
+  leading backslash, as imported names are always resolved from the namespace root."
 - **Fixable:** yes
 
 Disallows a `\` at the start of any name in an import, including each name after a comma, wherever the statement is in
@@ -148,8 +146,8 @@ use function \Vendor\Package\helper;
 ## Jumbo.Namespaces.CompoundNamespaceLayout
 
 - **From:** Jumbo, new
-- **PER-CS:** [Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements),
-  which shows a compound namespace on one line, and one split with a name on each line
+- **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements), which shows a compound namespace on one line, and
+  one split with a name on each line
 - **Fixable:** yes, unless a comment is in the way
 
 Requires a compound namespace split over lines to have one name per line, indented once past the `use` line, with the

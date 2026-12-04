@@ -563,9 +563,8 @@
     <rule ref="Generic.Arrays.DisallowLongArraySyntax"/>
     <rule ref="Generic.Arrays.ArrayIndent"/>
 
-    <!-- A multi-line array: the first value on the next line, one value per line, and the closing bracket on the next
-         line after the last value (11); no trailing comma on a single line (2.6). The other checks aren't PER
-         rules. -->
+    <!-- No trailing comma in a single-line array (2.6), one keyed value per line in a multi-line array of keyed values,
+         and no space in an empty array (11). The other checks aren't PER rules, or other sniffs make them. -->
     <rule ref="Squiz.Arrays.ArrayDeclaration">
         <exclude name="Squiz.Arrays.ArrayDeclaration.KeyNotAligned"/>
         <exclude name="Squiz.Arrays.ArrayDeclaration.ValueNotAligned"/>
