@@ -235,5 +235,6 @@ class Limits
 | `checkRedundantTypes` | `false` | `true`              | Report repeated and redundant types in doc comments       |
 | `joinSplitTypes`      | `false` | `true`              | Join a split type that fits on one line                   |
 | `maxLineLength`       | `120`   | Jumbo's line length | The longest line a split type is joined onto              |
+| `indent`              | `4`     |                     | The number of spaces in one indent level                  |
 
 Any other `nullPosition` stops the run with an error.

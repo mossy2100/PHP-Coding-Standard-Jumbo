@@ -19,6 +19,11 @@ class ConsistentIndentUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(string $testFile = ''): array
     {
+        if ($testFile === 'ConsistentIndentUnitTest.8.inc') {
+            // With the indent set to 2: a statement indented 6.
+            return [8 => 1];
+        }
+
         if ($testFile === 'ConsistentIndentUnitTest.3.inc') {
             return [
                 // A closure: assigned, a call's only argument, in a split call, and in an array.

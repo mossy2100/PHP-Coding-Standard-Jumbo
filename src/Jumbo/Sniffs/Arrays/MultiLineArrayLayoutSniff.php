@@ -76,6 +76,11 @@ class MultiLineArrayLayoutSniff implements Sniff
     private const array SPLIT_CONDITION_OWNERS = [T_IF, T_ELSEIF, T_WHILE, T_SWITCH, T_FOR];
 
     /**
+     * The number of spaces in one indent.
+     */
+    public int $indent = 4;
+
+    /**
      * Whether a `foreach` and a `match` have the split rule too, so an array that starts either header may start a
      * line. PER Coding Style 3.1 gives them none, so it's off by default.
      */
@@ -104,7 +109,7 @@ class MultiLineArrayLayoutSniff implements Sniff
         }
 
         self::checkValues($phpcsFile, $stackPtr);
-        self::checkWrappedValues($phpcsFile, $stackPtr);
+        $this->checkWrappedValues($phpcsFile, $stackPtr);
     }
 
     /**
@@ -253,7 +258,7 @@ class MultiLineArrayLayoutSniff implements Sniff
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the array keyword or the opening bracket.
      */
-    private static function checkWrappedValues(File $phpcsFile, int $stackPtr): void
+    private function checkWrappedValues(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
         foreach (PassedParameters::getParameters($phpcsFile, $stackPtr, 0, true) as $item) {
@@ -273,7 +278,7 @@ class MultiLineArrayLayoutSniff implements Sniff
                 continue;
             }
 
-            $expected = LayoutHelper::lineIndent($phpcsFile, $arrow) + LayoutHelper::INDENT;
+            $expected = LayoutHelper::lineIndent($phpcsFile, $arrow) + $this->indent;
             $found = $tokens[$value]['column'] - 1;
             if ($found !== $expected) {
                 $error = 'A value on the line after its => must be indented once; expected %s spaces, found %s spaces';

@@ -29,6 +29,11 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
      */
     protected function getWarningList(string $testFile = ''): array
     {
+        if ($testFile === 'ExpressionFormatUnitTest.8.inc') {
+            // With the indent set to 2: an assignment too long for 40 characters, split with its value indented 2.
+            return [8 => 1];
+        }
+
         if ($testFile === 'ExpressionFormatUnitTest.5.inc') {
             // Calls and arrays too long, at a line length of 40: chopped down, hugged, outermost first, and an argument
             // on its own line.

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\Strings;
 
 use Jumbo\Helpers\FixerHelper;
-use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\OperatorHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
@@ -54,6 +53,11 @@ class HeredocLayoutSniff implements Sniff
     ];
 
     /**
+     * The number of spaces in one indent.
+     */
+    public int $indent = 4;
+
+    /**
      * Returns an array of tokens this test wants to listen for.
      *
      * @return array<int|string>
@@ -83,7 +87,7 @@ class HeredocLayoutSniff implements Sniff
             return;
         }
 
-        $expected = $tokens[$firstOnLine]['column'] - 1 + LayoutHelper::INDENT;
+        $expected = $tokens[$firstOnLine]['column'] - 1 + $this->indent;
         $endContent = $tokens[$end]['content'];
         $found = strlen($endContent) - strlen(ltrim($endContent, ' '));
         if ($found === $expected) {

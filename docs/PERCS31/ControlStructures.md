@@ -422,6 +422,7 @@ if (in_array($code, [
 | Property               | Default | Description                                                            |
 | ---------------------- | ------- | ---------------------------------------------------------------------- |
 | `splitForeachAndMatch` | `false` | Give a split `foreach` or `match` the same layout as the other headers |
+| `indent`               | `4`     | The number of spaces in one indent level                               |
 
 > [!TIP]
 > To have one layout for every split header, as Jumbo does, turn `splitForeachAndMatch` on. A split `foreach` then

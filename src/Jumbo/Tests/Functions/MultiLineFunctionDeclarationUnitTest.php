@@ -14,10 +14,16 @@ class MultiLineFunctionDeclarationUnitTest extends AbstractSniffTestCase
     /**
      * Returns the lines where errors should occur.
      *
+     * @param string $testFile The name of the test input file.
      * @return array<int, int> Line number => error count.
      */
-    protected function getErrorList(): array
+    protected function getErrorList(string $testFile = ''): array
     {
+        if ($testFile === 'MultiLineFunctionDeclarationUnitTest.2.inc') {
+            // With the indent set to 2: two parameters indented 6, each reported as Indent and ParameterIndent.
+            return [6 => 2, 7 => 2];
+        }
+
         return [
             // A non-empty single-line declaration.
             22 => 1,

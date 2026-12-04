@@ -47,6 +47,11 @@ class CompoundNamespaceLayoutSniff implements Sniff
     public const string CODE_BLANK_LINE = 'BlankLine';
 
     /**
+     * The number of spaces in one indent.
+     */
+    public int $indent = 4;
+
+    /**
      * Returns an array of tokens this test wants to listen for.
      *
      * @return array<int|string>
@@ -78,7 +83,7 @@ class CompoundNamespaceLayoutSniff implements Sniff
         }
 
         $indent = LayoutHelper::lineIndent($phpcsFile, $stackPtr);
-        $nameIndent = str_repeat(' ', ($indent + LayoutHelper::INDENT));
+        $nameIndent = str_repeat(' ', ($indent + $this->indent));
 
         // Each name follows the `{` or a comma.
         $first

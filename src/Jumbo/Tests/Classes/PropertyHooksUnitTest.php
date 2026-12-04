@@ -19,6 +19,11 @@ class PropertyHooksUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(string $testFile = ''): array
     {
+        if ($testFile === 'PropertyHooksUnitTest.3.inc') {
+            // With the indent set to 2: a hook and its body on the list's opening line.
+            return [7 => 3];
+        }
+
         // A promoted constructor parameter's hooks.
         if ($testFile === 'PropertyHooksUnitTest.2.inc') {
             return [

@@ -114,6 +114,11 @@ class CompoundTypeSniff implements Sniff
     public const string CODE_SHOULD_BE_SINGLE_LINE = 'ShouldBeSingleLine';
 
     /**
+     * The number of spaces in one indent.
+     */
+    public int $indent = 4;
+
+    /**
      * Whether to report a union of one simple type with `null`, which should be written `?T`.
      */
     public bool $checkShortNullable = true;
@@ -243,7 +248,7 @@ class CompoundTypeSniff implements Sniff
 
         [$typeStart, $typeEnd] = CompoundTypeHelper::findTypeBounds($phpcsFile, $stackPtr, $isHook);
         if (!$this->joinSplitType($phpcsFile, $typeStart, $typeEnd)) {
-            self::checkLines($phpcsFile, $typeStart, $typeEnd);
+            $this->checkLines($phpcsFile, $typeStart, $typeEnd);
         }
 
         $this->checkNull($phpcsFile, $typeStart, $typeEnd);
@@ -258,7 +263,7 @@ class CompoundTypeSniff implements Sniff
      * @param int $typeStart The position of the type's first token.
      * @param int $typeEnd The position of the type's last token.
      */
-    private static function checkLines(File $phpcsFile, int $typeStart, int $typeEnd): void
+    private function checkLines(File $phpcsFile, int $typeStart, int $typeEnd): void
     {
         $tokens = $phpcsFile->getTokens();
         [$topLevel, $grouped] = CompoundTypeHelper::splitSymbols($phpcsFile, $typeStart, $typeEnd);
@@ -285,7 +290,7 @@ class CompoundTypeSniff implements Sniff
         // other code comes first, as in `public A` or `): A`, each line continues that one, so it's indented once more.
         $indent = LayoutHelper::lineIndent($phpcsFile, $typeStart);
         if (!LayoutHelper::startsLine($phpcsFile, $typeStart)) {
-            $indent += LayoutHelper::INDENT;
+            $indent += $this->indent;
         }
         foreach ($topLevel as $symbol) {
             if (!LayoutHelper::startsLine($phpcsFile, $symbol)) {

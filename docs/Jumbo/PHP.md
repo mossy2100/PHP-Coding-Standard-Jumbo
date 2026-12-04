@@ -720,6 +720,12 @@ also splits markup from the tags, which changes the HTML's whitespace.
 - `ShortEchoSemicolon`: a semicolon before a short echo tag's `?>`.
 - `ShortEchoTag`: a tag on one line that only echoes, not written as a short echo tag.
 
+**Settings:**
+
+| Property | Default | Description                              |
+| -------- | ------- | ---------------------------------------- |
+| `indent` | `4`     | The number of spaces in one indent level |
+
 ---
 
 ## Jumbo.PHP.FunctionCalls

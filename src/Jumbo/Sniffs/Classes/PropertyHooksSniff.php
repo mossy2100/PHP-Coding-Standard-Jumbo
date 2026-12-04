@@ -73,6 +73,11 @@ class PropertyHooksSniff implements Sniff
     public const string CODE_TOO_COMPLEX = 'TooComplex';
 
     /**
+     * The number of spaces in one indent.
+     */
+    public int $indent = 4;
+
+    /**
      * Returns an array of tokens this test wants to listen for.
      *
      * @return array<int|string>
@@ -123,14 +128,14 @@ class PropertyHooksSniff implements Sniff
 
         // A property inside parentheses is a promoted constructor parameter.
         $isPromoted = isset($tokens[$stackPtr]['nested_parenthesis']);
-        $hasHookBodies = !$isPromoted && self::checkHookBodies($phpcsFile, $opener, $closer);
+        $hasHookBodies = !$isPromoted && $this->checkHookBodies($phpcsFile, $opener, $closer);
 
         // A list on one line with a `{}` body is long form too. Its closing brace moves in the same pass as the rest,
         // as ScopeIndent and ConsistentIndent can't agree on the indentation after a line with two closing braces.
         if ($hasHookBodies || $tokens[$opener]['line'] !== $tokens[$closer]['line']) {
             // A list of short hooks over several lines isn't inline, so each hook starts on its own line too.
             if (!$hasHookBodies && !$isPromoted) {
-                self::checkHookStarts($phpcsFile, $opener, $closer);
+                $this->checkHookStarts($phpcsFile, $opener, $closer);
             }
 
             self::checkLongFormCloser($phpcsFile, $opener, $closer);
@@ -537,7 +542,7 @@ class PropertyHooksSniff implements Sniff
      * @param int $closer The position of the hook list's closing brace.
      * @return bool True if the list has a `{}` body.
      */
-    private static function checkHookBodies(File $phpcsFile, int $opener, int $closer): bool
+    private function checkHookBodies(File $phpcsFile, int $opener, int $closer): bool
     {
         $hooks = PropertyHookHelper::parseHooks($phpcsFile, $opener, $closer) ?? [];
         $bodies = array_values(array_filter(array_column($hooks, 'bodyOpener'), is_int(...)));
@@ -547,13 +552,13 @@ class PropertyHooksSniff implements Sniff
             return false;
         }
 
-        $hookIndent = LayoutHelper::lineIndent($phpcsFile, $opener) + LayoutHelper::INDENT;
-        self::checkHookStarts($phpcsFile, $opener, $closer);
+        $hookIndent = LayoutHelper::lineIndent($phpcsFile, $opener) + $this->indent;
+        $this->checkHookStarts($phpcsFile, $opener, $closer);
 
         foreach ($bodies as $body) {
             self::checkHookBrace($phpcsFile, $body);
 
-            self::checkHookBody($phpcsFile, $body, $hookIndent);
+            $this->checkHookBody($phpcsFile, $body, $hookIndent);
         }
 
         return true;
@@ -566,11 +571,11 @@ class PropertyHooksSniff implements Sniff
      * @param int $opener The position of the hook list's opening brace.
      * @param int $closer The position of the hook list's closing brace.
      */
-    private static function checkHookStarts(File $phpcsFile, int $opener, int $closer): void
+    private function checkHookStarts(File $phpcsFile, int $opener, int $closer): void
     {
         // Where a hook can end, so another can start: the list's opening brace, a `;`, or a body's closing brace.
         $hooks = PropertyHookHelper::parseHooks($phpcsFile, $opener, $closer) ?? [];
-        $hookIndent = LayoutHelper::lineIndent($phpcsFile, $opener) + LayoutHelper::INDENT;
+        $hookIndent = LayoutHelper::lineIndent($phpcsFile, $opener) + $this->indent;
         foreach ([$opener, ...array_column($hooks, 'end')] as $boundary) {
             self::checkHookStart($phpcsFile, $boundary, $closer, $hookIndent);
         }
@@ -639,7 +644,7 @@ class PropertyHooksSniff implements Sniff
      * @param int $bodyOpener The position of the hook's opening brace.
      * @param int $hookIndent The number of spaces a hook is indented.
      */
-    private static function checkHookBody(File $phpcsFile, int $bodyOpener, int $hookIndent): void
+    private function checkHookBody(File $phpcsFile, int $bodyOpener, int $hookIndent): void
     {
         $tokens = $phpcsFile->getTokens();
         $bodyCloser = $tokens[$bodyOpener]['bracket_closer'] ?? null;
@@ -658,7 +663,7 @@ class PropertyHooksSniff implements Sniff
             $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($bodyOpener + 1), $first) === false;
             $code = self::CODE_HOOK_BODY_NOT_ON_NEW_LINE;
             if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $first, $code)) {
-                $indent = str_repeat(' ', ($hookIndent + LayoutHelper::INDENT));
+                $indent = str_repeat(' ', ($hookIndent + $this->indent));
                 FixerHelper::replaceBetween($phpcsFile, $bodyOpener, $first, "{$phpcsFile->eolChar}{$indent}");
             }
         }

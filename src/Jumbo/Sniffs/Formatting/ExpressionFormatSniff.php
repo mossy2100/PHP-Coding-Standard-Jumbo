@@ -106,6 +106,11 @@ class ExpressionFormatSniff implements Sniff
     private const array BOOLEAN_OPERATORS = [T_BOOLEAN_AND, T_BOOLEAN_OR];
 
     /**
+     * The number of spaces in one indent.
+     */
+    public int $indent = 4;
+
+    /**
      * Maximum line length.
      */
     public int $maxLineLength = 120;
@@ -246,9 +251,9 @@ class ExpressionFormatSniff implements Sniff
         $lineIndent = LayoutHelper::lineIndent($phpcsFile, $start);
         $conditionOpener = self::findConditionOpener($phpcsFile, $start);
         $isCondition = $conditionOpener !== null && LayoutHelper::startsLine($phpcsFile, $start);
-        $continuationIndent = $lineIndent + LayoutHelper::INDENT;
+        $continuationIndent = $lineIndent + $this->indent;
         if ($conditionOpener !== null) {
-            $continuationIndent = LayoutHelper::lineIndent($phpcsFile, $conditionOpener) + LayoutHelper::INDENT;
+            $continuationIndent = LayoutHelper::lineIndent($phpcsFile, $conditionOpener) + $this->indent;
         }
 
         if ($this->reflowStringExpressions && $this->processStrings($phpcsFile, $root, $before, $after)) {
@@ -587,7 +592,7 @@ class ExpressionFormatSniff implements Sniff
             return true;
         }
 
-        $indent = LayoutHelper::lineIndent($phpcsFile, $node->start) + LayoutHelper::INDENT;
+        $indent = LayoutHelper::lineIndent($phpcsFile, $node->start) + $this->indent;
 
         return !in_array($node->kind, [ExpressionNode::CALL, ExpressionNode::BODY], true)
             || $indent + 2 + $node->flatLength <= $this->maxLineLength;
@@ -732,7 +737,7 @@ class ExpressionFormatSniff implements Sniff
     private function layoutString(File $phpcsFile, StringHelper $helper, int $start, int $end): string
     {
         $column = $phpcsFile->getTokens()[$start]['column'] - 1;
-        $indent = LayoutHelper::lineIndent($phpcsFile, $start) + LayoutHelper::INDENT;
+        $indent = LayoutHelper::lineIndent($phpcsFile, $start) + $this->indent;
         $attached = LayoutHelper::attachedLength($phpcsFile, $end);
         $code = $helper->layout($column, $indent, $attached, $this->maxLineLength);
 
@@ -761,7 +766,7 @@ class ExpressionFormatSniff implements Sniff
 
         $code = $helper->layoutHeredoc(
             $phpcsFile->getTokens()[$first]['column'] - 1,
-            LayoutHelper::lineIndent($phpcsFile, $first) + LayoutHelper::INDENT,
+            LayoutHelper::lineIndent($phpcsFile, $first) + $this->indent,
             LayoutHelper::attachedLength($phpcsFile, $last),
             $this->maxLineLength,
         );
@@ -893,7 +898,7 @@ class ExpressionFormatSniff implements Sniff
         // once past the line its operand starts on, as Jumbo.Operators.OperatorPlacement requires.
         $tokens = $phpcsFile->getTokens();
         if ($inCondition && !in_array($tokens[$node->operators[0]]['code'], self::BOOLEAN_OPERATORS, true)) {
-            $indent = $lineIndent + LayoutHelper::INDENT;
+            $indent = $lineIndent + $this->indent;
             $inCondition = false;
         }
 
@@ -1002,7 +1007,7 @@ class ExpressionFormatSniff implements Sniff
             $breaks[$operator] = $indent;
             $valueColumn = $indent + (count($values) === 1 ? 3 : 2);
             $valueTrailing = $operator === $question && count($values) === 2 ? 0 : $trailing;
-            $continuation = $indent + LayoutHelper::INDENT;
+            $continuation = $indent + $this->indent;
             $end = $this->delegateString($phpcsFile, $value, $valueColumn, $continuation, $valueTrailing, true)
                 ?? $this->layout(
                     $phpcsFile,
@@ -1041,7 +1046,7 @@ class ExpressionFormatSniff implements Sniff
         array &$breaks,
     ): int {
         $isEcho = self::isEchoList($phpcsFile, $node);
-        $indent = $isEcho ? $lineIndent + LayoutHelper::INDENT : $column;
+        $indent = $isEcho ? $lineIndent + $this->indent : $column;
         $breaks[$node->separators[0]] = $indent;
         $this->listLayouts[$node->separators[0]] = $indent;
         $end = $column;
@@ -1053,7 +1058,7 @@ class ExpressionFormatSniff implements Sniff
                 $child,
                 $childColumn,
                 $index === 0 ? $lineIndent : $indent,
-                $childColumn + LayoutHelper::INDENT,
+                $childColumn + $this->indent,
                 $isEcho && $index === $last ? $trailing : 1,
                 false,
                 $breaks,
@@ -1105,7 +1110,7 @@ class ExpressionFormatSniff implements Sniff
         }
 
         $opener = (int) $node->opener;
-        $argumentIndent = $lineIndent + LayoutHelper::INDENT;
+        $argumentIndent = $lineIndent + $this->indent;
         $breaks[$opener] = $lineIndent;
         if ($this->hugsItsArgument($phpcsFile, $node, $column, $lineIndent)) {
             $this->callLayouts[$opener] = [null, 0];
@@ -1128,7 +1133,7 @@ class ExpressionFormatSniff implements Sniff
 
         $this->callLayouts[$opener] = [$argumentIndent, null];
         // Each argument on its own line, followed by a comma, and its new lines indented once more.
-        $continuation = $argumentIndent + LayoutHelper::INDENT;
+        $continuation = $argumentIndent + $this->indent;
         foreach ($node->children as $child) {
             if ($this->delegateString($phpcsFile, $child, $argumentIndent, $continuation, 1, true) === null) {
                 $this->layout($phpcsFile, $child, $argumentIndent, $argumentIndent, $continuation, 1, false, $breaks);
@@ -1164,7 +1169,7 @@ class ExpressionFormatSniff implements Sniff
         $child = $node->children[0] ?? null;
         if (
             $node->isArray || $child === null || count($node->children) > 1
-            || ($lineIndent + LayoutHelper::INDENT + $child->flatLength + 1) <= $this->maxLineLength
+            || ($lineIndent + $this->indent + $child->flatLength + 1) <= $this->maxLineLength
         ) {
             return false;
         }
@@ -1292,7 +1297,7 @@ class ExpressionFormatSniff implements Sniff
     ): int {
         $inner = $node->children[0];
         $innerColumn = $column + ($node->flatLength - $inner->flatLength - 1);
-        $innerIndent = $lineIndent + LayoutHelper::INDENT;
+        $innerIndent = $lineIndent + $this->indent;
 
         return $this->layout(
             $phpcsFile,
@@ -1326,7 +1331,7 @@ class ExpressionFormatSniff implements Sniff
         int $trailing,
         array &$breaks,
     ): int {
-        $linkIndent = $lineIndent + LayoutHelper::INDENT;
+        $linkIndent = $lineIndent + $this->indent;
         $tokens = $phpcsFile->getTokens();
         $end = $this->layout($phpcsFile, $node->children[0], $column, $lineIndent, $linkIndent, 0, false, $breaks);
         $last = count($node->operators) - 1;
@@ -1337,7 +1342,7 @@ class ExpressionFormatSniff implements Sniff
                 $node->children[$index + 1],
                 $linkIndent + mb_strlen($tokens[$arrow]['content']),
                 $linkIndent,
-                $linkIndent + LayoutHelper::INDENT,
+                $linkIndent + $this->indent,
                 $index === $last ? $trailing : 0,
                 false,
                 $breaks,
@@ -1396,11 +1401,12 @@ class ExpressionFormatSniff implements Sniff
         }
 
         $start = $column + $chain[0]->children[0]->flatLength;
-        $found = LayoutHelper::findChainBreaks($lengths, $start, $indent, $trailing, $this->maxLineLength);
+        $found
+            = LayoutHelper::findChainBreaks($lengths, $start, $indent, $trailing, $this->maxLineLength, $this->indent);
         if ($found !== null) {
             [$broken, $end] = $found;
             foreach ($broken as $order => $index) {
-                $breaks[$chain[$index]->operators[0]] = $indent + $order * LayoutHelper::INDENT;
+                $breaks[$chain[$index]->operators[0]] = $indent + $order * $this->indent;
             }
 
             return $end;
@@ -1408,7 +1414,7 @@ class ExpressionFormatSniff implements Sniff
 
         $bodyIndent = $indent;
         foreach ($chain as $order => $arrowFunction) {
-            $bodyIndent = $indent + $order * LayoutHelper::INDENT;
+            $bodyIndent = $indent + $order * $this->indent;
             $breaks[$arrowFunction->operators[0]] = $bodyIndent;
         }
 
@@ -1435,7 +1441,7 @@ class ExpressionFormatSniff implements Sniff
         int $trailing,
         array &$breaks,
     ): int {
-        $indent = $lineIndent + LayoutHelper::INDENT;
+        $indent = $lineIndent + $this->indent;
 
         return $this->delegateString($phpcsFile, $value, $column, $indent, $trailing, true)
             ?? $this->layout($phpcsFile, $value, $column, $lineIndent, $indent, $trailing, false, $breaks);
@@ -1617,7 +1623,7 @@ class ExpressionFormatSniff implements Sniff
                 $phpcsFile->fixer->addContent($last, ',');
             }
 
-            $closerLine = $phpcsFile->eolChar . str_repeat(' ', $argumentIndent - LayoutHelper::INDENT);
+            $closerLine = $phpcsFile->eolChar . str_repeat(' ', $argumentIndent - $this->indent);
             self::setGap($phpcsFile, $node->trailingComma ?? $last, $node->closer, $closerLine);
         } elseif (
             $node->kind === ExpressionNode::CALL && $node->children === []

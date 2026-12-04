@@ -328,6 +328,7 @@ $handler = #[Marker] #[Label] static function (int $x): int {
 | --------------------- | ------- | --------------------------------------------------------------------------------- |
 | `parenthesiseClosure` | `false` | Put two or more blocks before a closure that doesn't fit on a line in parentheses |
 | `maxLineLength`       | `120`   | The line length `parenthesiseClosure` measures against                            |
+| `indent`              | `4`     | The number of spaces in one indent level                                          |
 
 > [!TIP]
 > With `parenthesiseClosure` on, as in [Jumbo](../Jumbo/Index.md#percs31), the parentheses keep the blocks lined up with

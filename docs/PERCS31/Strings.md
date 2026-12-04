@@ -111,3 +111,9 @@ $alsoNotAllowed
 
 - `NotOnContextLine`: a heredoc or nowdoc that doesn't begin on its context's line.
 - `Indent`: a body or closing marker not indented once past the `<<<` line.
+
+**Settings:**
+
+| Property | Default | Description                              |
+| -------- | ------- | ---------------------------------------- |
+| `indent` | `4`     | The number of spaces in one indent level |

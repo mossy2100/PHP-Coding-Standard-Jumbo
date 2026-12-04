@@ -57,6 +57,11 @@ class TraitUseLayoutSniff implements Sniff
     public const string CODE_BLANK_LINE_BETWEEN_USES = 'BlankLineBetweenUses';
 
     /**
+     * The number of spaces in one indent.
+     */
+    public int $indent = 4;
+
+    /**
      * Returns an array of tokens this test wants to listen for.
      *
      * @return array<int|string>
@@ -76,7 +81,7 @@ class TraitUseLayoutSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         if ($tokens[$stackPtr]['code'] === T_USE) {
-            self::checkConflictBlock($phpcsFile, $stackPtr);
+            $this->checkConflictBlock($phpcsFile, $stackPtr);
             self::checkBlankLinesAfterUse($phpcsFile, $stackPtr);
             return;
         }
@@ -112,7 +117,7 @@ class TraitUseLayoutSniff implements Sniff
      * @param File $phpcsFile The file being scanned.
      * @param int $use The position of the `use` keyword.
      */
-    private static function checkConflictBlock(File $phpcsFile, int $use): void
+    private function checkConflictBlock(File $phpcsFile, int $use): void
     {
         $tokens = $phpcsFile->getTokens();
         $opener = $tokens[$use]['scope_opener'] ?? null;
@@ -128,7 +133,7 @@ class TraitUseLayoutSniff implements Sniff
             $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($opener + 1), $first) === false;
             $code = self::CODE_STATEMENT_ON_OPEN_BRACE_LINE;
             if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $first, $code)) {
-                FixerHelper::breakLineBefore($phpcsFile, $first, ($indent + LayoutHelper::INDENT));
+                FixerHelper::breakLineBefore($phpcsFile, $first, ($indent + $this->indent));
             }
         }
 

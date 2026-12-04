@@ -92,6 +92,11 @@ class OperatorPlacementSniff implements Sniff
     public const string CODE_BLANK_LINE_IN_TERNARY = 'BlankLineInTernary';
 
     /**
+     * The number of spaces in one indent.
+     */
+    public int $indent = 4;
+
+    /**
      * Whether a line in a control structure's condition must be indented exactly as described, rather than at least
      * once past the line with the opening parenthesis. Section 5 only says "at least once", so it's off by default.
      */
@@ -151,7 +156,7 @@ class OperatorPlacementSniff implements Sniff
         $lastPtr = $stackPtr;
         if ($code === T_INLINE_THEN) {
             if (!Operators::isShortTernary($phpcsFile, $stackPtr)) {
-                self::processTernary($phpcsFile, $stackPtr);
+                $this->processTernary($phpcsFile, $stackPtr);
                 return;
             }
 
@@ -260,7 +265,7 @@ class OperatorPlacementSniff implements Sniff
         $fnPtr = self::findArrowFunction($phpcsFile, $stackPtr, $boundary);
         $isGroup = $fnPtr === null && $boundary >= 0 && ExpressionHelper::isGrouping($phpcsFile, $boundary);
         $base = $fnPtr ?? ($isGroup ? $boundary : $start);
-        $expected = LayoutHelper::lineIndent($phpcsFile, $base) + LayoutHelper::INDENT;
+        $expected = LayoutHelper::lineIndent($phpcsFile, $base) + $this->indent;
         $found = $tokens[$stackPtr]['column'] - 1;
         if ($found === $expected) {
             return;
@@ -312,7 +317,7 @@ class OperatorPlacementSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $found = $tokens[$stackPtr]['column'] - 1;
-        $minimum = LayoutHelper::lineIndent($phpcsFile, $opener) + LayoutHelper::INDENT;
+        $minimum = LayoutHelper::lineIndent($phpcsFile, $opener) + $this->indent;
         if (!$this->requireExactConditionIndent) {
             if ($found < $minimum) {
                 $error = 'A line starting with operator "%s" in a condition must be indented at least once past the '
@@ -335,7 +340,7 @@ class OperatorPlacementSniff implements Sniff
 
         // Any other operator is indented once past the line its operand starts on, after a boolean operator or the (.
         $start = self::findOperandStart($phpcsFile, $stackPtr, $opener);
-        $expected = LayoutHelper::lineIndent($phpcsFile, $start) + LayoutHelper::INDENT;
+        $expected = LayoutHelper::lineIndent($phpcsFile, $start) + $this->indent;
         if ($found !== $expected) {
             $error = 'A line starting with operator "%s" must be indented once past the line its expression starts on; '
                 . 'expected %s spaces, found %s';
@@ -477,7 +482,7 @@ class OperatorPlacementSniff implements Sniff
      * @param File $phpcsFile The file being scanned.
      * @param int $inlineThenPointer The position of the `?`.
      */
-    private static function processTernary(File $phpcsFile, int $inlineThenPointer): void
+    private function processTernary(File $phpcsFile, int $inlineThenPointer): void
     {
         if (PropertyHookHelper::isHookParameterType($phpcsFile, $inlineThenPointer)) {
             return;
@@ -507,7 +512,7 @@ class OperatorPlacementSniff implements Sniff
 
         // One level past the indentation of the line the ternary starts on. A level is always 4 spaces, as PER Coding
         // Style 3.1, section 2.4, requires, so ScopeIndent's indent property isn't used.
-        $indentation = str_repeat(' ', LayoutHelper::lineIndent($phpcsFile, $startPointer) + LayoutHelper::INDENT);
+        $indentation = str_repeat(' ', LayoutHelper::lineIndent($phpcsFile, $startPointer) + $this->indent);
 
         if (
             self::startsLineWithIndentation($phpcsFile, $inlineThenPointer, $indentation)

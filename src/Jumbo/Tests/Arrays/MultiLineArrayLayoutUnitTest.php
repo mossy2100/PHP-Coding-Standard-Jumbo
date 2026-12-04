@@ -19,6 +19,11 @@ class MultiLineArrayLayoutUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(string $testFile = ''): array
     {
+        if ($testFile === 'MultiLineArrayLayoutUnitTest.5.inc') {
+            // With the indent set to 2: a value on the line after its => indented 6.
+            return [7 => 1];
+        }
+
         // splitForeachAndMatch: an array that starts a split foreach or match header may start a line with it on,
         // and not with it off. An array after `=` is reported either way.
         if ($testFile === 'MultiLineArrayLayoutUnitTest.3.inc') {

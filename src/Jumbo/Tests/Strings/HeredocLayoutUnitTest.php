@@ -14,10 +14,16 @@ class HeredocLayoutUnitTest extends AbstractSniffTestCase
     /**
      * Returns the lines where errors should occur.
      *
+     * @param string $testFile The name of the test input file.
      * @return array<int, int> Line number => error count.
      */
-    protected function getErrorList(): array
+    protected function getErrorList(string $testFile = ''): array
     {
+        if ($testFile === 'HeredocLayoutUnitTest.2.inc') {
+            // With the indent set to 2: a heredoc's closing marker indented 4 past its line.
+            return [9 => 1];
+        }
+
         return [
             // Not indented, as in PER's counterexample.
             36 => 1,

@@ -104,6 +104,11 @@ class AttributeLayoutSniff implements Sniff
     public const string CODE_CLOSURE_PARENTHESES = 'ClosureParentheses';
 
     /**
+     * The number of spaces in one indent.
+     */
+    public int $indent = 4;
+
+    /**
      * Whether two or more attribute blocks after code, before a closure over several lines or too long for its line,
      * go in parentheses, an extra rule. Off by default, as PER allows the blocks to continue the statement.
      */
@@ -155,7 +160,7 @@ class AttributeLayoutSniff implements Sniff
         if ($anonClassPtr !== null) {
             $newPtr = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
             if ($newPtr !== false && $tokens[$newPtr]['code'] === T_NEW) {
-                self::processAnonClass($phpcsFile, $newPtr, $anonClassPtr);
+                $this->processAnonClass($phpcsFile, $newPtr, $anonClassPtr);
             }
 
             return;
@@ -172,14 +177,14 @@ class AttributeLayoutSniff implements Sniff
         // Two or more blocks before a closure that goes in parentheses are checked together, from the first one.
         if ($this->isParenthesised($phpcsFile, $firstPtr, $groupTargetPtr)) {
             if ($stackPtr === $firstPtr) {
-                self::processParentheses($phpcsFile, $firstPtr, $groupTargetPtr);
+                $this->processParentheses($phpcsFile, $firstPtr, $groupTargetPtr);
             }
 
             return;
         }
 
         if ($stackPtr !== $firstPtr) {
-            self::checkContinuationIndent($phpcsFile, $stackPtr, $firstPtr, $groupTargetPtr);
+            $this->checkContinuationIndent($phpcsFile, $stackPtr, $firstPtr, $groupTargetPtr);
         }
 
         // Another attribute follows, so the last one in the group is checked against the target. Where everything is
@@ -195,7 +200,7 @@ class AttributeLayoutSniff implements Sniff
                 return;
             }
 
-            self::reportBlocksOnOneLine($phpcsFile, $closerPtr, $targetPtr, $firstPtr);
+            $this->reportBlocksOnOneLine($phpcsFile, $closerPtr, $targetPtr, $firstPtr);
             return;
         }
 
@@ -203,10 +208,10 @@ class AttributeLayoutSniff implements Sniff
 
         if (self::isClosure($phpcsFile, $targetPtr)) {
             if ($isGroup) {
-                self::checkContinuationIndent($phpcsFile, $targetPtr, $firstPtr, $targetPtr);
+                $this->checkContinuationIndent($phpcsFile, $targetPtr, $firstPtr, $targetPtr);
             }
 
-            self::processClosure($phpcsFile, $stackPtr, $closerPtr, $targetPtr);
+            $this->processClosure($phpcsFile, $stackPtr, $closerPtr, $targetPtr);
             return;
         }
 
@@ -222,7 +227,7 @@ class AttributeLayoutSniff implements Sniff
         }
 
         if ($isInlineTarget) {
-            self::reportTargetOnSameLine($phpcsFile, $stackPtr, $closerPtr, $targetPtr);
+            $this->reportTargetOnSameLine($phpcsFile, $stackPtr, $closerPtr, $targetPtr);
             return;
         }
 
@@ -396,7 +401,7 @@ class AttributeLayoutSniff implements Sniff
      * @param int $nextPtr The position of the next block's opener.
      * @param int $firstPtr The position of the first attribute block's opener.
      */
-    private static function reportBlocksOnOneLine(File $phpcsFile, int $closerPtr, int $nextPtr, int $firstPtr): void
+    private function reportBlocksOnOneLine(File $phpcsFile, int $closerPtr, int $nextPtr, int $firstPtr): void
     {
         // A comment between the blocks would have to move too, so leave that to a person.
         $error = 'Each attribute block must be on a line of its own, unless they and their target are all on one line';
@@ -405,7 +410,7 @@ class AttributeLayoutSniff implements Sniff
             return;
         }
 
-        $extra = self::isContinued($phpcsFile, $firstPtr) ? LayoutHelper::INDENT : 0;
+        $extra = self::isContinued($phpcsFile, $firstPtr) ? $this->indent : 0;
         $indent = str_repeat(' ', (LayoutHelper::lineIndent($phpcsFile, $firstPtr) + $extra));
         FixerHelper::replaceBetween($phpcsFile, $closerPtr, $nextPtr, "{$phpcsFile->eolChar}{$indent}");
     }
@@ -421,7 +426,7 @@ class AttributeLayoutSniff implements Sniff
      * @param int $firstPtr The position of the first attribute block's opener.
      * @param int $targetPtr The position of the target's first token.
      */
-    private static function checkContinuationIndent(File $phpcsFile, int $ptr, int $firstPtr, int $targetPtr): void
+    private function checkContinuationIndent(File $phpcsFile, int $ptr, int $firstPtr, int $targetPtr): void
     {
         if (
             !LayoutHelper::startsLine($phpcsFile, $ptr) || !self::isContinued($phpcsFile, $firstPtr)
@@ -431,7 +436,7 @@ class AttributeLayoutSniff implements Sniff
         }
 
         $tokens = $phpcsFile->getTokens();
-        $expected = LayoutHelper::lineIndent($phpcsFile, $firstPtr) + LayoutHelper::INDENT;
+        $expected = LayoutHelper::lineIndent($phpcsFile, $firstPtr) + $this->indent;
         $found = $tokens[$ptr]['column'] - 1;
         if ($found === $expected) {
             return;
@@ -502,7 +507,7 @@ class AttributeLayoutSniff implements Sniff
      * @param int $firstPtr The position of the first attribute block's opener.
      * @param int $targetPtr The position of the closure's first token.
      */
-    private static function processParentheses(File $phpcsFile, int $firstPtr, int $targetPtr): void
+    private function processParentheses(File $phpcsFile, int $firstPtr, int $targetPtr): void
     {
         $tokens = $phpcsFile->getTokens();
         $endPtr = self::findClosureEnd($phpcsFile, $targetPtr);
@@ -532,7 +537,7 @@ class AttributeLayoutSniff implements Sniff
 
         $eol = $phpcsFile->eolChar;
         $base = LayoutHelper::lineIndent($phpcsFile, $firstPtr);
-        $inner = str_repeat(' ', ($base + LayoutHelper::INDENT));
+        $inner = str_repeat(' ', ($base + $this->indent));
         $targetIndent = LayoutHelper::startsLine($phpcsFile, $targetPtr)
             ? $tokens[$targetPtr]['column'] - 1
             : LayoutHelper::lineIndent($phpcsFile, $targetPtr);
@@ -739,7 +744,7 @@ class AttributeLayoutSniff implements Sniff
      * @param int $closerPtr The position of the last attribute block's closer.
      * @param int $targetPtr The position of the target's first token.
      */
-    private static function reportTargetOnSameLine(File $phpcsFile, int $stackPtr, int $closerPtr, int $targetPtr): void
+    private function reportTargetOnSameLine(File $phpcsFile, int $stackPtr, int $closerPtr, int $targetPtr): void
     {
         $error = 'With two or more attribute blocks, the target must be on the line after them.';
         $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($closerPtr + 1), $targetPtr) === false;
@@ -750,7 +755,7 @@ class AttributeLayoutSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $firstOnLine = $phpcsFile->findFirstOnLine(T_WHITESPACE, $stackPtr, true);
         assert(is_int($firstOnLine));
-        $extra = $tokens[$firstOnLine]['code'] === T_ATTRIBUTE ? 0 : LayoutHelper::INDENT;
+        $extra = $tokens[$firstOnLine]['code'] === T_ATTRIBUTE ? 0 : $this->indent;
         $indent = $tokens[$firstOnLine]['column'] - 1 + $extra;
 
         $phpcsFile->fixer->beginChangeset();
@@ -922,10 +927,10 @@ class AttributeLayoutSniff implements Sniff
      * @param int $newPtr The position of `new`.
      * @param int $anonClassPtr The position of `class`, or of `readonly` before it.
      */
-    private static function processAnonClass(File $phpcsFile, int $newPtr, int $anonClassPtr): void
+    private function processAnonClass(File $phpcsFile, int $newPtr, int $anonClassPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        $indent = str_repeat(' ', LayoutHelper::lineIndent($phpcsFile, $newPtr) + LayoutHelper::INDENT);
+        $indent = str_repeat(' ', LayoutHelper::lineIndent($phpcsFile, $newPtr) + $this->indent);
 
         // The attribute blocks, and whether each starts a line at the right indent, as `class` must.
         $blocks = [];
@@ -1005,7 +1010,7 @@ class AttributeLayoutSniff implements Sniff
      * @param int $closerPtr The position of the last attribute block's closer.
      * @param int $targetPtr The position of the closure's first token.
      */
-    private static function processClosure(File $phpcsFile, int $stackPtr, int $closerPtr, int $targetPtr): void
+    private function processClosure(File $phpcsFile, int $stackPtr, int $closerPtr, int $targetPtr): void
     {
         $tokens = $phpcsFile->getTokens();
         $firstPtr = AttributeHelper::findFirstAttribute($phpcsFile, $stackPtr);
@@ -1014,7 +1019,7 @@ class AttributeLayoutSniff implements Sniff
             if (self::isSingleLineContext($phpcsFile, $firstPtr, $targetPtr)) {
                 self::checkSameLineSpacing($phpcsFile, $closerPtr, $targetPtr);
             } elseif ($tokens[$targetPtr]['line'] === $tokens[$closerPtr]['line']) {
-                self::reportTargetOnSameLine($phpcsFile, $stackPtr, $closerPtr, $targetPtr);
+                $this->reportTargetOnSameLine($phpcsFile, $stackPtr, $closerPtr, $targetPtr);
             }
 
             return;

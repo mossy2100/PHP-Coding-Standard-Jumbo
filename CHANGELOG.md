@@ -10,6 +10,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **One `indent` setting for the whole standard.** Every sniff that measures an indent now has an `indent` property,
+  default 4, so setting it on the standard, as in `<rule ref="Jumbo">` with `<property name="indent" value="2"/>`,
+  changes the indent throughout. Thirteen sniffs used a fixed indent of 4: `HeredocLayout`, `OperatorPlacement`,
+  `PropertyHooks`, `TraitUseLayout`, `CompoundNamespaceLayout`, `AttributeLayout`, `MethodChaining`, `ConsistentIndent`,
+  `ExpressionFormat`, `MultiLineArrayLayout`, `HeaderLayout`, `CompoundType`, and `EmbeddedPhp`. `ClassDeclaration` used
+  it once, besides its own `indent`.
 - **Attribute blocks before a closure go in parentheses, in Jumbo (breaking).** Two or more blocks after code, before a
   closure that doesn't fit on one line, as in `$cb = #[A] #[B] static function () {`, are reported as
   `Jumbo.Attributes.AttributeLayout.ClosureParentheses`, and fixed by putting the closure in parentheses, each block

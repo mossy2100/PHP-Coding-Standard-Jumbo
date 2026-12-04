@@ -19,6 +19,11 @@ class CompoundTypeUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(string $testFile = ''): array
     {
+        if ($testFile === 'CompoundTypeUnitTest.7.inc') {
+            // With the indent set to 2: a split type's lines indented 6.
+            return [8 => 1, 9 => 1, 10 => 1, 11 => 1];
+        }
+
         if ($testFile === 'CompoundTypeUnitTest.2.inc') {
             return [
                 // Spaces either side, before only, and after only.

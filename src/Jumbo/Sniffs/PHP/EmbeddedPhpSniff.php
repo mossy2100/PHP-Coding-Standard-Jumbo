@@ -33,6 +33,13 @@ use PHP_CodeSniffer\Util\Tokens;
 class EmbeddedPhpSniff implements Sniff
 {
 
+    /**
+     * Jumbo: the number of spaces in one indent.
+     *
+     * @var integer
+     */
+    public int $indent = 4;
+
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -351,7 +358,7 @@ class EmbeddedPhpSniff implements Sniff
     {
         $indent = $this->calculateLineIndent($phpcsFile, $stackPtr);
 
-        return ($this->isInlineBlock($phpcsFile, $stackPtr) === true ? ($indent + 4) : $indent);
+        return ($this->isInlineBlock($phpcsFile, $stackPtr) === true ? ($indent + $this->indent) : $indent);
     }
 
 

@@ -97,6 +97,12 @@ $logger = new class implements
 - `SpaceBeforeName`: not one space before the name after `extends` or `implements`.
 - `OpenBraceSameLine`: the `{` on the last interface's line, when the list wraps.
 
+**Settings:**
+
+| Property | Default | Description                              |
+| -------- | ------- | ---------------------------------------- |
+| `indent` | `4`     | The number of spaces in one indent level |
+
 ---
 
 ## PSR12.Classes.ClassInstantiation
@@ -515,6 +521,12 @@ final class Missing
 - `BlankLineAfterOpenBrace`: a blank line after the `{`.
 - `CloseBraceAfterBody` and `CloseBraceSameLine`: the `}` not on its own line, straight after the body.
 
+**Settings:**
+
+| Property | Default | Description                              |
+| -------- | ------- | ---------------------------------------- |
+| `indent` | `4`     | The number of spaces in one indent level |
+
 ---
 
 ## Jumbo.Classes.ClassInstantiationParentheses
@@ -833,6 +845,12 @@ interface Named
 - `SpaceBeforeSemicolon`: a space before a bodiless hook's `;`.
 - `TooComplex`: hooks on a promoted constructor parameter that aren't a single short hook on one line.
 
+**Settings:**
+
+| Property | Default | Description                              |
+| -------- | ------- | ---------------------------------------- |
+| `indent` | `4`     | The number of spaces in one indent level |
+
 ---
 
 ## Jumbo.Classes.TraitUseLayout
@@ -893,3 +911,9 @@ class Talker
 - `NoBlankLineAfterUse`: no blank line after the last trait `use`, when more follows.
 - `BlankLine`: a blank line in a conflict block. Excluded in PERCS31.
 - `BlankLineBetweenUses`: a blank line between two trait `use` statements. Excluded in PERCS31.
+
+**Settings:**
+
+| Property | Default | Description                              |
+| -------- | ------- | ---------------------------------------- |
+| `indent` | `4`     | The number of spaces in one indent level |

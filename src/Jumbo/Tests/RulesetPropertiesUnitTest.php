@@ -63,6 +63,35 @@ class RulesetPropertiesUnitTest extends TestCase
     }
 
     /**
+     * Test that an indent property set on the whole standard reaches every sniff that measures an indent, so one
+     * setting changes the indent throughout.
+     */
+    public function testIndentPropertyOnTheStandard(): void
+    {
+        $fixture = self::FIXTURES . '/JumboTwoSpaces.inc';
+        $ruleset = $this->copyToTempFile(null, <<<'XML'
+            <?xml version="1.0"?>
+            <ruleset name="JumboTwoSpaces">
+                <rule ref="Jumbo">
+                    <properties>
+                        <property name="indent" value="2"/>
+                    </properties>
+                </rule>
+            </ruleset>
+            XML, '.xml');
+
+        try {
+            $twoSpaces = $this->runTool('phpcs', ["--standard={$ruleset}", $fixture]);
+            $default = $this->runTool('phpcs', ['--standard=Jumbo', $fixture]);
+        } finally {
+            unlink($ruleset);
+        }
+
+        $this->assertSame(0, $twoSpaces['exitCode'], $twoSpaces['output']);
+        $this->assertNotSame(0, $default['exitCode']);
+    }
+
+    /**
      * Test that Jumbo requires self, not static, in a final class, except as a return type. On PHP 8.4, self can't
      * replace a static return type that a parent declares.
      */

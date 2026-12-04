@@ -195,3 +195,9 @@ use Vendor\Other\{ClassC,
 - `CloserLine`: the `}` not on a line of its own.
 - `BlankLine`: a blank line in a compound namespace.
 - `SpaceAfterOpenBrace` and `SpaceBeforeCloseBrace`: a space inside the braces, in a compound namespace on one line.
+
+**Settings:**
+
+| Property | Default | Description                              |
+| -------- | ------- | ---------------------------------------- |
+| `indent` | `4`     | The number of spaces in one indent level |

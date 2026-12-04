@@ -61,9 +61,6 @@ indent:
 - **A multi-line `case` condition:** not checked here. See
   [`Jumbo.ControlStructures.SwitchDeclaration`](ControlStructures.md#jumbocontrolstructuresswitchdeclaration).
 
-The indent is always 4 spaces, as [section 2.4](https://www.php-fig.org/per/coding-style/#24-indenting) requires. This
-sniff doesn't use the `indent` property of `Jumbo.WhiteSpace.ScopeIndent`.
-
 ### What's Left to Other Sniffs
 
 - **`=>` in an array or a `match` arm** isn't checked, as section 6.2 doesn't list it.
@@ -172,6 +169,7 @@ $this->expectOutputString(
 | Property                      | Default | Description                                                |
 | ----------------------------- | ------- | ---------------------------------------------------------- |
 | `requireExactConditionIndent` | `false` | Require the exact indent in a condition, not at least once |
+| `indent`                      | `4`     | The number of spaces in one indent level                   |
 
 ---
 

@@ -357,6 +357,7 @@ if (is_int($caseCloser) && $caseCloser < $endOfScope && in_array($tokens[$caseCl
 | Property        | Default | Jumbo | Description                               |
 | --------------- | ------- | ----- | ----------------------------------------- |
 | `maxLineLength` | `120`   | `120` | The longest line a joined header may make |
+| `indent`        | `4`     |       | The number of spaces in one indent level  |
 
 ---
 

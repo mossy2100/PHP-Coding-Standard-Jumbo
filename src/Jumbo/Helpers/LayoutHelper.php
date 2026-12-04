@@ -13,11 +13,6 @@ use PHP_CodeSniffer\Util\Tokens;
 class LayoutHelper
 {
     /**
-     * The number of spaces in one indent level. PER Coding Style 3.1, section 2.4, sets 4.
-     */
-    public const int INDENT = 4;
-
-    /**
      * Find the indentation of the line a token is on.
      *
      * @param File $phpcsFile The file being scanned.
@@ -265,6 +260,7 @@ class LayoutHelper
      * @param int $indent The indent for the first new line.
      * @param int $trailing The number of characters straight after the last piece.
      * @param int $maxLineLength The line length.
+     * @param int $indentSize The number of spaces in one indent.
      * @return array{list<int>, int}|null The indexes of the arrows to break before, and the number of characters before
      * the end on the last line, or null if no layout fits.
      */
@@ -274,12 +270,13 @@ class LayoutHelper
         int $indent,
         int $trailing,
         int $maxLineLength,
+        int $indentSize,
     ): ?array {
         $count = count($lengths);
         for ($size = 1; $size <= $count; $size++) {
             foreach (self::combinations(range(0, $count - 1), $size) as $broken) {
                 $end = $start;
-                $lineIndent = $indent - self::INDENT;
+                $lineIndent = $indent - $indentSize;
                 $fits = true;
                 foreach ($lengths as $index => $length) {
                     if (!in_array($index, $broken, true)) {
@@ -288,7 +285,7 @@ class LayoutHelper
                     }
 
                     $fits = $fits && $end <= $maxLineLength;
-                    $lineIndent += self::INDENT;
+                    $lineIndent += $indentSize;
                     $end = $lineIndent + 3 + $length;
                 }
 

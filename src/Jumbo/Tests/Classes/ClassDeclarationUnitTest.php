@@ -14,10 +14,16 @@ class ClassDeclarationUnitTest extends AbstractSniffTestCase
     /**
      * Returns the lines where errors should occur.
      *
+     * @param string $testFile The name of the test input file.
      * @return array<int, int> Line number => error count.
      */
-    protected function getErrorList(): array
+    protected function getErrorList(string $testFile = ''): array
     {
+        if ($testFile === 'ClassDeclarationUnitTest.2.inc') {
+            // With the indent set to 2: a split implements list's first name on the implements line.
+            return [5 => 1];
+        }
+
         return [
             // A non-empty class with its brace on the same line.
             17 => 1,

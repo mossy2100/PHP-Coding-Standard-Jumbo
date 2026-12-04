@@ -534,6 +534,7 @@ $labels = [
 | `maxLineLength`           | `120`   | The longest line an expression may make                     |
 | `reflowStringExpressions` | `false` | Rewrite and lay out string expressions                      |
 | `strict`                  | `false` | Require the one layout, not only a split of what's too long |
+| `indent`                  | `4`     | The number of spaces in one indent level                    |
 
 > [!TIP]
 > To change the line length, set `maxLineLength` here and `absoluteLineLimit` on
@@ -603,6 +604,12 @@ $user = $repository->
 - `BlankLineBeforeFirstMethod`: a blank line before the first method.
 - `OperatorAtEndOfLine`: a `->` or `?->` at the end of a line.
 - `Indent`: a line of the chain not indented once past the line it starts on.
+
+**Settings:**
+
+| Property | Default | Description                              |
+| -------- | ------- | ---------------------------------------- |
+| `indent` | `4`     | The number of spaces in one indent level |
 
 ---
 

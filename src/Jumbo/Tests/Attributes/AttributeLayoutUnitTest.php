@@ -19,6 +19,11 @@ class AttributeLayoutUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(string $testFile = ''): array
     {
+        if ($testFile === 'AttributeLayoutUnitTest.4.inc') {
+            // With the indent set to 2: an attribute block and a closure that continue a statement, indented 6.
+            return [6 => 1, 7 => 1];
+        }
+
         // Several attributes in a block split over lines.
         if ($testFile === 'AttributeLayoutUnitTest.2.inc') {
             return [

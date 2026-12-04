@@ -46,7 +46,7 @@ class ClassDeclarationSniff extends Psr2Sniff
      */
     public function process(File $phpcsFile, int $stackPtr): void
     {
-        self::checkOneInterfacePerLine($phpcsFile, $stackPtr);
+        $this->checkOneInterfacePerLine($phpcsFile, $stackPtr);
 
         if (EmptyBodyHelper::isOnOneLine($phpcsFile, $stackPtr)) {
             $this->processOpen($phpcsFile, $stackPtr);
@@ -91,7 +91,7 @@ class ClassDeclarationSniff extends Psr2Sniff
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the class, interface or enum keyword.
      */
-    private static function checkOneInterfacePerLine(File $phpcsFile, int $stackPtr): void
+    private function checkOneInterfacePerLine(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
         $opener = $tokens[$stackPtr]['scope_opener'] ?? null;
@@ -106,7 +106,7 @@ class ClassDeclarationSniff extends Psr2Sniff
             return;
         }
 
-        $indent = str_repeat(' ', (LayoutHelper::lineIndent($phpcsFile, $stackPtr) + LayoutHelper::INDENT));
+        $indent = str_repeat(' ', (LayoutHelper::lineIndent($phpcsFile, $stackPtr) + $this->indent));
         for (
             $comma = $phpcsFile->findNext(T_COMMA, ($keyword + 1), $opener);
             $comma !== false;

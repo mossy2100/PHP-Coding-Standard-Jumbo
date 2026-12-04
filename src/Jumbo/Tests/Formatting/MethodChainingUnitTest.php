@@ -14,10 +14,16 @@ class MethodChainingUnitTest extends AbstractSniffTestCase
     /**
      * Returns the lines where errors should occur.
      *
+     * @param string $testFile The name of the test input file.
      * @return array<int, int> Line number => error count.
      */
-    protected function getErrorList(): array
+    protected function getErrorList(string $testFile = ''): array
     {
+        if ($testFile === 'MethodChainingUnitTest.2.inc') {
+            // With the indent set to 2: two object operators indented 6.
+            return [6 => 1, 7 => 1];
+        }
+
         return [
             // The first method on the object's line.
             31 => 1,

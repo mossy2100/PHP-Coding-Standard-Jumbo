@@ -555,6 +555,12 @@ $total = sum(
 - `BlankLine`: a blank line straight after the `(`.
 - `BlankLineBeforeCloseBracket`: a blank line straight before the `)`. Excluded in PERCS31.
 
+**Settings:**
+
+| Property | Default | Description                              |
+| -------- | ------- | ---------------------------------------- |
+| `indent` | `4`     | The number of spaces in one indent level |
+
 ---
 
 ## Jumbo.Functions.MultiLineFunctionDeclaration
@@ -647,6 +653,12 @@ $add = function (int $a)
 - `ParameterIndent`: a line that starts a parameter, or a closing parenthesis, not indented as it should be.
 - `BlankLine`: a blank line straight after the `(`, or after a parameter's attributes.
 - `BlankLineBeforeCloseBracket`: a blank line straight before the `)`. Excluded in PERCS31.
+
+**Settings:**
+
+| Property | Default | Description                              |
+| -------- | ------- | ---------------------------------------- |
+| `indent` | `4`     | The number of spaces in one indent level |
 
 ---
 

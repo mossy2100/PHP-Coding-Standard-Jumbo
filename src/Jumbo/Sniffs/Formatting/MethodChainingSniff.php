@@ -54,6 +54,11 @@ class MethodChainingSniff implements Sniff
     private const array OPERATORS = [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR];
 
     /**
+     * The number of spaces in one indent.
+     */
+    public int $indent = 4;
+
+    /**
      * Returns an array of tokens this test wants to listen for.
      *
      * @return array<int|string>
@@ -79,7 +84,7 @@ class MethodChainingSniff implements Sniff
             return;
         }
 
-        self::checkIndents($phpcsFile, $chain);
+        $this->checkIndents($phpcsFile, $chain);
         $tokens = $phpcsFile->getTokens();
         foreach ($chain as $operator) {
             $name = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($operator + 1), null, true);
@@ -96,7 +101,7 @@ class MethodChainingSniff implements Sniff
             // An operator at the end of its line has its own error, whose fix puts the method on the next line.
             $endsLine = $tokens[$name]['line'] !== $tokens[$operator]['line'];
             if (!$endsLine && !LayoutHelper::startsLine($phpcsFile, $operator)) {
-                self::report($phpcsFile, $operator);
+                $this->report($phpcsFile, $operator);
             } elseif (!$endsLine) {
                 self::checkBlankLineBefore($phpcsFile, $operator);
             }
@@ -267,7 +272,7 @@ class MethodChainingSniff implements Sniff
      * @param File $phpcsFile The file being scanned.
      * @param int $operator The position of the first method's object operator.
      */
-    private static function report(File $phpcsFile, int $operator): void
+    private function report(File $phpcsFile, int $operator): void
     {
         $fix = $phpcsFile->addFixableError(
             'The first method of a chain split across lines must be on the next line',
@@ -278,7 +283,7 @@ class MethodChainingSniff implements Sniff
             return;
         }
 
-        FixerHelper::breakLineBefore($phpcsFile, $operator, self::findChainIndent($phpcsFile, $operator));
+        FixerHelper::breakLineBefore($phpcsFile, $operator, $this->findChainIndent($phpcsFile, $operator));
     }
 
     /**
@@ -287,10 +292,10 @@ class MethodChainingSniff implements Sniff
      * @param File $phpcsFile The file being scanned.
      * @param non-empty-list<int> $chain The positions of the chain's operators.
      */
-    private static function checkIndents(File $phpcsFile, array $chain): void
+    private function checkIndents(File $phpcsFile, array $chain): void
     {
         $tokens = $phpcsFile->getTokens();
-        $expected = self::findChainIndent($phpcsFile, $chain[0]);
+        $expected = $this->findChainIndent($phpcsFile, $chain[0]);
         foreach ($chain as $operator) {
             $found = $tokens[$operator]['column'] - 1;
             if (!LayoutHelper::startsLine($phpcsFile, $operator) || $found === $expected) {
@@ -310,11 +315,11 @@ class MethodChainingSniff implements Sniff
      * @param int $operator The position of one of the chain's operators.
      * @return int The number of spaces.
      */
-    private static function findChainIndent(File $phpcsFile, int $operator): int
+    private function findChainIndent(File $phpcsFile, int $operator): int
     {
         [$start] = self::findChainBounds($phpcsFile, $operator);
         $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $start, null, true);
 
-        return LayoutHelper::lineIndent($phpcsFile, ($first === false ? $operator : $first)) + LayoutHelper::INDENT;
+        return LayoutHelper::lineIndent($phpcsFile, ($first === false ? $operator : $first)) + $this->indent;
     }
 }

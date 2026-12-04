@@ -19,6 +19,11 @@ class HeaderLayoutUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(string $testFile = ''): array
     {
+        if ($testFile === 'HeaderLayoutUnitTest.2.inc') {
+            // With the indent set to 2: a header too long for 40 characters, split with its condition indented 2.
+            return [8 => 1];
+        }
+
         // HeaderLayoutUnitTest.1.inc is a live-coding case with an unclosed header, which must produce no
         // errors.
         if ($testFile !== 'HeaderLayoutUnitTest.inc') {

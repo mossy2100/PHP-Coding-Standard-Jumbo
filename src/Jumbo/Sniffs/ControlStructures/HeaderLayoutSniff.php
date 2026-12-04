@@ -34,6 +34,11 @@ class HeaderLayoutSniff implements Sniff
     public const string CODE_SHOULD_BE_MULTI_LINE = 'ShouldBeMultiLine';
 
     /**
+     * The number of spaces in one indent.
+     */
+    public int $indent = 4;
+
+    /**
      * Maximum line length.
      */
     public int $maxLineLength = 120;
@@ -116,7 +121,7 @@ class HeaderLayoutSniff implements Sniff
         }
 
         $indent = LayoutHelper::lineIndent($phpcsFile, $stackPtr);
-        $innerBreak = $phpcsFile->eolChar . str_repeat(' ', ($indent + LayoutHelper::INDENT));
+        $innerBreak = $phpcsFile->eolChar . str_repeat(' ', ($indent + $this->indent));
         $last = $phpcsFile->findPrevious(T_WHITESPACE, ($closePtr - 1), $openPtr, true);
 
         $phpcsFile->fixer->beginChangeset();

@@ -60,6 +60,11 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
     public const string CODE_COMMENT = 'Comment';
 
     /**
+     * The number of spaces in one indent.
+     */
+    public int $indent = 4;
+
+    /**
      * Whether to report a comment indented further than its scope, after a complete statement. PER Coding Style has no
      * rule for a comment's indent, so it's off by default. The Jumbo standard turns it on.
      */
@@ -179,7 +184,7 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
             return;
         }
 
-        $expected = $this->getExpectedIndent($phpcsFile, $next, $tokens) * LayoutHelper::INDENT;
+        $expected = $this->getExpectedIndent($phpcsFile, $next, $tokens) * $this->indent;
         $found = strlen($content);
         if ($found > $expected) {
             self::reportIndent($phpcsFile, $next, $expected, $found);
@@ -216,7 +221,7 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
 
         $anchor = self::findAnchor($phpcsFile, $stackPtr);
         $expected = $anchor === null
-            ? $this->getExpectedIndent($phpcsFile, $next, $tokens) * LayoutHelper::INDENT
+            ? $this->getExpectedIndent($phpcsFile, $next, $tokens) * $this->indent
             : $this->findExpectedFromAnchor($phpcsFile, $next, $anchor);
         $found = strlen($tokens[$stackPtr]['content']);
         if ($expected === null || $expected === 0 || $found <= $expected) {
@@ -391,7 +396,7 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
             }
         }
 
-        return $tokens[$firstOnLine]['column'] - 1 + ($levels * LayoutHelper::INDENT);
+        return $tokens[$firstOnLine]['column'] - 1 + ($levels * $this->indent);
     }
 
     /**

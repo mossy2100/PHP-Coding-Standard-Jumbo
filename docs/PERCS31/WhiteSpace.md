@@ -452,6 +452,7 @@ function total(array $items): int
 | Property        | Default | Jumbo  | Description                                                         |
 | --------------- | ------- | ------ | ------------------------------------------------------------------- |
 | `checkComments` | `false` | `true` | Report a comment indented further than its scope, after a statement |
+| `indent`        | `4`     |        | The number of spaces in one indent level                            |
 
 ---
 
@@ -698,12 +699,16 @@ default differs from the original's, which is empty.
 | `ignoreIndentationTokens` | `T_COMMENT`, `T_DOC_COMMENT_OPEN_TAG` | `T_DOC_COMMENT_OPEN_TAG` | Tokens whose indent isn't checked   |
 
 > [!TIP]
-> PER requires 4 spaces, but a project that wants 2 can set it:
+> PER requires 4 spaces. For another indent, set `indent` on the whole standard, in your `phpcs.xml`. PHP_CodeSniffer
+> passes it to every sniff in the standard that measures an indent:
 >
 > ```xml
-> <rule ref="Jumbo.WhiteSpace.ScopeIndent">
+> <rule ref="PERCS31">
 >     <properties>
 >         <property name="indent" value="2"/>
 >     </properties>
 > </rule>
 > ```
+>
+> Use `<rule ref="Jumbo">` for Jumbo. Setting it on one sniff leaves the others at 4, so they report each other's
+> indents.

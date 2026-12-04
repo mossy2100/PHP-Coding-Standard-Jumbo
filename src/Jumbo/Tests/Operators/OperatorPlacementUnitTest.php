@@ -35,6 +35,11 @@ class OperatorPlacementUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(string $testFile = ''): array
     {
+        if ($testFile === 'OperatorPlacementUnitTest.8.inc') {
+            // With the indent set to 2: a line that starts with an operator indented 6.
+            return [6 => 1];
+        }
+
         // A full ternary split at its ? or :.
         if ($testFile === 'OperatorPlacementUnitTest.4.inc') {
             return [

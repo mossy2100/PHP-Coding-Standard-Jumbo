@@ -185,7 +185,8 @@ class MultiLineFunctionDeclarationSniff extends SquizSniff
         }
 
         $this->processBracket($phpcsFile, $opener, $tokens);
-        $this->processArgumentList($phpcsFile, $stackPtr, $this->indent);
+        // A ruleset sets the inherited, untyped property as a string.
+        $this->processArgumentList($phpcsFile, $stackPtr, (int) $this->indent);
         self::checkBlankLines($phpcsFile, $stackPtr);
     }
 

@@ -49,7 +49,9 @@ $values = [
 | `indent` | `4`     | The number of spaces per level |
 
 > [!TIP]
-> To change the indent, change it here and in `Jumbo.WhiteSpace.ScopeIndent` too, or the two will disagree.
+> To change the indent, set `indent` on the whole standard, as
+> [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) shows, so every sniff that measures an
+> indent agrees.
 
 ---
 
@@ -334,6 +336,7 @@ $labels = [
 | Property               | Default | Description                                                               |
 | ---------------------- | ------- | ------------------------------------------------------------------------- |
 | `splitForeachAndMatch` | `false` | Let an array that starts a split `foreach` or `match` header start a line |
+| `indent`               | `4`     | The number of spaces in one indent level                                  |
 
 Jumbo turns `splitForeachAndMatch` on, as it gives a split `foreach` or `match` header the same layout as the other
 control structures.
