@@ -16,6 +16,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `PropertyHooks`, `TraitUseLayout`, `CompoundNamespaceLayout`, `AttributeLayout`, `MethodChaining`, `ConsistentIndent`,
   `ExpressionFormat`, `MultiLineArrayLayout`, `HeaderLayout`, `CompoundType`, and `EmbeddedPhp`. `ClassDeclaration` used
   it once, besides its own `indent`.
+- **One `maxLineLength` setting for the whole standard.** Every sniff that checks or wraps long lines now takes the line
+  length as `maxLineLength`, default 120, so setting it on the standard, as in `<rule ref="Jumbo">` with
+  `<property name="maxLineLength" value="100"/>`, changes it throughout. See
+  [Changing the Line Length](README.md#changing-the-line-length).
 - **Attribute blocks before a closure go in parentheses, in Jumbo (breaking).** Two or more blocks after code, before a
   closure that doesn't fit on one line, as in `$cb = #[A] #[B] static function () {`, are reported as
   `Jumbo.Attributes.AttributeLayout.ClosureParentheses`, and fixed by putting the closure in parentheses, each block
@@ -852,6 +856,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
     (an `assert()`, not an inline `@var`). Most are auto-fixable.
 
 ### Changed
+
+- **Two line-length sniffs are replaced by subclasses (breaking).** `Jumbo.Files.LineLength` replaces
+  `Generic.Files.LineLength`, and, in Jumbo, `Jumbo.Classes.RequireMultiLineMethodSignature` replaces
+  `SlevomatCodingStandard.Classes.RequireMultiLineMethodSignature`. Each takes the line length as `maxLineLength`, in
+  place of `absoluteLineLimit` or `minLineLength` (one more than the line length), which are now set from it. Change any
+  reference to the old sniffs or codes, as in `phpcs:ignore` comments or `<exclude>` rules, to the new ones.
+- **`DocBlock`'s `lineLength` is renamed `maxLineLength` (breaking).** Change any ruleset that sets it.
+- **Jumbo's ruleset no longer has the `lineLength` and `lineLengthPlusOne` XML entities**, or sets a line length on each
+  sniff, as every default is 120.
 
 - **No white space before a semicolon, in PERCS31 too (breaking).** `Squiz.WhiteSpace.SemicolonSpacing` moves from
   Jumbo to PERCS31, as no PER example has a space before a semicolon. So `$total = 0 ;` and `use Greeter ;` are

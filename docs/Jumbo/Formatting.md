@@ -78,6 +78,6 @@ throw
 
 **Settings:**
 
-| Property        | Default | Jumbo | Description                                  |
-| --------------- | ------- | ----- | -------------------------------------------- |
-| `maxLineLength` | `120`   | `120` | The longest line a joined statement may make |
+| Property        | Default | Description                                  |
+| --------------- | ------- | -------------------------------------------- |
+| `maxLineLength` | `120`   | The longest line a joined statement may make |

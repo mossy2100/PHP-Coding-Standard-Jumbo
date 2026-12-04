@@ -516,8 +516,8 @@ $labels = [
 | `indent`                  | `4`     | The number of spaces in one indent level                    |
 
 > [!TIP]
-> To change the line length, set `maxLineLength` here and `absoluteLineLimit` on [`Generic.Files.LineLength`](Files.md#genericfileslinelength). See
-> [Changing the Line Length](../../README.md#changing-the-line-length).
+> To change the line length, set `maxLineLength` on the whole standard, as [`Jumbo.Files.LineLength`](Files.md#jumbofileslinelength) shows, so every
+> sniff that checks or wraps long lines agrees.
 
 ---
 

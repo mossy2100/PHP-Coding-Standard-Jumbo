@@ -66,7 +66,7 @@ class DocBlockSniff implements Sniff
     /**
      * The line length a one-line docblock must fit in.
      */
-    public int $lineLength = 120;
+    public int $maxLineLength = 120;
 
     /**
      * Whether a problem in the docblock being checked has been fixed in this pass.
@@ -269,7 +269,7 @@ class DocBlockSniff implements Sniff
         $text
             = trim($tokens[$tag]['content'] . (isset($content[1]) ? ' ' . trim($tokens[$content[1]]['content']) : ''));
         $line = "/** {$text} */";
-        if ($tokens[$opener]['column'] - 1 + strlen($line) > $this->lineLength) {
+        if ($tokens[$opener]['column'] - 1 + strlen($line) > $this->maxLineLength) {
             return;
         }
 

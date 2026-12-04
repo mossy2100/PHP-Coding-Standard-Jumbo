@@ -460,7 +460,7 @@ Each pass fixes one problem in a docblock, as the fixes rewrite its lines. phpcb
 ### One Line or Several
 
 A declaration's docblock, and the file docblock, are over several lines, even when they'd fit on one. A docblock holding
-only one tag, before any other statement, is on one line if it fits in `lineLength`. A one-line `/** @var type */`
+only one tag, before any other statement, is on one line if it fits in `maxLineLength`. A one-line `/** @var type */`
 before a promoted constructor property is left alone.
 
 ### Star Spacing
@@ -572,9 +572,9 @@ final class Indenter
 
 **Settings:**
 
-| Property     | Default | Jumbo               | Description                                      |
-| ------------ | ------- | ------------------- | ------------------------------------------------ |
-| `lineLength` | `120`   | Jumbo's line length | The longest line a docblock on one line may make |
+| Property        | Default | Description                                      |
+| --------------- | ------- | ------------------------------------------------ |
+| `maxLineLength` | `120`   | The longest line a docblock on one line may make |
 
 ---
 

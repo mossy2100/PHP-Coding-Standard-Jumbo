@@ -99,7 +99,7 @@ vendor/bin/phpcbf       # Auto-fix issues
 
 To follow PER Coding Style 3.1 without the extra rules, use `<rule ref="PERCS31"/>` instead.
 
-The default maximum line length is 120. To change it, see [Changing the Line Length](#changing-the-line-length).
+The line length is 120, and the indent 4 spaces. To change them, see [Changing the Line Length](#changing-the-line-length) and [Changing the Indent](#changing-the-indent).
 
 ---
 
@@ -145,99 +145,37 @@ To turn on a code the standard excludes:
 
 ### Changing the Line Length
 
-The soft line length limit is 120. In PERCS31, two sniffs use it: `Generic.Files.LineLength`, whose `absoluteLineLimit`
-holds it, and `Jumbo.Formatting.ExpressionFormat`, whose `maxLineLength` holds it. Set both to change it.
-
-In Jumbo, ten sniffs check or wrap long lines, and each has its own line-length setting. The Jumbo ruleset sets all ten
-from two XML entities, `lineLength` and `lineLengthPlusOne`, at the top of its `ruleset.xml`. An entity only applies
-within the file that defines it, so you can't override it from `phpcs.xml`. Set all ten settings instead:
-
-| Sniff                                                            | Property            | Value      |
-| ---------------------------------------------------------------- | ------------------- | ---------- |
-| `Generic.Files.LineLength`                                       | `absoluteLineLimit` | length     |
-| `Jumbo.Classes.RequireSingleLineMethodSignature`                 | `maxLineLength`     | length     |
-| `SlevomatCodingStandard.Classes.RequireMultiLineMethodSignature` | `minLineLength`     | length + 1 |
-| `Jumbo.ControlStructures.HeaderLayout`                           | `maxLineLength`     | length     |
-| `Jumbo.ControlStructures.MatchArmWrapIndent`                     | `maxLineLength`     | length     |
-| `Jumbo.Formatting.ExpressionFormat`                            | `maxLineLength`     | length     |
-| `Jumbo.Formatting.RequireSingleLineStatement`                    | `maxLineLength`     | length     |
-| `Jumbo.Functions.RequireSingleLineSignature`                     | `maxLineLength`     | length     |
-| `Jumbo.Classes.RequireSingleLineClassHeader`                     | `maxLineLength`     | length     |
-| `Jumbo.TypeHints.CompoundType`                                 | `maxLineLength`     | length     |
-
-If you set only some of them, the fixers can create lines over your limit, or leave lines short that could be joined.
-
-In this example `phpcs.xml`, two entities keep the values in step. XML can't do arithmetic, so the "plus one" value is
-set separately:
+The default maximum line length is 120, as required by the PER Coding Style. Every sniff that checks or wraps long lines reads it from a
+`maxLineLength` setting, so to change it, set `maxLineLength` once, on the whole standard, in your `phpcs.xml`.
+PHP_CodeSniffer passes this value to every sniff in the standard that has one. For example, for a line length of 100:
 
 ```xml
-<?xml version="1.0"?>
-<!DOCTYPE ruleset [
-    <!ENTITY lineLength "100">
-    <!ENTITY lineLengthPlusOne "101">
-]>
-<ruleset name="My Project">
-    <description>Coding standard for my project</description>
-
-    <file>src</file>
-    <file>tests</file>
-
-    <rule ref="Jumbo"/>
-
-    <rule ref="Generic.Files.LineLength">
-        <properties>
-            <property name="absoluteLineLimit" value="&lineLength;"/>
-        </properties>
-    </rule>
-    <rule ref="Jumbo.Classes.RequireSingleLineMethodSignature">
-        <properties>
-            <property name="maxLineLength" value="&lineLength;"/>
-        </properties>
-    </rule>
-    <rule ref="SlevomatCodingStandard.Classes.RequireMultiLineMethodSignature">
-        <properties>
-            <property name="minLineLength" value="&lineLengthPlusOne;"/>
-        </properties>
-    </rule>
-    <rule ref="Jumbo.ControlStructures.HeaderLayout">
-        <properties>
-            <property name="maxLineLength" value="&lineLength;"/>
-        </properties>
-    </rule>
-    <rule ref="Jumbo.ControlStructures.MatchArmWrapIndent">
-        <properties>
-            <property name="maxLineLength" value="&lineLength;"/>
-        </properties>
-    </rule>
-    <rule ref="Jumbo.Formatting.ExpressionFormat">
-        <properties>
-            <property name="maxLineLength" value="&lineLength;"/>
-        </properties>
-    </rule>
-    <rule ref="Jumbo.TypeHints.CompoundType">
-        <properties>
-            <property name="maxLineLength" value="&lineLength;"/>
-        </properties>
-    </rule>
-    <rule ref="Jumbo.Formatting.RequireSingleLineStatement">
-        <properties>
-            <property name="maxLineLength" value="&lineLength;"/>
-        </properties>
-    </rule>
-    <rule ref="Jumbo.Functions.RequireSingleLineSignature">
-        <properties>
-            <property name="maxLineLength" value="&lineLength;"/>
-        </properties>
-    </rule>
-    <rule ref="Jumbo.Classes.RequireSingleLineClassHeader">
-        <properties>
-            <property name="maxLineLength" value="&lineLength;"/>
-        </properties>
-    </rule>
-</ruleset>
+<rule ref="Jumbo">
+    <properties>
+        <property name="maxLineLength" value="100"/>
+    </properties>
+</rule>
 ```
 
-See [`Generic.Files.LineLength`](docs/PERCS31/Files.md#genericfileslinelength) for how the limit is reported, and the recommended limit of 80.
+To override the setting with PERCS31, use `<rule ref="PERCS31">`.
+
+See [`Jumbo.Files.LineLength`](docs/PERCS31/Files.md#jumbofileslinelength) for how the limit is reported, and the recommended limit of 80.
+
+### Changing the Indent
+
+The default indent is 4 spaces, as required by the PER Coding Style. Every sniff that measures an indent reads it from an `indent`
+setting, so to change it, set `indent` once, on the whole standard, in your `phpcs.xml`. PHP_CodeSniffer passes it to
+every sniff in the standard that has one. For example, for an indent of 2 spaces:
+
+```xml
+<rule ref="Jumbo">
+    <properties>
+        <property name="indent" value="2"/>
+    </properties>
+</rule>
+```
+
+To override the setting with PERCS31, use `<rule ref="PERCS31">`.
 
 ---
 

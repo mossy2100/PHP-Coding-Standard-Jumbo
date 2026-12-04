@@ -86,6 +86,8 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
 - **Generic.Formatting.DisallowMultipleStatements**, by [`Jumbo.Formatting.DisallowMultipleStatements`](Formatting.md#jumboformattingdisallowmultiplestatements), which allows `{
   get; set; }` on an abstract or interface property.
 - **Generic.Files.LineEndings**, by [`Jumbo.Files.LineEndings`](Files.md#jumbofileslineendings), which checks every line, not only the first.
+- **Generic.Files.LineLength**, by [`Jumbo.Files.LineLength`](Files.md#jumbofileslinelength), which calls the line length `maxLineLength`, as every
+  other sniff that checks or wraps long lines does.
 - **Generic.PHP.LowerCaseKeyword**, by [`Jumbo.PHP.LowerCaseKeyword`](PHP.md#jumbophplowercasekeyword), which also checks a property hook's name.
   **Squiz.ControlStructures.LowercaseDeclaration** and **Squiz.Functions.LowercaseFunctionKeywords** are excluded, as it
   reports every keyword they do, so an upper-case `IF` or `FUNCTION` was reported twice.

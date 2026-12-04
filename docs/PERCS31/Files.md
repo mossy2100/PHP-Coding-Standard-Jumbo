@@ -149,57 +149,6 @@ No examples, as a byte order mark is invisible.
 
 ---
 
-## Generic.Files.LineLength
-
-- **From:** PHP_CodeSniffer, Generic standard
-- **PER-CS:** [2.3 Lines](https://www.php-fig.org/per/coding-style/#23-lines): "There MUST NOT be a hard limit on line length", "The soft limit on line length MUST be 120
-  characters", and "Lines SHOULD NOT be longer than 80 characters"
-- **Fixable:** no, as only a person can choose where to split a line
-
-A warning for a line over 120 characters, and, at a severity of 4, for one over 80.
-
-**Over 120.** A line over the limit gets a warning, `MaxExceeded`, not an error, as PER's limit is soft. Its message
-says "maximum limit", as a ruleset can't change the sniff's wording. `phpcs` still exits with a non-zero code on a
-warning, unless your project sets `ignore_warnings_on_exit`.
-
-**Over 80.** A line over 80, but within the limit, gets a `TooLong` warning with a severity of 4. `phpcs` only shows
-warnings with a severity of at least 5 by default, so it's hidden, and doesn't affect the exit code. To see these lines:
-
-```bash
-vendor/bin/phpcs --warning-severity=4
-```
-
-The sniff has one warning limit and one error limit, so PERCS31 puts 80 in `lineLimit` and 120 in `absoluteLineLimit`,
-and turns that limit's error into a warning.
-
-**Good:**
-
-```php
-$message = 'A line of 80 characters or fewer.';
-```
-
-**Bad:** any line over 120 characters, which gets `MaxExceeded`.
-
-**Codes:**
-
-- `MaxExceeded`: a warning for a line over `absoluteLineLimit`.
-- `TooLong`: a severity 4 warning for a line over `lineLimit`.
-
-**Settings:**
-
-| Property            | Default | PERCS31 | Description                          |
-| ------------------- | ------- | ------- | ------------------------------------ |
-| `lineLimit`         | `80`    | `80`    | The recommended limit, for `TooLong` |
-| `absoluteLineLimit` | `100`   | `120`   | The soft limit, for `MaxExceeded`    |
-| `ignoreComments`    | `false` |         | Skip a line that ends in a comment   |
-
-> [!TIP]
-> To change the limit in PERCS31, set `absoluteLineLimit` here, and `maxLineLength` on
-> [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat), which splits a long line. Jumbo has more sniffs that use it: see
-> [Changing the Line Length](../../README.md#changing-the-line-length). To turn off the 80-character check, exclude `Generic.Files.LineLength.TooLong`.
-
----
-
 ## Jumbo.Files.DeclareStatement
 
 - **From:** Jumbo, a fork of `PSR12.Files.DeclareStatement`, from PHP_CodeSniffer 4.0.4
@@ -438,3 +387,68 @@ $header = "Name,Total
 **Codes:**
 
 - `InvalidEOLChar`: a line ending other than LF.
+
+---
+
+## Jumbo.Files.LineLength
+
+- **From:** Jumbo, a subclass of `Generic.Files.LineLength`, from PHP_CodeSniffer
+- **PER-CS:** [2.3 Lines](https://www.php-fig.org/per/coding-style/#23-lines): "There MUST NOT be a hard limit on line length", "The soft limit on line length MUST be 120
+  characters", and "Lines SHOULD NOT be longer than 80 characters"
+- **Fixable:** no, as only a person can choose where to split a line
+
+A warning for a line over 120 characters, and, at a severity of 4, for one over 80.
+
+The Generic sniff calls the line length `absoluteLineLimit`. This one calls it `maxLineLength`, as every other sniff
+that checks or wraps long lines does, so one setting changes them all. That's all the subclass changes.
+
+**Over 120.** A line over the limit gets a warning, `MaxExceeded`, not an error, as PER's limit is soft. Its message
+says "maximum limit", as a ruleset can't change the sniff's wording. `phpcs` still exits with a non-zero code on a
+warning, unless your project sets `ignore_warnings_on_exit`.
+
+**Over 80.** A line over 80, but within the limit, gets a `TooLong` warning with a severity of 4. `phpcs` only shows
+warnings with a severity of at least 5 by default, so it's hidden, and doesn't affect the exit code. To see these lines:
+
+```bash
+vendor/bin/phpcs --warning-severity=4
+```
+
+The sniff has one warning limit and one error limit, so 80 is its `lineLimit`, and 120 its `maxLineLength`, and PERCS31
+turns that limit's error into a warning.
+
+**Good:**
+
+```php
+$message = 'A line of 80 characters or fewer.';
+```
+
+**Bad:** any line over 120 characters, which gets `MaxExceeded`.
+
+**Codes:**
+
+- `MaxExceeded`: a warning for a line over `maxLineLength`.
+- `TooLong`: a severity 4 warning for a line over `lineLimit`.
+
+**Settings:**
+
+| Property         | Default | Description                          |
+| ---------------- | ------- | ------------------------------------ |
+| `maxLineLength`  | `120`   | The line length, for `MaxExceeded`   |
+| `lineLimit`      | `80`    | The recommended limit, for `TooLong` |
+| `ignoreComments` | `false` | Skip a line that ends in a comment   |
+
+The Generic sniff's `absoluteLineLimit` is set from `maxLineLength`, so setting it does nothing.
+
+> [!TIP]
+> PER requires 120. For another line length, set `maxLineLength` on the whole standard, in your `phpcs.xml`.
+> PHP_CodeSniffer passes it to every sniff in the standard that checks or wraps long lines:
+>
+> ```xml
+> <rule ref="PERCS31">
+>     <properties>
+>         <property name="maxLineLength" value="100"/>
+>     </properties>
+> </rule>
+> ```
+>
+> To turn off the 80-character check, exclude `Jumbo.Files.LineLength.TooLong`.

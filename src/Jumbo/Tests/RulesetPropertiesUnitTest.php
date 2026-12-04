@@ -92,6 +92,91 @@ class RulesetPropertiesUnitTest extends TestCase
     }
 
     /**
+     * Test that LineLength's maxLineLength property, set in a ruleset, changes the line length.
+     *
+     * LineLength checks the whole file when it reaches the open tag, before any `phpcs:set` comment, so this property
+     * can't be set in a sniff test's `.inc` file.
+     */
+    public function testLineLengthMaxLineLengthProperty(): void
+    {
+        $fixture = __DIR__ . '/Files/LineLengthUnitTest.inc';
+        $ruleset = $this->copyToTempFile(null, <<<'XML'
+            <?xml version="1.0"?>
+            <ruleset name="LineLengthForty">
+                <rule ref="Jumbo.Files.LineLength">
+                    <properties>
+                        <property name="maxLineLength" value="40"/>
+                    </properties>
+                </rule>
+            </ruleset>
+            XML, '.xml');
+
+        try {
+            $forty = $this->runTool('phpcs', ['-s', "--standard={$ruleset}", '--report=emacs', $fixture]);
+        } finally {
+            unlink($ruleset);
+        }
+
+        $this->assertMatchesRegularExpression('/:4:\d+: error - .*limit of 40 .*MaxExceeded/', $forty['output']);
+    }
+
+    /**
+     * Test that a maxLineLength property set on the whole standard reaches every sniff that checks or wraps long lines,
+     * so one setting changes the line length throughout.
+     *
+     * The two fixtures hold the same code, laid out for 80 and for 120. Each is clean at its own line length, and the
+     * sniffs that join or split lines report the other.
+     */
+    public function testMaxLineLengthPropertyOnTheStandard(): void
+    {
+        $short = self::FIXTURES . '/JumboLineLength80.inc';
+        $long = self::FIXTURES . '/JumboLineLength120.inc';
+        $ruleset = $this->copyToTempFile(null, <<<'XML'
+            <?xml version="1.0"?>
+            <ruleset name="JumboLineLength80">
+                <rule ref="Jumbo">
+                    <properties>
+                        <property name="maxLineLength" value="80"/>
+                    </properties>
+                </rule>
+            </ruleset>
+            XML, '.xml');
+
+        try {
+            $shortAt80 = $this->runTool('phpcs', ['-s', "--standard={$ruleset}", '--report=emacs', $short]);
+            $longAt80 = $this->runTool('phpcs', ['-s', "--standard={$ruleset}", '--report=emacs', $long]);
+        } finally {
+            unlink($ruleset);
+        }
+
+        $longAt120 = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $long]);
+        $shortAt120 = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $short]);
+
+        $this->assertSame(0, $shortAt80['exitCode'], $shortAt80['output']);
+        $this->assertSame(0, $longAt120['exitCode'], $longAt120['output']);
+        $split = [
+            'Jumbo.Files.LineLength.MaxExceeded',
+            'Jumbo.Classes.RequireMultiLineMethodSignature.RequiredMultiLineSignature',
+            'Jumbo.ControlStructures.HeaderLayout.ShouldBeMultiLine',
+            'Jumbo.Formatting.ExpressionFormat.TooLong',
+        ];
+        foreach ($split as $code) {
+            $this->assertStringContainsString($code, $longAt80['output']);
+        }
+
+        $joined = [
+            'Jumbo.Classes.RequireSingleLineClassHeader.ShouldBeSingleLine',
+            'Jumbo.Classes.RequireSingleLineMethodSignature.RequiredSingleLineSignature',
+            'Jumbo.ControlStructures.HeaderLayout.ShouldBeSingleLine',
+            'Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine',
+            'Jumbo.Commenting.DocBlock.OneLine',
+        ];
+        foreach ($joined as $code) {
+            $this->assertStringContainsString($code, $shortAt120['output']);
+        }
+    }
+
+    /**
      * Test that Jumbo requires self, not static, in a final class, except as a return type. On PHP 8.4, self can't
      * replace a static return type that a parent declares.
      */

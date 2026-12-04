@@ -117,6 +117,9 @@
         <exclude name="Squiz.Functions.FunctionDeclaration"/>
         <!-- Replaced by Jumbo.Files.LineEndings, which checks every line, not only the first (2.2) -->
         <exclude name="Generic.Files.LineEndings"/>
+        <!-- Replaced by Jumbo.Files.LineLength, which takes the line length as maxLineLength, as the other sniffs that
+             check or wrap long lines do (2.3) -->
+        <exclude name="Generic.Files.LineLength"/>
         <!-- Replaced by Jumbo.Classes.MemberVisibility, which reports a constant's or method's missing visibility as an
              error, as sections 4.3 and 4.4 say MUST, and adds public. PSR12's is a warning, and neither has a fix -->
         <exclude name="PSR12.Properties.ConstantVisibility"/>
@@ -138,17 +141,12 @@
 
     <!-- Line length (2.3): a warning over 120 characters, no hard limit, and a severity 4 warning over 80, which phpcs
          only shows with warning-severity set to 4. The sniff has one warning limit, so 80 is its lineLimit, and 120 is
-         its absoluteLineLimit, with that limit's error turned into a warning. -->
-    <rule ref="Generic.Files.LineLength">
-        <properties>
-            <property name="lineLimit" value="80"/>
-            <property name="absoluteLineLimit" value="120"/>
-        </properties>
-    </rule>
-    <rule ref="Generic.Files.LineLength.MaxExceeded">
+         its maxLineLength, with that limit's error turned into a warning. -->
+    <rule ref="Jumbo.Files.LineLength"/>
+    <rule ref="Jumbo.Files.LineLength.MaxExceeded">
         <type>warning</type>
     </rule>
-    <rule ref="Generic.Files.LineLength.TooLong">
+    <rule ref="Jumbo.Files.LineLength.TooLong">
         <severity>4</severity>
     </rule>
 

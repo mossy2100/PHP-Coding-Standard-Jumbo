@@ -249,6 +249,6 @@ function total(
 
 **Settings:**
 
-| Property        | Default | Jumbo | Description                                  |
-| --------------- | ------- | ----- | -------------------------------------------- |
-| `maxLineLength` | `120`   | `120` | The longest line a joined signature may make |
+| Property        | Default | Description                                  |
+| --------------- | ------- | -------------------------------------------- |
+| `maxLineLength` | `120`   | The longest line a joined signature may make |

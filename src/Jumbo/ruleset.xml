@@ -1,10 +1,4 @@
 <?xml version="1.0"?>
-<!-- Line length limit, used by every sniff that checks or wraps long lines. XML can't do arithmetic, so the "plus one"
-     value is for sniffs whose threshold is the first length that's too long. -->
-<!DOCTYPE ruleset [
-    <!ENTITY lineLength "120">
-    <!ENTITY lineLengthPlusOne "121">
-]>
 <ruleset name="Jumbo">
     <description>Jumbo Coding Standard</description>
 
@@ -17,14 +11,6 @@
     </rule>
 
     <!-- ====== GENERAL (2) ====== -->
-
-    <!-- Line length: PERCS31's warning over the limit, which is the sniff's absoluteLineLimit there, and its
-         severity 4 warning over 80 -->
-    <rule ref="Generic.Files.LineLength">
-        <properties>
-            <property name="absoluteLineLimit" value="&lineLength;"/>
-        </properties>
-    </rule>
 
     <rule ref="SlevomatCodingStandard.PHP.UselessSemicolon"/>
 
@@ -159,7 +145,6 @@
             <property name="sortTypes" value="true"/>
             <property name="checkRedundantTypes" value="true"/>
             <property name="joinSplitTypes" value="true"/>
-            <property name="maxLineLength" value="&lineLength;"/>
         </properties>
     </rule>
     <rule ref="SlevomatCodingStandard.TypeHints.NullableTypeForNullDefaultValue"/>
@@ -289,18 +274,12 @@
 
     <!-- ====== FUNCTIONS AND CALLS (4.7) ====== -->
 
-    <rule ref="SlevomatCodingStandard.Classes.RequireMultiLineMethodSignature">
-        <properties>
-            <property name="minLineLength" value="&lineLengthPlusOne;"/>
-        </properties>
-    </rule>
+    <!-- The Jumbo version of RequireMultiLineMethodSignature, which takes the line length as maxLineLength, as the other
+         sniffs that check or wrap long lines do -->
+    <rule ref="Jumbo.Classes.RequireMultiLineMethodSignature"/>
     <!-- The Jumbo version of RequireSingleLineMethodSignature, which skips a method with a hook on a promoted
          constructor parameter, as the parent's fix breaks it -->
-    <rule ref="Jumbo.Classes.RequireSingleLineMethodSignature">
-        <properties>
-            <property name="maxLineLength" value="&lineLength;"/>
-        </properties>
-    </rule>
+    <rule ref="Jumbo.Classes.RequireSingleLineMethodSignature"/>
     <rule ref="SlevomatCodingStandard.Functions.FunctionLength">
         <properties>
             <property name="maxLinesLength" value="100"/>
@@ -439,20 +418,13 @@
 
     <!-- A control structure's header on one line if it fits, and split with its condition on its own line if it
          doesn't. Jumbo.Formatting.ExpressionFormat splits the condition itself. -->
-    <rule ref="Jumbo.ControlStructures.HeaderLayout">
-        <properties>
-            <property name="maxLineLength" value="&lineLength;"/>
-        </properties>
-    </rule>
+    <rule ref="Jumbo.ControlStructures.HeaderLayout"/>
 
     <!-- A wrapped match arm's lines indented one level past its first line, and split conditions level with each other.
          Where an arm's lines break is Jumbo.Formatting.ExpressionFormat's, so the two layout codes are excluded. -->
     <rule ref="Jumbo.ControlStructures.MatchArmWrapIndent">
         <exclude name="Jumbo.ControlStructures.MatchArmWrapIndent.ShouldBeSingleLine"/>
         <exclude name="Jumbo.ControlStructures.MatchArmWrapIndent.ArrowNotOnOwnLine"/>
-        <properties>
-            <property name="maxLineLength" value="&lineLength;"/>
-        </properties>
     </rule>
 
     <!-- An expression on one line if it fits, otherwise split only before its loosest operators, and string
@@ -461,28 +433,15 @@
     <rule ref="Jumbo.Formatting.ExpressionFormat">
         <type>error</type>
         <properties>
-            <property name="maxLineLength" value="&lineLength;"/>
             <property name="reflowStringExpressions" value="true"/>
             <property name="strict" value="true"/>
         </properties>
     </rule>
 
     <!-- A split statement, function signature or class header on one line if it fits. PER allows the split. -->
-    <rule ref="Jumbo.Formatting.RequireSingleLineStatement">
-        <properties>
-            <property name="maxLineLength" value="&lineLength;"/>
-        </properties>
-    </rule>
-    <rule ref="Jumbo.Functions.RequireSingleLineSignature">
-        <properties>
-            <property name="maxLineLength" value="&lineLength;"/>
-        </properties>
-    </rule>
-    <rule ref="Jumbo.Classes.RequireSingleLineClassHeader">
-        <properties>
-            <property name="maxLineLength" value="&lineLength;"/>
-        </properties>
-    </rule>
+    <rule ref="Jumbo.Formatting.RequireSingleLineStatement"/>
+    <rule ref="Jumbo.Functions.RequireSingleLineSignature"/>
+    <rule ref="Jumbo.Classes.RequireSingleLineClassHeader"/>
 
     <!-- ====== OPERATORS (6) ====== -->
 
@@ -632,7 +591,6 @@
     <rule ref="Jumbo.Attributes.AttributeLayout">
         <properties>
             <property name="parenthesiseClosure" value="true"/>
-            <property name="maxLineLength" value="&lineLength;"/>
         </properties>
     </rule>
 
@@ -694,11 +652,7 @@
          statement on one, its markers, the space after each star, comments and docblocks in the wrong place, one
          docblock per declaration, the blank line before the tags, the summary, and fenced code. Replaces
          SlevomatCodingStandard.Commenting.RequireOneLineDocComment and RequireOneDocComment. -->
-    <rule ref="Jumbo.Commenting.DocBlock">
-        <properties>
-            <property name="lineLength" value="&lineLength;"/>
-        </properties>
-    </rule>
+    <rule ref="Jumbo.Commenting.DocBlock"/>
 
     <!-- A doc comment's layout: these codes by name, so codes added upstream stay out. The case of a summary's or
          description's first letter isn't checked, a doc comment needn't start with a summary, and an empty one is

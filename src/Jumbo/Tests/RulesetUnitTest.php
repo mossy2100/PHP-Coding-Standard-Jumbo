@@ -312,7 +312,7 @@ class RulesetUnitTest extends TestCase
     public function testLineLengthLimitsAreWarnings(): void
     {
         $fixture = __DIR__ . '/../../PERCS31/Tests/Ruleset/LineLength.inc';
-        $args = ['-s', '--standard=Jumbo', '--sniffs=Generic.Files.LineLength', '--report=emacs', $fixture];
+        $args = ['-s', '--standard=Jumbo', '--sniffs=Jumbo.Files.LineLength', '--report=emacs', $fixture];
         $default = $this->runTool('phpcs', $args);
         $severity4 = $this->runTool('phpcs', ['--warning-severity=4', ...$args]);
 
