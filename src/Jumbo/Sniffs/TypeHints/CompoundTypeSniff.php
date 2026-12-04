@@ -54,7 +54,7 @@ use SlevomatCodingStandard\Helpers\PhpDocParserHelper;
  * Section 2.5 doesn't say how a split type's lines are indented. Its examples, "correct ways to format compound types",
  * are in parameter lists, where the type starts its line, and each `|` line is level with it. So that's required where
  * a type starts its line, as in a parameter list or a multi-catch. Where other code comes before the type on its line,
- * as in `public A`, `public const A` or `): A`, each `|` line continues that line, so it's indented once past it, as
+ * as in `public A`, `public const A`, or `): A`, each `|` line continues that line, so it's indented once past it, as
  * section 6.4 indents any line that continues another. The fix sets the indent.
  *
  * It also covers the `|` between a multi-catch's types, e.g. `catch (A|B $e)`, which is read as a union type's. It
@@ -87,10 +87,10 @@ use SlevomatCodingStandard\Helpers\PhpDocParserHelper;
  * beside `bool` or `list<int>` beside `array`, as RedundantType, which isn't fixed, as the more specific type may be
  * the one meant. PHP rejects both in a native type, so only doc types are checked for them.
  *
- * Doc comment types, in `@param`, `@return`, `@var` and the rest, follow the same rules as native ones, except the
+ * Doc comment types, in `@param`, `@return`, `@var`, and the rest, follow the same rules as native ones, except the
  * lines of a split type, which aren't checked. With joinSplitTypes, one that fits on its tag's line is joined, as
  * ShouldBeSingleLine. Otherwise its other codes are reported, but not fixed. That covers any doc type in a `@param`,
- * `@return`, `@var`, `@property` or `@throws` tag split after a `|`, `&` or `,`, or inside brackets, as in
+ * `@return`, `@var`, `@property`, or `@throws` tag split after a `|`, `&`, or `,`, or inside brackets, as in
  * `array<int,` then `string>`, which is found from the tag's text, as the doc parser can't read a split after `|`.
  *
  * A type split across lines, or with a comment in it, is reported but not fixed.

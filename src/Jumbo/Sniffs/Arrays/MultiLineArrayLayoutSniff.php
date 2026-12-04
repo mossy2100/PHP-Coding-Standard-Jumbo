@@ -24,7 +24,7 @@ use PHPCSUtils\Utils\PassedParameters;
  * - An element of a multi-line array, as PER's own example shows.
  * - An argument in an argument list, as section 4.7 puts each argument of a split list on a line of its own.
  * - A condition of a `match` arm, as an arm starts a line.
- * - The first condition of a split `if`, `elseif`, `while`, `switch` or `for`, as sections 5.1 to 5.4 put it on the
+ * - The first condition of a split `if`, `elseif`, `while`, `switch`, or `for`, as sections 5.1 to 5.4 put it on the
  *   line after the opening parenthesis.
  *
  * So is a destructuring assignment that starts a statement, which isn't an array declaration.

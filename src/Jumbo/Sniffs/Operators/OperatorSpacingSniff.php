@@ -20,7 +20,7 @@ use PHPCSUtils\Utils\Parentheses;
  *
  * PER Coding Style 3.1, section 6.2, says all binary operators MUST be preceded and followed by at least one space, and
  * section 6 allows more for readability. This sniff extends Squiz.WhiteSpace.OperatorSpacing, which requires exactly
- * one space, to the operators PSR12.Operators.OperatorSpacing also covers (`&&`, `||`, `and`, `or`, `xor` and `.`),
+ * one space, to the operators PSR12.Operators.OperatorSpacing also covers (`&&`, `||`, `and`, `or`, `xor`, and `.`),
  * and to `|>` (PHP 8.5). PHP_CodeSniffer 4.0 doesn't define `T_PIPE` itself, but passes PHP's own token through on
  * PHP 8.5, so this sniff registers it when it's defined. On PHP 8.4, which reads `|>` as `|` and `>`, it leaves the two
  * alone, so a fix doesn't split the operator.
@@ -33,7 +33,7 @@ use PHPCSUtils\Utils\Parentheses;
  * the union symbol MUST NOT have a space either side, which Jumbo.TypeHints.CompoundType checks.
  *
  * The `&` of a by-reference hook, e.g. `&get => $this->items;`, isn't an operator either, so it's skipped. So are the
- * `|`, `&` and `?` of a `set` hook's parameter type, e.g. `set(int|string $value)`, which PHP_CodeSniffer reads as
+ * `|`, `&`, and `?` of a `set` hook's parameter type, e.g. `set(int|string $value)`, which PHP_CodeSniffer reads as
  * operators. Jumbo.TypeHints.CompoundType checks them.
  *
  * A partial function application's placeholder, as in `foo(1, ?)` (PHP 8.6), isn't an operator, though PHP_CodeSniffer
@@ -53,7 +53,7 @@ use PHPCSUtils\Utils\Parentheses;
  * does, turns those codes back on and this property off.
  *
  * A short ternary must be written `?:`, with nothing between the `?` and `:`. Section 6.3 says it follows the rules for
- * other binary operators, and its examples write it as one. A space, line break or comment between them, as in
+ * other binary operators, and its examples write it as one. A space, line break, or comment between them, as in
  * `$a ? : $b`, is reported as SplitShortTernary. The fix joins them where the `:` is, so a `?` at the end of a line
  * moves to the start of the next, as section 6.4 requires.
  *

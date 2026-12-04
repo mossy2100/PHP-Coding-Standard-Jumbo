@@ -21,7 +21,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * that mixes them, as in `use A\{B,` then `C,` then `};`, is reported.
  *
  * Section 3 also says a block of the file header MUST NOT contain a blank line, and a compound namespace is part of
- * the block of imports. So a blank line anywhere in one, after the `{`, between two names or before the `}`, is
+ * the block of imports. So a blank line anywhere in one, after the `{`, between two names, or before the `}`, is
  * reported as BlankLine.
  *
  * Every single-line example, in section 3 and in the overview, has no space after the `{` or before the `}`, as in
@@ -31,7 +31,7 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * Jumbo.Formatting.TrailingComma checks the comma after the last name. Universal.WhiteSpace.CommaSpacing checks the
  * commas, and Universal.UseStatements.KeywordSpacing the space around `as`. No sniff in PHP_CodeSniffer, PHPCSExtra,
- * Slevomat or PhpCollective checks which line a name is on, its indent, or the space inside the braces.
+ * Slevomat, or PhpCollective checks which line a name is on, its indent, or the space inside the braces.
  */
 class CompoundNamespaceLayoutSniff implements Sniff
 {

@@ -3,9 +3,8 @@
 The sniffs for the names of classes, constants, enum cases, methods, and properties, and for acronyms in any name. PER
 Coding Style has no rule for the case of a variable, function, or property name, so PERCS31 doesn't check one.
 
-PascalCase, on this page, is as the [Judgement Calls](JudgementCalls.md#pascalcase-psr-1) define it: a
-capital first letter, only letters and digits, and at least one lower-case letter. So a name with no lower-case letter,
-such as `HTTP`, is UPPER_CASE, not PascalCase.
+PascalCase, on this page, is as the [Judgement Calls](JudgementCalls.md#pascalcase-psr-1) define it: a capital first letter, only letters and digits, and at
+least one lower-case letter. So a name with no lower-case letter, such as `HTTP`, is UPPER_CASE, not PascalCase.
 
 Back to [PERCS31](Index.md).
 
@@ -14,14 +13,14 @@ Back to [PERCS31](Index.md).
 ## Jumbo.NamingConventions.AcronymCasing
 
 - **From:** Jumbo, new
-- **PER-CS:** [2.7 Naming](https://www.php-fig.org/per/coding-style/#27-naming), quoting the php-src coding standards:
-  "Abbreviations, acronyms, and initialisms SHOULD be treated like regular words, thus they SHOULD be written with an
-  uppercase first character, followed by lowercase characters."
+- **PER-CS:** [2.7 Naming](https://www.php-fig.org/per/coding-style/#27-naming), quoting the php-src coding standards: "Abbreviations, acronyms, and initialisms SHOULD be
+  treated like regular words, thus they SHOULD be written with an uppercase first character, followed by lowercase
+  characters."
 - **Fixable:** no, as references to the name elsewhere wouldn't change
 
 A warning for an acronym in capitals in a name: a class, interface, trait, enum, enum case, enum constant, namespace,
-function, method, property, parameter, variable, global constant, import alias, or trait alias. See
-[Acronyms](JudgementCalls.md#acronyms) for why only this part of section 2.7 is checked.
+function, method, property, parameter, variable, global constant, import alias, or trait alias. See [Acronyms](JudgementCalls.md#acronyms) for why
+only this part of section 2.7 is checked.
 
 ### Finding the Words
 
@@ -105,20 +104,18 @@ class HTTPClient
 ## Jumbo.NamingConventions.ValidClassName
 
 - **From:** Jumbo, replacing `Squiz.Classes.ValidClassName`, from PHP_CodeSniffer
-- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard): "The term
-  "StudlyCaps" in PSR-1 MUST be interpreted as PascalCase where the first letter of each word is capitalized including
-  the very first letter."
+- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard): "The term "StudlyCaps" in PSR-1 MUST be interpreted as PascalCase where the
+  first letter of each word is capitalized including the very first letter."
 - **Fixable:** no, as renaming a class would break references to it in other files
 
 Requires class, interface, trait, and enum names in PascalCase. PSR-1 says class names MUST be in `StudlyCaps`, and
-[section 4](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods) says "class" covers classes,
-interfaces, traits, and enums. The Squiz sniff allows a name with no lower-case letter, and this one reports it.
+[section 4](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods) says "class" covers classes, interfaces, traits, and enums. The Squiz sniff allows a name with no lower-case
+letter, and this one reports it.
 
 - **Passes:** `Client`, `HttpClient`, `HTTPClient`, `Http2`, `ClassA`, `Vector3D`, `X509Certificate`, and `IAnimal`.
 - **Fails:** `FOO`, `HTTP`, `A`, `C2`, `B2B`, `HTTP2`, `client`, and `Foo_Bar`.
 
-An acronym, as in `HTTPClient`, passes here, and gets a warning from
-[`Jumbo.NamingConventions.AcronymCasing`](#jumbonamingconventionsacronymcasing).
+An acronym, as in `HTTPClient`, passes here, and gets a warning from [`Jumbo.NamingConventions.AcronymCasing`](#jumbonamingconventionsacronymcasing).
 
 **Good:**
 
@@ -136,8 +133,8 @@ class http_client {}
 interface JSON {}
 ```
 
-PER has no rule for an alias, so an import's alias, as in `use Foo\Bar as Baz;`, is only checked with
-`checkImportAlias` on. An import doesn't say whether it names a class or a namespace, and both are PascalCase.
+PER has no rule for an alias, so an import's alias, as in `use Foo\Bar as Baz;`, is only checked with `checkImportAlias`
+on. An import doesn't say whether it names a class or a namespace, and both are PascalCase.
 
 **Codes:**
 
@@ -155,13 +152,10 @@ PER has no rule for an alias, so an import's alias, as in `use Foo\Bar as Baz;`,
 ## Jumbo.NamingConventions.ValidConstantName
 
 - **From:** Jumbo, replacing `Generic.NamingConventions.UpperCaseConstantName`, from PHP_CodeSniffer
-- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which
-  requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "Class constants MUST be declared in all upper case with
-  underscore separators", and
-  [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "Property or
-  constant names MUST NOT be prefixed with a single underscore to indicate protected or private visibility."
-  [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations) says constants in an enum MAY use either
-  PascalCase or UPPER_CASE, and recommends PascalCase.
+- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "Class constants MUST be declared in all upper case with
+  underscore separators", and [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "Property or constant names MUST NOT be prefixed with a
+  single underscore to indicate protected or private visibility." [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations) says constants in an enum MAY use
+  either PascalCase or UPPER_CASE, and recommends PascalCase.
 - **Fixable:** no, as renaming a constant is a refactor, not a fix
 
 Checks constant names: class constants in UPPER_CASE, except in an enum, where PascalCase is also allowed, and
@@ -180,26 +174,25 @@ Other class, interface, and trait constants are left to the parent.
 
 ### The Underscores
 
-PSR-1's "underscore separators" means an underscore only between two words, so one that separates nothing is
-reported, in a name of any case. See [UPPER_SNAKE_CASE](JudgementCalls.md#upper_snake_case-psr-1).
+PSR-1's "underscore separators" means an underscore only between two words, so one that separates nothing is reported,
+in a name of any case. See [UPPER_SNAKE_CASE](JudgementCalls.md#upper_snake_case-psr-1).
 
 - **At the start:** `_HIDDEN` and `__HIDDEN` get `LeadingUnderscore`. That also covers section 4.3's rule.
 - **Between words:** `TWO__WORDS` gets `DoubleUnderscore`, once however many there are.
 - **At the end:** `TRAILING_` and `TRAILING__` get `TrailingUnderscore`.
 
-So `_A__B_` gets all three, and `max__size` gets `ClassConstantNotUpperCase` and `DoubleUnderscore`. A name that's
-only wrong in its underscores gets no case error, so `__HIDDEN`, `_2A`, and `_` only get `LeadingUnderscore`. Only ASCII
+So `_A__B_` gets all three, and `max__size` gets `ClassConstantNotUpperCase` and `DoubleUnderscore`. A name that's only
+wrong in its underscores gets no case error, so `__HIDDEN`, `_2A`, and `_` only get `LeadingUnderscore`. Only ASCII
 letters count as capitals, so `IS_CAFé` gets the case error.
 
 ### Global Constants
 
 A global constant isn't checked by default, as neither PSR-1 nor PER has a rule for it, and the underscore rule is about
-showing visibility, which only a class constant has. See
-[Global Constants](JudgementCalls.md#global-constants-psr-1).
+showing visibility, which only a class constant has. See [Global Constants](JudgementCalls.md#global-constants-psr-1).
 
 With `checkGlobalConstants` on, a constant from `const` or `define()`, and an alias of a constant, as in
-`use const Foo\BAR as BAZ;`, must be in UPPER_CASE, as `GlobalConstantNotUpperCase`, and gets the underscore checks.
-A `define()` name with a namespace, as in `define('App\\MAX_SIZE', 1)`, defines the constant in that namespace, so only
+`use const Foo\BAR as BAZ;`, must be in UPPER_CASE, as `GlobalConstantNotUpperCase`, and gets the underscore checks. A
+`define()` name with a namespace, as in `define('App\\MAX_SIZE', 1)`, defines the constant in that namespace, so only
 the part after the last `\` is checked.
 
 **Good:**
@@ -254,8 +247,7 @@ enum Suit: string
 ## Jumbo.NamingConventions.ValidEnumCaseName
 
 - **From:** Jumbo, new
-- **PER-CS:** [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations): "Enum case declarations MUST
-  use PascalCase capitalization."
+- **PER-CS:** [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations): "Enum case declarations MUST use PascalCase capitalization."
 - **Fixable:** no, as renaming a case would break references to it in other files
 
 Requires enum case names in PascalCase. It replaces `PhpCollective.Classes.EnumCaseCasing`, which skips a name with no
@@ -293,18 +285,15 @@ enum Suit
 ## Jumbo.NamingConventions.ValidFunctionName
 
 - **From:** Jumbo, new
-- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which
-  requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "Method names MUST be declared in `camelCase`", and
-  [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "Method names MUST NOT
-  be prefixed with a single underscore"
+- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "Method names MUST be declared in `camelCase`", and
+  [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "Method names MUST NOT be prefixed with a single underscore"
 - **Fixable:** no, as renaming a method breaks the code that calls it
 
 Requires method names in camelCase: a lower-case first letter, then only letters and digits. A name of one word, such as
 `count`, is camelCase too. Having no underscores, it also covers section 4.4's rule, and a double or triple underscore.
 See [camelCase (PSR-1)](JudgementCalls.md#camelcase-psr-1).
 
-- **Passes:** `getName`, `count`, `x`, `get2fa`, and `getHTTP`, whose acronym gets a warning from
-  [`AcronymCasing`](#jumbonamingconventionsacronymcasing).
+- **Passes:** `getName`, `count`, `x`, `get2fa`, and `getHTTP`, whose acronym gets a warning from [`AcronymCasing`](#jumbonamingconventionsacronymcasing).
 - **Fails:** `get_name`, `GetName`, `getName_`, `HTTPGet`, `FOO`, `_get`, `__get2`, and `___get`.
 
 A magic method, such as `__construct()`, and one of the `SoapClient` methods a subclass may override, such as
@@ -365,20 +354,18 @@ class User
 ## Jumbo.NamingConventions.ValidPropertyName
 
 - **From:** Jumbo, new. It replaces `PSR2.Classes.PropertyDeclaration`.
-- **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants):
-  "Property or constant names MUST NOT be prefixed with a single underscore to indicate protected or private visibility.
-  That is, an underscore prefix explicitly has no meaning."
+- **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "Property or constant names MUST NOT be prefixed with a single underscore to
+  indicate protected or private visibility. That is, an underscore prefix explicitly has no meaning."
 - **Fixable:** no, as renaming a property breaks the code that uses it.
 
-Disallows a leading underscore, one or more, on a property's name, so `$__a` fails too. See
-[A Leading Underscore](JudgementCalls.md#a-leading-underscore). Every property in a statement that declares several is
-checked, and a promoted constructor parameter.
+Disallows a leading underscore, one or more, on a property's name, so `$__a` fails too. See [A Leading Underscore](JudgementCalls.md#a-leading-underscore). Every
+property in a statement that declares several is checked, and a promoted constructor parameter.
 
 The PSR-2 sniff read variables in a property hook's body, such as `$value` and `$this`, as property declarations, and
 reported them. It also read a hook list as a second property, and only warned about a leading underscore, which is a
 MUST. This sniff skips hook bodies, reports an error, and checks a promoted constructor parameter too. The PSR-2 sniff's
-other checks are made elsewhere: visibility and `var` by [`MemberVisibility`](Classes.md#jumboclassesmembervisibility),
-and modifier order, the space after the type, and several properties in a statement by Slevomat sniffs.
+other checks are made elsewhere: visibility and `var` by [`MemberVisibility`](Classes.md#jumboclassesmembervisibility), and modifier order, the space after the
+type, and several properties in a statement by Slevomat sniffs.
 
 PER has no case rule for a property's name, so camelCase is only checked with `checkCamelCase` on. Leading underscores
 are left out of that check, so `$_a` gets only `LeadingUnderscore`, and `$_snake_case` gets both. Only a declaration is

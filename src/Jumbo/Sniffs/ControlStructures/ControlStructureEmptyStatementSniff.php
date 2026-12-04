@@ -15,7 +15,7 @@ use PhpCollective\Sniffs\ControlStructures\ControlStructureEmptyStatementSniff a
  * PER Coding Style 3.1, section 5, says the body of each structure MUST be enclosed by braces. It makes no exception
  * for a structure with no body.
  *
- * PhpCollective.ControlStructures.ControlStructureEmptyStatement checks `if`, `elseif`, `for`, `foreach` and `while`.
+ * PhpCollective.ControlStructures.ControlStructureEmptyStatement checks `if`, `elseif`, `for`, `foreach`, and `while`.
  * It finds the `;` after a structure's closing parenthesis, so it can't see `else;`, which has no parentheses, and no
  * property changes that. This subclass adds `else`, and leaves everything else to the parent. The fix writes `else {}`.
  *

@@ -1,7 +1,6 @@
 # PERCS31: Arrays
 
-The sniffs that check arrays, for [Section 11](https://www.php-fig.org/per/coding-style/#11-arrays) of PER Coding Style
-3.1, and for an array's trailing comma, [Section 2.6](https://www.php-fig.org/per/coding-style/#26-trailing-commas).
+The sniffs that check arrays, for [Section 11](https://www.php-fig.org/per/coding-style/#11-arrays) of PER Coding Style 3.1, and for an array's trailing comma, [Section 2.6](https://www.php-fig.org/per/coding-style/#26-trailing-commas).
 [Jumbo](../Jumbo/Arrays.md) adds more.
 
 Back to [PERCS31](Index.md).
@@ -49,17 +48,15 @@ $values = [
 | `indent` | `4`     | The number of spaces per level |
 
 > [!TIP]
-> To change the indent, set `indent` on the whole standard, as
-> [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) shows, so every sniff that measures an
-> indent agrees.
+> To change the indent, set `indent` on the whole standard, as [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) shows, so every sniff that
+> measures an indent agrees.
 
 ---
 
 ## Generic.Arrays.DisallowLongArraySyntax
 
 - **From:** PHP_CodeSniffer, Generic standard
-- **PER-CS:** [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays): "Arrays MUST be declared using the short
-  array syntax"
+- **PER-CS:** [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays): "Arrays MUST be declared using the short array syntax"
 - **Fixable:** yes
 
 Requires `[]`, not `array()`.
@@ -85,9 +82,8 @@ $values = array(1, 2, 3);
 ## Squiz.Arrays.ArrayDeclaration
 
 - **From:** PHP_CodeSniffer, Squiz standard
-- **PER-CS:** [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays): "there MUST be only one value per
-  line", and [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If that list is
-  contained on a single line, then the last item MUST NOT have a trailing comma"
+- **PER-CS:** [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays): "there MUST be only one value per line", and [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If that list is contained
+  on a single line, then the last item MUST NOT have a trailing comma"
 - **Fixable:** yes
 
 A large sniff with many checks. PERCS31 keeps the three that are PER rules, and excludes the rest.
@@ -165,8 +161,8 @@ $values = [ 1, 2, 3 ];
 ## SlevomatCodingStandard.Arrays.TrailingArrayComma
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If the list is split
-  across multiple lines, then the last item MUST have a trailing comma"
+- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If the list is split across multiple lines, then the last item MUST have a trailing
+  comma"
 - **Fixable:** yes
 
 Requires a comma after the last element of a multi-line array, and of a multi-line destructuring list written with
@@ -210,10 +206,9 @@ $values = [
 
 ## Jumbo.Arrays.ArrayBracketSpacing
 
-- **From:** Jumbo, a subclass of `PhpCollective.Arrays.ArrayBracketSpacing`, from
-  [php-collective/code-sniffer](https://github.com/php-collective/code-sniffer)
-- **PER-CS:** [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays): "the first value in the array MUST be on
-  the next line", and "The closing bracket MUST be placed on the next line after the last value"
+- **From:** Jumbo, a subclass of `PhpCollective.Arrays.ArrayBracketSpacing`, from [php-collective/code-sniffer](https://github.com/php-collective/code-sniffer)
+- **PER-CS:** [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays): "the first value in the array MUST be on the next line", and "The closing bracket MUST be
+  placed on the next line after the last value"
 - **Fixable:** yes, except a blank line before the `]` that follows a comment
 
 Disallows a blank line after a multi-line array's `[`, or before its `]`. `Generic.Arrays.ArrayIndent` only checks that
@@ -253,9 +248,8 @@ $values = [
 ## Jumbo.Arrays.MultiLineArrayLayout
 
 - **From:** Jumbo, new
-- **PER-CS:** [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays): "the opening bracket MUST NOT be placed
-  on its own line", "the first value in the array MUST be on the next line, and there MUST be only one value per line",
-  and "each subsequent line is indented once"
+- **PER-CS:** [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays): "the opening bracket MUST NOT be placed on its own line", "the first value in the array MUST
+  be on the next line, and there MUST be only one value per line", and "each subsequent line is indented once"
 - **Fixable:** yes, except a `[` after a comment
 
 Checks three things in a multi-line array. No inherited sniff checks the first or the third. The second replaces
@@ -279,8 +273,8 @@ line of its own is fine. An array whose values all have keys is left to `Squiz.A
 `IndexNoNewline`.
 
 **A value wrapped after its `=>` is indented once,** past the line the `=>` is on. A heredoc or nowdoc is left to
-[`Jumbo.Strings.HeredocLayout`](Strings.md#jumbostringsheredoclayout). The `=>` of a `foreach`, a `yield`, or a
-`match` arm isn't an array's, so it isn't checked.
+[`Jumbo.Strings.HeredocLayout`](Strings.md#jumbostringsheredoclayout). The `=>` of a `foreach`, a `yield`, or a `match` arm isn't an array's, so it isn't
+checked.
 
 The fix moves the `[` up to the end of the line before, starts the value on a new line, or sets a wrapped value's
 indent. `Generic.Arrays.ArrayIndent` then indents the elements.

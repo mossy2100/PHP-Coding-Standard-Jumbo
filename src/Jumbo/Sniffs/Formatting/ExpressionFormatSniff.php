@@ -39,10 +39,10 @@ use PHP_CodeSniffer\Util\Tokens;
  * - A key too long for its line is split, and the `=>` or `=` starts a line of its own.
  * - A value that fits on a line of its own goes there, after a break before the `=>` or `=`, indented once.
  * - Otherwise, the value stays after the key, and is split at its own operators, as a call or array, or as a string.
- * There's never a line break after a `=>` or `=`. Calls and arrays, chains, ternaries, nested arrow functions and
+ * There's never a line break after a `=>` or `=`. Calls and arrays, chains, ternaries, nested arrow functions, and
  * `match` arms with several conditions have layouts of their own, described in the docs.
  *
- * An expression fits on its line if its own text, and any punctuation straight after it, such as a `;`, `,` or `)`,
+ * An expression fits on its line if its own text, and any punctuation straight after it, such as a `;`, `,`, or `)`,
  * fit within the line length. What follows that, such as an array value after its key or a comment, has a place of
  * its own to break at, so it's never a reason to split the expression, or a string in it.
  *

@@ -11,7 +11,7 @@ use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Disallows whitespace, including a line break, after a prefix unary operator: a reference `&`, and `+`, `-`, `!`, `~`
+ * Disallows whitespace, including a line break, after a prefix unary operator: a reference `&`, and `+`, `-`, `!`, `~`,
  * and `@`.
  *
  * Each operator has its own property. Only the reference `&` is checked by default, as PER Coding Style 3.1, section

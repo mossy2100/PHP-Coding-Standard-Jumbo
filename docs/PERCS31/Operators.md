@@ -1,11 +1,11 @@
 # PERCS31: Operators
 
 The sniffs for the space around operators, and for where an operator goes when a statement wraps. The space after a cast
-is on the [Formatting](Formatting.md#genericformattingspaceaftercast) page, the space around a compound type's `|` and
-`&` on the [Type Hints](TypeHints.md) page, and the space around `=>` on the [White Space](WhiteSpace.md) page.
+is on the [Formatting](Formatting.md#genericformattingspaceaftercast) page, the space around a compound type's `|` and `&` on the [Type Hints](TypeHints.md) page, and the space around
+`=>` on the [White Space](WhiteSpace.md) page.
 
-[Section 6](https://www.php-fig.org/per/coding-style/#6-operators) says "All operators not described here are left
-undefined." See [Operators Not Listed](JudgementCalls.md#operators-not-listed) for how PERCS31 reads that.
+[Section 6](https://www.php-fig.org/per/coding-style/#6-operators) says "All operators not described here are left undefined." See [Operators Not Listed](JudgementCalls.md#operators-not-listed) for how PERCS31 reads
+that.
 
 Back to [PERCS31](Index.md).
 
@@ -14,12 +14,10 @@ Back to [PERCS31](Index.md).
 ## Jumbo.Operators.OperatorPlacement
 
 - **From:** Jumbo, new
-- **PER-CS:** [6.4 Operator's Placement](https://www.php-fig.org/per/coding-style/#64-operators-placement): "A
-  statement that includes an operator MAY be split across multiple lines, where each subsequent line is indented once.
-  When doing so, the operator MUST be placed at the beginning of the new line; ternaries MUST occupy 3 lines, never 2."
-  [7.1](https://www.php-fig.org/per/coding-style/#71-short-closures) says the same of an arrow function's `=>`.
-- **Fixable:** yes, unless a comment follows an operator at the end of a line, or is next to a full ternary's `?` or
-  `:`
+- **PER-CS:** [6.4 Operator's Placement](https://www.php-fig.org/per/coding-style/#64-operators-placement): "A statement that includes an operator MAY be split across multiple lines, where
+  each subsequent line is indented once. When doing so, the operator MUST be placed at the beginning of the new line;
+  ternaries MUST occupy 3 lines, never 2." [7.1](https://www.php-fig.org/per/coding-style/#71-short-closures) says the same of an arrow function's `=>`.
+- **Fixable:** yes, unless a comment follows an operator at the end of a line, or is next to a full ternary's `?` or `:`
 
 Requires a binary operator to start the next line when a statement wraps at it, not end this one, and that line to be
 indented once past the line its expression starts on. Operators within a line aren't affected. The spec says "a
@@ -52,14 +50,13 @@ indent:
   a condition's parentheses: the lines in a group read as one level, and the group's own line shows that it continues
   the statement. See [Operators in Grouping Parentheses](JudgementCalls.md#operators-in-grouping-parentheses).
 - **An arrow function's `=>`:** exactly once past the line its own `fn` starts on, in grouping parentheses or not. So a
-  nested arrow function's wrapped `=>` is indented once more than the one before it, at each level. The same goes for
-  an operator wrapped in its body.
+  nested arrow function's wrapped `=>` is indented once more than the one before it, at each level. The same goes for an
+  operator wrapped in its body.
 - **A control structure's condition:** at least once past the line with the `(`, as sections 5.1 to 5.4 say "at least
   once". With `requireExactConditionIndent` on, a line starting with a boolean operator is indented exactly once, and a
   line starting with any other operator exactly once past its operand's line. An expression nested in the condition,
   such as a call's argument, follows the rule above.
-- **A multi-line `case` condition:** not checked here. See
-  [`Jumbo.ControlStructures.SwitchDeclaration`](ControlStructures.md#jumbocontrolstructuresswitchdeclaration).
+- **A multi-line `case` condition:** not checked here. See [`Jumbo.ControlStructures.SwitchDeclaration`](ControlStructures.md#jumbocontrolstructuresswitchdeclaration).
 
 ### What's Left to Other Sniffs
 
@@ -176,8 +173,8 @@ $this->expectOutputString(
 ## Jumbo.Operators.OperatorSpacing
 
 - **From:** Jumbo, a subclass of `Squiz.WhiteSpace.OperatorSpacing`, from PHP_CodeSniffer
-- **PER-CS:** [6.2 Binary Operators](https://www.php-fig.org/per/coding-style/#62-binary-operators): all binary
-  operators MUST be preceded and followed by at least one space. Section 6 allows more, for readability.
+- **PER-CS:** [6.2 Binary Operators](https://www.php-fig.org/per/coding-style/#62-binary-operators): all binary operators MUST be preceded and followed by at least one space. Section 6
+  allows more, for readability.
 - **Fixable:** yes, unless a comment is between a short ternary's `?` and `:`
 
 Requires at least one space around binary operators, including `&&`, `||`, `and`, `or`, `xor`, `.`, and the pipe
@@ -188,15 +185,15 @@ space is reported. A standard that wants exactly one space turns them back on, a
 
 ### Where It Differs From the Parent
 
-- **`|>` (PHP 8.5):** PHP_CodeSniffer 4.0 doesn't define `T_PIPE` itself, but passes PHP's own token through on PHP
-  8.5, so this sniff registers it when it's defined. On PHP 8.4, where `|>` is a parse error, PHP_CodeSniffer reads it
-  as `|` and `>`, so this sniff leaves a `|` directly before a `>` alone, and a fix doesn't split the operator.
+- **`|>` (PHP 8.5):** PHP_CodeSniffer 4.0 doesn't define `T_PIPE` itself, but passes PHP's own token through on PHP 8.5,
+  so this sniff registers it when it's defined. On PHP 8.4, where `|>` is a parse error, PHP_CodeSniffer reads it as `|`
+  and `>`, so this sniff leaves a `|` directly before a `>` alone, and a fix doesn't split the operator.
 - **A unary `+` or `-`:** the parent reads one that starts a statement, as in `foo();` then `-$a->b();`, as binary, and
   reports the missing space before it. Section 6 leaves a unary operator undefined, so this sniff skips it.
 - **`=&`:** the parent skips an `=` directly followed by `&`, so this sniff checks it. PHP has no `=&` operator. It
-  reads an `=` and a reference `&`, so `$x=&$a` and `$x =&$a` are reported. This sniff adds the space after the `=`,
-  and [`Jumbo.Operators.UnaryOperatorSpacing`](#jumbooperatorsunaryoperatorspacing) removes any after the `&`, so
-  `$x =& $a` is fixed to `$x = &$a` too. See [6.2 Binary Operators](JudgementCalls.md#62-binary-operators).
+  reads an `=` and a reference `&`, so `$x=&$a` and `$x =&$a` are reported. This sniff adds the space after the `=`, and
+  [`Jumbo.Operators.UnaryOperatorSpacing`](#jumbooperatorsunaryoperatorspacing) removes any after the `&`, so `$x =& $a` is fixed to `$x = &$a` too. See
+  [6.2 Binary Operators](JudgementCalls.md#62-binary-operators).
 - **`=>`:** not checked, as section 6.2 doesn't list it. Each use of `=>` has its own sniff, such as
   [`Jumbo.WhiteSpace.ArrowSpacing`](WhiteSpace.md#jumbowhitespacearrowspacing) for a `match` arm's and an array's.
 - **A default value's `=`** is a binary operator too, so `int $a    = 1` passes and `int $a=1` is reported.
@@ -213,10 +210,9 @@ space is reported. A standard that wants exactly one space turns them back on, a
 
 ### A Short Ternary
 
-A short ternary must be written `?:`, with nothing between the `?` and `:`, as
-[section 6.3](https://www.php-fig.org/per/coding-style/#63-ternary-operators) says it follows the rules for other binary
-operators, and its examples write it as one. Anything between them, a line break included, is reported. The fix joins
-them where the `:` is.
+A short ternary must be written `?:`, with nothing between the `?` and `:`, as [section 6.3](https://www.php-fig.org/per/coding-style/#63-ternary-operators) says it follows the rules for
+other binary operators, and its examples write it as one. Anything between them, a line break included, is reported. The
+fix joins them where the `:` is.
 
 **Good:**
 
@@ -252,8 +248,8 @@ $name = $given ? : $default;
 ## Jumbo.Operators.UnaryOperatorSpacing
 
 - **From:** Jumbo, new
-- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters):
-  "When using the reference operator `&` before an argument, there MUST NOT be a space after it."
+- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters): "When using the reference operator `&` before an argument, there MUST
+  NOT be a space after it."
 - **Fixable:** yes, unless a comment is between the operator and its operand
 
 Disallows whitespace, including a line break, after a reference `&`. It can also check a prefix unary `+`, `-`, `!`,
@@ -269,13 +265,12 @@ Section 4.5's rule is read as the rule for the operator, wherever it's used:
 - a by-reference hook, as in `&get`
 
 A bitwise `&` isn't a reference, so it's skipped, including in a parameter's default value. A binary `+` or `-` is
-skipped, as [`Jumbo.Operators.OperatorSpacing`](#jumbooperatorsoperatorspacing) checks it. The space in `- -$a` and
-`+ +$a` is left alone, as without it PHP reads `--` or `++`.
+skipped, as [`Jumbo.Operators.OperatorSpacing`](#jumbooperatorsoperatorspacing) checks it. The space in `- -$a` and `+ +$a` is left alone, as without it
+PHP reads `--` or `++`.
 
-Section 4.5 has the same rule for the spread operator `...`, which
-[`Generic.WhiteSpace.SpreadOperatorSpacingAfter`](WhiteSpace.md#genericwhitespacespreadoperatorspacingafter) checks.
-`Generic.WhiteSpace.IncrementDecrementSpacing` checks `++` and `--`, and a cast keeps the single space after it that
-section 6.1 requires.
+Section 4.5 has the same rule for the spread operator `...`, which [`Generic.WhiteSpace.SpreadOperatorSpacingAfter`](WhiteSpace.md#genericwhitespacespreadoperatorspacingafter)
+checks. `Generic.WhiteSpace.IncrementDecrementSpacing` checks `++` and `--`, and a cast keeps the single space after it
+that section 6.1 requires.
 
 It replaces `Squiz.Functions.FunctionDeclarationArgumentSpacing`'s `SpacingAfterReference`, which only checks a
 parameter. `SlevomatCodingStandard.PHP.ReferenceSpacing` isn't used, as it reads a bitwise `&` in a parameter's default

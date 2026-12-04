@@ -19,7 +19,7 @@ use PHPCSUtils\Tokens\Collections;
  * instantiating a class, the instantiation SHOULD NOT be wrapped in parentheses. PHP 8.4 allows `new Foo()->bar()`.
  * It's a SHOULD, so this is a warning.
  *
- * Only parentheses holding exactly one `new` expression, followed by `->`, `?->` or `::`, are reported. So
+ * Only parentheses holding exactly one `new` expression, followed by `->`, `?->`, or `::`, are reported. So
  * `(new Foo() ?: $default)->bar()` is left alone, as removing them would change its meaning, and so is a function
  * call's argument list, as in `new self(new Foo())->bar()` or `make(new Foo())->bar()`. That includes a call through
  * an array or a string, as in `[$factory, 'make'](new Foo())->bar()` or `'make'(new Foo())->bar()`. A `new` without

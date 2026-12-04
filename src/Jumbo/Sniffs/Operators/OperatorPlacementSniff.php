@@ -31,7 +31,7 @@ use SlevomatCodingStandard\Helpers\TernaryOperatorHelper;
  *   expression starts after the nearest `;`, `,`, opening bracket, or full ternary `?` or `:`. The fix corrects the
  *   indent.
  *
- * The same applies wherever an expression is split in a list item, such as a call argument, array element or `match`
+ * The same applies wherever an expression is split in a list item, such as a call argument, array element, or `match`
  * arm. The line is indented once past the line its expression starts on, so lining it up with the item is reported.
  *
  * In grouping parentheses, as in `$x = $a && ($b || $c);` split over lines, every line is indented once past the line
@@ -46,8 +46,8 @@ use SlevomatCodingStandard\Helpers\TernaryOperatorHelper;
  * An expression nested in the condition, such as a call's argument, follows the general rule. A multi-line `case`
  * condition isn't checked, as section 5.2's example lines its operators up with the first condition.
  *
- * It covers assignment, arithmetic, comparison, bitwise and logical operators, `??`, `.`, `instanceof`, the short
- * ternary `?:`, the arrow function's `=>` and the pipe operator `|>` (PHP 8.5, PER Coding Style 3.1), including `&&`
+ * It covers assignment, arithmetic, comparison, bitwise, and logical operators, `??`, `.`, `instanceof`, the short
+ * ternary `?:`, the arrow function's `=>`, and the pipe operator `|>` (PHP 8.5, PER Coding Style 3.1), including `&&`
  * and `||` in a control structure's condition. The full ternary has its own check, described below, and section 6.2
  * doesn't list `=>`, so one in an array or `match` arm isn't checked. An assignment operator or arrow function's `=>`
  * before a heredoc or nowdoc is left to Jumbo.Strings.HeredocLayout, as section 10 says it must begin on the same

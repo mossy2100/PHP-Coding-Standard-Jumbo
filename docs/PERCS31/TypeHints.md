@@ -1,8 +1,7 @@
 # PERCS31: Type Hints
 
 The sniffs for union, intersection, and DNF types, in code and in doc comments. The spelling and case of a type's name
-are [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes)'s, and the space around a return type's `:` is
-[`PSR12.Functions.ReturnTypeDeclaration`](Functions.md#psr12functionsreturntypedeclaration)'s.
+are [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes)'s, and the space around a return type's `:` is [`PSR12.Functions.ReturnTypeDeclaration`](Functions.md#psr12functionsreturntypedeclaration)'s.
 
 Back to [PERCS31](Index.md).
 
@@ -11,8 +10,7 @@ Back to [PERCS31](Index.md).
 ## SlevomatCodingStandard.TypeHints.DNFTypeHintFormat
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types), whose DNF
-  examples have no space inside the parentheses
+- **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types), whose DNF examples have no space inside the parentheses
 - **Fixable:** yes
 
 Disallows a space inside the parentheses of a DNF type, as in `( A&B )|null`. Only the `withSpacesInsideParentheses`
@@ -57,10 +55,9 @@ function find(( A&B )|null $item): void {}
 ## Jumbo.TypeHints.CompoundType
 
 - **From:** Jumbo, new
-- **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types): "The union
-  symbol `|` and intersection symbol `&` MUST NOT have a leading or trailing space." A compound type MAY be split over
-  lines, and then "The symbol on which the compound type is split MUST be at the start of each line." "If one of the
-  ORed conditions is `null`, it MUST be the last item in the list."
+- **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types): "The union symbol `|` and intersection symbol `&` MUST NOT have a leading or
+  trailing space." A compound type MAY be split over lines, and then "The symbol on which the compound type is split
+  MUST be at the start of each line." "If one of the ORed conditions is `null`, it MUST be the last item in the list."
 - **Fixable:** yes, unless a comment comes before a `&` that starts a line inside parentheses
 
 Checks a union, intersection, or DNF type, in code and in doc comments: no space around its `|` and `&`, one type per
@@ -75,19 +72,16 @@ Besides parameters, return types, properties, and typed constants, it checks:
 - **A `set` hook's parameter type,** as in `set(int|string $value)`, and the space inside a DNF type's parentheses
   there. PHP_CodeSniffer reads that type as an expression, so the Slevomat sniff doesn't see it.
 - **A doc comment's types,** in `@param`, `@return`, `@var`, or any other tag, including inside generics, as in
-  `array<string, int|null>`. See
-  [Compound Types in Doc Comments](JudgementCalls.md#compound-types-in-doc-comments). A doc type split over
-  lines is reported, but not fixed. All of a doc comment's types are fixed at once, and the rest of it is kept as
-  written.
+  `array<string, int|null>`. See [Compound Types in Doc Comments](JudgementCalls.md#compound-types-in-doc-comments). A doc type split over lines is reported, but not fixed.
+  All of a doc comment's types are fixed at once, and the rest of it is kept as written.
 
 ### The Spacing
 
 A space before or after a symbol, on its line, is reported. A type may be split before a symbol, so a line break there
 is allowed. A symbol at the end of a line is reported, and moved to the start of the next.
 
-It replaces the `DisallowedWhitespaceAroundOperator` check of
-[`SlevomatCodingStandard.TypeHints.DNFTypeHintFormat`](#slevomatcodingstandardtypehintsdnftypehintformat), which counts
-the line break as a space.
+It replaces the `DisallowedWhitespaceAroundOperator` check of [`SlevomatCodingStandard.TypeHints.DNFTypeHintFormat`](#slevomatcodingstandardtypehintsdnftypehintformat),
+which counts the line break as a space.
 
 ### The Lines
 
@@ -100,8 +94,7 @@ Each line that starts with a `|` or `&` must be indented as the type's first lin
 - **Level with it,** when the type starts that line, as in a parameter list or a multi-catch.
 - **Once past it,** when other code comes before the type, as in `public A`, `public const A`, or `): A`.
 
-Section 2.5 doesn't set the indent. See
-[The Indent of a Split Type](JudgementCalls.md#the-indent-of-a-split-type).
+Section 2.5 doesn't set the indent. See [The Indent of a Split Type](JudgementCalls.md#the-indent-of-a-split-type).
 
 ### `null`
 
@@ -130,10 +123,10 @@ These are off by default, and on in Jumbo:
   `@var`, `@property`, or `@throws` tag split after a `|`, `&`, or `,`, or inside brackets, as in `@param array<int,`
   then `* string> $map`, which becomes `@param array<int, string> $map`, with a space after each comma.
 - **Repeated and redundant types** (`checkRedundantTypes`), in doc types only, as PHP rejects both in a native type. A
-  repeated type, as in `int|int`, is removed. In a union, a type another member covers, going by
-  [PHPStan's types](https://phpstan.org/writing-php-code/phpdoc-types), is reported, but not fixed, as the more specific
-  type may be the one meant: `positive-int|int`, `list<float>|array`, `true|bool`, `array<Foo>|array`. A class is only
-  compared with itself, as subclassing can't be known without loading code.
+  repeated type, as in `int|int`, is removed. In a union, a type another member covers, going by [PHPStan's types](https://phpstan.org/writing-php-code/phpdoc-types), is
+  reported, but not fixed, as the more specific type may be the one meant: `positive-int|int`, `list<float>|array`,
+  `true|bool`, `array<Foo>|array`. A class is only compared with itself, as subclassing can't be known without loading
+  code.
 
 A `null` or sorting fix isn't made in a type split over lines, or with a comment in it.
 

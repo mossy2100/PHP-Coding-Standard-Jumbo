@@ -117,8 +117,8 @@
         <exclude name="Squiz.Functions.FunctionDeclaration"/>
         <!-- Replaced by Jumbo.Files.LineEndings, which checks every line, not only the first (2.2) -->
         <exclude name="Generic.Files.LineEndings"/>
-        <!-- Replaced by Jumbo.Classes.MemberVisibility, which reports a constant's or method's missing visibility as
-             an error, as sections 4.3 and 4.4 say MUST, and adds public. PSR12's is a warning, and neither has a fix -->
+        <!-- Replaced by Jumbo.Classes.MemberVisibility, which reports a constant's or method's missing visibility as an
+             error, as sections 4.3 and 4.4 say MUST, and adds public. PSR12's is a warning, and neither has a fix -->
         <exclude name="PSR12.Properties.ConstantVisibility"/>
         <exclude name="Squiz.Scope.MethodScope"/>
     </rule>
@@ -128,7 +128,8 @@
     <!-- A file is encoded in UTF-8 (2.1, PSR-1 2.2). PSR-12 includes Generic.Files.ByteOrderMark for the BOM -->
     <rule ref="Jumbo.Files.Encoding"/>
 
-    <!-- Every line ends in LF, including a line in a string, a heredoc or markup, after a first line that does (2.2) -->
+    <!-- Every line ends in LF, including a line in a string, a heredoc, or markup, after a first line that does
+         (2.2) -->
     <rule ref="Jumbo.Files.LineEndings"/>
     <!-- The warning that a file has mixed line endings, as Jumbo.Files.LineEndings reports each wrong one -->
     <rule ref="Internal.LineEndings.Mixed">
@@ -199,7 +200,7 @@
     <rule ref="Universal.Constants.LowercaseClassResolutionKeyword"/>
     <rule ref="Universal.UseStatements.LowercaseFunctionConst"/>
 
-    <!-- One space after use, function and const, and each side of as, in an import (3) -->
+    <!-- One space after use, function, and const, and each side of as, in an import (3) -->
     <rule ref="Universal.UseStatements.KeywordSpacing"/>
 
     <!-- No leading backslash on any name in an import, wherever the statement is (3) -->
@@ -208,7 +209,7 @@
     <!-- A warning for an acronym in capitals in a name, as it's RECOMMENDED to write it like a word (2.7) -->
     <rule ref="Jumbo.NamingConventions.AcronymCasing"/>
 
-    <!-- Classes, interfaces, traits and enums in PascalCase, which needs a lower-case letter (PSR-1, 2.1, 4) -->
+    <!-- Classes, interfaces, traits, and enums in PascalCase, which needs a lower-case letter (PSR-1, 2.1, 4) -->
     <rule ref="Jumbo.NamingConventions.ValidClassName"/>
 
     <!-- Methods in camelCase, with no underscores, apart from magic methods (PSR-1, 2.1, 4.4) -->
@@ -216,8 +217,8 @@
 
     <!-- ====== TYPES (2.5) ====== -->
 
-    <!-- The canonical spelling of a type in a cast, a declaration or a doc comment: bool, int, float and string, not
-         boolean, integer, double or binary, and PHP's types in lower case (2.5, 9) -->
+    <!-- The canonical spelling of a type in a cast, a declaration or a doc comment: bool, int, float, and string, not
+         boolean, integer, double, or binary, and PHP's types in lower case (2.5, 9) -->
     <rule ref="Jumbo.PHP.CanonicalTypes"/>
 
     <!-- No spaces inside the parentheses of a DNF type (2.5). The sniff's other properties are left unset, which turns
@@ -282,8 +283,8 @@
     </rule>
 
     <!-- A comma with no space before it and one after in any other list, such as an array, compound namespace, match
-         conditions or clone(), as the examples show (3, 5.2, 11). The codes ending in InFunctionCall cover a comma
-         inside a call's parentheses (4.7). Parameter, closure use and declare lists have their own codes, which other
+         conditions, or clone(), as the examples show (3, 5.2, 11). The codes ending in InFunctionCall cover a comma
+         inside a call's parentheses (4.7). Parameter, closure use, and declare lists have their own codes, which other
          sniffs already cover. -->
     <rule ref="Universal.WhiteSpace.CommaSpacing.SpaceBefore"/>
     <rule ref="Universal.WhiteSpace.CommaSpacing.SpaceBeforeInFunctionCall"/>
@@ -315,7 +316,7 @@
 
     <!-- ====== CLASSES, PROPERTIES AND CONSTANTS (4) ====== -->
 
-    <!-- No statement after any closing brace, and no comment after a class's, method's, function's or property hook's
+    <!-- No statement after any closing brace, and no comment after a class's, method's, function's, or property hook's
          (4, 2.3) -->
     <rule ref="Jumbo.Formatting.AfterClosingBrace"/>
 
@@ -348,7 +349,7 @@
          keyword (9). -->
     <rule ref="Jumbo.Classes.ConstantDeclaration"/>
 
-    <!-- Class constants in UPPER_CASE with underscore separators, so no leading, trailing or doubled underscores
+    <!-- Class constants in UPPER_CASE with underscore separators, so no leading, trailing, or doubled underscores
          (PSR-1, 4.3), except in an enum, where a warning recommends PascalCase (9) -->
     <rule ref="Jumbo.NamingConventions.ValidConstantName"/>
 
@@ -374,7 +375,7 @@
     <!-- Properties: no leading underscore, one or more (4.3) -->
     <rule ref="Jumbo.NamingConventions.ValidPropertyName"/>
 
-    <!-- A visibility on every method, property and constant, fixed by adding public, no var (4.3, 4.4), and private,
+    <!-- A visibility on every method, property, and constant, fixed by adding public, no var (4.3, 4.4), and private,
          not protected, for a non-public method or constant in an enum (9) -->
     <rule ref="Jumbo.Classes.MemberVisibility"/>
 
@@ -487,7 +488,7 @@
          default, as section 6 leaves those undefined. -->
     <rule ref="Jumbo.Operators.UnaryOperatorSpacing"/>
 
-    <!-- No white space after a spread ..., wherever it's used: a variadic parameter, a call's arguments and an array.
+    <!-- No white space after a spread ..., wherever it's used: a variadic parameter, a call's arguments, and an array.
          4.5 states the rule for a parameter, and it's read as the rule for the operator. A first-class callable's ...
          isn't a spread, and is skipped (4.8). -->
     <rule ref="Generic.WhiteSpace.SpreadOperatorSpacingAfter"/>
@@ -496,7 +497,7 @@
          example writes them (4.2, 4.7, 9) -->
     <rule ref="Jumbo.WhiteSpace.ObjectOperatorSpacing"/>
 
-    <!-- One space after a language construct, such as new, return, echo, namespace and throw, with no line break, as
+    <!-- One space after a language construct, such as new, return, echo, namespace, and throw, with no line break, as
          every example shows. Skips new before an anonymous class's attributes on the next line (8), and a yield with
          no value before ), ] or , -->
     <rule ref="Jumbo.WhiteSpace.LanguageConstructSpacing"/>
@@ -607,7 +608,7 @@
     </rule>
 
     <!-- A multi-line array's [ not on a line of its own, except as an element of a multi-line array, an argument, a
-         match arm's condition, the first condition of a split if, elseif, while, switch or for, or a destructuring
+         match arm's condition, the first condition of a split if, elseif, while, switch, or for, or a destructuring
          assignment. One value per line, the first on the next line, in a multi-line array whose values don't all have
          keys. One whose values all have keys is checked by Squiz.Arrays.ArrayDeclaration, above (11). -->
     <rule ref="Jumbo.Arrays.MultiLineArrayLayout"/>

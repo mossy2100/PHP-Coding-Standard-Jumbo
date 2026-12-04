@@ -10,12 +10,12 @@ use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Requires class, interface, trait and enum names to be in PascalCase.
+ * Requires class, interface, trait, and enum names to be in PascalCase.
  *
  * PSR-1 says class names MUST be in StudlyCaps, which PER Coding Style 3.1, section 2.1, reads as PascalCase, with the
- * first letter of every word capitalized. Section 4 says the term "class" refers to all classes, interfaces, traits and
- * enums. PascalCase mixes upper and lower case, so a name must have a lower-case letter, and `FOO`, `HTTP`, `A` and
- * `B2B` are reported. A name with one passes, such as `HttpClient`, `HTTPClient` or `ClassA`.
+ * first letter of every word capitalized. Section 4 says the term "class" refers to all classes, interfaces, traits,
+ * and enums. PascalCase mixes upper and lower case, so a name must have a lower-case letter, and `FOO`, `HTTP`, `A`,
+ * and `B2B` are reported. A name with one passes, such as `HttpClient`, `HTTPClient`, or `ClassA`.
  *
  * It replaces Squiz.Classes.ValidClassName, from PSR-1, which allows a name with no lower-case letter.
  *

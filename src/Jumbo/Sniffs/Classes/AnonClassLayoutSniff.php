@@ -15,7 +15,7 @@ use PHP_CodeSniffer\Standards\Generic\Sniffs\Classes\OpeningBraceSameLineSniff a
  *
  * PER Coding Style 3.1, section 8, says anonymous classes MUST follow the same guidelines as closures, and its examples
  * show one space before the brace, and the body on the next line. PSR12.Classes.AnonClassDeclaration only checks which
- * line the brace is on. Generic.Classes.OpeningBraceSameLine makes both checks, but only for a class, interface, trait
+ * line the brace is on. Generic.Classes.OpeningBraceSameLine makes both checks, but only for a class, interface, trait,
  * or enum, and it has no property to add to those. So this extends it, and registers an anonymous class instead.
  *
  * The parent also requires the brace on the declaration's line, as BraceOnNewLine. Section 8 allows the next line, and

@@ -1,8 +1,8 @@
 # PERCS31: Namespaces
 
 The sniffs for `namespace` and `use` import statements. Where an import goes in the file header, and the blank lines
-around the block of imports, are checked by [`Jumbo.Files.FileHeader`](Files.md#jumbofilesfileheader). A trait's
-`use` statement, inside a class, is on the [Classes](Classes.md) page.
+around the block of imports, are checked by [`Jumbo.Files.FileHeader`](Files.md#jumbofilesfileheader). A trait's `use` statement, inside a class, is on
+the [Classes](Classes.md) page.
 
 Back to [PERCS31](Index.md).
 
@@ -155,17 +155,16 @@ first on the line after the `{`, the `}` on a line of its own, and no blank line
 line, it disallows a space after the `{` or before the `}`.
 
 The spec's text sets no layout, so its two examples are read as the two allowed forms, as for a single-line and a
-multi-line array. See
-[PER-CS 3.1 Judgement Calls](JudgementCalls.md#a-compound-namespace-split-over-lines). No inherited sniff
-checks which line a name is on, its indent, or the space inside the braces.
+multi-line array. See [PER-CS 3.1 Judgement Calls](JudgementCalls.md#a-compound-namespace-split-over-lines). No inherited sniff checks which line a name is on, its indent, or the
+space inside the braces.
 
 - **No blank line:** section 3 says a block of the file header MUST NOT contain a blank line, and a compound namespace
   is part of the block of imports.
 - **No space inside the braces:** every single-line example, in section 3 and in the overview, is written
   `{ClassA as A, ClassB}`. That's read as setting the spacing, as it's how the spec writes every list in brackets.
-- **Left to other sniffs:** [`Jumbo.Formatting.TrailingComma`](Formatting.md#jumboformattingtrailingcomma) checks
-  the comma after the last name, `Universal.WhiteSpace.CommaSpacing` the space around each comma, and
-  [`Universal.UseStatements.KeywordSpacing`](#universalusestatementskeywordspacing) the space around `as`.
+- **Left to other sniffs:** [`Jumbo.Formatting.TrailingComma`](Formatting.md#jumboformattingtrailingcomma) checks the comma after the last name,
+  `Universal.WhiteSpace.CommaSpacing` the space around each comma, and [`Universal.UseStatements.KeywordSpacing`](#universalusestatementskeywordspacing) the
+  space around `as`.
 
 **Good:**
 

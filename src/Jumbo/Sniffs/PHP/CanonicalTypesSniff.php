@@ -20,13 +20,13 @@ use Throwable;
  *
  * PER Coding Style 3.1, section 2.5, says "Short form of type keywords MUST be used i.e. `bool` instead of `boolean`,
  * `int` instead of `integer` etc.", and "All PHP reserved keywords and types MUST be in lower case." So:
- * - `boolean`, `integer`, `double` and `binary` are reported as LongName, and fixed to `bool`, `int`, `float` and
+ * - `boolean`, `integer`, `double`, and `binary` are reported as LongName, and fixed to `bool`, `int`, `float`, and
  *   `string`. PHP 8.5 deprecates all four as casts.
- * - PHP's own types written in another case, such as `INT`, `Bool` or `NULL`, are reported as NotLowerCase, and
+ * - PHP's own types written in another case, such as `INT`, `Bool`, or `NULL`, are reported as NotLowerCase, and
  *   lowered. A class name is left alone.
  *
  * Both are checked in a cast, every native type declaration (a parameter, including a `set` hook's, a return type, a
- * property, a typed constant and a backed enum's type), and every type in a doc comment, including inside generics, as
+ * property, a typed constant, and a backed enum's type), and every type in a doc comment, including inside generics, as
  * section 2.5 isn't limited to native types.
  *
  * In a type declaration, `integer $x` names a class called `integer`, so fixing it to `int` would change the code. Only
@@ -35,7 +35,7 @@ use Throwable;
  * but not fixed, as the class may be in another file of the same namespace, which needs no import. An enum's backing
  * type can only be `int` or `string`, so a long name there is fixed.
  *
- * A type that PHP_CodeSniffer reads as a keyword, such as `SELF`, `STATIC` or `CALLABLE`, is left to
+ * A type that PHP_CodeSniffer reads as a keyword, such as `SELF`, `STATIC`, or `CALLABLE`, is left to
  * Jumbo.PHP.LowerCaseKeyword, which reports it.
  *
  * It replaces Generic.PHP.LowerCaseType, which doesn't see a `set` hook's parameter or an enum's type, and

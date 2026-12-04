@@ -14,7 +14,7 @@ use PHP_CodeSniffer\Standards\Squiz\Sniffs\Functions\MultiLineFunctionDeclaratio
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Checks function, closure and arrow function declarations, allowing an empty body as `{}` after a single-line
+ * Checks function, closure, and arrow function declarations, allowing an empty body as `{}` after a single-line
  * signature.
  *
  * Squiz.Functions.MultiLineFunctionDeclaration requires the opening brace of a single-line declaration on the next

@@ -1,10 +1,8 @@
 # PERCS31: Constants
 
 The sniffs that check how a constant is written: `::class`, and the order of a class constant's modifiers. A class
-constant's declaration, one per statement and its spacing, is checked by
-[`Jumbo.Classes.ConstantDeclaration`](Classes.md#jumboclassesconstantdeclaration), and its visibility by
-[`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility). [Jumbo](../Jumbo/Constants.md) adds
-more.
+constant's declaration, one per statement and its spacing, is checked by [`Jumbo.Classes.ConstantDeclaration`](Classes.md#jumboclassesconstantdeclaration), and its
+visibility by [`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility). [Jumbo](../Jumbo/Constants.md) adds more.
 
 Back to [PERCS31](Index.md).
 
@@ -13,8 +11,7 @@ Back to [PERCS31](Index.md).
 ## Universal.Constants.LowercaseClassResolutionKeyword
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types): "All PHP
-  reserved keywords and types MUST be in lower case"
+- **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types): "All PHP reserved keywords and types MUST be in lower case"
 - **Fixable:** yes
 
 Requires the `class` in `::class` in lower case.
@@ -40,8 +37,7 @@ $name = Session::CLASS;
 ## Universal.Constants.ModifierKeywordOrder
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): the
-  inheritance modifier, `abstract` or `final`, comes before the visibility
+- **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): the inheritance modifier, `abstract` or `final`, comes before the visibility
 - **Fixable:** yes
 
 Requires `final` before the visibility on a class constant.

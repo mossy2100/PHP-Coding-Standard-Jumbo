@@ -1,9 +1,7 @@
 # PERCS31: Files
 
-The sniffs that check a file as a whole: its encoding, line endings, line length, PHP tags, and header, for
-[Section 2](https://www.php-fig.org/per/coding-style/#2-general) and
-[Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements) of PER
-Coding Style 3.1. [Jumbo](../Jumbo/Files.md) adds more.
+The sniffs that check a file as a whole: its encoding, line endings, line length, PHP tags, and header, for [Section 2](https://www.php-fig.org/per/coding-style/#2-general)
+and [Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements) of PER Coding Style 3.1. [Jumbo](../Jumbo/Files.md) adds more.
 
 Back to [PERCS31](Index.md).
 
@@ -12,14 +10,13 @@ Back to [PERCS31](Index.md).
 ## PSR1.Files.SideEffects
 
 - **From:** PHP_CodeSniffer, PSR-1 standard
-- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which
-  requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "A file SHOULD declare new symbols ... or it SHOULD execute
-  logic with side effects, but SHOULD NOT do both"
+- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "A file SHOULD declare new symbols ... or it SHOULD
+  execute logic with side effects, but SHOULD NOT do both"
 - **Fixable:** no
 
-A warning for a file that both declares something, such as a class, function, or constant, and does something when
-it's loaded, such as output, `ini_set()`, or a `require`. A file that's only included for its declarations then can't
-change anything by being loaded.
+A warning for a file that both declares something, such as a class, function, or constant, and does something when it's
+loaded, such as output, `ini_set()`, or a `require`. A file that's only included for its declarations then can't change
+anything by being loaded.
 
 **Good:**
 
@@ -58,8 +55,7 @@ function greet(): string
 ## PSR2.Files.ClosingTag
 
 - **From:** PHP_CodeSniffer, PSR-2 standard
-- **PER-CS:** [2.2 Files](https://www.php-fig.org/per/coding-style/#22-files): "The closing `?>` tag MUST be omitted
-  from files containing only PHP"
+- **PER-CS:** [2.2 Files](https://www.php-fig.org/per/coding-style/#22-files): "The closing `?>` tag MUST be omitted from files containing only PHP"
 - **Fixable:** yes
 
 Disallows a `?>` at the end of a file with only PHP in it. Anything after a `?>`, even a line break, is output, which
@@ -91,8 +87,7 @@ echo 'Hello';
 ## PSR2.Files.EndFileNewline
 
 - **From:** PHP_CodeSniffer, PSR-2 standard
-- **PER-CS:** [2.2 Files](https://www.php-fig.org/per/coding-style/#22-files): "All PHP files MUST end with a non-blank
-  line, terminated with a single LF"
+- **PER-CS:** [2.2 Files](https://www.php-fig.org/per/coding-style/#22-files): "All PHP files MUST end with a non-blank line, terminated with a single LF"
 - **Fixable:** yes
 
 Requires a file to end with exactly one line break, after its last line, with no blank lines after it.
@@ -140,8 +135,7 @@ echo 'Hello';
 ## Generic.Files.ByteOrderMark
 
 - **From:** PHP_CodeSniffer, Generic standard
-- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which
-  requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "PHP code MUST use only UTF-8 without BOM"
+- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "PHP code MUST use only UTF-8 without BOM"
 - **Fixable:** no
 
 Disallows a byte order mark at the start of a file. PHP outputs it, as it comes before the `<?php`, so it can break
@@ -158,8 +152,8 @@ No examples, as a byte order mark is invisible.
 ## Generic.Files.LineLength
 
 - **From:** PHP_CodeSniffer, Generic standard
-- **PER-CS:** [2.3 Lines](https://www.php-fig.org/per/coding-style/#23-lines): "There MUST NOT be a hard limit on line
-  length", "The soft limit on line length MUST be 120 characters", and "Lines SHOULD NOT be longer than 80 characters"
+- **PER-CS:** [2.3 Lines](https://www.php-fig.org/per/coding-style/#23-lines): "There MUST NOT be a hard limit on line length", "The soft limit on line length MUST be 120
+  characters", and "Lines SHOULD NOT be longer than 80 characters"
 - **Fixable:** no, as only a person can choose where to split a line
 
 A warning for a line over 120 characters, and, at a severity of 4, for one over 80.
@@ -175,8 +169,8 @@ warnings with a severity of at least 5 by default, so it's hidden, and doesn't a
 vendor/bin/phpcs --warning-severity=4
 ```
 
-The sniff has one warning limit and one error limit, so PERCS31 puts 80 in `lineLimit` and 120 in
-`absoluteLineLimit`, and turns that limit's error into a warning.
+The sniff has one warning limit and one error limit, so PERCS31 puts 80 in `lineLimit` and 120 in `absoluteLineLimit`,
+and turns that limit's error into a warning.
 
 **Good:**
 
@@ -201,9 +195,8 @@ $message = 'A line of 80 characters or fewer.';
 
 > [!TIP]
 > To change the limit in PERCS31, set `absoluteLineLimit` here, and `maxLineLength` on
-> [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat), which splits a long line.
-> Jumbo has more sniffs that use it: see [Changing the Line Length](../../README.md#changing-the-line-length). To turn
-> off the 80-character check, exclude `Generic.Files.LineLength.TooLong`.
+> [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat), which splits a long line. Jumbo has more sniffs that use it: see
+> [Changing the Line Length](../../README.md#changing-the-line-length). To turn off the 80-character check, exclude `Generic.Files.LineLength.TooLong`.
 
 ---
 
@@ -223,15 +216,13 @@ look in the wrong place. The fork checks each directive in turn, with any value.
 PHP_CodeSniffer handles several directives. It also changes these:
 
 - **A directive's name in upper or mixed case**, as in `declare(STRICT_TYPES=1);`, is reported, and fixed. PHP accepts
-  any case, but the spec writes what PHP defines in lower case. See
-  [The Case of a Directive](JudgementCalls.md#the-case-of-a-directive).
+  any case, but the spec writes what PHP defines in lower case. See [The Case of a Directive](JudgementCalls.md#the-case-of-a-directive).
 - **The space before a block declare's `{`.** The PSR-12 fix never ended on `){`, with no space at all. The fork's fix
   removes whatever is between them, and adds one space.
-- **A block declare's `}`.** The check that it's on a new line is removed, as
-  [`Jumbo.WhiteSpace.ScopeClosingBrace`](WhiteSpace.md#jumbowhitespacescopeclosingbrace) makes it, and with both
-  fixes the result had a blank line before the brace. Its alignment is only checked when it's first on its line, as the
-  PSR-12 fix could delete the `;` before it. PERCS31 excludes that code too, `CloseBracketNotAligned`, as
-  [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) reports the same brace.
+- **A block declare's `}`.** The check that it's on a new line is removed, as [`Jumbo.WhiteSpace.ScopeClosingBrace`](WhiteSpace.md#jumbowhitespacescopeclosingbrace) makes
+  it, and with both fixes the result had a blank line before the brace. Its alignment is only checked when it's first on
+  its line, as the PSR-12 fix could delete the `;` before it. PERCS31 excludes that code too, `CloseBracketNotAligned`,
+  as [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) reports the same brace.
 - **The `:` of the alternative syntax**, as in `declare(ticks=1):`, was read as a misplaced `;`. The fork skips it.
   `Universal.ControlStructures.DisallowAlternativeSyntax` reports the syntax itself.
 
@@ -265,13 +256,11 @@ declare( ticks=1, STRICT_TYPES=1 ) ;
 ## Jumbo.Files.Encoding
 
 - **From:** Jumbo, new
-- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which
-  requires [PSR-1](https://www.php-fig.org/psr/psr-1/#22-character-encoding): "PHP code MUST use only UTF-8 without
-  BOM"
+- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which requires [PSR-1](https://www.php-fig.org/psr/psr-1/#22-character-encoding): "PHP code MUST use only UTF-8 without BOM"
 - **Fixable:** no, as the file's real encoding can't be known
 
-Requires a file to be encoded in UTF-8. The file is reported once, at the first line with bytes that aren't valid
-UTF-8. Convert it with a tool such as `iconv -f ISO-8859-1 -t UTF-8`.
+Requires a file to be encoded in UTF-8. The file is reported once, at the first line with bytes that aren't valid UTF-8.
+Convert it with a tool such as `iconv -f ISO-8859-1 -t UTF-8`.
 
 `Generic.Files.ByteOrderMark` reports a byte order mark, but no inherited sniff checks the encoding itself.
 `Drupal.Files.FileEncoding` does, as a warning, but it isn't worth a dependency on Drupal's standard.
@@ -287,9 +276,9 @@ No examples, as this page can't show bytes that aren't UTF-8.
 ## Jumbo.Files.FileHeader
 
 - **From:** Jumbo, a subclass of `PSR12.Files.FileHeader`, from PHP_CodeSniffer
-- **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements):
-  "The header of a PHP file may consist of a number of different blocks. If present, each of the blocks below MUST be
-  separated by a single blank line, and MUST NOT contain a blank line. Each block MUST be in the order listed below"
+- **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements): "The header of a PHP file may consist of a number
+  of different blocks. If present, each of the blocks below MUST be separated by a single blank line, and MUST NOT
+  contain a blank line. Each block MUST be in the order listed below"
 - **Fixable:** yes, apart from `ImportAfterCode`, as moving an import can change what a name resolves to
 
 Checks the blocks of a file's header, their order, and the blank lines between them. The blocks, in order, are the
@@ -303,39 +292,38 @@ The PSR-12 sniff makes these checks. The subclass fixes how it reads a header in
 - **`<?php declare(strict_types=1) ?>` on the first line** is allowed, as section 3 requires there. The PSR-12 sniff
   read that line as a header, and asked for blank lines after the tag and the declaration, so it rejected PER's own
   example. The `;` before the `?>` may be left out, and a comment may be on the line.
-- **A `strict_types` declaration anywhere else** in a file with markup is reported, as `StrictTypesNotOnFirstLine`.
-  The fix moves it to the first line, between its own tags. PHP skips a shebang line, so after one, the second line
-  counts as the first.
+- **A `strict_types` declaration anywhere else** in a file with markup is reported, as `StrictTypesNotOnFirstLine`. The
+  fix moves it to the first line, between its own tags. PHP skips a shebang line, so after one, the second line counts
+  as the first.
 - **Markup before the first `<?php`,** as in a template, means the file has no header, so its blocks and blank lines
   aren't checked. With only one PHP tag in the file, the PSR-12 sniff reported a `declare` after the markup, and its
   fixes looped.
-- **Code after the first tag on its line,** as in `<?php require 'header.php'; ?>`, is allowed in a file with markup,
-  as section 3 says. With only that one PHP tag in the file, the PSR-12 fix split the tag over three lines.
+- **Code after the first tag on its line,** as in `<?php require 'header.php'; ?>`, is allowed in a file with markup, as
+  section 3 says. With only that one PHP tag in the file, the PSR-12 fix split the tag over three lines.
 
 ### Imports
 
 - **Several names in one statement,** as in `use A, B;`. The PSR-12 sniff ended a statement at its first comma, so it
   asked for a blank line before `B`. Section 3 doesn't forbid it, so the subclass reads the statement to its `;`.
-- **An import after the rest of the code** is reported, as `ImportAfterCode`. Section 3 puts the imports first, and
-  says that in a file with markup they MUST be at the top. A file with more than one namespace is skipped, as each
-  namespace has its own imports.
+- **An import after the rest of the code** is reported, as `ImportAfterCode`. Section 3 puts the imports first, and says
+  that in a file with markup they MUST be at the top. A file with more than one namespace is skipped, as each namespace
+  has its own imports.
 
 ### Docblocks and Comments
 
 - **A comment at the end of a block's last line,** as in `use A; // Why.`, belongs to that line. The PSR-12 sniff took
   it for the start of the next block, so its fix moved the comment to its own line, where a `// phpcs:ignore` no longer
   applied to the `use`.
-- **A docblock before `const` or a variable** belongs to that code, not the file. The PSR-12 sniff took it for the
-  file docblock, and reported it as out of place. A docblock with only a tool's annotations, such as PHPStan's, goes
-  with the line after it, so it's never the file docblock.
+- **A docblock before `const` or a variable** belongs to that code, not the file. The PSR-12 sniff took it for the file
+  docblock, and reported it as out of place. A docblock with only a tool's annotations, such as PHPStan's, goes with the
+  line after it, so it's never the file docblock.
 - **A blank line inside the file docblock** is reported, as `SpacingInsideDocblockBlock`, as a header block MUST NOT
-  contain one. It's fixed to a `*` line, lined up with the other stars. See
-  [Blank Lines in the Header](JudgementCalls.md#blank-lines-in-the-header).
+  contain one. It's fixed to a `*` line, lined up with the other stars. See [Blank Lines in the Header](JudgementCalls.md#blank-lines-in-the-header).
 
 ### Declare Statements
 
-Section 3 lists "One or more declare statements" as one block. The PSR-12 sniff ended the header at a block declare,
-and asked for a blank line before one. The subclass counts a block declare as a declare statement, so no blank line is
+Section 3 lists "One or more declare statements" as one block. The PSR-12 sniff ended the header at a block declare, and
+asked for a blank line before one. The subclass counts a block declare as a declare statement, so no blank line is
 needed between it and one before it.
 
 ### Code After the Tag
@@ -398,8 +386,8 @@ use Vendor\Package\Late;
 - `SpacingAfterTagBlock`, `SpacingAfterDocblockBlock`, `SpacingAfterDeclareBlock`, `SpacingAfterNamespaceBlock`,
   `SpacingAfterUseBlock`, `SpacingAfterUseFunctionBlock`, and `SpacingAfterUseConstBlock`: not one blank line after a
   block.
-- `SpacingInsideDocblockBlock`, `SpacingInsideDeclareBlock`, `SpacingInsideUseBlock`, and so on, for each block: a
-  blank line inside a block.
+- `SpacingInsideDocblockBlock`, `SpacingInsideDeclareBlock`, `SpacingInsideUseBlock`, and so on, for each block: a blank
+  line inside a block.
 - `IncorrectOrder`: blocks out of order.
 - `IncorrectGrouping`: an import apart from the others of its kind.
 - `HeaderPosition`: a header that doesn't start the file.
@@ -411,8 +399,7 @@ use Vendor\Package\Late;
 ## Jumbo.Files.LineEndings
 
 - **From:** Jumbo, new. It replaces `Generic.Files.LineEndings`.
-- **PER-CS:** [2.2 Files](https://www.php-fig.org/per/coding-style/#22-files): "All PHP files MUST use the Unix LF
-  (linefeed) line ending only"
+- **PER-CS:** [2.2 Files](https://www.php-fig.org/per/coding-style/#22-files): "All PHP files MUST use the Unix LF (linefeed) line ending only"
 - **Fixable:** yes, except in markup
 
 Requires every line of a file to end in LF.
@@ -432,8 +419,8 @@ once, on line 1, and every line ending is converted, strings included.
   becomes double-quoted, and a nowdoc a heredoc, re-escaped as needed.
 - **Markup outside the PHP tags:** reported only. The output may need CRLF, as CSV, iCalendar, or an email does.
 
-PERCS31 turns off PHP_CodeSniffer's `Internal.LineEndings.Mixed`, as each CR is reported instead. A CRLF after code or
-a comment also gets `Squiz.WhiteSpace.SuperfluousWhitespace.EndLine`, as that sniff sees the CR as trailing white space.
+PERCS31 turns off PHP_CodeSniffer's `Internal.LineEndings.Mixed`, as each CR is reported instead. A CRLF after code or a
+comment also gets `Squiz.WhiteSpace.SuperfluousWhitespace.EndLine`, as that sniff sees the CR as trailing white space.
 
 **Good:**
 

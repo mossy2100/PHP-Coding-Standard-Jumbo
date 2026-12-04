@@ -10,8 +10,7 @@ Back to [PERCS31](Index.md).
 ## Generic.PHP.DisallowAlternativePHPTags
 
 - **From:** PHP_CodeSniffer, Generic standard, by way of PSR-1
-- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which
-  requires [PSR-1](https://www.php-fig.org/psr/psr-1/#21-php-tags): "PHP code MUST use the long `<?php ?>` tags or the
+- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which requires [PSR-1](https://www.php-fig.org/psr/psr-1/#21-php-tags): "PHP code MUST use the long `<?php ?>` tags or the
   short-echo `<?= ?>` tags; it MUST NOT use the other tag variations."
 - **Fixable:** no
 
@@ -45,8 +44,7 @@ they're plain text, which is why they're only reported as possible tags.
 ## Generic.PHP.DisallowShortOpenTag
 
 - **From:** PHP_CodeSniffer, Generic standard, by way of PSR-1
-- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which
-  requires [PSR-1](https://www.php-fig.org/psr/psr-1/#21-php-tags): "PHP code MUST use the long `<?php ?>` tags or the
+- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which requires [PSR-1](https://www.php-fig.org/psr/psr-1/#21-php-tags): "PHP code MUST use the long `<?php ?>` tags or the
   short-echo `<?= ?>` tags; it MUST NOT use the other tag variations."
 - **Fixable:** yes, apart from a possible tag
 
@@ -81,8 +79,7 @@ PSR-1 says, so PSR-1 turns off the `EchoFound` code.
 ## Generic.PHP.LowerCaseConstant
 
 - **From:** PHP_CodeSniffer, Generic standard, by way of PSR-12
-- **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types): "All PHP
-  reserved keywords and types MUST be in lower case."
+- **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types): "All PHP reserved keywords and types MUST be in lower case."
 - **Fixable:** yes
 
 Requires `true`, `false`, and `null` in lower case, wherever they're used, type declarations included.
@@ -110,8 +107,7 @@ $ready = False;
 ## Universal.PHP.LowercasePHPTag
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements),
-  whose examples all write the tag `<?php`
+- **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements), whose examples all write the tag `<?php`
 - **Fixable:** yes
 
 Requires the `<?php` tag in lower case.
@@ -142,8 +138,7 @@ echo $title;
 ## Universal.PHP.RequireExitDieParentheses
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls),
-  which says `exit` and `die` SHOULD be called with parentheses
+- **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls), which says `exit` and `die` SHOULD be called with parentheses
 - **Fixable:** yes
 
 A warning for `exit` or `die` without parentheses. As of PHP 8.4 they're functions, and the spec's SHOULD makes it a
@@ -170,15 +165,13 @@ exit;
 ## Jumbo.PHP.CanonicalTypes
 
 - **From:** Jumbo, new
-- **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types): "Short form of
-  type keywords MUST be used i.e. `bool` instead of `boolean`, `int` instead of `integer` etc." and "All PHP reserved
-  keywords and types MUST be in lower case."
+- **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types): "Short form of type keywords MUST be used i.e. `bool` instead of `boolean`, `int`
+  instead of `integer` etc." and "All PHP reserved keywords and types MUST be in lower case."
 - **Fixable:** yes, apart from a long name in a declaration
 
 Requires the canonical spelling of a type, wherever it's written. Neither rule in section 2.5 is limited to native
-types, so doc types are checked too. See
-[Compound Types in Doc Comments](JudgementCalls.md#compound-types-in-doc-comments). PHP 8.5 deprecates all
-four long names as casts.
+types, so doc types are checked too. See [Compound Types in Doc Comments](JudgementCalls.md#compound-types-in-doc-comments). PHP 8.5 deprecates all four long names as
+casts.
 
 It replaces `Generic.PHP.LowerCaseType` and `PSR12.Keywords.ShortFormTypeKeywords`, and, in Jumbo,
 `SlevomatCodingStandard.TypeHints.LongTypeHints`. Each covers only part:
@@ -257,15 +250,13 @@ final class Tally
 ## Jumbo.PHP.LowerCaseKeyword
 
 - **From:** Jumbo, a subclass of `Generic.PHP.LowerCaseKeyword`, from PHP_CodeSniffer
-- **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types): "All PHP
-  reserved keywords and types MUST be in lower case."
+- **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types): "All PHP reserved keywords and types MUST be in lower case."
 - **Fixable:** yes
 
 Requires PHP's keywords in lower case, including a property hook's name. The Generic sniff checks the keywords, but not
 a hook's `get` or `set`, as in `GET => 1;`. They aren't on PHP's list of reserved keywords, as they're only keywords in
-a hook list, and PHP_CodeSniffer reads them as plain names.
-[Section 4.10](https://www.php-fig.org/per/coding-style/#410-interface-and-abstract-properties) calls one "the hook
-keyword", and every example writes it in lower case, so this subclass checks it too.
+a hook list, and PHP_CodeSniffer reads them as plain names. [Section 4.10](https://www.php-fig.org/per/coding-style/#410-interface-and-abstract-properties) calls one "the hook keyword", and every example
+writes it in lower case, so this subclass checks it too.
 
 A method named `get`, or a call to a function named `set`, isn't a hook, so it isn't checked.
 
@@ -302,8 +293,8 @@ class Counter
 ## Jumbo.PHP.RequireCloneParentheses
 
 - **From:** Jumbo, new
-- **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls),
-  which says `clone()` SHOULD always be called with parentheses, as it's a function as of PHP 8.5
+- **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls), which says `clone()` SHOULD always be called with parentheses, as it's a
+  function as of PHP 8.5
 - **Fixable:** yes, when the operand is a variable, variable variable, name, or `new` expression, followed by any `->`,
   `?->`, `::`, `[]`, or call, unless a comment is between `clone` and what it clones
 
@@ -312,10 +303,10 @@ such as `clone($a)->b`. As it's a SHOULD, it's a warning. No inherited sniff che
 
 - **Part of the operand:** PHP reads `clone($a)->b` as a clone of `$a->b`, so those parentheses only group `$a`, and
   `clone` has none of its own. The fix makes the parentheses hold everything that's cloned: `clone($a->b)`. When what's
-  inside isn't a simple expression, it keeps its parentheses, so `clone($a + $b)->c` becomes `clone(($a + $b)->c)`.
-  A member's name may be in braces, as in `->{$name}`.
-- **A space before the parentheses,** as in `clone ($a)`, is reported by
-  [`Jumbo.Functions.FunctionCallLayout`](Functions.md#jumbofunctionsfunctioncalllayout), as for any other call.
+  inside isn't a simple expression, it keeps its parentheses, so `clone($a + $b)->c` becomes `clone(($a + $b)->c)`. A
+  member's name may be in braces, as in `->{$name}`.
+- **A space before the parentheses,** as in `clone ($a)`, is reported by [`Jumbo.Functions.FunctionCallLayout`](Functions.md#jumbofunctionsfunctioncalllayout), as for
+  any other call.
 
 **Good:**
 

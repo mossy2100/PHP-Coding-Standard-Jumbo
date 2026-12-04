@@ -27,7 +27,7 @@ use SlevomatCodingStandard\Sniffs\Classes\DisallowMultiConstantDefinitionSniff;
  * Squiz.WhiteSpace.ScopeKeywordSpacing checks the space after a visibility or `final`, but nothing checks the space
  * after `const` or after the type. SlevomatCodingStandard.Classes.PropertyDeclaration makes these checks for a
  * property only, and SlevomatCodingStandard.Whitespaces.DuplicateSpaces reports every run of spaces, which PER allows
- * around operators. No sniff in PHP_CodeSniffer, PHPCSExtra, Slevomat or PhpCollective checks a constant alone.
+ * around operators. No sniff in PHP_CodeSniffer, PHPCSExtra, Slevomat, or PhpCollective checks a constant alone.
  *
  * An enum case is declared like a constant, and section 9 says enums follow the guidelines for class constants. Its
  * example writes `case Hearts = 'H';`, so one space after `case` is read as the pattern, reported as SpaceAfterCase.

@@ -1,10 +1,7 @@
 # PERCS31: Classes
 
-The sniffs that check classes, interfaces, traits, and enums, for
-[Section 4](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods) of PER Coding Style 3.1, and
-for anonymous classes and enums, [Section 8](https://www.php-fig.org/per/coding-style/#8-anonymous-classes) and
-[Section 9](https://www.php-fig.org/per/coding-style/#9-enumerations). Methods are in
-[Functions and Methods](Functions.md), and constants' modifiers in [Constants](Constants.md).
+The sniffs that check classes, interfaces, traits, and enums, for [Section 4](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods) of PER Coding Style 3.1, and for anonymous
+classes and enums, [Section 8](https://www.php-fig.org/per/coding-style/#8-anonymous-classes) and [Section 9](https://www.php-fig.org/per/coding-style/#9-enumerations). Methods are in [Functions and Methods](Functions.md), and constants' modifiers in [Constants](Constants.md).
 [Jumbo](../Jumbo/Classes.md) adds more.
 
 As in the spec, "class" here means a class, interface, trait, or enum.
@@ -16,9 +13,8 @@ Back to [PERCS31](Index.md).
 ## PSR1.Classes.ClassDeclaration
 
 - **From:** PHP_CodeSniffer, PSR-1 standard
-- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which
-  requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "each class is in a file by itself, and is in a namespace of at
-  least one level"
+- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "each class is in a file by itself, and is in a namespace
+  of at least one level"
 - **Fixable:** no
 
 Requires each class, interface, trait, and enum to be in a file of its own, and in a namespace.
@@ -53,8 +49,8 @@ final class Cookie {}
 ## PSR12.Classes.AnonClassDeclaration
 
 - **From:** PHP_CodeSniffer, PSR-12 standard
-- **PER-CS:** [8. Anonymous Classes](https://www.php-fig.org/per/coding-style/#8-anonymous-classes): "If the list of
-  interfaces wraps, the brace MUST be placed on the line immediately following the last interface"
+- **PER-CS:** [8. Anonymous Classes](https://www.php-fig.org/per/coding-style/#8-anonymous-classes): "If the list of interfaces wraps, the brace MUST be placed on the line immediately
+  following the last interface"
 - **Fixable:** yes
 
 Checks the spacing around an anonymous class's `class`, `extends`, and `implements`, and where its `{` goes after a
@@ -108,14 +104,12 @@ $logger = new class implements
 ## PSR12.Classes.ClassInstantiation
 
 - **From:** PHP_CodeSniffer, PSR-12 standard
-- **PER-CS:** [4. Classes, Properties, and Methods](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods):
-  "When instantiating a new class, parentheses MUST always be present even when there are no arguments passed to the
-  constructor"
+- **PER-CS:** [4. Classes, Properties, and Methods](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods): "When instantiating a new class, parentheses MUST always be present
+  even when there are no arguments passed to the constructor"
 - **Fixable:** yes
 
 Requires `()` after the class name in `new`. `new (expression)` is checked by
-[`Jumbo.Classes.ClassInstantiationParentheses`](#jumboclassesclassinstantiationparentheses), as this sniff takes
-the expression's parentheses for the argument list.
+[`Jumbo.Classes.ClassInstantiationParentheses`](#jumboclassesclassinstantiationparentheses), as this sniff takes the expression's parentheses for the argument list.
 
 **Good:**
 
@@ -138,15 +132,14 @@ $session = new Session;
 ## PSR12.Traits.UseDeclaration
 
 - **From:** PHP_CodeSniffer, PSR-12 standard
-- **PER-CS:** [4.2 Using Traits](https://www.php-fig.org/per/coding-style/#42-using-traits): "The `use` keyword used
-  inside the classes to implement traits MUST be declared on the next line after the opening brace", and `insteadof`
-  and `as` "MUST be used as follows taking note of indentation, spacing, and new lines"
+- **PER-CS:** [4.2 Using Traits](https://www.php-fig.org/per/coding-style/#42-using-traits): "The `use` keyword used inside the classes to implement traits MUST be declared on the
+  next line after the opening brace", and `insteadof` and `as` "MUST be used as follows taking note of indentation,
+  spacing, and new lines"
 - **Fixable:** yes, mostly
 
 Checks a class's trait `use` statements: where they go, and the spacing in them. Several traits in one statement are
-reported by [`SlevomatCodingStandard.Classes.TraitUseDeclaration`](#slevomatcodingstandardclassestraitusedeclaration),
-the conflict block's lines and the blank line after the last `use` by
-[`Jumbo.Classes.TraitUseLayout`](#jumboclassestraituselayout), and the space after `use` by
+reported by [`SlevomatCodingStandard.Classes.TraitUseDeclaration`](#slevomatcodingstandardclassestraitusedeclaration), the conflict block's lines and the blank line after
+the last `use` by [`Jumbo.Classes.TraitUseLayout`](#jumboclassestraituselayout), and the space after `use` by
 [`Jumbo.WhiteSpace.LanguageConstructSpacing`](WhiteSpace.md#jumbowhitespacelanguageconstructspacing).
 
 **Good:**
@@ -185,8 +178,8 @@ class Talker
 - `UseAfterBrace`: the first `use` not on the line after the class's `{`, apart from comments.
 - `NotGrouped`: a `use` after other members, apart from the first group.
 - `SpacingBeforeImport`: code before a `use` on its line.
-- `SpaceBeforeAs` and `SpaceAfterAs`, `SpaceBeforeInsteadof` and `SpaceAfterInsteadof`: not one space each side of
-  `as` or `insteadof`.
+- `SpaceBeforeAs` and `SpaceAfterAs`, `SpaceBeforeInsteadof` and `SpaceAfterInsteadof`: not one space each side of `as`
+  or `insteadof`.
 - `SpaceBeforeComma` and `SpaceAfterComma`: the spacing around a comma, as in `insteadof A, B`.
 - `OpenBraceNewLine` and `SpaceBeforeOpeningBrace`: the `{` of a conflict block not on the `use` line, after one space.
 - `SpaceBeforeSemicolon`: a space before a `;` in a conflict block.
@@ -196,8 +189,7 @@ class Talker
 ## Universal.Classes.DisallowAnonClassParentheses
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **PER-CS:** [8. Anonymous Classes](https://www.php-fig.org/per/coding-style/#8-anonymous-classes): "If the anonymous
-  class has no arguments, the `()` after `class` MUST be omitted"
+- **PER-CS:** [8. Anonymous Classes](https://www.php-fig.org/per/coding-style/#8-anonymous-classes): "If the anonymous class has no arguments, the `()` after `class` MUST be omitted"
 - **Fixable:** yes
 
 Disallows `()` after `class` when an anonymous class has no arguments.
@@ -227,13 +219,11 @@ $counter = new class () {
 ## SlevomatCodingStandard.Classes.BackedEnumTypeSpacing
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations): "there MUST NOT be a space
-  between the enum name and colon"
+- **PER-CS:** [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations): "there MUST NOT be a space between the enum name and colon"
 - **Fixable:** yes
 
-Disallows a space before a backed enum's `:`. The one space after it is checked by
-[`Jumbo.Classes.ClassDeclaration`](#jumboclassesclassdeclaration), so PERCS31 excludes this sniff's own code for
-it.
+Disallows a space before a backed enum's `:`. The one space after it is checked by [`Jumbo.Classes.ClassDeclaration`](#jumboclassesclassdeclaration), so
+PERCS31 excludes this sniff's own code for it.
 
 **Good:**
 
@@ -268,8 +258,8 @@ enum Suit : string
 ## SlevomatCodingStandard.Classes.ClassKeywordOrder
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): the inheritance
-  modifier, `abstract` or `final`, comes before the mutation modifier, `readonly`
+- **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): the inheritance modifier, `abstract` or `final`, comes before the mutation
+  modifier, `readonly`
 - **Fixable:** yes
 
 Requires `abstract` or `final` before `readonly` on a class.
@@ -295,12 +285,11 @@ readonly final class Point {}
 ## SlevomatCodingStandard.Classes.DisallowMultiPropertyDefinition
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants):
-  "There MUST NOT be more than one property or constant declared per statement"
+- **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "There MUST NOT be more than one property or constant declared per
+  statement"
 - **Fixable:** yes
 
-Disallows several properties in one statement. The same for constants is checked by
-[`Jumbo.Classes.ConstantDeclaration`](#jumboclassesconstantdeclaration).
+Disallows several properties in one statement. The same for constants is checked by [`Jumbo.Classes.ConstantDeclaration`](#jumboclassesconstantdeclaration).
 
 **Good:**
 
@@ -324,18 +313,15 @@ public int $width = 0, $height = 0;
 ## SlevomatCodingStandard.Classes.PropertyDeclaration
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): "When present,
-  they MUST be in the following order", and [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants):
-  "There MUST be a space between type declaration and property name"
+- **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): "When present, they MUST be in the following order", and
+  [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "There MUST be a space between type declaration and property name"
 - **Fixable:** yes
 
 Requires a property's modifiers in the order section 4.6 gives: `abstract` or `final`, then the visibility, the
 set-visibility, `static`, and `readonly`, and one space between its type and its name. A promoted constructor parameter
-is checked too, so the space after its type is also reported by
-[`Squiz.Functions.FunctionDeclarationArgumentSpacing`](Functions.md#squizfunctionsfunctiondeclarationargumentspacing),
-with the same fix. PERCS31 excludes its codes for the space after a modifier, as
-[`Squiz.WhiteSpace.ScopeKeywordSpacing`](WhiteSpace.md#squizwhitespacescopekeywordspacing) checks it after any modifier,
-and for the space after a nullable type's `?`, as
+is checked too, so the space after its type is also reported by [`Squiz.Functions.FunctionDeclarationArgumentSpacing`](Functions.md#squizfunctionsfunctiondeclarationargumentspacing),
+with the same fix. PERCS31 excludes its codes for the space after a modifier, as [`Squiz.WhiteSpace.ScopeKeywordSpacing`](WhiteSpace.md#squizwhitespacescopekeywordspacing)
+checks it after any modifier, and for the space after a nullable type's `?`, as
 [`Jumbo.Functions.NullableTypeDeclaration`](Functions.md#jumbofunctionsnullabletypedeclaration) does.
 
 **Good:**
@@ -355,8 +341,8 @@ protected final private(set) string$name;
 **Codes:**
 
 - `IncorrectOrderOfModifiers`: a property's modifiers out of order.
-- `NoSpaceBetweenTypeHintAndProperty` and `MultipleSpacesBetweenTypeHintAndProperty`: not one space between a
-  property's type and its name.
+- `NoSpaceBetweenTypeHintAndProperty` and `MultipleSpacesBetweenTypeHintAndProperty`: not one space between a property's
+  type and its name.
 
 **Settings:**
 
@@ -370,8 +356,7 @@ protected final private(set) string$name;
 ## SlevomatCodingStandard.Classes.TraitUseDeclaration
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [4.2 Using Traits](https://www.php-fig.org/per/coding-style/#42-using-traits): "each inclusion MUST have
-  its own `use` import statement"
+- **PER-CS:** [4.2 Using Traits](https://www.php-fig.org/per/coding-style/#42-using-traits): "each inclusion MUST have its own `use` import statement"
 - **Fixable:** yes, unless the statement has a `{ }` block
 
 Disallows several traits in one `use` statement. It replaces `PSR12.Traits.UseDeclaration`'s `MultipleImport`, which
@@ -405,21 +390,19 @@ class Talker
 ## Jumbo.Classes.AnonClassLayout
 
 - **From:** Jumbo, a subclass of `Generic.Classes.OpeningBraceSameLine`, from PHP_CodeSniffer
-- **PER-CS:** [8. Anonymous Classes](https://www.php-fig.org/per/coding-style/#8-anonymous-classes): "Anonymous
-  Classes MUST follow the same guidelines and principles as closures"
+- **PER-CS:** [8. Anonymous Classes](https://www.php-fig.org/per/coding-style/#8-anonymous-classes): "Anonymous Classes MUST follow the same guidelines and principles as closures"
 - **Fixable:** yes
 
 Checks the spacing of an anonymous class's declaration: one space before its `{` when it's on the declaration's line,
 nothing after the `{` on its line, and one space between its arguments and `extends` or `implements`.
 
-The Generic sniff makes the first two checks, but only for a class, interface, trait, or enum, with no setting to add
-an anonymous class. So the subclass registers one instead. Section 8's examples show the space before the `{`, and
-the body on the next line, as for a closure. The parent also requires the `{` on the declaration's line, which section
-8 doesn't, so PERCS31 excludes that code.
+The Generic sniff makes the first two checks, but only for a class, interface, trait, or enum, with no setting to add an
+anonymous class. So the subclass registers one instead. Section 8's examples show the space before the `{`, and the body
+on the next line, as for a closure. The parent also requires the `{` on the declaration's line, which section 8 doesn't,
+so PERCS31 excludes that code.
 
 Section 8's example also writes `new class ($a) extends \Foo`. `PSR12.Classes.AnonClassDeclaration` reports more than
-one space after the arguments, but not none, so this sniff reports that. See
-[After the Arguments](JudgementCalls.md#after-the-arguments).
+one space after the arguments, but not none, so this sniff reports that. See [After the Arguments](JudgementCalls.md#after-the-arguments).
 
 **Good:**
 
@@ -455,18 +438,16 @@ $counter = new class ($start)extends Base {
 ## Jumbo.Classes.ClassDeclaration
 
 - **From:** Jumbo, a subclass of `PSR2.Classes.ClassDeclaration`, from PHP_CodeSniffer
-- **PER-CS:** [4.1 Extends and Implements](https://www.php-fig.org/per/coding-style/#41-extends-and-implements): "The
-  `extends` and `implements` keywords MUST be declared on the same line as the class name", "The opening brace for the
-  class MUST go on its own line", and a split list of interfaces has "only one interface per line"
+- **PER-CS:** [4.1 Extends and Implements](https://www.php-fig.org/per/coding-style/#41-extends-and-implements): "The `extends` and `implements` keywords MUST be declared on the same line as
+  the class name", "The opening brace for the class MUST go on its own line", and a split list of interfaces has "only
+  one interface per line"
 - **Fixable:** yes
 
-Checks a class's declaration and braces: the spacing in its header, a split list of interfaces, and the lines its
-braces go on. It replaces `PSR2.Classes.ClassDeclaration`, and changes three things:
+Checks a class's declaration and braces: the spacing in its header, a split list of interfaces, and the lines its braces
+go on. It replaces `PSR2.Classes.ClassDeclaration`, and changes three things:
 
-- **An empty body written as `{}`** on the declaration's line is allowed, as
-  [section 4](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods) recommends it. The checks on
-  `extends` and `implements` still run. [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody)
-  checks the `{}`.
+- **An empty body written as `{}`** on the declaration's line is allowed, as [section 4](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods) recommends it. The checks on
+  `extends` and `implements` still run. [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody) checks the `{}`.
 - **A blank line between two interfaces** in a split list is allowed, as section 2.3 allows blank lines "except where
   explicitly forbidden". The parent's `InterfaceSameLine` reported it, with the same message as for two interfaces on a
   line. So PERCS31 excludes that code, and this sniff reports `InterfaceNotOnOwnLine` instead.
@@ -512,8 +493,8 @@ final class Missing
   `NoSpaceBeforeName`: not one space between the parts of the header.
 - `SpaceBeforeComma`: a space before a comma in the list of interfaces.
 - `ExtendsLine` and `ImplementsLine`: `extends` or `implements` not on the class name's line.
-- `FirstInterfaceSameLine` and `FirstExtendsInterfaceSameLine`: the first interface of a split list on the
-  `implements` or `extends` line.
+- `FirstInterfaceSameLine` and `FirstExtendsInterfaceSameLine`: the first interface of a split list on the `implements`
+  or `extends` line.
 - `InterfaceNotOnOwnLine`: an interface on the same line as the one before, in a split list.
 - `InterfaceWrongIndent`: an interface in a split list not indented once.
 - `OpenBraceNewLine`, `OpenBraceWrongLine`, `OpenBraceNotAlone`, and `SpaceBeforeBrace`: the `{` not on a line of its
@@ -532,32 +513,30 @@ final class Missing
 ## Jumbo.Classes.ClassInstantiationParentheses
 
 - **From:** Jumbo, new
-- **PER-CS:** [4. Classes, Properties, and Methods](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods):
-  "When accessing a class member immediately after instantiating a new class, the instantiation SHOULD NOT be wrapped
-  in parentheses", and "parentheses MUST always be present"
+- **PER-CS:** [4. Classes, Properties, and Methods](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods): "When accessing a class member immediately after instantiating a new
+  class, the instantiation SHOULD NOT be wrapped in parentheses", and "parentheses MUST always be present"
 - **Fixable:** yes, unless a comment is in the way
 
 Checks two things about a class instantiation's parentheses.
 
-**No parentheses around one that's used straight away,** with `->`, `?->`, or `::`, as in `(new Foo())->bar()`. PHP
-8.4 allows `new Foo()->bar()`. As it's a SHOULD, it's a warning. Only parentheses that group an expression, and hold
-exactly one `new` expression, are reported, so `make(new Foo())->bar()` and `($cached ?: new Foo())->bar()` pass.
+**No parentheses around one that's used straight away,** with `->`, `?->`, or `::`, as in `(new Foo())->bar()`. PHP 8.4
+allows `new Foo()->bar()`. As it's a SHOULD, it's a warning. Only parentheses that group an expression, and hold exactly
+one `new` expression, are reported, so `make(new Foo())->bar()` and `($cached ?: new Foo())->bar()` pass.
 
 - **A keyword before the parentheses** doesn't make them a call's, so `echo (new Foo())->bar()` and
   `include (new Foo())->path()` are reported, as `echo`, `include`, and `require` aren't functions.
-- **`new` with no argument list,** as in `(new Foo)->bar()`, is left until `PSR12.Classes.ClassInstantiation` has
-  added the `()`, as PHP needs them.
+- **`new` with no argument list,** as in `(new Foo)->bar()`, is left until `PSR12.Classes.ClassInstantiation` has added
+  the `()`, as PHP needs them.
 - **`clone(new Foo())->bar`** is a clone of `bar`, so its parentheses group `new Foo()` too. They're
-  [`Jumbo.PHP.RequireCloneParentheses`](PHP.md#jumbophprequirecloneparentheses)'s, whose fix keeps a pair for
-  `clone`, giving `clone(new Foo()->bar)`.
+  [`Jumbo.PHP.RequireCloneParentheses`](PHP.md#jumbophprequirecloneparentheses)'s, whose fix keeps a pair for `clone`, giving `clone(new Foo()->bar)`.
 
 `SlevomatCodingStandard.PHP.UselessParentheses` has a similar check, but it misses `::`, and its fix removes the
 parentheses from `(new Foo() ?: new Bar())->baz()`, which changes what it does.
 
-**An argument list after `new (expression)`,** as in `new (className())()`. `PSR12.Classes.ClassInstantiation` takes
-the expression's parentheses for the argument list, so it misses this. Slevomat's `NewWithParentheses` catches it, but
-its fix turns `new Foo instanceof Bar` into `new Foo instanceof Bar()`, which PHP rejects. This check only looks at a
-`new` followed by `(`, so the PSR-12 sniff still checks every other form.
+**An argument list after `new (expression)`,** as in `new (className())()`. `PSR12.Classes.ClassInstantiation` takes the
+expression's parentheses for the argument list, so it misses this. Slevomat's `NewWithParentheses` catches it, but its
+fix turns `new Foo instanceof Bar` into `new Foo instanceof Bar()`, which PHP rejects. This check only looks at a `new`
+followed by `(`, so the PSR-12 sniff still checks every other form.
 
 **Good:**
 
@@ -587,18 +566,16 @@ $handler = new ($this->handlerClass($request));
 ## Jumbo.Classes.ConstantDeclaration
 
 - **From:** Jumbo, new. It calls `SlevomatCodingStandard.Classes.DisallowMultiConstantDefinition` for one check.
-- **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants):
-  "There MUST NOT be more than one property or constant declared per statement", and
-  [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): "All keywords MUST be on a
-  single line, and MUST be separated by a single space"
+- **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "There MUST NOT be more than one property or constant declared per
+  statement", and [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): "All keywords MUST be on a single line, and MUST be separated by a single
+  space"
 - **Fixable:** yes, unless a comment is in the way
 
 Requires one constant per class constant statement, a single space after `const` and between a constant's type and its
 name, and a single space after an enum case's `case`. A line break counts as more than a single space.
 
 Neither 4.3 nor 4.6 names a constant's type, but a constant is declared like a property, so the same spacing applies.
-Section 9's example writes `case Hearts = 'H';`, so the same goes for `case`. See
-[Spacing in a Constant Declaration](JudgementCalls.md#spacing-in-a-constant-declaration) and
+Section 9's example writes `case Hearts = 'H';`, so the same goes for `case`. See [Spacing in a Constant Declaration](JudgementCalls.md#spacing-in-a-constant-declaration) and
 [The Space After `case`](JudgementCalls.md#the-space-after-case).
 
 No inherited sniff checks a constant's spacing alone. Slevomat's `DisallowMultiConstantDefinition` checks one constant
@@ -652,16 +629,14 @@ enum Suit
 ## Jumbo.Classes.MemberVisibility
 
 - **From:** Jumbo, new
-- **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants):
-  "Visibility MUST be declared on all properties", "on all constants", and "The `var` keyword MUST NOT be used",
-  [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "Visibility MUST be
-  declared on all methods", and [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations):
-  "Non-public methods and constants MUST use `private` instead of `protected`"
+- **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "Visibility MUST be declared on all properties", "on all constants", and
+  "The `var` keyword MUST NOT be used", [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "Visibility MUST be declared on all methods", and
+  [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations): "Non-public methods and constants MUST use `private` instead of `protected`"
 - **Fixable:** yes, apart from a property with no modifier at all, which PHP rejects anyway
 
-Checks a member's visibility: one on every method, property, and constant, no `var`, and `private`, not `protected`,
-in an enum. A member of a class, interface, trait, enum, or anonymous class is checked. An enum case and a global
-constant can't have a visibility.
+Checks a member's visibility: one on every method, property, and constant, no `var`, and `private`, not `protected`, in
+an enum. A member of a class, interface, trait, enum, or anonymous class is checked. An enum case and a global constant
+can't have a visibility.
 
 A set-visibility alone, as in `private(set) int $a`, counts, as section 4.3 lets the public get-visibility be left out.
 
@@ -720,8 +695,7 @@ enum Suit
 ## Jumbo.Classes.PropertyHooks
 
 - **From:** Jumbo, new
-- **PER-CS:** [4.9 Property Hooks](https://www.php-fig.org/per/coding-style/#49-property-hooks) and
-  [4.10 Interface and Abstract Properties](https://www.php-fig.org/per/coding-style/#410-interface-and-abstract-properties)
+- **PER-CS:** [4.9 Property Hooks](https://www.php-fig.org/per/coding-style/#49-property-hooks) and [4.10 Interface and Abstract Properties](https://www.php-fig.org/per/coding-style/#410-interface-and-abstract-properties)
 - **Fixable:** yes, except `TooComplex`, or with a comment in the way
 
 Checks a property's hooks: the layout of the hook list, its braces and a short hook's `=>`, `get` before `set`, and
@@ -732,19 +706,18 @@ checked by [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopein
 
 - The `{` is on the property's line, after a single space.
 - In the long form, the `}` is on its own line.
-- In a list over several lines, each hook starts on its own line, and there's at most one blank line between hooks,
-  as section 4.9 allows one "to aid readability".
-- A list with no bodies, as on an interface or abstract property, is written on one line, as `{ get; set; }`, as
-  section 4.10 says.
-- `get` comes before `set`. Section 4.10 requires it for an abstract or interface property, and every example in 4.9
-  has `get` first, so every hook list is checked.
+- In a list over several lines, each hook starts on its own line, and there's at most one blank line between hooks, as
+  section 4.9 allows one "to aid readability".
+- A list with no bodies, as on an interface or abstract property, is written on one line, as `{ get; set; }`, as section
+  4.10 says.
+- `get` comes before `set`. Section 4.10 requires it for an abstract or interface property, and every example in 4.9 has
+  `get` first, so every hook list is checked.
 
 ### A Hook With a Body
 
-- Exactly one space before the hook's own `{`, as in `get {`, and the body on the line after it. The `}` is first on
-  its line.
-- A `set` hook's parameter list is spaced like a method's: no space after `set`, and none just inside the
-  parentheses.
+- Exactly one space before the hook's own `{`, as in `get {`, and the body on the line after it. The `}` is first on its
+  line.
+- A `set` hook's parameter list is spaced like a method's: no space after `set`, and none just inside the parentheses.
 
 Section 4.9's text doesn't say these, but its examples show them.
 
@@ -836,8 +809,8 @@ interface Named
 - `BodilessLayout`: a list with no bodies not written as `{ get; set; }`.
 - `HookOrder`: `set` before `get`.
 - `SpaceBeforeHookBrace`: not one space before a hook's own `{`.
-- `HookBodyNotOnNewLine` and `HookCloserNotOnOwnLine`: a hook's body not on the line after its `{`, or its `}` not
-  first on its line.
+- `HookBodyNotOnNewLine` and `HookCloserNotOnOwnLine`: a hook's body not on the line after its `{`, or its `}` not first
+  on its line.
 - `SpaceBeforeHookParameters` and `SpaceInsideHookParameters`: a space after `set`, or inside its parentheses.
 - `ArrowSpacing`: not a single space each side of a short hook's `=>`.
 - `BodyNotOnSameLine`: a short hook's body not on the line with its `=>`.
@@ -856,9 +829,8 @@ interface Named
 ## Jumbo.Classes.TraitUseLayout
 
 - **From:** Jumbo, new
-- **PER-CS:** [4.2 Using Traits](https://www.php-fig.org/per/coding-style/#42-using-traits): "it MUST have a blank line
-  after the `use` import statement", and `insteadof` and `as` "MUST be used as follows taking note of indentation,
-  spacing, and new lines"
+- **PER-CS:** [4.2 Using Traits](https://www.php-fig.org/per/coding-style/#42-using-traits): "it MUST have a blank line after the `use` import statement", and `insteadof` and `as`
+  "MUST be used as follows taking note of indentation, spacing, and new lines"
 - **Fixable:** yes, unless a comment is in the way
 
 Checks a trait's conflict block, the `{ ... }` after `use`, and the blank line after a class's last trait `use`.
@@ -869,11 +841,11 @@ visibility or `final` after `as` is followed by a single space, as in `sayBye as
 `Squiz.WhiteSpace.ScopeKeywordSpacing` checks the space after a visibility everywhere else, but skips one after `as`,
 with no setting to change that.
 
-**After the last `use`.** Section 4.2 says the last trait `use` MUST have a blank line after it when more follows,
-and otherwise the class's `}` goes on the next line. A comment at the end of the `use` line belongs to it, so
-`use A; // Why.` followed by the `}` passes. This replaces `PSR12.Traits.UseDeclaration`'s `NoBlankLineAfterUse`,
-which took that comment for something after the `use`, and asked for a blank line that
-[`ClassDeclaration`](#jumboclassesclassdeclaration) then removed, until `phpcbf` gave up.
+**After the last `use`.** Section 4.2 says the last trait `use` MUST have a blank line after it when more follows, and
+otherwise the class's `}` goes on the next line. A comment at the end of the `use` line belongs to it, so
+`use A; // Why.` followed by the `}` passes. This replaces `PSR12.Traits.UseDeclaration`'s `NoBlankLineAfterUse`, which
+took that comment for something after the `use`, and asked for a blank line that [`ClassDeclaration`](#jumboclassesclassdeclaration) then removed, until
+`phpcbf` gave up.
 
 A blank line in the conflict block, and between two trait `use` statements, each have their own code. PERCS31 excludes
 both, as section 2.3 allows blank lines where nothing forbids them. [Jumbo](../Jumbo/Index.md#percs31) turns them on.

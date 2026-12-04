@@ -9,7 +9,7 @@ use PHP_CodeSniffer\Standards\Generic\Sniffs\WhiteSpace\LanguageConstructSpacing
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Requires a single space after a language construct, such as `new`, `return`, `echo` or `throw`, with no line break.
+ * Requires a single space after a language construct, such as `new`, `return`, `echo`, or `throw`, with no line break.
  *
  * PER Coding Style 3.1 shows one space after each of these in every example, as in `new Foo();` and `return 'foo';`,
  * and "Spacing Shown by Example" in the Judgement Calls doc makes that a rule.

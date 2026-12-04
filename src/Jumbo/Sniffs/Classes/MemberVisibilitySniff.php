@@ -13,7 +13,7 @@ use PHPCSUtils\Utils\Constants;
 use PHPCSUtils\Utils\Scopes;
 
 /**
- * Checks a member's visibility keyword: one on every method, property and constant, no `var`, and `private`, not
+ * Checks a member's visibility keyword: one on every method, property, and constant, no `var`, and `private`, not
  * `protected`, in an enum.
  *
  * Each check has its own code:
@@ -25,7 +25,7 @@ use PHPCSUtils\Utils\Scopes;
  * - VarUsed: section 4.3 says "The var keyword MUST NOT be used to declare a property". The fix replaces it with
  *   `public`.
  * - ConstantMissing: section 4.3 says "Visibility MUST be declared on all constants". This covers a constant in a
- *   class, interface, trait or enum. An enum case and a global constant can't have one. It replaces
+ *   class, interface, trait, or enum. An enum case and a global constant can't have one. It replaces
  *   PSR12.Properties.ConstantVisibility, which only gives a warning, and has no fix.
  *   SlevomatCodingStandard.Classes.ClassConstantVisibility reports the same, with the same fix, but the check is kept
  *   here so one sniff covers every member's visibility.

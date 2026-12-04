@@ -20,7 +20,7 @@ use PHPCSUtils\Utils\TextStrings;
  * TrailingUnderscore. Two or more at the start or the end only get the code for that end. That also covers section
  * 4.3's "constant names MUST NOT be prefixed with a single underscore". The checks apply to a name of any case, so
  * `max__size` gets the case error and DoubleUnderscore. The case error is only for a name with a character other than
- * a capital, digit or underscore, so `__HIDDEN`, `_2A` and `_` only get LeadingUnderscore. Only ASCII letters count,
+ * a capital, digit or underscore, so `__HIDDEN`, `_2A`, and `_` only get LeadingUnderscore. Only ASCII letters count,
  * so `IS_CAFé` gets the case error.
  *
  * It replaces Generic.NamingConventions.UpperCaseConstantName, from PSR-1, which requires every constant name in upper

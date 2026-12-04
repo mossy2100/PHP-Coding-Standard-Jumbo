@@ -18,8 +18,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * Jumbo.Functions.FunctionCallLayout, as for any other call.
  *
  * The fix wraps the operand in parentheses, as `clone` binds more tightly than any operator. It's only applied when the
- * operand is a simple expression: a variable, variable variable, name or `new` expression, followed by any `->`,
- * `?->`, `::`, `[]` or call.
+ * operand is a simple expression: a variable, variable variable, name, or `new` expression, followed by any `->`,
+ * `?->`, `::`, `[]`, or call.
  *
  * Parentheses followed by a dereference don't hold the whole operand. PHP reads `clone($a)->b` as a clone of `$a->b`,
  * so the parentheses only group `$a`. That's reported as PartOfOperand, and fixed to `clone($a->b)`. When what's

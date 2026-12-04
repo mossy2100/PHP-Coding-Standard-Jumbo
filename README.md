@@ -40,7 +40,7 @@ This package was developed with [Claude Code](https://claude.com/product/claude-
 
 - The author developed the initial concept, designed the rules, and did most of the initial coding.
 - Claude Code wrote the tests and most of the documentation.
-- Claude Code also assisted with multiple code reviews, which led to bug fixes, performance improvements and other
+- Claude Code also assisted with multiple code reviews, which led to bug fixes, performance improvements, and other
   refinements.
 
 The code is checked with:
@@ -145,9 +145,8 @@ To turn on a code the standard excludes:
 
 ### Changing the Line Length
 
-The soft line length limit is 120. In PERCS31, two sniffs use it: `Generic.Files.LineLength`, whose
-`absoluteLineLimit` holds it, and `Jumbo.Formatting.ExpressionFormat`, whose `maxLineLength` holds it. Set both to
-change it.
+The soft line length limit is 120. In PERCS31, two sniffs use it: `Generic.Files.LineLength`, whose `absoluteLineLimit`
+holds it, and `Jumbo.Formatting.ExpressionFormat`, whose `maxLineLength` holds it. Set both to change it.
 
 In Jumbo, ten sniffs check or wrap long lines, and each has its own line-length setting. The Jumbo ruleset sets all ten
 from two XML entities, `lineLength` and `lineLengthPlusOne`, at the top of its `ruleset.xml`. An entity only applies
@@ -238,8 +237,7 @@ set separately:
 </ruleset>
 ```
 
-See [`Generic.Files.LineLength`](docs/PERCS31/Files.md#genericfileslinelength) for how the limit is
-reported, and the recommended limit of 80.
+See [`Generic.Files.LineLength`](docs/PERCS31/Files.md#genericfileslinelength) for how the limit is reported, and the recommended limit of 80.
 
 ---
 
@@ -248,20 +246,18 @@ reported, and the recommended limit of 80.
 Each standard has an index page, linking to a page for each group of sniffs, such as Arrays or Classes. Each group's
 page describes every sniff in it, inherited and custom, with examples, its codes and settings, and the reason for it.
 
-- [PERCS31](docs/PERCS31/Index.md): the sniffs for PER Coding Style 3.1, how PERCS31 uses PSR-12, and what it doesn't
-  check.
+- [PERCS31](docs/PERCS31/Index.md): the sniffs for PER Coding Style 3.1, how PERCS31 uses PSR-12, and what it doesn't check.
 - [Jumbo](docs/Jumbo/Index.md): the sniffs Jumbo adds, and what it changes in PERCS31.
-- [PER-CS 3.1 Judgement Calls](docs/PERCS31/JudgementCalls.md): how PERCS31 reads the points PER Coding
-  Style 3.1 leaves unclear, contradicts, or leaves out, and why.
+- [PER-CS 3.1 Judgement Calls](docs/PERCS31/JudgementCalls.md): how PERCS31 reads the points PER Coding Style 3.1 leaves unclear, contradicts, or leaves
+  out, and why.
 
 ---
 
 ## Variable and Property Names
 
-In Jumbo, variables, parameters and properties must use `$camelCase`, with no leading underscore. PERCS31 only checks a
+In Jumbo, variables, parameters, and properties must use `$camelCase`, with no leading underscore. PERCS31 only checks a
 property's leading underscore, as PER Coding Style has no rule for the rest. See
-[`Jumbo.NamingConventions.ValidVariableName`](docs/Jumbo/NamingConventions.md#jumbonamingconventionsvalidvariablename)
-for which sniff checks each kind of name, and why Jumbo uses camelCase.
+[`Jumbo.NamingConventions.ValidVariableName`](docs/Jumbo/NamingConventions.md#jumbonamingconventionsvalidvariablename) for which sniff checks each kind of name, and why Jumbo uses camelCase.
 
 ---
 
@@ -281,9 +277,9 @@ Opinion on Yoda conditions is divided:
 So neither standard checks operand order. Write comparisons in whichever order reads best to you.
 
 Jumbo includes `Jumbo.PHP.AssignmentPlacement`, which flags assignments in `if`, `elseif`, `while`, `for`, `switch`,
-`case` and `match` conditions. That solves the problem Yoda conditions were meant to solve, without dictating
-operand order. PERCS31 doesn't include it, as PER has no such rule. IDEs such as PhpStorm, and VS Code with
-Intelephense, flag these assignments too.
+`case`, and `match` conditions. That solves the problem Yoda conditions were meant to solve, without dictating operand
+order. PERCS31 doesn't include it, as PER has no such rule. IDEs such as PhpStorm, and VS Code with Intelephense, flag
+these assignments too.
 
 ---
 

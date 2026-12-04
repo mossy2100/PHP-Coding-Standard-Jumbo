@@ -31,7 +31,7 @@ use PHP_CodeSniffer\Util\Tokens;
  *   before or after it. The parent reads the `...` as an argument on a line of its own, and its fixes fight that
  *   sniff's when a comment comes before the `...`. On one line, the parent reports `foo( ... )` too, and the two
  *   fixes agree.
- * - It skips `require`, `include` and their `_once` forms, which the parent registers as function names. They're
+ * - It skips `require`, `include`, and their `_once` forms, which the parent registers as function names. They're
  *   language constructs, and parentheses after one only group its expression, as in
  *   `include ($a ? 'x' : 'y') . '.php';`. PER has no rule for them.
  * - It reads a call as split when an argument starts on a later line than the one before it ends, as in a closure

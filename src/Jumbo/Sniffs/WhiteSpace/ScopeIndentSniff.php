@@ -23,7 +23,6 @@
  * - A `case` that falls through to one with a braced body is read as sharing its closer, as any other fall-through is.
  *   The braced case's closer is its `}`, not the shared `break`, so the original wanted its label, its body and its
  *   `}` indented once more, and its fix never finished.
- *
  * - The closing brace of a block in a `case` or `default` isn't checked when statements follow it in the same case.
  *   PHP_CodeSniffer reads the block as the case's whole body, so the original wanted the `}` level with `case`, and
  *   its fix left the statements after it indented wrongly. PER doesn't forbid the braces. Jumbo's RemoveUselessCode

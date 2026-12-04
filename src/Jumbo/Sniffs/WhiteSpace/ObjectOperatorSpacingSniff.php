@@ -8,7 +8,7 @@ use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Standards\Squiz\Sniffs\WhiteSpace\ObjectOperatorSpacingSniff as SquizSniff;
 
 /**
- * Disallows white space around `->`, `?->` and `::`, except a line break before `->` or `?->` in a split chain.
+ * Disallows white space around `->`, `?->`, and `::`, except a line break before `->` or `?->` in a split chain.
  *
  * PER Coding Style 3.1, section 6, doesn't list these, and says "All operators not described here are left undefined".
  * That means section 6 has no rule for them, not that no other section may. Two sections present examples as

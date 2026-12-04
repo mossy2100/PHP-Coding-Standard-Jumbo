@@ -11,7 +11,7 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * Requires a file to be encoded in UTF-8.
  *
  * PSR-1, section 2.2, which PER Coding Style 3.1 includes, says PHP code MUST use only UTF-8 without BOM.
- * Generic.Files.ByteOrderMark reports the byte-order mark, but no sniff in PHP_CodeSniffer, Slevomat, PHPCSExtra or
+ * Generic.Files.ByteOrderMark reports the byte-order mark, but no sniff in PHP_CodeSniffer, Slevomat, PHPCSExtra, or
  * php-collective checks the encoding itself. Drupal.Files.FileEncoding does, as a warning, but it isn't worth a
  * dependency on Drupal's standard.
  *

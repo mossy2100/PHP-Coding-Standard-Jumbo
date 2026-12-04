@@ -13,19 +13,19 @@ use PHPCSUtils\Utils\TextStrings;
 /**
  * Warns about an acronym in capitals in a name.
  *
- * PER Coding Style 3.1, section 2.7, RECOMMENDS treating abbreviations, acronyms and initialisms like regular words, so
- * `getHttpClient`, not `getHTTPClient`. This sniff checks a class, interface, trait, enum, enum case, enum constant,
- * namespace, function, method, property, parameter, variable, global constant, import alias or trait alias.
+ * PER Coding Style 3.1, section 2.7, RECOMMENDS treating abbreviations, acronyms, and initialisms like regular words,
+ * so `getHttpClient`, not `getHTTPClient`. This sniff checks a class, interface, trait, enum, enum case, enum constant,
+ * namespace, function, method, property, parameter, variable, global constant, import alias, or trait alias.
  *
  * NamingHelper splits each name into words, with digits in the word before them. An acronym is a word with no
- * lower-case letter and at least two capitals, so `HTTPClient`, `parseURL`, `getID`, `getURLs`, `IHeartAI`, `HTTP2` and
- * `isB2B` are all reported. A single capital, with or without digits, is an initial, not an acronym, so `ClassA`,
- * `EDayOfWeek`, `getX`, `getIDs`, `whenXIs` and `sizeA1` aren't.
+ * lower-case letter and at least two capitals, so `HTTPClient`, `parseURL`, `getID`, `getURLs`, `IHeartAI`, `HTTP2`,
+ * and `isB2B` are all reported. A single capital, with or without digits, is an initial, not an acronym, so `ClassA`,
+ * `EDayOfWeek`, `getX`, `getIDs`, `whenXIs`, and `sizeA1` aren't.
  *
  * It doesn't check:
  * - A constant with no lower-case letter, such as `HTTP_OK` or `ID`. It's in UPPER_CASE, which is how a constant is
- *   written. That covers a global constant, from `const` or `define()`, and a class, interface, trait or enum
- *   constant. Every other name in capitals is checked, such as `$ID`, `ID()` and `class HTTP`.
+ *   written. That covers a global constant, from `const` or `define()`, and a class, interface, trait, or enum
+ *   constant. Every other name in capitals is checked, such as `$ID`, `ID()`, and `class HTTP`.
  * - A class constant outside an enum, as UPPER_CASE is required.
  * - PHP's reserved variables, such as `$_SERVER`, which aren't ours to name.
  * - A property where it's used, such as `$this->userID` or `self::$userID`, as it may belong to a class we don't

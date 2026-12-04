@@ -5,7 +5,7 @@ A coding standard still has to do something in each case. This page lists the ca
 
 Each item has three parts:
 
-- **Issue:** the ambiguity, contradiction or omission in the spec, quoting the text in question.
+- **Issue:** the ambiguity, contradiction, or omission in the spec, quoting the text in question.
 - **Decision:** what PERCS31 does about it, with examples.
 - **Why:** the reasoning.
 
@@ -24,7 +24,7 @@ other cases. The items after them follow the spec's section order.
 
 - The rule text beats an example that contradicts it.
 - Where the text is silent, an example sets a rule when the spec presents it as a template, as in "Note the placement of
-  parentheses, spaces, and braces", "MUST be formatted as below" or "The following example shows correct array usage".
+  parentheses, spaces, and braces", "MUST be formatted as below", or "The following example shows correct array usage".
 - Otherwise an example shows one allowed form, and is used as evidence when reading unclear text.
 
 **Why:** The text is the normative part of the spec. An example introduced as showing the correct form is the spec's own
@@ -112,7 +112,7 @@ class Talker
 }
 ```
 
-The traits are named `A`, `B` and `C`. This contradicts PSR-1, which says:
+The traits are named `A`, `B`, and `C`. This contradicts PSR-1, which says:
 
 > Class names MUST be declared in `StudlyCaps`.
 
@@ -190,9 +190,9 @@ $instance = new class ($a) extends \Foo implements
 
 The constructor's body is empty, but isn't written as `{}`. This contradicts [Section 4.4](https://www.php-fig.org/per/coding-style/#44-methods-and-functions), which says:
 
-> If a function or method contains no statements or comments
-> (such as an empty no-op implementation or when using constructor property promotion), then the body SHOULD be
-> abbreviated as `{}` and placed on the same line as the previous symbol, separated by a space.
+> If a function or method contains no statements or comments (such as an empty no-op implementation or when using
+> constructor property promotion), then the body SHOULD be abbreviated as `{}` and placed on the same line as the
+> previous symbol, separated by a space.
 
 #### 10. Heredoc and Nowdoc
 
@@ -273,10 +273,9 @@ name". Many others it only shows: one space between `function` and a function's 
 property's name. It has no general rule for spacing, as it has for blank lines.
 
 **Decision:** Where every example writes a construct with the same spacing, that spacing is required, as with one space
-between a keyword and the name after it, or after a language construct such as `new`, `return`, `echo` or `throw`, with
-no line break. This is different from a blank line, which is allowed wherever the text doesn't
-explicitly forbid one (see [Blank Lines](#blank-lines)). So PERCS31 infers a spacing rule from the examples, but never a ban on a blank
-line.
+between a keyword and the name after it, or after a language construct such as `new`, `return`, `echo`, or `throw`, with
+no line break. This is different from a blank line, which is allowed wherever the text doesn't explicitly forbid one
+(see [Blank Lines](#blank-lines)). So PERCS31 infers a spacing rule from the examples, but never a ban on a blank line.
 
 **Why:** Nothing in the spec permits irregular spacing, as it permits blank lines, and nobody means to write
 `case Hearts`. These patterns are obvious, and a standard that left them unchecked would miss plain slips.
@@ -294,7 +293,7 @@ split at an operator, in [Section 6.4](https://www.php-fig.org/per/coding-style/
 the line it continues. Several items below rely on this, such as [The Indent of a Split Type](#the-indent-of-a-split-type), [A Wrapped Default Value](#a-wrapped-default-value) and
 [A Chain on a Continuation Line](#a-chain-on-a-continuation-line).
 
-**Why:** The spec indents every split it describes once per level: a split argument list, parameter list, array, chain
+**Why:** The spec indents every split it describes once per level: a split argument list, parameter list, array, chain,
 and operator. A continuation line that isn't indented can't be told apart from the line it continues.
 
 ---
@@ -310,10 +309,9 @@ It's unclear whether the same goes for other lists and parentheses, such as a pa
 structure's condition or an array's one value.
 
 **Decision:** The exemption covers argument lists only: a call's, an attribute's, an anonymous class's, and those of
-`clone()`, `exit()` and `die()`. Anywhere else, a list or condition that spans lines is split, wherever the line breaks
-fall.
-PERCS31 allows any one argument to span lines this way, though its fix for a call over the line length hugs only some
-(see [A Call Over the Line Length](#a-call-over-the-line-length)).
+`clone()`, `exit()`, and `die()`. Anywhere else, a list or condition that spans lines is split, wherever the line breaks
+fall. PERCS31 allows any one argument to span lines this way, though its fix for a call over the line length hugs only
+some (see [A Call Over the Line Length](#a-call-over-the-line-length)).
 
 ```php
 // An argument list: not split, so the closure may start on the call's line.
@@ -366,12 +364,12 @@ unchecked. Extra rules go in [Jumbo](../Jumbo/Index.md).
 > The term "StudlyCaps" in PSR-1 MUST be interpreted as PascalCase where the first letter of each word is capitalized
 > including the very first letter.
 
-That doesn't settle whether `FOO`, `A` or `HTTPStatus` qualifies.
+That doesn't settle whether `FOO`, `A`, or `HTTPStatus` qualifies.
 
 **Decision:**
 
 - A PascalCase name starts with a capital, has only letters and digits, and has at least one lower-case letter.
-- This applies to classes, interfaces, traits, enums and enum cases, as an error. An enum constant may be in PascalCase
+- This applies to classes, interfaces, traits, enums, and enum cases, as an error. An enum constant may be in PascalCase
   or UPPER_CASE (see [Enum Constant Names](#enum-constant-names)).
 - Any name with no lower-case letter fails, as it's UPPER_CASE: `FOO`, `OK`, `HTTP`, `A`, `C2`, `B2B`.
 - Any name with an underscore fails: `next_node`, `REDUCED_PLANCK`, `Phone_Number`.
@@ -398,9 +396,8 @@ whether a name of one word in lower case qualifies, or `HTTPGet`, or a name with
 - A magic method, and one of the `SoapClient` methods a subclass may override, is skipped, as PHP sets its name.
 
 **Why:** camelCase starts with a lower-case letter, and joins its words with capitals, not underscores. A name of one
-word has no second word to start with a capital. No underscores also covers
-[Section 4.4](https://www.php-fig.org/per/coding-style/#44-methods-and-functions)'s "Method names MUST NOT be prefixed
-with a single underscore", so that rule needs no check of its own.
+word has no second word to start with a capital. No underscores also covers [Section 4.4](https://www.php-fig.org/per/coding-style/#44-methods-and-functions)'s "Method names MUST NOT be
+prefixed with a single underscore", so that rule needs no check of its own.
 
 ---
 
@@ -411,18 +408,16 @@ settle whether `__HIDDEN`, `TWO__WORDS`, or `TRAILING_` qualifies.
 
 **Decision:**
 
-- An underscore may only separate two words, so a class constant's name has none at the start or the end, and never
-  two or more in a row. This applies as an error, in `Jumbo.NamingConventions.ValidConstantName`, with a code for
-  each: `LeadingUnderscore`, `DoubleUnderscore`, and `TrailingUnderscore`.
+- An underscore may only separate two words, so a class constant's name has none at the start or the end, and never two
+  or more in a row. This applies as an error, in `Jumbo.NamingConventions.ValidConstantName`, with a code for each:
+  `LeadingUnderscore`, `DoubleUnderscore`, and `TrailingUnderscore`.
 - Passes: `MAX_SIZE`, `A`, `HTTP_2`.
 - Fails: `_HIDDEN`, `__HIDDEN`, `TWO__WORDS`, `TRAILING_`.
 - The underscores are checked in a name of any case, so `max__size` gets the case error and `DoubleUnderscore`.
-- An enum constant may be in PascalCase instead (see [Enum Constant Names](#enum-constant-names)), and gets the same
-  underscore checks.
+- An enum constant may be in PascalCase instead (see [Enum Constant Names](#enum-constant-names)), and gets the same underscore checks.
 
-**Why:** An underscore at the start or the end, or a second one next to another, separates nothing. Ruling out a
-leading one also covers [Section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants)'s
-"constant names MUST NOT be prefixed with a single underscore" for class constants.
+**Why:** An underscore at the start or the end, or a second one next to another, separates nothing. Ruling out a leading
+one also covers [Section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants)'s "constant names MUST NOT be prefixed with a single underscore" for class constants.
 
 ---
 
@@ -455,8 +450,8 @@ constant doesn't have.
 **Issue:** PSR-1 says "PHP code MUST use only UTF-8 without BOM". PSR-12 only checks the byte-order mark, and no
 inherited sniff checks the encoding.
 
-**Decision:** `Jumbo.Files.Encoding` reports a file that isn't valid UTF-8, once, at its first invalid line. There's
-no fix.
+**Decision:** `Jumbo.Files.Encoding` reports a file that isn't valid UTF-8, once, at its first invalid line. There's no
+fix.
 
 **Why:** It's a MUST, and it can be checked. The file's real encoding can't be known, so converting it is left to a
 person.
@@ -481,14 +476,14 @@ The spec doesn't say whether such a line ending is fixed.
 | Only CRs, or only CRLF pairs           | Fixed to LF           | Fixed to LF               | Fixed to LF        |
 | A mix                                  | Each CR fixed to LF   | Each CR escaped as `\r`   | Each CR, no fix    |
 
-A file with a mix gets an error for each CR. A single-quoted string or a nowdoc becomes double-quoted, or a heredoc,
-to hold the escape. The line breaks after a heredoc's opening marker and before its closing one aren't part of its
-value, and nor is one inside an interpolated expression, so they're fixed as code.
+A file with a mix gets an error for each CR. A single-quoted string or a nowdoc becomes double-quoted, or a heredoc, to
+hold the escape. The line breaks after a heredoc's opening marker and before its closing one aren't part of its value,
+and nor is one inside an interpolated expression, so they're fixed as code.
 
-**Why:** A file saved with one kind of line ending throughout was saved that way by an editor or a checkout, so the
-line endings in its strings were never meant either. In a file with a mix, one that differs from the rest may be meant,
-so the escape keeps the value, and shows the CR. Markup can't hold an escape, and its output may need CRLF, as CSV,
-iCalendar or an email does, so the author decides.
+**Why:** A file saved with one kind of line ending throughout was saved that way by an editor or a checkout, so the line
+endings in its strings were never meant either. In a file with a mix, one that differs from the rest may be meant, so
+the escape keeps the value, and shows the CR. Markup can't hold an escape, and its output may need CRLF, as CSV,
+iCalendar, or an email does, so the author decides.
 
 ---
 
@@ -528,7 +523,7 @@ See [Changing the Line Length](../../README.md#changing-the-line-length) to chan
 The text only bans a tab that indents. It doesn't say whether one may be used elsewhere, as in `$a =` then a tab then
 `1;`.
 
-**Decision:** A tab is reported anywhere outside a string, including between two tokens, before a trailing comment and
+**Decision:** A tab is reported anywhere outside a string, including between two tokens, before a trailing comment, and
 inside a comment's text. The fix replaces it with spaces up to the next tab stop, which is every 4 columns, so the code
 keeps the layout it had.
 
@@ -620,7 +615,7 @@ each `|` line is level with it.
 **Decision:** Each line that starts with a `|` or `&` is indented as the type's first line requires:
 
 - Level with it, when the type starts that line, as in a parameter list or a multi-catch.
-- Once past it, when other code comes before the type on that line, as in a property, a constant, a return type or a
+- Once past it, when other code comes before the type on that line, as in a property, a constant, a return type, or a
   promoted parameter.
 
 So these are right:
@@ -750,8 +745,8 @@ In a declaration, PHP reads `integer` as a class name, so `function foo(integer 
 called `integer`, not an `int`. It's unclear whether it's a type keyword there.
 
 **Decision:** `boolean`, `integer`, `double`, and `binary`, in any case, are reported in a declaration, but not fixed.
-One that's imported, by its name or an alias, or qualified, as in `\integer`, isn't reported. An enum's backing type
-is fixed, as it can only be `int` or `string`.
+One that's imported, by its name or an alias, or qualified, as in `\integer`, isn't reported. An enum's backing type is
+fixed, as it can only be `int` or `string`.
 
 ```php
 use Vendor\Money\double;
@@ -787,7 +782,7 @@ The "etc." leaves open which other lists it covers.
 
 **Decision:** A multi-line list needs a trailing comma, and a single-line list mustn't have one, for arguments,
 parameters, closure `use` lists, arrays, `match` arms, a `match` arm's conditions, compound namespaces, `list()`, an
-anonymous class's arguments, `clone()`, `exit()`, `die()` and an attribute's arguments. `clone ($a)->c` is skipped, as
+anonymous class's arguments, `clone()`, `exit()`, `die()`, and an attribute's arguments. `clone ($a)->c` is skipped, as
 its parentheses may only group the object.
 
 A `match` has two lists: its arms, and the conditions at the start of each arm. See [`match` Conditions](#match-conditions).
@@ -831,7 +826,7 @@ foo([
 **Decision:** An argument list is split when its first argument starts on the line after the `(`, its `)` is on a line
 of its own, or an argument starts on a later line than the one before it ends. Any other list mustn't have a trailing
 comma, so the comma after the `]` above is reported. This covers the arguments of a call, an attribute, an anonymous
-class, `clone()`, `exit()` and `die()`.
+class, `clone()`, `exit()`, and `die()`.
 
 So a closure split over lines, then another argument on the next line, splits the list, and the first argument goes on
 the line after the `(`:
@@ -906,7 +901,7 @@ start the next line.
 
 **Why:** The rule says "If the list is split across multiple lines, then the last item MUST have a trailing comma", and
 makes no exception for this list. One condition per line follows every other list the spec splits: arguments,
-parameters, an array's values and interfaces each have "only one" per line.
+parameters, an array's values, and interfaces each have "only one" per line.
 
 ---
 
@@ -944,16 +939,16 @@ It doesn't say which names the rules cover, or what counts as an acronym.
 **Decision:** Only the second rule is checked. `Jumbo.NamingConventions.AcronymCasing` applies it to everything except
 upper-case constants (global or otherwise) as a severity 5 warning.
 
-- An acronym is a word with no lower-case letter and at least two capitals, so `HTTPClient`, `getID`, `parseURL` and
-  `IHeartAI` are reported. Digits belong to the word before them, and stay in a run of capitals, so `HTTP2`, `B2B` and
+- An acronym is a word with no lower-case letter and at least two capitals, so `HTTPClient`, `getID`, `parseURL`, and
+  `IHeartAI` are reported. Digits belong to the word before them, and stay in a run of capitals, so `HTTP2`, `B2B`, and
   `W3C` are acronyms too.
-- A single capital, with or without digits, is an initial, not an acronym, so `ClassA`, `EDayOfWeek`, `getX`, `sizeA1`
+- A single capital, with or without digits, is an initial, not an acronym, so `ClassA`, `EDayOfWeek`, `getX`, `sizeA1`,
   and `V8Engine` pass.
 - There's no plural rule because code is not always written in English, and different languages form plurals in
   different ways. `getURLs` reads as `get`, `UR`, `Ls`, and is reported. `getIDs` reads as `get`, `I`, `Ds`, and passes.
 - A constant with no lower-case letter, such as `HTTP_OK`, is UPPER_CASE, and isn't checked. That covers a global
-  constant, from `const` or `define()`, and a class, interface, trait or enum constant. Every other name is checked, so
-  `$ID`, `ID()` and `class HTTP` are reported.
+  constant, from `const` or `define()`, and a class, interface, trait, or enum constant. Every other name is checked, so
+  `$ID`, `ID()`, and `class HTTP` are reported.
 
 **Why:** The first rule would need a dictionary of acronyms, and of which are more widely used than their long form,
 which isn't practical. The second isn't limited to one kind of name. Splitting a name into words can only be a best
@@ -987,7 +982,7 @@ with no `*`. A line with only a `*` isn't blank, so a docblock's paragraphs are 
  */
 ```
 
-A class's, a function's, a constant's or a variable's docblock isn't part of the header, so it isn't checked. See
+A class's, a function's, a constant's, or a variable's docblock isn't part of the header, so it isn't checked. See
 [Comments](#comments), and [The File Docblock](#the-file-docblock) for which docblock is the file's.
 
 **Why:** The literal reading contradicts the general rule for blank lines, and every example in the spec with more than
@@ -998,9 +993,9 @@ ban on a blank line covers it too.
 
 ### The File Docblock
 
-**Issue:** [Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements) lists a "File-level docblock" as the second block of the header, before the
-declare statements, the namespace, and the imports, and then "The remainder of the code in the file". It doesn't say
-how a file docblock is told apart from a docblock on the first statement after the header.
+**Issue:** [Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements) lists a "File-level docblock" as the second block of the header, before the declare statements, the
+namespace, and the imports, and then "The remainder of the code in the file". It doesn't say how a file docblock is told
+apart from a docblock on the first statement after the header.
 
 **Decision:** The header is everything before the first other code. In it:
 
@@ -1008,8 +1003,7 @@ how a file docblock is told apart from a docblock on the first statement after t
   between them, so the header ends before it.
 - **A comment, or a docblock with only a tool's annotations**, such as PHPStan's or Psalm's, goes with the line after
   it, so it's never a block of its own.
-- **Any other docblock** is the file docblock. Out of order, as after a `declare` statement, it's reported, with no
-  fix.
+- **Any other docblock** is the file docblock. Out of order, as after a `declare` statement, it's reported, with no fix.
 
 ```php
 <?php
@@ -1095,7 +1089,7 @@ use A\{
     C};
 ```
 
-A blank line anywhere in a compound namespace, after the `{`, between two names or before the `}`, is reported. A block
+A blank line anywhere in a compound namespace, after the `{`, between two names, or before the `}`, is reported. A block
 of the file header "MUST NOT contain a blank line", and a compound namespace is part of the block of imports.
 
 **Why:** The two examples are the only forms the spec shows, and they match its rules for a single-line and a multi-line
@@ -1115,10 +1109,10 @@ array.
   comma, and one space each side of `as`.
 - Split over lines: one name per line, indented once, a trailing comma after the last, and one space each side of `as`.
 
-The space around `as`, and after `use`, `function` and `const`, is checked in every import, not only a group.
+The space around `as`, and after `use`, `function`, and `const`, is checked in every import, not only a group.
 
 **Why:** The examples agree with each other, and with how the spec writes every other list in brackets: an array, a
-call's arguments and an attribute block.
+call's arguments, and an attribute block.
 
 ---
 
@@ -1151,12 +1145,12 @@ an import after that block's header is reported, as is one after markup or a `<?
 ### The Case of a Directive
 
 **Issue:** [Section 2.5](https://www.php-fig.org/per/coding-style/#25-keywords-and-types) says "All PHP reserved keywords and types MUST be in lower case". A `declare` directive's name,
-such as `strict_types`, `ticks` or `encoding`, isn't a reserved keyword, and PHP accepts it in any case.
+such as `strict_types`, `ticks`, or `encoding`, isn't a reserved keyword, and PHP accepts it in any case.
 
 **Decision:** It must be in lower case, so `declare(STRICT_TYPES=1);` is reported, and fixed to
 `declare(strict_types=1);`.
 
-**Why:** The spec writes what PHP itself defines in lower case: its keywords and types, including `true`, `false` and
+**Why:** The spec writes what PHP itself defines in lower case: its keywords and types, including `true`, `false`, and
 `null`, a hook's `get` and `set` (see [Hook Names](#hook-names)), and the `php` in `<?php`, which "MUST always be lower case". Every
 example writes a directive in lower case too. The one exception is the magic constants, such as `__DIR__`, which are
 conventionally upper case, and whose case isn't checked. See [Magic Constants](#magic-constants).
@@ -1265,10 +1259,10 @@ say whether `declare(strict_types=0)`, which turns strict types off, counts.
 > Any closing brace MUST NOT be followed by any comment or statement on the same line.
 
 It says "any", but it sits in the section on classes, properties and methods. Read literally, it would also forbid
-`} else {`, `});` and a comment after an `if`.
+`} else {`, `});`, and a comment after an `if`.
 
 **Decision:** The rule covers the braces section 4 is about: those of a class, interface, trait, enum, method, function,
-property hook list and hook body. Nothing follows one of those on the same line.
+property hook list, and hook body. Nothing follows one of those on the same line.
 
 ```php
 class Foo
@@ -1282,14 +1276,14 @@ class Foo
 Other closing braces follow the general rule in [Section 2.3](https://www.php-fig.org/per/coding-style/#23-lines) instead, "There MUST NOT be more than one statement per
 line":
 
-| Closing brace of                      | A comment after it | A new statement after it |
-| ------------------------------------- | ------------------ | ------------------------ |
-| A closure, anonymous class or `match` | Allowed            | Reported                 |
-| A control structure                   | Allowed            | Reported                 |
+| Closing brace of                       | A comment after it | A new statement after it |
+| -------------------------------------- | ------------------ | ------------------------ |
+| A closure, anonymous class, or `match` | Allowed            | Reported                 |
+| A control structure                    | Allowed            | Reported                 |
 
-- A closure, an anonymous class and a `match` are values, so one can be an argument, a list item or an operand. The rest
-  of the statement carries on after the brace, as in `});`, `}, $b);` and `} + 1;`.
-- `else`, `elseif`, `catch`, `finally` and a `do` loop's `while` belong to the same statement as the brace before them,
+- A closure, an anonymous class, and a `match` are values, so one can be an argument, a list item or an operand. The
+  rest of the statement carries on after the brace, as in `});`, `}, $b);`, and `} + 1;`.
+- `else`, `elseif`, `catch`, `finally`, and a `do` loop's `while` belong to the same statement as the brace before them,
   so `} else {` is allowed.
 - A comment isn't a statement, so the one-statement rule doesn't forbid one.
 - A new statement, as in `} run();` or `} break;`, breaks the one-statement rule.
@@ -1312,9 +1306,9 @@ straight after them.
 **Decision:** Only parentheses that group an expression are reported, as in `(new Foo())->bar()`. Parentheses that hold
 a call's arguments aren't, whatever comes after them.
 
-- A function's name, a variable or another callable before the `(` makes them a call's, as in `make(new Foo())->bar`.
-- A keyword before the `(` doesn't. So they're reported after `echo`, `print`, `return`, `yield`, `throw`, `include` and
-  `require`, and inside `isset()`, `empty()`, `eval()`, `exit()` and `array()`.
+- A function's name, a variable, or another callable before the `(` makes them a call's, as in `make(new Foo())->bar`.
+- A keyword before the `(` doesn't. So they're reported after `echo`, `print`, `return`, `yield`, `throw`, `include`,
+  and `require`, and inside `isset()`, `empty()`, `eval()`, `exit()`, and `array()`.
 - `clone(new Foo())->bar` is reported, and written `clone(new Foo()->bar)`, by the rule for `clone`'s parentheses below.
 
 ```php
@@ -1453,9 +1447,9 @@ Read literally, it only rules out a single underscore, and only one meant to sho
 double one is covered, or a single one meant some other way.
 
 **Decision:** a property's name starts with no underscore, one or more, as an error, `LeadingUnderscore`, in
-`Jumbo.NamingConventions.ValidPropertyName`. So `$_a` and `$__a` fail. A class constant's name can't have one either,
-as it must be in [UPPER_SNAKE_CASE](#upper_snake_case-psr-1), and a method's can't, as it must be in
-[camelCase](#camelcase-psr-1). So `__A` and `__a()` fail, unless the method is a magic one.
+`Jumbo.NamingConventions.ValidPropertyName`. So `$_a` and `$__a` fail. A class constant's name can't have one either, as
+it must be in [UPPER_SNAKE_CASE](#upper_snake_case-psr-1), and a method's can't, as it must be in [camelCase](#camelcase-psr-1). So `__A` and `__a()` fail, unless the
+method is a magic one.
 
 **Why:** A checker can't tell what an underscore is meant to show, and the second sentence says it has no meaning, so it
 says nothing a reader needs. A double one looks like the prefix PHP reserves for magic methods. Ruling out any number
@@ -1468,7 +1462,7 @@ treats properties as constants and methods are already treated.
 **Issue:** [Section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants) says "There MUST NOT be more than one property or constant declared per statement". It's in
 section 4, which is about classes, and doesn't say whether it covers a global `const`.
 
-**Decision:** It covers a constant in a class, an interface, a trait, an enum or an anonymous class. A global `const`
+**Decision:** It covers a constant in a class, an interface, a trait, an enum, or an anonymous class. A global `const`
 with several constants passes. [Jumbo](../Jumbo/Index.md) reports it too, as an extra rule, and requires one space after a global `const`. A
 `define()` call can only declare one constant.
 
@@ -1523,8 +1517,8 @@ class Point
 
 Only the first says whether a comment counts.
 
-**Decision:** A body with only a comment isn't empty, for a class, a function, a closure and an anonymous class. So this
-passes:
+**Decision:** A body with only a comment isn't empty, for a class, a function, a closure, and an anonymous class. So
+this passes:
 
 ```php
 $noOp = function (): void {
@@ -1590,7 +1584,7 @@ on the next line, and PHP_CodeSniffer reads the same PSR-12 wording this way.
 rule is that blank lines are allowed "except where explicitly forbidden" (see [Blank Lines](#blank-lines)).
 
 **Decision:** Blank lines are allowed between two items of every list: parameters, a closure's `use` variables, a call's
-or an attribute's arguments, an array's values, a `match`'s arms and interfaces after `implements`. A comment between
+or an attribute's arguments, an array's values, a `match`'s arms, and interfaces after `implements`. A comment between
 two items is allowed too. So this passes:
 
 ```php
@@ -1844,7 +1838,7 @@ It also says:
 And "The `clone()` function SHOULD always be called with parenthesis". It's unclear which keyword applies to a space
 before those parentheses, as in `clone ($a)`.
 
-**Decision:** The MUST does. `clone ($a)`, `exit (1)` and `die ('x')` are errors, as `foo ($a)` is. Leaving the
+**Decision:** The MUST does. `clone ($a)`, `exit (1)`, and `die ('x')` are errors, as `foo ($a)` is. Leaving the
 parentheses out, as in `clone $a` or `exit;`, is a warning.
 
 **Why:** The SHOULD is about whether to use parentheses. With them, each is a function call, which is what the spec
@@ -1858,8 +1852,8 @@ calls all three, and the rule for a call's parentheses applies.
 The spec doesn't say whether `require ($file)` is a call. Its only example of either is in PSR-1's section on side
 effects, which writes `include "file.php";`.
 
-**Decision:** It isn't checked. `require`, `include` and their `_once` forms may be written with or without parentheses,
-and with a space before them.
+**Decision:** It isn't checked. `require`, `include`, and their `_once` forms may be written with or without
+parentheses, and with a space before them.
 
 **Why:** They're language constructs, not functions, and parentheses after one only group its expression, as in
 `include ($a ? 'x' : 'y') . '.php';`. PSR-1's example is there to show a side effect, not a layout, so it shows one
@@ -1988,18 +1982,18 @@ split, the closure's attribute follows the rule for a single-line list, inline. 
 > Argument lists MAY be split across multiple lines, where each subsequent line is indented once. When doing so, the
 > first item in the list MUST be on the next line, and there MUST be only one argument per line.
 
-[Section 2.3](https://www.php-fig.org/per/coding-style/#23-lines) says "The soft limit on line length MUST be 120
-characters." Neither says that a call on one line too long for that limit must be split.
+[Section 2.3](https://www.php-fig.org/per/coding-style/#23-lines) says "The soft limit on line length MUST be 120 characters." Neither says that a call on one line too long
+for that limit must be split.
 
 **Decision:** A call on one line that takes its line over 120 characters is a warning, as the limit is soft (see
-[Line Length](#line-length)). The fix works outermost first: an expression around the call is split at its operators
-first, and the call only if it's still too long. Then its argument list is split as section 4.7 describes, one argument
-per line, if that lets each argument fit. Otherwise, a call with only one argument, too long even on a line of its own,
-hugs it: the argument starts on the call's line and is split by its own rules, its new lines indented once, and the
-closing parenthesis follows its last line. That argument can be an array, a call, a `match`, an operator expression, a
-ternary, a chain or a string. A closure, arrow function or anonymous class is never hugged, and nor is an argument with
-others. An argument still too long for the limit on its own line is split by its own rules there, such as an
-expression's or a string's.
+[Line Length](#line-length)). The fix works outermost first: an expression around the call is split at its operators first, and the call
+only if it's still too long. Then its argument list is split as section 4.7 describes, one argument per line, if that
+lets each argument fit. Otherwise, a call with only one argument, too long even on a line of its own, hugs it: the
+argument starts on the call's line and is split by its own rules, its new lines indented once, and the closing
+parenthesis follows its last line. That argument can be an array, a call, a `match`, an operator expression, a ternary,
+a chain, or a string. A closure, arrow function, or anonymous class is never hugged, and nor is an argument with others.
+An argument still too long for the limit on its own line is split by its own rules there, such as an expression's or a
+string's.
 
 ```php
 // One argument, too long for a line of its own: hugged.
@@ -2026,8 +2020,8 @@ argument to be hugged, but one split over lines among others is hard to follow, 
 the call's line. So the fix hugs only a lone argument that isn't a closure, and chops down the rest, which the spec
 always allows.
 
-PERCS31 leaves a call already split another way alone, such as a hugged closure. [Jumbo](../Jumbo/Index.md) reports it, as an
-extra rule, and lays it out as above.
+PERCS31 leaves a call already split another way alone, such as a hugged closure. [Jumbo](../Jumbo/Index.md) reports it, as an extra rule, and
+lays it out as above.
 
 ---
 
@@ -2223,8 +2217,8 @@ if ($ready) {
 `;` straight after a condition is also easy to add by accident, and to miss when reading.
 
 For an empty body, section 5 has no rule, and braces on separate lines meet both of its rules: the body on the next line
-after the `{`, and the `}` on the next line after the body. The SHOULD for `{}` covers a class and a function only
-(see [A Body With Only a Comment](#a-body-with-only-a-comment)).
+after the `{`, and the `}` on the next line after the body. The SHOULD for `{}` covers a class and a function only (see
+[A Body With Only a Comment](#a-body-with-only-a-comment)).
 
 ---
 
@@ -2333,7 +2327,7 @@ $returnValue = match ($expr) {
 Its text states none of that layout.
 
 **Decision:** At least one space each side of `=>`, one space after each comma, one arm per line, a trailing comma after
-each arm, and `}` on its own line. The comma spacing is also applied to lists with no example, such as `echo`, `global`
+each arm, and `}` on its own line. The comma spacing is also applied to lists with no example, such as `echo`, `global`,
 and a compound namespace.
 
 The arrows may be lined up, as an array's may. See [`=>` in a `match` Arm, an Array or `yield`](#-in-a-match-arm-an-array-or-yield).
@@ -2371,8 +2365,8 @@ in [A Condition Split Only Inside a Call](#a-condition-split-only-inside-a-call)
 
 **Issue:** [Section 5.2](https://www.php-fig.org/per/coding-style/#52-switch-case-match) says:
 
-> The `case` statements line MUST consist only of the `case` keyword, a single space, the case condition
-> (an expression), and a colon.
+> The `case` statements line MUST consist only of the `case` keyword, a single space, the case condition (an
+> expression), and a colon.
 
 It's unclear whether "only" rules out a comment.
 
@@ -2493,18 +2487,18 @@ an empty expression, matches `for (;;)`, which is always written without spaces.
 
 > All operators not described here are left undefined.
 
-It leaves out unary `+`, `-`, `!`, `~` and `@`, a reference `&` and a spread `...`. It also leaves out `->`, `?->` and
-`::`, though it's debatable whether those are operators at all: PHP's operator precedence table doesn't list them.
+It leaves out unary `+`, `-`, `!`, `~`, and `@`, a reference `&`, and a spread `...`. It also leaves out `->`, `?->`,
+and `::`, though it's debatable whether those are operators at all: PHP's operator precedence table doesn't list them.
 
 **Decision:** Section 6 sets no rule for any of these. One is only checked where another section gives it a rule:
 
-- `->`, `?->` and `::` have no white space around them, as an error, by the call and trait examples quoted below.
+- `->`, `?->`, and `::` have no white space around them, as an error, by the call and trait examples quoted below.
   - `::` has none on either side, not even a line break, as in `Foo::bar()` and `self::Spades`.
   - `->` and `?->` have none after them. They have none before them either, unless one starts a line in a split chain,
     where only the line break and the indent come before it.
 - A reference `&` and a spread `...` have no white space after them, by the parameter rules. See
   [A Reference `&` Outside a Parameter List](#a-reference--outside-a-parameter-list) and [The Spread Operator Outside a Parameter List](#the-spread-operator-outside-a-parameter-list).
-- Unary `+`, `-`, `!`, `~` and `@` aren't checked, as no section has a rule for them. Jumbo checks them.
+- Unary `+`, `-`, `!`, `~`, and `@` aren't checked, as no section has a rule for them. Jumbo checks them.
 
 **Why:** "Left undefined" means section 6 has no rule for an operator, not that no other section may have one. The spec
 presents these examples as templates, which makes each one a rule (see [Rule Text and Examples](#rule-text-and-examples)):
@@ -2655,16 +2649,14 @@ $message = sprintf(
 > A statement that includes an operator MAY be split across multiple lines, where each subsequent line is indented once.
 > When doing so, the operator MUST be placed at the beginning of the new line; ternaries MUST occupy 3 lines, never 2.
 
-[Section 2.3](https://www.php-fig.org/per/coding-style/#23-lines) says "The soft limit on line length MUST be 120
-characters." Neither says that a statement too long for that limit must be split, nor which of its operators to split
-it before.
+[Section 2.3](https://www.php-fig.org/per/coding-style/#23-lines) says "The soft limit on line length MUST be 120 characters." Neither says that a statement too long for that
+limit must be split, nor which of its operators to split it before.
 
-**Decision:** A statement that takes its line over 120 characters is a warning, as the limit is soft (see
-[Line Length](#line-length)). The fix splits it before its loosest operators first, with as many operands on each line
-as fit, each new line starting with the operator and indented once. A statement already split is left alone, wherever
-the split is, as the spec allows a split before any operator. Its parts are split outermost first: an array or
-call in it is only split (see [A Call Over the Line Length](#a-call-over-the-line-length) and
-[An Array Over the Line Length](#an-array-over-the-line-length)) if it still doesn't fit in the space its line leaves it
+**Decision:** A statement that takes its line over 120 characters is a warning, as the limit is soft (see [Line Length](#line-length)).
+The fix splits it before its loosest operators first, with as many operands on each line as fit, each new line starting
+with the operator and indented once. A statement already split is left alone, wherever the split is, as the spec allows
+a split before any operator. Its parts are split outermost first: an array or call in it is only split (see
+[A Call Over the Line Length](#a-call-over-the-line-length) and [An Array Over the Line Length](#an-array-over-the-line-length)) if it still doesn't fit in the space its line leaves it
 once the statement is split on its operators. Strings aren't split; the spec says nothing about that, so it's left to
 Jumbo.
 
@@ -2976,7 +2968,7 @@ writes `case Hearts = 'H';`.
 
 **Decision:** Exactly one, so `case Hearts` is reported. A line break counts as more than one space.
 
-**Why:** The example shows it, and it's the pattern for every keyword before a name, such as `const`, `function` and
+**Why:** The example shows it, and it's the pattern for every keyword before a name, such as `const`, `function`, and
 `class`. See [Spacing Shown by Example](#spacing-shown-by-example).
 
 ---
@@ -2992,7 +2984,7 @@ writes `case Hearts = 'H';`.
 
 Some contexts, such as an argument list, already start new lines, so the "same line" isn't always clear.
 
-**Decision:** A `<<<` must be on its context's line, except after `(`, `,`, `[` or a binary operator. The body and
+**Decision:** A `<<<` must be on its context's line, except after `(`, `,`, `[`, or a binary operator. The body and
 closing marker are indented once past the `<<<` line. A heredoc with no interpolation or escape sequence gets a warning,
 as "A nowdoc SHOULD be used wherever possible".
 
@@ -3035,12 +3027,12 @@ But the section's own example starts a nested array's bracket on a line of its o
 in a split argument list, as there "there MUST be only one argument per line". So does an array that starts a split
 condition, as "the first condition MUST be on the next line".
 
-**Decision:** The rule is applied after `=`, `=>`, `return` and the like, so `$a = [`. The exceptions are:
+**Decision:** The rule is applied after `=`, `=>`, `return`, and the like, so `$a = [`. The exceptions are:
 
 - An element of a multi-line array, as in the example.
 - An argument in an argument list. Both `foo([` and the first form below are allowed.
 - A condition of a `match` arm.
-- The first condition of a split `if`, `elseif`, `while`, `switch` or `for`, as in the second form below. `foreach ([`
+- The first condition of a split `if`, `elseif`, `while`, `switch`, or `for`, as in the second form below. `foreach ([`
   and `match ([` are required, as neither has a split rule. Jumbo gives both the split rule, as an extra, so there an
   array that starts either header goes on the line after the `(` too.
 - A destructuring assignment.
@@ -3136,16 +3128,16 @@ $handlers = [
 
 **Issue:** [Section 11](https://www.php-fig.org/per/coding-style/#11-arrays) says:
 
-> Array declarations MAY be split across multiple lines, where each subsequent line is indented once. When doing so,
-> the first value in the array MUST be on the next line, and there MUST be only one value per line.
+> Array declarations MAY be split across multiple lines, where each subsequent line is indented once. When doing so, the
+> first value in the array MUST be on the next line, and there MUST be only one value per line.
 
-[Section 2.3](https://www.php-fig.org/per/coding-style/#23-lines) says "The soft limit on line length MUST be 120
-characters." Neither says that an array on one line too long for that limit must be split.
+[Section 2.3](https://www.php-fig.org/per/coding-style/#23-lines) says "The soft limit on line length MUST be 120 characters." Neither says that an array on one line too long
+for that limit must be split.
 
 **Decision:** An array on one line that takes its line over 120 characters is a warning, as the limit is soft (see
-[Line Length](#line-length)). The fix splits it as section 11 describes, one value per line, with the opening bracket
-left at the end of its line. The outermost array is split first; a nested array still too long is split after. A
-value still too long for the limit is then split by its own rules, such as an expression's or a string's.
+[Line Length](#line-length)). The fix splits it as section 11 describes, one value per line, with the opening bracket left at the end of
+its line. The outermost array is split first; a nested array still too long is split after. A value still too long for
+the limit is then split by its own rules, such as an expression's or a string's.
 
 **Why:** Splitting the declaration is the way the spec gives to bring an array within the limit.
 
@@ -3207,13 +3199,12 @@ $handler = #[Pure]
 An attribute that must be on the line before its target must also have that line to itself, so one that follows other
 code on its line is reported, as in `case Hearts; #[A]`, and so is `#[Deprecated] case Hearts;`.
 
-**Why:** [Section 9](https://www.php-fig.org/per/coding-style/#9-enumerations) says "Enumerations (enums) MUST follow the same guidelines as classes
-(including the guidelines for class methods and constants)", and PHP itself treats an enum case's attribute as a
-constant's. A hook with a body in braces is laid out like a method, so its attribute goes where a method's does. A short
-hook or a hook with no body fits on a line, and a promoted property's hook has to, "defined on a single line", so the
-attribute may share it. The single space follows the rule for a parameter in a single-line list. Two blocks "in a
-multi-line context" go on separate lines, and a statement is one only when it's over more than one line. See
-[Two Blocks on One Line](#two-blocks-on-one-line).
+**Why:** [Section 9](https://www.php-fig.org/per/coding-style/#9-enumerations) says "Enumerations (enums) MUST follow the same guidelines as classes (including the guidelines for
+class methods and constants)", and PHP itself treats an enum case's attribute as a constant's. A hook with a body in
+braces is laid out like a method, so its attribute goes where a method's does. A short hook or a hook with no body fits
+on a line, and a promoted property's hook has to, "defined on a single line", so the attribute may share it. The single
+space follows the rule for a parameter in a single-line list. Two blocks "in a multi-line context" go on separate lines,
+and a statement is one only when it's over more than one line. See [Two Blocks on One Line](#two-blocks-on-one-line).
 
 ---
 
@@ -3227,8 +3218,8 @@ multi-line context" go on separate lines, and a statement is one only when it's 
 It doesn't say what a multi-line context is, or whether two blocks may share a line, as in
 `function a(#[A] #[B] int $b)`.
 
-**Decision:** A multi-line context is one over more than one line. So two or more blocks may share a line where they
-and their target are all on it, each followed by exactly one space:
+**Decision:** A multi-line context is one over more than one line. So two or more blocks may share a line where they and
+their target are all on it, each followed by exactly one space:
 
 - A parameter in a single-line parameter list, or a closure in a single-line argument list.
 - An arrow function that's all on the blocks' line, outside a call, as in `$pure = #[A] #[B] static fn($x) => $x;`.
@@ -3293,8 +3284,8 @@ function b(#[Foo] #[Bar] /* Before the parameter. */ int $a): void {}
 This applies to every target, including a parameter, where the rule only says "prior to".
 
 **Why:** It's the same reading in both layouts. A block that describes a target is as close to it as the other blocks
-allow, as in [Two Blocks on One Line](#two-blocks-on-one-line), where each block is followed by a single space. A comment at the end of a
-line doesn't move an attribute any further from its target.
+allow, as in [Two Blocks on One Line](#two-blocks-on-one-line), where each block is followed by a single space. A comment at the end of a line
+doesn't move an attribute any further from its target.
 
 ---
 

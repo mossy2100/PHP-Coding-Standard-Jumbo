@@ -1,7 +1,6 @@
 # PERCS31: Strings
 
-The sniffs for heredocs and nowdocs. How a long string is split over lines is
-[`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat)'s.
+The sniffs for heredocs and nowdocs. How a long string is split over lines is [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat)'s.
 
 Back to [PERCS31](Index.md).
 
@@ -10,12 +9,11 @@ Back to [PERCS31](Index.md).
 ## Generic.Strings.UnnecessaryHeredoc
 
 - **From:** PHP_CodeSniffer, Generic standard
-- **PER-CS:** [10. Heredoc and Nowdoc](https://www.php-fig.org/per/coding-style/#10-heredoc-and-nowdoc), which prefers
-  a nowdoc where a heredoc's interpolation isn't needed
+- **PER-CS:** [10. Heredoc and Nowdoc](https://www.php-fig.org/per/coding-style/#10-heredoc-and-nowdoc), which prefers a nowdoc where a heredoc's interpolation isn't needed
 - **Fixable:** yes
 
-A warning for a heredoc with no interpolation or escape sequence, which could be a nowdoc. A nowdoc tells the reader
-the text is taken as it is.
+A warning for a heredoc with no interpolation or escape sequence, which could be a nowdoc. A nowdoc tells the reader the
+text is taken as it is.
 
 **Good:**
 
@@ -42,14 +40,13 @@ $text = <<<EOT
 ## Jumbo.Strings.HeredocLayout
 
 - **From:** Jumbo, new
-- **PER-CS:** [10. Heredoc and Nowdoc](https://www.php-fig.org/per/coding-style/#10-heredoc-and-nowdoc): "Declared
-  heredocs or nowdocs MUST begin on the same line as the context the declaration is being used in. Subsequent lines in
-  the heredoc or nowdoc MUST be indented once past the scope indentation they are declared in."
+- **PER-CS:** [10. Heredoc and Nowdoc](https://www.php-fig.org/per/coding-style/#10-heredoc-and-nowdoc): "Declared heredocs or nowdocs MUST begin on the same line as the context the
+  declaration is being used in. Subsequent lines in the heredoc or nowdoc MUST be indented once past the scope
+  indentation they are declared in."
 - **Fixable:** yes, apart from a comment in the way of joining two lines
 
 Requires a heredoc or nowdoc to begin on the line of its context, and its body and closing marker to be indented once
-past the line the `<<<` is on, as the spec's examples are. No inherited sniff checks it. See
-[Placement and Indent](JudgementCalls.md#placement-and-indent).
+past the line the `<<<` is on, as the spec's examples are. No inherited sniff checks it. See [Placement and Indent](JudgementCalls.md#placement-and-indent).
 
 - **The context's line:** the `<<<` can't follow `=`, `=>`, or a keyword such as `return` on an earlier line. `$x`
   followed by `= <<<` on the next line is reported too: section 10 says the heredoc MUST be on the same line as the

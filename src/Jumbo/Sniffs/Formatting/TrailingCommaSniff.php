@@ -14,15 +14,15 @@ use PHPCSUtils\Utils\UseStatements;
 
 /**
  * Requires a trailing comma in a multi-line `match`, compound namespace, `list()`, or the arguments of an anonymous
- * class, `clone()`, `exit()`, `die()` or a call through an expression, as in `$handlers[$name](`, and disallows one on
+ * class, `clone()`, `exit()`, `die()`, or a call through an expression, as in `$handlers[$name](`, and disallows one on
  * a single line, including in a `match` arm's conditions.
  *
  * PER Coding Style 3.1, section 2.6, says that for any comma-separated list, including `match` arms and compound
  * namespace statements, the last item MUST have a trailing comma if the list is split across lines, and MUST NOT if
- * it's on one. Slevomat's trailing comma sniffs cover function calls, declarations and closure `use` lists, but skip
- * `new class (`, and `clone`, `exit` and `die`, which PHP 8.4 and 8.5 made function-like. They also skip a call unless
+ * it's on one. Slevomat's trailing comma sniffs cover function calls, declarations, and closure `use` lists, but skip
+ * `new class (`, and `clone`, `exit`, and `die`, which PHP 8.4 and 8.5 made function-like. They also skip a call unless
  * a name, a variable or a `)` comes before its `(`, so they miss `$handlers[$name](`, `[$object, 'method'](`,
- * `$object->{$method}(` and `'strlen'(`. Slevomat's array sniff covers arrays and short lists, as in `[$a, $b] = $c;`,
+ * `$object->{$method}(`, and `'strlen'(`. Slevomat's array sniff covers arrays and short lists, as in `[$a, $b] = $c;`,
  * but not `list()`, and Universal.Attributes.TrailingComma covers attribute blocks.
  * PhpCollective.PHP.DisallowTrailingCommaInSingleLine reports a comma in some of these on one line, but it goes by the
  * comma's line, not the list's, so it also reports a comma PER requires in a split list. Nothing else covers these. A
@@ -33,8 +33,8 @@ use PHPCSUtils\Utils\UseStatements;
  * this sniff reports a comma in one on a single line.
  *
  * Like Slevomat's call sniffs, this doesn't require a comma in an anonymous class's arguments, or `clone()`'s,
- * `exit()`'s, `die()`'s or such a call's, when the closing parenthesis follows the last one on its line, as in
- * `new class (function () {\n}) {`. Parentheses after `clone` followed by `->`, `?->`, `::` or `[` may only group an
+ * `exit()`'s, `die()`'s, or such a call's, when the closing parenthesis follows the last one on its line, as in
+ * `new class (function () {\n}) {`. Parentheses after `clone` followed by `->`, `?->`, `::`, or `[` may only group an
  * expression, so they're skipped.
  *
  * A `match` arm's conditions are a list too, so the same rule applies: no comma before the `=>` when they're on one
@@ -42,7 +42,7 @@ use PHPCSUtils\Utils\UseStatements;
  * when it doesn't start and end on the same line, which includes one with a condition that spans lines, such as an
  * array.
  *
- * It also reports a trailing comma with a comment after it, on one line, in a parameter list, a closure's `use` list
+ * It also reports a trailing comma with a comment after it, on one line, in a parameter list, a closure's `use` list,
  * and an array or short list, as in `[1, 2,` then a block comment then `]`. The sniffs that check those lists look for
  * the comma straight before the closing bracket, so the comment hides it from them. Without a comment, they report it.
  */

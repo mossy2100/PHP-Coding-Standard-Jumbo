@@ -1,11 +1,8 @@
 # PERCS31: Functions and Methods
 
 The sniffs that check functions, methods, closures, and arrow functions, both where they're declared and where they're
-called, for [Section 4.4](https://www.php-fig.org/per/coding-style/#44-methods-and-functions) to
-[Section 4.8](https://www.php-fig.org/per/coding-style/#48-function-callable-references) and
-[Section 7](https://www.php-fig.org/per/coding-style/#7-closures) of PER Coding Style 3.1. A method's visibility is
-checked by [`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility), and an empty body by
-[`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody). [Jumbo](../Jumbo/Functions.md) adds more.
+called, for [Section 4.4](https://www.php-fig.org/per/coding-style/#44-methods-and-functions) to [Section 4.8](https://www.php-fig.org/per/coding-style/#48-function-callable-references) and [Section 7](https://www.php-fig.org/per/coding-style/#7-closures) of PER Coding Style 3.1. A method's visibility is checked by
+[`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility), and an empty body by [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody). [Jumbo](../Jumbo/Functions.md) adds more.
 
 Back to [PERCS31](Index.md).
 
@@ -14,8 +11,7 @@ Back to [PERCS31](Index.md).
 ## PSR2.Methods.FunctionClosingBrace
 
 - **From:** PHP_CodeSniffer, PSR-2 standard
-- **PER-CS:** [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "the
-  closing brace MUST go on the next line following the body"
+- **PER-CS:** [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "the closing brace MUST go on the next line following the body"
 - **Fixable:** yes
 
 Disallows a blank line before a function's or method's `}`.
@@ -48,8 +44,7 @@ function greet(): string
 ## PSR2.Methods.MethodDeclaration
 
 - **From:** PHP_CodeSniffer, PSR-2 standard
-- **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): `abstract` or
-  `final` before the visibility, and `static` after it
+- **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): `abstract` or `final` before the visibility, and `static` after it
 - **Fixable:** yes
 
 Requires a method's modifiers in the order section 4.6 sets. Its `Underscore` code is replaced by
@@ -79,9 +74,8 @@ static public function create(): static {}
 ## PSR12.Functions.ReturnTypeDeclaration
 
 - **From:** PHP_CodeSniffer, PSR-12 standard
-- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters):
-  "The colon and declaration MUST be on the same line as the argument list closing parenthesis with no spaces between
-  the two characters", and one space after the colon
+- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters): "The colon and declaration MUST be on the same line as the argument
+  list closing parenthesis with no spaces between the two characters", and one space after the colon
 - **Fixable:** yes
 
 Requires no space before a return type's `:`, and one space after it.
@@ -110,8 +104,8 @@ function wave():string {}
 ## PEAR.Functions.ValidDefaultValue
 
 - **From:** PHP_CodeSniffer, PEAR standard
-- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters):
-  "Method and function parameters with default values MUST go at the end of the argument list"
+- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters): "Method and function parameters with default values MUST go at the end
+  of the argument list"
 - **Fixable:** no
 
 Requires the parameters with default values to come after the ones without. PHP treats a default before a required
@@ -138,9 +132,8 @@ function greet(string $greeting = 'Hello', string $name) {}
 ## Squiz.Functions.FunctionDeclarationArgumentSpacing
 
 - **From:** PHP_CodeSniffer, Squiz standard
-- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters):
-  "there MUST NOT be a space before each comma", "There MUST NOT be a space after the opening parenthesis, and there
-  MUST NOT be a space before the closing parenthesis"
+- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters): "there MUST NOT be a space before each comma", "There MUST NOT be a
+  space after the opening parenthesis, and there MUST NOT be a space before the closing parenthesis"
 - **Fixable:** yes
 
 Checks the spacing in a parameter list: none just inside the parentheses or before a comma, and one between a
@@ -148,8 +141,8 @@ parameter's type and its name.
 
 PERCS31 excludes its codes for the spacing after a visibility, a set-visibility, or `readonly`, which
 `Squiz.WhiteSpace.ScopeKeywordSpacing` checks everywhere, after `&` and `...`, which the operator sniffs check, and
-around a default value's `=`. Section 4.5 has no rule for that `=`, so PERCS31 allows any spacing, and
-[Jumbo](../Jumbo/Index.md#percs31) requires one space each side.
+around a default value's `=`. Section 4.5 has no rule for that `=`, so PERCS31 allows any spacing, and [Jumbo](../Jumbo/Index.md#percs31) requires
+one space each side.
 
 **Good:**
 
@@ -175,8 +168,8 @@ function greet( string  $name , int ...$times ): void {}
 ## SlevomatCodingStandard.Functions.ArrowFunctionDeclaration
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [7.1 Short Closures](https://www.php-fig.org/per/coding-style/#71-short-closures): "The `fn` keyword MUST
-  NOT be succeeded by a space", and "The `=>` symbol MUST be preceded and succeeded by a space"
+- **PER-CS:** [7.1 Short Closures](https://www.php-fig.org/per/coding-style/#71-short-closures): "The `fn` keyword MUST NOT be succeeded by a space", and "The `=>` symbol MUST be
+  preceded and succeeded by a space"
 - **Fixable:** yes
 
 Requires no space after `fn`, and one space each side of `=>`. The expression may be on the next line, with `=>`
@@ -214,8 +207,8 @@ $double = fn ($x)=>$x * 2;
 ## SlevomatCodingStandard.Functions.DisallowTrailingCommaInClosureUse
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If that list is
-  contained on a single line, then the last item MUST NOT have a trailing comma"
+- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If that list is contained on a single line, then the last item MUST NOT have a
+  trailing comma"
 - **Fixable:** yes
 
 Disallows a trailing comma in a closure's `use` list on one line.
@@ -251,12 +244,12 @@ $add = function () use ($a, $b,) {
 ## SlevomatCodingStandard.Functions.DisallowTrailingCommaInDeclaration
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If that list is
-  contained on a single line, then the last item MUST NOT have a trailing comma"
+- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If that list is contained on a single line, then the last item MUST NOT have a
+  trailing comma"
 - **Fixable:** yes
 
-Disallows a trailing comma in a parameter list on one line. For a call,
-[`Jumbo.Functions.DisallowTrailingCommaInCall`](#jumbofunctionsdisallowtrailingcommaincall) does the same.
+Disallows a trailing comma in a parameter list on one line. For a call, [`Jumbo.Functions.DisallowTrailingCommaInCall`](#jumbofunctionsdisallowtrailingcommaincall)
+does the same.
 
 **Good:**
 
@@ -314,8 +307,8 @@ $user = find(id:5);
 ## SlevomatCodingStandard.Functions.RequireTrailingCommaInClosureUse
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If the list is
-  split across multiple lines, then the last item MUST have a trailing comma"
+- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If the list is split across multiple lines, then the last item MUST have a trailing
+  comma"
 - **Fixable:** yes
 
 Requires a trailing comma in a closure's `use` list split over lines.
@@ -351,12 +344,12 @@ $add = function () use (
 ## SlevomatCodingStandard.Functions.RequireTrailingCommaInDeclaration
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If the list is
-  split across multiple lines, then the last item MUST have a trailing comma"
+- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If the list is split across multiple lines, then the last item MUST have a trailing
+  comma"
 - **Fixable:** yes
 
-Requires a trailing comma in a parameter list split over lines. For a call,
-[`Jumbo.Functions.RequireTrailingCommaInCall`](#jumbofunctionsrequiretrailingcommaincall) does the same.
+Requires a trailing comma in a parameter list split over lines. For a call, [`Jumbo.Functions.RequireTrailingCommaInCall`](#jumbofunctionsrequiretrailingcommaincall)
+does the same.
 
 **Good:**
 
@@ -389,10 +382,8 @@ function add(
   "the `=>` MUST be included on the second line"
 - **Fixable:** yes, unless a comment follows `fn` on its line
 
-Checks two things about an arrow function that
-[`SlevomatCodingStandard.Functions.ArrowFunctionDeclaration`](#slevomatcodingstandardfunctionsarrowfunctiondeclaration)
-doesn't. The space before the `;` that ends it is
-[`Squiz.WhiteSpace.SemicolonSpacing`](WhiteSpace.md#squizwhitespacesemicolonspacing)'s.
+Checks two things about an arrow function that [`SlevomatCodingStandard.Functions.ArrowFunctionDeclaration`](#slevomatcodingstandardfunctionsarrowfunctiondeclaration) doesn't. The
+space before the `;` that ends it is [`Squiz.WhiteSpace.SemicolonSpacing`](WhiteSpace.md#squizwhitespacesemicolonspacing)'s.
 
 - **No line break after `fn`.** The Slevomat sniff reports a space there, but its `allowMultiLine` setting, which lets
   `=>` start the next line, turns that check off for a line break.
@@ -429,10 +420,8 @@ $triple = fn
 
 - **From:** Jumbo, a subclass of `SlevomatCodingStandard.Functions.DisallowTrailingCommaInCall`, from
   [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas), and
-  [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls): "A single
-  argument being split across multiple lines (as might be the case with a closure or array) does not constitute
-  splitting the argument list itself"
+- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas), and [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls): "A single argument being split across multiple
+  lines (as might be the case with a closure or array) does not constitute splitting the argument list itself"
 - **Fixable:** yes
 
 Disallows a trailing comma after a call's last argument, unless the argument list is split over lines. A list is split
@@ -440,11 +429,10 @@ when its first argument starts on the line after the `(`, its `)` is on a line o
 later line than the one before it ends. So in `foo([` ... `],);`, the list isn't split, and the comma isn't allowed.
 
 The Slevomat sniff checks every call, or with `onlySingleLine`, only one whose parentheses are on the same line, which
-misses `],);`. The subclass skips a split list, and leaves the rest to the parent. When a comment follows the comma,
-as in `foo($a, /* Why. */);`, it removes only the comma. The Slevomat fix removed everything from the comma to the `)`,
-comment and all.
-[`Jumbo.Formatting.TrailingComma`](Formatting.md#jumboformattingtrailingcomma) applies the same rule to the
-arguments of an anonymous class, `clone()`, `exit()`, and `die()`.
+misses `],);`. The subclass skips a split list, and leaves the rest to the parent. When a comment follows the comma, as
+in `foo($a, /* Why. */);`, it removes only the comma. The Slevomat fix removed everything from the comma to the `)`,
+comment and all. [`Jumbo.Formatting.TrailingComma`](Formatting.md#jumboformattingtrailingcomma) applies the same rule to the arguments of an anonymous class,
+`clone()`, `exit()`, and `die()`.
 
 **Good:**
 
@@ -480,17 +468,17 @@ $total = sum($first, $second,);
 ## Jumbo.Functions.FunctionCallLayout
 
 - **From:** Jumbo, a subclass of `PSR2.Methods.FunctionCallSignature`, from PHP_CodeSniffer
-- **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls):
-  "there MUST NOT be a space between the method or function name and the opening parenthesis", no space just inside
-  the parentheses, and "Argument lists MAY be split across multiple lines, where each subsequent line is indented once.
-  When doing so, the first item in the list MUST be on the next line, and there MUST be only one argument per line"
+- **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls): "there MUST NOT be a space between the method or function name and the
+  opening parenthesis", no space just inside the parentheses, and "Argument lists MAY be split across multiple lines,
+  where each subsequent line is indented once. When doing so, the first item in the list MUST be on the next line, and
+  there MUST be only one argument per line"
 - **Fixable:** yes, apart from a space before the `(` with a comment in it
 
 Checks a call's argument list: no space before the `(` or just inside the parentheses, and when it's split, the first
 argument on the line after the `(`, one argument per line, each indented once, and the `)` on a line of its own.
 
-It's named Layout, not Signature like its parent, as a function's signature is its declaration. The subclass fixes
-these gaps in the PSR-2 sniff:
+It's named Layout, not Signature like its parent, as a function's signature is its declaration. The subclass fixes these
+gaps in the PSR-2 sniff:
 
 - **`clone()`,** which section 4.7 calls a function, is checked. Parentheses that may only group the object, as in
   `clone ($a)->b`, aren't an argument list.
@@ -509,8 +497,8 @@ these gaps in the PSR-2 sniff:
   "except where explicitly forbidden", and nothing forbids one between two arguments. So PERCS31 excludes `EmptyLine`,
   and this sniff reports only a blank line straight after the `(`, as the first argument goes on the next line. One
   straight before the `)` has its own code, which PERCS31 excludes, and [Jumbo](../Jumbo/Index.md#percs31) turns on.
-- **A heredoc or nowdoc argument's closing marker** is left alone by the indent fix. The PSR-2 fix moved the marker
-  with the `<<<` line, but not the body, and a body indented less than its marker is a parse error.
+- **A heredoc or nowdoc argument's closing marker** is left alone by the indent fix. The PSR-2 fix moved the marker with
+  the `<<<` line, but not the body, and a body indented less than its marker is a parse error.
   [`Jumbo.Strings.HeredocLayout`](Strings.md#jumbostringsheredoclayout) moves them together.
 
 PSR-12 turns off the PSR-2 sniff's `SpaceAfterCloseBracket` and `OpeningIndent` codes, so they're off here too.
@@ -566,11 +554,9 @@ $total = sum(
 ## Jumbo.Functions.MultiLineFunctionDeclaration
 
 - **From:** Jumbo, a subclass of `Squiz.Functions.MultiLineFunctionDeclaration`, from PHP_CodeSniffer
-- **PER-CS:** [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "The
-  opening brace MUST go on its own line",
-  [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters):
-  when split, "the first item in the list MUST be on the next line, and there MUST be only one argument per line", and
-  [7. Closures](https://www.php-fig.org/per/coding-style/#7-closures)
+- **PER-CS:** [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "The opening brace MUST go on its own line",
+  [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters): when split, "the first item in the list MUST be on the next line, and there MUST
+  be only one argument per line", and [7. Closures](https://www.php-fig.org/per/coding-style/#7-closures)
 - **Fixable:** yes
 
 Checks the layout of a function, method, closure, or arrow function declaration: the spacing around `function` and
@@ -580,22 +566,20 @@ these:
 - **An empty body written as `{}`** on one line, as in `function reset(): void {}`, is allowed, as sections 4.4 and 7
   ask for it. [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody) checks it.
 - **Blank lines in a split list.** The Squiz sniff reported every one. Section 2.3 allows blank lines, and section
-  12.4's example has one between two parameters. So PERCS31 excludes its `EmptyLine` code, and this sniff reports only
-  a blank line straight after the `(`, or after a parameter's attributes, which section 12.2 forbids. One straight
-  before the `)` has its own code, which PERCS31 excludes, and [Jumbo](../Jumbo/Index.md#percs31) turns on.
+  12.4's example has one between two parameters. So PERCS31 excludes its `EmptyLine` code, and this sniff reports only a
+  blank line straight after the `(`, or after a parameter's attributes, which section 12.2 forbids. One straight before
+  the `)` has its own code, which PERCS31 excludes, and [Jumbo](../Jumbo/Index.md#percs31) turns on.
 - **A default value wrapped at an operator,** as in `string $name = 'a'` then `. 'b',`, continues its parameter, so
   section 6.4 indents it once more. The Squiz sniff wanted every line of the list at the same indent. So PERCS31
   excludes its `Indent` code, and this sniff checks only a line that starts a parameter, a `use` variable, or their
-  attributes, and each closing parenthesis. A continuation line is left to
-  [`Jumbo.Operators.OperatorPlacement`](Operators.md#jumbooperatorsoperatorplacement).
+  attributes, and each closing parenthesis. A continuation line is left to [`Jumbo.Operators.OperatorPlacement`](Operators.md#jumbooperatorsoperatorplacement).
 - **A list split only by an attribute,** as in `function a(#[Sensitive]` then `$password)`, is split, so the first
   parameter goes on the line after `(`. The Squiz sniff read it as one line.
 - **An arrow function's split parameter list** is checked, as section 7.1 says an arrow function follows a closure's
-  rules: the first parameter on the line after `fn(`, one per line, each indented once, and the `)` on its own line.
-  The Squiz sniff didn't check arrow functions.
-- **A promoted parameter's hook list split over lines** is left alone, as
-  [`Jumbo.Classes.PropertyHooks`](Classes.md#jumboclassespropertyhooks) reports it, and the Squiz sniff's indent
-  fought [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) until `phpcbf` failed.
+  rules: the first parameter on the line after `fn(`, one per line, each indented once, and the `)` on its own line. The
+  Squiz sniff didn't check arrow functions.
+- **A promoted parameter's hook list split over lines** is left alone, as [`Jumbo.Classes.PropertyHooks`](Classes.md#jumboclassespropertyhooks) reports it, and
+  the Squiz sniff's indent fought [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) until `phpcbf` failed.
 - **A closure's `use` on the line after the `)`** is joined to the `)`'s line. The Squiz fixes for it undid each other
   until `phpcbf` failed. This is a workaround for a bug in `PEAR.Functions.FunctionDeclaration`, to remove once that's
   fixed.
@@ -665,8 +649,7 @@ $add = function (int $a)
 ## Jumbo.Functions.NullableTypeDeclaration
 
 - **From:** Jumbo, a subclass of `PSR12.Functions.NullableTypeDeclaration`, from PHP_CodeSniffer
-- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters):
-  "there MUST NOT be a space between the question mark and the type"
+- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters): "there MUST NOT be a space between the question mark and the type"
 - **Fixable:** yes, unless a comment comes after the `?`
 
 Disallows a space between the `?` of a nullable type and the type, wherever a type can appear. The PSR-12 sniff checks
@@ -706,16 +689,16 @@ class Counter
 
 - **From:** Jumbo, a subclass of `SlevomatCodingStandard.Functions.RequireTrailingCommaInCall`, from
   [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If the list is
-  split across multiple lines, then the last item MUST have a trailing comma"
+- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If the list is split across multiple lines, then the last item MUST have a trailing
+  comma"
 - **Fixable:** yes
 
 Requires a trailing comma after the last argument of a call split over lines.
 
 The Slevomat sniff reads the `...` of a first-class callable as the last argument. So for one split over lines, its fix
 adds a comma, giving `...,`, which is a parse error. It has no setting to turn that off, so the subclass skips a
-first-class callable, and leaves everything else to the parent. `Universal.WhiteSpace.FirstClassCallableSpacing`
-reports the split, and fixes it to `foo(...)`.
+first-class callable, and leaves everything else to the parent. `Universal.WhiteSpace.FirstClassCallableSpacing` reports
+the split, and fixes it to `foo(...)`.
 
 **Good:**
 

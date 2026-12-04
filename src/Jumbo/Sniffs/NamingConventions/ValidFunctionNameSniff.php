@@ -14,8 +14,8 @@ use PHPCSUtils\Utils\Scopes;
  * Requires method names, and optionally function names, to be in camelCase.
  *
  * PER Coding Style 3.1, section 2.1, requires PSR-1, which says "Method names MUST be declared in `camelCase`". A
- * camelCase name starts with a lower-case letter, and has only letters and digits. So `count`, `getName`, `get2fa` and
- * `getHTTP` pass, and `get_name`, `GetName`, `HTTPGet` and `_get` don't. Having no underscores, it also covers section
+ * camelCase name starts with a lower-case letter, and has only letters and digits. So `count`, `getName`, `get2fa`, and
+ * `getHTTP` pass, and `get_name`, `GetName`, `HTTPGet`, and `_get` don't. Having no underscores, it also covers section
  * 4.4's "Method names MUST NOT be prefixed with a single underscore", and a double or triple one.
  *
  * A magic method, such as `__construct()`, and one of the `SoapClient` methods a subclass may override, such as

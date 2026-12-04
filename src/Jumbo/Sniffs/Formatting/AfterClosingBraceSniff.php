@@ -12,16 +12,16 @@ use PHP_CodeSniffer\Util\Tokens;
 
 /**
  * Disallows a statement after any closing brace on the same line, and a comment after the closing brace of a class,
- * method, function or property hook.
+ * method, function, or property hook.
  *
  * PER Coding Style 3.1, section 4, says any closing brace MUST NOT be followed by any comment or statement on the same
  * line. It's read as two rules:
  * - No statement after any closing brace, as in `} run();` after an `if`. Section 2.3 allows one statement per line.
- * - No comment after the closing brace of a class, interface, trait, enum, method or function, or of a property's hook
+ * - No comment after the closing brace of a class, interface, trait, enum, method, or function, or of a property's hook
  *   list or hook body, which are what section 4 is about. A comment is allowed after any other brace, as in
  *   `} // for $i`.
  *
- * What continues the brace's own statement isn't a new statement, so `} else {`, `} catch (Exception $e) {` and a
+ * What continues the brace's own statement isn't a new statement, so `} else {`, `} catch (Exception $e) {`, and a
  * `do` loop's `} while ($a);` are allowed. So is `} else if {`, which PHP reads as `else` and `if`. The closing brace
  * of a closure, an anonymous class or a `match` isn't checked, as the rest of its expression follows it, as in `});`.
  * A statement after its `;` is reported by Jumbo.Formatting.DisallowMultipleStatements.

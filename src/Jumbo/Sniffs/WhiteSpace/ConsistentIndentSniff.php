@@ -19,12 +19,12 @@ use PHPCSUtils\Utils\Conditions;
  * PER Coding Style 3.1, section 2.4, sets an indent of 4 spaces for each level, and section 5 says a structure's body
  * is indented once. Jumbo.WhiteSpace.ScopeIndent reports too little indentation, and too much on a body's first line.
  * PhpCollective.WhiteSpace.ConsistentIndent reports a later line indented too far, when the line before it ends a
- * statement, including inside a property hook. It skips continuation lines, arrays, closures and switch cases, which it
- * can't judge safely.
+ * statement, including inside a property hook. It skips continuation lines, arrays, closures, and switch cases, which
+ * it can't judge safely.
  *
  * This subclass extends the operators that may start a continuation line, which are skipped, to every binary
  * operator section 6.4 allows a statement to be split at. The parent's list predates the pipe operator `|>`, so it
- * reported section 6.4's own example, and also missed `%`, `**`, `instanceof`, bitwise, comparison and assignment
+ * reported section 6.4's own example, and also missed `%`, `**`, `instanceof`, bitwise, comparison, and assignment
  * operators, `::`, and the `=>` of an arrow function or a `match` arm.
  *
  * The parent skips the body of a closure, anonymous class or switch, as it counts levels from column 0, which is wrong

@@ -1,7 +1,6 @@
 # PERCS31: Attributes
 
-The sniffs that check attributes, for [Section 12](https://www.php-fig.org/per/coding-style/#12-attributes) of PER
-Coding Style 3.1, and for an attribute block's trailing comma,
+The sniffs that check attributes, for [Section 12](https://www.php-fig.org/per/coding-style/#12-attributes) of PER Coding Style 3.1, and for an attribute block's trailing comma,
 [Section 2.6](https://www.php-fig.org/per/coding-style/#26-trailing-commas). [Jumbo](../Jumbo/Attributes.md) adds more.
 
 The spec calls `#[...]` an **attribute block**. One block can hold several attributes, as in `#[A, B]`.
@@ -13,9 +12,8 @@ Back to [PERCS31](Index.md).
 ## Universal.Attributes.BracketSpacing
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **PER-CS:** [12.1 Basics](https://www.php-fig.org/per/coding-style/#121-basics): "Attribute names MUST immediately
-  follow the opening attribute block indicator `#[` with no space", and the `]` follows the last character "with no
-  preceding space"
+- **PER-CS:** [12.1 Basics](https://www.php-fig.org/per/coding-style/#121-basics): "Attribute names MUST immediately follow the opening attribute block indicator `#[` with no
+  space", and the `]` follows the last character "with no preceding space"
 - **Fixable:** yes
 
 Disallows white space after `#[` or before `]`, a line break included.
@@ -38,8 +36,8 @@ final class Session {}
 
 - `SpaceAfterOpener`: white space after `#[`.
 - `SpaceBeforeCloser`: white space before `]`.
-- `BlankLineAtStart` and `BlankLineAtEnd`: a blank line after `#[` or before `]`. These only show with
-  `ignoreNewlines` on.
+- `BlankLineAtStart` and `BlankLineAtEnd`: a blank line after `#[` or before `]`. These only show with `ignoreNewlines`
+  on.
 
 **Settings:**
 
@@ -53,8 +51,7 @@ final class Session {}
 ## Universal.Attributes.DisallowAttributeParentheses
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **PER-CS:** [12.1 Basics](https://www.php-fig.org/per/coding-style/#121-basics): "If an attribute has no arguments,
-  the `()` MUST be omitted"
+- **PER-CS:** [12.1 Basics](https://www.php-fig.org/per/coding-style/#121-basics): "If an attribute has no arguments, the `()` MUST be omitted"
 - **Fixable:** yes
 
 Disallows `()` after an attribute with no arguments.
@@ -82,13 +79,13 @@ final class Session {}
 ## Universal.Attributes.TrailingComma
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If that list is
-  contained on a single line, then the last item MUST NOT have a trailing comma"
+- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If that list is contained on a single line, then the last item MUST NOT have a
+  trailing comma"
 - **Fixable:** yes
 
 Disallows a trailing comma in an attribute block. A block's list of attributes is never split over lines in PERCS31, as
-[12.3](https://www.php-fig.org/per/coding-style/#123-compound-attributes) puts split attributes in separate blocks. So
-a trailing comma is never allowed, even after one attribute whose arguments are split over lines.
+[12.3](https://www.php-fig.org/per/coding-style/#123-compound-attributes) puts split attributes in separate blocks. So a trailing comma is never allowed, even after one attribute whose
+arguments are split over lines.
 
 **Good:**
 
@@ -126,8 +123,8 @@ final class Report {}
 ## SlevomatCodingStandard.Attributes.RequireAttributeAfterDocComment
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [12.2 Placement](https://www.php-fig.org/per/coding-style/#122-placement): "the comment block MUST come
-  first, followed by any attributes, followed by the structure itself"
+- **PER-CS:** [12.2 Placement](https://www.php-fig.org/per/coding-style/#122-placement): "the comment block MUST come first, followed by any attributes, followed by the structure
+  itself"
 - **Fixable:** yes
 
 Requires a docblock to come before the attributes, not between them and their target.
@@ -161,16 +158,15 @@ final class Session {}
 ## Jumbo.Attributes.AttributeLayout
 
 - **From:** Jumbo, new
-- **PER-CS:** [12.2 Placement](https://www.php-fig.org/per/coding-style/#122-placement): "Attributes on classes,
-  methods, functions, constants and properties MUST be placed on their own line, immediately prior to the structure
-  being described", [12.3 Compound Attributes](https://www.php-fig.org/per/coding-style/#123-compound-attributes), and
+- **PER-CS:** [12.2 Placement](https://www.php-fig.org/per/coding-style/#122-placement): "Attributes on classes, methods, functions, constants and properties MUST be placed on
+  their own line, immediately prior to the structure being described", [12.3 Compound Attributes](https://www.php-fig.org/per/coding-style/#123-compound-attributes), and
   [8. Anonymous Classes](https://www.php-fig.org/per/coding-style/#8-anonymous-classes)
 - **Fixable:** yes, unless a comment is between the attribute and its target, or in a joined block
 
 Checks where each attribute block goes, that separate blocks are on separate lines, and that a block split over lines
 holds one attribute.
 
-`SlevomatCodingStandard.Attributes.AttributeAndTargetSpacing`, `DisallowAttributesJoining` and
+`SlevomatCodingStandard.Attributes.AttributeAndTargetSpacing`, `DisallowAttributesJoining`, and
 `DisallowMultipleAttributesPerLine` cover some of this, so PERCS31 doesn't use them. The first can only allow or
 disallow an attribute on its target's line everywhere, and its fix for a blank line deletes a comment between the
 attribute and its target. The second disallows several attributes in one block, which 12.3 allows, and its fix leaves a
@@ -179,23 +175,21 @@ misses a property hook.
 
 ### Where an Attribute Goes
 
-**Classes, methods, functions, constants, and properties:** on the line before the target, as 12.2 says. An enum case
-is treated as a constant, so it's the same.
+**Classes, methods, functions, constants, and properties:** on the line before the target, as 12.2 says. An enum case is
+treated as a constant, so it's the same.
 
 **Parameters:** inline, after a single space, in a single-line parameter list. On the line before the parameter, at the
-same indent, in a split list. A blank line between one parameter and the next one's attributes is allowed, as 12.2
-says.
+same indent, in a split list. A blank line between one parameter and the next one's attributes is allowed, as 12.2 says.
 
-**Property hooks:** a hook with a body in braces is laid out like a method, so its attribute goes on the line before.
-A short hook, as in `get => 'a';`, or one with no body, fits on a line, so its attribute may be inline or on the line
+**Property hooks:** a hook with a body in braces is laid out like a method, so its attribute goes on the line before. A
+short hook, as in `get => 'a';`, or one with no body, fits on a line, so its attribute may be inline or on the line
 before.
 
 **Closures and arrow functions** aren't in 12.2's list. As a call's argument, the attribute follows the rule for a
 parameter:
 
 - In a single-line argument list, inline, after a single space, as in
-  `array_map(#[Pure] static fn($x) => $x * 2, $items)`. A closure split over lines doesn't split the list, as
-  [4.7](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls) says.
+  `array_map(#[Pure] static fn($x) => $x * 2, $items)`. A closure split over lines doesn't split the list, as [4.7](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls) says.
 - In a split list, on its own line before the closure, at the same indent.
 - After a named argument's `:`, always inline, as PHP doesn't allow the attribute before the name.
 
@@ -331,8 +325,8 @@ $handler = #[Marker] #[Label] static function (int $x): int {
 | `indent`              | `4`     | The number of spaces in one indent level                                          |
 
 > [!TIP]
-> With `parenthesiseClosure` on, as in [Jumbo](../Jumbo/Index.md#percs31), the parentheses keep the blocks lined up with
-> each other and with the closure:
+> With `parenthesiseClosure` on, as in [Jumbo](../Jumbo/Index.md#percs31), the parentheses keep the blocks lined up with each other and with the
+> closure:
 >
 > ```php
 > $handler = (

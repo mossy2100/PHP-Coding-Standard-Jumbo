@@ -17,7 +17,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * PER Coding Style 3.1, section 10, says a heredoc or nowdoc MUST begin on the same line as the context it's used in,
  * and on the same line as the variable it's set against. So `$x =` or `return` followed by `<<<` on the next line is
  * reported, and so is `$x` followed by `= <<<`, although section 6.4 allows a statement to be split before `=`. Its own
- * example has a call's argument on its own line, so one after `(`, `,` or `[` is allowed. One after a binary operator
+ * example has a call's argument on its own line, so one after `(`, `,`, or `[` is allowed. One after a binary operator
  * is allowed too, as that operator's own sniff moves it to the start of the line, as in `. <<<`.
  *
  * Section 10 also says subsequent lines in a heredoc or nowdoc MUST be indented once past the scope indentation
