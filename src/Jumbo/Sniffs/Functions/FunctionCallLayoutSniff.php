@@ -128,30 +128,9 @@ class FunctionCallLayoutSniff extends Psr2Sniff
         }
 
         // The parent stops at a closure's or a match's closing brace, so it misses an argument on a new line after one.
-        $tokens = $phpcsFile->getTokens();
         $closer = $tokens[$openBracket]['parenthesis_closer'] ?? null;
-        $previous = null;
-        $afterComma = false;
-        for ($i = ($openBracket + 1); is_int($closer) && $i < $closer; $i++) {
-            if (isset(Tokens::EMPTY_TOKENS[$tokens[$i]['code']])) {
-                continue;
-            }
 
-            if ($afterComma && $previous !== null && $tokens[$i]['line'] !== $tokens[$previous]['line']) {
-                return true;
-            }
-
-            $afterComma = $tokens[$i]['code'] === T_COMMA;
-            if (!$afterComma) {
-                // Skip what's nested, such as a closure's parameters and body, or an array.
-                $nestedCloser = $tokens[$i]['parenthesis_closer'] ?? $tokens[$i]['bracket_closer']
-                    ?? $tokens[$i]['attribute_closer'] ?? $i;
-                $i = max($i, $nestedCloser);
-                $previous = $i;
-            }
-        }
-
-        return false;
+        return is_int($closer) && LayoutHelper::hasItemOnLaterLine($phpcsFile, $openBracket, $closer);
     }
 
     /**

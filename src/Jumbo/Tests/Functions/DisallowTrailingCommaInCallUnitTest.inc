@@ -54,3 +54,12 @@ function attributed(): void {}
 
 // A parameter list's comma isn't a call's, so it's left to another sniff.
 function declared($a, /* keep */): void {}
+
+// An argument that starts on a later line than the one before it ends splits the list, so the comma is allowed. The
+// closing parenthesis is left to the layout sniff.
+foo($a,
+    $b,);
+foo(function () {
+    return 1;
+},
+    $b,);

@@ -249,3 +249,8 @@ foreach ($rows as [
     $b,
 ]) {
 }
+
+// An argument that starts on a later line than the one before it ends splits the list, as in a call, so the comma is
+// allowed. The closing parenthesis is left to the layout sniff.
+$u = new class (1,
+    2,) {};

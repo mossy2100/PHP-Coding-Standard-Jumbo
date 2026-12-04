@@ -20,7 +20,8 @@ use SlevomatCodingStandard\Sniffs\Functions\DisallowTrailingCommaInCallSniff as 
  * This extends SlevomatCodingStandard.Functions.DisallowTrailingCommaInCall, and changes two things:
  * - Which lists are checked. The parent checks every call, or with its onlySingleLine property, only one whose
  *   parentheses are on the same line, which misses `],);`. This sniff skips a split list, where the first argument
- *   starts a line or the closing parenthesis does, and leaves the rest to the parent, with onlySingleLine off.
+ *   starts a line, the closing parenthesis does, or an argument starts on a later line than the one before it ends,
+ *   and leaves the rest to the parent, with onlySingleLine off.
  * - The fix when a comment follows the comma, as in `foo($a,` then a block comment then `);`. The parent's fix removes
  *   everything from the comma to the closing parenthesis, comment and all. This sniff reports that comma itself, and
  *   removes only the comma.

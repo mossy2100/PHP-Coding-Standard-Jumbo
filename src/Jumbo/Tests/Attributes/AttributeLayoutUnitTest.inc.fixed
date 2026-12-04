@@ -698,3 +698,9 @@ $closureBody = #[A]
     static function ($x) {
         return $x;
     };
+
+// An argument that starts on a later line than the one before it ends splits the list, so a closure's attribute goes
+// on the line before it.
+usort($items,
+    #[Pure]
+    static fn(int $a, int $b): int => $a <=> $b);

@@ -105,7 +105,8 @@ class LayoutHelper
 
     /**
      * Check whether a list in brackets is split across lines: its first item starts on a line after the opening
-     * bracket, or its closing bracket is on a line after the last item.
+     * bracket, its closing bracket is on a line after the last item, or an item starts on a later line than the one
+     * before it ends.
      *
      * A list on one line isn't split. Nor is one whose only line breaks are inside an item, as in `foo([` ... `]);`, as
      * PER Coding Style 3.1, section 4.7, says a single argument split across lines doesn't split the argument list.
@@ -125,7 +126,44 @@ class LayoutHelper
         }
 
         return $tokens[$first]['line'] !== $tokens[$opener]['line']
-            || $tokens[$last]['line'] !== $tokens[$closer]['line'];
+            || $tokens[$last]['line'] !== $tokens[$closer]['line']
+            || self::hasItemOnLaterLine($phpcsFile, $opener, $closer);
+    }
+
+    /**
+     * Check whether an item in a list in brackets starts on a later line than the one before it ends, as in `foo($a,`
+     * then `$b);`, or a closure's closing brace, then `$b` on the next line.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the opening bracket.
+     * @param int $closer The position of the closing bracket.
+     * @return bool True if an item does.
+     */
+    public static function hasItemOnLaterLine(File $phpcsFile, int $opener, int $closer): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $previous = null;
+        $afterComma = false;
+        for ($i = ($opener + 1); $i < $closer; $i++) {
+            if (isset(Tokens::EMPTY_TOKENS[$tokens[$i]['code']])) {
+                continue;
+            }
+
+            if ($afterComma && $previous !== null && $tokens[$i]['line'] !== $tokens[$previous]['line']) {
+                return true;
+            }
+
+            $afterComma = $tokens[$i]['code'] === T_COMMA;
+            if (!$afterComma) {
+                // Skip what's nested, such as a closure's parameters and body, or an array.
+                $nestedCloser = $tokens[$i]['parenthesis_closer'] ?? $tokens[$i]['bracket_closer']
+                    ?? $tokens[$i]['attribute_closer'] ?? $i;
+                $i = max($i, $nestedCloser);
+                $previous = $i;
+            }
+        }
+
+        return false;
     }
 
     /**

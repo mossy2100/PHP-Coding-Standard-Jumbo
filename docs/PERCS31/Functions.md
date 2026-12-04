@@ -436,8 +436,8 @@ $triple = fn
 - **Fixable:** yes
 
 Disallows a trailing comma after a call's last argument, unless the argument list is split over lines. A list is split
-when its first argument starts on the line after the `(`, or its `)` is on a line of its own. So in `foo([` ... `],);`,
-the list isn't split, and the comma isn't allowed.
+when its first argument starts on the line after the `(`, its `)` is on a line of its own, or an argument starts on a
+later line than the one before it ends. So in `foo([` ... `],);`, the list isn't split, and the comma isn't allowed.
 
 The Slevomat sniff checks every call, or with `onlySingleLine`, only one whose parentheses are on the same line, which
 misses `],);`. The subclass skips a split list, and leaves the rest to the parent. When a comment follows the comma,
