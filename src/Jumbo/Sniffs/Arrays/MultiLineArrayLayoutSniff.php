@@ -37,10 +37,10 @@ use PHPCSUtils\Utils\PassedParameters;
  * re-indents the elements. After a comment, it's left to a person.
  *
  * The values: section 11 also says the first value MUST be on the next line, and there MUST be only one value per line.
- * A value that doesn't start a line is reported as ValueNoNewline. This replaces
- * Squiz.Arrays.ArrayDeclaration's ValueNoNewline check, which only looks at an array with two or more values and no
- * keys. This sniff also checks an array with one value, and one that mixes keyed and unkeyed values, which no Squiz
- * check covers. An array whose values all have keys is left to the Squiz sniff's IndexNoNewline check.
+ * A value that doesn't start a line is reported as ValueNoNewline. This replaces Squiz.Arrays.ArrayDeclaration's
+ * ValueNoNewline check, which only looks at an array with two or more values and no keys.
+ * This sniff also checks an array with one value, and one that mixes keyed and unkeyed values, which no Squiz check
+ * covers. An array whose values all have keys is left to the Squiz sniff's IndexNoNewline check.
  *
  * The Squiz check reads an attribute on a value, as in `#[Pure] static fn() => 1,`, as an earlier value on the line, so
  * it reports a value that's already on a line of its own. A subclass can't fix that, as the check is in the middle of

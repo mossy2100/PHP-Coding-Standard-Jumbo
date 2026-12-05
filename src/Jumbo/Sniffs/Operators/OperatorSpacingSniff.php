@@ -21,13 +21,13 @@ use PHPCSUtils\Utils\Parentheses;
  * PER Coding Style 3.1, section 6.2, says all binary operators MUST be preceded and followed by at least one space, and
  * section 6 allows more for readability. This sniff extends Squiz.WhiteSpace.OperatorSpacing, which requires exactly
  * one space, to the operators PSR12.Operators.OperatorSpacing also covers (`&&`, `||`, `and`, `or`, `xor`, and `.`),
- * and to `|>` (PHP 8.5). PHP_CodeSniffer 4.0 doesn't define `T_PIPE` itself, but passes PHP's own token through on
- * PHP 8.5, so this sniff registers it when it's defined. On PHP 8.4, which reads `|>` as `|` and `>`, it leaves the two
+ * and to `|>` (PHP 8.5). PHP_CodeSniffer 4.0 doesn't define `T_PIPE` itself, but passes PHP's own token through on PHP
+ * 8.5, so this sniff registers it when it's defined. On PHP 8.4, which reads `|>` as `|` and `>`, it leaves the two
  * alone, so a fix doesn't split the operator.
  *
  * The PERCS31 ruleset excludes the parent's `SpacingBefore` and `SpacingAfter` codes, and their `Amp` versions, which
- * report more than one space, so only a missing space is reported. A standard that wants exactly one space, as
- * Jumbo does, turns them back on.
+ * report more than one space, so only a missing space is reported. A standard that wants exactly one space, as Jumbo
+ * does, turns them back on.
  *
  * The `|` in a multi-catch, e.g. `catch (A|B $e)`, is a union type, not an operator, so it's skipped. Section 2.5 says
  * the union symbol MUST NOT have a space either side, which Jumbo.TypeHints.CompoundType checks.

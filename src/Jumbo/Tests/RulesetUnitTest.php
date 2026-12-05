@@ -71,9 +71,9 @@ class RulesetUnitTest extends TestCase
      * Test that Jumbo.Formatting.ExpressionFormat and the sniffs that check the same lines agree: phpcbf fixes the bad
      * fixture to exactly the good one, without failing to finish, and the good one has no violations.
      *
-     * ExpressionFormat works out each new line's indent for the layout it writes, and
-     * Jumbo.Operators.OperatorPlacement checks the indent of the layout as it's written. A difference between their
-     * rules would leave them undoing each other's fixes. The fixture covers the places where those rules differ:
+     * ExpressionFormat works out each new line's indent for the layout it writes, and Jumbo.Operators.OperatorPlacement
+     * checks the indent of the layout as it's written. A difference between their rules would leave them undoing each
+     * other's fixes. The fixture covers the places where those rules differ:
      * conditions, a foreach header, groups, an argument, an arrow function, a match arm and a ternary.
      */
     public function testExpressionFormatAgreesWithTheOtherSniffs(): void

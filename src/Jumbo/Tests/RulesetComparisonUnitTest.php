@@ -480,8 +480,8 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
-     * Test that a global const statement with two constants, or two spaces after const, is reported and fixed in
-     * Jumbo, and passes in PERCS31, as section 4 is about classes. A class's constants are reported in both.
+     * Test that a global const statement with two constants, or two spaces after const, is reported and fixed in Jumbo,
+     * and passes in PERCS31, as section 4 is about classes. A class's constants are reported in both.
      */
     public function testGlobalConstantsPerStatementInJumboOnly(): void
     {

@@ -15,10 +15,10 @@ use PHPCSUtils\Utils\PassedParameters;
  * Requires the comma after an element of a multi-line array or destructuring list to be on the element's last line, not
  * the next one.
  *
- * PER Coding Style 3.1 says nothing about where an array element's comma goes, so this is an extra rule, for the
- * Jumbo standard only. It replaces Squiz.Arrays.ArrayDeclaration's NoComma check, which only checks a keyed element,
- * and wrongly expects the comma on the line after a heredoc's or nowdoc's closing marker, as before PHP 7.3. So a
- * heredoc element written `EOT,` is reported, and the fix moves the comma onto a line of its own.
+ * PER Coding Style 3.1 says nothing about where an array element's comma goes, so this is an extra rule, for the Jumbo
+ * standard only. It replaces Squiz.Arrays.ArrayDeclaration's NoComma check, which only checks a keyed element, and
+ * wrongly expects the comma on the line after a heredoc's or nowdoc's closing marker, as before PHP 7.3. So a heredoc
+ * element written `EOT,` is reported, and the fix moves the comma onto a line of its own.
  *
  * A heredoc's or nowdoc's closing marker counts as the element's last line.
  */

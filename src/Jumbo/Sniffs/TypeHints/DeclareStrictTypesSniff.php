@@ -16,8 +16,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * It accepts `strict_types=1` in any of the declare statements at the top of the file, as PHP does, in any case. The
  * other sniffs check the rest: Jumbo.Files.DeclareStatement reports a directive that isn't in lowercase, and spaces
  * inside the parentheses. Jumbo.Files.FileHeader checks the blank lines around the declare statements, and in a file
- * with markup, that the declaration is on the first line, as in `<?php declare(strict_types=1) ?>`, as PER Coding
- * Style 3.1, section 3, requires.
+ * with markup, that the declaration is on the first line, as in `<?php declare(strict_types=1) ?>`, as PER Coding Style
+ * 3.1, section 3, requires.
  *
  * This replaces SlevomatCodingStandard.TypeHints.DeclareStrictTypes, whose other checks those sniffs already make, and
  * whose fix adds strict_types to an existing declare statement.

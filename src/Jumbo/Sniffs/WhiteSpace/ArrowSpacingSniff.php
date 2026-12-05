@@ -29,8 +29,8 @@ use PHPCSUtils\Utils\PassedParameters;
  * exactly one.
  *
  * Other uses of `=>` have their own sniffs: Jumbo.ControlStructures.ForEachSpacing for `foreach`,
- * SlevomatCodingStandard.Functions.ArrowFunctionDeclaration for an arrow function, and
- * Jumbo.Classes.PropertyHooks for a property hook.
+ * SlevomatCodingStandard.Functions.ArrowFunctionDeclaration for an arrow function, and Jumbo.Classes.PropertyHooks for
+ * a property hook.
  *
  * A line break before or after the arrow is allowed, so a long arm, element, or yield can be wrapped. For an array,
  * this replaces Squiz.Arrays.ArrayDeclaration's arrow spacing checks, which cover only a single-line array, and in a

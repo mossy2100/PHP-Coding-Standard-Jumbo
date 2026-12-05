@@ -23,8 +23,8 @@ use PHPCSUtils\Tokens\Collections;
  * `(new Foo() ?: $default)->bar()` is left alone, as removing them would change its meaning, and so is a function
  * call's argument list, as in `new self(new Foo())->bar()` or `make(new Foo())->bar()`. That includes a call through an
  * array or a string, as in `[$factory, 'make'](new Foo())->bar()` or `'make'(new Foo())->bar()`. A `new` without an
- * argument list, such as `(new Foo)->bar()`, is left until PSR12.Classes.ClassInstantiation has added the `()`, as
- * PHP needs them.
+ * argument list, such as `(new Foo)->bar()`, is left until PSR12.Classes.ClassInstantiation has added the `()`, as PHP
+ * needs them.
  *
  * A keyword can come straight before the parentheses, as in `return(new Foo())->bar()`. The fix puts a space in their
  * place there, giving `return new Foo()->bar()`. `include` and `require` are keywords too, not functions, so the
@@ -40,8 +40,8 @@ use PHPCSUtils\Tokens\Collections;
  * even when there are no arguments passed to the constructor. PSR12.Classes.ClassInstantiation checks that, but it
  * stops at the first `(` after `new`, and takes it for the argument list. In `new (className())`, the parentheses hold
  * the expression that gives the class, and there's no argument list, so it passes. This sniff reports it, as
- * MissingParentheses, an error. It only looks at a `new` followed by `(`, and leaves every other form to the
- * PSR-12 sniff. SlevomatCodingStandard.ControlStructures.NewWithParentheses reports it too, but its fix turns
+ * MissingParentheses, an error. It only looks at a `new` followed by `(`, and leaves every other form to the PSR-12
+ * sniff. SlevomatCodingStandard.ControlStructures.NewWithParentheses reports it too, but its fix turns
  * `new Foo instanceof Bar` into `new Foo instanceof Bar()`, which PHP rejects.
  */
 class ClassInstantiationParenthesesSniff implements Sniff
