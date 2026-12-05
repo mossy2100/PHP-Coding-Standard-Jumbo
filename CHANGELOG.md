@@ -15,8 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - `TooLongForOneLine`, a warning: a docblock on one line too long for `maxLineLength` goes over three lines.
   - `TagLineTooLong`, a warning: a tag's description too long for its line is wrapped onto the next lines, not indented
     further. Only tags whose layout is known are wrapped, such as `@param`, `@return`, and `@see`.
-  - `Refill`: where a line ends in a lower-case letter, `,`, or `-`, and the next starts with a lower-case letter, as
-    many words move up as fit, in the summary, the description, and tags' descriptions. Code blocks are left alone.
+  - `Refill`: where a line ends in a lower-case letter or `,`, and the next is `*`, one space, and a letter, in either
+    case, as many words move up as fit, in the summary, the description, and tags' descriptions. Code blocks are left
+    alone.
 - **An `@throws` for each exception a function throws, in Jumbo (breaking).**
   `Squiz.Commenting.FunctionCommentThrowTag`'s `Missing` code reports a function that throws an exception with `throw
   new`, or rethrows one it catches, with no `@throws` tag for it. Its `WrongNumber` code isn't used, so an exception

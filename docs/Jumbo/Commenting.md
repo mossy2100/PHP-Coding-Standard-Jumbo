@@ -572,10 +572,11 @@ without the indent its lines share.
   declaration's already is, and one with no tag in a function's body becomes a block comment instead.
 - **A tag's description too long for its line** is wrapped onto the next lines, not indented further, breaking at the
   last space that fits. The tag, its type and variable, and the description's first word stay on the tag's line.
-- **Text broken before its line is full** is refilled: where a line ends in a lower-case letter, `,`, or `-`, and the
-  next starts with a lower-case letter, as many words move up as fit, and a line left empty is removed. This applies to
-  the summary, the description, and a tag's description. A line ending in `.`, `:` or `;`, or a next line starting with
-  a capital, `@`, a digit, or a space, isn't joined.
+- **Text broken before its line is full** is refilled: where a line ends in a lower-case letter or `,`, and the next is
+  `*`, one space, and a letter, in either case, as many words move up as fit, and a line left empty is removed. This
+  applies to the summary, the description, and a tag's description. A line ending in anything else, such as `.`, `:`,
+  or `-`, which may split a hyphenated word, or a next line starting with anything else, such as `@`, a digit, or a
+  second space, isn't joined.
 - **Left as they are:** lines in a fenced code block or a `{ ... }` block, a backtick span (one word, however many
   spaces it holds), and the summary and description when too long, which `Jumbo.Files.LineLength` reports.
 

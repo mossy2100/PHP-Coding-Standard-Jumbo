@@ -37,8 +37,8 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * - A docblock on one line that doesn't fit within maxLineLength is put over several lines. Then a tag's description
  *   that doesn't fit is wrapped onto the next lines, not indented further, for the tags whose layout is known. A
  *   warning, as line lengths are soft.
- * - Text broken before its line is full is refilled: where a line ends in a lower-case letter, `,` or `-`, and the next
- *   starts with a lower-case letter, as many words move up as fit. See DocBlockReflowHelper.
+ * - Text broken before its line is full is refilled: where a line ends in a lower-case letter or `,`, and the next is
+ *   `*`, one space and a letter, in either case, as many words move up as fit. See DocBlockReflowHelper.
  *
  * Each pass fixes one problem in a docblock, as the fixes rewrite its lines. The rest are fixed in the passes after.
  */

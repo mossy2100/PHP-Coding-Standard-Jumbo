@@ -11,9 +11,9 @@ namespace Jumbo\Helpers;
  * - **Wrap:** a line of a tag's description too long for the line length is broken at its last space that leaves the
  *   line short enough, and the rest goes on the next line, not indented further. The tag, its type and name, and the
  *   description's first word stay on the tag's line. Summary and description text is never wrapped.
- * - **Refill:** where a line ends in a lower-case letter, `,` or `-`, and the next starts with a lower-case letter, as
- *   many words move up as fit, and a line left empty is removed. This applies to the summary, the description and a
- *   tag's description.
+ * - **Refill:** where a line ends in a lower-case letter or `,`, and the next is `*`, one space and a letter, in either
+ *   case, as many words move up as fit, and a line left empty is removed. This applies to the summary, the description
+ *   and a tag's description. A line ending in `-` isn't joined, as it may split a hyphenated word.
  *
  * Words are split at spaces, and a backtick span such as `` `a b` `` is one word. Lines in a fenced code block or a
  * `{ ... }` block, lines starting with a space, and tags whose layout isn't known, such as `@method` or
@@ -270,7 +270,7 @@ class DocBlockReflowHelper
 
         $line = $content[$index];
         $next = $content[$index + 1];
-        if (preg_match('/[\p{Ll},-]$/u', $line) !== 1 || preg_match('/^\p{Ll}/u', $next) !== 1) {
+        if (preg_match('/[\p{Ll},]$/u', $line) !== 1 || preg_match('/^\p{L}/u', $next) !== 1) {
             return false;
         }
 

@@ -12,7 +12,7 @@ $counts = [];
  *
  * Text ending in a full stop.
  * then a lower-case line, never joined.
- * A line starting with a capital: too.
+ * A line ending in a colon is a break too:
  *
  * @param int $a Abcdefghijklmnopqrstuvwxyz
  * @param string $countsReadFromTheCacheByName
@@ -61,4 +61,20 @@ function fourth(array $counts): int
 {
     /** A docblock with no tag, in a body, stays on one line. */
     return 0;
+}
+
+/**
+ * Reads the
+ * Cache class, then the counts.
+ */
+function fifth(): void
+{
+}
+
+/**
+ * Reads the
+ *  Cache, never joined after a second space.
+ */
+function sixth(): void
+{
 }
