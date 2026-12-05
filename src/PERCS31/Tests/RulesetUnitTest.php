@@ -573,7 +573,7 @@ class RulesetUnitTest extends TestCase
 
     /**
      * Test that a line over 120 characters is a warning, not an error, and that the warning over 80 characters is
-     * hidden by default, and shown at severity 4.
+     * hidden by default, and shown at severity 4, for a comment too, however long its last word.
      */
     public function testLineLengthLimitsAreWarnings(): void
     {
@@ -585,12 +585,10 @@ class RulesetUnitTest extends TestCase
         $this->assertMatchesRegularExpression('/:16:\d+: warning - .*LineLength\.MaxExceeded/', $default['output']);
         $this->assertStringNotContainsString(' error - ', $default['output']);
         $this->assertStringNotContainsString('LineLength.TooLong', $default['output']);
-        foreach ([9, 10, 11] as $line) {
+        foreach ([9, 10, 11, 12] as $line) {
             $pattern = "/:{$line}:\\d+: warning - .*LineLength\\.TooLong/";
             $this->assertMatchesRegularExpression($pattern, $severity4['output']);
         }
-
-        $this->assertStringNotContainsString(':12:', $severity4['output'], 'An unbreakable comment is exempt.');
     }
 
     /**

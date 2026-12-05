@@ -506,8 +506,11 @@ The 120-character rule is a MUST that only requires a soft limit. The 80-charact
 
 - A line over 120 characters is a severity 5 warning. There's no hard limit.
 - A line over 80 characters is a severity 4 warning, hidden by default.
+- A comment counts as code, even one whose last word, such as a URL, can't be broken. A `phpcs:` annotation on a line
+  of its own doesn't count.
 
 **Why:** A soft limit is a warning by definition. The 80-character SHOULD is kept, but out of sight unless asked for.
+Section 2.3 makes no exception for comments; a line that can't be shortened can take a `phpcs:ignore`.
 See [Changing the Line Length](../../README.md#changing-the-line-length) to change the limit.
 
 ---

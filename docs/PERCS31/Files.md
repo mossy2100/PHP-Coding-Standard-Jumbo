@@ -416,6 +416,11 @@ vendor/bin/phpcs --warning-severity=4
 The sniff has one warning limit and one error limit, so 80 is its `lineLimit`, and 120 its `maxLineLength`, and PERCS31
 turns that limit's error into a warning.
 
+**Comments.** A comment line is checked like code. The Generic sniff skips a line holding only a comment whose last word
+wouldn't fit on a line of its own, such as a long URL, which also let every long one-line docblock through, as its last
+word is the `*/`. This sniff doesn't. A `phpcs:` annotation on a line of its own is still skipped. For a line that
+can't be shortened, add a `phpcs:ignore`.
+
 **Good:**
 
 ```php

@@ -60,6 +60,8 @@ class DocBlockUnitTest extends AbstractSniffTestCase
             // Code: <code> tags, @code and @endcode, an untagged fence, @example tags followed by code, one with a
             // blank line in its indented code, one whose code isn't indented, and one in the description.
             'DocBlockUnitTest.3.inc' => [22 => 1, 31 => 1, 40 => 1, 49 => 1, 62 => 1, 75 => 1, 85 => 1],
+            // Refill, and a docblock with no tag in a body, left to TextOnlyInBody however long it is.
+            'DocBlockUnitTest.4.inc' => [45 => 1, 62 => 1],
             default => [],
         };
     }
@@ -67,10 +69,16 @@ class DocBlockUnitTest extends AbstractSniffTestCase
     /**
      * Returns the lines where warnings should occur.
      *
+     * @param string $testFile The name of the test file.
      * @return array<int, int> Line number => warning count.
      */
-    protected function getWarningList(): array
+    protected function getWarningList(string $testFile = ''): array
     {
-        return [];
+        return match ($testFile) {
+            // A one-line docblock too long for its line, and tags' descriptions wrapped, with a backtick span kept
+            // whole, and the line after a wrap refilled.
+            'DocBlockUnitTest.4.inc' => [41 => 1, 55 => 1, 56 => 1, 57 => 1],
+            default => [],
+        };
     }
 }

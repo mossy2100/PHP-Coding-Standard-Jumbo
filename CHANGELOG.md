@@ -10,6 +10,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **Long docblock lines wrapped, and broken text refilled, in Jumbo (breaking).** `Jumbo.Commenting.DocBlock` has three
+  new codes, all fixable:
+  - `TooLongForOneLine`, a warning: a docblock on one line too long for `maxLineLength` goes over three lines.
+  - `TagLineTooLong`, a warning: a tag's description too long for its line is wrapped onto the next lines, not indented
+    further. Only tags whose layout is known are wrapped, such as `@param`, `@return`, and `@see`.
+  - `Refill`: where a line ends in a lower-case letter, `,`, or `-`, and the next starts with a lower-case letter, as
+    many words move up as fit, in the summary, the description, and tags' descriptions. Code blocks are left alone.
 - **An `@throws` for each exception a function throws, in Jumbo (breaking).**
   `Squiz.Commenting.FunctionCommentThrowTag`'s `Missing` code reports a function that throws an exception with `throw
   new`, or rethrows one it catches, with no `@throws` tag for it. Its `WrongNumber` code isn't used, so an exception
@@ -1183,6 +1190,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `&&` or `||` however long the line.
 
 ### Fixed
+
+- **`Jumbo.Files.LineLength` skipped long comments.** The Generic sniff it extends skips a line holding only a comment
+  whose last word wouldn't fit on a line of its own, meant for a long URL, so no long one-line docblock was reported, as
+  its last word is the `*/`. Every long comment line is now reported, as code is, so files may get new reports. A
+  `phpcs:` annotation on a line of its own is still skipped.
 
 - **`Jumbo.Classes.ConstantSpacing` reported nothing (breaking).** The Jumbo ruleset excluded its only code, so two
   class constants with no blank line between them passed, where two properties or enum cases are reported. It now

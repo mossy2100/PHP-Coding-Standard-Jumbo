@@ -566,6 +566,74 @@ without the indent its lines share.
 - The fence is tagged `json`, `xml`, or `html` when the code is certainly that, and `php` otherwise.
 - Code marked only by its indent isn't checked.
 
+### Long Lines and Refilling
+
+- **A docblock on one line too long for `maxLineLength`** goes over three lines: `/**`, the text, and `*/`. A
+  declaration's already is, and one with no tag in a function's body becomes a block comment instead.
+- **A tag's description too long for its line** is wrapped onto the next lines, not indented further, breaking at the
+  last space that fits. The tag, its type and variable, and the description's first word stay on the tag's line.
+- **Text broken before its line is full** is refilled: where a line ends in a lower-case letter, `,`, or `-`, and the
+  next starts with a lower-case letter, as many words move up as fit, and a line left empty is removed. This applies to
+  the summary, the description, and a tag's description. A line ending in `.`, `:` or `;`, or a next line starting with
+  a capital, `@`, a digit, or a space, isn't joined.
+- **Left as they are:** lines in a fenced code block or a `{ ... }` block, a backtick span (one word, however many
+  spaces it holds), and the summary and description when too long, which `Jumbo.Files.LineLength` reports.
+
+Only tags whose layout is known are wrapped and refilled:
+
+| Tag                                                                | The description starts after           |
+| ------------------------------------------------------------------ | -------------------------------------- |
+| `@param`, `@var`, `@property`, `@property-read`, `@property-write` | The type and the variable, if any      |
+| `@return`, `@throws`                                               | The type                               |
+| `@see`, `@link`, `@uses`, `@used-by`                               | The first word                         |
+| `@since`, `@deprecated`, `@version`                                | The version, if it starts with a digit |
+| `@todo`, `@fixme`, `@internal`                                     | The tag                                |
+
+The `phpstan-` and `psalm-` forms of the first row and of `@return` count too. Any other tag, such as `@method`,
+`@template`, or `@phpstan-type`, is left whole, as a break could make it invalid.
+
+**Good,** with `maxLineLength` set to 40:
+
+```php
+/**
+ * Reads the counts from the cache, or
+ * loads them.
+ *
+ * @param int $limit The most counts to
+ * read.
+ * @return list<int> The counts.
+ */
+function readCounts(int $limit): array
+{
+    /**
+     * @var array<string, int> $map The
+     * map of names.
+     */
+    $map = [];
+
+    return [];
+}
+```
+
+**Bad:**
+
+```php
+/**
+ * Reads the counts
+ * from the cache, or loads them.
+ *
+ * @param int $limit The most counts to read.
+ * @return list<int> The counts.
+ */
+function readCounts(int $limit): array
+{
+    /** @var array<string, int> $map The map of names. */
+    $map = [];
+
+    return [];
+}
+```
+
 **Good:**
 
 ```php
@@ -628,12 +696,15 @@ final class Indenter
 - `VarBeforeSummary`: a property's or constant's docblock that starts with `@var`. Fixed if it has a description.
 - `CodeBlock`: a code example that isn't a fenced block.
 - `UntaggedFence`: a fenced code block with no language. Not fixed.
+- `TooLongForOneLine`: a warning for a docblock on one line too long for `maxLineLength`, other than a declaration's.
+- `TagLineTooLong`: a warning for a tag's description too long for its line.
+- `Refill`: text broken before its line is full.
 
 **Settings:**
 
-| Property        | Default | Description                                      |
-| --------------- | ------- | ------------------------------------------------ |
-| `maxLineLength` | `120`   | The longest line a docblock on one line may make |
+| Property        | Default | Description                               |
+| --------------- | ------- | ----------------------------------------- |
+| `maxLineLength` | `120`   | The line length a docblock's lines fit in |
 
 ---
 

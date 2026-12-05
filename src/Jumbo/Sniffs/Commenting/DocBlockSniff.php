@@ -6,6 +6,7 @@ namespace Jumbo\Sniffs\Commenting;
 
 use Jumbo\Helpers\CodeBlockHelper;
 use Jumbo\Helpers\DocBlockHelper;
+use Jumbo\Helpers\DocBlockReflowHelper;
 use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
@@ -13,8 +14,8 @@ use PHP_CodeSniffer\Sniffs\Sniff;
 /**
  * Checks the layout and text of a docblock, apart from its tags.
  *
- * PER Coding Style 3.1 has no rule for docblocks, so this is an extra rule. A declaration is a class, interface,
- * trait, enum, function, method, property, constant or enum case.
+ * PER Coding Style 3.1 has no rule for docblocks, so this is an extra rule. A declaration is a class, interface, trait,
+ * enum, function, method, property, constant or enum case.
  *
  * - A declaration's docblock, and the file docblock, are over several lines. A docblock holding only one tag, before
  *   a statement that isn't a declaration, is on one line if it fits.
@@ -33,6 +34,11 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  *   with no inline tag. A summary isn't fixed, as one that breaks this was often never written.
  * - A property's or constant's docblock starts with its summary, not an `@var` tag.
  * - A code example is a fenced block, tagged with its language.
+ * - A docblock on one line that doesn't fit within maxLineLength is put over several lines. Then a tag's description
+ *   that doesn't fit is wrapped onto the next lines, not indented further, for the tags whose layout is known. A
+ *   warning, as line lengths are soft.
+ * - Text broken before its line is full is refilled: where a line ends in a lower-case letter, `,` or `-`, and the next
+ *   starts with a lower-case letter, as many words move up as fit. See DocBlockReflowHelper.
  *
  * Each pass fixes one problem in a docblock, as the fixes rewrite its lines. The rest are fixed in the passes after.
  */
@@ -57,6 +63,9 @@ class DocBlockSniff implements Sniff
     public const string CODE_VAR_BEFORE_SUMMARY = 'VarBeforeSummary';
     public const string CODE_CODE_BLOCK = 'CodeBlock';
     public const string CODE_UNTAGGED_FENCE = 'UntaggedFence';
+    public const string CODE_TOO_LONG_FOR_ONE_LINE = 'TooLongForOneLine';
+    public const string CODE_TAG_LINE_TOO_LONG = 'TagLineTooLong';
+    public const string CODE_REFILL = 'Refill';
 
     /**
      * The kinds of declaration, from DocBlockHelper::findKindAfter().
@@ -64,7 +73,7 @@ class DocBlockSniff implements Sniff
     private const array DECLARATIONS = ['function', 'structure', 'constant', 'property', 'case'];
 
     /**
-     * The line length a one-line docblock must fit in.
+     * The line length a docblock's lines must fit in.
      */
     public int $maxLineLength = 120;
 
@@ -123,13 +132,15 @@ class DocBlockSniff implements Sniff
         if ($tokens[$stackPtr]['line'] !== $tokens[$closer]['line']) {
             $this->checkSpacingBeforeTags($phpcsFile, $stackPtr, $closer);
             $this->checkCode($phpcsFile, $stackPtr, $closer);
+            $this->checkReflow($phpcsFile, $stackPtr, $closer);
         }
     }
 
     #region One-line docblocks
 
     /**
-     * Check a docblock on one line: no `*` besides its markers, and a declaration's or the file's split over lines.
+     * Check a docblock on one line: no `*` besides its markers, and a declaration's or the file's, or one too long for
+     * its line, split over lines.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the docblock's `/**`.
@@ -163,18 +174,27 @@ class DocBlockSniff implements Sniff
             }
         }
 
-        if (!$isDeclaration) {
-            return;
+        if ($isDeclaration) {
+            $error = 'A declaration\'s docblock, and the file docblock, must be over several lines';
+            $isFix = $this->report($phpcsFile, $opener, $error, self::CODE_MULTI_LINE);
+        } else {
+            // A docblock with no tag in a function's body is left to TextOnlyInBody, which makes it a block comment.
+            $isTooLong = $tokens[$closer]['column'] + 1 > $this->maxLineLength;
+            if (!$isTooLong || self::isTextOnlyInBody($phpcsFile, $opener, $closer)) {
+                return;
+            }
+
+            $warning
+                = 'A one-line docblock that doesn\'t fit within %s characters should be written over several lines';
+            $data = [$this->maxLineLength];
+            $isFix = $this->report($phpcsFile, $opener, $warning, self::CODE_TOO_LONG_FOR_ONE_LINE, $data, true);
         }
 
-        $error = 'A declaration\'s docblock, and the file docblock, must be over several lines';
-        if (!$this->report($phpcsFile, $opener, $error, self::CODE_MULTI_LINE)) {
-            return;
+        if ($isFix) {
+            $text = trim(substr($phpcsFile->getTokensAsString($opener, $closer - $opener + 1), 3, -2));
+            $indent = str_repeat(' ', $tokens[$opener]['column'] - 1);
+            self::replaceDocBlock($phpcsFile, $opener, $closer, "/**\n{$indent} * {$text}\n{$indent} */");
         }
-
-        $text = trim(substr($phpcsFile->getTokensAsString($opener, $closer - $opener + 1), 3, -2));
-        $indent = str_repeat(' ', $tokens[$opener]['column'] - 1);
-        self::replaceDocBlock($phpcsFile, $opener, $closer, "/**\n{$indent} * {$text}\n{$indent} */");
     }
 
     #endregion
@@ -280,8 +300,8 @@ class DocBlockSniff implements Sniff
     }
 
     /**
-     * Report a line without exactly one space after its `*`: a tag's line, and the first line of the summary and of
-     * the description. Lines in a `{ ... }` block or a fenced code block aren't checked.
+     * Report a line without exactly one space after its `*`: a tag's line, and the first line of the summary and of the
+     * description. Lines in a `{ ... }` block or a fenced code block aren't checked.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the docblock's `/**`.
@@ -348,10 +368,30 @@ class DocBlockSniff implements Sniff
      */
     private function checkTextOnlyInBody(File $phpcsFile, int $opener, int $closer): void
     {
+        if (!self::isTextOnlyInBody($phpcsFile, $opener, $closer)) {
+            return;
+        }
+
+        $error = 'A docblock with no tag inside a function\'s body documents nothing, so it must be a block comment';
+        if ($this->report($phpcsFile, $opener, $error, self::CODE_TEXT_ONLY_IN_BODY)) {
+            $phpcsFile->fixer->replaceToken($opener, '/*');
+        }
+    }
+
+    /**
+     * Check whether a docblock has no tag and is inside a function's body, where it documents nothing.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @param int $closer The position of its `*\/`.
+     * @return bool True if it is.
+     */
+    private static function isTextOnlyInBody(File $phpcsFile, int $opener, int $closer): bool
+    {
         $tokens = $phpcsFile->getTokens();
         foreach (array_slice($tokens[$opener]['comment_tags'], 0) as $tag) {
             if (preg_match('/^@[A-Za-z]/', $tokens[$tag]['content']) === 1) {
-                return;
+                return false;
             }
         }
 
@@ -371,14 +411,7 @@ class DocBlockSniff implements Sniff
             $isInBody = $isInBody || ($opener > $hookOpener && $closer < $hookCloser);
         }
 
-        if (!$isInBody) {
-            return;
-        }
-
-        $error = 'A docblock with no tag inside a function\'s body documents nothing, so it must be a block comment';
-        if ($this->report($phpcsFile, $opener, $error, self::CODE_TEXT_ONLY_IN_BODY)) {
-            $phpcsFile->fixer->replaceToken($opener, '/*');
-        }
+        return $isInBody;
     }
 
     /**
@@ -567,8 +600,8 @@ class DocBlockSniff implements Sniff
     #region The summary and description
 
     /**
-     * Check a declaration's or the file's docblock for a summary, and its form, and a property's or
-     * constant's docblock that starts with an `@var` tag.
+     * Check a declaration's or the file's docblock for a summary, and its form, and a property's or constant's docblock
+     * that starts with an `@var` tag.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the docblock's `/**`.
@@ -833,6 +866,57 @@ class DocBlockSniff implements Sniff
     #region Reading and writing docblocks
 
     /**
+     * Report a tag's line that doesn't fit, and text broken before its line is full, and wrap and refill them. A
+     * docblock with text on its `/**` or `*\/` line is left to the layout checks first.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @param int $closer The position of its `*\/`.
+     */
+    private function checkReflow(File $phpcsFile, int $opener, int $closer): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $first = $phpcsFile->findNext(T_DOC_COMMENT_WHITESPACE, ($opener + 1), $closer, true);
+        $last = $phpcsFile->findPrevious([T_DOC_COMMENT_WHITESPACE, T_DOC_COMMENT_STAR], ($closer - 1), $opener, true);
+        if (
+            ($first !== false && $tokens[$first]['line'] === $tokens[$opener]['line'])
+            || ($last !== false && $last !== $opener && $tokens[$last]['line'] === $tokens[$closer]['line'])
+        ) {
+            return;
+        }
+
+        $width = $this->maxLineLength - ($tokens[$opener]['column'] - 1) - 3;
+        $reflow = DocBlockReflowHelper::reflow(self::readContent($phpcsFile, $opener, $closer), $width);
+        $lineStarts = [];
+        for ($i = $opener; $i <= $closer; $i++) {
+            if ($tokens[$i]['code'] !== T_DOC_COMMENT_WHITESPACE) {
+                $lineStarts[$tokens[$i]['line']] ??= $i;
+            }
+        }
+
+        $data = [$this->maxLineLength];
+        $isFix = false;
+        foreach ($reflow['wrap'] as $index) {
+            $pointer = $lineStarts[$tokens[$opener]['line'] + 1 + $index];
+            $warning = 'A tag\'s description that doesn\'t fit within %s characters should be wrapped onto the next '
+                . 'lines, not indented further';
+            $isFix = $this->report($phpcsFile, $pointer, $warning, self::CODE_TAG_LINE_TOO_LONG, $data, true) || $isFix;
+        }
+
+        foreach ($reflow['refill'] as $index) {
+            $pointer = $lineStarts[$tokens[$opener]['line'] + 1 + $index];
+            $error = 'Docblock text broken before the line is full must be refilled, with as many words on each line '
+                . 'as fit within %s characters';
+            $isFix = $this->report($phpcsFile, $pointer, $error, self::CODE_REFILL, $data) || $isFix;
+        }
+
+        if ($isFix) {
+            $indent = str_repeat(' ', $tokens[$opener]['column'] - 1);
+            self::replaceDocBlock($phpcsFile, $opener, $closer, self::buildDocBlock($indent, $reflow['content']));
+        }
+    }
+
+    /**
      * Report a fixable problem, and say whether to fix it now: only the first problem in a docblock is fixed in a pass.
      *
      * @param File $phpcsFile The file being scanned.
@@ -840,11 +924,20 @@ class DocBlockSniff implements Sniff
      * @param string $error The message.
      * @param string $code The code.
      * @param list<int|string> $data The message's data.
+     * @param bool $isWarning Whether it's a warning, not an error.
      * @return bool True if it's to be fixed now.
      */
-    private function report(File $phpcsFile, int $pointer, string $error, string $code, array $data = []): bool
-    {
-        $isFix = $phpcsFile->addFixableError($error, $pointer, $code, $data);
+    private function report(
+        File $phpcsFile,
+        int $pointer,
+        string $error,
+        string $code,
+        array $data = [],
+        bool $isWarning = false,
+    ): bool {
+        $isFix = $isWarning
+            ? $phpcsFile->addFixableWarning($error, $pointer, $code, $data)
+            : $phpcsFile->addFixableError($error, $pointer, $code, $data);
         if (!$isFix || $this->hasFixed) {
             return false;
         }

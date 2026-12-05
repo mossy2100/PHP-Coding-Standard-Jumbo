@@ -24,6 +24,11 @@ class LineLengthUnitTest extends AbstractSniffTestCase
         return [
             // Over maxLineLength, 120 by default.
             11 => 1,
+            // A comment, however long its last word.
+            15 => 1,
+            18 => 1,
+            21 => 1,
+            24 => 1,
         ];
     }
 
@@ -38,6 +43,11 @@ class LineLengthUnitTest extends AbstractSniffTestCase
             // Over lineLimit, 80 by default, and within maxLineLength.
             7 => 1,
             8 => 1,
+            // A comment, however long its last word.
+            14 => 1,
+            17 => 1,
+            20 => 1,
+            30 => 1,
         ];
     }
 }
