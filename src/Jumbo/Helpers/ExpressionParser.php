@@ -236,7 +236,8 @@ class ExpressionParser
     }
 
     /**
-     * Parse an arrow function, as a pair: its signature, which must be on one line, is the key, and its body the value.
+     * Parse an arrow function, as a pair: its signature is the key, and its body the value. A signature split over
+     * lines is a body, whose last line the `=>` can follow.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $start The position of the expression's first token.
@@ -265,11 +266,21 @@ class ExpressionParser
         }
 
         $body = $bodyStart === false ? null : self::parse($phpcsFile, $bodyStart, $end);
-        if ($body === null || str_contains($signature, "\n")) {
+        if ($body === null) {
             return null;
         }
 
-        $key = new ExpressionNode(ExpressionNode::OPERAND, $start, $signatureEnd, mb_strlen($signature));
+        $lines = explode("\n", $signature);
+        $key = count($lines) === 1
+            ? new ExpressionNode(ExpressionNode::OPERAND, $start, $signatureEnd, mb_strlen($signature))
+            : new ExpressionNode(
+                kind: ExpressionNode::BODY,
+                start: $start,
+                end: $signatureEnd,
+                flatLength: ExpressionNode::BODY_LENGTH,
+                headLength: mb_strlen(rtrim($lines[0])),
+                tailLength: mb_strlen(trim($lines[count($lines) - 1])),
+            );
 
         return new ExpressionNode(
             ExpressionNode::LEVEL,
@@ -604,7 +615,8 @@ class ExpressionParser
      * @param File $phpcsFile The file being scanned.
      * @param int $start The position of the operand's first token.
      * @param int $end The position of its last token.
-     * @return ?ExpressionNode The body, or null if the operand isn't one, or its first line spans lines.
+     * @return ?ExpressionNode The body, or null if the operand isn't one, or its first line breaks anywhere but in a
+     * closure's signature.
      */
     private static function parseBody(File $phpcsFile, int $start, int $end): ?ExpressionNode
     {
@@ -625,9 +637,18 @@ class ExpressionParser
             return null;
         }
 
+        // A closure's signature may be split, and its first line is up to its first line break.
         $head = $phpcsFile->getTokensAsString($start, ($opener - $start + 1));
+        $parameters = $tokens[$keyword]['parenthesis_opener'] ?? null;
         if (str_contains($head, "\n")) {
-            return null;
+            $break = strpos($head, "\n");
+            $beforeSignature
+                = is_int($parameters) ? $phpcsFile->getTokensAsString($start, ($parameters - $start)) : "\n";
+            if ($tokens[$keyword]['code'] !== T_CLOSURE || str_contains($beforeSignature, "\n")) {
+                return null;
+            }
+
+            $head = rtrim(substr($head, 0, (int) $break));
         }
 
         return new ExpressionNode(

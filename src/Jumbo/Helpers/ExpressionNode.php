@@ -24,7 +24,9 @@ use PHP_CodeSniffer\Files\File;
  * - A chain: an object and two or more links after `->` or `?->`, such as `$query->where($a)->get()`, whose children
  *   are the object and the links, and whose operators are the arrows.
  * - A body: a closure, `match` or anonymous class, which always spans lines. Its body isn't laid out here; only where
- *   it starts, after its first line up to the `{`, which must be on one line.
+ *   it starts, after its first line, up to the `{` or the first line break in a closure's signature, and where it
+ *   ends, its `}`. An arrow function's signature split over lines, its key, is one too, ending with its `)` or return
+ *   type.
  */
 readonly class ExpressionNode
 {
@@ -75,7 +77,10 @@ readonly class ExpressionNode
      * @param list<int> $separators The positions of a call's or list's commas, one between each pair of children.
      * @param ?int $trailingComma The position of a call's or list's comma after its last child, if it has one.
      * @param bool $isArray Whether a call is an array's values, which are always split one per line, never hugging.
-     * @param int $headLength The length of a body's first line, up to and including its `{`.
+     * @param int $headLength The length of a body's first line, up to and including its `{`, or up to the first line
+     * break in a split signature.
+     * @param int $tailLength The length of a body's last line, after its indent: its `}`, or the last line of a split
+     * signature.
      * @param bool $isMatch Whether a body is a `match`, which can be hugged, unlike a closure or anonymous class.
      * @param array<int, string> $calleeGaps The whitespace before a call's opening bracket that spans lines, by
      * position, with what it becomes on one line, as in `new` then `Foo()`.
@@ -93,6 +98,7 @@ readonly class ExpressionNode
         public ?int $trailingComma = null,
         public bool $isArray = false,
         public int $headLength = 0,
+        public int $tailLength = 1,
         public bool $isMatch = false,
         public array $calleeGaps = [],
     ) {}

@@ -370,8 +370,9 @@ A `match` arm with several conditions is a pair too, with its conditions as the 
 go one per line, level with the first, with a trailing comma, and `=>` goes on a line of its own. Split conditions that
 fit on one line are joined, without the trailing comma. There's never a line break after a `=>`.
 
-An arrow function is a pair too, with its signature as the key, which must be on one line. As an argument, it's an
-ordinary one: never hugged, so a call holding one is chopped down when it doesn't fit.
+An arrow function is a pair too, with its signature as the key. A signature split over lines ends with its `)` or
+return type, as in `): int`, and `=> body` goes on that line if it fits, and otherwise as for any pair. As an argument,
+an arrow function is an ordinary one: never hugged, so a call holding one is chopped down when it doesn't fit.
 
 Nested arrow functions, as in `fn($a) => fn($b) => $a + $b`, break before the fewest `=>` that let every line fit with
 the body on one line, the outer arrows first on a tie. Each `=>` that breaks starts a line indented once past the line
@@ -382,13 +383,16 @@ before it. If no such layout fits, every `=>` breaks, and the body is split in i
 These are left alone. In Jumbo, [`Jumbo.Formatting.RequireSingleLineStatement`](../Jumbo/Formatting.md#jumboformattingrequiresinglelinestatement) still checks the first.
 
 - An expression with a comment, a heredoc or nowdoc, a multi-line string, or a line break inside an operand it doesn't
-  read, such as `$a` then `->b` on the next line, or an arrow function's signature split over lines.
+  read, such as `$a` then `->b` on the next line.
 - A `case` condition.
 - An expression written on one line that's too long, unless it's a whole statement, a value after an assignment or
   `return`, a `key => value` pair that starts its line, a condition on its own line, or an argument or value on its own
   line in a call or array split over lines. Anywhere else, a split would clash with the layout around it.
 - A ternary with another inside it that isn't in brackets.
 - An expression with two or more attribute blocks before a closure, whose layout is [`AttributeLayout`](Attributes.md#jumboattributesattributelayout)'s.
+- An expression with a closure or arrow function whose signature, on one line, is too long for it. In Jumbo,
+  [`Jumbo.Functions.FunctionSignatureLayout`](../Jumbo/Functions.md#jumbofunctionsfunctionsignaturelayout) splits the
+  signature where it is, and the expression is laid out once it's split.
 
 ### String Expressions
 

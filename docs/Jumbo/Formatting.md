@@ -25,8 +25,7 @@ their own messages:
   array's brackets, a chain, or an `echo` list.
 - [`Jumbo.TypeHints.CompoundType`](../PERCS31/TypeHints.md#jumbotypehintscompoundtype) joins a split type.
 - `Generic.WhiteSpace.IncrementDecrementSpacing` reports a break beside `++` or `--`.
-- [`RequireSingleLineMethodSignature`](Classes.md#jumboclassesrequiresinglelinemethodsignature),
-  [`RequireSingleLineSignature`](Functions.md#jumbofunctionsrequiresinglelinesignature),
+- [`FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout),
   [`RequireSingleLineClassHeader`](Classes.md#jumboclassesrequiresinglelineclassheader), and
   [`HeaderLayout`](ControlStructures.md#jumbocontrolstructuresheaderlayout) join a signature, a class header, and a
   control structure's header.

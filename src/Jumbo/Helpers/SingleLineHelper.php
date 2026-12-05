@@ -66,7 +66,8 @@ class SingleLineHelper
      * resulting line fits.
      *
      * The whole resulting line must fit: the text before the opening bracket, the collapsed text, and the text after
-     * the closing bracket on its line. This means a fix can never create a line-length error.
+     * the closing bracket on its line, or as much of it as $afterLength says must stay there. This means a fix can
+     * never create a line-length error.
      *
      * If the line starts with the closer of an earlier multi-line array that will also be collapsed, this one is left
      * for the next fixer pass. Both would be fixed in the same pass, and the joined line could be too long.
@@ -75,10 +76,17 @@ class SingleLineHelper
      * @param int $openPtr The position of the opening bracket.
      * @param int $closePtr The position of the closing bracket.
      * @param int $maxLineLength The maximum line length.
+     * @param ?int $afterLength The length of the text that must stay after the closing bracket on its line, or null
+     * for all the text there now.
      * @return ?string The collapsed text, or null if it can't be collapsed or doesn't fit.
      */
-    public static function collapse(File $phpcsFile, int $openPtr, int $closePtr, int $maxLineLength): ?string
-    {
+    public static function collapse(
+        File $phpcsFile,
+        int $openPtr,
+        int $closePtr,
+        int $maxLineLength,
+        ?int $afterLength = null,
+    ): ?string {
         $tokens = $phpcsFile->getTokens();
 
         // Defer to the next pass if an earlier array on this line will be collapsed in this one.
@@ -93,23 +101,18 @@ class SingleLineHelper
             }
         }
 
+        if (self::hasBlocker($phpcsFile, $openPtr, $closePtr)) {
+            return null;
+        }
+
         $result = '';
         $lineLength = $tokens[$openPtr]['column'] - 1;
         $pendingSpace = false;
         for ($i = $openPtr; $i <= $closePtr; $i++) {
             $code = $tokens[$i]['code'];
-            if (in_array($code, self::BLOCKERS, true)) {
-                return null;
-            }
-
             if ($code === T_WHITESPACE) {
                 $pendingSpace = true;
                 continue;
-            }
-
-            // A line break inside any other token, such as a multi-line string, is part of the value.
-            if (str_contains($tokens[$i]['content'], "\n")) {
-                return null;
             }
 
             // Drop trailing commas.
@@ -142,13 +145,42 @@ class SingleLineHelper
         }
 
         // Add the text after the closing bracket on its line.
-        $after = '';
-        for ($i = $closePtr + 1; isset($tokens[$i]) && !str_contains($tokens[$i]['content'], "\n"); $i++) {
-            $after .= $tokens[$i]['content'];
+        if ($afterLength === null) {
+            $after = '';
+            for ($i = $closePtr + 1; isset($tokens[$i]) && !str_contains($tokens[$i]['content'], "\n"); $i++) {
+                $after .= $tokens[$i]['content'];
+            }
+            $afterLength = mb_strlen(rtrim($after));
         }
-        $lineLength += mb_strlen(rtrim($after));
+        $lineLength += $afterLength;
 
         return $lineLength <= $maxLineLength ? $result : null;
+    }
+
+    /**
+     * Check whether any token in a span stops it from being collapsed: a comment, a heredoc or nowdoc, a `{`, as of a
+     * closure or property hook, or a token with a line break in it, such as a multi-line string, whose line break is
+     * part of its value.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of the span's first token.
+     * @param int $end The position of its last token.
+     * @return bool True if any does.
+     */
+    public static function hasBlocker(File $phpcsFile, int $start, int $end): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        for ($i = $start; $i <= $end; $i++) {
+            $code = $tokens[$i]['code'];
+            if (
+                in_array($code, self::BLOCKERS, true)
+                || ($code !== T_WHITESPACE && str_contains($tokens[$i]['content'], "\n"))
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

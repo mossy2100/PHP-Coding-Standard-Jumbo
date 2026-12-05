@@ -29,6 +29,13 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
      */
     protected function getWarningList(string $testFile = ''): array
     {
+        if ($testFile === 'ExpressionFormatUnitTest.9.inc') {
+            // Split arrow function signatures, at a line length of 40: `=> body` on the next line when it fits after
+            // the signature, after it when it doesn't, too long for its own line, and nested. Then a closure with a
+            // split signature in a call, and one with no parameters in an assignment.
+            return [24 => 1, 29 => 1, 33 => 1, 39 => 1, 44 => 1, 51 => 1];
+        }
+
         if ($testFile === 'ExpressionFormatUnitTest.8.inc') {
             // With the indent set to 2: an assignment too long for 40 characters, split with its value indented 2.
             return [8 => 1];

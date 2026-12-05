@@ -274,12 +274,9 @@
 
     <!-- ====== FUNCTIONS AND CALLS (4.7) ====== -->
 
-    <!-- The Jumbo version of RequireMultiLineMethodSignature, which takes the line length as maxLineLength, as the other
-         sniffs that check or wrap long lines do -->
-    <rule ref="Jumbo.Classes.RequireMultiLineMethodSignature"/>
-    <!-- The Jumbo version of RequireSingleLineMethodSignature, which skips a method with a hook on a promoted
-         constructor parameter, as the parent's fix breaks it -->
-    <rule ref="Jumbo.Classes.RequireSingleLineMethodSignature"/>
+    <!-- A function, method, closure or arrow function signature on one line if it fits, and split if it doesn't. PER
+         allows either. -->
+    <rule ref="Jumbo.Functions.FunctionSignatureLayout"/>
     <rule ref="SlevomatCodingStandard.Functions.FunctionLength">
         <properties>
             <property name="maxLinesLength" value="100"/>
@@ -438,9 +435,8 @@
         </properties>
     </rule>
 
-    <!-- A split statement, function signature or class header on one line if it fits. PER allows the split. -->
+    <!-- A split statement or class header on one line if it fits. PER allows the split. -->
     <rule ref="Jumbo.Formatting.RequireSingleLineStatement"/>
-    <rule ref="Jumbo.Functions.RequireSingleLineSignature"/>
     <rule ref="Jumbo.Classes.RequireSingleLineClassHeader"/>
 
     <!-- ====== OPERATORS (6) ====== -->

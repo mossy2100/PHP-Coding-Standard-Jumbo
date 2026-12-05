@@ -8,6 +8,7 @@ use Jumbo\Helpers\ExpressionHelper;
 use Jumbo\Helpers\ExpressionNode;
 use Jumbo\Helpers\ExpressionParser;
 use Jumbo\Helpers\FixerHelper;
+use Jumbo\Helpers\FunctionSignatureHelper;
 use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\OperatorHelper;
 use Jumbo\Helpers\StringHelper;
@@ -39,8 +40,9 @@ use PHP_CodeSniffer\Util\Tokens;
  * - A key too long for its line is split, and the `=>` or `=` starts a line of its own.
  * - A value that fits on a line of its own goes there, after a break before the `=>` or `=`, indented once.
  * - Otherwise, the value stays after the key, and is split at its own operators, as a call or array, or as a string.
- * There's never a line break after a `=>` or `=`. Calls and arrays, chains, ternaries, nested arrow functions, and
- * `match` arms with several conditions have layouts of their own, described in the docs.
+ * There's never a line break after a `=>` or `=`. An arrow function's signature split over lines ends at its last line,
+ * as in `): int`, which the `=>` follows if the body fits there. Calls and arrays, chains, ternaries, nested arrow
+ * functions, and `match` arms with several conditions have layouts of their own, described in the docs.
  *
  * An expression fits on its line if its own text, and any punctuation straight after it, such as a `;`, `,`, or `)`,
  * fit within the line length. What follows that, such as an array value after its key or a comment, has a place of
@@ -49,10 +51,12 @@ use PHP_CodeSniffer\Util\Tokens;
  * An expression ends at anything that isn't part of it: a `;`, `,`, any other `=>`, an assignment that isn't a whole
  * `$target = $value`, or the brackets of a call, array or control structure. Each argument of a call is its own
  * expression. The sniff skips an expression with a comment, a heredoc, a nowdoc, a multi-line string, or a line break
- * inside an operand it doesn't read, such as `$a` then `->b` on the next line. It also skips a `case` condition. It
- * never splits an expression written on one line that's too long, unless it's a whole statement, a value after
- * `return` or the like, a `key => value` pair that starts its line, or a control structure's condition on its own
- * line, where a split can't clash with the layout of the code around it.
+ * inside an operand it doesn't read, such as `$a` then `->b` on the next line. It also skips a `case` condition, and an
+ * expression with a closure or arrow function whose signature, on one line, is too long for it, as
+ * Jumbo.Functions.FunctionSignatureLayout splits that where it is. It never splits an expression written on one line
+ * that's too long, unless it's a whole statement, a value after `return` or the like, a `key => value` pair that starts
+ * its line, or a control structure's condition on its own line, where a split can't clash with the layout of the code
+ * around it.
  *
  * It covers every binary operator except `and`, `or` and `xor`, which bind more loosely than assignment. It only
  * decides where the lines break. An operator at the end of a line counts as a break at it, and
@@ -226,12 +230,14 @@ class ExpressionFormatSniff implements Sniff
         }
 
         // On PHP 8.4, a pipe operator is read as `|` and `>`, so an expression with one can't be laid out. Nor is one
-        // with two or more attribute blocks before a closure, whose layout is Jumbo.Attributes.AttributeLayout's.
+        // with two or more attribute blocks before a closure, whose layout is Jumbo.Attributes.AttributeLayout's, or
+        // with a closure or arrow function whose signature is too long for its line, which is split where it is first.
         $region = ExpressionHelper::findOutermostExpression($phpcsFile, $stackPtr, $this->strict);
         if (
             $region === null || isset($this->checked[$region[0]])
             || OperatorHelper::hasSplitPipe($phpcsFile, $region[0], $region[1])
             || self::hasAttributedClosure($phpcsFile, $region[0], $region[1])
+            || FunctionSignatureHelper::hasTooLongInSpan($phpcsFile, $region[0], $region[1], $this->maxLineLength)
         ) {
             return;
         }
@@ -859,9 +865,10 @@ class ExpressionFormatSniff implements Sniff
         bool $inCondition,
         array &$breaks,
     ): int {
-        // A body isn't laid out here. Its last line is its `}`, level with the line it starts on.
+        // A body isn't laid out here. Its last line, its `}` or the end of a split signature, is level with the line it
+        // starts on.
         if ($node->kind === ExpressionNode::BODY) {
-            return $lineIndent + 1;
+            return $lineIndent + $node->tailLength;
         }
 
         $flatEnd = $column + $node->flatLength;
@@ -1222,7 +1229,8 @@ class ExpressionFormatSniff implements Sniff
         $arrowLength = mb_strlen($phpcsFile->getTokens()[$arrow]['content']);
         $keyEnd = $this->delegateString($phpcsFile, $key, $column, $indent, 0, true)
             ?? $this->layout($phpcsFile, $key, $column, $lineIndent, $indent, 0, false, $breaks);
-        $isKeySplit = $keyEnd !== $column + $key->flatLength;
+        // An arrow function's split signature, a body, is a key the `=>` can follow on its last line.
+        $isKeySplit = $key->kind !== ExpressionNode::BODY && $keyEnd !== $column + $key->flatLength;
 
         // A string expression that becomes one string is one operand.
         $string = null;
@@ -1361,8 +1369,12 @@ class ExpressionFormatSniff implements Sniff
      */
     private static function findArrowChain(File $phpcsFile, ExpressionNode $node): ?array
     {
+        // One with a split signature is laid out as a pair, and the rest of the chain as its value.
         $chain = [];
-        while (self::isPair($phpcsFile, $node) && $phpcsFile->getTokens()[$node->operators[0]]['code'] === T_FN_ARROW) {
+        while (
+            self::isPair($phpcsFile, $node) && $phpcsFile->getTokens()[$node->operators[0]]['code'] === T_FN_ARROW
+            && $node->children[0]->kind !== ExpressionNode::BODY
+        ) {
             $chain[] = $node;
             $node = $node->children[1];
         }

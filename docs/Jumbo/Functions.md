@@ -165,6 +165,99 @@ function greet(?string $name = null, string $greeting): string {}
 
 ---
 
+## Jumbo.Functions.FunctionSignatureLayout
+
+- **From:** Jumbo, new
+- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters):
+  "Argument lists MAY be split across multiple lines", so this is an extra rule
+- **Fixable:** yes, unless a comment or a property hook is in the way
+
+Requires a function's, method's, closure's, or arrow function's signature to be on one line if it fits, and split if it
+doesn't, so each signature has one right layout.
+
+A signature runs from the start of its line to the end of its return type, or of its `use` list or `)` if there's none.
+Its line must also hold a closure's ` {`, or the `;` of a method with no body. A function's or method's `{` isn't
+counted, as it goes on the next line when the signature is on one line. Nor is an arrow function's `=>` and body, which
+[`Jumbo.Formatting.ExpressionFormat`](../PERCS31/Formatting.md#jumboformattingexpressionformat) lays out.
+
+- **Joining:** a split signature that fits on one line is joined. A function's or method's `{` stays where it is, for
+  [`MultiLineFunctionDeclaration`](../PERCS31/Functions.md#jumbofunctionsmultilinefunctiondeclaration) to move to the
+  next line. One with a comment, a heredoc or nowdoc, a multi-line string, or a promoted property's hook is left as it
+  is.
+- **Splitting:** a signature too long for its line is split, each parameter on its own line, indented once, with a
+  trailing comma. Then comes `)` with the rest of the signature, and a function's or method's `{` after it.
+- **A closure with parameters and a `use` list** splits the wider list, with more characters between its parentheses,
+  if every line then fits. Otherwise it splits the other list, if every line then fits, and otherwise both. On a tie,
+  the parameters are wider.
+- **Not fixed:** a signature on one line with a comment or a property hook in it is reported, but not split. One with
+  nothing to split, such as `function veryLongName(): void`, is left to
+  [`Jumbo.Files.LineLength`](../PERCS31/Files.md#jumbofileslinelength).
+
+A split signature too long for one line is left as it is, for
+[`Jumbo.Functions.MultiLineFunctionDeclaration`](../PERCS31/Functions.md#jumbofunctionsmultilinefunctiondeclaration) to
+check its layout. A property hook's parameter list is
+[`Jumbo.Classes.PropertyHooks`](../PERCS31/Classes.md#jumboclassespropertyhooks)'.
+
+**Good:**
+
+```php
+function total(int $price, int $quantity): int
+{
+    return $price * $quantity;
+}
+
+function describeShipment(
+    string $origin,
+    string $destination,
+    DateTimeImmutable $departure,
+    DateTimeImmutable $arrival,
+): string {
+    return "{$origin} to {$destination}";
+}
+
+$format = static function (
+    string $messageTemplate,
+    array $replacementValues,
+    bool $escapeHtml,
+) use ($locale, $fallbackLocale) {
+    return translate($messageTemplate, $replacementValues, $escapeHtml, $locale, $fallbackLocale);
+};
+```
+
+**Bad:**
+
+```php
+function total(
+    int $price,
+    int $quantity,
+): int {
+    return $price * $quantity;
+}
+
+function describeShipment(string $origin, string $destination, DateTimeImmutable $departure, DateTimeImmutable $arrival): string
+{
+    return "{$origin} to {$destination}";
+}
+
+$format = static function (string $messageTemplate, array $replacementValues, bool $escapeHtml) use ($locale, $fallbackLocale) {
+    return translate($messageTemplate, $replacementValues, $escapeHtml, $locale, $fallbackLocale);
+};
+```
+
+**Codes:**
+
+- `ShouldBeSingleLine`: a split signature that fits on one line.
+- `ShouldBeMultiLine`: a signature on one line that's too long.
+
+**Settings:**
+
+| Property        | Default | Description                           |
+| --------------- | ------- | ------------------------------------- |
+| `maxLineLength` | `120`   | The longest line a signature may make |
+| `indent`        | `4`     | The number of spaces in one indent    |
+
+---
+
 ## Jumbo.Functions.RequireArrowFunction
 
 - **From:** Jumbo, a subclass of `SlevomatCodingStandard.Functions.RequireArrowFunction`, from
@@ -210,45 +303,3 @@ $double = static function ($x) {
 **Codes:**
 
 - `RequiredArrowFunction`: a closure that could be an arrow function.
-
----
-
-## Jumbo.Functions.RequireSingleLineSignature
-
-- **From:** Jumbo, new
-- **Fixable:** yes
-
-Requires a function's, closure's, or arrow function's signature split over lines to be joined, if it fits on one, with
-what comes after it on the line. That includes a closure's `use` list, and a compound type in a parameter or return
-type. PER allows the split, so this is an extra rule. A method's signature is checked by
-[`Jumbo.Classes.RequireSingleLineMethodSignature`](Classes.md#jumboclassesrequiresinglelinemethodsignature).
-
-**Good:**
-
-```php
-function total(int $price, int $quantity): int
-{
-    return $price * $quantity;
-}
-```
-
-**Bad:**
-
-```php
-function total(
-    int $price,
-    int $quantity,
-): int {
-    return $price * $quantity;
-}
-```
-
-**Codes:**
-
-- `ShouldBeSingleLine`: a split signature that fits on one line.
-
-**Settings:**
-
-| Property        | Default | Description                                  |
-| --------------- | ------- | -------------------------------------------- |
-| `maxLineLength` | `120`   | The longest line a joined signature may make |

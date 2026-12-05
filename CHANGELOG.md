@@ -321,9 +321,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   such as `null|(A&B)`, a typed constant, and a `set` hook's parameter are now checked, and `null|int` is an error, not
   just the `?T` warning. A warning recommends `?T` in a typed constant or a `set` hook's parameter, an error in Jumbo.
   Auto-fixable, except a split type.
-- **Single-line rules for statements, signatures and class headers (breaking).** In the Jumbo standard, new
-  `Jumbo.Formatting.RequireSingleLineStatement`, `Jumbo.Functions.RequireSingleLineSignature` and
-  `Jumbo.Classes.RequireSingleLineClassHeader` require code split across lines to be on one line, if it fits. With a
+- **Single-line rules for statements and class headers (breaking).** In the Jumbo standard, new
+  `Jumbo.Formatting.RequireSingleLineStatement` and `Jumbo.Classes.RequireSingleLineClassHeader` require code split
+  across lines to be on one line, if it fits. With a
   closure, `match` or anonymous class body, or a call or array too long for one line, the lines around it are joined. A
   chain of two or more methods is left alone, and so is a comment or a heredoc. Auto-fixable. PERCS31 doesn't check
   this, as PER allows the splits.
@@ -641,11 +641,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   line, as PER Coding Style 3.1 requires, e.g.
   `public function __construct(public string $name { set => trim($value); })`. Otherwise, declare the property in the
   class body. `Jumbo.Classes.PropertyHooks` reports it as `TooComplex`. Not auto-fixable.
-- **`Jumbo.Classes.RequireSingleLineMethodSignature` and `Jumbo.TypeHints.ParameterTypeHint`.** Replace the Slevomat
-  sniffs of the same names, which misread a hook on a promoted constructor parameter. They skip a function with one,
-  and check everything else as before.
-  `Jumbo.Classes.RequireSingleLineMethodSignature` also skips a signature with a comment, string, heredoc or nowdoc
-  that has a line break in it, which the Slevomat fix would break or change.
+- **`Jumbo.TypeHints.ParameterTypeHint`.** Replaces the Slevomat sniff of the same name, which misread a hook on a
+  promoted constructor parameter. It skips a function with one, and checks everything else as before.
+- **Function signature layout, in Jumbo (breaking).** The new `Jumbo.Functions.FunctionSignatureLayout` puts the
+  signature of a function, method, closure or arrow function on one line if it fits (`ShouldBeSingleLine`), and splits
+  one that doesn't, one parameter per line with a trailing comma (`ShouldBeMultiLine`). A closure with parameters and a
+  `use` list splits only the wider list if every line then fits. It replaces
+  `SlevomatCodingStandard.Classes.RequireSingleLineMethodSignature` and `RequireMultiLineMethodSignature`, which checked
+  only methods, and broke a signature with a promoted property's hook or a comment. Change any reference to them, or to
+  their codes, to the new sniff and codes. Auto-fixable, unless a comment or a hook is in the way.
 - **`Universal.Constants.ModifierKeywordOrder` (breaking).** `final` must come before the visibility on a constant, as
   in `final public const A`, the order PER Coding Style 3.1, section 4.6, sets for modifier keywords. Auto-fixable, in
   PERCS31 and Jumbo.
@@ -666,15 +670,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   or array too long even on its own line stays after its operator. A ternary too long for its line takes three lines,
   `?` and `:` starting the second and third, or two for `?:`, and each part is then split in its own line's room. After
   a group split over lines, the next operator starts a line. A `yield $key => $value`, and an arrow function, its
-  signature as the key, are laid out as pairs. Nested arrow functions break before the fewest `=>` that let each line
-  fit, the outer ones first. Empty brackets and destructuring lists split over lines are joined. An assignment,
-  `$target = $value`, with any assignment operator, and a property's default or a constant's value, is laid out as a
-  pair too: a value that fits on a line of its own goes there, after a break before `=`, and otherwise stays after `=`
-  and is split there. A chain with two or more `->` or `?->` that doesn't fit puts each arrow on a line of its own,
-  property accesses included, with `::` kept on the line before. A line break before a call's opening bracket, as after
-  `new`, is joined, and an `echo` with several values is laid out like a call's arguments. Reported as `TooLong`, a
-  warning in PERCS31 and an error in Jumbo. With `strict`, as in Jumbo, a call or array split over lines is checked too:
-  joined if it fits, and laid out again if split any other way. Auto-fixable.
+  signature as the key, are laid out as pairs, with `=>` after a split signature's `)` or return type if the body fits
+  there. An expression with a closure or arrow function whose one-line signature is too long is left for the signature
+  to be split first. Nested arrow functions break before the fewest `=>` that let each line fit, the outer ones first.
+  Empty brackets and destructuring lists split over lines are joined. An assignment, `$target = $value`, with any
+  assignment operator, and a property's default or a constant's value, is laid out as a pair too: a value that fits on a
+  line of its own goes there, after a break before `=`, and otherwise stays after `=` and is split there. A chain with
+  two or more `->` or `?->` that doesn't fit puts each arrow on a line of its own, property accesses included, with `::`
+  kept on the line before. A line break before a call's opening bracket, as after `new`, is joined, and an `echo` with
+  several values is laid out like a call's arguments. Reported as `TooLong`, a warning in PERCS31 and an error in Jumbo.
+  With `strict`, as in Jumbo, a call or array split over lines is checked too: joined if it fits, and laid out again if
+  split any other way. Auto-fixable.
 - **String expressions, in Jumbo (breaking).** `Jumbo.Formatting.ExpressionFormat` has a new
   `reflowStringExpressions` property, on in Jumbo. It rewrites a chain of `.` operations as the fewest strings it can
   be, interpolating variables, property reads and method calls, so `'Hello, ' . $name . '!'` becomes `"Hello, $name!"`.
@@ -857,11 +863,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
-- **Two line-length sniffs are replaced by subclasses (breaking).** `Jumbo.Files.LineLength` replaces
-  `Generic.Files.LineLength`, and, in Jumbo, `Jumbo.Classes.RequireMultiLineMethodSignature` replaces
-  `SlevomatCodingStandard.Classes.RequireMultiLineMethodSignature`. Each takes the line length as `maxLineLength`, in
-  place of `absoluteLineLimit` or `minLineLength` (one more than the line length), which are now set from it. Change any
-  reference to the old sniffs or codes, as in `phpcs:ignore` comments or `<exclude>` rules, to the new ones.
+- **`Generic.Files.LineLength` is replaced by a subclass (breaking).** `Jumbo.Files.LineLength` takes the line length
+  as `maxLineLength`, in place of `absoluteLineLimit`, which is now set from it. Change any reference to the old sniff
+  or its codes, as in `phpcs:ignore` comments or `<exclude>` rules, to the new one.
 - **`DocBlock`'s `lineLength` is renamed `maxLineLength` (breaking).** Change any ruleset that sets it.
 - **Jumbo's ruleset no longer has the `lineLength` and `lineLengthPlusOne` XML entities**, or sets a line length on each
   sniff, as every default is 120.

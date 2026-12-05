@@ -741,61 +741,6 @@ private int $height = 0;
 
 ---
 
-## Jumbo.Classes.RequireMultiLineMethodSignature
-
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.RequireMultiLineMethodSignature`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Fixable:** yes
-
-Requires a method signature longer than the line length to be split, one parameter per line. Its partner,
-[`RequireSingleLineMethodSignature`](#jumboclassesrequiresinglelinemethodsignature), joins one that fits, so each
-signature has one right layout.
-
-The Slevomat sniff splits a signature at least `minLineLength` long, the first length that's too long. This one takes
-the line length itself, as `maxLineLength`, as every other sniff that checks or wraps long lines does, so one setting
-changes them all. It sets `minLineLength` to one more, which a ruleset can't, as XML has no arithmetic. That's all the
-subclass changes.
-
-**Good:**
-
-```php
-public function veryLongMethodName(
-    string $firstArgument,
-    string $secondArgument,
-    string $thirdArgument,
-    int $fourth,
-): int {
-    return 0;
-}
-```
-
-**Bad:**
-
-```php
-public function veryLongMethodName(string $firstArgument, string $secondArgument, string $thirdArgument, int $fourth): int
-{
-    return 0;
-}
-```
-
-**Codes:**
-
-- `RequiredMultiLineSignature`: a signature on one line that's too long.
-
-**Settings:**
-
-| Property        | Default | Description                        |
-| --------------- | ------- | ---------------------------------- |
-| `maxLineLength` | `120`   | Split a signature longer than this |
-
-The Slevomat sniff's `minLineLength` is set from `maxLineLength`, so setting it does nothing.
-
-> [!TIP]
-> Slevomat also has settings to split a signature with a set number of parameters (`minParametersCount`, which replaces
-> the line length check), or with promoted or attributed parameters, and to include or exclude methods by name.
-
----
-
 ## Jumbo.Classes.RequireSingleLineClassHeader
 
 - **From:** Jumbo, new
@@ -803,7 +748,7 @@ The Slevomat sniff's `minLineLength` is set from `maxLineLength`, so setting it 
 
 Requires a class, interface, or enum header that's split over lines to be joined, if it fits on one. PER allows a list
 of interfaces to be split, so this is an extra rule. It gives each header one right layout, as
-[`RequireSingleLineMethodSignature`](#jumboclassesrequiresinglelinemethodsignature) does for a method. The whole joined
+[`Jumbo.Functions.FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout) does for a signature. The whole joined
 line must fit, so the fix can't make a line that's too long.
 
 **Good:**
@@ -831,56 +776,3 @@ final class Header
 | Property        | Default | Description                          |
 | --------------- | ------- | ------------------------------------ |
 | `maxLineLength` | `120`   | The longest line the header may make |
-
----
-
-## Jumbo.Classes.RequireSingleLineMethodSignature
-
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.RequireSingleLineMethodSignature`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Fixable:** yes
-
-Requires a method signature split over lines to be joined, if it fits on one. Its partner,
-[`RequireMultiLineMethodSignature`](#jumboclassesrequiremultilinemethodsignature), splits one that doesn't.
-
-The subclass fixes two problems in the Slevomat sniff:
-
-- **A hook on a promoted constructor parameter,** as in `public string $name { set => trim($value); }`. The parent took
-  the hook's `;` for the end of the signature, so its fix joined only part of it, and `phpcbf` couldn't finish. PER
-  allows a single short hook there, so the subclass skips a method with one. See
-  [`Jumbo.Classes.PropertyHooks`](../PERCS31/Classes.md#jumboclassespropertyhooks).
-- **A line break inside a token.** The parent's fix replaced every line break in the signature with a space, so a `//`
-  comment hid the rest of the code, a heredoc or nowdoc no longer parsed, and a string over several lines changed its
-  value. The subclass skips a signature with a comment, string, heredoc, or nowdoc that has a line break in it.
-
-**Good:**
-
-```php
-public function short(int $a): int
-{
-    return $a;
-}
-```
-
-**Bad:**
-
-```php
-public function short(
-    int $a,
-): int {
-    return $a;
-}
-```
-
-**Codes:**
-
-- `RequiredSingleLineSignature`: a split signature that fits on one line.
-
-**Settings:**
-
-| Property        | Default | Description                             |
-| --------------- | ------- | --------------------------------------- |
-| `maxLineLength` | `120`   | The longest line the signature may make |
-
-> [!TIP]
-> Slevomat also has settings to include or exclude methods by name.

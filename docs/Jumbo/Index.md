@@ -131,7 +131,7 @@ PERCS31 sniff runs in Jumbo too. The pages follow the [PERCS31](../PERCS31/Index
 | [Control Structures](ControlStructures.md) | Shorter forms where they fit, such as `??=` and `?->`, and a header's layout                    |
 | [Files](Files.md)                          | No executable bit, closing tag, or merge conflict markers, and functions apart from classes     |
 | [Formatting](Formatting.md)                | A statement that fits on one line is written on one                                             |
-| [Functions and Methods](Functions.md)      | Arrow functions and static closures where they fit, single-line signatures, and length          |
+| [Functions and Methods](Functions.md)      | Arrow functions and static closures where they fit, signature layout, and length                |
 | [Namespaces](Namespaces.md)                | One import per statement, sorted and used, and no fully qualified names in code                 |
 | [Naming Conventions](NamingConventions.md) | camelCase for variables, properties, functions, and methods, and ASCII names                    |
 | [Operators](Operators.md)                  | Combined assignment operators, `&&` and `\|\|` over `and` and `or`, and increment style         |

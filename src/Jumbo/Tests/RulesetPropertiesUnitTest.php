@@ -156,9 +156,9 @@ class RulesetPropertiesUnitTest extends TestCase
         $this->assertSame(0, $longAt120['exitCode'], $longAt120['output']);
         $split = [
             'Jumbo.Files.LineLength.MaxExceeded',
-            'Jumbo.Classes.RequireMultiLineMethodSignature.RequiredMultiLineSignature',
             'Jumbo.ControlStructures.HeaderLayout.ShouldBeMultiLine',
             'Jumbo.Formatting.ExpressionFormat.TooLong',
+            'Jumbo.Functions.FunctionSignatureLayout.ShouldBeMultiLine',
         ];
         foreach ($split as $code) {
             $this->assertStringContainsString($code, $longAt80['output']);
@@ -166,9 +166,9 @@ class RulesetPropertiesUnitTest extends TestCase
 
         $joined = [
             'Jumbo.Classes.RequireSingleLineClassHeader.ShouldBeSingleLine',
-            'Jumbo.Classes.RequireSingleLineMethodSignature.RequiredSingleLineSignature',
             'Jumbo.ControlStructures.HeaderLayout.ShouldBeSingleLine',
             'Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine',
+            'Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine',
             'Jumbo.Commenting.DocBlock.OneLine',
         ];
         foreach ($joined as $code) {
