@@ -83,6 +83,9 @@ Create a `phpcs.xml` file in your project root:
 <ruleset name="My Project">
     <description>Coding standard for my project</description>
 
+    <!-- Memory use grows with the number of files checked -->
+    <ini name="memory_limit" value="512M"/>
+
     <file>src</file>
     <file>tests</file>
 
@@ -97,9 +100,13 @@ vendor/bin/phpcs        # Check for issues
 vendor/bin/phpcbf       # Auto-fix issues
 ```
 
+Memory use grows with the number of files checked, as some sniffs' helpers cache what they read for every file, so a
+few hundred files can pass PHP's default limit of 128M. The `<ini>` line above raises it for phpcs only. For a larger
+project, raise it further, or pass `-d memory_limit=1G` to `php` when running phpcs.
+
 To follow PER Coding Style 3.1 without the extra rules, use `<rule ref="PERCS31"/>` instead.
 
-The line length is 120, and the indent 4 spaces. To change them, see [Changing the Line Length](#changing-the-line-length) and [Changing the Indent](#changing-the-indent).
+The default maximum line length is 120, and the default indent is 4 spaces. To change them, see [Changing the Line Length](#changing-the-line-length) and [Changing the Indent](#changing-the-indent).
 
 ---
 
