@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **An `@throws` for each exception a function throws, in Jumbo (breaking).**
+  `Squiz.Commenting.FunctionCommentThrowTag`'s `Missing` code reports a function that throws an exception with `throw
+  new`, or rethrows one it catches, with no `@throws` tag for it. Its `WrongNumber` code isn't used, so an exception
+  passed up from a call can be documented too. Not auto-fixable.
 - **One `indent` setting for the whole standard.** Every sniff that measures an indent now has an `indent` property,
   default 4, so setting it on the standard, as in `<rule ref="Jumbo">` with `<property name="indent" value="2"/>`,
   changes the indent throughout. Thirteen sniffs used a fixed indent of 4: `HeredocLayout`, `OperatorPlacement`,

@@ -138,6 +138,65 @@ try {
 
 ---
 
+## Squiz.Commenting.FunctionCommentThrowTag
+
+- **From:** PHP_CodeSniffer, Squiz standard
+- **Fixable:** no
+
+Requires an `@throws` tag for each exception a function throws itself, with `throw new` in its own body, or by
+rethrowing what it catches. A throw in a closure or anonymous class inside the function isn't counted. Only the
+`Missing` code is used: `WrongNumber` also wants no more `@throws` tags than exceptions thrown, but an exception passed
+up from a function it calls should be documented too.
+
+**Good:**
+
+```php
+/**
+ * Read a positive count.
+ *
+ * @param int $count The count.
+ * @return int The count.
+ * @throws DomainException If the count is negative.
+ */
+function readCount(int $count): int
+{
+    if ($count < 0) {
+        throw new DomainException("Invalid count: {$count}.");
+    }
+
+    return $count;
+}
+```
+
+**Bad:**
+
+```php
+/**
+ * Read a positive count.
+ *
+ * @param int $count The count.
+ * @return int The count.
+ */
+function readCount(int $count): int
+{
+    if ($count < 0) {
+        throw new DomainException("Invalid count: {$count}.");
+    }
+
+    return $count;
+}
+```
+
+**Codes:**
+
+- `Missing`: a function that throws an exception with no `@throws` tag for it.
+
+> [!NOTE]
+> A throw in an arrow function inside the function is counted, unlike one in a closure, so it may need a
+> `phpcs:ignore`.
+
+---
+
 ## Squiz.Commenting.InlineComment
 
 - **From:** PHP_CodeSniffer, Squiz standard

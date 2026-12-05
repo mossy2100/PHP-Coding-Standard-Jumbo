@@ -662,6 +662,10 @@
          or after them -->
     <rule ref="Generic.Commenting.DocComment.SpacingAfterTagGroup"/>
 
+    <!-- An @throws for each exception a function throws itself, with throw new. Missing only: WrongNumber also wants no
+         more @throws than throw statements, but an exception passed up from a call is documented too. -->
+    <rule ref="Squiz.Commenting.FunctionCommentThrowTag.Missing"/>
+
     <!-- /** and */, not /*** or **/, and nothing after the /** of a multi-line doc comment -->
     <rule ref="PhpCollective.Commenting.DocBlockStructure"/>
 

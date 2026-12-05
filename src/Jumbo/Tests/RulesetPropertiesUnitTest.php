@@ -382,6 +382,57 @@ class RulesetPropertiesUnitTest extends TestCase
     }
 
     /**
+     * Test that a function needs an @throws for each exception it throws itself, from
+     * Squiz.Commenting.FunctionCommentThrowTag's Missing code, but may document more, as WrongNumber isn't used.
+     */
+    public function testThrowsTagIsRequired(): void
+    {
+        $file = $this->copyToTempFile(null, <<<'PHP'
+            <?php
+
+            /**
+             * Check a count.
+             *
+             * @param int $count The count.
+             */
+            function check(int $count): void
+            {
+                if ($count < 0) {
+                    throw new DomainException('Negative.');
+                }
+            }
+
+            /**
+             * Run a check.
+             *
+             * @param int $count The count.
+             * @throws DomainException If the count is negative.
+             * @throws RuntimeException If the check fails.
+             */
+            function run(int $count): void
+            {
+                check($count);
+                throw new DomainException('Done.');
+            }
+
+            PHP);
+        $sniffs = '--sniffs=Squiz.Commenting.FunctionCommentThrowTag';
+
+        try {
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', $sniffs, '--report=emacs', $file]);
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertMatchesRegularExpression(
+            '/:7:\d+: error - .*FunctionCommentThrowTag\.Missing/',
+            $result['output'],
+        );
+        $this->assertStringNotContainsString('WrongNumber', $result['output']);
+        $this->assertSame(1, substr_count($result['output'], 'FunctionCommentThrowTag'), $result['output']);
+    }
+
+    /**
      * Test that Jumbo removes a @param, @return or @var that only repeats the native type, and keeps one with a
      * description or a more specific type.
      */
