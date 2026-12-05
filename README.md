@@ -21,7 +21,7 @@ Use PERCS31 to follow PER Coding Style 3.1 exactly, or Jumbo to include the extr
 ### Key features of Jumbo
 
 - Follows PER Coding Style 3.1, through PERCS31.
-- Enforces `$camelCase` naming for variables, parameters and properties.
+- Enforces `camelCase` naming for variables, parameters, properties, functions, and methods.
 - Enforces consistent array formatting: single-line if it fits, otherwise one element per line with a trailing comma. No
   alignment of arrows or assignments, to keep diffs small.
 - Enforces correct indentation for property hooks.
@@ -29,7 +29,6 @@ Use PERCS31 to follow PER Coding Style 3.1 exactly, or Jumbo to include the extr
 ### Why the name "Jumbo"?
 
 - Refers to a famous elephant, the elephant being PHP's spirit animal.
-- It sounds good.
 - Pairs nicely with `Dumbo`, another famous elephant. `Dumbo` will be the `Jumbo` variant for Drupal.
 
 ---
