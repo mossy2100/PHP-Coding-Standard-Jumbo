@@ -209,6 +209,7 @@ class CompoundTypeSniff implements Sniff
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the current token in the stack.
+     * @throws DomainException If nullPosition isn't 'first', 'last' or empty.
      */
     public function process(File $phpcsFile, int $stackPtr): void
     {

@@ -17,6 +17,7 @@ trait RunsToolsTrait
      * @param string $tool The tool, 'phpcs' or 'phpcbf'.
      * @param list<string> $args The arguments, after the tool's name and `-q`.
      * @return array{exitCode: int, output: string} The exit code, and stdout followed by stderr.
+     * @throws RuntimeException If the tool can't be run.
      */
     private function runTool(string $tool, array $args): array
     {
