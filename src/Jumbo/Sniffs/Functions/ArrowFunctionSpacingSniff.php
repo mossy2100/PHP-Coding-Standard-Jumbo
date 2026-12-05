@@ -15,8 +15,8 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * PER Coding Style 3.1, section 7.1, says the `fn` keyword MUST NOT be succeeded by a space.
  * SlevomatCodingStandard.Functions.ArrowFunctionDeclaration checks that, but not when a line break follows `fn`, as its
- * allowMultiLine property turns that check off, and PERCS31 needs the property on so that `=>` may start the next
- * line. So this sniff reports a line break after `fn`, and the fix removes it.
+ * allowMultiLine property turns that check off, and PERCS31 needs the property on so that `=>` may start the next line.
+ * So this sniff reports a line break after `fn`, and the fix removes it.
  *
  * The space before the semicolon that ends the expression, which section 7.1 also forbids, is
  * Squiz.WhiteSpace.SemicolonSpacing's.

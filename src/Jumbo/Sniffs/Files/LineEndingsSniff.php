@@ -19,8 +19,8 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * This sniff reads the whole file instead.
  *
  * A file whose line endings are all CR, or all CRLF, was saved that way by an editor or a checkout, so a line ending in
- * one of its strings was never meant either. It's reported once, on line 1, and every line ending is converted,
- * strings included.
+ * one of its strings was never meant either. It's reported once, on line 1, and every line ending is converted, strings
+ * included.
  *
  * In a file with a mix, each CR is reported as InvalidEOLChar, wherever it is:
  * - In code or a comment, a CRLF loses its CR, and a CR alone becomes an LF, so the lines don't join. PHP reads a CR
@@ -31,8 +31,8 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  *   expression aren't part of the value, so they're fixed as code.
  * - In markup outside the PHP tags, the output may need CRLF, as CSV or an email does, so it isn't fixed.
  *
- * In a docblock, PHP_CodeSniffer puts the CR of a CRLF at the end of one token, and the LF in the next, so a CR is
- * read with the token after it.
+ * In a docblock, PHP_CodeSniffer puts the CR of a CRLF at the end of one token, and the LF in the next, so a CR is read
+ * with the token after it.
  */
 class LineEndingsSniff implements Sniff
 {

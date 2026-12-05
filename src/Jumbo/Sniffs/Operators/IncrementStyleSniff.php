@@ -11,8 +11,8 @@ use PHP_CodeSniffer\Util\Tokens;
 use SlevomatCodingStandard\Helpers\IdentificatorHelper;
 
 /**
- * Requires a standalone increment or decrement to be written after its variable: `$i++;`, not `++$i;`, and an
- * increment or decrement in place of adding or subtracting 1: `$i++;`, not `$i += 1;`.
+ * Requires a standalone increment or decrement to be written after its variable: `$i++;`, not `++$i;`, and an increment
+ * or decrement in place of adding or subtracting 1: `$i++;`, not `$i += 1;`.
  *
  * PER Coding Style 3.1 has no rule for these, so they're extra rules. Each has its own code:
  * - PreIncrement: from Laravel Pint's `increment_style` (post). A standalone one is a statement of its own, or a `for`

@@ -15,11 +15,11 @@ use PHPCSUtils\Utils\UseStatements;
 /**
  * Checks the file header, allowing a declare statement between PHP tags on the first line of a file with markup.
  *
- * PER Coding Style 3.1, section 3, says that to declare strict types in a file containing markup outside PHP tags,
- * the declaration MUST be on the first line, with its own opening and closing tags, e.g.
- * `<?php declare(strict_types=1) ?>`. PSR12.Files.FileHeader reads that as a header, and requires blank lines after
- * the tag and the declaration. This sniff skips such a file, as the parent skips other files that mix PHP and markup,
- * and leaves everything else to the parent.
+ * PER Coding Style 3.1, section 3, says that to declare strict types in a file containing markup outside PHP tags, the
+ * declaration MUST be on the first line, with its own opening and closing tags, e.g.
+ * `<?php declare(strict_types=1) ?>`. PSR12.Files.FileHeader reads that as a header, and requires blank lines after the
+ * tag and the declaration. This sniff skips such a file, as the parent skips other files that mix PHP and markup, and
+ * leaves everything else to the parent.
  *
  * Section 3 says a header block MUST NOT contain a blank line, and the file docblock is one, but the parent only checks
  * the lines between two statements. This sniff reports a line inside the file docblock that's empty, or only spaces, as

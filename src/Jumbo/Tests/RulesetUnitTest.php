@@ -10,8 +10,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests of the full Jumbo and PERCS31 rulesets, and of sniff properties that can only be set in a ruleset.
  *
- * The per-sniff tests run each sniff alone. These run phpcs and phpcbf as a user would, so they catch conflicts
- * between sniffs, such as two fixers undoing each other's changes.
+ * The per-sniff tests run each sniff alone. These run phpcs and phpcbf as a user would, so they catch conflicts between
+ * sniffs, such as two fixers undoing each other's changes.
  */
 #[CoversNothing]
 class RulesetUnitTest extends TestCase
@@ -68,8 +68,8 @@ class RulesetUnitTest extends TestCase
     }
 
     /**
-     * Test that Jumbo.Formatting.ExpressionFormat and the sniffs that check the same lines agree: phpcbf fixes the
-     * bad fixture to exactly the good one, without failing to finish, and the good one has no violations.
+     * Test that Jumbo.Formatting.ExpressionFormat and the sniffs that check the same lines agree: phpcbf fixes the bad
+     * fixture to exactly the good one, without failing to finish, and the good one has no violations.
      *
      * ExpressionFormat works out each new line's indent for the layout it writes, and
      * Jumbo.Operators.OperatorPlacement checks the indent of the layout as it's written. A difference between their

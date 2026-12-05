@@ -10,8 +10,8 @@ use PHP_CodeSniffer\Util\Tokens;
 use PHPCSUtils\Utils\PassedParameters;
 
 /**
- * Helper class for calls to PHP's global functions: which function a name calls, its arguments, and whether the call
- * is a statement of its own, with its return value unused.
+ * Helper class for calls to PHP's global functions: which function a name calls, its arguments, and whether the call is
+ * a statement of its own, with its return value unused.
  */
 class FunctionCallHelper
 {
@@ -73,8 +73,8 @@ class FunctionCallHelper
     private static array $fileNames = [];
 
     /**
-     * Get the global function a name calls, resolved as PHP does: a fully qualified name, or an unqualified one that
-     * no `use function` statement imports from elsewhere, and that the file doesn't declare a function by.
+     * Get the global function a name calls, resolved as PHP does: a fully qualified name, or an unqualified one that no
+     * `use function` statement imports from elsewhere, and that the file doesn't declare a function by.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the name.

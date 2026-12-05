@@ -22,8 +22,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * `?->`, `::`, `[]`, or call.
  *
  * Parentheses followed by a dereference don't hold the whole operand. PHP reads `clone($a)->b` as a clone of `$a->b`,
- * so the parentheses only group `$a`. That's reported as PartOfOperand, and fixed to `clone($a->b)`. When what's
- * inside isn't a simple expression, its parentheses stay, so `clone($a + $b)->c` becomes `clone(($a + $b)->c)`.
+ * so the parentheses only group `$a`. That's reported as PartOfOperand, and fixed to `clone($a->b)`. When what's inside
+ * isn't a simple expression, its parentheses stay, so `clone($a + $b)->c` becomes `clone(($a + $b)->c)`.
  */
 class RequireCloneParenthesesSniff implements Sniff
 {
@@ -97,8 +97,8 @@ class RequireCloneParenthesesSniff implements Sniff
 
     /**
      * Report parentheses after `clone` that hold only part of what is cloned, as in `clone($a)->b`, which clones
-     * `$a->b`. The fix makes them hold all of it: `clone($a->b)`, or `clone(($a + $b)->c)` when the part inside isn't
-     * a simple expression.
+     * `$a->b`. The fix makes them hold all of it: `clone($a->b)`, or `clone(($a + $b)->c)` when the part inside isn't a
+     * simple expression.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of `clone`.

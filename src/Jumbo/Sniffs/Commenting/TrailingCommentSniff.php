@@ -11,8 +11,8 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * Requires a space between code and a `//` or `#` comment after it on the same line.
  *
  * PER Coding Style 3.1 has no rule for comments, so this is an extra rule. `$a = 1;// Text` is reported, and fixed to
- * `$a = 1; // Text`. More than one space is allowed, so comments after lines of different lengths can be lined up in
- * a column. In Jumbo, Jumbo.WhiteSpace.DuplicateSpaces leaves those spaces alone, with `ignoreSpacesBeforeComment`.
+ * `$a = 1; // Text`. More than one space is allowed, so comments after lines of different lengths can be lined up in a
+ * column. In Jumbo, Jumbo.WhiteSpace.DuplicateSpaces leaves those spaces alone, with `ignoreSpacesBeforeComment`.
  *
  * A comment on a line of its own isn't checked here, as Jumbo.WhiteSpace.ScopeIndent places it. Neither is a block
  * comment, which Jumbo.Commenting.BlockComment checks, or a comment after a PHP open tag.

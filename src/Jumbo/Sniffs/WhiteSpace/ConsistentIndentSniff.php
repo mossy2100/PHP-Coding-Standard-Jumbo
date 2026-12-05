@@ -22,10 +22,10 @@ use PHPCSUtils\Utils\Conditions;
  * statement, including inside a property hook. It skips continuation lines, arrays, closures, and switch cases, which
  * it can't judge safely.
  *
- * This subclass extends the operators that may start a continuation line, which are skipped, to every binary
- * operator section 6.4 allows a statement to be split at. The parent's list predates the pipe operator `|>`, so it
- * reported section 6.4's own example, and also missed `%`, `**`, `instanceof`, bitwise, comparison, and assignment
- * operators, `::`, and the `=>` of an arrow function or a `match` arm.
+ * This subclass extends the operators that may start a continuation line, which are skipped, to every binary operator
+ * section 6.4 allows a statement to be split at. The parent's list predates the pipe operator `|>`, so it reported
+ * section 6.4's own example, and also missed `%`, `**`, `instanceof`, bitwise, comparison, and assignment operators,
+ * `::`, and the `=>` of an arrow function or a `match` arm.
  *
  * The parent skips the body of a closure, anonymous class or switch, as it counts levels from column 0, which is wrong
  * for one inside a split call. This sniff checks them, measuring from the line each one opens on.
@@ -195,8 +195,8 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
      * Report a comment indented further than its scope, when the line before it ends a statement, if checkComments is
      * on. The parent skips every line that starts with a comment.
      *
-     * A comment at the top level isn't checked, nor one Jumbo.WhiteSpace.ScopeIndent reports: one indented too
-     * little, or a body's first line.
+     * A comment at the top level isn't checked, nor one Jumbo.WhiteSpace.ScopeIndent reports: one indented too little,
+     * or a body's first line.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the whitespace at the start of a line.

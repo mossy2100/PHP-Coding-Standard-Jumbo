@@ -933,8 +933,8 @@ class PhpDocTagsSniff implements Sniff
     }
 
     /**
-     * Report a tag without exactly one space between its parts, other than a `@param`, `@return` or `@var`, which
-     * have their own checks, and fix it.
+     * Report a tag without exactly one space between its parts, other than a `@param`, `@return` or `@var`, which have
+     * their own checks, and fix it.
      *
      * The space after the tag is checked for every tag, and the space after the first part for a tag whose first part
      * is always there, or is a version. The description itself isn't touched.
@@ -1108,9 +1108,9 @@ class PhpDocTagsSniff implements Sniff
     }
 
     /**
-     * Check whether a `@return`'s first word is the start of its description, not a type: it's followed by more
-     * words, and it isn't a type name, an imported class, a class in the file or in its directory, a built-in class,
-     * or a template type or type alias.
+     * Check whether a `@return`'s first word is the start of its description, not a type: it's followed by more words,
+     * and it isn't a type name, an imported class, a class in the file or in its directory, a built-in class, or a
+     * template type or type alias.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $tag The position of the tag.
@@ -1462,9 +1462,9 @@ class PhpDocTagsSniff implements Sniff
     }
 
     /**
-     * Report the `@see` and `@link` tags straight after the description, with no blank line between, which are meant
-     * as part of it, and make them inline, where they are. One straight after the summary, with no description, also
-     * gets a blank line before it, so it starts the description.
+     * Report the `@see` and `@link` tags straight after the description, with no blank line between, which are meant as
+     * part of it, and make them inline, where they are. One straight after the summary, with no description, also gets
+     * a blank line before it, so it starts the description.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the docblock's `/**`.

@@ -395,8 +395,8 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
-     * Test that a blank line before a split control structure header's closing parenthesis passes in PERCS31, and is
-     * an error in Jumbo, whose fix removes it.
+     * Test that a blank line before a split control structure header's closing parenthesis passes in PERCS31, and is an
+     * error in Jumbo, whose fix removes it.
      */
     public function testBlankLineBeforeCloseParenthesisIsReportedInJumboOnly(): void
     {
@@ -441,8 +441,8 @@ class RulesetComparisonUnitTest extends TestCase
 
     /**
      * Test the blank lines around trait use statements in Jumbo: none between two, exactly one after the last, each
-     * reported once, and fixed. PERCS31 allows one between two, and several after the last. A comment at the end of
-     * the last use statement's line, before the class's closing brace, passes and is kept, which
+     * reported once, and fixed. PERCS31 allows one between two, and several after the last. A comment at the end of the
+     * last use statement's line, before the class's closing brace, passes and is kept, which
      * SlevomatCodingStandard.Classes.TraitUseSpacing's fix deleted.
      */
     public function testBlankLinesAroundTraitUseAreExactInJumbo(): void
@@ -821,8 +821,8 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
-     * Test the naming rules, in both standards: an acronym is a warning unless the name is excluded, and a name with
-     * no lower-case letter isn't in PascalCase.
+     * Test the naming rules, in both standards: an acronym is a warning unless the name is excluded, and a name with no
+     * lower-case letter isn't in PascalCase.
      */
     #[DataProvider('standardProvider')]
     public function testNamingRules(string $standard): void
@@ -1029,9 +1029,9 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
-     * Test that two or more attribute blocks go on separate lines in both standards, with the target on the next
-     * line, except where they and their target are all on one line, in a single-line list or before an arrow function,
-     * where they stay inline, and that phpcbf gives the same result in each.
+     * Test that two or more attribute blocks go on separate lines in both standards, with the target on the next line,
+     * except where they and their target are all on one line, in a single-line list or before an arrow function, where
+     * they stay inline, and that phpcbf gives the same result in each.
      */
     #[DataProvider('standardProvider')]
     public function testSeparateAttributeBlocksAreSplit(string $standard): void
@@ -1088,8 +1088,8 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
-     * Test that a leading underscore on a property is an error in both standards, as LeadingUnderscore, not the
-     * warning from PSR-2's sniff, which Jumbo.NamingConventions.ValidPropertyName replaces.
+     * Test that a leading underscore on a property is an error in both standards, as LeadingUnderscore, not the warning
+     * from PSR-2's sniff, which Jumbo.NamingConventions.ValidPropertyName replaces.
      */
     #[DataProvider('standardProvider')]
     public function testPropertyUnderscoreIsAnError(string $standard): void

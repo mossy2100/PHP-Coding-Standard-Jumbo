@@ -12,9 +12,9 @@ use SlevomatCodingStandard\Sniffs\Whitespaces\DuplicateSpacesSniff as SlevomatSn
  *
  * SlevomatCodingStandard.Whitespaces.DuplicateSpaces reports the spaces that line up comments after lines of different
  * lengths, as in `$count = 10;    // Items seen.`, and has no setting to allow them. This adds one,
- * `ignoreSpacesBeforeComment`, off by default like the parent's other `ignore*` properties. With it on, the
- * whitespace between code and a `//`, `#` or block comment after it on the same line isn't checked. Everything else
- * is left to the parent.
+ * `ignoreSpacesBeforeComment`, off by default like the parent's other `ignore*` properties. With it on, the whitespace
+ * between code and a `//`, `#` or block comment after it on the same line isn't checked. Everything else is left to the
+ * parent.
  *
  * Jumbo turns it on, as comments after code may be lined up in a column. Jumbo.Commenting.TrailingComment still
  * requires at least one space there.

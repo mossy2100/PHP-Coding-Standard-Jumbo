@@ -24,8 +24,8 @@ use PHPCSUtils\Utils\PassedParameters;
  * property, and before a parameter in a multi-line parameter list. In a single-line parameter list, the attribute must
  * be inline with its parameter.
  *
- * "Its own line" works both ways. An attribute that shares a line with its target is reported as SameLine, and one
- * that follows other code on its line, as in `public int $a = 1; #[A]`, as NotOnOwnLine. Both cover the same targets:
+ * "Its own line" works both ways. An attribute that shares a line with its target is reported as SameLine, and one that
+ * follows other code on its line, as in `public int $a = 1; #[A]`, as NotOnOwnLine. Both cover the same targets:
  * the ones section 12.2 lists, an enum case, and a hook with a body in braces.
  *
  * A closure or arrow function isn't a structure in that list, but as a call's argument, its attribute follows the
@@ -109,8 +109,8 @@ class AttributeLayoutSniff implements Sniff
     public int $indent = 4;
 
     /**
-     * Whether two or more attribute blocks after code, before a closure over several lines or too long for its line,
-     * go in parentheses, an extra rule. Off by default, as PER allows the blocks to continue the statement.
+     * Whether two or more attribute blocks after code, before a closure over several lines or too long for its line, go
+     * in parentheses, an extra rule. Off by default, as PER allows the blocks to continue the statement.
      */
     public bool $parenthesiseClosure = false;
 
@@ -262,8 +262,8 @@ class AttributeLayoutSniff implements Sniff
      * in braces, when code comes before it on its line, as in `public int $a = 1; #[A]`. Section 12.2 says these
      * attributes MUST be on their own line. The fix starts a new line before the attribute, at its target's indent.
      *
-     * An attribute that may share a line isn't checked: one on a parameter, a closure or arrow function, or a hook
-     * with no body in braces.
+     * An attribute that may share a line isn't checked: one on a parameter, a closure or arrow function, or a hook with
+     * no body in braces.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the attribute block's opener.
@@ -644,8 +644,8 @@ class AttributeLayoutSniff implements Sniff
     }
 
     /**
-     * Find the length of the lines from one token's to another's, if they were joined into one: each line break and
-     * the indent after it become a single space, or nothing after `(` or `[`, or before `)` or `]`.
+     * Find the length of the lines from one token's to another's, if they were joined into one: each line break and the
+     * indent after it become a single space, or nothing after `(` or `[`, or before `)` or `]`.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $fromPtr The position of a token on the first line.
@@ -811,13 +811,13 @@ class AttributeLayoutSniff implements Sniff
      * Check that nothing comes between an attribute block and its target: no comment, as the attributes go immediately
      * prior to the structure, and no blank line before a target on a later line, as section 12.2 says.
      *
-     * Another attribute block may come between them, but a comment between two blocks is between the first one and
-     * its target, so it's reported too. A comment at the end of an attribute's line is allowed, as the next block or
-     * the target still follows on the next line.
+     * Another attribute block may come between them, but a comment between two blocks is between the first one and its
+     * target, so it's reported too. A comment at the end of an attribute's line is allowed, as the next block or the
+     * target still follows on the next line.
      *
      * A docblock there is reported by SlevomatCodingStandard.Attributes.RequireAttributeAfterDocComment, and a blank
-     * line before a parameter by Jumbo.Functions.MultiLineFunctionDeclaration, so both are left alone. A comment
-     * before a parameter is reported, as for the other targets.
+     * line before a parameter by Jumbo.Functions.MultiLineFunctionDeclaration, so both are left alone. A comment before
+     * a parameter is reported, as for the other targets.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the attribute block's opener.

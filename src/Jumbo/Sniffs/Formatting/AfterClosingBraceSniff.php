@@ -36,8 +36,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * - The `,` or `)` after a promoted property's hook list, which is part of the parameter list.
  * - The next hook after a hook's body, which Jumbo.Classes.PropertyHooks reports.
  *
- * A block `declare` in the file header is skipped, as Jumbo.Files.FileHeader reports what follows it on the same
- * line.
+ * A block `declare` in the file header is skipped, as Jumbo.Files.FileHeader reports what follows it on the same line.
  *
  * The fix moves the statement to the next line. A comment isn't moved, as where it should go is left to a person.
  * Neither is a statement with a comment before it, or the `;` of an empty statement, as in `class Foo {};`.

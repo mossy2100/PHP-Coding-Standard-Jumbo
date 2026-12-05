@@ -8,8 +8,8 @@ use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Helper class for the signature of a function, method, closure or arrow function: from its parameter list's `(` to
- * the end of its return type, or of its `use` list or `)` if there's none.
+ * Helper class for the signature of a function, method, closure or arrow function: from its parameter list's `(` to the
+ * end of its return type, or of its `use` list or `)` if there's none.
  *
  * A signature's line must also hold what follows it there: ` {` for a closure, and `;` for a method with no body. A
  * function's or method's `{` goes on the next line when its signature is on one line, so it isn't counted, and nor is

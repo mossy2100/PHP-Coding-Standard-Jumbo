@@ -136,9 +136,9 @@ class FunctionCallLayoutSniff extends Psr2Sniff
     /**
      * Processes a function call whose argument list is split over lines.
      *
-     * The parent's fix for a line's indent treats the token after it as the start of a code block, if it opens a
-     * scope, and moves the block's lines too. A heredoc's or nowdoc's `<<<` opens a scope, but only its closing marker
-     * is moved, as each body line is a single token. So the parent is given a copy of the tokens in which a `<<<`
+     * The parent's fix for a line's indent treats the token after it as the start of a code block, if it opens a scope,
+     * and moves the block's lines too. A heredoc's or nowdoc's `<<<` opens a scope, but only its closing marker is
+     * moved, as each body line is a single token. So the parent is given a copy of the tokens in which a `<<<`
      * opens no scope.
      *
      * @param File $phpcsFile The file being scanned.
@@ -161,9 +161,8 @@ class FunctionCallLayoutSniff extends Psr2Sniff
     }
 
     /**
-     * Report each blank line straight after an argument list's opening parenthesis, as BlankLine, and each one
-     * straight before its closing parenthesis, as BlankLineBeforeCloseBracket. A blank line between two arguments is
-     * allowed.
+     * Report each blank line straight after an argument list's opening parenthesis, as BlankLine, and each one straight
+     * before its closing parenthesis, as BlankLineBeforeCloseBracket. A blank line between two arguments is allowed.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the function's name.

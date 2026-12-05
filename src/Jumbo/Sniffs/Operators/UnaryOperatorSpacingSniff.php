@@ -34,8 +34,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * parameter. SlevomatCodingStandard.PHP.ReferenceSpacing isn't used, as it reads a bitwise `&` in a parameter's default
  * value as a reference, and its fix then fights the one that puts the space back.
  *
- * A comment between an operator and its operand would have to move, so that's reported with no fix. The whitespace
- * in `- -$a` and `+ +$a` is needed, as without it PHP reads `--` or `++`, so that's left alone.
+ * A comment between an operator and its operand would have to move, so that's reported with no fix. The whitespace in
+ * `- -$a` and `+ +$a` is needed, as without it PHP reads `--` or `++`, so that's left alone.
  */
 class UnaryOperatorSpacingSniff implements Sniff
 {

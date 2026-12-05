@@ -24,8 +24,8 @@ use WeakReference;
  *       set => expression;
  *   }
  *
- * PHP_CodeSniffer's tokenizer doesn't recognise property hook braces as scope openers, so the sniffs that need to
- * know about hooks get them from findHookScopes().
+ * PHP_CodeSniffer's tokenizer doesn't recognise property hook braces as scope openers, so the sniffs that need to know
+ * about hooks get them from findHookScopes().
  */
 class PropertyHookHelper
 {
@@ -274,8 +274,8 @@ class PropertyHookHelper
      * Build a map of property hook opener to closer positions.
      *
      * The map includes both the hook list braces (`{ get ... set ... }`) and the braces of each hook body
-     * (`get { ... }`). It works by finding property declarations and looking forward for hooks, rather than looking
-     * at each brace and trying to determine if it's a hook.
+     * (`get { ... }`). It works by finding property declarations and looking forward for hooks, rather than looking at
+     * each brace and trying to determine if it's a hook.
      *
      * @param File $phpcsFile The file being scanned.
      * @return array<int, int> Map of opener => closer positions.

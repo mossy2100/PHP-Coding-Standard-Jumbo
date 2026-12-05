@@ -9,8 +9,8 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests of phpcbf with the full PERCS31 ruleset: that the sniffs' fixes work together, giving valid code,
- * without two fixers undoing each other's changes or looping.
+ * Tests of phpcbf with the full PERCS31 ruleset: that the sniffs' fixes work together, giving valid code, without two
+ * fixers undoing each other's changes or looping.
  */
 #[CoversNothing]
 class RulesetFixerUnitTest extends TestCase
@@ -127,8 +127,8 @@ class RulesetFixerUnitTest extends TestCase
     /**
      * Test that a reference `&` has no space after it, wherever it's used, and that every spacing of a reference
      * assignment is fixed to `$x = &$a`. Jumbo.Operators.OperatorSpacing adds the spaces the `=` needs, and
-     * Jumbo.Operators.UnaryOperatorSpacing removes the space after the `&`. A parameter's `&` is reported once, and
-     * one with a comment after it isn't fixed. The other unary operators aren't checked.
+     * Jumbo.Operators.UnaryOperatorSpacing removes the space after the `&`. A parameter's `&` is reported once, and one
+     * with a comment after it isn't fixed. The other unary operators aren't checked.
      */
     public function testReferenceOperatorHasNoSpaceAfterIt(): void
     {
@@ -472,9 +472,9 @@ class RulesetFixerUnitTest extends TestCase
     }
 
     /**
-     * Test that a multi-line array may start a split condition, on the line after the opening parenthesis, and that
-     * one on the parenthesis's line is moved there. The array sniff's fix and the control structure sniff's undid
-     * each other until phpcbf failed.
+     * Test that a multi-line array may start a split condition, on the line after the opening parenthesis, and that one
+     * on the parenthesis's line is moved there. The array sniff's fix and the control structure sniff's undid each
+     * other until phpcbf failed.
      */
     public function testArrayStartingSplitConditionGoesOnNextLine(): void
     {

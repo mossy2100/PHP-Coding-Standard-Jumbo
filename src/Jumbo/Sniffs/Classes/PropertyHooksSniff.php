@@ -266,8 +266,8 @@ class PropertyHooksSniff implements Sniff
     }
 
     /**
-     * Check that the closing brace of a hook list over several lines is on its own line. A comment or code after it
-     * is reported by Jumbo.Formatting.AfterClosingBrace.
+     * Check that the closing brace of a hook list over several lines is on its own line. A comment or code after it is
+     * reported by Jumbo.Formatting.AfterClosingBrace.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the hook list's opening brace.

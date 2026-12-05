@@ -12,8 +12,8 @@ use SlevomatCodingStandard\Helpers\UseStatementHelper;
 /**
  * Helper class for the target of an `@see` or `@link` tag: what kind it is, and how an element should be named.
  *
- * Used by Jumbo.Commenting.PhpDocTags. An element is named as the file's code would: by its short name, a member of
- * the same class with `self::`, and a method, function or Drupal hook with `()` after it.
+ * Used by Jumbo.Commenting.PhpDocTags. An element is named as the file's code would: by its short name, a member of the
+ * same class with `self::`, and a method, function or Drupal hook with `()` after it.
  */
 class SeeTagHelper
 {
@@ -116,8 +116,8 @@ class SeeTagHelper
     }
 
     /**
-     * Find the problems with a bare name in an `@see`: a member of the class without `self::`, or a method, function
-     * or hook without `()`.
+     * Find the problems with a bare name in an `@see`: a member of the class without `self::`, or a method, function or
+     * hook without `()`.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $pointer The position of the tag.

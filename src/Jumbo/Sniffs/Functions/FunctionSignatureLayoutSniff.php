@@ -13,8 +13,8 @@ use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Requires the signature of a function, method, closure or arrow function to be on one line if it fits, and split if
- * it doesn't.
+ * Requires the signature of a function, method, closure or arrow function to be on one line if it fits, and split if it
+ * doesn't.
  *
  * The signature runs from its line's start to the end of its return type, or of its `use` list or `)` if there's none,
  * and its line must also hold ` {` for a closure, and `;` for a method with no body. A function's or method's `{` goes
@@ -143,8 +143,8 @@ class FunctionSignatureLayoutSniff implements Sniff
     }
 
     /**
-     * Work out a signature's split: the one list with items, or for a closure with two, the wider one, else the
-     * other, else both, the first whose lines all fit.
+     * Work out a signature's split: the one list with items, or for a closure with two, the wider one, else the other,
+     * else both, the first whose lines all fit.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the function, closure or arrow function keyword.

@@ -9,8 +9,8 @@ use PHPCSUtils\Utils\ObjectDeclarations;
 use Throwable;
 
 /**
- * Helper class for the members of a class, interface, trait or enum, and those it inherits from the classes,
- * interfaces and traits declared in the same file.
+ * Helper class for the members of a class, interface, trait or enum, and those it inherits from the classes, interfaces
+ * and traits declared in the same file.
  *
  * Used by Jumbo.Commenting.PhpDocTags for an `@see` to a member, and by Jumbo.Commenting.RequireDocBlock to tell a
  * method that overrides a parent's.

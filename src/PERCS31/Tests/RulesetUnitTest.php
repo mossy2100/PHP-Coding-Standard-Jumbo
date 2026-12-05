@@ -9,12 +9,12 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests of the full PERCS31 ruleset: what it reports, allows and passes, and sniff properties that can only be
- * set in a ruleset.
+ * Tests of the full PERCS31 ruleset: what it reports, allows and passes, and sniff properties that can only be set in a
+ * ruleset.
  *
- * The per-sniff tests run each sniff alone. These run phpcs and phpcbf as a user would, so they catch conflicts
- * between sniffs. The fixer tests are in RulesetFixerUnitTest, and the tests that a problem two sniffs see is
- * reported once are in RulesetReportedOnceUnitTest. Tests comparing PERCS31 with Jumbo are in Jumbo's
+ * The per-sniff tests run each sniff alone. These run phpcs and phpcbf as a user would, so they catch conflicts between
+ * sniffs. The fixer tests are in RulesetFixerUnitTest, and the tests that a problem two sniffs see is reported once are
+ * in RulesetReportedOnceUnitTest. Tests comparing PERCS31 with Jumbo are in Jumbo's
  * RulesetUnitTest.
  */
 #[CoversNothing]

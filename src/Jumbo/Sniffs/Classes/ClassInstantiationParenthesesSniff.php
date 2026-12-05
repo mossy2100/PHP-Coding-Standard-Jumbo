@@ -21,9 +21,9 @@ use PHPCSUtils\Tokens\Collections;
  *
  * Only parentheses holding exactly one `new` expression, followed by `->`, `?->`, or `::`, are reported. So
  * `(new Foo() ?: $default)->bar()` is left alone, as removing them would change its meaning, and so is a function
- * call's argument list, as in `new self(new Foo())->bar()` or `make(new Foo())->bar()`. That includes a call through
- * an array or a string, as in `[$factory, 'make'](new Foo())->bar()` or `'make'(new Foo())->bar()`. A `new` without
- * an argument list, such as `(new Foo)->bar()`, is left until PSR12.Classes.ClassInstantiation has added the `()`, as
+ * call's argument list, as in `new self(new Foo())->bar()` or `make(new Foo())->bar()`. That includes a call through an
+ * array or a string, as in `[$factory, 'make'](new Foo())->bar()` or `'make'(new Foo())->bar()`. A `new` without an
+ * argument list, such as `(new Foo)->bar()`, is left until PSR12.Classes.ClassInstantiation has added the `()`, as
  * PHP needs them.
  *
  * A keyword can come straight before the parentheses, as in `return(new Foo())->bar()`. The fix puts a space in their
@@ -36,11 +36,11 @@ use PHPCSUtils\Tokens\Collections;
  * SlevomatCodingStandard.PHP.UselessParentheses has a similar check (enableCheckAroundNew), but it misses `::` and
  * removes the parentheses from `(new Foo() ?: new Bar())->baz()`, changing its meaning.
  *
- * A missing argument list: section 4 also says that when instantiating a new class, parentheses MUST always be
- * present, even when there are no arguments passed to the constructor. PSR12.Classes.ClassInstantiation checks that,
- * but it stops at the first `(` after `new`, and takes it for the argument list. In `new (className())`, the
- * parentheses hold the expression that gives the class, and there's no argument list, so it passes. This sniff reports
- * it, as MissingParentheses, an error. It only looks at a `new` followed by `(`, and leaves every other form to the
+ * A missing argument list: section 4 also says that when instantiating a new class, parentheses MUST always be present,
+ * even when there are no arguments passed to the constructor. PSR12.Classes.ClassInstantiation checks that, but it
+ * stops at the first `(` after `new`, and takes it for the argument list. In `new (className())`, the parentheses hold
+ * the expression that gives the class, and there's no argument list, so it passes. This sniff reports it, as
+ * MissingParentheses, an error. It only looks at a `new` followed by `(`, and leaves every other form to the
  * PSR-12 sniff. SlevomatCodingStandard.ControlStructures.NewWithParentheses reports it too, but its fix turns
  * `new Foo instanceof Bar` into `new Foo instanceof Bar()`, which PHP rejects.
  */

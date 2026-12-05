@@ -17,8 +17,8 @@ use RuntimeException;
  * Helper class for finding the parts of a compound type, such as `int|string` or `(A&B)|null`.
  *
  * It also covers a `set` hook's parameter type, e.g. `set(int|string $value)`. PHP_CodeSniffer doesn't know about
- * hooks, so it reads that type as an expression, and gives its symbols and parentheses other tokens. The same goes
- * for the `|` between a multi-catch's types, e.g. `catch (A|B $e)`.
+ * hooks, so it reads that type as an expression, and gives its symbols and parentheses other tokens. The same goes for
+ * the `|` between a multi-catch's types, e.g. `catch (A|B $e)`.
  */
 class CompoundTypeHelper
 {

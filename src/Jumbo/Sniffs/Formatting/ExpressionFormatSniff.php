@@ -22,9 +22,9 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * PER Coding Style 3.1, section 2.3, says a line over the soft limit SHOULD be split, and section 6.4 lets an
  * expression be split before any operator. So by default, only an expression written on one line that's too long is
- * reported, as TooLong, and split before its loosest operators, which is a judgement call. Reports are warnings, as
- * the limit is soft. With strict on, as in Jumbo, an extra rule, the sniff works out the one layout an expression
- * should have, and reports it if it's written any other way, as ShouldBeSingleLine or IncorrectSplit:
+ * reported, as TooLong, and split before its loosest operators, which is a judgement call. Reports are warnings, as the
+ * limit is soft. With strict on, as in Jumbo, an extra rule, the sniff works out the one layout an expression should
+ * have, and reports it if it's written any other way, as ShouldBeSingleLine or IncorrectSplit:
  * - If the expression fits within the line length on one line, it's written on one line.
  * - Otherwise, it's split before the operators that bind most loosely, outside any grouping parentheses, such as the
  *   `||` in `$a && $b || $c`. Each line holds as many operands as fit, so a line only breaks before the operator whose
@@ -45,8 +45,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * functions, and `match` arms with several conditions have layouts of their own, described in the docs.
  *
  * An expression fits on its line if its own text, and any punctuation straight after it, such as a `;`, `,`, or `)`,
- * fit within the line length. What follows that, such as an array value after its key or a comment, has a place of
- * its own to break at, so it's never a reason to split the expression, or a string in it.
+ * fit within the line length. What follows that, such as an array value after its key or a comment, has a place of its
+ * own to break at, so it's never a reason to split the expression, or a string in it.
  *
  * An expression ends at anything that isn't part of it: a `;`, `,`, any other `=>`, an assignment that isn't a whole
  * `$target = $value`, or the brackets of a call, array or control structure. Each argument of a call is its own
@@ -60,8 +60,8 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * It covers every binary operator except `and`, `or` and `xor`, which bind more loosely than assignment. It only
  * decides where the lines break. An operator at the end of a line counts as a break at it, and
- * Jumbo.Operators.OperatorPlacement reports it there, and checks each line's indent. The fix puts each operator at
- * the start of its line, as that sniff does.
+ * Jumbo.Operators.OperatorPlacement reports it there, and checks each line's indent. The fix puts each operator at the
+ * start of its line, as that sniff does.
  */
 class ExpressionFormatSniff implements Sniff
 {
@@ -322,8 +322,8 @@ class ExpressionFormatSniff implements Sniff
     }
 
     /**
-     * Check whether an expression joined onto one line would fit with what follows it on its last line now, such as
-     * the rest of a ternary it's the condition of.
+     * Check whether an expression joined onto one line would fit with what follows it on its last line now, such as the
+     * rest of a ternary it's the condition of.
      *
      * @param File $phpcsFile The file being scanned.
      * @param ExpressionNode $root The expression.
@@ -348,8 +348,8 @@ class ExpressionFormatSniff implements Sniff
 
     /**
      * Check whether an expression holds two or more attribute blocks before a closure. Where their lines break is
-     * Jumbo.Attributes.AttributeLayout's, as section 12.2 puts two blocks in a multi-line context on separate lines,
-     * so a break before `=` or `=>` would leave them in a layout that sniff reports.
+     * Jumbo.Attributes.AttributeLayout's, as section 12.2 puts two blocks in a multi-line context on separate lines, so
+     * a break before `=` or `=>` would leave them in a layout that sniff reports.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $start The position of the expression's first token.
@@ -472,8 +472,8 @@ class ExpressionFormatSniff implements Sniff
     }
 
     /**
-     * Check whether an expression is an argument or array value that starts its own line, in a call or array split
-     * over lines, where splitting it can't clash with the layout around it.
+     * Check whether an expression is an argument or array value that starts its own line, in a call or array split over
+     * lines, where splitting it can't clash with the layout around it.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $start The position of the expression's first token.
@@ -547,8 +547,8 @@ class ExpressionFormatSniff implements Sniff
     }
 
     /**
-     * Check the string expressions in an expression: the whole of it, laid out, if it's a chain of `.` operations
-     * where it can be, or else each chain of `.` operations in it, on one line.
+     * Check the string expressions in an expression: the whole of it, laid out, if it's a chain of `.` operations where
+     * it can be, or else each chain of `.` operations in it, on one line.
      *
      * @param File $phpcsFile The file being scanned.
      * @param ExpressionNode $root The expression.
@@ -1698,8 +1698,8 @@ class ExpressionFormatSniff implements Sniff
 
     /**
      * Check whether a node's line breaks are the string layout's: one laid out as a string, or, when string expressions
-     * are reflowed, a chain of `.` operations that's read as one, with no call too long for a line of its own, which
-     * is rewritten on one line if it fits.
+     * are reflowed, a chain of `.` operations that's read as one, with no call too long for a line of its own, which is
+     * rewritten on one line if it fits.
      *
      * @param File $phpcsFile The file being scanned.
      * @param ExpressionNode $node The node.

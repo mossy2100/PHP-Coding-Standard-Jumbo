@@ -173,8 +173,8 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
     }
 
     /**
-     * Returns the lines of the errors in @see and @link tags: the wrong tag for the target, qualified names, members
-     * of the same class, missing parentheses, tags straight after the summary or description, and inline tags.
+     * Returns the lines of the errors in @see and @link tags: the wrong tag for the target, qualified names, members of
+     * the same class, missing parentheses, tags straight after the summary or description, and inline tags.
      *
      * @return array<int, int> Line number => error count.
      */

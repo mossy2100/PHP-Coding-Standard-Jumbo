@@ -11,8 +11,8 @@ use PHP_CodeSniffer\Standards\Squiz\Sniffs\WhiteSpace\ObjectOperatorSpacingSniff
  * Disallows white space around `->`, `?->`, and `::`, except a line break before `->` or `?->` in a split chain.
  *
  * PER Coding Style 3.1, section 6, doesn't list these, and says "All operators not described here are left undefined".
- * That means section 6 has no rule for them, not that no other section may. Two sections present examples as
- * templates, which makes each one a rule:
+ * That means section 6 has no rule for them, not that no other section may. Two sections present examples as templates,
+ * which makes each one a rule:
  * - Section 4.7's "lines [that] show correct calls" have `$foo->bar($arg1);` and `Foo::bar($arg2, $arg3);`.
  * - Section 4.2 says `insteadof` and `as` "MUST be used as follows taking note of indentation, spacing, and new lines",
  *   with `A::smallTalk insteadof B;`.

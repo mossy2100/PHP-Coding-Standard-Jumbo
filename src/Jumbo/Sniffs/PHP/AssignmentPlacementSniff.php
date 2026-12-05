@@ -169,8 +169,8 @@ class AssignmentPlacementSniff implements Sniff
     }
 
     /**
-     * Report each assignment in a structure's condition, as Generic.CodeAnalysis.AssignmentInCondition does: one
-     * whose left side ends with a variable or `]`.
+     * Report each assignment in a structure's condition, as Generic.CodeAnalysis.AssignmentInCondition does: one whose
+     * left side ends with a variable or `]`.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the structure's keyword.
@@ -216,8 +216,8 @@ class AssignmentPlacementSniff implements Sniff
     }
 
     /**
-     * Report an assignment that doesn't start its statement, as Squiz.PHP.DisallowMultipleAssignments does, unless
-     * it's in a condition, which checkCondition() reports.
+     * Report an assignment that doesn't start its statement, as Squiz.PHP.DisallowMultipleAssignments does, unless it's
+     * in a condition, which checkCondition() reports.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the `=`.
@@ -573,8 +573,8 @@ class AssignmentPlacementSniff implements Sniff
     }
 
     /**
-     * Find the variable an assignment is to, as the Squiz sniff does: back along the statement, skipping brackets, to
-     * a variable that isn't a dynamic property's name.
+     * Find the variable an assignment is to, as the Squiz sniff does: back along the statement, skipping brackets, to a
+     * variable that isn't a dynamic property's name.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the `=`.

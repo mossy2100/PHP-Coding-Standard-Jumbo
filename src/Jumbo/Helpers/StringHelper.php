@@ -145,8 +145,8 @@ class StringHelper
     }
 
     /**
-     * Get a piece of a string that's split: the variable's code, if it's just one, as the `.` next to it converts it
-     * to a string anyway, or otherwise its atoms.
+     * Get a piece of a string that's split: the variable's code, if it's just one, as the `.` next to it converts it to
+     * a string anyway, or otherwise its atoms.
      *
      * @param list<StringAtom> $atoms The atoms.
      * @return list<StringAtom>|string The variable's code, or the atoms.
@@ -430,8 +430,8 @@ class StringHelper
     }
 
     /**
-     * Find a heredoc's marker: the content's language where it's certain, or TEXT, with a number added if a line of
-     * the content would end the heredoc early.
+     * Find a heredoc's marker: the content's language where it's certain, or TEXT, with a number added if a line of the
+     * content would end the heredoc early.
      *
      * @param string $body The heredoc's body.
      * @param list<string> $lines Its lines.

@@ -76,8 +76,8 @@ class SingleLineHelper
      * @param int $openPtr The position of the opening bracket.
      * @param int $closePtr The position of the closing bracket.
      * @param int $maxLineLength The maximum line length.
-     * @param ?int $afterLength The length of the text that must stay after the closing bracket on its line, or null
-     * for all the text there now.
+     * @param ?int $afterLength The length of the text that must stay after the closing bracket on its line, or null for
+     * all the text there now.
      * @return ?string The collapsed text, or null if it can't be collapsed or doesn't fit.
      */
     public static function collapse(

@@ -19,8 +19,8 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * This replaces Squiz.ControlStructures.ForEachLoopDeclaration, which PSR-12 includes. That sniff reads the indent of
  * an `as` or `=>` that starts a line as the space before it, and reports it. Its fix replaces the indent with one
  * space, which leaves the line indented by one space. It also takes the first `=>` after `as` for the loop's, so it
- * checks the `=>` of a key in `as ['key' => $value]`, which Jumbo.WhiteSpace.ArrowSpacing checks as a list's. It has
- * no property for either, so it can't be configured, and a subclass would have nothing of the parent left to call: its
+ * checks the `=>` of a key in `as ['key' => $value]`, which Jumbo.WhiteSpace.ArrowSpacing checks as a list's. It has no
+ * property for either, so it can't be configured, and a subclass would have nothing of the parent left to call: its
  * other three checks are already turned off by PSR-12.
  */
 class ForEachSpacingSniff implements Sniff

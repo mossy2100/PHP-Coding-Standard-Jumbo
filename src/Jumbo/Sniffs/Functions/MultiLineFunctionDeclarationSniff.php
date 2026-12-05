@@ -46,8 +46,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * sniff registers `fn` too, and checks a split parameter list. It has no braces, so the brace checks don't apply.
  *
  * The parent would also indent every line of a promoted parameter's multi-line hook list as a parameter, fighting
- * Jumbo.WhiteSpace.ScopeIndent until phpcbf fails. Jumbo.Classes.PropertyHooks already reports that code,
- * and it has to be rewritten, so this sniff leaves its parameter list alone.
+ * Jumbo.WhiteSpace.ScopeIndent until phpcbf fails. Jumbo.Classes.PropertyHooks already reports that code, and it has to
+ * be rewritten, so this sniff leaves its parameter list alone.
  *
  * The parent's fix for a closure's `use` on the line after the closing parenthesis never finishes. Its SpaceBeforeUse
  * fix reads the line break as no space, and adds one, leaving `use` on its line, and its Indent fix then indents that
@@ -212,8 +212,8 @@ class MultiLineFunctionDeclarationSniff extends SquizSniff
      * Check the indent of each line that starts a parameter, a `use` variable or their attributes, and of each closing
      * parenthesis, in a multi-line parameter or `use` list.
      *
-     * A line that continues a parameter, such as a default value wrapped at an operator, isn't checked here, as
-     * section 6.4 indents it once past its parameter. Nor is a line inside brackets, such as a default array's.
+     * A line that continues a parameter, such as a default value wrapped at an operator, isn't checked here, as section
+     * 6.4 indents it once past its parameter. Nor is a line inside brackets, such as a default array's.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the function keyword.

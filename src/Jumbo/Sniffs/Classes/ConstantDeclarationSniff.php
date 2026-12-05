@@ -12,8 +12,8 @@ use PHPCSUtils\Utils\Scopes;
 use SlevomatCodingStandard\Sniffs\Classes\DisallowMultiConstantDefinitionSniff;
 
 /**
- * Requires one constant per class constant statement, a single space after its `const` keyword and between its type
- * and its name, and a single space after an enum case's `case` keyword.
+ * Requires one constant per class constant statement, a single space after its `const` keyword and between its type and
+ * its name, and a single space after an enum case's `case` keyword.
  *
  * Section 4.3 says "There MUST NOT be more than one property or constant declared per statement". That's checked by
  * SlevomatCodingStandard.Classes.DisallowMultiConstantDefinition, called from here, so its fix splits the statement and
@@ -25,9 +25,9 @@ use SlevomatCodingStandard\Sniffs\Classes\DisallowMultiConstantDefinitionSniff;
  * section 4.3 says there MUST be a space between a property's type and its name. Neither names a constant's type or
  * name, but a constant is declared like a property, so `public const  int  A = 1;` is read as breaking both.
  * Squiz.WhiteSpace.ScopeKeywordSpacing checks the space after a visibility or `final`, but nothing checks the space
- * after `const` or after the type. SlevomatCodingStandard.Classes.PropertyDeclaration makes these checks for a
- * property only, and SlevomatCodingStandard.Whitespaces.DuplicateSpaces reports every run of spaces, which PER allows
- * around operators. No sniff in PHP_CodeSniffer, PHPCSExtra, Slevomat, or PhpCollective checks a constant alone.
+ * after `const` or after the type. SlevomatCodingStandard.Classes.PropertyDeclaration makes these checks for a property
+ * only, and SlevomatCodingStandard.Whitespaces.DuplicateSpaces reports every run of spaces, which PER allows around
+ * operators. No sniff in PHP_CodeSniffer, PHPCSExtra, Slevomat, or PhpCollective checks a constant alone.
  *
  * An enum case is declared like a constant, and section 9 says enums follow the guidelines for class constants. Its
  * example writes `case Hearts = 'H';`, so one space after `case` is read as the pattern, reported as SpaceAfterCase.

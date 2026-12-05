@@ -19,8 +19,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * with markup, that the declaration is on the first line, as in `<?php declare(strict_types=1) ?>`, as PER Coding
  * Style 3.1, section 3, requires.
  *
- * This replaces SlevomatCodingStandard.TypeHints.DeclareStrictTypes, whose other checks those sniffs already make,
- * and whose fix adds strict_types to an existing declare statement.
+ * This replaces SlevomatCodingStandard.TypeHints.DeclareStrictTypes, whose other checks those sniffs already make, and
+ * whose fix adds strict_types to an existing declare statement.
  *
  * The fix for a missing declaration adds `declare(strict_types=1);` as a separate statement, before any other declare
  * statements, instead of adding a directive to one: in a block declare, that's a fatal error. In a file with markup,

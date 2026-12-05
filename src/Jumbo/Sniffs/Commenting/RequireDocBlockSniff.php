@@ -174,8 +174,8 @@ class RequireDocBlockSniff implements Sniff
     }
 
     /**
-     * Check whether a variable is a property's name: in a class, trait or similar, not a promoted constructor
-     * property, and the first in its statement.
+     * Check whether a variable is a property's name: in a class, trait or similar, not a promoted constructor property,
+     * and the first in its statement.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the variable.

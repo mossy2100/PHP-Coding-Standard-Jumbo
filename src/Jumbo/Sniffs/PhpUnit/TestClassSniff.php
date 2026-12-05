@@ -670,8 +670,8 @@ class TestClassSniff implements Sniff
     }
 
     /**
-     * Remove lines from a declaration's doc comment, then a blank line left before its end, or the whole doc comment
-     * if nothing's left.
+     * Remove lines from a declaration's doc comment, then a blank line left before its end, or the whole doc comment if
+     * nothing's left.
      *
      * @param File $phpcsFile The file being fixed.
      * @param int $declaration The position of the `class` or `function` keyword.

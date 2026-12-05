@@ -231,8 +231,8 @@ class BooleanOperatorPrecedenceSniff implements Sniff
     }
 
     /**
-     * Find the first or last token of the expression around an operator, walking out from it and skipping anything
-     * in brackets, until a boundary.
+     * Find the first or last token of the expression around an operator, walking out from it and skipping anything in
+     * brackets, until a boundary.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the operator.

@@ -17,8 +17,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * PER Coding Style 3.1 gives `if`, `switch`, `while`, `do while`, and `for` a rule for an expression split inside the
  * parentheses, but section 5.5 gives `foreach` none, and section 5.2 gives `match` none. The parent applies it anyway,
  * wanting the first expression on the line after `(`, so it rejects an array in the header, and a call with one
- * argument split over lines, as in `match ($this->lookup([`. Moving an array down then breaks section 11, which
- * forbids `[` on a line of its own. So there was no way to split one.
+ * argument split over lines, as in `match ($this->lookup([`. Moving an array down then breaks section 11, which forbids
+ * `[` on a line of its own. So there was no way to split one.
  *
  * For a multi-line `foreach` or `match`, this sniff only checks what section 5 requires of every control structure: no
  * space after the `(` or before the `)`. Everything else is left to the parent.

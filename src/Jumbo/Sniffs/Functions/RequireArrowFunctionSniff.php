@@ -141,8 +141,8 @@ class RequireArrowFunctionSniff extends SlevomatSniff
     }
 
     /**
-     * Check whether every variable in a closure's `return` expression is one the closure has of its own: a parameter,
-     * a `use` variable, `$this` or a superglobal. A closure nested in the expression has its own scope, so only its
+     * Check whether every variable in a closure's `return` expression is one the closure has of its own: a parameter, a
+     * `use` variable, `$this` or a superglobal. A closure nested in the expression has its own scope, so only its
      * `use` variables count. A variable variable, or a nested arrow function, which captures from the scope around it,
      * isn't checked, so it never counts as safe.
      *

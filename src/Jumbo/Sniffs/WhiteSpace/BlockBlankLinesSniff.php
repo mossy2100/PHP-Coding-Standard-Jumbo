@@ -13,8 +13,8 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * Disallows a blank line straight after the opening brace, or straight before the closing brace, of a block declare, a
  * property's hook list and a hook's body, and straight after an anonymous class's opening brace.
  *
- * PER Coding Style 3.1 only rules these blank lines out for a class (4.1) and a control structure (5), and the end of
- * a function's body (4.4, 7). It has no rule for a block declare or a property hook, and section 8 gives an anonymous
+ * PER Coding Style 3.1 only rules these blank lines out for a class (4.1) and a control structure (5), and the end of a
+ * function's body (4.4, 7). It has no rule for a block declare or a property hook, and section 8 gives an anonymous
  * class the closure rules, which have none for these lines, so PERCS31 allows them, as section 2.3 allows a blank line
  * wherever nothing forbids one. This is an extra rule, so that every block in braces starts and ends the same way. A
  * blank line between two statements, or between two hooks, isn't reported. PSR12.Classes.AnonClassDeclaration already
@@ -44,8 +44,8 @@ class BlockBlankLinesSniff implements Sniff
     }
 
     /**
-     * Processes this test, when one of its tokens is encountered. The whole file is checked from its first opening
-     * tag, as the hooks of every property are found in one pass.
+     * Processes this test, when one of its tokens is encountered. The whole file is checked from its first opening tag,
+     * as the hooks of every property are found in one pass.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the current token in the stack.

@@ -298,8 +298,8 @@ class ExpressionParser
      * @param File $phpcsFile The file being scanned.
      * @param int $start The position of the expression's first token.
      * @param int $end The position of its last token.
-     * @return list<int> The positions of the `?` and the `:`, nothing if there's no ternary, or anything else, such
-     * as a chain of two, which isn't read.
+     * @return list<int> The positions of the `?` and the `:`, nothing if there's no ternary, or anything else, such as
+     * a chain of two, which isn't read.
      */
     private static function findTernaryTokens(File $phpcsFile, int $start, int $end): array
     {

@@ -63,8 +63,8 @@ use SlevomatCodingStandard\Helpers\PhpDocParserHelper;
  *
  * It also covers a `set` hook's parameter type, e.g. `set(int|string $value)`. PHP_CodeSniffer doesn't know about
  * hooks, so it gives those symbols and parentheses other tokens, and Slevomat's sniff doesn't see them. So this sniff
- * also checks the space inside a DNF type's parentheses there, as SpaceInsideParentheses, which Slevomat's sniff
- * checks everywhere else.
+ * also checks the space inside a DNF type's parentheses there, as SpaceInsideParentheses, which Slevomat's sniff checks
+ * everywhere else.
  *
  * `null`: section 2.5 also says that if one of the ORed conditions is `null`, it MUST be the last item, and that a
  * union of a single simple type with `null` SHOULD be written `?T`.
@@ -257,8 +257,8 @@ class CompoundTypeSniff implements Sniff
     }
 
     /**
-     * Check the lines of a compound type split across lines: one type, or one union segment, on each, and each
-     * indented as the type's first line requires.
+     * Check the lines of a compound type split across lines: one type, or one union segment, on each, and each indented
+     * as the type's first line requires.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $typeStart The position of the type's first token.
@@ -869,8 +869,8 @@ class CompoundTypeSniff implements Sniff
     }
 
     /**
-     * Check a union or intersection in a doc comment: the space around its symbols, where `null` goes, `?T`, the
-     * order, and repeated and redundant types.
+     * Check a union or intersection in a doc comment: the space around its symbols, where `null` goes, `?T`, the order,
+     * and repeated and redundant types.
      *
      * @param File $phpcsFile The file being scanned.
      * @param Annotation<PhpDocTagValueNode> $annotation The tag it's in.
@@ -1118,8 +1118,8 @@ class CompoundTypeSniff implements Sniff
     }
 
     /**
-     * With joinSplitTypes, join a doc type split across lines if the line it then makes fits within maxLineLength, as
-     * a native type is: what comes before the type on its first line, the type on one line, and the rest of its last.
+     * With joinSplitTypes, join a doc type split across lines if the line it then makes fits within maxLineLength, as a
+     * native type is: what comes before the type on its first line, the type on one line, and the rest of its last.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $ptr The position to report at.

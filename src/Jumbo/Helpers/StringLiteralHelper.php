@@ -54,9 +54,9 @@ class StringLiteralHelper
     }
 
     /**
-     * Rewrite the carriage returns in a string literal. Each one in its value becomes a `\r` escape, and any other,
-     * as in the line break after a heredoc's opening marker or inside an interpolated expression, becomes a line feed,
-     * or is removed before one. A single-quoted string becomes double-quoted, and a nowdoc a heredoc, if its value has
+     * Rewrite the carriage returns in a string literal. Each one in its value becomes a `\r` escape, and any other, as
+     * in the line break after a heredoc's opening marker or inside an interpolated expression, becomes a line feed, or
+     * is removed before one. A single-quoted string becomes double-quoted, and a nowdoc a heredoc, if its value has
      * one.
      *
      * @param string $code The literal's code.
@@ -85,8 +85,8 @@ class StringLiteralHelper
      *
      * @param string $text The text.
      * @param list<int> $offsets The byte offsets of the characters to rewrite.
-     * @param bool $checkBackslashes Whether a backslash before a character may be written as one, so it needs
-     * escaping too: in a double-quoted string or a heredoc, `\` then a tab is a backslash and a tab.
+     * @param bool $checkBackslashes Whether a backslash before a character may be written as one, so it needs escaping
+     * too: in a double-quoted string or a heredoc, `\` then a tab is a backslash and a tab.
      * @return string The text with escapes.
      */
     public static function escapeCharacters(string $text, array $offsets, bool $checkBackslashes): string

@@ -136,8 +136,7 @@ class RequireAsciiNamesSniff implements Sniff
     }
 
     /**
-     * Work out what kind of name a variable is: a property, including a promoted parameter, a parameter, or a
-     * variable.
+     * Work out what kind of name a variable is: a property, including a promoted parameter, a parameter, or a variable.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the variable.

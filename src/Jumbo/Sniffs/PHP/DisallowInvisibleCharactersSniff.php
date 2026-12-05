@@ -18,8 +18,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * category: control characters (`Cc`) except a line feed or a carriage return, such as a tab or NUL; format characters
  * (`Cf`), such as a zero-width space or joiner, a soft hyphen, a byte order mark and the bidirectional controls; and
  * separators (`Zs`, `Zl`, `Zp`) except a space, such as a no-break or em space. A byte order mark at the very start of
- * the file is left to Generic.Files.ByteOrderMark. A carriage return is left to Jumbo.Files.LineEndings, which
- * checks every one, as PHP reads it as a line break.
+ * the file is left to Generic.Files.ByteOrderMark. A carriage return is left to Jumbo.Files.LineEndings, which checks
+ * every one, as PHP reads it as a line break.
  *
  * The fix depends on where the character is:
  * - In a double-quoted string or a heredoc, it's rewritten as an escape (`\t`, `\v`, `\f`, `\e`, `\0`, `\x1F`
@@ -206,8 +206,8 @@ class DisallowInvisibleCharactersSniff implements Sniff
     }
 
     /**
-     * Fix code or a comment: each character becomes a space, or is removed if it has no width. A tab becomes spaces
-     * to the next tab stop.
+     * Fix code or a comment: each character becomes a space, or is removed if it has no width. A tab becomes spaces to
+     * the next tab stop.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the token.

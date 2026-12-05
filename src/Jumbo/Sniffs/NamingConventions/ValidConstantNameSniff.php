@@ -15,13 +15,13 @@ use PHPCSUtils\Utils\TextStrings;
  * recommended.
  *
  * PSR-1, which PER Coding Style 3.1 requires in section 2.1, says "Class constants MUST be declared in all upper case
- * with underscore separators". An underscore that separates nothing breaks that, so each name is checked for one at
- * the start, as LeadingUnderscore, two or more in a row between words, as DoubleUnderscore, and one at the end, as
+ * with underscore separators". An underscore that separates nothing breaks that, so each name is checked for one at the
+ * start, as LeadingUnderscore, two or more in a row between words, as DoubleUnderscore, and one at the end, as
  * TrailingUnderscore. Two or more at the start or the end only get the code for that end. That also covers section
  * 4.3's "constant names MUST NOT be prefixed with a single underscore". The checks apply to a name of any case, so
- * `max__size` gets the case error and DoubleUnderscore. The case error is only for a name with a character other than
- * a capital, digit or underscore, so `__HIDDEN`, `_2A`, and `_` only get LeadingUnderscore. Only ASCII letters count,
- * so `IS_CAFé` gets the case error.
+ * `max__size` gets the case error and DoubleUnderscore. The case error is only for a name with a character other than a
+ * capital, digit or underscore, so `__HIDDEN`, `_2A`, and `_` only get LeadingUnderscore. Only ASCII letters count, so
+ * `IS_CAFé` gets the case error.
  *
  * It replaces Generic.NamingConventions.UpperCaseConstantName, from PSR-1, which requires every constant name in upper
  * case, though PSR-1 only requires it of class constants, checks only the first name in `const A = 1, b = 2;`, and

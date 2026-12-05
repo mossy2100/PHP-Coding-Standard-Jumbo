@@ -23,8 +23,8 @@ use SlevomatCodingStandard\Helpers\TernaryOperatorHelper;
  * Disallows a binary operator at the end of a line, when a statement wraps at it, and requires one at the start of a
  * line to be indented once.
  *
- * PER Coding Style 3.1, section 6.4, says that when a statement is split at an operator, the operator MUST be placed
- * at the beginning of the new line, and each subsequent line is indented once. Section 7.1 says the same of an arrow
+ * PER Coding Style 3.1, section 6.4, says that when a statement is split at an operator, the operator MUST be placed at
+ * the beginning of the new line, and each subsequent line is indented once. Section 7.1 says the same of an arrow
  * function's `=>`. This sniff reports:
  * - An operator that's the last thing on its line. The fix moves it to the start of the next line.
  * - An operator at the start of a line that isn't indented once past the line its expression starts on. The
@@ -40,8 +40,8 @@ use SlevomatCodingStandard\Helpers\TernaryOperatorHelper;
  * indented once past the line with their own `fn`, in a group or not, so a nested arrow function's `=>` is indented
  * once more than the outer one's.
  *
- * A control structure's condition follows section 5 instead: each line is indented at least once past the line with
- * the opening parenthesis. Set requireExactConditionIndent to require exactly once for a line starting with a boolean
+ * A control structure's condition follows section 5 instead: each line is indented at least once past the line with the
+ * opening parenthesis. Set requireExactConditionIndent to require exactly once for a line starting with a boolean
  * operator, and exactly once past the line its operand starts on for any other operator, as the Jumbo standard does.
  * An expression nested in the condition, such as a call's argument, follows the general rule. A multi-line `case`
  * condition isn't checked, as section 5.2's example lines its operators up with the first condition.
@@ -50,14 +50,14 @@ use SlevomatCodingStandard\Helpers\TernaryOperatorHelper;
  * ternary `?:`, the arrow function's `=>`, and the pipe operator `|>` (PHP 8.5, PER Coding Style 3.1), including `&&`
  * and `||` in a control structure's condition. The full ternary has its own check, described below, and section 6.2
  * doesn't list `=>`, so one in an array or `match` arm isn't checked. An assignment operator or arrow function's `=>`
- * before a heredoc or nowdoc is left to Jumbo.Strings.HeredocLayout, as section 10 says it must begin on the same
- * line as the variable it's set against. An assignment operator before a multi-line array's `[` on the next line is
- * left to Jumbo.Arrays.MultiLineArrayLayout, which joins the `[` to the operator's line.
+ * before a heredoc or nowdoc is left to Jumbo.Strings.HeredocLayout, as section 10 says it must begin on the same line
+ * as the variable it's set against. An assignment operator before a multi-line array's `[` on the next line is left to
+ * Jumbo.Arrays.MultiLineArrayLayout, which joins the `[` to the operator's line.
  *
  * PhpCollective.Operators.OperatorPosition covers some of this, but only about 14 operators, and doesn't check the
  * indent. This sniff doesn't extend it, as only the report and fix for an operator at the end of a line could be left
- * to it, about 30 lines. The exceptions before that, and the indent check, would stay here, and the codes would be
- * the parent's Incorrect and IncorrectWithComment.
+ * to it, about 30 lines. The exceptions before that, and the indent check, would stay here, and the codes would be the
+ * parent's Incorrect and IncorrectWithComment.
  *
  * A short ternary with something between its `?` and `:`, as in `$a ? : $b`, is left to
  * Jumbo.Operators.OperatorSpacing, which joins them. Its placement is checked here once it's written `?:`.
@@ -396,8 +396,8 @@ class OperatorPlacementSniff implements Sniff
     /**
      * Find the token before the expression an operator belongs to.
      *
-     * Walks back over brackets and closure, anonymous class and `match` bodies, stopping at a boundary such as a `;`,
-     * a `,`, an opening bracket, a full ternary's `?` or `:`, a `case` label's `:`, or the end of a block.
+     * Walks back over brackets and closure, anonymous class and `match` bodies, stopping at a boundary such as a `;`, a
+     * `,`, an opening bracket, a full ternary's `?` or `:`, a `case` label's `:`, or the end of a block.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the operator.

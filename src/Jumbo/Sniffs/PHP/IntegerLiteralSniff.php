@@ -12,8 +12,8 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * Checks how an integer literal is written: an explicit octal prefix, and the prefix in lower case with hex digits in
  * upper case.
  *
- * PER Coding Style 3.1 has no rule for number literals, so this is an extra rule. Two things are checked, each with
- * its own code, and fixed, with the same value:
+ * PER Coding Style 3.1 has no rule for number literals, so this is an extra rule. Two things are checked, each with its
+ * own code, and fixed, with the same value:
  * - OctalPrefix: a legacy octal literal, `0755`, written `0o755`, which PHP 8.1 added. Only when PHP_CodeSniffer's
  *   `php_version` setting is 8.1 or later, as the project may support an older PHP.
  * - LiteralCase: the prefix in lower case and hex digits in upper case, as in `0xFF`, not `0XFF` or `0xff`, `0b101`,

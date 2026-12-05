@@ -27,8 +27,8 @@ use PHPCSUtils\Utils\Scopes;
  * with checkTraitAlias on, a trait method's alias, as in `go as goNow;`. Jumbo turns both on.
  *
  * It replaces PSR1.Methods.CamelCapsMethodName and PSR2.Methods.MethodDeclaration's Underscore, and, in Jumbo,
- * Squiz.NamingConventions.ValidFunctionName. Each strips leading underscores before checking camelCase, then checks
- * for exactly one or two, so `___get()` passed as a method. Squiz's also reported a method with no visibility, as
+ * Squiz.NamingConventions.ValidFunctionName. Each strips leading underscores before checking camelCase, then checks for
+ * exactly one or two, so `___get()` passed as a method. Squiz's also reported a method with no visibility, as
  * PSR-1's did. A name isn't fixed, as the code that calls it wouldn't change with it.
  */
 class ValidFunctionNameSniff implements Sniff

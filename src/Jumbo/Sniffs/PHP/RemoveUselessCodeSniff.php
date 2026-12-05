@@ -138,8 +138,8 @@ class RemoveUselessCodeSniff implements Sniff
     /**
      * Report a string, heredoc or nowdoc with the `b` prefix, and fix it.
      *
-     * PHP_CodeSniffer reads the prefix of `b"abc"` as a `(binary)` cast before the string, and of `b"$a"` as an
-     * unknown token, after which the file isn't read right. Fixing that token lets it be read again.
+     * PHP_CodeSniffer reads the prefix of `b"abc"` as a `(binary)` cast before the string, and of `b"$a"` as an unknown
+     * token, after which the file isn't read right. Fixing that token lets it be read again.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the token.
@@ -167,8 +167,7 @@ class RemoveUselessCodeSniff implements Sniff
     /**
      * Report a block on its own, not a control structure's, function's or class's, and fix it by removing its braces.
      *
-     * A block with a function or class declaration in it is left alone, as the braces make the declaration
-     * conditional.
+     * A block with a function or class declaration in it is left alone, as the braces make the declaration conditional.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the opening brace.

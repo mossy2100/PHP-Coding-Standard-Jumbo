@@ -9,8 +9,8 @@ use PHP_CodeSniffer\Tests\Standards\AbstractSniffTestCase;
 /**
  * Unit tests for Jumbo.WhiteSpace.ScopeIndent sniff.
  *
- * Focuses on PHP 8.4 property hook indentation, which is the reason this
- * sniff was forked from Generic.WhiteSpace.ScopeIndent.
+ * Focuses on PHP 8.4 property hook indentation, which is the reason this sniff was forked from
+ * Generic.WhiteSpace.ScopeIndent.
  */
 class ScopeIndentUnitTest extends AbstractSniffTestCase
 {

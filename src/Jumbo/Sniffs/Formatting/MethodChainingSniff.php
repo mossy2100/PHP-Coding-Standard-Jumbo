@@ -18,8 +18,8 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * PER Coding Style 3.1, section 4.7, says method chaining MAY be put on separate lines, each indented once, and that
  * when it is, the first method MUST be on the next line. Its example starts each wrapped line with the `->`. So a blank
- * line before the first method is reported too, as BlankLineBeforeFirstMethod. One before a later method is allowed,
- * as section 2.3 allows blank lines wherever nothing forbids them.
+ * line before the first method is reported too, as BlankLineBeforeFirstMethod. One before a later method is allowed, as
+ * section 2.3 allows blank lines wherever nothing forbids them.
  *
  * A chain is every `->` and `?->` in one expression: the part of a statement between the nearest operators, commas or
  * enclosing brackets, at the same parenthesis depth. So in `$a->isValid() && $b->check()`, each call is a chain of its

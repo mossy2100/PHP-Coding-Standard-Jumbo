@@ -20,9 +20,9 @@ use PHP_CodeSniffer\Util\Tokens;
  * so the examples are read as the two allowed forms, as for a single-line and a multi-line array (section 11). A group
  * that mixes them, as in `use A\{B,` then `C,` then `};`, is reported.
  *
- * Section 3 also says a block of the file header MUST NOT contain a blank line, and a compound namespace is part of
- * the block of imports. So a blank line anywhere in one, after the `{`, between two names, or before the `}`, is
- * reported as BlankLine.
+ * Section 3 also says a block of the file header MUST NOT contain a blank line, and a compound namespace is part of the
+ * block of imports. So a blank line anywhere in one, after the `{`, between two names, or before the `}`, is reported
+ * as BlankLine.
  *
  * Every single-line example, in section 3 and in the overview, has no space after the `{` or before the `}`, as in
  * `{ClassA as A, ClassB}`. That's read as setting the spacing, as it's how the spec writes every bracketed list.
@@ -116,8 +116,8 @@ class CompoundNamespaceLayoutSniff implements Sniff
     }
 
     /**
-     * Report each blank line in a compound namespace split across lines, and fix it by removing it, as section 3 says
-     * a block of the file header MUST NOT contain one.
+     * Report each blank line in a compound namespace split across lines, and fix it by removing it, as section 3 says a
+     * block of the file header MUST NOT contain one.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the group's `{`.
@@ -138,8 +138,8 @@ class CompoundNamespaceLayoutSniff implements Sniff
     }
 
     /**
-     * Check that each line of a compound namespace's names is indented once past the `use` line, as section 3's
-     * example shows.
+     * Check that each line of a compound namespace's names is indented once past the `use` line, as section 3's example
+     * shows.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the group's `{`.

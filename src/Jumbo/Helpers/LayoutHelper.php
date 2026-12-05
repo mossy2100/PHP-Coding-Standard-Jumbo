@@ -221,8 +221,8 @@ class LayoutHelper
      * its closing one.
      *
      * PER Coding Style 3.1, section 2.3, allows blank lines "except where explicitly forbidden", so one between two
-     * items of a list is fine, and isn't looked for. But the first item goes on the line after the opening bracket,
-     * and the closing bracket on the line after the last, so a blank line at either end is reported.
+     * items of a list is fine, and isn't looked for. But the first item goes on the line after the opening bracket, and
+     * the closing bracket on the line after the last, so a blank line at either end is reported.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the opening bracket.

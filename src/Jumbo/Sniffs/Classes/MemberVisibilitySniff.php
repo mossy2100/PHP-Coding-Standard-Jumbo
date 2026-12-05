@@ -221,8 +221,8 @@ class MemberVisibilitySniff implements Sniff
     }
 
     /**
-     * Find a member's modifiers: the tokens before its keyword or type, and a property type's nullable `?`, back to
-     * the end of the previous statement.
+     * Find a member's modifiers: the tokens before its keyword or type, and a property type's nullable `?`, back to the
+     * end of the previous statement.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $start The position of the member's keyword, or its type.

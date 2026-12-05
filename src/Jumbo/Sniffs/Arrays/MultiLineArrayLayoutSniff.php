@@ -30,14 +30,14 @@ use PHPCSUtils\Utils\PassedParameters;
  * So is a destructuring assignment that starts a statement, which isn't an array declaration.
  *
  * A `foreach` and a `match` have no split rule in PER, so `foreach ([` and `match ([` are required. A standard that
- * gives them one, as Jumbo does with Jumbo.ControlStructures.ControlStructureSpacing's splitForeachAndMatch, turns
- * the property of the same name on here, so an array that starts either header may start a line too.
+ * gives them one, as Jumbo does with Jumbo.ControlStructures.ControlStructureSpacing's splitForeachAndMatch, turns the
+ * property of the same name on here, so an array that starts either header may start a line too.
  *
  * The fix moves the `[` up to the end of the previous line, e.g. `return [`, and Generic.Arrays.ArrayIndent then
  * re-indents the elements. After a comment, it's left to a person.
  *
- * The values: section 11 also says the first value MUST be on the next line, and there MUST be only one value per
- * line. A value that doesn't start a line is reported as ValueNoNewline. This replaces
+ * The values: section 11 also says the first value MUST be on the next line, and there MUST be only one value per line.
+ * A value that doesn't start a line is reported as ValueNoNewline. This replaces
  * Squiz.Arrays.ArrayDeclaration's ValueNoNewline check, which only looks at an array with two or more values and no
  * keys. This sniff also checks an array with one value, and one that mixes keyed and unkeyed values, which no Squiz
  * check covers. An array whose values all have keys is left to the Squiz sniff's IndexNoNewline check.
@@ -68,8 +68,8 @@ class MultiLineArrayLayoutSniff implements Sniff
         = [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_OPEN_TAG, T_COLON];
 
     /**
-     * The control structures whose first condition goes on the line after the opening parenthesis, when the
-     * parentheses are split (sections 5.1 to 5.4). A `foreach` and a `match` have no such rule.
+     * The control structures whose first condition goes on the line after the opening parenthesis, when the parentheses
+     * are split (sections 5.1 to 5.4). A `foreach` and a `match` have no such rule.
      *
      * @var list<int|string>
      */
@@ -151,9 +151,9 @@ class MultiLineArrayLayoutSniff implements Sniff
     }
 
     /**
-     * Check whether an array is an item in a list: an element of an array, an argument in an argument list, a
-     * condition of a `match` arm, or the first condition of a control structure that has the split rule. Each item of
-     * a split list starts a line, so its `[` has to.
+     * Check whether an array is an item in a list: an element of an array, an argument in an argument list, a condition
+     * of a `match` arm, or the first condition of a control structure that has the split rule. Each item of a split
+     * list starts a line, so its `[` has to.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the array's `[`.

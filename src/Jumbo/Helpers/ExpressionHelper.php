@@ -9,8 +9,8 @@ use PHP_CodeSniffer\Util\Tokens;
 
 /**
  * Helper class for reading an expression's binary operators and grouping parentheses into a tree, shared by
- * Jumbo.Formatting.ExpressionFormat, which lays expressions out, and Jumbo.Formatting.RequireSingleLineStatement,
- * which leaves them to it.
+ * Jumbo.Formatting.ExpressionFormat, which lays expressions out, and Jumbo.Formatting.RequireSingleLineStatement, which
+ * leaves them to it.
  */
 class ExpressionHelper
 {
@@ -372,8 +372,8 @@ class ExpressionHelper
 
     /**
      * Find the outermost expression a token is part of, through any grouping parentheses, calls and arrays around it,
-     * that can be read. So a call is laid out with the expression it's in, outermost first. Where the expression
-     * around a call can't be read, as with a closure in it, each argument is an expression of its own.
+     * that can be read. So a call is laid out with the expression it's in, outermost first. Where the expression around
+     * a call can't be read, as with a closure in it, each argument is an expression of its own.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the token.
@@ -918,8 +918,8 @@ class ExpressionHelper
 
     /**
      * Check whether a line break between two tokens is part of an expression's layout, which
-     * Jumbo.Formatting.ExpressionFormat checks: next to a binary operator, or just inside grouping parentheses next
-     * to or holding one.
+     * Jumbo.Formatting.ExpressionFormat checks: next to a binary operator, or just inside grouping parentheses next to
+     * or holding one.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $before The position of the code before the line break.

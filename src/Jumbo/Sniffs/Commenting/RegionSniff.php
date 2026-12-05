@@ -17,11 +17,11 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * - After `//`, the same words in lower case only, so `// Region lookups` and `// regional prices` are ordinary
  *   comments.
  *
- * Its form is `#region`, then a space and a description or the end of the line, or `#endregion`. Every `#region` has
- * an `#endregion` after it, and each `#endregion` closes the last `#region` still open. Both are directly in the file,
- * a namespace, or the body of a named class, interface, trait or enum, and in the same one. Exactly one blank line
- * comes before and after each, except next to an opening brace before it or a closing brace after it, and after one
- * that ends the file, where none does.
+ * Its form is `#region`, then a space and a description or the end of the line, or `#endregion`. Every `#region` has an
+ * `#endregion` after it, and each `#endregion` closes the last `#region` still open. Both are directly in the file, a
+ * namespace, or the body of a named class, interface, trait or enum, and in the same one. Exactly one blank line comes
+ * before and after each, except next to an opening brace before it or a closing brace after it, and after one that ends
+ * the file, where none does.
  *
  * Its indent is checked by Jumbo.WhiteSpace.ConsistentIndent, with `checkComments` on in Jumbo.
  */
@@ -51,8 +51,8 @@ class RegionSniff implements Sniff
     }
 
     /**
-     * Processes this test, when one of its tokens is encountered. The whole file is checked from its first opening
-     * tag, as each `#region` is matched to its `#endregion` in one pass.
+     * Processes this test, when one of its tokens is encountered. The whole file is checked from its first opening tag,
+     * as each `#region` is matched to its `#endregion` in one pass.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the current token in the stack.

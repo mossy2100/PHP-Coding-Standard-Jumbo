@@ -24,8 +24,8 @@ class RulesetPropertiesUnitTest extends TestCase
     private const string FIXTURES = __DIR__ . '/Ruleset';
 
     /**
-     * The option that turns off Squiz.Classes.ClassFileName, for a test that runs Jumbo on a temporary file, whose
-     * name never matches the class in it.
+     * The option that turns off Squiz.Classes.ClassFileName, for a test that runs Jumbo on a temporary file, whose name
+     * never matches the class in it.
      */
     private const string EXCLUDE_CLASS_FILE_NAME = '--exclude=Squiz.Classes.ClassFileName';
 
@@ -34,8 +34,8 @@ class RulesetPropertiesUnitTest extends TestCase
     /**
      * Test that ScopeIndent's indent property, set in a ruleset, changes the expected indent.
      *
-     * ScopeIndent checks the whole file when it reaches the open tag, before any `phpcs:set` comment, so this
-     * property can't be set in a sniff test's `.inc` file.
+     * ScopeIndent checks the whole file when it reaches the open tag, before any `phpcs:set` comment, so this property
+     * can't be set in a sniff test's `.inc` file.
      */
     public function testScopeIndentIndentProperty(): void
     {

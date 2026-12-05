@@ -13,8 +13,8 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * Checks the order of the tags in a function's docblock: the `@template`, `@param`, `@return` and `@throws` groups.
  *
  * PER Coding Style 3.1 has no rule for docblocks, so this is an extra rule, in a sniff of its own, as coding standards
- * disagree on the order of tags, and a project may want another. Together, the four groups make up the function's
- * block of tags, in this order, with no other tag between them:
+ * disagree on the order of tags, and a project may want another. Together, the four groups make up the function's block
+ * of tags, in this order, with no other tag between them:
  *
  * 1. The `@template` tags, with their variants and their `phpstan-` and `psalm-` forms.
  * 2. The tags about a parameter: `@param`, `@param-out`, `@param-closure-this`, `@param-immediately-invoked-callable`
@@ -27,9 +27,9 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * block and after it, unless it ends the docblock. A function includes a closure and an arrow function. In any
  * docblock, every line among the tags is blank, starts with a tag, or continues the tag above it.
  *
- * A fix rebuilds the tags, moving each with the lines that continue it. Tags with a stray line among them aren't
- * moved, as where the line belongs isn't clear, and nor are tags with one that names a parameter the function doesn't
- * have, as where it belongs depends on the name it should have. Jumbo.Commenting.PhpDocTags reports that name.
+ * A fix rebuilds the tags, moving each with the lines that continue it. Tags with a stray line among them aren't moved,
+ * as where the line belongs isn't clear, and nor are tags with one that names a parameter the function doesn't have, as
+ * where it belongs depends on the name it should have. Jumbo.Commenting.PhpDocTags reports that name.
  *
  * @phpstan-type Entry array{start: int, end: int, name: string, group: ?string, variable: ?string, blankBefore: bool}
  */
@@ -513,8 +513,8 @@ class PhpDocTagOrderSniff implements Sniff
     }
 
     /**
-     * Rebuild a docblock's tags with the function's block in order: the other tags before its first tag stay before
-     * it, and the rest go after it, each keeping its lines.
+     * Rebuild a docblock's tags with the function's block in order: the other tags before its first tag stay before it,
+     * and the rest go after it, each keeping its lines.
      *
      * @param list<string> $lines The docblock's lines.
      * @param list<Entry> $entries The tags.
