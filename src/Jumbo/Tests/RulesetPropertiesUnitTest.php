@@ -690,6 +690,33 @@ class RulesetPropertiesUnitTest extends TestCase
         $this->assertMatchesRegularExpression('/:7:\d+: error - .*ScopeIndent\.Incorrect/', $jumbo);
     }
 
+    /**
+     * Test that Jumbo.Files.DeclareStatement, which requires strict types in Jumbo, adds the declaration to a file of
+     * only PHP that starts with a short echo tag by making the tag an opening tag and an echo, as the tag can't hold a
+     * statement before what it echoes. A file with markup gets the first-line form.
+     */
+    public function testMissingStrictTypesFixKeepsShortEchoTagWorking(): void
+    {
+        $cases = [
+            "<?= \$a ?>\n" => "<?php\n\ndeclare(strict_types=1);\n\necho \$a ?>\n",
+            "<?=\$a?>\n" => "<?php\n\ndeclare(strict_types=1);\n\necho \$a?>\n",
+            "<p><?= \$a ?></p>\n" => "<?php declare(strict_types=1) ?>\n<p><?= \$a ?></p>\n",
+        ];
+
+        foreach ($cases as $source => $expected) {
+            $file = $this->copyToTempFile(null, $source);
+
+            try {
+                $this->runTool('phpcbf', ['--standard=Jumbo', '--sniffs=Jumbo.Files.DeclareStatement', $file]);
+                $fixed = (string) file_get_contents($file);
+            } finally {
+                unlink($file);
+            }
+
+            $this->assertSame($expected, $fixed);
+        }
+    }
+
     #endregion
 
     /**

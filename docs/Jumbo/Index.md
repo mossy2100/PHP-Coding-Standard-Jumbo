@@ -91,7 +91,8 @@ The complete [PERCS31](../PERCS31/Index.md) standard is included, which is built
 - `Squiz.Functions.FunctionDeclarationArgumentSpacing` requires exactly one space around a default value's `=`, using
   the `SpaceBeforeEquals` and `SpaceAfterEquals` codes PERCS31 excludes (`Jumbo.Operators.OperatorSpacing` has
   `checkDefaultValues` set to `false`).
-- `PSR2.Files.ClosingTag` is excluded, as [`Zend.Files.ClosingTag`](Files.md#zendfilesclosingtag) reports the same closing tags, and more.
+- `Jumbo.Files.ClosingTag` also reports a `?>` at the end of a file with markup, which PER allows
+  (`checkFilesWithMarkup` set to `true`). A file that ends in markup has no `?>` at its end, so it passes.
 - `Jumbo.Operators.UnaryOperatorSpacing` also disallows whitespace after a prefix unary `+`, `-`, `!`, `~`, and `@`,
   as in `- $a` and `! $a`. PERCS31 only checks the reference `&` with it, as PER leaves the others undefined. Each has
   its own property, such as `checkNotOperator`, and Jumbo sets them all to `true`.
@@ -131,7 +132,7 @@ PERCS31 sniff runs in Jumbo too. The pages follow the [PERCS31](../PERCS31/Index
 | [Commenting](Commenting.md)                | When a docblock is required, its structure and tags, and the style of other comments            |
 | [Constants](Constants.md)                  | Magic constants in upper case                                                                   |
 | [Control Structures](ControlStructures.md) | Shorter forms where they fit, such as `??=` and `?->`, and a header's layout                    |
-| [Files](Files.md)                          | No executable bit, closing tag, or merge conflict markers, and functions apart from classes     |
+| [Files](Files.md)                          | No executable bit or merge conflict markers, and functions apart from classes                   |
 | [Formatting](Formatting.md)                | A statement that fits on one line is written on one                                             |
 | [Functions](Functions.md)                  | Arrow functions and static closures where they fit, signature layout, and length                |
 | [Namespaces](Namespaces.md)                | One import per statement, sorted and used, and no fully qualified names in code                 |

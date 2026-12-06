@@ -61,44 +61,6 @@ The new summary.
 
 ---
 
-## Zend.Files.ClosingTag
-
-- **From:** PHP_CodeSniffer, Zend standard
-- **Fixable:** yes
-
-Disallows a `?>` at the end of any file, including one that mixes PHP and HTML. PERCS31's
-[`PSR2.Files.ClosingTag`](../PERCS31/Files.md#psr2filesclosingtag) only checks a file with only PHP, and Jumbo uses
-this sniff in its place. A file that ends in HTML has no `?>` at its end, so it passes.
-
-**Good:**
-
-```php
-<html>
-<?= $title ?>
-</html>
-<?php
-
-echo $footer;
-```
-
-**Bad:**
-
-```php
-<html>
-<?= $title ?>
-</html>
-<?php
-
-echo $footer;
-?>
-```
-
-**Codes:**
-
-- `NotAllowed`: a `?>` at the end of a file.
-
----
-
 ## Universal.Files.SeparateFunctionsFromOO
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard

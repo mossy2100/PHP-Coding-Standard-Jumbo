@@ -36,10 +36,11 @@ use PHP_CodeSniffer\Util\Tokens;
  * - With `requireStrictTypes`, a file must declare `strict_types=1`. PER Coding Style doesn't require it, so the
  *   setting is off by default. The fix for a missing declaration adds `declare(strict_types=1);` as a separate
  *   statement, before any other declare statements, instead of adding a directive to one: in a block declare, that's a
- *   fatal error. In a file with markup, including a template with only `<?=` tags, it adds the first-line form at the
- *   top instead, `<?php declare(strict_types=1) ?>`. PHP skips a shebang line, so in a file that starts with one, the
- *   form goes on the second line. This replaces SlevomatCodingStandard.TypeHints.DeclareStrictTypes, whose fix adds
- *   strict_types to an existing declare statement.
+ *   fatal error. In a file with markup, it adds the first-line form at the top instead,
+ *   `<?php declare(strict_types=1) ?>`. PHP skips a shebang line, so in a file that starts with one, the form goes on
+ *   the second line. In a file of only PHP that starts with a short echo tag, the tag becomes `<?php`, the statement,
+ *   and `echo`. This replaces SlevomatCodingStandard.TypeHints.DeclareStrictTypes, whose fix adds strict_types to an
+ *   existing declare statement.
  *
  * Jumbo.Files.FileHeader checks where the declaration is: the blank lines around the declare statements, and in a file
  * with markup, that it's on the first line.
@@ -535,7 +536,7 @@ class DeclareStatementSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $eol = $phpcsFile->eolChar;
 
-        if ($tokens[$tagPtr]['code'] === T_OPEN_TAG_WITH_ECHO || FileHeaderHelper::hasMarkup($phpcsFile)) {
+        if (FileHeaderHelper::hasMarkup($phpcsFile)) {
             $hasShebang = str_starts_with($tokens[0]['content'], '#!');
             $fix = $phpcsFile->addFixableError(
                 'Missing declare(strict_types=1), which in a file with markup goes on the first line%s, as in <?php '
@@ -559,6 +560,16 @@ class DeclareStatementSniff implements Sniff
 
         $error = 'Missing declare(strict_types=1)';
         if (!$phpcsFile->addFixableError($error, $tagPtr, self::CODE_MISSING_STRICT_TYPES)) {
+            return;
+        }
+
+        // A short echo tag can't hold a statement before what it echoes, so it becomes an opening tag and an echo.
+        if ($tokens[$tagPtr]['code'] === T_OPEN_TAG_WITH_ECHO) {
+            $space = ($tokens[($tagPtr + 1)]['code'] ?? null) === T_WHITESPACE ? '' : ' ';
+            $phpcsFile
+                ->fixer
+                ->replaceToken($tagPtr, "<?php{$eol}{$eol}declare(strict_types=1);{$eol}{$eol}echo{$space}");
+
             return;
         }
 

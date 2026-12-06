@@ -650,10 +650,11 @@ $label = "Total: {$total}";
 - **From:** Jumbo, a fork of `Squiz.PHP.EmbeddedPhp`, from PHP_CodeSniffer
 - **Fixable:** yes, apart from a short echo tag over several lines, as the right rewrite is a judgement call
 
-Sets the layout of a PHP block over several lines in a file with markup. PER doesn't set this layout, and PERCS31 allows
-the code level with the tags, or one level past them. The Squiz sniff skips a file's first tag, so a file with one block
-wouldn't be checked, and it requires a semicolon that PER's own `<?php declare(strict_types=1) ?>` doesn't have. Its fix
-also splits markup from the tags, which changes the HTML's whitespace.
+Sets the layout of a PHP block over several lines in a file with markup. A file containing only PHP isn't checked, as
+[`Jumbo.Files.ClosingTag`](../PERCS31/Files.md#jumbofilesclosingtag) removes its closing tags. PER doesn't set this layout, and PERCS31 allows the code level with
+the tags, or one level past them. The Squiz sniff skips a file's first tag, so a file with one block wouldn't be
+checked, and it requires a semicolon that PER's own `<?php declare(strict_types=1) ?>` doesn't have. Its fix also splits
+markup from the tags, which changes the HTML's whitespace.
 
 ### A Block Over Several Lines
 

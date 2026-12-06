@@ -1,0 +1,15 @@
+<?php
+
+// A closing tag after a colon, a brace or a semicolon needs no semicolon. One after a closure's brace does.
+if ($a):
+echo $b;
+endif;
+foreach ($list as $item) {
+echo $item;
+}
+$f = function () { return 1; };
+echo $f(); // A comment before the closing tag keeps its place.
+echo $g; // And so does one on the tag's line. 
+
+    echo $h;
+echo $i;

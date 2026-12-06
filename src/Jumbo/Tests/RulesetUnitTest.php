@@ -195,6 +195,31 @@ class RulesetUnitTest extends TestCase
     }
 
     /**
+     * Test that a file containing only PHP is fixed to one opening tag and no closing tag, whatever tags it started
+     * with, as PER Coding Style 3.1, section 2.2, says "The closing `?>` tag MUST be omitted from files containing only
+     * PHP". Jumbo.Files.ClosingTag joins the blocks, and the sniffs for a file with markup leave it alone, where they
+     * and the sniffs for a file of PHP undid one another's fixes until phpcbf failed.
+     */
+    public function testFileOfOnlyPhpLosesItsClosingTags(): void
+    {
+        $header = "<?php\n\ndeclare(strict_types=1);\n\n";
+        $cases = [
+            "<?= \$a ?>\n" => "echo \$a;\n",
+            "<?php echo \$a ?>\n" => "echo \$a;\n",
+            "<?= \$a ?>\n<?= \$b ?>\n" => "echo \$a;\necho \$b;\n",
+            "<?= \$a; echo \$b ?>\n" => "echo \$a;\necho \$b;\n",
+            "<?php declare(strict_types=1) ?>\n<?= \$a ?>\n" => "echo \$a;\n",
+            "<?php if (\$a): ?>\n<?= \$b ?>\n<?php endif ?>\n<?=\$c?>\n" => "if (\$a) {\n    echo \$b;\n}\necho \$c;\n",
+        ];
+
+        foreach ($cases as $source => $expected) {
+            $this->assertFixedTo("{$header}{$expected}", $source);
+        }
+
+        $this->assertFixedTo("#!/usr/bin/env php\n{$header}echo \$a;\n", "#!/usr/bin/env php\n<?= \$a ?>\n");
+    }
+
+    /**
      * Test that a file with markup keeps the imports its markup uses, when phpcbf moves its `strict_types` declaration
      * to the first line, which puts the imports in a later PHP block.
      */

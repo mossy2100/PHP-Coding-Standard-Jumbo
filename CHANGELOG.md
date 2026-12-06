@@ -457,9 +457,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   the parentheses, including after a comma. Its codes change prefix from `PSR12.Files.DeclareStatement` to
   `Jumbo.Files.DeclareStatement`. It also fixes `declare(...){`, with no space before the brace, which ran `phpcbf`
   out of memory. Auto-fixable.
-- **`Zend.Files.ClosingTag` (breaking).** In the Jumbo standard, a file that mixes PHP and HTML must not end in a
-  closing tag either. It replaces `PSR2.Files.ClosingTag`, which only checks PHP-only files, so the code on those files
-  changes from `PSR2.Files.ClosingTag.NotAllowed` to `Zend.Files.ClosingTag.NotAllowed`. Auto-fixable.
+- **`Jumbo.Files.ClosingTag` (breaking).** Reports every `?>` in a file containing only PHP, as `NotAllowed`, where
+  `PSR2.Files.ClosingTag`, which it replaces, only reported the file's last. So a file that's only `<?= $a ?>` lines is
+  now reported, and phpcbf makes it one PHP block: each `?>` becomes a line break, with a `;` where one is needed, and
+  `<?=` becomes `echo`. A `?>` with white space before the next opening tag is reported but not fixed, as that white
+  space is output. In the Jumbo standard, a file with markup must not end in a `?>` either (`checkFilesWithMarkup`,
+  code `EndsFileWithMarkup`), which `Zend.Files.ClosingTag` checked before.
 - **`Jumbo.Arrays.ElementComma` (breaking).** In a multi-line array or destructuring list, the comma after an element
   must be on the element's last line, keyed or not, in the Jumbo standard. It replaces Squiz `ArrayDeclaration`'s
   `NoComma`, which only checked a keyed element, and reported a heredoc element written `EOT,`, as PHP 7.3 and later

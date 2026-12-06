@@ -5,6 +5,8 @@
  * This is a fork of Squiz.PHP.EmbeddedPhp from PHP_CodeSniffer 4.0.4, as the code to change is in private methods, so a
  * subclass can't reach it. PER Coding Style 3.1 doesn't set this layout, so it's an extra rule, in Jumbo only. Each
  * change from upstream is marked with a "Jumbo:" comment:
+ * - A file containing only PHP isn't checked, as Jumbo.Files.ClosingTag removes its closing tags, and ShortEchoTag
+ *   would put them back.
  * - A file's first opening tag is only skipped if nothing comes before it, so a file with one block is checked.
  * - A tag on one line is only checked for being empty, as PER's own <?php declare(strict_types=1) ?> has no semicolon.
  * - A short echo tag over several lines is reported, with no fix. One on one line can't end with a semicolon, as
@@ -26,6 +28,7 @@
 
 namespace Jumbo\Sniffs\PHP;
 
+use Jumbo\Helpers\FileHeaderHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -66,6 +69,11 @@ class EmbeddedPhpSniff implements Sniff
      */
     public function process(File $phpcsFile, int $stackPtr)
     {
+        // Jumbo: a file containing only PHP has no embedded PHP. Jumbo.Files.ClosingTag removes its closing tags.
+        if (!FileHeaderHelper::hasMarkup($phpcsFile)) {
+            return;
+        }
+
         $tokens = $phpcsFile->getTokens();
 
         $closeTag = $phpcsFile->findNext(T_CLOSE_TAG, $stackPtr);

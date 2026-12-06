@@ -66,7 +66,7 @@ Each sniff links to the section of PER Coding Style 3.1 it applies, with example
 | [Classes](Classes.md)                      | Classes, interfaces, traits, and enums: declarations, members, properties, and property hooks |
 | [Constants](Constants.md)                  | `::class` in lower case, and the order of a constant's modifiers                              |
 | [Control Structures](ControlStructures.md) | `if`, `switch`, `match`, loops, and `try`: braces, spacing, and split conditions              |
-| [Files](Files.md)                          | Encoding, line endings, line length, the file header, and `declare`                           |
+| [Files](Files.md)                          | Encoding, line endings, line length, closing tags, the file header, and `declare`             |
 | [Formatting](Formatting.md)                | One statement per line, empty bodies, closing braces, trailing commas, and long expressions   |
 | [Functions](Functions.md)                  | Declarations, method names, parameters, calls, closures, and arrow functions                  |
 | [Namespaces](Namespaces.md)                | `namespace` and import `use` statements                                                       |
@@ -86,6 +86,7 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
 - **Generic.Formatting.DisallowMultipleStatements**, by [`Jumbo.Formatting.DisallowMultipleStatements`](Formatting.md#jumboformattingdisallowmultiplestatements), which allows
   `{ get; set; }` on an abstract or interface property.
 - **Generic.Files.LineEndings**, by [`Jumbo.Files.LineEndings`](Files.md#jumbofileslineendings), which checks every line, not only the first.
+- **PSR2.Files.ClosingTag**, by [`Jumbo.Files.ClosingTag`](Files.md#jumbofilesclosingtag), which checks every closing tag, not only the file's last.
 - **Generic.Files.LineLength**, by [`Jumbo.Files.LineLength`](Files.md#jumbofileslinelength), which calls the line length `maxLineLength`, as every other
   sniff that checks or wraps long lines does.
 - **Generic.PHP.LowerCaseKeyword**, by [`Jumbo.PHP.LowerCaseKeyword`](PHP.md#jumbophplowercasekeyword), which also checks a property hook's name.

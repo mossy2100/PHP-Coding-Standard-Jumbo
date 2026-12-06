@@ -52,38 +52,6 @@ function greet(): string
 
 ---
 
-## PSR2.Files.ClosingTag
-
-- **From:** PHP_CodeSniffer, PSR-2 standard
-- **PER-CS:** [2.2 Files](https://www.php-fig.org/per/coding-style/#22-files): "The closing `?>` tag MUST be omitted from files containing only PHP"
-- **Fixable:** yes
-
-Disallows a `?>` at the end of a file with only PHP in it. Anything after a `?>`, even a line break, is output, which
-can break headers or a download.
-
-**Good:**
-
-```php
-<?php
-
-echo 'Hello';
-```
-
-**Bad:**
-
-```php
-<?php
-
-echo 'Hello';
-?>
-```
-
-**Codes:**
-
-- `NotAllowed`: a `?>` at the end of a file with only PHP.
-
----
-
 ## PSR2.Files.EndFileNewline
 
 - **From:** PHP_CodeSniffer, PSR-2 standard
@@ -149,6 +117,58 @@ No examples, as a byte order mark is invisible.
 
 ---
 
+## Jumbo.Files.ClosingTag
+
+- **From:** Jumbo, new. It replaces `PSR2.Files.ClosingTag`, which only checks a file's last closing tag.
+- **PER-CS:** [2.2 Files](https://www.php-fig.org/per/coding-style/#22-files): "The closing `?>` tag MUST be omitted from files containing only PHP"
+- **Fixable:** yes, apart from a closing tag with white space before the next opening tag
+
+Disallows every `?>` in a file containing only PHP: one with nothing but white space outside its PHP tags, apart from a
+shebang line. Anything after a `?>`, even a line break, is output, which can break headers or a download.
+
+That includes a `?>` followed by another opening tag, as in a file that's only `<?= $a ?>` lines. PHP reads `?>` as a
+`;`, and takes one line break after it as part of the tag, so nothing is output between the two blocks. The fix joins
+them:
+
+- The `?>` becomes a line break, with a `;` after the code before it where one is needed.
+- The opening tag after it goes, and `<?=` becomes `echo`.
+- A `<?=` with no block before it to join becomes `<?php echo`.
+
+A `?>` with white space before the next opening tag is reported but not fixed, as PHP outputs that white space, and
+joining the blocks would lose it.
+
+**Good:**
+
+```php
+<?php
+
+echo $title;
+echo $body;
+```
+
+**Bad:**
+
+```php
+<?= $title ?>
+<?php echo $body ?>
+```
+
+**Codes:**
+
+- `NotAllowed`: a `?>` in a file containing only PHP.
+- `EndsFileWithMarkup`: a `?>` at the end of a file with markup. Only with `checkFilesWithMarkup`.
+
+**Settings:**
+
+| Property               | Default | Description                                      |
+| ---------------------- | ------- | ------------------------------------------------ |
+| `checkFilesWithMarkup` | `false` | Also report a `?>` that ends a file with markup  |
+
+> [!TIP]
+> Jumbo turns `checkFilesWithMarkup` on.
+
+---
+
 ## Jumbo.Files.DeclareStatement
 
 - **From:** Jumbo, based on `PSR12.Files.DeclareStatement`, from PHP_CodeSniffer 4.0.4
@@ -195,8 +215,9 @@ The `strict_types` directive is checked in the declare statements that start a f
     own, before any other declare statements, never as a directive in one, which in a block `declare` is a fatal
     error. Otherwise it goes after the file docblock, as the header's order is the opening tag, the file docblock,
     then the declare statements.
-  - In a file with markup, or a template with only `<?=` tags, the fix adds `<?php declare(strict_types=1) ?>` on the
-    first line. PHP skips a shebang line, so in a file starting with one, on the second line.
+  - In a file with markup, the fix adds `<?php declare(strict_types=1) ?>` on the first line. PHP skips a shebang line,
+    so in a file starting with one, on the second line.
+  - In a file containing only PHP that starts with `<?=`, the tag becomes `<?php`, the statement, and `echo`.
 
 Where the declaration goes is checked by [`Jumbo.Files.FileHeader`](#jumbofilesfileheader). The setting replaces
 `SlevomatCodingStandard.TypeHints.DeclareStrictTypes`, which only reads the first declare statement, and whose fix adds

@@ -5,10 +5,7 @@
     <!-- ====== PERCS31 ====== -->
 
     <!-- PER Coding Style 3.1, on PSR-12. Everything below is an extra rule. -->
-    <rule ref="PERCS31">
-        <!-- Zend.Files.ClosingTag, below, reports the same closing tags, and more -->
-        <exclude name="PSR2.Files.ClosingTag"/>
-    </rule>
+    <rule ref="PERCS31"/>
 
     <!-- ====== GENERAL (2) ====== -->
 
@@ -157,9 +154,12 @@
 
     <!-- ====== FILES AND NAMESPACES (3) ====== -->
 
-    <!-- No closing tag at the end of a file, including one that mixes PHP and HTML, which PSR2.Files.ClosingTag
-         allows -->
-    <rule ref="Zend.Files.ClosingTag"/>
+    <!-- No closing tag at the end of a file with markup either, which PER allows. Replaces Zend.Files.ClosingTag. -->
+    <rule ref="Jumbo.Files.ClosingTag">
+        <properties>
+            <property name="checkFilesWithMarkup" value="true"/>
+        </properties>
+    </rule>
 
     <!-- A multi-line PHP block in a file with markup: its tags on their own lines, level with its code, and no multi-line
          short echo tag. A tag on one line is exempt. PERCS31 also allows the code one level past the tags. -->

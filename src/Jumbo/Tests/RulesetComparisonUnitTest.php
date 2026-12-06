@@ -306,45 +306,55 @@ class RulesetComparisonUnitTest extends TestCase
 
     /**
      * Test that a closing tag at the end of a file mixing PHP and HTML is an error in Jumbo only, as PER only requires
-     * omitting it from a file containing only PHP.
+     * omitting it from a file containing only PHP: Jumbo sets checkFilesWithMarkup on Jumbo.Files.ClosingTag.
      */
     public function testClosingTagInMixedFileIsAnErrorInJumboOnly(): void
     {
         $file = $this->copyToTempFile(null, "<?php\n\n\$a = 1;\n\n?>\n<p>Hi</p>\n<?php\n\n\$b = 2;\n\n?>\n");
-        $args = ['-s', '--sniffs=PSR2.Files.ClosingTag,Zend.Files.ClosingTag', '--report=emacs', $file];
+        $args = ['-s', '--sniffs=Jumbo.Files.ClosingTag', '--report=emacs', $file];
 
         try {
             $percs31 = $this->runTool('phpcs', ['--standard=PERCS31', ...$args]);
             $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', ...$args]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', '--sniffs=Jumbo.Files.ClosingTag', $file]);
+            $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
         }
 
         $this->assertSame(0, $percs31['exitCode'], $percs31['output']);
-        $this->assertStringContainsString('error - A closing tag', $jumbo['output']);
-        $this->assertStringContainsString('Zend.Files.ClosingTag.NotAllowed', $jumbo['output']);
+        $this->assertMatchesRegularExpression(
+            '/:11:\d+: error - .*Jumbo\.Files\.ClosingTag\.EndsFileWithMarkup/',
+            $jumbo['output'],
+        );
+        $this->assertSame(1, substr_count($jumbo['output'], 'ClosingTag'), $jumbo['output']);
+        $this->assertSame("<?php\n\n\$a = 1;\n\n?>\n<p>Hi</p>\n<?php\n\n\$b = 2;\n\n", $fixed);
     }
 
     /**
-     * Test that a closing tag at the end of a PHP-only file is reported once in each standard, as Jumbo excludes
-     * PSR2.Files.ClosingTag in favour of Zend.Files.ClosingTag, which would otherwise report it a second time.
+     * Test that every closing tag in a file containing only PHP is reported once in each standard, by
+     * Jumbo.Files.ClosingTag, which replaces PSR2.Files.ClosingTag and Zend.Files.ClosingTag: the one that ends the
+     * file, and one followed by another opening tag, which neither of those reported. phpcbf joins the blocks.
      */
-    public function testClosingTagInPhpOnlyFileIsReportedOnce(): void
+    public function testClosingTagsInPhpOnlyFileAreReportedOnce(): void
     {
-        $file = $this->copyToTempFile(null, "<?php\n\n\$a = 1;\n\n?>\n");
-        $args = ['-s', '--sniffs=PSR2.Files.ClosingTag,Zend.Files.ClosingTag', '--report=emacs', $file];
+        $source = "<?php\n\ndeclare(strict_types=1);\n\n\$a = 1;\n?>\n<?php\n\$b = 2;\n\n?>\n";
 
-        try {
-            $percs31 = $this->runTool('phpcs', ['--standard=PERCS31', ...$args]);
-            $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', ...$args]);
-        } finally {
-            unlink($file);
+        foreach (['PERCS31', 'Jumbo'] as $standard) {
+            $file = $this->copyToTempFile(null, $source);
+
+            try {
+                $output = $this->runTool('phpcs', ['-s', "--standard={$standard}", '--report=emacs', $file])['output'];
+                $this->runTool('phpcbf', ["--standard={$standard}", $file]);
+                $fixed = (string) file_get_contents($file);
+            } finally {
+                unlink($file);
+            }
+
+            $this->assertSame(2, substr_count($output, 'Jumbo.Files.ClosingTag.NotAllowed'), $output);
+            $this->assertSame(2, substr_count($output, 'ClosingTag'), $output);
+            $this->assertSame("<?php\n\ndeclare(strict_types=1);\n\n\$a = 1;\n\$b = 2;\n", $fixed);
         }
-
-        $this->assertSame(1, substr_count($percs31['output'], 'PSR2.Files.ClosingTag.NotAllowed'));
-        $this->assertStringNotContainsString('Zend.Files.ClosingTag', $percs31['output']);
-        $this->assertSame(1, substr_count($jumbo['output'], 'Zend.Files.ClosingTag.NotAllowed'));
-        $this->assertStringNotContainsString('PSR2.Files.ClosingTag', $jumbo['output']);
     }
 
     /**

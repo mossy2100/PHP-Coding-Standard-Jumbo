@@ -40,6 +40,7 @@
 
 namespace Jumbo\Sniffs\WhiteSpace;
 
+use Jumbo\Helpers\FileHeaderHelper;
 use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Config;
 use PHP_CodeSniffer\Files\File;
@@ -1054,6 +1055,8 @@ class ScopeIndentSniff implements Sniff
                 && $this->isInsideBlockComment($tokens, $checkToken) === false
                 // Jumbo: the closing brace of a block in a case, with statements after it, isn't checked.
                 && $this->closesBlockInCase($tokens, $checkToken) === false
+                // Jumbo: an opening tag in a file containing only PHP isn't checked.
+                && $this->isTagInFileOfOnlyPhp($phpcsFile, $checkToken) === false
                 && (($tokenIndent !== $checkIndent && $exact === true)
                 || ($tokenIndent < $checkIndent && $exact === false))
             ) {
@@ -1758,6 +1761,23 @@ class ScopeIndentSniff implements Sniff
         }
 
         return false;
+    }
+
+    /**
+     * Jumbo: check whether a token is an opening tag in a file containing only PHP.
+     *
+     * White space before such a tag is outside the PHP tags, so PHP outputs it. Indenting the tag would change what
+     * the file outputs, and stop Jumbo.Files.ClosingTag joining it to the block before it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $ptr The position of the token.
+     * @return bool True if it is.
+     */
+    private function isTagInFileOfOnlyPhp(File $phpcsFile, int $ptr): bool
+    {
+        $code = $phpcsFile->getTokens()[$ptr]['code'];
+
+        return ($code === T_OPEN_TAG || $code === T_OPEN_TAG_WITH_ECHO) && !FileHeaderHelper::hasMarkup($phpcsFile);
     }
 
     /**

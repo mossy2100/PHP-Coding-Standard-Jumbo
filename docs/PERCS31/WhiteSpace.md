@@ -610,6 +610,9 @@ marked with a `Jumbo:` comment in the source, so a diff against the original sho
   This includes closures, `case` bodies, and property hooks.
 - **PHP in markup:** the code in a PHP block may be level with its open tag, or indented once past it, and the indent of
   `?>` isn't checked, as PER has no rule on either. The original reports a `?>` that isn't level with its `<?php`.
+- **An opening tag in a file containing only PHP:** its indent isn't checked. White space before it is outside the PHP
+  tags, so PHP outputs it, and indenting it would stop [`Jumbo.Files.ClosingTag`](Files.md#jumbofilesclosingtag) joining
+  it to the block before it.
 - **`phpcs:set`:** a `phpcs:set` comment for this sniff's own code sets its `exact` property, as one for the original's
   code does there.
 - **A braced `case` body:** after one, the original never finished on `} default:`, as its jump over a scope on one line

@@ -117,6 +117,8 @@
         <exclude name="Squiz.Functions.FunctionDeclaration"/>
         <!-- Replaced by Jumbo.Files.LineEndings, which checks every line, not only the first (2.2) -->
         <exclude name="Generic.Files.LineEndings"/>
+        <!-- Replaced by Jumbo.Files.ClosingTag, which checks every closing tag, not only the file's last (2.2) -->
+        <exclude name="PSR2.Files.ClosingTag"/>
         <!-- Replaced by Jumbo.Files.LineLength, which takes the line length as maxLineLength, as the other sniffs that
              check or wrap long lines do (2.3) -->
         <exclude name="Generic.Files.LineLength"/>
@@ -138,6 +140,9 @@
     <rule ref="Internal.LineEndings.Mixed">
         <severity>0</severity>
     </rule>
+
+    <!-- No closing tag in a file containing only PHP, including one followed by another opening tag (2.2) -->
+    <rule ref="Jumbo.Files.ClosingTag"/>
 
     <!-- Line length (2.3): a warning over 120 characters, no hard limit, and a severity 4 warning over 80, which phpcs
          only shows with warning-severity set to 4. The sniff has one warning limit, so 80 is its lineLimit, and 120 is
