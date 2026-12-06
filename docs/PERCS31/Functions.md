@@ -535,8 +535,8 @@ $total = sum(
 
 - `SpaceBeforeOpenBracket`: a space before the `(`.
 - `SpaceAfterOpenBracket` and `SpaceBeforeCloseBracket`: a space just inside the parentheses.
-- `ContentAfterOpenBracket` and `FirstArgumentPosition`: the first argument of a split list not on the line after the
-  `(`.
+- `ContentAfterOpenBracket`: the first argument of a split list on the line with the `(`. The parent's
+  `FirstArgumentPosition` is excluded in PERCS31, as `BlankLine` reports the same blank line after the `(`.
 - `MultipleArguments`: more than one argument on a line, in a split list.
 - `Indent`: a line of a split list not indented once.
 - `CloseBracketLine`: the `)` of a split list not on its own line.

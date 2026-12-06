@@ -502,5 +502,59 @@ class RulesetReportedOnceUnitTest extends TestCase
         $this->assertSame($fixedSource, $fixed);
     }
 
+    /**
+     * Test that a blank line after a call's opening parenthesis is reported once, as one after a declaration's is, and
+     * that the fix removes it. The parent's FirstArgumentPosition reported the first argument too.
+     */
+    public function testBlankLineAfterCallOpenerIsReportedOnceAndFixed(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            foo(
+
+                $a,
+                $b,
+            );
+
+            $c = new Foo(
+
+
+                $a,
+                $b,
+            );
+
+            PHP;
+        $fixedSource = <<<'PHP'
+            <?php
+
+            foo(
+                $a,
+                $b,
+            );
+
+            $c = new Foo(
+                $a,
+                $b,
+            );
+
+            PHP;
+        $file = $this->copyToTempFile(null, $source);
+
+        try {
+            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
+            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $fixed = (string) file_get_contents($file);
+        } finally {
+            unlink($file);
+        }
+
+        preg_match_all('/:(\d+):\d+: error - .*\.(\w+)\)$/m', $result['output'], $matches, PREG_SET_ORDER);
+        $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
+
+        $this->assertSame(['4 BlankLine', '10 BlankLine', '11 BlankLine'], $reports, $result['output']);
+        $this->assertSame($fixedSource, $fixed);
+    }
+
     #endregion
 }

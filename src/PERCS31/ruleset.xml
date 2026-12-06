@@ -406,6 +406,8 @@
     <rule ref="Jumbo.Functions.FunctionCallLayout">
         <!-- A blank line before an argument list's closing parenthesis isn't forbidden (2.3, 4.7) -->
         <exclude name="Jumbo.Functions.FunctionCallLayout.BlankLineBeforeCloseBracket"/>
+        <!-- Covered by the sniff's own BlankLine, which reports the same blank line after the opening parenthesis -->
+        <exclude name="Jumbo.Functions.FunctionCallLayout.FirstArgumentPosition"/>
         <exclude name="Jumbo.Functions.FunctionCallLayout.EmptyLine"/>
         <exclude name="Jumbo.Functions.FunctionCallLayout.SpaceAfterCloseBracket"/>
         <exclude name="Jumbo.Functions.FunctionCallLayout.OpeningIndent"/>

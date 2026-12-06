@@ -1206,6 +1206,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A blank line after a call's `(` was reported twice.** `Jumbo.Functions.FunctionCallLayout` reported it as
+  `BlankLine`, and the first argument after it as `FirstArgumentPosition`. PERCS31 and Jumbo now exclude
+  `FirstArgumentPosition`, so it's reported once, as a blank line after a declaration's `(` is.
 - **`Jumbo.Formatting.ExpressionFormat` broke before `=` when the value still didn't fit.** `$a = '...';` with a string
   too long for any line was reported as `TooLong`, and the fix moved `= '...';` to the next line, which was still too
   long. It's now left as written in PERCS31, with only `Jumbo.Files.LineLength` reporting it, as `return '...';`
