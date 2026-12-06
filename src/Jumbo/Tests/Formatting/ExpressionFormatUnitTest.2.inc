@@ -71,5 +71,14 @@ $result = $cachedValueFromSomewhere ?? 'Some long message about the ' . $thing .
 )]
 class Described {}
 
+// Valid: an operand with a body over several lines can't be written on one line, so the expression is left alone.
+$result = mb_substr($result, 0, $truncateAt) . '...' . match ($type) {
+    'string' => $result[0],
+    'array' => ']',
+};
+$result = 'a' . 'b' . new class {
+    public int $a = 1;
+};
+
 // phpcs:set Jumbo.Formatting.ExpressionFormat reflowStringExpressions false
 // phpcs:set Jumbo.Formatting.ExpressionFormat strict false

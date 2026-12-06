@@ -45,7 +45,8 @@ class StringHelper
      * Read a chain of `.` operations, or a lone operand, into segments.
      *
      * @param ExpressionNode $node The node.
-     * @return bool False if it can't be rewritten, as it has a string with `${` in it.
+     * @return bool False if it can't be rewritten, as it has a string with `${` in it, or an operand with a closure,
+     * `match` or anonymous class body over several lines.
      */
     public function read(ExpressionNode $node): bool
     {
@@ -573,6 +574,11 @@ class StringHelper
             }
         }
 
+        // An operand's code is written on one line, which a body over several lines can't be.
+        if ($this->hasMultiLineBody($start, $end)) {
+            return false;
+        }
+
         $code = $this->code($start, $end);
         $variable = $this->readVariable($start, $end);
         if ($variable !== null) {
@@ -583,6 +589,30 @@ class StringHelper
         $this->segments[] = $code;
 
         return true;
+    }
+
+    /**
+     * Check whether an operand holds a closure, `match` or anonymous class whose body is over several lines.
+     *
+     * @param int $start The position of the operand's first token.
+     * @param int $end The position of its last token.
+     * @return bool True if it does.
+     */
+    private function hasMultiLineBody(int $start, int $end): bool
+    {
+        $tokens = $this->phpcsFile->getTokens();
+        for ($i = $start; $i <= $end; $i++) {
+            $opener = $tokens[$i]['scope_opener'] ?? null;
+            $closer = $tokens[$i]['scope_closer'] ?? null;
+            if (
+                in_array($tokens[$i]['code'], [T_CLOSURE, T_MATCH, T_ANON_CLASS], true) && is_int($opener)
+                && is_int($closer) && $tokens[$opener]['line'] !== $tokens[$closer]['line']
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

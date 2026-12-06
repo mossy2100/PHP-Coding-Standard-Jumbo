@@ -1210,6 +1210,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A concatenation with a `match` over several lines was reported, and couldn't be fixed, in Jumbo.** For
+  `$a . '...' . match ($type) {`, with an arm on each line, `Jumbo.Formatting.ExpressionFormat` reported
+  `IncorrectStringFormat`, though nothing could be joined. Its fix wrote the `match` on one line, other sniffs split it
+  again, and `phpcbf` failed to finish. The same went for a closure or an anonymous class. A string expression with such
+  an operand is now left alone.
 - **Two blank lines after a header block broke the file, or couldn't be fixed, in Jumbo.** The fixes of
   `Jumbo.Files.FileHeader` and `PhpCollective.WhiteSpace.EmptyLines` together removed every line break. After the
   opening tag, that left `<?phpdeclare(strict_types=1);`, which PHP prints as text. After any other block, the two went

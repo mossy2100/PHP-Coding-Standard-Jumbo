@@ -64,6 +64,12 @@ class Example
                 . 'more text.'
             : 'none';
 
+        // A concatenation whose last operand is a match over several lines, which is left as it is.
+        $message = mb_substr($message, 0, $bestValue) . '...' . match ($bestValue) {
+            0 => 'none',
+            default => 'some',
+        };
+
         return ($someLongVariableName !== null && $anotherLongVariableName > 10)
             || ($yetAnotherLongVariableName < 5 && $isMatch);
     }

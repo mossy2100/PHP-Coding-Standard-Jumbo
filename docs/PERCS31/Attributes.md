@@ -340,4 +340,4 @@ $handler = #[Marker] #[Label] static function (int $x): int {
 > 
 > This layout satisfies several conditions:
 > 1. It avoids having the `=` operator at the end of the line. Normally when we break at an operator, the rule (from PER-CS 3.1 section 6.4) is to place the operator at the start of the next line.
-> 2. Attributes are on 
+> 2. Each attributes is on its own line, indented the same amount (i.e. aligned), as for a normal function. This isn't a PER requirement, but a preference.
