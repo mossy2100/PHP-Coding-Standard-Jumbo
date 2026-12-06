@@ -37,6 +37,12 @@ if ($a) {
     $d = $c; /* After a statement. */
 }
 
+// The space between a comment and the code beside it isn't checked.
+$f = 1;/* No space before. */
+$g = 2;    /* Four spaces before. */
+$h = $a/* No space before or after. */->b;
+$i = $a   /* Three spaces either side. */   ->b;
+
 // === INVALID ===
 
 if ($a) {
@@ -62,7 +68,3 @@ if ($a) {
 
 /*No space inside.*/
 /*  Two spaces inside.  */
-$f = 1;/* No space before. */
-$g = 2;    /* Four spaces before. */
-$h = $a/* No space before or after. */->b;
-$i = $a   /* Three spaces either side. */   ->b;

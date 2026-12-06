@@ -268,8 +268,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Comment rules in Jumbo (breaking).** A `//` comment must have one space after the slashes, as in `// Text`, reported
   by `Squiz.Commenting.InlineComment`. A `//` or `#` comment after code must have one space before it, reported by the
   new `Jumbo.Commenting.TrailingComment`. The new `Jumbo.Commenting.BlockComment` checks a block comment: each line
-  indented at least as far as its `/*`, a `*/` on its own line under the `/*`, and one space inside and around a
-  comment on one line, as in `$a = /* text */ $b;`. A docblock isn't checked. All are auto-fixable.
+  indented at least as far as its `/*`, a `*/` on its own line under the `/*`, and one space inside the markers of a
+  comment on one line, as in `/* text */`. A docblock isn't checked. All are auto-fixable.
 - **Several traits in a `use` statement with a block (breaking).** `use A, B { ... }` in a class is now reported, as PER
   Coding Style 3.1 gives each trait its own `use` statement. `SlevomatCodingStandard.Classes.TraitUseDeclaration` makes
   the check, so `PSR12.Traits.UseDeclaration.MultipleImport` is now

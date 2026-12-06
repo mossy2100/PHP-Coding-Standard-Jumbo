@@ -20,17 +20,13 @@ class BlockCommentUnitTest extends AbstractSniffTestCase
     {
         return [
             // A line indented too little, a closer not lined up, twice, and a closer's line indented too little.
-            // Then the spaces inside a comment on one line, and before and after it.
-            44 => 1,
+            // Then the spaces inside a comment on one line.
             50 => 1,
-            55 => 1,
-            59 => 1,
-            63 => 1,
-            64 => 1,
+            56 => 1,
+            61 => 1,
             65 => 1,
-            66 => 1,
-            67 => 2,
-            68 => 2,
+            69 => 1,
+            70 => 1,
         ];
     }
 

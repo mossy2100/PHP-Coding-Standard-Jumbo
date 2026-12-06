@@ -411,9 +411,7 @@ Where the `/*` itself goes is checked by
 ### A Comment on One Line
 
 - One space after `/*`, and one before `*/`, as in `/* Text */`.
-- With code before it on the line, one space before it. With code after it, one space after it.
-- The space between a comment and a bracket, comma, or operator beside it, or a semicolon after it, isn't checked here,
-  as the sniffs for those report it. So `foo(/* none */ $a)` has no space after the `(`.
+- The space between the comment and the code beside it on its line isn't checked.
 
 **Good:**
 
@@ -434,7 +432,7 @@ if ($ready) {
     /*
   Start the engine.
         */
-    $speed =   /*metres per second*/   $engine->start();
+    $speed = /*metres per second*/ $engine->start();
 }
 ```
 
@@ -443,7 +441,6 @@ if ($ready) {
 - `ContentIndent`: a line indented less than the `/*`'s line.
 - `CloserNotAligned`: a `*/` on its own line that doesn't line up with the `/*`.
 - `SpacingInside`: not one space inside the markers of a comment on one line.
-- `SpacingBefore` and `SpacingAfter`: not one space between a comment on one line and the code before or after it.
 
 ---
 

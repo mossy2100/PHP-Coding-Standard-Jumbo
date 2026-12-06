@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Commenting;
 
-use Jumbo\Helpers\FixerHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
-use PHP_CodeSniffer\Util\Tokens;
 
 /**
  * Checks the layout of a block comment, `/* ... *\/`.
@@ -19,10 +17,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * `/*` or the `*\/`. Where the `/*` itself goes is checked by Jumbo.WhiteSpace.ScopeIndent, as for a statement. A
  * comment with a `*` starting each line is allowed, and its `*\/` may be one column to the right, under the stars.
  *
- * A block comment on one line has one space after `/*` and one before `*\/`, as in `/* Text *\/`. With code before it
- * on the line, it has one space before it, and with code after it, one space after it. The space between a comment and
- * a bracket, comma or operator beside it, or a semicolon after it, isn't checked here, as the sniffs for those report
- * it.
+ * A block comment on one line has one space after `/*` and one before `*\/`, as in `/* Text *\/`. The space between the
+ * comment and the code beside it on its line isn't checked.
  *
  * The fix corrects the spaces and the indents.
  */
@@ -34,24 +30,6 @@ class BlockCommentSniff implements Sniff
     public const string CODE_CLOSER_NOT_ALIGNED = 'CloserNotAligned';
     public const string CODE_CONTENT_INDENT = 'ContentIndent';
     public const string CODE_SPACING_INSIDE = 'SpacingInside';
-    public const string CODE_SPACING_BEFORE = 'SpacingBefore';
-    public const string CODE_SPACING_AFTER = 'SpacingAfter';
-
-    /**
-     * Tokens whose own sniffs check the space between them and a comment: brackets, commas and semicolons.
-     *
-     * @var list<int|string>
-     */
-    private const array PUNCTUATION = [
-        T_OPEN_PARENTHESIS,
-        T_OPEN_SQUARE_BRACKET,
-        T_OPEN_SHORT_ARRAY,
-        T_COMMA,
-        T_SEMICOLON,
-        T_CLOSE_PARENTHESIS,
-        T_CLOSE_SQUARE_BRACKET,
-        T_CLOSE_SHORT_ARRAY,
-    ];
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -162,69 +140,14 @@ class BlockCommentSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $content = rtrim($tokens[$stackPtr]['content']);
         $text = trim(substr($content, 2, -2));
-        if ($text !== '' && $content !== "/* {$text} */") {
-            $error = 'A block comment on one line must have one space after /* and one before */';
-            if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_SPACING_INSIDE)) {
-                $rest = substr($tokens[$stackPtr]['content'], strlen($content));
-                $phpcsFile->fixer->replaceToken($stackPtr, "/* {$text} */{$rest}");
-            }
-        }
-
-        $line = $tokens[$stackPtr]['line'];
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($stackPtr - 1), null, true);
-        $isBeside = $previous !== false && $tokens[$previous]['line'] === $line;
-        if ($isBeside && !self::isCheckedElsewhere($tokens[$previous]['code'], true)) {
-            self::checkSpace($phpcsFile, $previous, $stackPtr, true);
-        }
-
-        $next = $phpcsFile->findNext(T_WHITESPACE, ($stackPtr + 1), null, true);
-        $isBeside = $next !== false && $tokens[$next]['line'] === $line;
-        if ($isBeside && !self::isCheckedElsewhere($tokens[$next]['code'], false)) {
-            self::checkSpace($phpcsFile, $stackPtr, $next, false);
-        }
-    }
-
-    /**
-     * Check whether the space beside a token is another sniff's to check.
-     *
-     * @param int|string $code The code of the token beside the comment.
-     * @param bool $isBefore Whether the token is before the comment. No sniff checks the space after a semicolon.
-     * @return bool True if it is.
-     */
-    private static function isCheckedElsewhere(int|string $code, bool $isBefore): bool
-    {
-        if ($isBefore && $code === T_SEMICOLON) {
-            return false;
-        }
-
-        return $code === T_OPEN_TAG || in_array($code, self::PUNCTUATION, true) || isset(Tokens::OPERATORS[$code])
-            || isset(Tokens::ASSIGNMENT_TOKENS[$code]) || isset(Tokens::COMPARISON_TOKENS[$code])
-            || isset(Tokens::BOOLEAN_OPERATORS[$code]);
-    }
-
-    /**
-     * Check the space between a block comment and the code beside it on its line.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $from The position of the first of the two tokens.
-     * @param int $to The position of the second.
-     * @param bool $isBefore Whether the space is before the comment.
-     */
-    private static function checkSpace(File $phpcsFile, int $from, int $to, bool $isBefore): void
-    {
-        $tokens = $phpcsFile->getTokens();
-        $found = $to === ($from + 1) ? '' : $tokens[($from + 1)]['content'];
-        if ($found === ' ') {
+        if ($text === '' || $content === "/* {$text} */") {
             return;
         }
 
-        $error = $isBefore
-            ? 'Expected 1 space before a block comment; found %s'
-            : 'Expected 1 space after a block comment; found %s';
-        $code = $isBefore ? self::CODE_SPACING_BEFORE : self::CODE_SPACING_AFTER;
-        $comment = $isBefore ? $to : $from;
-        if ($phpcsFile->addFixableError($error, $comment, $code, [strlen($found)])) {
-            FixerHelper::setBetween($phpcsFile, $from, $to, ' ');
+        $error = 'A block comment on one line must have one space after /* and one before */';
+        if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_SPACING_INSIDE)) {
+            $rest = substr($tokens[$stackPtr]['content'], strlen($content));
+            $phpcsFile->fixer->replaceToken($stackPtr, "/* {$text} */{$rest}");
         }
     }
 }
