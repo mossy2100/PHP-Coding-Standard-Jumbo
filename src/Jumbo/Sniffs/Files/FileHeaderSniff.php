@@ -67,6 +67,12 @@ use PHPCSUtils\Utils\UseStatements;
  * markup or `<?=` block comes before it. That block's header is checked as a PHP file's is, for its order and its blank
  * lines, with the first line left out, and an import after it is reported. A block with only code has no header.
  * Otherwise, an import after the first markup or `<?=` block is reported.
+ *
+ * For more than one blank line after a block, the parent's fix removes every line break before the last blank line, and
+ * adds one back on the next pass. In Jumbo, PhpCollective.WhiteSpace.EmptyLines removes the last blank line in the same
+ * pass, so no line break is left: `<?php` then `declare` became `<?phpdeclare`, and after any other block the two fixes
+ * went round until phpcbf gave up. This sniff removes the blank lines after the first itself, in one pass, and holds
+ * the parent's fixes back for that pass.
  */
 class FileHeaderSniff extends Psr12Sniff
 {
@@ -148,13 +154,66 @@ class FileHeaderSniff extends Psr12Sniff
      */
     public function processHeaderLines(File $phpcsFile, array $headerLines): void
     {
-        parent::processHeaderLines($phpcsFile, $headerLines);
+        // The blank lines after a block's first are removed here, and the parent's own fixes wait for the next pass,
+        // as its fix for them and PhpCollective.WhiteSpace.EmptyLines's together leave no line break at all.
+        $surplus = $phpcsFile->fixer->enabled ? self::findSurplusBlankLines($phpcsFile, $headerLines) : [];
+        if ($surplus !== []) {
+            $phpcsFile->fixer->enabled = false;
+        }
+
+        try {
+            parent::processHeaderLines($phpcsFile, $headerLines);
+        } finally {
+            if ($surplus !== []) {
+                $phpcsFile->fixer->enabled = true;
+            }
+        }
+
+        if ($surplus !== []) {
+            $phpcsFile->fixer->beginChangeset();
+            foreach ($surplus as $ptr) {
+                $phpcsFile->fixer->replaceToken($ptr, '');
+            }
+
+            $phpcsFile->fixer->endChangeset();
+        }
 
         foreach ($headerLines as $line) {
             if ($line['type'] === 'docblock' && is_int($line['start'])) {
                 self::checkDocblockBlankLines($phpcsFile, $line['start']);
             }
         }
+    }
+
+    /**
+     * Find the blank lines after the first one, after each header block that has more than one blank line after it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param array<int, array<string, mixed>> $headerLines The header's lines, from getHeaderLines().
+     * @return list<int> The positions of the tokens on those lines.
+     */
+    private static function findSurplusBlankLines(File $phpcsFile, array $headerLines): array
+    {
+        $tokens = $phpcsFile->getTokens();
+        $surplus = [];
+        foreach ($headerLines as $i => $line) {
+            // Only a block's last line has a blank line after it.
+            $end = $line['end'];
+            if (!is_int($end) || (isset($headerLines[($i + 1)]) && $headerLines[($i + 1)]['type'] === $line['type'])) {
+                continue;
+            }
+
+            $next = $phpcsFile->findNext(T_WHITESPACE, ($end + 1), null, true);
+            for ($ptr = ($end + 1); $next !== false && $ptr < $next; $ptr++) {
+                $isSurplus = $tokens[$ptr]['line'] >= ($tokens[$end]['line'] + 2)
+                    && $tokens[$ptr]['line'] < $tokens[$next]['line'];
+                if ($isSurplus) {
+                    $surplus[] = $ptr;
+                }
+            }
+        }
+
+        return $surplus;
     }
 
     /**

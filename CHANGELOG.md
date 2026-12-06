@@ -1210,6 +1210,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **Two blank lines after a header block broke the file, or couldn't be fixed, in Jumbo.** The fixes of
+  `Jumbo.Files.FileHeader` and `PhpCollective.WhiteSpace.EmptyLines` together removed every line break. After the
+  opening tag, that left `<?phpdeclare(strict_types=1);`, which PHP prints as text. After any other block, the two went
+  round until `phpcbf` failed, so a file's only import, when unused, was never removed either. `FileHeader` now removes
+  the blank lines after the first itself, in one pass.
 - **In a file with markup, every import was reported as unused, and deleted, in Jumbo.** With
   `<?php declare(strict_types=1) ?>` on the first line, as PER requires for a file with markup, and the imports in the
   next PHP block, `Jumbo.Namespaces.UnusedUses` reported each import, though it was used, and `phpcbf` removed it. The

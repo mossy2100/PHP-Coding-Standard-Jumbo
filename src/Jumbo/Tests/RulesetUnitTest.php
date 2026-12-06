@@ -229,6 +229,76 @@ class RulesetUnitTest extends TestCase
         $this->assertFixedTo($expected, $source);
     }
 
+    /**
+     * Test that Jumbo.Files.FileHeader and PhpCollective.WhiteSpace.EmptyLines agree on blank lines after a header
+     * block: phpcbf leaves one, after each block.
+     */
+    public function testSurplusBlankLinesAfterHeaderBlocksAreRemoved(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+
+            declare(strict_types=1);
+
+
+            namespace Vendor\Package;
+
+
+
+            use Vendor\Other\Alpha;
+
+
+            echo Alpha::A;
+
+            PHP;
+        $expected = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace Vendor\Package;
+
+            use Vendor\Other\Alpha;
+
+            echo Alpha::A;
+
+            PHP;
+
+        $this->assertFixedTo($expected, $source);
+    }
+
+    /**
+     * Test that phpcbf removes a file's only import when it's unused, and the blank lines that leaves.
+     */
+    public function testOnlyImportIsRemovedWhenUnused(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace Vendor\Package;
+
+            use Vendor\Other\Alpha;
+
+            $a = 1;
+
+            PHP;
+        $expected = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace Vendor\Package;
+
+            $a = 1;
+
+            PHP;
+
+        $this->assertFixedTo($expected, $source);
+    }
+
     #endregion
 
     #region PERCS31 rules in Jumbo tests.
