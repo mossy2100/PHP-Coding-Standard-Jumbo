@@ -1,0 +1,9 @@
+<?php declare(strict_types=1) ?>
+<?php /* A template. */ ?>
+<?php
+
+namespace Acme;
+
+?>
+<html>
+</html>

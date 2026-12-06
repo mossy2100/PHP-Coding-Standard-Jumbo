@@ -42,6 +42,28 @@ class FileHeaderUnitTest extends AbstractSniffTestCase
             return [4 => 1];
         }
 
+        $inLaterBlock = [
+            // In a PHP block after one that holds only a comment: all the block holds, so the block goes.
+            'FileHeaderUnitTest.41.inc' => [8 => 1],
+            // The same, with the rest of the header in the block.
+            'FileHeaderUnitTest.42.inc' => [4 => 1],
+            // With another directive, which stays where it is, after another declare statement.
+            'FileHeaderUnitTest.43.inc' => [4 => 1],
+            // With a comment inside the parentheses, which isn't fixed.
+            'FileHeaderUnitTest.44.inc' => [3 => 1],
+            // In a later block, after a shebang line, with strict_types set to 0.
+            'FileHeaderUnitTest.45.inc' => [3 => 1],
+            // After another declare statement between PHP tags on the first line.
+            'FileHeaderUnitTest.46.inc' => [2 => 1],
+            // On the first line, but not between its own PHP tags.
+            'FileHeaderUnitTest.47.inc' => [1 => 1],
+        ];
+        if (isset($inLaterBlock[$testFile])) {
+            // A file with markup, declaring strict types below the first line. File 48 has it on the first line with
+            // another directive, so nothing is reported.
+            return $inLaterBlock[$testFile];
+        }
+
         if ($testFile === 'FileHeaderUnitTest.7.inc') {
             // No blank line after a use statement with several imports.
             return [7 => 1];

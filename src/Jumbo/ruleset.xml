@@ -172,7 +172,11 @@
     <rule ref="Universal.Files.SeparateFunctionsFromOO"/>
 
     <!-- declare(strict_types=1) in every file -->
-    <rule ref="Jumbo.TypeHints.DeclareStrictTypes"/>
+    <rule ref="Jumbo.Files.DeclareStatement">
+        <properties>
+            <property name="requireStrictTypes" value="true"/>
+        </properties>
+    </rule>
 
     <rule ref="SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses"/>
     <!-- One import per use statement, not a compound namespace or a list, fixed by splitting it. Slevomat's namespace

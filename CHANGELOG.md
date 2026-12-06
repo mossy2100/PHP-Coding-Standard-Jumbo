@@ -875,6 +875,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **`strict_types` is checked by `Jumbo.Files.DeclareStatement` (breaking).** `Jumbo.TypeHints.DeclareStrictTypes` is
+  removed. `Jumbo.Files.DeclareStatement` has a new `requireStrictTypes` setting, off by default and on in Jumbo, which
+  requires `declare(strict_types=1)` in every file, with the same fixes. Its codes are `MissingStrictTypes` and
+  `DisabledStrictTypes`, in place of `DeclareStrictTypesMissing` and `DeclareStrictTypesDisabled`. Change any
+  `phpcs:ignore` comments or `<exclude>` rules that name the old sniff.
+- **One `strict_types` declaration in a file (breaking).** PHP accepts several in the declare statements that start a
+  file, and turns strict types on if any sets 1. In PERCS31 and Jumbo, `Jumbo.Files.DeclareStatement` now reports any
+  after the first: as `DuplicateStrictTypes`, with the first's value, or as `ConflictingStrictTypes`, with a different
+  one. The fix removes it, and for a conflict, sets the first to 1. From a statement with other directives, only the
+  directive is removed. Auto-fixable, unless a comment is inside its parentheses.
+- **Moving `strict_types` to the first line keeps the rest of its statement.** In a file with markup,
+  `Jumbo.Files.FileHeader`'s fix for `StrictTypesNotOnFirstLine` moved the whole statement, so
+  `declare(ticks=1,strict_types=1);` took its `ticks` directive above any other. Only `strict_types` moves now, and
+  `declare(ticks=1);` stays where it was.
 - **`Generic.Files.LineLength` is replaced by a subclass (breaking).** `Jumbo.Files.LineLength` takes the line length
   as `maxLineLength`, in place of `absoluteLineLimit`, which is now set from it. Change any reference to the old sniff
   or its codes, as in `phpcs:ignore` comments or `<exclude>` rules, to the new one.
@@ -1192,6 +1206,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`strict_types` below the first line, after a PHP block with only a comment.** In a file with markup,
+  `<?php /* A template. */ ?>` then `<?php declare(strict_types=1) ?>` passed, as `Jumbo.Files.FileHeader` only looked
+  for the declaration in the first PHP block. It's now reported as `StrictTypesNotOnFirstLine`, and fixed. Jumbo also
+  reported the same file as having no declaration, and added a second one.
 - **`Jumbo.WhiteSpace.ScopeIndent` reported a `match` arm after a split subject.** In `match ($a` then `+ $b) {`, the
   arms were expected two levels in, with the closing brace at none, as an arm was measured from the opening brace's
   line. It's now measured from the line with the `match`'s `(`, so the arms are one level in.

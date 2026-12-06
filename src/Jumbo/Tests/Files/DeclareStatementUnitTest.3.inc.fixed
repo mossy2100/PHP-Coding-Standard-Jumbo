@@ -1,0 +1,10 @@
+<?php
+
+declare(strict_types=1);
+declare(ticks=1);
+declare(ticks=1);
+// A comment after it stays.
+
+namespace Acme;
+
+declare(ticks=1);

@@ -107,42 +107,197 @@ class FileHeaderHelper
     }
 
     /**
-     * Find the strict_types directive in the declare statements that start a PHP block, whatever its case or value.
+     * Find every strict_types directive in the declare statements that start a file, whatever its case or value.
      *
-     * PHP only allows strict_types in a file's first statement, but other declare statements may come before it, as in
-     * `declare(ticks=1); declare(strict_types=1);`.
+     * PHP only allows strict_types before a file's first other statement, but other declare statements may come before
+     * it, as in `declare(ticks=1); declare(strict_types=1);`, and it may be repeated. The declare statements may also
+     * be spread over PHP blocks, when nothing is between one block's closing tag and the next block's opening tag. So a
+     * block that holds only a comment doesn't end the search.
      *
      * @param File $phpcsFile The file being scanned.
-     * @param int $tagPtr The position of the block's opening tag.
-     * @return ?int The position of the directive's name, or null if there isn't one.
+     * @return list<int> The position of each directive's name, in order.
      */
-    public static function findStrictTypesDirective(File $phpcsFile, int $tagPtr): ?int
+    public static function findStrictTypesDirectives(File $phpcsFile): array
     {
         $tokens = $phpcsFile->getTokens();
-        $declare = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($tagPtr + 1), null, true);
-        while ($declare !== false && $tokens[$declare]['code'] === T_DECLARE) {
-            $closer = $tokens[$declare]['parenthesis_closer'] ?? null;
-            if (!is_int($closer)) {
-                return null;
+        $tag = self::findFirstLineTag($phpcsFile);
+        $directives = [];
+        $next = $tag === null ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($tag + 1), null, true);
+        while ($next !== false) {
+            if ($tokens[$next]['code'] === T_CLOSE_TAG) {
+                // Anything between the tags, even a blank line, is markup, which ends the declare statements.
+                if (($tokens[($next + 1)]['code'] ?? null) !== T_OPEN_TAG) {
+                    break;
+                }
+
+                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($next + 2), null, true);
+                continue;
             }
 
-            for ($i = ($declare + 1); $i < $closer; $i++) {
-                if ($tokens[$i]['code'] === T_STRING && strtolower($tokens[$i]['content']) === 'strict_types') {
-                    return $i;
+            $closer = $tokens[$next]['parenthesis_closer'] ?? null;
+            if ($tokens[$next]['code'] !== T_DECLARE || !is_int($closer)) {
+                break;
+            }
+
+            for ($i = ($next + 1); $i < $closer; $i++) {
+                $isName = $tokens[$i]['code'] === T_STRING && strtolower($tokens[$i]['content']) === 'strict_types';
+                if ($isName && self::findDirectiveValue($phpcsFile, $i) !== null) {
+                    $directives[] = $i;
                 }
             }
 
-            // Nothing can declare strict types after a block declare, or after the block's closing tag.
-            $semicolon = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
-            $isBlock = isset($tokens[$declare]['scope_opener']);
-            if ($isBlock || $semicolon === false || $tokens[$semicolon]['code'] !== T_SEMICOLON) {
+            // A closing tag ends a statement as a semicolon does. A block declare's brace or colon ends the search.
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+            if ($next !== false && $tokens[$next]['code'] === T_SEMICOLON) {
+                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($next + 1), null, true);
+            }
+        }
+
+        return $directives;
+    }
+
+    /**
+     * Find the value of a directive in a declare statement, as in the `1` of `strict_types=1`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $directive The position of the directive's name.
+     * @return ?int The position of the value, or null if the name isn't followed by an equals sign and a value.
+     */
+    public static function findDirectiveValue(File $phpcsFile, int $directive): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $equals = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($directive + 1), null, true);
+        if ($equals === false || $tokens[$equals]['code'] !== T_EQUAL) {
+            return null;
+        }
+
+        $value = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($equals + 1), null, true);
+
+        return $value === false || $tokens[$value]['code'] === T_CLOSE_PARENTHESIS ? null : $value;
+    }
+
+    /**
+     * Work out how to remove a directive from its declare statement, for a fix.
+     *
+     * With other directives in the statement, only this one goes, with a comma, so `declare(ticks=1,strict_types=1);`
+     * becomes `declare(ticks=1);`. Otherwise, the statement goes, with its line, if it has one to itself, or with its
+     * PHP block, if it's all the block holds. A blank line goes too, where the statement was between two.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $directive The position of the directive's name.
+     * @return ?array<int, string> The new content of each token to change, by position, or null if it can't be removed
+     * without deleting a comment.
+     */
+    public static function getDirectiveRemoval(File $phpcsFile, int $directive): ?array
+    {
+        $tokens = $phpcsFile->getTokens();
+        $declare = $phpcsFile->findPrevious(T_DECLARE, $directive);
+        $opener = $declare === false ? null : ($tokens[$declare]['parenthesis_opener'] ?? null);
+        $closer = $declare === false ? null : ($tokens[$declare]['parenthesis_closer'] ?? null);
+        if ($declare === false || !is_int($opener) || !is_int($closer)) {
+            return null;
+        }
+
+        $changes = [];
+        $before = $phpcsFile->findPrevious(T_COMMA, ($directive - 1), $opener);
+        $after = $phpcsFile->findNext(T_COMMA, ($directive + 1), $closer);
+        if ($before !== false) {
+            // After another directive: the comma before it goes with it.
+            $first = $before;
+            $last = ($after === false ? $closer : $after) - 1;
+        } elseif ($after !== false) {
+            // Before another directive: the comma after it goes with it, and the space after that.
+            $first = $opener + 1;
+            $last = $after;
+            while ($tokens[($last + 1)]['code'] === T_WHITESPACE) {
+                $last++;
+            }
+        } else {
+            [$first, $last, $changes] = self::getStatementRemoval($phpcsFile, $declare, $closer);
+        }
+
+        for ($i = $first; $i <= $last; $i++) {
+            if (isset(Tokens::COMMENT_TOKENS[$tokens[$i]['code']])) {
                 return null;
             }
 
-            $declare = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($semicolon + 1), null, true);
+            $changes[$i] ??= '';
         }
 
-        return null;
+        return $changes;
+    }
+
+    /**
+     * Work out how to remove a declare statement: the range of tokens to delete, and any token to change.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $declare The position of the `declare` keyword.
+     * @param int $closer The position of its closing parenthesis.
+     * @return array{int, int, array<int, string>} The first and last tokens to delete, and the new content of any other
+     * token to change, by position.
+     */
+    private static function getStatementRemoval(File $phpcsFile, int $declare, int $closer): array
+    {
+        $tokens = $phpcsFile->getTokens();
+        $end = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+        $end = $end !== false && $tokens[$end]['code'] === T_SEMICOLON ? $end : $closer;
+        $previous = (int) $phpcsFile->findPrevious(T_WHITESPACE, ($declare - 1), null, true);
+        $next = $phpcsFile->findNext(T_WHITESPACE, ($end + 1), null, true);
+
+        // All that's in its PHP block: the block goes.
+        $isClosed = $next !== false && $tokens[$next]['code'] === T_CLOSE_TAG;
+        if ($isClosed && $tokens[$previous]['code'] === T_OPEN_TAG) {
+            return [$previous, $next, []];
+        }
+
+        $first = $declare;
+        $last = $end;
+        $startsLine = $tokens[$previous]['line'] < $tokens[$declare]['line'];
+        $endsLine = $next === false || $tokens[$next]['line'] > $tokens[$end]['line'];
+        if ($startsLine && $endsLine) {
+            // On lines of its own: the lines go, and the blank line after them, if there's one before them too.
+            while ($tokens[($first - 1)]['line'] === $tokens[$declare]['line']) {
+                $first--;
+            }
+
+            while (isset($tokens[($last + 1)]) && $tokens[($last + 1)]['line'] === $tokens[$end]['line']) {
+                $last++;
+            }
+
+            $isBlankBefore = self::isBlankLine($phpcsFile, ($first - 1));
+            $isBlankAfter = self::isBlankLine($phpcsFile, ($last + 1));
+
+            return [$first, ($isBlankBefore && $isBlankAfter ? $last + 1 : $last), []];
+        }
+
+        // Sharing a line: the space after it goes, or the space before it, if it ends the line.
+        if (!$endsLine) {
+            return [$first, ($tokens[($end + 1)]['code'] === T_WHITESPACE ? $end + 1 : $end), []];
+        }
+
+        if ($tokens[($declare - 1)]['code'] === T_WHITESPACE) {
+            return [($declare - 1), $last, []];
+        }
+
+        // Straight after the opening tag, whose own trailing space goes.
+        $isAfterTag = $previous === $declare - 1 && $tokens[$previous]['code'] === T_OPEN_TAG;
+
+        return [$first, $last, ($isAfterTag ? [$previous => rtrim($tokens[$previous]['content'])] : [])];
+    }
+
+    /**
+     * Check whether a token is a blank line: white space that starts a line and ends it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the token.
+     * @return bool True if it is.
+     */
+    private static function isBlankLine(File $phpcsFile, int $stackPtr): bool
+    {
+        $token = $phpcsFile->getTokens()[$stackPtr] ?? null;
+
+        return $token !== null && $token['code'] === T_WHITESPACE && $token['column'] === 1
+            && str_contains($token['content'], $phpcsFile->eolChar);
     }
 
     /**

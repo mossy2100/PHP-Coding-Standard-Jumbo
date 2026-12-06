@@ -1,0 +1,11 @@
+<?php declare(strict_types=1) ?>
+<?php
+
+declare(ticks=5);
+declare(ticks=1);
+
+namespace Acme;
+
+?>
+<html>
+</html>

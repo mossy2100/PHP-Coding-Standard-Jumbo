@@ -1,0 +1,9 @@
+<?php declare(strict_types=1) ?>
+<?php /* A comment in the block stays. */ ?>
+<?php
+
+namespace Acme;
+
+?>
+<html>
+</html>

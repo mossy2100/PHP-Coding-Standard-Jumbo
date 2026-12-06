@@ -676,5 +676,80 @@ class RulesetUnitTest extends TestCase
         }
     }
 
+    /**
+     * Test that PERCS31 doesn't require strict types, as PER doesn't: a file with no strict_types declaration passes,
+     * and so does one with strict_types=0. Jumbo.Files.DeclareStatement's requireStrictTypes setting, which Jumbo's
+     * ruleset turns on, reports both.
+     */
+    public function testStrictTypesAreNotRequired(): void
+    {
+        $sources = [
+            'no declaration' => "<?php\n\nnamespace Acme;\n",
+            'strict_types=0' => "<?php\n\ndeclare(strict_types=0);\n\nnamespace Acme;\n",
+            'strict_types=0 in a file with markup' => "<?php declare(strict_types=0) ?>\n<html>\n</html>\n",
+        ];
+        foreach ($sources as $name => $source) {
+            $file = $this->copyToTempFile(null, $source);
+
+            try {
+                $result = $this->runTool('phpcs', ['--standard=PERCS31', '--report=emacs', $file]);
+            } finally {
+                unlink($file);
+            }
+
+            $this->assertSame('', trim($result['output']), $name);
+        }
+    }
+
+    /**
+     * Test that a strict_types declaration in a PHP block after one that holds only a comment is reported, in a file
+     * with markup, and moved to the first line, without moving the comment.
+     */
+    public function testStrictTypesInLaterBlockMovesToFirstLine(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            /**
+             * A template.
+             */
+
+            ?>
+            <?php declare(strict_types=1) ?>
+            <html>
+            </html>
+
+            PHP;
+        $expected = <<<'PHP'
+            <?php declare(strict_types=1) ?>
+            <?php
+
+            /**
+             * A template.
+             */
+
+            ?>
+            <html>
+            </html>
+
+            PHP;
+        $file = $this->copyToTempFile(null, $source);
+
+        try {
+            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
+            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $fixed = (string) file_get_contents($file);
+            $after = $this->runTool('phpcs', ['--standard=PERCS31', '--report=emacs', $file]);
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertSame(1, substr_count($result['output'], ' - '), $result['output']);
+        $this->assertStringContainsString(':8:7: error', $result['output']);
+        $this->assertStringContainsString('Jumbo.Files.FileHeader.StrictTypesNotOnFirstLine', $result['output']);
+        $this->assertSame($expected, $fixed);
+        $this->assertSame('', trim($after['output']));
+    }
+
     #endregion
 }

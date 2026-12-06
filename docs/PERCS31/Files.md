@@ -157,7 +157,8 @@ No examples, as a byte order mark is invisible.
 - **Fixable:** yes
 
 Checks the format of a declare statement: no spaces inside the parentheses or before the `;`, a lower-case directive,
-and a block declare's braces. It keeps the PSR-12 sniff's codes and messages.
+and a block declare's braces. It keeps the PSR-12 sniff's codes and messages. It also checks that a file declares
+`strict_types` once at most.
 
 The PSR-12 sniff assumes one directive with a whole number for its value. So it rejects
 `declare(ticks=1,strict_types=1);` and `declare(encoding='UTF-8');`, however they're spaced, and its later checks then
@@ -175,6 +176,32 @@ look in the wrong place. This sniff checks each directive in turn, with any valu
   misplaced `;`.
   `Universal.ControlStructures.DisallowAlternativeSyntax` reports the syntax itself.
 
+### `strict_types`
+
+The `strict_types` directive is checked in the declare statements that start a file, in any case:
+
+- **A file has one declaration at most.** PHP accepts more, and turns strict types on if any of them sets 1. See
+  [A Repeated `strict_types` Declaration](JudgementCalls.md#a-repeated-strict_types-declaration).
+  - One with the first's value is reported as `DuplicateStrictTypes`, and removed.
+  - One with a different value is reported as `ConflictingStrictTypes`, and removed, and the first is set to 1, which
+    keeps the file strict.
+  - Only the directive is removed from a statement with others, so a second `declare(strict_types=1,ticks=1);` becomes
+    `declare(ticks=1);`. A PHP block left empty is removed too.
+  - One with a comment inside its parentheses isn't fixed.
+- **`requireStrictTypes`** makes `declare(strict_types=1)` required in every file. PER doesn't require it, so it's off
+  in PERCS31, where a file may have no declaration, or `strict_types=0`. Jumbo turns it on.
+  - `strict_types=0` is reported as `DisabledStrictTypes`, and set to 1.
+  - No declaration is reported as `MissingStrictTypes`. The fix adds `declare(strict_types=1);` as a statement of its
+    own, before any other declare statements, never as a directive in one, which in a block `declare` is a fatal
+    error. Otherwise it goes after the file docblock, as the header's order is the opening tag, the file docblock,
+    then the declare statements.
+  - In a file with markup, or a template with only `<?=` tags, the fix adds `<?php declare(strict_types=1) ?>` on the
+    first line. PHP skips a shebang line, so in a file starting with one, on the second line.
+
+Where the declaration goes is checked by [`Jumbo.Files.FileHeader`](#jumbofilesfileheader). The setting replaces
+`SlevomatCodingStandard.TypeHints.DeclareStrictTypes`, which only reads the first declare statement, and whose fix adds
+`strict_types` to it.
+
 **Good:**
 
 ```php
@@ -185,6 +212,11 @@ declare(ticks=1,strict_types=1);
 
 ```php
 declare( ticks=1, STRICT_TYPES=1 ) ;
+```
+
+```php
+declare(strict_types=1);
+declare(strict_types=1,ticks=1);
 ```
 
 **Codes:**
@@ -199,6 +231,16 @@ declare( ticks=1, STRICT_TYPES=1 ) ;
 - `CodeFoundAfterCurlyBracket`: code after a block declare's `{` on its line.
 - `CloseTagOnNewLine`: a `?>` that ends a declare statement on a line of its own.
 - `CloseBracketNotAligned`: a block declare's `}` not level with `declare`. Excluded in PERCS31.
+- `DuplicateStrictTypes`: a `strict_types` declaration after the file's first, with the same value.
+- `ConflictingStrictTypes`: one after the file's first, with a different value.
+- `MissingStrictTypes`: no `strict_types` declaration, with `requireStrictTypes`.
+- `DisabledStrictTypes`: `strict_types=0`, with `requireStrictTypes`.
+
+**Settings:**
+
+| Property             | Default | Description                                  |
+| -------------------- | ------- | -------------------------------------------- |
+| `requireStrictTypes` | `false` | Require `declare(strict_types=1)` in a file  |
 
 ---
 
@@ -241,9 +283,13 @@ The PSR-12 sniff makes these checks. The subclass fixes how it reads a header in
 - **`<?php declare(strict_types=1) ?>` on the first line** is allowed, as section 3 requires there. The PSR-12 sniff
   read that line as a header, and asked for blank lines after the tag and the declaration, so it rejected PER's own
   example. The `;` before the `?>` may be left out, and a comment may be on the line.
-- **A `strict_types` declaration anywhere else** in a file with markup is reported, as `StrictTypesNotOnFirstLine`. The
-  fix moves it to the first line, between its own tags. PHP skips a shebang line, so after one, the second line counts
-  as the first.
+- **A `strict_types` declaration anywhere else** in a file with markup is reported, as `StrictTypesNotOnFirstLine`,
+  whether it's in the first PHP block, or in one after blocks that hold only comments. The fix moves it to the first
+  line, between its own tags. PHP skips a shebang line, so after one, the second line counts as the first.
+- **Only the directive moves.** Another directive in its statement stays where it is, so
+  `declare(ticks=1,strict_types=1);` leaves `declare(ticks=1);`. A statement or PHP block left empty is removed. One
+  with a comment inside its parentheses isn't fixed. See
+  [Moving `strict_types` to the First Line](JudgementCalls.md#moving-strict_types-to-the-first-line).
 - **Markup before the first `<?php`,** as in a template, means the file has no header, so its blocks and blank lines
   aren't checked. With only one PHP tag in the file, the PSR-12 sniff reported a `declare` after the markup, and its
   fixes looped.

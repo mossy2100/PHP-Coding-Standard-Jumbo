@@ -14,10 +14,34 @@ class DeclareStatementUnitTest extends AbstractSniffTestCase
     /**
      * Returns the lines where errors should occur.
      *
+     * @param string $testFile The name of the test input file.
      * @return array<int, int> Line number => error count.
      */
-    protected function getErrorList(): array
+    protected function getErrorList(string $testFile = ''): array
     {
+        if ($testFile !== 'DeclareStatementUnitTest.inc') {
+            return match ($testFile) {
+                // A strict_types declaration after the file's first, with the same value: twice in one statement, with
+                // another directive after it and before it, where the space after the comma and STRICT_TYPES are
+                // reported too, as a statement, with a comment after it, and between two blank lines.
+                'DeclareStatementUnitTest.3.inc' => [3 => 1, 4 => 1, 5 => 3, 6 => 1, 7 => 1, 9 => 1],
+                // The same, in later PHP blocks of a file with markup: all a block holds, after a comment, and with
+                // the rest of the header.
+                'DeclareStatementUnitTest.4.inc' => [2 => 1, 3 => 1, 6 => 1],
+                // A later declaration with a different value, 0 then 1: the fix also sets the first to 1.
+                'DeclareStatementUnitTest.5.inc' => [4 => 1],
+                // The same, 1 then 0, as a statement and with another directive.
+                'DeclareStatementUnitTest.6.inc' => [4 => 1, 5 => 1],
+                // A duplicate, then a conflicting declaration, each with a comment inside its parentheses, so neither
+                // is fixed. The space before the second comment is reported too.
+                'DeclareStatementUnitTest.7.inc' => [4 => 1, 5 => 2],
+                // No declaration (1), and strict_types=0 (2), which are allowed unless requireStrictTypes is set, as
+                // RequireStrictTypesUnitTest tests. A declaration after the namespace (8), which PHP rejects, isn't
+                // one of the file's.
+                default => [],
+            };
+        }
+
         return [
             // A space after the comma.
             11 => 1,

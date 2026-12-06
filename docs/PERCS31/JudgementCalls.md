@@ -1253,6 +1253,75 @@ say whether `declare(strict_types=0)`, which turns strict types off, counts.
 
 ---
 
+### A Repeated `strict_types` Declaration
+
+**Issue:** PHP accepts more than one `strict_types` declaration in the `declare` statements that start a file, and
+turns strict types on if any of them sets 1. The spec speaks of "the declaration", and doesn't say whether a file may
+repeat it.
+
+**Decision:** A file has one `strict_types` declaration at most. Any after the first is reported, and removed:
+
+```php
+declare(strict_types=1);
+declare(strict_types=1,ticks=1);
+```
+
+becomes:
+
+```php
+declare(strict_types=1);
+declare(ticks=1);
+```
+
+- One with the first's value is `DuplicateStrictTypes`.
+- One with a different value is `ConflictingStrictTypes`, whether it's `0` then `1`, or `1` then `0`. The fix also
+  sets the first to 1.
+- Only the directive is removed from a statement with other directives.
+
+**Why:** A repeat does nothing, or says the opposite of what the file does. In a file with markup, "the declaration
+MUST be on the first line", and a second one can't be. With `0` and `1` in one file, strict types are on, so setting
+the one that's left to 1 keeps the file working as it did.
+
+---
+
+### Moving `strict_types` to the First Line
+
+**Issue:** In a file with markup, the declaration "MUST be on the first line of the file and include an opening PHP
+tag, the strict types declaration and closing tag". The spec doesn't say what happens to the rest of a statement such
+as `declare(ticks=1,strict_types=1);`, or count a declaration in a later PHP block, which PHP accepts when the blocks
+before it hold only comments.
+
+**Decision:** A declaration below the first line is reported wherever PHP accepts it, in the first PHP block or a
+later one. The fix moves the directive alone, and the rest of its statement stays where it is:
+
+```php
+<?php
+
+declare(ticks=5);
+declare(ticks=1,strict_types=1);
+
+?>
+<html>
+```
+
+becomes:
+
+```php
+<?php declare(strict_types=1) ?>
+<?php
+
+declare(ticks=5);
+declare(ticks=1);
+
+?>
+<html>
+```
+
+**Why:** A `ticks` directive applies to the code after it, so moving the whole statement above `declare(ticks=5);`
+would change what the code does. `strict_types` applies to the whole file, wherever it's declared.
+
+---
+
 ## 4. Classes, Properties, and Methods
 
 ### "Any Closing Brace"

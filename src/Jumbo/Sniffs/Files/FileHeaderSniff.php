@@ -39,10 +39,12 @@ use PHPCSUtils\Utils\UseStatements;
  * that one tag, the parent reads the line as a header, and wants a blank line after the tag, which splits it. This
  * sniff skips the header's spacing checks in a file with markup whose first tag shares its line.
  *
- * In a file with markup, a strict_types declare anywhere else is reported, as StrictTypesNotOnFirstLine, whether it
- * sets strict_types to 1 or 0. If the declare is all that's in its PHP block, the fix collapses the block onto the
- * first line. Otherwise, it adds the first-line form at the top, and removes the declare statement and the blank line
- * after it. PHP skips a shebang line, so in a file starting with one, the second line counts as the first.
+ * In a file with markup, a strict_types declaration anywhere else is reported, as StrictTypesNotOnFirstLine, whether it
+ * sets strict_types to 1 or 0, and whether it's in the first PHP block or in one after blocks that hold only comments.
+ * The fix adds the first-line form at the top, and removes the directive from where it was: its statement, if it's the
+ * only directive in it, and its PHP block, if that's all the block holds. Another directive in the statement stays
+ * where it is, as in `declare(ticks=1,strict_types=1);`. PHP skips a shebang line, so in a file starting with one, the
+ * second line counts as the first.
  *
  * The parent ends a `use` statement at its first comma, so it reads `use A, B;` as the end of the header, and reports
  * the missing blank line before `B`. Section 3 doesn't forbid several imports in one statement, so this sniff extends
@@ -89,6 +91,11 @@ class FileHeaderSniff extends Psr12Sniff
      */
     public function process(File $phpcsFile, int $stackPtr): ?int
     {
+        // Once the declaration is reported, the rest of the header is left until it's moved, so the fixes don't clash.
+        if (self::checkStrictTypesOnFirstLine($phpcsFile, $stackPtr)) {
+            return $phpcsFile->numTokens;
+        }
+
         // The header may carry on in the next PHP block, if no markup or `<?=` block comes first. Then an import after
         // that block's header is past it. Otherwise, an import after the markup or the `<?=` is.
         if (FileHeaderHelper::hasInlineDeclare($phpcsFile)) {
@@ -107,11 +114,6 @@ class FileHeaderSniff extends Psr12Sniff
         if (FileHeaderHelper::hasMarkupBeforeFirstTag($phpcsFile)) {
             $this->checkImportsAfterCode($phpcsFile, $stackPtr, false);
 
-            return $phpcsFile->numTokens;
-        }
-
-        // Once the declare is reported, the rest of the header is left until it's moved, so the fixes don't clash.
-        if (self::checkStrictTypesOnFirstLine($phpcsFile, $stackPtr)) {
             return $phpcsFile->numTokens;
         }
 
@@ -464,8 +466,11 @@ class FileHeaderSniff extends Psr12Sniff
     }
 
     /**
-     * Report a strict_types declare that isn't on the first line of a file with markup, as section 3 requires, and fix
-     * it. After a shebang line, the first line is the one after it.
+     * Report a strict_types declaration that isn't on the first line of a file with markup, as section 3 requires, and
+     * fix it. After a shebang line, the first line is the one after it.
+     *
+     * The fix adds the first-line form, and removes the directive from where it was. The rest of its statement stays,
+     * as in `declare(ticks=1,strict_types=1);`, since a `ticks` directive only applies to the code after it.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the opening tag.
@@ -478,66 +483,42 @@ class FileHeaderSniff extends Psr12Sniff
             return false;
         }
 
-        // PHP requires strict_types in the first statement, which may follow other declare statements.
-        $directive = FileHeaderHelper::findStrictTypesDirective($phpcsFile, $stackPtr);
+        // The file's first declaration. Jumbo.Files.DeclareStatement reports any after it.
+        $directive = FileHeaderHelper::findStrictTypesDirectives($phpcsFile)[0] ?? null;
         $declare = $directive === null ? false : $phpcsFile->findPrevious(T_DECLARE, $directive);
-        $closer = $declare === false ? null : ($tokens[$declare]['parenthesis_closer'] ?? null);
-        if ($declare === false || !is_int($closer)) {
+        $value = $directive === null ? null : FileHeaderHelper::findDirectiveValue($phpcsFile, $directive);
+        if ($directive === null || $declare === false || $value === null) {
             return false;
         }
 
-        $end = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
-        if ($end === false) {
+        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        if ($declare === $first && FileHeaderHelper::hasInlineDeclare($phpcsFile)) {
             return false;
         }
 
-        if ($tokens[$end]['code'] !== T_SEMICOLON) {
-            $end = $closer;
-        }
+        $error = 'In a file with markup, the strict_types declaration must be on the first line%s, between its own PHP '
+            . 'tags, as in <?php declare(strict_types=1) ?>';
+        $data = [$stackPtr === 0 ? '' : ' after the shebang line'];
+        $changes = FileHeaderHelper::getDirectiveRemoval($phpcsFile, $directive);
+        if ($changes === null) {
+            // Removing it would delete a comment, which is left to a person.
+            $phpcsFile->addError($error, $declare, self::CODE_STRICT_TYPES_NOT_ON_FIRST_LINE, $data);
 
-        $fix = $phpcsFile->addFixableError(
-            'In a file with markup, the strict_types declaration must be on the first line%s, between its own PHP '
-                . 'tags, as in <?php declare(strict_types=1) ?>',
-            $declare,
-            self::CODE_STRICT_TYPES_NOT_ON_FIRST_LINE,
-            [$stackPtr === 0 ? '' : ' after the shebang line'],
-        );
-        if (!$fix) {
             return true;
         }
 
-        $statement = $phpcsFile->getTokensAsString($declare, ($closer - $declare + 1));
-        $next = $phpcsFile->findNext(T_WHITESPACE, ($end + 1), null, true);
-        $isOnlyStatement = $next !== false && $tokens[$next]['code'] === T_CLOSE_TAG
-            && $phpcsFile->findNext(T_WHITESPACE, ($stackPtr + 1), $declare, true) === false;
-
-        $phpcsFile->fixer->beginChangeset();
-        if ($isOnlyStatement) {
-            // The declare is all that's in the block, so the block becomes the first-line form.
-            $phpcsFile->fixer->replaceToken($stackPtr, "<?php {$statement} ");
-            for ($i = ($stackPtr + 1); $i < $next; $i++) {
-                $phpcsFile->fixer->replaceToken($i, '');
-            }
-        } else {
-            $phpcsFile->fixer->addContentBefore($stackPtr, "<?php {$statement} ?>{$phpcsFile->eolChar}");
-
-            // After another declare statement, the line break before it goes instead of the blank line after it,
-            // which then follows the other declare statements.
-            $first = $declare;
-            $last = $next === false ? $phpcsFile->numTokens : $next;
-            $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($declare - 1), null, true);
-            $isAfterStatement = $before !== false && $tokens[$before]['code'] === T_SEMICOLON;
-            if ($isAfterStatement && $tokens[($declare - 1)]['code'] === T_WHITESPACE) {
-                $first = $declare - 1;
-                $last = $end + 1;
+        if ($phpcsFile->addFixableError($error, $declare, self::CODE_STRICT_TYPES_NOT_ON_FIRST_LINE, $data)) {
+            // The directive as it's written, so its case and its value are left to the sniffs that check them.
+            $line = "<?php declare({$tokens[$directive]['content']}={$tokens[$value]['content']}) ?>";
+            $changes[$stackPtr]
+                = "{$line}{$phpcsFile->eolChar}" . ($changes[$stackPtr] ?? $tokens[$stackPtr]['content']);
+            $phpcsFile->fixer->beginChangeset();
+            foreach ($changes as $position => $content) {
+                $phpcsFile->fixer->replaceToken($position, $content);
             }
 
-            for ($i = $first; $i < $last; $i++) {
-                $phpcsFile->fixer->replaceToken($i, '');
-            }
+            $phpcsFile->fixer->endChangeset();
         }
-
-        $phpcsFile->fixer->endChangeset();
 
         return true;
     }

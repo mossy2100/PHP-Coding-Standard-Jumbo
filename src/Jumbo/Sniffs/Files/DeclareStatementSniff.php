@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Files;
 
+use Jumbo\Helpers\FileHeaderHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Checks the format of declare statements.
+ * Checks the format of declare statements, and that a file declares strict types once at most.
  *
  * PER Coding Style 3.1, section 3, says "Declare statements MUST NOT contain any spaces inside the parentheses", and
  * shows a block declare's braces and spacing. This sniff checks the spacing after `declare`, around each directive, its
@@ -26,6 +27,22 @@ use PHP_CodeSniffer\Util\Tokens;
  *   sniff's never ends on `){`.
  * - It doesn't check that a block declare's closing brace is on a new line, as Jumbo.WhiteSpace.ScopeClosingBrace does.
  * - The closing brace's alignment is only checked when the brace is first on its line.
+ *
+ * It also checks the `strict_types` directive, in the declare statements that start a file, in any case:
+ * - A file has one declaration at most. PHP accepts more, and turns strict types on if any of them sets 1. One with
+ *   the first's value is reported as DuplicateStrictTypes, and removed. One with a different value is reported as
+ *   ConflictingStrictTypes, and removed, with the first set to 1, which keeps the file strict. Only the directive is
+ *   removed from a statement with others, so `declare(ticks=1,strict_types=1);` becomes `declare(ticks=1);`.
+ * - With `requireStrictTypes`, a file must declare `strict_types=1`. PER Coding Style doesn't require it, so the
+ *   setting is off by default. The fix for a missing declaration adds `declare(strict_types=1);` as a separate
+ *   statement, before any other declare statements, instead of adding a directive to one: in a block declare, that's a
+ *   fatal error. In a file with markup, including a template with only `<?=` tags, it adds the first-line form at the
+ *   top instead, `<?php declare(strict_types=1) ?>`. PHP skips a shebang line, so in a file that starts with one, the
+ *   form goes on the second line. This replaces SlevomatCodingStandard.TypeHints.DeclareStrictTypes, whose fix adds
+ *   strict_types to an existing declare statement.
+ *
+ * Jumbo.Files.FileHeader checks where the declaration is: the blank lines around the declare statements, and in a file
+ * with markup, that it's on the first line.
  */
 class DeclareStatementSniff implements Sniff
 {
@@ -85,24 +102,58 @@ class DeclareStatementSniff implements Sniff
     public const string CODE_CODE_FOUND_AFTER_CURLY_BRACKET = 'CodeFoundAfterCurlyBracket';
 
     /**
+     * The error code for a strict_types declaration after the file's first, with the same value.
+     */
+    public const string CODE_DUPLICATE_STRICT_TYPES = 'DuplicateStrictTypes';
+
+    /**
+     * The error code for a strict_types declaration after the file's first, with a different value.
+     */
+    public const string CODE_CONFLICTING_STRICT_TYPES = 'ConflictingStrictTypes';
+
+    /**
+     * The error code for a file with no strict_types declaration, when one is required.
+     */
+    public const string CODE_MISSING_STRICT_TYPES = 'MissingStrictTypes';
+
+    /**
+     * The error code for a file that sets strict_types to 0, when strict types are required.
+     */
+    public const string CODE_DISABLED_STRICT_TYPES = 'DisabledStrictTypes';
+
+    /**
+     * Whether a file must declare `strict_types=1`.
+     */
+    public bool $requireStrictTypes = false;
+
+    /**
      * Returns the tokens this sniff wants to listen for.
      *
      * @return array<int|string> The tokens.
      */
     public function register(): array
     {
-        return [T_DECLARE];
+        return [T_DECLARE, T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO];
     }
 
     /**
      * Processes this sniff, when one of its tokens is encountered.
      *
      * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the `declare` keyword.
+     * @param int $stackPtr The position of the `declare` keyword, or of an opening tag.
      */
     public function process(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
+        if ($tokens[$stackPtr]['code'] !== T_DECLARE) {
+            // The strict_types declarations are checked once, from the file's first opening tag.
+            if ($phpcsFile->findPrevious([T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO], ($stackPtr - 1)) === false) {
+                $this->checkStrictTypes($phpcsFile, $stackPtr);
+            }
+
+            return;
+        }
+
         $opener = self::checkSpaceAfterDeclare($phpcsFile, $stackPtr);
         $closer = $opener === null ? null : ($tokens[$opener]['parenthesis_closer'] ?? null);
         if ($opener === null || !is_int($closer)) {
@@ -373,5 +424,176 @@ class DeclareStatementSniff implements Sniff
             $phpcsFile->fixer->addNewlineBefore($next);
             $phpcsFile->fixer->endChangeset();
         }
+    }
+
+    /**
+     * Check the file's strict_types declarations: one at most, and with `requireStrictTypes`, one that sets 1.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $tagPtr The position of the file's first opening tag.
+     */
+    private function checkStrictTypes(File $phpcsFile, int $tagPtr): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $directives = FileHeaderHelper::findStrictTypesDirectives($phpcsFile);
+        $first = array_shift($directives);
+        $value = $first === null ? null : FileHeaderHelper::findDirectiveValue($phpcsFile, $first);
+        if ($first === null || $value === null) {
+            if ($this->requireStrictTypes) {
+                self::reportMissing($phpcsFile, $tagPtr);
+            }
+
+            return;
+        }
+
+        // PHP turns strict types on if any declaration sets 1.
+        $isStrict = self::isOn($tokens[$value]['content']);
+        foreach ($directives as $directive) {
+            $isStrict = self::checkRepeat($phpcsFile, $value, $directive) || $isStrict;
+        }
+
+        if (!$this->requireStrictTypes || $isStrict) {
+            return;
+        }
+
+        $error = 'Expected strict_types=1, found strict_types=%s';
+        $data = [$tokens[$value]['content']];
+        if ($phpcsFile->addFixableError($error, $value, self::CODE_DISABLED_STRICT_TYPES, $data)) {
+            $phpcsFile->fixer->replaceToken($value, '1');
+        }
+    }
+
+    /**
+     * Check whether a strict_types value turns strict types on. PHP only accepts 0 or 1, in any notation.
+     *
+     * @param string $value The value, as written.
+     * @return bool True if it's 1.
+     */
+    private static function isOn(string $value): bool
+    {
+        return intval($value, 0) === 1;
+    }
+
+    /**
+     * Report a strict_types declaration after the file's first, and fix it by removing it. If its value differs from
+     * the first's, the first is set to 1, as strict types are on when any declaration sets 1.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $firstValue The position of the first declaration's value.
+     * @param int $directive The position of the later directive's name.
+     * @return bool True if the later declaration sets 1.
+     */
+    private static function checkRepeat(File $phpcsFile, int $firstValue, int $directive): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $value = (int) FileHeaderHelper::findDirectiveValue($phpcsFile, $directive);
+        $isOn = self::isOn($tokens[$value]['content']);
+        $isFirstOn = self::isOn($tokens[$firstValue]['content']);
+        $data = [$tokens[$firstValue]['line']];
+        if ($isOn === $isFirstOn) {
+            $error = 'Duplicate strict_types declaration; the first is on line %s';
+            $code = self::CODE_DUPLICATE_STRICT_TYPES;
+        } else {
+            $error = 'Conflicting strict_types declaration; the first, on line %s, sets %s, and with both, strict '
+                . 'types are on';
+            $code = self::CODE_CONFLICTING_STRICT_TYPES;
+            $data[] = $tokens[$firstValue]['content'];
+        }
+
+        $changes = FileHeaderHelper::getDirectiveRemoval($phpcsFile, $directive);
+        if ($changes === null) {
+            // Removing it would delete a comment, which is left to a person.
+            $phpcsFile->addError($error, $directive, $code, $data);
+
+            return $isOn;
+        }
+
+        if ($phpcsFile->addFixableError($error, $directive, $code, $data)) {
+            if ($isOn && !$isFirstOn) {
+                $changes[$firstValue] = '1';
+            }
+
+            $phpcsFile->fixer->beginChangeset();
+            foreach ($changes as $position => $content) {
+                $phpcsFile->fixer->replaceToken($position, $content);
+            }
+
+            $phpcsFile->fixer->endChangeset();
+        }
+
+        return $isOn;
+    }
+
+    /**
+     * Report a missing strict_types declaration, and fix it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $tagPtr The position of the file's first opening tag.
+     */
+    private static function reportMissing(File $phpcsFile, int $tagPtr): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $eol = $phpcsFile->eolChar;
+
+        if ($tokens[$tagPtr]['code'] === T_OPEN_TAG_WITH_ECHO || FileHeaderHelper::hasMarkup($phpcsFile)) {
+            $hasShebang = str_starts_with($tokens[0]['content'], '#!');
+            $fix = $phpcsFile->addFixableError(
+                'Missing declare(strict_types=1), which in a file with markup goes on the first line%s, as in <?php '
+                    . 'declare(strict_types=1) ?>',
+                $tagPtr,
+                self::CODE_MISSING_STRICT_TYPES,
+                [$hasShebang ? ' after the shebang line' : ''],
+            );
+            if ($fix) {
+                // PHP skips a shebang line, so the line after one is the first line it reads.
+                $line = "<?php declare(strict_types=1) ?>{$eol}";
+                if ($hasShebang) {
+                    $phpcsFile->fixer->addContent(0, $line);
+                } else {
+                    $phpcsFile->fixer->addContentBefore(0, $line);
+                }
+            }
+
+            return;
+        }
+
+        $error = 'Missing declare(strict_types=1)';
+        if (!$phpcsFile->addFixableError($error, $tagPtr, self::CODE_MISSING_STRICT_TYPES)) {
+            return;
+        }
+
+        // Before any other declare statements, as a separate statement. Otherwise, after the file docblock, as the
+        // header's order is the opening tag, the file docblock, then the declare statements.
+        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($tagPtr + 1), null, true);
+        if ($first !== false && $tokens[$first]['code'] === T_DECLARE) {
+            $phpcsFile->fixer->addContentBefore($first, "declare(strict_types=1);{$eol}");
+
+            return;
+        }
+
+        foreach (new FileHeaderSniff()->getHeaderLines($phpcsFile, $tagPtr) as $line) {
+            if ($line['type'] === 'docblock' && is_int($line['end'])) {
+                $phpcsFile->fixer->addContent($line['end'], "{$eol}{$eol}declare(strict_types=1);");
+
+                return;
+            }
+        }
+
+        // The opening tag's newline is in the white space after it. Code on the tag's line goes after a blank line.
+        $next = $tagPtr + 1;
+        $isWhitespace = $next < $phpcsFile->numTokens && $tokens[$next]['code'] === T_WHITESPACE;
+        if ($isWhitespace && str_contains($tokens[$next]['content'], $eol)) {
+            $phpcsFile->fixer->addContent($tagPtr, "{$eol}{$eol}declare(strict_types=1);");
+
+            return;
+        }
+
+        $phpcsFile->fixer->beginChangeset();
+        $phpcsFile->fixer->addContent($tagPtr, "{$eol}{$eol}declare(strict_types=1);{$eol}{$eol}");
+        if ($isWhitespace) {
+            $phpcsFile->fixer->replaceToken($next, '');
+        }
+
+        $phpcsFile->fixer->endChangeset();
     }
 }

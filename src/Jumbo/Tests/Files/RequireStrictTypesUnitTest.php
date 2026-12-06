@@ -1,0 +1,158 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Jumbo\Tests\Files;
+
+use Jumbo\Tests\RunsToolsTrait;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Tests of Jumbo.Files.DeclareStatement's requireStrictTypes setting, as Jumbo's ruleset sets it.
+ *
+ * The sniff checks the file's strict_types declarations when it reaches the first opening tag, before any `phpcs:set`
+ * comment, so the setting can't be turned on in a sniff test's `.inc` file. These run phpcs and phpcbf as a user would,
+ * with that one sniff, on the fixtures in the RequireStrictTypes directory.
+ */
+#[CoversNothing]
+class RequireStrictTypesUnitTest extends TestCase
+{
+    use RunsToolsTrait;
+
+    /**
+     * The fixture directory.
+     */
+    private const string FIXTURES = __DIR__ . '/RequireStrictTypes';
+
+    /**
+     * The options that run the one sniff, with Jumbo's settings.
+     */
+    private const array OPTIONS = ['--standard=Jumbo', '--sniffs=Jumbo.Files.DeclareStatement'];
+
+    /**
+     * The lines where errors should occur, by fixture number: line number => error count. A fixture that isn't listed
+     * has none.
+     *
+     * Those are the declaration between PHP tags on the first line of a file with markup, with and without the `;` (0,
+     * 1), with a comment (20), and after a shebang line (17). Then strict_types=1 with another declare statement after
+     * it (11, 12), and before it (13).
+     */
+    private const array EXPECTED = [
+        // strict_types=0, between PHP tags on the first line of a file with markup.
+        2 => [1 => 1],
+        // A block declare, then an alternative syntax one: the fix adds a separate statement above it.
+        3 => [1 => 1],
+        6 => [1 => 1],
+        // Another declare statement: the fix adds a separate statement above it, not a directive to it.
+        4 => [1 => 1],
+        // Spaces around the `=`, and STRICT_TYPES, which the sniff's other checks report. The declaration counts.
+        5 => [3 => 2],
+        18 => [3 => 1],
+        // A block declare after a shebang line: the fix adds a separate statement above it.
+        7 => [2 => 1],
+        // Markup before the opening tag, with a block declare, with no declare, and with another declare: the fix adds
+        // the declaration between its own PHP tags on the first line.
+        8 => [2 => 1],
+        9 => [2 => 1],
+        10 => [2 => 1],
+        // Markup after the PHP: the fix adds the declaration on the first line too.
+        14 => [1 => 1],
+        // A shebang line, with markup before the PHP, then after it: the fix adds the declaration on the second line.
+        15 => [3 => 1],
+        16 => [2 => 1],
+        // A template with only <?= tags: the fix adds the declaration on the first line.
+        19 => [1 => 1],
+        // No declare statement: the fix adds one after the file docblock, before a namespace, and before code on the
+        // opening tag's line.
+        21 => [1 => 1],
+        22 => [1 => 1],
+        23 => [1 => 1],
+        // strict_types=0, after another directive.
+        24 => [3 => 1],
+    ];
+
+    /**
+     * Test that each fixture's errors are on the expected lines.
+     */
+    public function testReportsMissingAndDisabledDeclarations(): void
+    {
+        $fixtures = self::findFixtures();
+        $result = $this->runTool('phpcs', [...self::OPTIONS, '--report=json', ...$fixtures]);
+        $report = json_decode($result['output'], true);
+        $this->assertIsArray($report, $result['output']);
+        $this->assertIsArray($report['files'] ?? null, $result['output']);
+
+        $found = [];
+        foreach ($report['files'] as $path => $file) {
+            $this->assertIsString($path);
+            $this->assertIsArray($file);
+            $this->assertIsArray($file['messages'] ?? null);
+            $lines = [];
+            foreach ($file['messages'] as $message) {
+                $this->assertIsArray($message);
+                $this->assertSame('ERROR', $message['type'] ?? null);
+                $line = $message['line'] ?? null;
+                $this->assertIsInt($line);
+                $lines[$line] = ($lines[$line] ?? 0) + 1;
+            }
+
+            ksort($lines);
+            $found[self::findNumber($path)] = $lines;
+        }
+
+        $expected = [];
+        foreach ($fixtures as $fixture) {
+            $number = self::findNumber($fixture);
+            $expected[$number] = self::EXPECTED[$number] ?? [];
+        }
+
+        ksort($found);
+        ksort($expected);
+        $this->assertSame($expected, $found);
+    }
+
+    /**
+     * Test that phpcbf fixes each fixture to its `.fixed` file, and leaves a fixture without one as it is.
+     */
+    public function testFixesMissingAndDisabledDeclarations(): void
+    {
+        $copies = [];
+        foreach (self::findFixtures() as $fixture) {
+            $copies[$fixture] = $this->copyToTempFile($fixture);
+        }
+
+        try {
+            $this->runTool('phpcbf', [...self::OPTIONS, ...array_values($copies)]);
+            foreach ($copies as $fixture => $copy) {
+                $expected = is_file("{$fixture}.fixed") ? "{$fixture}.fixed" : $fixture;
+                $this->assertFileEquals($expected, $copy, basename($fixture));
+            }
+        } finally {
+            array_map(unlink(...), $copies);
+        }
+    }
+
+    /**
+     * Find the fixtures.
+     *
+     * @return list<string> Their paths.
+     */
+    private static function findFixtures(): array
+    {
+        $fixtures = glob(self::FIXTURES . '/RequireStrictTypes.*.inc');
+
+        return $fixtures === false ? [] : $fixtures;
+    }
+
+    /**
+     * Find a fixture's number, from its path.
+     *
+     * @param string $path The fixture's path.
+     * @return int The number.
+     */
+    private static function findNumber(string $path): int
+    {
+        return (int) explode('.', basename($path))[1];
+    }
+}

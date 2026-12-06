@@ -1,11 +1,14 @@
 # Jumbo: Type Hints
 
 The type hint sniffs Jumbo adds to [PERCS31's](../PERCS31/TypeHints.md), which all run in Jumbo too. PER Coding Style
-has no rule for any of these. Together they require a native type wherever PHP allows one, strict types in every file,
-and a doc type only where it says more than the native one.
+has no rule for any of these. Together they require a native type wherever PHP allows one, and a doc type only where
+it says more than the native one.
 
 Jumbo also turns on `Jumbo.TypeHints.CompoundType`'s sorting, joining, and redundant type checks, and makes its `?T`
 warning an error. Those settings are on the [PERCS31 page](../PERCS31/TypeHints.md#jumbotypehintscompoundtype).
+
+Strict types in every file are required by `Jumbo.Files.DeclareStatement`'s `requireStrictTypes` setting, on the
+[PERCS31 Files page](../PERCS31/Files.md#strict_types).
 
 Back to [Jumbo](Index.md).
 
@@ -251,58 +254,6 @@ function find(): ? int {}
 | Property                 | Default | Description               |
 | ------------------------ | ------- | ------------------------- |
 | `spacesCountBeforeColon` | `0`     | The spaces before the `:` |
-
----
-
-## Jumbo.TypeHints.DeclareStrictTypes
-
-- **From:** Jumbo, new. It replaces `SlevomatCodingStandard.TypeHints.DeclareStrictTypes`.
-- **Fixable:** yes
-
-Requires `declare(strict_types=1)` at the top of each file. The Slevomat sniff only reads the first declare statement,
-and its fix adds `strict_types` to it, which in a block `declare` is a fatal error. Its other checks are already made by
-PERCS31's sniffs.
-
-- **It accepts** `strict_types=1` in any of the declare statements at the top of the file, in any case, as PHP does, as
-  in `declare(ticks=1);` then `declare(strict_types=1);`. A template with only `<?=` tags is checked too.
-- **It leaves the rest to PERCS31.**
-  [`Jumbo.Files.DeclareStatement`](../PERCS31/Files.md#jumbofilesdeclarestatement) reports spaces inside the
-  parentheses, and a directive that isn't in lower case. [`Jumbo.Files.FileHeader`](../PERCS31/Files.md#jumbofilesfileheader)
-  checks the blank lines around the declare statements, and that in a file with markup, the declaration is on the first
-  line, as in `<?php declare(strict_types=1) ?>`.
-
-### The Fix
-
-`strict_types=0` is set to 1. A missing declaration is added as a statement of its own:
-
-- Before any other declare statements, never as a directive in one.
-- Otherwise after the file docblock, as the header's order is the opening tag, the file docblock, then the declare
-  statements.
-- In a file with markup, or a template with only `<?=` tags, as `<?php declare(strict_types=1) ?>` on the first line.
-  PHP skips a shebang line, so in a file starting with one, on the second line.
-
-**Good:**
-
-```php
-<?php
-
-declare(strict_types=1);
-
-namespace App;
-```
-
-**Bad:**
-
-```php
-<?php
-
-namespace App;
-```
-
-**Codes:**
-
-- `DeclareStrictTypesMissing`: no `declare(strict_types=1)`.
-- `DeclareStrictTypesDisabled`: `strict_types=0`.
 
 ---
 
