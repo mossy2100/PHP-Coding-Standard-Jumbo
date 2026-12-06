@@ -72,3 +72,24 @@ $bad = new class {
     public int $a = 1;
 
 };
+
+// A comment that ends the opening brace's line is part of that line, so a blank line after it is reported: a block
+// declare, a hook list, and a hook's body. A blank line after a comment on the next line passes.
+declare(ticks=1) { // A note.
+    $a = 1;
+}
+
+class CommentOnBraceLine
+{
+    public string $a { // A note.
+        get { /* A note. */
+            return 'a';
+        }
+    }
+
+    public string $b {
+        // A note.
+
+        get => 'b';
+    }
+}

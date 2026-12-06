@@ -36,6 +36,10 @@ class BlockBlankLinesUnitTest extends AbstractSniffTestCase
             71 => 1,
             // An anonymous class.
             82 => 1,
+            // After a comment that ends the opening brace's line: a block declare, a hook list, and a hook's body.
+            90 => 1,
+            97 => 1,
+            99 => 1,
         ];
     }
 

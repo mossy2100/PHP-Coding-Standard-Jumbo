@@ -17,8 +17,9 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * function's body (4.4, 7). It has no rule for a block declare or a property hook, and section 8 gives an anonymous
  * class the closure rules, which have none for these lines, so PERCS31 allows them, as section 2.3 allows a blank line
  * wherever nothing forbids one. This is an extra rule, so that every block in braces starts and ends the same way. A
- * blank line between two statements, or between two hooks, isn't reported. PSR12.Classes.AnonClassDeclaration already
- * reports a blank line before an anonymous class's closing brace, as CloseBraceAfterBody.
+ * blank line between two statements, or between two hooks, isn't reported. A comment that ends the opening brace's line
+ * is part of that line, so a blank line after it is reported. PSR12.Classes.AnonClassDeclaration already reports a
+ * blank line before an anonymous class's closing brace, as CloseBraceAfterBody.
  *
  * No inherited sniff covers these blocks. Squiz.WhiteSpace.ControlStructureSpacing has a fixed list of control
  * structures, without `declare`, and PHP_CodeSniffer's tokenizer doesn't give a property hook's braces a scope. The
@@ -92,8 +93,10 @@ class BlockBlankLinesSniff implements Sniff
         string $kind,
         bool $checkEnd = true,
     ): void {
-        $firstContent = $phpcsFile->findNext(T_WHITESPACE, ($opener + 1), null, true);
-        foreach (LayoutHelper::findBlankLinesAtStartAndEnd($phpcsFile, $opener, $closer) as $blankLine) {
+        // A comment that ends the opening brace's line is part of that line, so a blank line after it starts the block.
+        $start = LayoutHelper::findTrailingComment($phpcsFile, $opener) ?? $opener;
+        $firstContent = $phpcsFile->findNext(T_WHITESPACE, ($start + 1), null, true);
+        foreach (LayoutHelper::findBlankLinesAtStartAndEnd($phpcsFile, $opener, $closer, true) as $blankLine) {
             $isAtStart = $firstContent === false || $blankLine < $firstContent;
             if (!$isAtStart && !$checkEnd) {
                 continue;

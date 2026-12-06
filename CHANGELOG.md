@@ -1210,6 +1210,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A blank line after a comment on the opening brace's line passed, in Jumbo.** After `get { // Why.`, or the same on
+  a hook list or a block `declare`, `Jumbo.WhiteSpace.BlockBlankLines` didn't report a blank line, though it reported
+  one straight after the brace. It now takes a comment that ends the brace's line as part of that line. The fix removes
+  the blank line, and keeps the comment.
 - **A comment after `case` gave a badly laid out fix.** For `case // Why.` with the condition on the next line,
   `Jumbo.ControlStructures.SwitchDeclaration` added parentheses after the comment, and `Jumbo.WhiteSpace.ScopeIndent`
   indented the body twice. `MultiLineConditionParentheses` now has no fix when a comment is between `case` and the

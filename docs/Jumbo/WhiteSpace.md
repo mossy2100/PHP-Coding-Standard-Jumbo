@@ -154,6 +154,9 @@ property's hook list, and a hook's body, and straight after an anonymous class's
 class's closing brace is `PSR12.Classes.AnonClassDeclaration`'s. A blank line between two statements, or between two
 hooks, isn't reported.
 
+A comment that ends the opening brace's line, as in `get { // Why.`, is part of that line, so a blank line after it is
+reported. One after a comment on a line of its own isn't.
+
 PER only rules these blank lines out for a class and a control structure, and at the end of a function's body. It has
 no rule for a block `declare` or a property hook, and section 8 gives an anonymous class the closure rules, which have
 none for these lines, so PERCS31 allows them. This is an extra rule, so that every block in
