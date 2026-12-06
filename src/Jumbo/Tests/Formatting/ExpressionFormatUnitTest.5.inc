@@ -191,5 +191,11 @@ $name = match ($key) {
     'surname' =>
         'Hemsworth-Smithington',
 };
+// Valid: a value that fits neither after `=` nor on its own line stays where it is, as a break gains nothing.
+$name = 'Hemsworth-Smithington-Featherstonehaugh';
+$name .= 'Hemsworth-Smithington-Featherstonehaugh';
+$names = [
+    'surname' => 'Hemsworth-Smithington-Featherstonehaugh',
+];
 // phpcs:set Jumbo.Formatting.ExpressionFormat strict false
 // phpcs:set Jumbo.Formatting.ExpressionFormat maxLineLength 120

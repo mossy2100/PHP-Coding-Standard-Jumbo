@@ -1204,7 +1204,8 @@ class ExpressionFormatSniff implements Sniff
      * - A value that fits on a line of its own goes there, starting with the `=>`.
      * - Otherwise there's no break before `=>`, as it would save nothing: the value is split after `key =>`, at its
      *   operators, as a call or array, or as a string. Only when `key =>` leaves no room for even the start of the
-     *   value does `=>` start a line anyway, with the value's new lines indented once more.
+     *   value does `=>` start a line anyway, with the value's new lines indented once more. If the start of the value
+     *   fits on neither line, there's no break, as it would gain nothing.
      *
      * @param File $phpcsFile The file being scanned.
      * @param ExpressionNode $node The pair.
@@ -1267,11 +1268,14 @@ class ExpressionFormatSniff implements Sniff
             return $this->layoutValue($phpcsFile, $value, $ownLineColumn, $indent, $trailing, $breaks);
         }
 
-        // No room after `key =>` for even the start of the value: `=>` starts a line anyway. A string can be split
-        // anywhere, so it always has room.
+        // No room after `key =>` for even the start of the value: `=>` starts a line anyway, if the start fits there.
+        // If it fits on neither line, as with a long string, the break gains nothing, so there's none. A string can be
+        // split anywhere, so it always has room.
         $isString = $this->reflowStringExpressions
             && (self::isConcatenation($phpcsFile, $value) || $this->isStringLiteral($phpcsFile, $value));
-        if (!$isString && ($valueColumn + $value->leadLength()) > $this->maxLineLength) {
+        $leadLength = $value->leadLength();
+        $hasRoomAfterKey = ($valueColumn + $leadLength) <= $this->maxLineLength;
+        if (!$isString && !$hasRoomAfterKey && ($ownLineColumn + $leadLength) <= $this->maxLineLength) {
             $breaks[$arrow] = $indent;
 
             return $this->layoutValue($phpcsFile, $value, $ownLineColumn, $indent, $trailing, $breaks);

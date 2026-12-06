@@ -2788,8 +2788,12 @@ a split before any operator. Its parts are split outermost first: an array or ca
 once the statement is split on its operators. Strings aren't split; the spec says nothing about that, so it's left to
 Jumbo.
 
+A statement that no split brings within the limit is left as written, with only its line length reported. So
+`$a = '...';` with a string too long for any line isn't broken before the `=`.
+
 **Why:** Splitting before operators is the way the spec gives to bring a statement within the limit. Splitting before
-the loosest operators first keeps the parts that bind most tightly together on a line.
+the loosest operators first keeps the parts that bind most tightly together on a line. A break that leaves the line
+too long changes the layout and gains nothing.
 
 ---
 

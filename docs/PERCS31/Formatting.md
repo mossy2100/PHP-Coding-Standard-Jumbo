@@ -365,6 +365,9 @@ one line is laid out by the first of these that applies:
    operators, as a call or array, or as a string.
 4. Only when `key =>` leaves no room for even the start of the value does `=>` start a line anyway. The value's new
    lines are then indented once past it.
+5. A value whose start fits neither after `key =>` nor on a line of its own stays where it is, as in `$a =` and a
+   string too long for any line. Only [`Jumbo.Files.LineLength`](Files.md#jumbofileslinelength) reports it. With
+   `reflowStringExpressions`, the string is split instead.
 
 A `match` arm with several conditions is a pair too, with its conditions as the key. Conditions too long for their line
 go one per line, level with the first, with a trailing comma, and `=>` goes on a line of its own. Split conditions that

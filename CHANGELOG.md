@@ -1206,6 +1206,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Formatting.ExpressionFormat` broke before `=` when the value still didn't fit.** `$a = '...';` with a string
+  too long for any line was reported as `TooLong`, and the fix moved `= '...';` to the next line, which was still too
+  long. It's now left as written in PERCS31, with only `Jumbo.Files.LineLength` reporting it, as `return '...';`
+  already was. Jumbo still splits the string.
 - **The header after `<?php declare(strict_types=1) ?>` wasn't checked (breaking).** In a file with markup that starts
   with the first-line declaration, the rest of the header is in the next PHP block, and `Jumbo.Files.FileHeader` only
   checked it for imports after code. It now checks that block's order and blank lines as a PHP file's, so a `declare`
