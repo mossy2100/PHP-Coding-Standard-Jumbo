@@ -56,5 +56,11 @@ function docBlocksOn(): int
 }
 
 $top = 1;
-    // Too far at the top level passes.
+// Too far at the top level.
+/**
+ * And a docblock before a class.
+ */
+class Top
+{
+}
 // phpcs:set Jumbo.WhiteSpace.ConsistentIndent checkComments false

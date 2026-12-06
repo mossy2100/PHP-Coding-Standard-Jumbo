@@ -403,8 +403,9 @@ The PhpCollective sniff skips continuation lines and arrays, which it can't judg
   with that statement. A value wrapped after an array's `=>` is checked by [`Jumbo.Arrays.MultiLineArrayLayout`](Arrays.md#jumboarraysmultilinearraylayout).
 
 A comment's indent isn't checked by default, as PER has no rule for it. With `checkComments` on, as in Jumbo, a comment
-or docblock indented further than its scope after a complete statement is reported. One at the top level isn't checked.
-The fix moves every line of a docblock. A `/* */` comment over several lines isn't fixed.
+or docblock indented further than its scope after a complete statement is reported, at the top level too, as with a
+docblock indented before a class. The fix moves every line of a docblock. A `/* */` comment over several lines isn't
+fixed.
 
 **Good:**
 

@@ -196,8 +196,7 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
      * Report a comment indented further than its scope, when the line before it ends a statement, if checkComments is
      * on. The parent skips every line that starts with a comment.
      *
-     * A comment at the top level isn't checked, nor one Jumbo.WhiteSpace.ScopeIndent reports: one indented too little,
-     * or a body's first line.
+     * A comment Jumbo.WhiteSpace.ScopeIndent reports isn't checked: one indented too little, or a body's first line.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the whitespace at the start of a line.
@@ -225,7 +224,7 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
             ? $this->getExpectedIndent($phpcsFile, $next, $tokens) * $this->indent
             : $this->findExpectedFromAnchor($phpcsFile, $next, $anchor);
         $found = strlen($tokens[$stackPtr]['content']);
-        if ($expected === null || $expected === 0 || $found <= $expected) {
+        if ($expected === null || $found <= $expected) {
             return true;
         }
 

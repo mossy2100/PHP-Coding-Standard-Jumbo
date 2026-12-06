@@ -69,6 +69,9 @@ class ConsistentIndentUnitTest extends AbstractSniffTestCase
                 34 => 1,
                 38 => 1,
                 48 => 1,
+                // At the top level: a comment, and a docblock before a class.
+                59 => 1,
+                60 => 1,
             ];
         }
 
