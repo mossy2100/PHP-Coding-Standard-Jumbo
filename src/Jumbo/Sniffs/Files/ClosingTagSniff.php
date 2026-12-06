@@ -14,20 +14,20 @@ use PHP_CodeSniffer\Util\Tokens;
  * Reports every closing tag in a file containing only PHP, and removes it.
  *
  * PER Coding Style 3.1, section 2.2, says "The closing `?>` tag MUST be omitted from files containing only PHP". A file
- * contains only PHP when nothing but white space is outside its PHP tags, apart from a shebang line. This replaces
- * PSR2.Files.ClosingTag, which only reports a closing tag that ends such a file. So it missed one followed by another
- * opening tag, as in a file that's only `<?= $a ?>` lines, and its fix left the file between a file of PHP and a file
- * with markup, where the sniffs for each then undid one another's fixes.
+ * contains only PHP when nothing is outside its PHP tags, apart from a shebang line, and white space before the first
+ * opening tag or after the last closing tag. White space between a closing tag and a later opening tag is markup, as
+ * PHP outputs it. This replaces PSR2.Files.ClosingTag, which only reports a closing tag that ends such a file. So it
+ * missed one followed by another opening tag, as in a file that's only `<?= $a ?>` lines, and its fix left the file
+ * between a file of PHP and a file with markup, where the sniffs for each then undid one another's fixes.
  *
  * PHP reads a closing tag as a `;`, and takes one line break straight after it as part of the tag. So where an opening
  * tag follows straight after a closing tag, nothing is output between them, and the fix joins the two blocks:
  * - The closing tag becomes a line break, with a `;` after the code before it, unless one is there or none is needed:
  *   after a `{`, a `:`, an opening tag, or the `}` of a block.
  * - The opening tag after it goes, and `<?=` becomes `echo`.
- * - A `<?=` that opens a block whose closing tag goes, with no closing tag to join it to, becomes `<?php echo`.
+ * - A `<?=` that opens the file's first block becomes `<?php echo`, as its closing tag goes.
  *
- * A closing tag that ends the file is fixed the same way. One with white space between it and the next opening tag is
- * reported but not fixed, as PHP outputs that white space, and joining the blocks would lose it.
+ * A closing tag that ends the file is fixed the same way.
  *
  * With `checkFilesWithMarkup`, a closing tag that ends a file with markup is reported too, and removed. PER allows it,
  * so the setting is off by default. This replaces Zend.Files.ClosingTag.
@@ -77,7 +77,6 @@ class ClosingTagSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $changes = [];
         $isFixing = false;
-        $wasFixable = false;
         $opener = $stackPtr;
 
         for ($i = $stackPtr; $i < $phpcsFile->numTokens; $i++) {
@@ -92,19 +91,12 @@ class ClosingTagSniff implements Sniff
             $next = $tokens[($i + 1)]['code'] ?? null;
             $isJoined = $next === T_OPEN_TAG || $next === T_OPEN_TAG_WITH_ECHO;
             $error = 'A closing tag is not permitted in a file containing only PHP';
-            if (!$isJoined && $phpcsFile->findNext([T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO], ($i + 1)) !== false) {
-                $error .= '; it is not removed, as the white space after it is output';
-                $phpcsFile->addError($error, $i, self::CODE_NOT_ALLOWED);
-                $wasFixable = false;
-
-                continue;
-            }
-
             $isFixing = $phpcsFile->addFixableError($error, $i, self::CODE_NOT_ALLOWED) || $isFixing;
             $changes += self::findChanges($phpcsFile, $i);
 
-            // The short echo tag that opens this block isn't joined to a block before it, so it stays an opening tag.
-            if ($tokens[$opener]['code'] === T_OPEN_TAG_WITH_ECHO && !$wasFixable) {
+            // A short echo tag that opens the file's first block has no block before it to join, so it stays an
+            // opening tag.
+            if ($tokens[$opener]['code'] === T_OPEN_TAG_WITH_ECHO && !isset($changes[$opener])) {
                 $changes[$opener] = '<?php echo' . self::findSpaceAfter($phpcsFile, $opener);
             }
 
@@ -121,8 +113,6 @@ class ClosingTagSniff implements Sniff
                     $changes[($i + 2)] = str_contains($after['content'], $eol) ? $rest : '';
                 }
             }
-
-            $wasFixable = true;
         }
 
         if ($isFixing) {

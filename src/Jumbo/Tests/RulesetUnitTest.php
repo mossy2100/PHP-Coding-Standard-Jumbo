@@ -220,6 +220,23 @@ class RulesetUnitTest extends TestCase
     }
 
     /**
+     * Test that white space between a closing tag and a later opening tag makes a file one with markup, as PHP outputs
+     * it between the two blocks. So the closing tag stays, and the file declares strict types on its first line. White
+     * space after the file's last closing tag doesn't, so that closing tag goes.
+     */
+    public function testWhiteSpaceBetweenPhpBlocksIsMarkup(): void
+    {
+        $this->assertFixedTo(
+            "<?php declare(strict_types=1) ?>\n<?php\n\necho \$a\n?>\n\n<?php\necho \$b;\n",
+            "<?php\n\ndeclare(strict_types=1);\n\necho \$a ?>\n\n<?php echo \$b;\n",
+        );
+        $this->assertFixedTo(
+            "<?php\n\ndeclare(strict_types=1);\n\n\$a = 1;\n",
+            "<?php\n\ndeclare(strict_types=1);\n\n\$a = 1;\n\n?>\n\n",
+        );
+    }
+
+    /**
      * Test that a file with markup keeps the imports its markup uses, when phpcbf moves its `strict_types` declaration
      * to the first line, which puts the imports in a later PHP block.
      */

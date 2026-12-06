@@ -68,7 +68,12 @@ class FileHeaderHelper
     }
 
     /**
-     * Check whether a file has markup: anything other than whitespace outside PHP tags, apart from a shebang line.
+     * Check whether a file has markup: anything outside PHP tags, apart from a shebang line, and white space before the
+     * first opening tag or after the last closing tag.
+     *
+     * White space between a closing tag and a later opening tag is markup, as PHP outputs it between the two blocks.
+     * White space at either end of the file is most likely a mistake, and the one PER Coding Style 3.1, section 2.2,
+     * prevents by leaving the closing tag out of a file containing only PHP, so it doesn't make a file one with markup.
      *
      * @param File $phpcsFile The file being scanned.
      * @return bool True if it has.
@@ -76,8 +81,25 @@ class FileHeaderHelper
     public static function hasMarkup(File $phpcsFile): bool
     {
         $tokens = $phpcsFile->getTokens();
+        $isAfterCloseTag = false;
+        $hasSpaceAfterCloseTag = false;
         for ($i = 0; $i < $phpcsFile->numTokens; $i++) {
-            if ($tokens[$i]['code'] !== T_INLINE_HTML || trim($tokens[$i]['content']) === '') {
+            $code = $tokens[$i]['code'];
+            if ($code === T_CLOSE_TAG) {
+                $isAfterCloseTag = true;
+            }
+
+            if ($hasSpaceAfterCloseTag && ($code === T_OPEN_TAG || $code === T_OPEN_TAG_WITH_ECHO)) {
+                return true;
+            }
+
+            if ($code !== T_INLINE_HTML) {
+                continue;
+            }
+
+            if (trim($tokens[$i]['content']) === '') {
+                $hasSpaceAfterCloseTag = $isAfterCloseTag;
+
                 continue;
             }
 

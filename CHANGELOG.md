@@ -460,9 +460,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`Jumbo.Files.ClosingTag` (breaking).** Reports every `?>` in a file containing only PHP, as `NotAllowed`, where
   `PSR2.Files.ClosingTag`, which it replaces, only reported the file's last. So a file that's only `<?= $a ?>` lines is
   now reported, and phpcbf makes it one PHP block: each `?>` becomes a line break, with a `;` where one is needed, and
-  `<?=` becomes `echo`. A `?>` with white space before the next opening tag is reported but not fixed, as that white
-  space is output. In the Jumbo standard, a file with markup must not end in a `?>` either (`checkFilesWithMarkup`,
-  code `EndsFileWithMarkup`), which `Zend.Files.ClosingTag` checked before.
+  `<?=` becomes `echo`. In the Jumbo standard, a file with markup must not end in a `?>` either
+  (`checkFilesWithMarkup`, code `EndsFileWithMarkup`), which `Zend.Files.ClosingTag` checked before.
+- **White space between PHP blocks is markup (breaking).** A file with white space between a `?>` and a later opening
+  tag is now a file with markup, as PHP outputs that white space. So it may keep its closing tags, and it declares
+  strict types on its first line, as `<?php declare(strict_types=1) ?>`. White space before the first opening tag, or
+  after the last `?>`, doesn't make a file one with markup.
 - **`Jumbo.Arrays.ElementComma` (breaking).** In a multi-line array or destructuring list, the comma after an element
   must be on the element's last line, keyed or not, in the Jumbo standard. It replaces Squiz `ArrayDeclaration`'s
   `NoComma`, which only checked a keyed element, and reported a heredoc element written `EOT,`, as PHP 7.3 and later

@@ -121,21 +121,26 @@ No examples, as a byte order mark is invisible.
 
 - **From:** Jumbo, new. It replaces `PSR2.Files.ClosingTag`, which only checks a file's last closing tag.
 - **PER-CS:** [2.2 Files](https://www.php-fig.org/per/coding-style/#22-files): "The closing `?>` tag MUST be omitted from files containing only PHP"
-- **Fixable:** yes, apart from a closing tag with white space before the next opening tag
+- **Fixable:** yes
 
-Disallows every `?>` in a file containing only PHP: one with nothing but white space outside its PHP tags, apart from a
-shebang line. Anything after a `?>`, even a line break, is output, which can break headers or a download.
+Disallows every `?>` in a file containing only PHP. Anything after a `?>`, even a line break, is output, which can break
+headers or a download.
 
-That includes a `?>` followed by another opening tag, as in a file that's only `<?= $a ?>` lines. PHP reads `?>` as a
-`;`, and takes one line break after it as part of the tag, so nothing is output between the two blocks. The fix joins
-them:
+A file contains only PHP when nothing is outside its PHP tags, apart from:
+
+- A shebang line.
+- White space before the first opening tag, or after the last `?>`, which is most likely a mistake.
+
+White space between a `?>` and a later opening tag is markup, as PHP outputs it between the two blocks. So that file is
+one with markup, and may keep its closing tags.
+
+A `?>` straight before another opening tag is reported too, as in a file that's only `<?= $a ?>` lines. PHP reads `?>`
+as a `;`, and takes one line break after it as part of the tag, so nothing is output between the two blocks. The fix
+joins them:
 
 - The `?>` becomes a line break, with a `;` after the code before it where one is needed.
 - The opening tag after it goes, and `<?=` becomes `echo`.
-- A `<?=` with no block before it to join becomes `<?php echo`.
-
-A `?>` with white space before the next opening tag is reported but not fixed, as PHP outputs that white space, and
-joining the blocks would lose it.
+- A `<?=` that opens the file's first block becomes `<?php echo`.
 
 **Good:**
 

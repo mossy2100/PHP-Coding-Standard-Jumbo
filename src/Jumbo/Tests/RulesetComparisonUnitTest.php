@@ -358,6 +358,28 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
+     * Test that neither standard reports a closing tag with white space before the next opening tag, as that white
+     * space is output, which makes the file one with markup. Both then want its declaration on the first line.
+     */
+    public function testClosingTagBeforeWhiteSpaceAndAnotherBlockIsAllowed(): void
+    {
+        $source = "<?php\n\ndeclare(strict_types=1);\n\necho \$a ?>\n\n<?php echo \$b;\n";
+
+        foreach (['PERCS31', 'Jumbo'] as $standard) {
+            $file = $this->copyToTempFile(null, $source);
+
+            try {
+                $output = $this->runTool('phpcs', ['-s', "--standard={$standard}", '--report=emacs', $file])['output'];
+            } finally {
+                unlink($file);
+            }
+
+            $this->assertStringNotContainsString('ClosingTag', $output);
+            $this->assertStringContainsString('Jumbo.Files.FileHeader.StrictTypesNotOnFirstLine', $output);
+        }
+    }
+
+    /**
      * Test that a control structure's empty body with the braces on separate lines passes in PERCS31, and is an error
      * in Jumbo, whose fix writes it as `{}`.
      */
