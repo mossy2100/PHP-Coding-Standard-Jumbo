@@ -661,6 +661,9 @@ markup from the tags, which changes the HTML's whitespace.
 - Nothing comes after `<?php` on its line, and nothing comes before `?>` on its line, except an indent.
 - With nothing but an indent before `<?php`, the code directly inside is level with the tag.
 - With markup before `<?php`, the code is indented one level past that line.
+- The code is always at a whole number of levels, so after a tag, or a line of markup, indented by 1 to 3 spaces, it's
+  indented by 4. [`Jumbo.WhiteSpace.ScopeIndent`](../PERCS31/WhiteSpace.md#jumbowhitespacescopeindent) wants the same.
+  The markup's own indent isn't checked.
 - `?>` is level with the line `<?php` is on. Markup may follow it.
 - A blank line just inside the tags is allowed.
 

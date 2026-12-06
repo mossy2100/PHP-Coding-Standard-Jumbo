@@ -15,6 +15,8 @@
  *   `<?php echo $x; ?>` to `<?= $x ?>`.
  * - A blank line just inside the tags is allowed.
  * - Every statement directly in the block is checked for too much indent, not just the first.
+ * - The code is at a whole number of indents, as Jumbo.WhiteSpace.ScopeIndent wants it, so the two agree on the code
+ *   after a tag, or a line of markup, indented by 1 to 3 spaces.
  * - A closing tag on its own line must be level with the opening tag. Jumbo.WhiteSpace.ScopeIndent doesn't check it.
  * - Markup is allowed before the opening tag and after the closing tag, as moving it can change the HTML's whitespace.
  *   With markup before the opening tag, the code is indented one level past that line, and the closing tag is level
@@ -357,6 +359,11 @@ class EmbeddedPhpSniff implements Sniff
      * Jumbo: finds the indent of the code in a block: level with the opening tag's line, or one level past it if
      * there's markup before the tag.
      *
+     * The code is always at a whole number of indents, as Jumbo.WhiteSpace.ScopeIndent wants it. With only an indent
+     * before the tag, that's the tag's indent rounded up, so 4 after a tag indented by 1 to 4 spaces. With markup before
+     * the tag, it's the next whole indent past the line's indent, so 4 for a line indented by 0 to 3 spaces. Markup's
+     * own indent isn't checked.
+     *
      * @param \PHP_CodeSniffer\Files\File $phpcsFile The file being scanned.
      * @param int                         $stackPtr  The position of the opening tag.
      *
@@ -365,8 +372,11 @@ class EmbeddedPhpSniff implements Sniff
     private function getCodeIndent(File $phpcsFile, int $stackPtr)
     {
         $indent = $this->calculateLineIndent($phpcsFile, $stackPtr);
+        if ($this->isInlineBlock($phpcsFile, $stackPtr) === true) {
+            return (((int) floor($indent / $this->indent) + 1) * $this->indent);
+        }
 
-        return ($this->isInlineBlock($phpcsFile, $stackPtr) === true ? ($indent + $this->indent) : $indent);
+        return ((int) ceil($indent / $this->indent) * $this->indent);
     }
 
 

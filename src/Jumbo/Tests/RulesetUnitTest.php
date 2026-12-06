@@ -240,6 +240,27 @@ class RulesetUnitTest extends TestCase
     }
 
     /**
+     * Test that code after an opening tag, or a line of markup, indented by 1 to 3 spaces is indented by 4, where
+     * Jumbo.PHP.EmbeddedPhp wanted it level with the tag, Jumbo.WhiteSpace.ScopeIndent wanted it at 4, and phpcbf
+     * failed. The tag stays where it is, as the markup's own indent isn't checked.
+     */
+    public function testCodeAfterOddlyIndentedTagIsIndentedToAWholeLevel(): void
+    {
+        $header = "<?php declare(strict_types=1) ?>\n<p>x</p>\n";
+
+        $this->assertFixedTo("{$header} <?php\n\n    \$a = 1;\n", "{$header} <?php\n\n\$a = 1;\n");
+        $this->assertFixedTo(
+            "{$header}  <?php\n    \$a = 1;\n  ?>\n<p>y</p>\n",
+            "{$header}  <?php\n  \$a = 1;\n  ?>\n<p>y</p>\n",
+        );
+        $this->assertFixedTo("{$header} <p><?php\n    \$a = 1;\n ?></p>\n", "{$header} <p><?php\n \$a = 1;\n ?></p>\n");
+        $this->assertFixedTo(
+            "{$header}   <p><?php\n    \$a = 1;\n   ?></p>\n",
+            "{$header}   <p><?php\n   \$a = 1;\n   ?></p>\n",
+        );
+    }
+
+    /**
      * Test that a file with markup keeps the imports its markup uses, when phpcbf moves its `strict_types` declaration
      * to the first line, which puts the imports in a later PHP block.
      */

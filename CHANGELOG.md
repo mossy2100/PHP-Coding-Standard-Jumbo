@@ -1235,6 +1235,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **Code after an opening tag indented by 1 to 3 spaces, in Jumbo.** `Jumbo.PHP.EmbeddedPhp` wanted it level with the
+  tag, `Jumbo.WhiteSpace.ScopeIndent` wanted it indented by 4, and phpcbf failed. `EmbeddedPhp` now puts the code at a
+  whole number of indents: the tag's indent rounded up, or with markup before the tag, the next whole indent past the
+  line's indent. So both give 4 after a tag, or a line of markup, indented by 1 to 3 spaces.
 - **`assertSame(null, $a)` was only reported for a `$this->` call.** `Jumbo.PhpUnit.RequireDedicatedAssertions` now
   reports `InvalidAssert` for `self::` and `static::` calls too, as `DedicatedAssertion` already did. The value must be
   the whole first argument, where `assertSame(null ?? $a, $b)` was fixed to code PHP rejects. A call with a comment
