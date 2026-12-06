@@ -1179,6 +1179,8 @@ use Vendor\Package\Bar;
   after markup is reported (see [Imports After Code](#imports-after-code)).
 - A next block with only code has no header, so nothing is checked. Nor are the blank lines after a tag that shares
   its line, as in `<?php require 'header.php'; ?>`.
+- A block with only a comment isn't skipped. The header is in the block straight after the first line, so a comment
+  before the header goes in that block.
 - A `declare(ticks=1);` may also go in the rest of the code (see
   [A `declare` After the Header](#a-declare-after-the-header)).
 
