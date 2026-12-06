@@ -4,8 +4,8 @@ The white space sniffs Jumbo adds to [PERCS31's](../PERCS31/WhiteSpace.md), whic
 allows extra spaces and blank lines in many places, for readability. Jumbo takes most of that freedom away, so code
 reads the same whoever wrote it.
 
-Jumbo also tightens PERCS31's white space sniffs: exactly one space around `=>`, a comment's indent checked, and a
-comment indented as a statement would be. Those changes are listed under [PERCS31](Index.md#percs31).
+Jumbo also tightens PERCS31's white space sniffs: exactly one space around `=>`, and a comment or docblock indented as
+a statement would be. Those changes are listed under [PERCS31](Index.md#percs31).
 
 Back to [Jumbo](Index.md).
 

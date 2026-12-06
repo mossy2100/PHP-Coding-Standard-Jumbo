@@ -85,13 +85,11 @@
          property's hook list or a hook's body. PER has no rule for either, so PERCS31 allows them. -->
     <rule ref="Jumbo.WhiteSpace.BlockBlankLines"/>
 
-    <!-- A comment on its own line is indented as a statement would be. PERCS31 doesn't check a comment's indent, as PER
-         has no rule for it. A docblock's isn't checked here either. -->
+    <!-- A comment or docblock on its own line is indented as a statement would be. PERCS31 doesn't check either's
+         indent, as PER has no rule for it. -->
     <rule ref="Jumbo.WhiteSpace.ScopeIndent">
         <properties>
-            <property name="ignoreIndentationTokens" type="array">
-                <element value="T_DOC_COMMENT_OPEN_TAG"/>
-            </property>
+            <property name="ignoreIndentationTokens" type="array"/>
         </properties>
     </rule>
     <rule ref="Jumbo.WhiteSpace.ConsistentIndent">

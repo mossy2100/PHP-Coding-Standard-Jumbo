@@ -31,7 +31,7 @@ function commentsOn(): int
     # Too far.
         /* Too far, and not fixed,
            as it's on two lines. */
-        /** Too far, and not fixed. */
+    /** Too far, a docblock on one line. */
     // Level with the code.
     $f = function () use ($a) {
         $b = $a;
@@ -40,6 +40,19 @@ function commentsOn(): int
     };
 
     return $a;
+}
+
+function docBlocksOn(): int
+{
+    $a = 1;
+    /**
+     * Too far, over several lines, which all move.
+     *
+     *   Indented text keeps its indent.
+     */
+    $b = 2;
+
+    return $a + $b;
 }
 
 $top = 1;

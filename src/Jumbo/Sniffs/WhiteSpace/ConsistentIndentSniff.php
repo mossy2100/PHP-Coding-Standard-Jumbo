@@ -44,8 +44,9 @@ use PHPCSUtils\Utils\Conditions;
  * compare checkLine() with the parent's process().
  *
  * The parent skips a line that starts with a comment. PER has no rule for a comment's indent, so that stays the
- * default. With checkComments on, as in the Jumbo standard, a comment indented further than its scope after a complete
- * statement is reported too.
+ * default. With checkComments on, as in the Jumbo standard, a comment or docblock indented further than its scope after
+ * a complete statement is reported too. The fix moves every line of a docblock, but not a block comment over several
+ * lines, whose later lines have no set layout.
  *
  * One more line is checked, indented exactly as section 2.4 sets: dead code after a `break` or other statement that
  * ends a switch case, with no case to measure from, level with that statement. A compound namespace's names are checked
@@ -228,15 +229,43 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
             return true;
         }
 
-        // Only the first line of a comment over several lines would move, so that's left to a person.
+        // Only the first line of a `/* */` comment over several lines would move, so that's left to a person. A
+        // docblock's lines all move.
         $error = 'Comment indented incorrectly; expected %s spaces, found %s spaces';
-        $isFixable = $tokens[$next]['code'] === T_COMMENT && !str_starts_with($tokens[$next]['content'], '/*');
+        $isDocBlock = $tokens[$next]['code'] === T_DOC_COMMENT_OPEN_TAG;
+        $isLineComment = $tokens[$next]['code'] === T_COMMENT && !str_starts_with($tokens[$next]['content'], '/*');
         $data = [$expected, $found];
-        if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $next, self::CODE_COMMENT, $data)) {
-            $phpcsFile->fixer->replaceToken($stackPtr, str_repeat(' ', $expected));
+        $isFixable = $isDocBlock || $isLineComment;
+        if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $next, self::CODE_COMMENT, $data)) {
+            return true;
         }
 
+        $phpcsFile->fixer->beginChangeset();
+        $phpcsFile->fixer->replaceToken($stackPtr, str_repeat(' ', $expected));
+        if ($isDocBlock) {
+            self::shiftDocBlockLines($phpcsFile, $next, ($found - $expected));
+        }
+
+        $phpcsFile->fixer->endChangeset();
+
         return true;
+    }
+
+    /**
+     * Move each line of a docblock after its first to the left, inside a changeset, so its stars stay lined up.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @param int $spaces The number of spaces to remove from the start of each line.
+     */
+    private static function shiftDocBlockLines(File $phpcsFile, int $opener, int $spaces): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        for ($i = ($opener + 1); $i < $tokens[$opener]['comment_closer']; $i++) {
+            if ($tokens[$i]['column'] === 1 && $tokens[$i]['code'] === T_DOC_COMMENT_WHITESPACE) {
+                $phpcsFile->fixer->replaceToken($i, str_repeat(' ', max(0, ($tokens[$i]['length'] - $spaces))));
+            }
+        }
     }
 
     /**

@@ -46,11 +46,10 @@ The complete [PERCS31](../PERCS31/Index.md) standard is included, which is built
 - `Jumbo.WhiteSpace.ArrowSpacing` requires exactly one space around a `match` arm's, an array's, or a `yield`'s `=>`,
   where PERCS31 allows more (`allowSeveralSpaces` set to `false`). A `=>` that starts a wrapped line is still allowed.
   It replaces Squiz `ArrayDeclaration`'s arrow spacing checks.
-- `Jumbo.WhiteSpace.ScopeIndent` checks the indent of a comment on its own line, as it does a statement's
-  (`ignoreIndentationTokens` set to docblocks only). PERCS31 doesn't check a comment's indent, as PER has no rule for
-  it. A docblock's indent isn't checked.
-- `Jumbo.WhiteSpace.ConsistentIndent` also reports a comment indented further than its scope, when the line before it
-  ends a statement (`checkComments` set to `true`). A comment at the top level isn't checked.
+- `Jumbo.WhiteSpace.ScopeIndent` checks the indent of a comment or docblock on its own line, as it does a statement's
+  (`ignoreIndentationTokens` set to an empty list). PERCS31 doesn't check either's indent, as PER has no rule for it.
+- `Jumbo.WhiteSpace.ConsistentIndent` also reports a comment or docblock indented further than its scope, when the line
+  before it ends a statement (`checkComments` set to `true`). One at the top level isn't checked.
 - No multi-line list starts or ends with a blank line. PERCS31 only reports one at the start, and at the end of an
   array, as PER forbids no other. Jumbo turns on the codes it excludes:
   `Jumbo.Functions.MultiLineFunctionDeclaration.BlankLineBeforeCloseBracket`, for a parameter list and a closure's

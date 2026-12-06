@@ -61,12 +61,14 @@ class ConsistentIndentUnitTest extends AbstractSniffTestCase
                 8 => 1,
                 9 => 1,
                 12 => 1,
-                // With checkComments on: comments indented too far, two of them not fixable, and one in a closure.
+                // With checkComments on: comments indented too far, one of them, over two lines, not fixable, a
+                // docblock on one line, a comment in a closure, and a docblock over several lines.
                 30 => 1,
                 31 => 1,
                 32 => 1,
                 34 => 1,
                 38 => 1,
+                48 => 1,
             ];
         }
 

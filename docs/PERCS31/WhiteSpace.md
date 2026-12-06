@@ -403,8 +403,8 @@ The PhpCollective sniff skips continuation lines and arrays, which it can't judg
   with that statement. A value wrapped after an array's `=>` is checked by [`Jumbo.Arrays.MultiLineArrayLayout`](Arrays.md#jumboarraysmultilinearraylayout).
 
 A comment's indent isn't checked by default, as PER has no rule for it. With `checkComments` on, as in Jumbo, a comment
-indented further than its scope after a complete statement is reported. A comment at the top level isn't checked, and
-one over several lines isn't fixed.
+or docblock indented further than its scope after a complete statement is reported. One at the top level isn't checked.
+The fix moves every line of a docblock. A `/* */` comment over several lines isn't fixed.
 
 **Good:**
 
@@ -429,7 +429,7 @@ function total(array $items): int
 **Codes:**
 
 - `Incorrect`: a line indented further than its scope.
-- `Comment`: a comment indented further than its scope, with `checkComments` on.
+- `Comment`: a comment or docblock indented further than its scope, with `checkComments` on.
 
 **Settings:**
 
@@ -623,7 +623,7 @@ marked with a `Jumbo:` comment in the source, so a diff against the original sho
   wrongly. PER doesn't forbid the braces, so PERCS31 allows them. Jumbo reports them, with
   [`Jumbo.PHP.RemoveUselessCode`](../Jumbo/PHP.md#jumbophpremoveuselesscode).
 
-A comment's indent isn't checked in PERCS31, as PER has no rule for it. Jumbo checks a `//` or block comment's.
+A comment's indent isn't checked in PERCS31, as PER has no rule for it. Jumbo checks a comment's and a docblock's.
 
 **Good:**
 
@@ -665,12 +665,12 @@ class User
 These are the original's properties, all left at their defaults, which PER needs. Only `ignoreIndentationTokens`'s
 default differs from the original's, which is empty.
 
-| Property                  | Default                               | Jumbo                    | Description                         |
-| ------------------------- | ------------------------------------- | ------------------------ | ----------------------------------- |
-| `indent`                  | `4`                                   |                          | The spaces for each level           |
-| `exact`                   | `false`                               |                          | Require exactly the expected indent |
-| `tabIndent`               | `false`                               |                          | Fix with tabs; PER requires spaces  |
-| `ignoreIndentationTokens` | `T_COMMENT`, `T_DOC_COMMENT_OPEN_TAG` | `T_DOC_COMMENT_OPEN_TAG` | Tokens whose indent isn't checked   |
+| Property                  | Default                               | Jumbo | Description                         |
+| ------------------------- | ------------------------------------- | ----- | ----------------------------------- |
+| `indent`                  | `4`                                   |       | The spaces for each level           |
+| `exact`                   | `false`                               |       | Require exactly the expected indent |
+| `tabIndent`               | `false`                               |       | Fix with tabs; PER requires spaces  |
+| `ignoreIndentationTokens` | `T_COMMENT`, `T_DOC_COMMENT_OPEN_TAG` | Empty | Tokens whose indent isn't checked   |
 
 > [!TIP]
 > PER requires 4 spaces. For another indent, set `indent` on the whole standard, in your `phpcs.xml`. PHP_CodeSniffer

@@ -664,6 +664,32 @@ class RulesetPropertiesUnitTest extends TestCase
         $this->assertMatchesRegularExpression('/ warning - .*CompoundType\.ShortNullable/', $percs31['output']);
     }
 
+    /**
+     * Test that Jumbo.WhiteSpace.ScopeIndent checks the indent of a comment and of a docblock in Jumbo, from its
+     * ignoreIndentationTokens property, set to an empty list. By default it holds both, so neither is checked.
+     */
+    public function testScopeIndentChecksCommentsAndDocBlocks(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            function run(): void
+            {
+                $a = 1;
+              // Too little.
+              /** @var int $b */
+                $b = $a;
+            }
+
+            PHP;
+        $sniff = 'Jumbo.WhiteSpace.ScopeIndent';
+        $jumbo = $this->runSniff($sniff, $source, true);
+
+        $this->assertSame('', $this->runSniff($sniff, $source, false));
+        $this->assertMatchesRegularExpression('/:6:\d+: error - .*ScopeIndent\.Incorrect/', $jumbo);
+        $this->assertMatchesRegularExpression('/:7:\d+: error - .*ScopeIndent\.Incorrect/', $jumbo);
+    }
+
     #endregion
 
     /**

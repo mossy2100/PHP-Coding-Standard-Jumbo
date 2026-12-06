@@ -440,6 +440,65 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
+     * Test that a docblock indented wrongly passes in PERCS31, which has no rule for a comment's indent, and is an
+     * error in Jumbo: one indented too little or first in a body from Jumbo.WhiteSpace.ScopeIndent, and one indented
+     * too far after a statement from Jumbo.WhiteSpace.ConsistentIndent. phpcbf moves every line of each.
+     */
+    public function testDocBlockIndentIsCheckedInJumboOnly(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace Vendor\Package;
+
+            /**
+             * A counter.
+             */
+            final class Counter
+            {
+                    /**
+                     * Count up.
+                     */
+                public function up(): void {}
+
+                    /**
+                     * Count down.
+                     */
+                public function down(): void {}
+
+              /**
+               * Reset.
+               */
+                public function reset(): void {}
+            }
+
+            PHP;
+        $file = $this->copyToTempFile(null, $source);
+        $args = ['-s', '--report=emacs', '--exclude=Squiz.Classes.ClassFileName', $file];
+
+        try {
+            $per = $this->runTool('phpcs', ['--standard=PERCS31', ...$args]);
+            $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', ...$args])['output'];
+            $this->runTool('phpcbf', ['--standard=Jumbo', '--exclude=Squiz.Classes.ClassFileName', $file]);
+            $fixed = (string) file_get_contents($file);
+            $after = $this->runTool('phpcs', ['--standard=Jumbo', ...$args]);
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertSame(0, $per['exitCode'], $per['output']);
+        $this->assertMatchesRegularExpression('/:12:\d+: error - .*ScopeIndent\.IncorrectExact/', $jumbo);
+        $this->assertMatchesRegularExpression('/:17:\d+: error - .*ConsistentIndent\.Comment/', $jumbo);
+        $this->assertMatchesRegularExpression('/:22:\d+: error - .*ScopeIndent\.Incorrect\)/', $jumbo);
+        $this->assertSame(0, $after['exitCode'], $after['output']);
+        $this->assertStringContainsString("\n    /**\n     * Count up.\n     */\n", $fixed);
+        $this->assertStringContainsString("\n    /**\n     * Count down.\n     */\n", $fixed);
+        $this->assertStringContainsString("\n    /**\n     * Reset.\n     */\n", $fixed);
+    }
+
+    /**
      * Test the blank lines around trait use statements in Jumbo: none between two, exactly one after the last, each
      * reported once, and fixed. PERCS31 allows one between two, and several after the last. A comment at the end of the
      * last use statement's line, before the class's closing brace, passes and is kept, which

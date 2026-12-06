@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **A docblock's indent is checked in Jumbo (breaking).** `Jumbo.WhiteSpace.ScopeIndent` now reports a docblock indented
+  too little, or wrongly on a body's first line, as it does a comment (`ignoreIndentationTokens` set to an empty list).
+  `Jumbo.WhiteSpace.ConsistentIndent` already reported one indented too far after a statement, as `Comment`, and now
+  fixes it. Both fixes move every line of the docblock. One at the top level isn't checked.
 - **`Jumbo.TypeHints.ReturnTypeHint` (breaking).** Replaces the Slevomat sniff of the same name, whose fix gave a
   constructor or destructor a `void` return type when its name wasn't in lower case, as in `__Construct()`. That's a
   fatal error. It skips such a method, whose name `Jumbo.PHP.BuiltInNameCase` fixes, and checks everything else as
