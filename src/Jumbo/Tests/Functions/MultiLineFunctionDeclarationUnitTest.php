@@ -51,6 +51,10 @@ class MultiLineFunctionDeclarationUnitTest extends AbstractSniffTestCase
             107 => 1,
             111 => 1,
             112 => 1,
+            // A blank line after a comment that ends the opening parenthesis's line. The parent's EmptyLine, which
+            // PERCS31 excludes, reports it too.
+            119 => 2,
+            127 => 2,
         ];
     }
 

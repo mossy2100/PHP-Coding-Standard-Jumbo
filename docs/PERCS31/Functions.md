@@ -496,7 +496,8 @@ gaps in the PSR-2 sniff:
 - **A blank line in a split list.** The PSR-2 sniff reported every one, as `EmptyLine`. Section 2.3 allows blank lines
   "except where explicitly forbidden", and nothing forbids one between two arguments. So PERCS31 excludes `EmptyLine`,
   and this sniff reports only a blank line straight after the `(`, as the first argument goes on the next line. One
-  straight before the `)` has its own code, which PERCS31 excludes, and [Jumbo](../Jumbo/Index.md#percs31) turns on.
+  straight before the `)` has its own code, which PERCS31 excludes, and [Jumbo](../Jumbo/Index.md#percs31) turns on. A comment that ends the
+  `(` line, as in `foo( // Why.`, is part of that line, so a blank line after it is reported too.
 - **A heredoc or nowdoc argument's closing marker** is left alone by the indent fix. The PSR-2 fix moved the marker with
   the `<<<` line, but not the body, and a body indented less than its marker is a parse error.
   [`Jumbo.Strings.HeredocLayout`](Strings.md#jumbostringsheredoclayout) moves them together.
@@ -568,7 +569,8 @@ these:
 - **Blank lines in a split list.** The Squiz sniff reported every one. Section 2.3 allows blank lines, and section
   12.4's example has one between two parameters. So PERCS31 excludes its `EmptyLine` code, and this sniff reports only a
   blank line straight after the `(`, or after a parameter's attributes, which section 12.2 forbids. One straight before
-  the `)` has its own code, which PERCS31 excludes, and [Jumbo](../Jumbo/Index.md#percs31) turns on.
+  the `)` has its own code, which PERCS31 excludes, and [Jumbo](../Jumbo/Index.md#percs31) turns on. A comment that ends the `(` line is
+  part of that line, so a blank line after it is reported too.
 - **A default value wrapped at an operator,** as in `string $name = 'a'` then `. 'b',`, continues its parameter, so
   section 6.4 indents it once more. The Squiz sniff wanted every line of the list at the same indent. So PERCS31
   excludes its `Indent` code, and this sniff checks only a line that starts a parameter, a `use` variable, or their

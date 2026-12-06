@@ -164,6 +164,8 @@ class FunctionCallLayoutSniff extends Psr2Sniff
      * Report each blank line straight after an argument list's opening parenthesis, as BlankLine, and each one straight
      * before its closing parenthesis, as BlankLineBeforeCloseBracket. A blank line between two arguments is allowed.
      *
+     * A comment that ends the opening parenthesis's line is part of that line, so a blank line after it is reported.
+     *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the function's name.
      * @param int $opener The position of the token after the function's name, which may be the opening parenthesis.
@@ -188,7 +190,7 @@ class FunctionCallLayoutSniff extends Psr2Sniff
             $phpcsFile,
             $opener,
             $closer,
-            LayoutHelper::findBlankLinesAtStartAndEnd($phpcsFile, $opener, $closer),
+            LayoutHelper::findBlankLinesAtStartAndEnd($phpcsFile, $opener, $closer, true),
             ['Blank line not allowed straight after the opening parenthesis of a function call', self::CODE_BLANK_LINE],
             [
                 'Blank line not allowed straight before the closing parenthesis of a function call',

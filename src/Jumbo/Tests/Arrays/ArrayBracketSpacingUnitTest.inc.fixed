@@ -90,8 +90,19 @@ $commentFirst = [
     1,
 ];
 
-// A comment on the bracket's line is the first thing in the array.
+// A comment that ends the bracket's line is part of that line: a line comment, then a block comment, with two blank
+// lines.
 $commentOnBracketLine = [ // A note.
+    1,
+];
+
+$blockCommentOnBracketLine = [ /* A note. */
+    1,
+];
+
+// A comment on the line after the bracket's comment is the first thing in the array.
+$commentAfterComment = [ // A note.
+    // Another.
 
     1,
 ];

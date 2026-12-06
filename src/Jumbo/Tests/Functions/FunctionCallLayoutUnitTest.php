@@ -43,6 +43,9 @@ class FunctionCallLayoutUnitTest extends AbstractSniffTestCase
             98 => 2,
             99 => 1,
             101 => 1,
+            // A blank line after a comment that ends the opening parenthesis's line.
+            111 => 1,
+            116 => 1,
         ];
     }
 

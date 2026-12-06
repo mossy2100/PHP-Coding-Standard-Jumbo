@@ -323,7 +323,8 @@ class MultiLineFunctionDeclarationSniff extends SquizSniff
      * Report each blank line straight after the opening parenthesis of the parameter list or the `use` list, or after
      * an attribute, as BlankLine, and each one straight before its closing parenthesis, as BlankLineBeforeCloseBracket.
      *
-     * A blank line between two items is allowed.
+     * A blank line between two items is allowed. A comment that ends the opening parenthesis's line is part of that
+     * line, so a blank line after it is reported.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the function keyword.
@@ -345,7 +346,7 @@ class MultiLineFunctionDeclarationSniff extends SquizSniff
             }
 
             $blankLines = [
-                ...LayoutHelper::findBlankLinesAtStartAndEnd($phpcsFile, $opener, $closer),
+                ...LayoutHelper::findBlankLinesAtStartAndEnd($phpcsFile, $opener, $closer, true),
                 ...self::findBlankLinesAfterAttributes($phpcsFile, $opener, $closer),
             ];
 

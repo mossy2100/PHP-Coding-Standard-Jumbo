@@ -34,6 +34,9 @@ class ArrayBracketSpacingUnitTest extends AbstractSniffTestCase
             87 => 1,
             93 => 1,
             98 => 1,
+            // After a comment that ends the opening bracket's line: a line comment, then a block comment.
+            106 => 1,
+            111 => 1,
         ];
     }
 

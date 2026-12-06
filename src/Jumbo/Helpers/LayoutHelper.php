@@ -217,6 +217,32 @@ class LayoutHelper
     }
 
     /**
+     * Find the comment that ends a token's line, as in `foo( // Why.`, with only whitespace and other comments between
+     * the two.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $ptr The position of the token.
+     * @return ?int The position of the last comment token on the line, or null if the line has none after the token, or
+     * has code after it.
+     */
+    public static function findTrailingComment(File $phpcsFile, int $ptr): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $comment = null;
+        for ($i = ($ptr + 1); isset($tokens[$i]) && $tokens[$i]['line'] === $tokens[$ptr]['line']; $i++) {
+            if (!isset(Tokens::EMPTY_TOKENS[$tokens[$i]['code']])) {
+                return null;
+            }
+
+            if ($tokens[$i]['code'] !== T_WHITESPACE) {
+                $comment = $i;
+            }
+        }
+
+        return $comment;
+    }
+
+    /**
      * Find the blank lines at the start and the end of a list: straight after its opening bracket, and straight before
      * its closing one.
      *
@@ -227,13 +253,20 @@ class LayoutHelper
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the opening bracket.
      * @param int $closer The position of the closing bracket.
+     * @param bool $isAfterComment Whether a comment that ends the opening bracket's line is part of that line, so a
+     * blank line after it is at the start of the list.
      * @return list<int> The position of each blank line's whitespace token, in order.
      */
-    public static function findBlankLinesAtStartAndEnd(File $phpcsFile, int $opener, int $closer): array
-    {
+    public static function findBlankLinesAtStartAndEnd(
+        File $phpcsFile,
+        int $opener,
+        int $closer,
+        bool $isAfterComment = false,
+    ): array {
         $tokens = $phpcsFile->getTokens();
         $blankLines = [];
-        for ($i = ($opener + 1); $i < $closer && $tokens[$i]['code'] === T_WHITESPACE; $i++) {
+        $start = $isAfterComment ? (self::findTrailingComment($phpcsFile, $opener) ?? $opener) : $opener;
+        for ($i = ($start + 1); $i < $closer && $tokens[$i]['code'] === T_WHITESPACE; $i++) {
             if (self::isBlankLine($phpcsFile, $i)) {
                 $blankLines[$i] = $i;
             }

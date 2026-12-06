@@ -18,7 +18,7 @@ use PHPCSUtils\Utils\Lists;
  * the next line after the last value. PhpCollective.Arrays.ArrayBracketSpacing checks the closing bracket. This
  * subclass changes two things:
  * - It also reports a blank line after the opening bracket, as BlankLineAfterOpener, which the parent has no check
- *   for.
+ *   for. A comment that ends the bracket's line is part of that line, so a blank line after it is reported too.
  * - It skips a destructuring assignment, which isn't an array declaration, so section 2.3 allows the blank line.
  */
 class ArrayBracketSpacingSniff extends PhpCollectiveSniff
@@ -59,10 +59,12 @@ class ArrayBracketSpacingSniff extends PhpCollectiveSniff
             return;
         }
 
-        // A comment on the bracket's line, or on the line after it, is the first thing in the array.
+        // A comment that ends the bracket's line is part of that line. One on the line after it is the first thing in
+        // the array.
         $opener = $bounds['opener'];
-        $first = $phpcsFile->findNext(T_WHITESPACE, ($opener + 1), $bounds['closer'], true);
-        if ($first === false || LayoutHelper::countBlankLinesBetween($phpcsFile, $opener, $first) === 0) {
+        $start = LayoutHelper::findTrailingComment($phpcsFile, $opener) ?? $opener;
+        $first = $phpcsFile->findNext(T_WHITESPACE, ($start + 1), $bounds['closer'], true);
+        if ($first === false || LayoutHelper::countBlankLinesBetween($phpcsFile, $start, $first) === 0) {
             return;
         }
 
@@ -72,8 +74,10 @@ class ArrayBracketSpacingSniff extends PhpCollectiveSniff
             self::CODE_BLANK_LINE_AFTER_OPENER,
         );
         if ($fix) {
+            // A `//` comment's token ends with its line break.
+            $break = str_ends_with($tokens[$start]['content'], $phpcsFile->eolChar) ? '' : $phpcsFile->eolChar;
             $indent = str_repeat(' ', ($tokens[$first]['column'] - 1));
-            FixerHelper::replaceBetween($phpcsFile, $opener, $first, "{$phpcsFile->eolChar}{$indent}");
+            FixerHelper::replaceBetween($phpcsFile, $start, $first, "{$break}{$indent}");
         }
     }
 }

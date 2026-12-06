@@ -104,3 +104,22 @@ bar(match ($a) {
 baz(function () {
     return 1;
 });
+
+// A comment that ends the opening parenthesis's line is part of that line, so a blank line after it is reported: a line
+// comment, then a block comment. A comment on the next line is the first thing in the list, so one after it passes.
+foo( // A note.
+
+    $a,
+    $b,
+);
+foo( /* A note. */
+
+    $a,
+    $b,
+);
+foo(
+    // A note.
+
+    $a,
+    $b,
+);

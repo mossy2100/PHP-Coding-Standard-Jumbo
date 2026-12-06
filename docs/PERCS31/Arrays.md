@@ -215,8 +215,11 @@ Disallows a blank line after a multi-line array's `[`, or before its `]`. `Gener
 the `]` starts a line.
 
 The parent only checks the `]`. The subclass adds the check after the `[`, and skips a destructuring assignment, as it
-isn't an array declaration, so section 2.3 allows the blank line. A comment counts as the first thing in the array, so a
-blank line after a comment on the `[` line isn't reported.
+isn't an array declaration, so section 2.3 allows the blank line.
+
+A comment that ends the `[` line, as in `[ // Why.`, is part of that line, so a blank line after it is reported. A
+comment on a line of its own counts as the first thing in the array, so a blank line after that one isn't. See
+[Blank Lines in a List](JudgementCalls.md#blank-lines-in-a-list).
 
 **Good:**
 

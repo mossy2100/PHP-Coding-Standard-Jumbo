@@ -1725,6 +1725,22 @@ A blank line is only reported where the text rules it out:
 - Between the last interface after `implements` and the class's `{`, as the brace "MUST NOT be preceded or followed by a
   blank line".
 
+A comment that ends the opening bracket's line is part of that line, so a blank line after it is still straight after
+the bracket, and is reported. A comment on a line of its own is the first thing in the list, so a blank line after that
+one passes:
+
+```php
+$mailer->send( // Reported: the blank line starts the list.
+
+    $recipient,
+);
+$mailer->send(
+    // Passes: this comment starts the list.
+
+    $recipient,
+);
+```
+
 So a blank line straight before the closing parenthesis of a parameter list, a `use` list or an argument list is
 allowed. A split parameter list's rule only puts "the closing parenthesis and opening brace" "together on their own
 line", and the rule for a call says nothing about its `)`. The same goes for a split control structure header, which

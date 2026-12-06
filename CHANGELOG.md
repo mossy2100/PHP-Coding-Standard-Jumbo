@@ -1210,6 +1210,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A blank line after a comment on the opening bracket's line passed.** After `foo( // Why.`, a blank line before the
+  first argument wasn't reported, though one straight after `foo(` was. The same went for a parameter list, a closure's
+  `use` list, and an array. `Jumbo.Functions.FunctionCallLayout`, `Jumbo.Functions.MultiLineFunctionDeclaration`, and
+  `Jumbo.Arrays.ArrayBracketSpacing` now take a comment that ends the bracket's line as part of that line, and report
+  the blank line, with their usual codes. The fix removes it, and keeps the comment.
 - **A one-line `case` condition on the next line was wrapped in parentheses.** For `case`, a line break, then `0:`,
   `Jumbo.ControlStructures.SwitchDeclaration` reported `MultiLineConditionParentheses`, and its fix gave `case (`, `0`,
   and `):` on three lines. A condition on one line that fits on the `case` line is no longer taken for a multi-line

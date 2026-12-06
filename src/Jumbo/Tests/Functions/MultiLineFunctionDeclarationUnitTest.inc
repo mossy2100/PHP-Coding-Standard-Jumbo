@@ -112,3 +112,21 @@ $attributeSplit = function (#[Foo]
     $b) {
     return 1;
 };
+
+// A comment that ends the opening parenthesis's line is part of that line, so a blank line after it is reported, in a
+// parameter list and in a use list.
+function commentOnParenthesisLine( // A note.
+
+    $a,
+    $b,
+) {
+    return 1;
+}
+
+$commentOnUseLine = function () use ( // A note.
+
+    $a,
+    $b,
+) {
+    return 1;
+};
