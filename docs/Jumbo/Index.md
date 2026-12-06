@@ -66,7 +66,7 @@ The complete [PERCS31](../PERCS31/Index.md) standard is included, which is built
   class's constants, as section 4 is about classes (`checkGlobalConstants` set to `true` on
   `Jumbo.Classes.ConstantDeclaration`). A `define()` call can only declare one constant.
 - No blank line after a `case` or `default` label, which PERCS31 allows. Jumbo turns on
-  `Jumbo.ControlStructures.SwitchDeclaration`'s `BodyOnNextLineCASE` and `BodyOnNextLineDEFAULT` codes, which report
+  `Jumbo.ControlStructures.SwitchDeclaration`'s `BodyOnNextLineCase` and `BodyOnNextLineDefault` codes, which report
   that and code on the label's line, and turns off `StatementOnLabelLine`, which reports the second alone.
 - `Jumbo.Formatting.EmptyBody` requires every empty body as `{}`, as an error (`strict` set to `true`). PERCS31 only
   warns for a class or a function, where PER says SHOULD, and doesn't check a control structure, where PER says nothing.

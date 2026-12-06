@@ -65,10 +65,10 @@
 
     <!-- No blank line after a case or default label. The parent's codes report that, and a statement on the label's
          line, so the code PERCS31 uses for the statement alone is turned off. -->
-    <rule ref="Jumbo.ControlStructures.SwitchDeclaration.BodyOnNextLineCASE">
+    <rule ref="Jumbo.ControlStructures.SwitchDeclaration.BodyOnNextLineCase">
         <severity>5</severity>
     </rule>
-    <rule ref="Jumbo.ControlStructures.SwitchDeclaration.BodyOnNextLineDEFAULT">
+    <rule ref="Jumbo.ControlStructures.SwitchDeclaration.BodyOnNextLineDefault">
         <severity>5</severity>
     </rule>
     <rule ref="Jumbo.ControlStructures.SwitchDeclaration.StatementOnLabelLine">

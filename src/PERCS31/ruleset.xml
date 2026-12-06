@@ -448,8 +448,8 @@
     <rule ref="Jumbo.ControlStructures.SwitchDeclaration">
         <!-- Replaced by the sniff's own StatementOnLabelLine check. The parent's codes also report a blank line after a
              label, which isn't forbidden (2.3, 5.2) -->
-        <exclude name="Jumbo.ControlStructures.SwitchDeclaration.BodyOnNextLineCASE"/>
-        <exclude name="Jumbo.ControlStructures.SwitchDeclaration.BodyOnNextLineDEFAULT"/>
+        <exclude name="Jumbo.ControlStructures.SwitchDeclaration.BodyOnNextLineCase"/>
+        <exclude name="Jumbo.ControlStructures.SwitchDeclaration.BodyOnNextLineDefault"/>
         <!-- Covered by Jumbo.PHP.LowerCaseKeyword, which reports the same keywords (2.5) -->
         <exclude name="Jumbo.ControlStructures.SwitchDeclaration.caseNotLower"/>
         <exclude name="Jumbo.ControlStructures.SwitchDeclaration.defaultNotLower"/>

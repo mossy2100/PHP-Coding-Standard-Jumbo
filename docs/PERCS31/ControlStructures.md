@@ -551,7 +551,7 @@ every block straight after a label, and it crashed after a braced body, so the r
 
 PERCS31 excludes five of its codes:
 
-- `BodyOnNextLineCASE` and `BodyOnNextLineDEFAULT` report a blank line straight after a label, which section 5.2 doesn't
+- `BodyOnNextLineCase` and `BodyOnNextLineDefault` report a blank line straight after a label, which section 5.2 doesn't
   forbid, as well as code on the label's line. This sniff's own `StatementOnLabelLine` reports only the code. See
   [Blank Line After a `case` Label](JudgementCalls.md#blank-line-after-a-case-label). [Jumbo](../Jumbo/Index.md#percs31) swaps them back.
 - `caseNotLower` and `defaultNotLower`, as [`Jumbo.PHP.LowerCaseKeyword`](PHP.md#jumbophplowercasekeyword) reports an upper-case `CASE` or `DEFAULT`
@@ -604,7 +604,7 @@ switch (true) {
 **Codes:**
 
 - `SpacingAfterCase`: not one space after `case`, including a line break.
-- `SpaceBeforeColonCASE` and `SpaceBeforeColonDEFAULT`: white space before a label's `:`, including a line break.
+- `SpaceBeforeColonCase` and `SpaceBeforeColonDefault`: white space before a label's `:`, including a line break.
 - `MissingColon`: a label that ends with `;`, not `:`.
 - `StatementOnLabelLine`: code after a label's `:` on its line. A comment is allowed.
 - `CaseBodyInBraces`: a case's body wrapped in braces.

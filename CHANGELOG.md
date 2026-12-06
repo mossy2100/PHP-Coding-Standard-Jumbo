@@ -875,6 +875,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **Four `SwitchDeclaration` codes are in PascalCase (breaking).** `SpaceBeforeColonCASE`, `SpaceBeforeColonDEFAULT`,
+  `BodyOnNextLineCASE`, and `BodyOnNextLineDEFAULT` are now `SpaceBeforeColonCase`, `SpaceBeforeColonDefault`,
+  `BodyOnNextLineCase`, and `BodyOnNextLineDefault`, and their messages name the keyword in lower case. Change any
+  `phpcs:ignore` comments or `<exclude>` rules that name the old codes.
 - **`strict_types` is checked by `Jumbo.Files.DeclareStatement` (breaking).** `Jumbo.TypeHints.DeclareStrictTypes` is
   removed. `Jumbo.Files.DeclareStatement` has a new `requireStrictTypes` setting, off by default and on in Jumbo, which
   requires `declare(strict_types=1)` in every file, with the same fixes. Its codes are `MissingStrictTypes` and
@@ -1002,8 +1006,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
     line as `CloseParenthesisNotOnOwnLine`. They replace the parent's `CloseParenthesisLine`, so a `phpcs:ignore` for
     that code needs updating.
   - A blank line after a `case` or `default` label. Code on a label's line is now reported as
-    `Jumbo.ControlStructures.SwitchDeclaration.StatementOnLabelLine` in PERCS31. Jumbo keeps `BodyOnNextLineCASE` and
-    `BodyOnNextLineDEFAULT`, which report both.
+    `Jumbo.ControlStructures.SwitchDeclaration.StatementOnLabelLine` in PERCS31. Jumbo keeps `BodyOnNextLineCase` and
+    `BodyOnNextLineDefault`, which report both.
   - A blank line between two trait `use` statements, and more than one after the last. Jumbo reports the first as
     `Jumbo.Classes.TraitUseLayout.BlankLineBetweenUses`, which PERCS31 excludes, and the second with
     `PhpCollective.WhiteSpace.EmptyLines`. They replace `SlevomatCodingStandard.Classes.TraitUseSpacing`, whose fix
@@ -1209,7 +1213,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **A one-line `case` condition on the next line was wrapped in parentheses.** For `case`, a line break, then `0:`,
   `Jumbo.ControlStructures.SwitchDeclaration` reported `MultiLineConditionParentheses`, and its fix gave `case (`, `0`,
   and `):` on three lines. A condition on one line that fits on the `case` line is no longer taken for a multi-line
-  one. The line break is still reported, as `SpacingAfterCase` or `SpaceBeforeColonCASE`, and fixed to `case 0:`. The
+  one. The line break is still reported, as `SpacingAfterCase` or `SpaceBeforeColonCase`, and fixed to `case 0:`. The
   sniff has a new `maxLineLength` setting, default 120, for the fit.
 - **A blank line after a call's `(` was reported twice.** `Jumbo.Functions.FunctionCallLayout` reported it as
   `BlankLine`, and the first argument after it as `FirstArgumentPosition`. PERCS31 and Jumbo now exclude
@@ -1544,7 +1548,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   a `//` or `#` comment, it's reported but not fixed.
 - **`Jumbo.ControlStructures.SwitchDeclaration` and the `case` line (breaking).** A blank line straight after a `case`
   or `default` label is reported, as PER Coding Style 3.1's example has none, with the code for code on the label's
-  line, `BodyOnNextLineCASE` or `BodyOnNextLineDEFAULT`. A comment on the label's line is still allowed. Auto-fixable.
+  line, `BodyOnNextLineCase` or `BodyOnNextLineDefault`. A comment on the label's line is still allowed. Auto-fixable.
 - **`Jumbo.WhiteSpace.ConsistentIndent` checks closures, anonymous classes and `switch` bodies.** A later line
   indented too far in one wasn't reported, in either standard. Auto-fixable.
 - **A ternary with a multi-line value.** `Jumbo.Operators.OperatorPlacement` no longer reports a ternary whose value

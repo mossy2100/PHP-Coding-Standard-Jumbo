@@ -530,13 +530,13 @@ class RulesetComparisonUnitTest extends TestCase
         }
 
         $this->assertStringNotContainsString('SwitchDeclaration', $perBlank);
-        $this->assertStringContainsString('SwitchDeclaration.BodyOnNextLineCASE', $jumboBlank);
+        $this->assertStringContainsString('SwitchDeclaration.BodyOnNextLineCase', $jumboBlank);
         $this->assertStringNotContainsString('SwitchDeclaration', $perComment);
         $this->assertStringNotContainsString('SwitchDeclaration', $jumboComment);
         $this->assertSame(1, substr_count($perStatement, 'SwitchDeclaration.'), $perStatement);
         $this->assertStringContainsString('SwitchDeclaration.StatementOnLabelLine', $perStatement);
         $this->assertSame(1, substr_count($jumboStatement, 'SwitchDeclaration.'), $jumboStatement);
-        $this->assertStringContainsString('SwitchDeclaration.BodyOnNextLineCASE', $jumboStatement);
+        $this->assertStringContainsString('SwitchDeclaration.BodyOnNextLineCase', $jumboStatement);
     }
 
     /**

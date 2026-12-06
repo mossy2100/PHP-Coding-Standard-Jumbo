@@ -42,6 +42,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * - Two codes are renamed. The original's WrongOpener, for a body wrapped in braces, is CaseBodyInBraces, and its
  *   message follows section 5.2's words. Its WrongOpenercase and WrongOpenerdefault, for a label that ends in `;` or
  *   `?>`, are MissingColon.
+ * - Four codes are in PascalCase: SpaceBeforeColonCase, SpaceBeforeColonDefault, BodyOnNextLineCase and
+ *   BodyOnNextLineDefault. The original's end in CASE or DEFAULT, and its messages name the keyword in capitals.
  *
  * To update the fork to a new PHP_CodeSniffer release, compare the original with the code here that isn't marked, and
  * run the tests. Remove the fork once upstream handles both problems.
@@ -317,10 +319,10 @@ class SwitchDeclarationSniff implements Sniff
     private function checkColonAndBody(File $phpcsFile, int $case, int $colon, int $end, string $type): void
     {
         $tokens = $phpcsFile->getTokens();
-        $upperType = strtoupper($type);
+        $codeSuffix = ucfirst($type);
         if ($tokens[($colon - 1)]['code'] === T_WHITESPACE) {
             $error = 'There must be no space before the colon in a %s statement';
-            if ($phpcsFile->addFixableError($error, $case, "SpaceBeforeColon{$upperType}", [$upperType])) {
+            if ($phpcsFile->addFixableError($error, $case, "SpaceBeforeColon{$codeSuffix}", [$type])) {
                 $phpcsFile->fixer->replaceToken(($colon - 1), '');
             }
         }
@@ -339,7 +341,7 @@ class SwitchDeclarationSniff implements Sniff
         }
 
         $error = 'The %s body must start on the line following the statement';
-        if (!$phpcsFile->addFixableError($error, $case, "BodyOnNextLine{$upperType}", [$upperType])) {
+        if (!$phpcsFile->addFixableError($error, $case, "BodyOnNextLine{$codeSuffix}", [$type])) {
             return;
         }
 
