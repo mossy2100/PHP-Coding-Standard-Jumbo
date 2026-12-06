@@ -1131,6 +1131,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Removed
 
+- **`Squiz.Commenting.InlineComment.TabBefore`, from Jumbo.** PHP_CodeSniffer turns tabs into spaces before the sniffs
+  run, so the code only ever reported a tab after `//` with `--tab-width=0`. `Jumbo.PHP.DisallowInvisibleCharacters` and
+  `Generic.WhiteSpace.DisallowTabIndent` report that tab either way.
 - **`SlevomatCodingStandard.Classes.EmptyLinesAroundClassBraces`, in Jumbo.** `Jumbo.Classes.ClassDeclaration`
   reports the same blank lines inside a class's braces, `Jumbo.WhiteSpace.BlockBlankLines` now reports one after an
   anonymous class's opening brace, and `PSR12.Classes.AnonClassDeclaration` already reported one before its closing

@@ -605,9 +605,8 @@
     <!-- ====== COMMENTS (NOT IN PER) ====== -->
 
     <!-- A space after //, as in // Text. More are allowed, for an indented list or other layout, so SpacingBefore is
-         left out. -->
+         left out. So is TabBefore, as a tab anywhere is Jumbo.PHP.DisallowInvisibleCharacters's. -->
     <rule ref="Squiz.Commenting.InlineComment.NoSpaceBefore"/>
-    <rule ref="Squiz.Commenting.InlineComment.TabBefore"/>
 
     <!-- // for a comment, not #, except #region and #endregion, which editors fold code on -->
     <rule ref="Jumbo.Commenting.DisallowHashComments"/>

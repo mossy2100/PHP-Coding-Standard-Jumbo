@@ -202,8 +202,9 @@ function readCount(int $count): int
 - **From:** PHP_CodeSniffer, Squiz standard
 - **Fixable:** yes
 
-Requires a space after `//`, as in `// Text`. Jumbo only uses two of its codes, so `//Text` and a tab after `//` are
-reported. More than one space is allowed, for an indented list or other layout, so `SpacingBefore` is left out. A `#`
+Requires a space after `//`, as in `// Text`. Jumbo only uses one of its codes, so `//Text` is reported. More than one
+space is allowed, for an indented list or other layout, so `SpacingBefore` is left out. A tab after `//` is reported by
+[`Jumbo.PHP.DisallowInvisibleCharacters`](PHP.md#jumbophpdisallowinvisiblecharacters), as a tab anywhere is. A `#`
 comment isn't checked, as [`Jumbo.Commenting.DisallowHashComments`](#jumbocommentingdisallowhashcomments) turns it into a
 `//` one.
 
@@ -224,7 +225,6 @@ $speed = 0;
 **Codes:**
 
 - `NoSpaceBefore`: no space after `//`.
-- `TabBefore`: a tab after `//`.
 
 ---
 
