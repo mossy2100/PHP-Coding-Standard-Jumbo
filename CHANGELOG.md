@@ -1192,6 +1192,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.WhiteSpace.ScopeIndent` reported a `match` arm after a split subject.** In `match ($a` then `+ $b) {`, the
+  arms were expected two levels in, with the closing brace at none, as an arm was measured from the opening brace's
+  line. It's now measured from the line with the `match`'s `(`, so the arms are one level in.
+
 - **`Jumbo.Formatting.RequireSingleLineStatement` joined a ternary's `?` and `:` around a body.** In `$a = $b` then
   `? function () {` and, after the body, `: null;`, the lines around the closure were joined, leaving `?` and `:` inside
   lines, against PER-CS section 6.4. `Jumbo.Formatting.ExpressionFormat` then split them again, so phpcbf never

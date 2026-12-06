@@ -602,9 +602,9 @@ marked with a `Jumbo:` comment in the source, so a diff against the original sho
   check the indent inside a hook.
 - **An anonymous class with attributes:** [section 8](https://www.php-fig.org/per/coding-style/#8-anonymous-classes) indents it once from the line with `new`, and its body from `class`.
   The original expects `class` at the statement's indent. See [`Jumbo.Attributes.AttributeLayout`](Attributes.md#jumboattributesattributelayout).
-- **A `match` arm:** a line starting an arm must be indented exactly once past the line the `match`'s `{` is on, as
-  section 5.2 shows. A later condition in an arm, split over lines, isn't checked, as PER says nothing about it. The
-  original only reports an indent that's too small.
+- **A `match` arm:** a line starting an arm must be indented exactly once past the line the `match`'s `(` is on, as
+  section 5.2 shows, even when a split subject puts the `{` on a continuation line. A later condition in an arm, split
+  over lines, isn't checked, as PER says nothing about it. The original only reports an indent that's too small.
 - **A body's first line:** it must be indented exactly once, past the line its `{` is on, or past the line a `)` before
   the `{` opens on. After a return type, that's the parameter or `use` list's `(`, as the type may be split over lines.
   This includes closures, `case` bodies, and property hooks.

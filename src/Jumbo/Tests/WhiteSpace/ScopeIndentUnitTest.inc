@@ -461,3 +461,28 @@ $a = foo(
     default => 2,
     },
 );
+
+// A match arm after a subject split at an operator or a chain, valid: once past the line with the match's (.
+$a = match ($x
+    + $y) {
+    1 => 2,
+    default => 3,
+};
+$a = match ($x
+    ->y()) {
+    default => 3,
+};
+
+function matchWithSplitSubject(int $x, int $y): int
+{
+    return match ($x
+        + $y) {
+        default => 3,
+    };
+}
+
+// A match arm indented twice after a split subject, once past its opening brace's line.
+$a = match ($x
+    + $y) {
+        default => 3,
+};

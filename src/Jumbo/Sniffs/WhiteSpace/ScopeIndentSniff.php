@@ -971,18 +971,20 @@ class ScopeIndentSniff implements Sniff
                 }
             }
 
-            // Jumbo: a line starting a match arm is indented exactly once past the line the match's opening brace is
-            // on, as section 5.2 shows. Nothing else reports one indented too far. PER says nothing about a later
-            // condition in an arm, split over lines, so that's not checked here. A match inside parentheses, such as a
-            // call's argument, is checked too: only a line directly inside them is exempt, as for a scope opener above.
+            // Jumbo: a line starting a match arm is indented exactly once past the line the match's `(` is on, as
+            // section 5.2 shows. The opening brace's own line can be a continuation line, when the subject is split.
+            // Nothing else reports an arm indented too far. PER says nothing about a later condition in an arm, split
+            // over lines, so that's not checked here. A match inside parentheses, such as a call's argument, is checked
+            // too: only a line directly inside them is exempt, as for a scope opener above.
             if ($checkToken !== null
                 && $exact === false
                 && $this->isDirectlyInParentheses($tokens, $checkToken, $disableExactStack) === false
                 && $this->startsMatchArm($phpcsFile, $checkToken) === true
             ) {
                 $conditions  = $tokens[$checkToken]['conditions'];
-                $opener      = $tokens[array_key_last($conditions)]['scope_opener'];
-                $first       = $this->findFirstCodeOnLine($phpcsFile, $opener);
+                $match       = array_key_last($conditions);
+                $anchor      = ($tokens[$match]['parenthesis_opener'] ?? $tokens[$match]['scope_opener']);
+                $first       = $this->findFirstCodeOnLine($phpcsFile, $anchor);
                 $checkIndent = ($tokens[$first]['column'] - 1 + $this->indent);
                 if (isset($adjustments[$first]) === true) {
                     $checkIndent += $adjustments[$first];

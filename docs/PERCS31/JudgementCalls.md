@@ -2358,9 +2358,21 @@ $result = match ($this->lookup([
 };
 ```
 
+Each arm is indented once past the line with the `match`'s `(`, wherever the subject's split leaves the opening brace.
+So this passes too, with the arms at one level, not two:
+
+```php
+$result = match ($first
+    + $second) {
+    1 => 'one',
+    default => 'other',
+};
+```
+
 **Why:** The rule applies where the spec states it, which is how [Spacing](#spacing) reads it for `foreach`. Nothing else in section
 5.2 rules this layout out. A structure that has the rule, such as `switch`, would put the call on the line after `(`, as
-in [A Condition Split Only Inside a Call](#a-condition-split-only-inside-a-call).
+in [A Condition Split Only Inside a Call](#a-condition-split-only-inside-a-call). The spec's example has its arms one level past the statement, with the closing
+brace level with it, and a body after a split `foreach` is measured the same way.
 
 ---
 

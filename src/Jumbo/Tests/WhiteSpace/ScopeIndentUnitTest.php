@@ -75,6 +75,8 @@ class ScopeIndentUnitTest extends AbstractSniffTestCase
             412 => 1,
             // A match arm in a call indented too little, after the first.
             461 => 1,
+            // A match arm indented twice after a split subject.
+            487 => 1,
         ];
     }
 
