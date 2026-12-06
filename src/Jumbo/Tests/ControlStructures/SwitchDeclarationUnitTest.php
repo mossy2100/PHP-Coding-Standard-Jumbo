@@ -109,6 +109,13 @@ class SwitchDeclarationUnitTest extends AbstractSniffTestCase
             // The closing parenthesis of a split condition, indented too far. Too little, on line 263, is left to
             // Jumbo.WhiteSpace.ScopeIndent.
             258 => 1,
+            // A condition on one line that fits on the case line: a line break after case, before the colon, and
+            // both. It's joined, not wrapped in parentheses.
+            270 => 1,
+            273 => 1,
+            276 => 2,
+            // The same, too long for the case line: wrapped in parentheses.
+            280 => 2,
         ];
     }
 

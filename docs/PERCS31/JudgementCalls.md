@@ -2506,6 +2506,34 @@ same PSR-12 rule this way.
 
 ---
 
+### A One-Line `case` Condition
+
+**Issue:** [Section 5.2](https://www.php-fig.org/per/coding-style/#52-switch-case-match) says:
+
+> If the case condition is sufficiently complex to warrant being multi-line, it MUST be wrapped in parentheses and
+> structured the same way as an `if`/`elseif`/`else` condition.
+
+It doesn't say what "sufficiently complex" is. A condition on one line, with a line break after `case` or before the
+colon, isn't on the `case` line, and isn't multi-line either:
+
+```php
+switch ($size) {
+    case
+        0:
+        run();
+        break;
+}
+```
+
+**Decision:** A condition on one line that fits on the `case` line isn't complex enough to be multi-line. The line
+break is reported, as not one space after `case`, or as white space before the colon, and the fix joins it, as
+`case 0:`. It isn't wrapped in parentheses. A condition too long for the `case` line, or one over several lines, is.
+
+**Why:** The `case` line "MUST consist only of the `case` keyword, a single space, the case condition (an expression),
+and a colon", and this condition fits on it. Wrapping it in parentheses gives three lines where one does.
+
+---
+
 ### A Block in a `case`
 
 **Issue:** [Section 5.2](https://www.php-fig.org/per/coding-style/#52-switch-case-match) says "The `case` body MUST NOT be wrapped in `{}`". A block can also be part of a body, with more

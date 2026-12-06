@@ -539,6 +539,9 @@ keeps the PSR-2 sniff's codes and messages, apart from two renamed for clarity, 
 - A case condition split over lines is wrapped in parentheses, with `):` on a line of its own, level with the `case`.
   The first condition goes on the line after the `(`, and each line is indented at least once past the `case`. A
   condition that spans lines only because a call or array in it does counts. See [Further Indents](JudgementCalls.md#further-indents).
+- A condition on one line that fits on the `case` line isn't split, so it isn't wrapped, as in `case` then `0:` on the
+  next line. The line break after `case`, or before the `:`, is reported, and the fix joins it, as `case 0:`. See
+  [A One-Line `case` Condition](JudgementCalls.md#a-one-line-case-condition).
 - A case's body isn't wrapped in braces. A block followed by more of the body, even just `break`, passes, as section 5.2
   only forbids wrapping the body. See [A Block in a `case`](JudgementCalls.md#a-block-in-a-case).
 
@@ -600,7 +603,8 @@ switch (true) {
 
 **Codes:**
 
-- `SpacingAfterCase`: not one space after `case`.
+- `SpacingAfterCase`: not one space after `case`, including a line break.
+- `SpaceBeforeColonCASE` and `SpaceBeforeColonDEFAULT`: white space before a label's `:`, including a line break.
 - `MissingColon`: a label that ends with `;`, not `:`.
 - `StatementOnLabelLine`: code after a label's `:` on its line. A comment is allowed.
 - `CaseBodyInBraces`: a case's body wrapped in braces.
@@ -615,6 +619,7 @@ switch (true) {
 
 **Settings:**
 
-| Property | Default | Description                              |
-| -------- | ------- | ---------------------------------------- |
-| `indent` | `4`     | The number of spaces in one indent level |
+| Property        | Default | Description                                          |
+| --------------- | ------- | ---------------------------------------------------- |
+| `indent`        | `4`     | The number of spaces in one indent level             |
+| `maxLineLength` | `120`   | The longest line a condition joined to `case` makes  |

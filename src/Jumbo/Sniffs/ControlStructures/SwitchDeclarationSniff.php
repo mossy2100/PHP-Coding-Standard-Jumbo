@@ -33,6 +33,9 @@ use PHP_CodeSniffer\Util\Tokens;
  *   with the `case`, as the example shows. A `):` indented too little is left to Jumbo.WhiteSpace.ScopeIndent. Its
  *   first condition goes on the line after `(`, and each line is indented at least once. The fixes add the parentheses,
  *   move the `)` or the first condition, or indent the line.
+ * - A condition on one line that fits on the `case` line isn't multi-line, though `case` or the colon is on another
+ *   line, as in `case` then `0:`. It isn't wrapped: the SpacingAfterCase and SpaceBeforeColon fixes join it, as
+ *   `case 0:`. The SpacingAfterCase fix removes a line break and its indent in one pass.
  * - Code on a label's line, after its colon, is reported as StatementOnLabelLine. A comment there is allowed. The
  *   original's BodyOnNextLine codes report that, and a blank line after the label too, which section 5.2 doesn't
  *   forbid. The PERCS31 ruleset excludes them, and Jumbo uses them in place of StatementOnLabelLine.
@@ -73,6 +76,11 @@ class SwitchDeclarationSniff implements Sniff
      * The number of spaces code should be indented.
      */
     public int $indent = 4;
+
+    /**
+     * The line length a case condition has to fit within to go on the `case` line.
+     */
+    public int $maxLineLength = 120;
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -129,11 +137,18 @@ class SwitchDeclarationSniff implements Sniff
         ) {
             $error = 'CASE keyword must be followed by a single space';
             if ($phpcsFile->addFixableError($error, $case, self::CODE_SPACING_AFTER_CASE)) {
-                if ($tokens[($case + 1)]['code'] !== T_WHITESPACE) {
-                    $phpcsFile->fixer->addContent($case, ' ');
-                } else {
-                    $phpcsFile->fixer->replaceToken(($case + 1), ' ');
+                // Jumbo: a condition on the next line is joined to the `case` in one pass, unless a comment is first.
+                $next = (int) $phpcsFile->findNext(T_WHITESPACE, ($case + 1), null, true);
+                $isComment = isset(Tokens::COMMENT_TOKENS[$tokens[$next]['code']]);
+                $phpcsFile->fixer->beginChangeset();
+                for ($i = $case + 1; $i < ($isComment ? $case + 2 : $next); $i++) {
+                    if ($tokens[$i]['code'] === T_WHITESPACE) {
+                        $phpcsFile->fixer->replaceToken($i, '');
+                    }
                 }
+
+                $phpcsFile->fixer->addContent($case, ' ');
+                $phpcsFile->fixer->endChangeset();
             }
         }
 
@@ -622,6 +637,16 @@ class SwitchDeclarationSniff implements Sniff
         $isWrapped = $tokens[$first]['code'] === T_OPEN_PARENTHESIS
             && ($tokens[$first]['parenthesis_closer'] ?? null) === $last;
         if (!$isWrapped) {
+            // A condition on one line that fits after `case` isn't complex enough to be multi-line, so it isn't
+            // wrapped. The line break after `case`, or before the colon, is reported and fixed as spacing.
+            $isOnOneLine = $tokens[$first]['line'] === $tokens[$last]['line']
+                && $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($case + 1), $colon) === false;
+            $length = $tokens[$case]['column']
+                + mb_strlen("case {$phpcsFile->getTokensAsString($first, $last - $first + 1)}");
+            if ($isOnOneLine && $length <= $this->maxLineLength) {
+                return;
+            }
+
             $error = 'A multi-line case condition must be wrapped in parentheses';
             $code = self::CODE_MULTI_LINE_CONDITION_PARENTHESES;
             if (!FixerHelper::addFixableErrorIf($phpcsFile, !$hasTrailingComment, $error, $case, $code)) {

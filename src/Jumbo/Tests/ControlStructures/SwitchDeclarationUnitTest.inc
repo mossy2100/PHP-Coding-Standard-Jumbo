@@ -263,3 +263,21 @@ switch (true) {
 ):
         break;
 }
+
+// A condition on one line that fits on the case line isn't multi-line, so it's joined, not wrapped: after a line break,
+// before one, and between two. One too long for the case line is wrapped.
+switch ($a) {
+    case
+        0:
+        break;
+    case 1
+        :
+        break;
+    case
+        2
+        :
+        break;
+    case
+        $someLongConditionNameNumber0 || $someLongConditionNameNumber1 || $someLongConditionNameNumber2 || $someLongConditionNameNumber3 || $someLongConditionNameNumber4:
+        break;
+}

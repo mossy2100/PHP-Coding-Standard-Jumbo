@@ -1206,6 +1206,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A one-line `case` condition on the next line was wrapped in parentheses.** For `case`, a line break, then `0:`,
+  `Jumbo.ControlStructures.SwitchDeclaration` reported `MultiLineConditionParentheses`, and its fix gave `case (`, `0`,
+  and `):` on three lines. A condition on one line that fits on the `case` line is no longer taken for a multi-line
+  one. The line break is still reported, as `SpacingAfterCase` or `SpaceBeforeColonCASE`, and fixed to `case 0:`. The
+  sniff has a new `maxLineLength` setting, default 120, for the fit.
 - **A blank line after a call's `(` was reported twice.** `Jumbo.Functions.FunctionCallLayout` reported it as
   `BlankLine`, and the first argument after it as `FirstArgumentPosition`. PERCS31 and Jumbo now exclude
   `FirstArgumentPosition`, so it's reported once, as a blank line after a declaration's `(` is.
