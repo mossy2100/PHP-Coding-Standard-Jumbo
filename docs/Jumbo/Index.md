@@ -109,6 +109,8 @@ The complete [PERCS31](../PERCS31/Index.md) standard is included, which is built
   camelCase where it's declared. PERCS31 doesn't check it, as PER has no case rule for properties.
 - `Jumbo.NamingConventions.ValidClassName` has `checkImportAlias` set to `true`, so an import's alias, as in
   `use Foo\Bar as Baz;`, must be in PascalCase. PERCS31 doesn't check aliases, as PER has no rule for them.
+- `Jumbo.Files.DeclareStatement` has `requireStrictTypes` set to `true`, so every file must declare
+  `strict_types=1`. PERCS31 doesn't require it, as PER doesn't.
 - `Jumbo.Attributes.AttributeLayout` puts two or more attribute blocks after code, before a closure that doesn't fit on
   one line, in parentheses, each block and the closure on a line of its own (`parenthesiseClosure` set to `true`).
   PERCS31 lets the blocks continue the statement, as PER does.
@@ -138,7 +140,7 @@ PERCS31 sniff runs in Jumbo too. The pages follow the [PERCS31](../PERCS31/Index
 | [PHP](PHP.md)                              | Forbidden and deprecated functions, `eval`, `goto`, `global`, and the case of built-in names    |
 | [Strings](Strings.md)                      | Single quotes unless interpolating, and how variables are interpolated                          |
 | [Testing](Testing.md)                      | PHPUnit test classes, and dedicated assertions                                                  |
-| [Type Hints](TypeHints.md)                 | `declare(strict_types=1)`, and type hints for parameters, properties, and return values         |
+| [Type Hints](TypeHints.md)                 | Type hints for parameters, properties, and return values                                        |
 | [White Space](WhiteSpace.md)               | Blank lines, duplicate spaces, and the space inside parentheses                                 |
 
 ---
