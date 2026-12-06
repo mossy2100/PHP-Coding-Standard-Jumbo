@@ -138,7 +138,7 @@ class SwitchDeclarationSniff implements Sniff
             $type === 'case'
             && ($tokens[($case + 1)]['code'] !== T_WHITESPACE || $tokens[($case + 1)]['content'] !== ' ')
         ) {
-            $error = 'CASE keyword must be followed by a single space';
+            $error = 'The `case` keyword must be followed by a single space';
             if ($phpcsFile->addFixableError($error, $case, self::CODE_SPACING_AFTER_CASE)) {
                 // Jumbo: a condition on the next line is joined to the `case` in one pass, unless a comment is first.
                 $next = (int) $phpcsFile->findNext(T_WHITESPACE, ($case + 1), null, true);
@@ -417,7 +417,7 @@ class SwitchDeclarationSniff implements Sniff
             return;
         }
 
-        $error = 'Terminating statement must be indented to the same level as the CASE body';
+        $error = 'Terminating statement must be indented to the same level as the case body';
         if (!$phpcsFile->addFixableError($error, $terminator, self::CODE_BREAK_INDENT)) {
             return;
         }
