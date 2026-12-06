@@ -482,5 +482,215 @@ class RulesetPropertiesUnitTest extends TestCase
         $this->assertStringContainsString('@return int The doubled value.', $fixed);
     }
 
+    /**
+     * Test that Jumbo allows a function of up to 100 lines of code, where
+     * SlevomatCodingStandard.Functions.FunctionLength's default is 20.
+     */
+    public function testFunctionLengthLimitIs100Lines(): void
+    {
+        $function = static fn(int $lines): string
+            => "<?php\n\nfunction run(): void\n{\n" . str_repeat("    run();\n", $lines) . "}\n";
+        $args
+            = ['-s', '--standard=Jumbo', '--sniffs=SlevomatCodingStandard.Functions.FunctionLength', '--report=emacs'];
+        $under = $this->copyToTempFile(null, $function(100));
+        $over = $this->copyToTempFile(null, $function(101));
+
+        try {
+            $underResult = $this->runTool('phpcs', [...$args, $under]);
+            $overResult = $this->runTool('phpcs', [...$args, $over]);
+        } finally {
+            unlink($under);
+            unlink($over);
+        }
+
+        $this->assertSame(0, $underResult['exitCode'], $underResult['output']);
+        $this->assertStringContainsString('FunctionLength.FunctionLength', $overResult['output']);
+    }
+
+    /**
+     * Test that a name in a docblock counts as a use of its import in Jumbo, and that a fully qualified name there is
+     * reported, from the searchAnnotations property of Jumbo.Namespaces.UnusedUses and
+     * SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly, which is off by default.
+     */
+    public function testAnnotationsAreSearchedForNames(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace Vendor\Package;
+
+            use Vendor\Other\Alpha;
+
+            /**
+             * Run.
+             *
+             * @param Alpha $a The value.
+             * @param \Vendor\Other\Beta $b The other value.
+             */
+            function run(mixed $a, mixed $b): void {}
+
+            PHP;
+        $unused = 'Jumbo.Namespaces.UnusedUses';
+        $reference = 'SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly';
+
+        $this->assertStringContainsString('UnusedUses.UnusedUse', $this->runSniff($unused, $source, false));
+        $this->assertSame('', $this->runSniff($unused, $source, true));
+        $this->assertSame('', $this->runSniff($reference, $source, false));
+        $this->assertStringContainsString(':13:', $this->runSniff($reference, $source, true));
+    }
+
+    /**
+     * Test that Jumbo wants a blank line between two enum cases, and between two properties, with no comment, from the
+     * minLinesCountBeforeWithoutComment property of Jumbo.Classes.EnumCaseSpacing and Jumbo.Classes.PropertySpacing,
+     * which is 0 by default.
+     */
+    public function testEnumCasesAndPropertiesNeedABlankLineBetweenThem(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            enum Suit
+            {
+                case Hearts;
+                case Spades;
+            }
+
+            final class Point
+            {
+                public int $x = 0;
+                public int $y = 0;
+            }
+
+            PHP;
+
+        foreach (
+            ['Jumbo.Classes.EnumCaseSpacing' => ':7:', 'Jumbo.Classes.PropertySpacing' => ':13:']
+            as $sniff => $line
+        ) {
+            $this->assertSame('', $this->runSniff($sniff, $source, false));
+            $this->assertStringContainsString($line, $this->runSniff($sniff, $source, true));
+        }
+    }
+
+    /**
+     * Test that Jumbo leaves where a match arm's lines break to Jumbo.Formatting.ExpressionFormat: the
+     * ShouldBeSingleLine and ArrowNotOnOwnLine codes of Jumbo.ControlStructures.MatchArmWrapIndent, which it reports by
+     * default, are excluded.
+     */
+    public function testMatchArmLineBreaksAreExpressionFormats(): void
+    {
+        $long = str_repeat('a', 60);
+        $source
+            = "<?php\n\n\$a = match (\$b) {\n    1,\n    2 => 'two',\n    '{$long}1',\n    '{$long}2' => 'long',\n};\n";
+        $sniff = 'Jumbo.ControlStructures.MatchArmWrapIndent';
+        $default = $this->runSniff($sniff, $source, false);
+
+        $this->assertStringContainsString('MatchArmWrapIndent.ShouldBeSingleLine', $default);
+        $this->assertStringContainsString('MatchArmWrapIndent.ArrowNotOnOwnLine', $default);
+        $this->assertSame('', $this->runSniff($sniff, $source, true));
+    }
+
+    /**
+     * Test that Jumbo wants a declaration's attributes in alphabetical order, from the orderAlphabetically property of
+     * SlevomatCodingStandard.Attributes.AttributesOrder.
+     */
+    public function testAttributesAreOrderedAlphabetically(): void
+    {
+        $sniff = 'SlevomatCodingStandard.Attributes.AttributesOrder';
+        $ordered = "<?php\n\n#[Alpha]\n#[Zebra]\nfunction run(): void {}\n";
+        $unordered = "<?php\n\n#[Zebra]\n#[Alpha]\nfunction run(): void {}\n";
+
+        $this->assertSame('', $this->runSniff($sniff, $ordered, true));
+        $this->assertStringContainsString('AttributesOrder.IncorrectOrder', $this->runSniff($sniff, $unordered, true));
+    }
+
+    /**
+     * Test that the space after a docblock's star is Jumbo.Commenting.DocBlock's in Jumbo: the SpaceAfterStar code of
+     * Squiz.Commenting.DocCommentAlignment, which it reports by default, is excluded.
+     */
+    public function testSpaceAfterDocBlockStarIsDocBlocks(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            /**
+             * Run.
+             *
+             *  @param int $a The value.
+             */
+            function run(int $a): void {}
+
+            PHP;
+        $sniff = 'Squiz.Commenting.DocCommentAlignment';
+        $file = $this->copyToTempFile(null, $source);
+
+        try {
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertStringContainsString(
+            'DocCommentAlignment.SpaceAfterStar',
+            $this->runSniff($sniff, $source, false),
+        );
+        $this->assertSame('', $this->runSniff($sniff, $source, true));
+        $this->assertStringContainsString('Jumbo.Commenting.DocBlock.StarSpacing', $result['output']);
+    }
+
+    /**
+     * Test that T|null written for ?T is an error in Jumbo, where it's a warning in PERCS31, from the type Jumbo's
+     * ruleset sets on the ShortNullable code of Jumbo.TypeHints.CompoundType.
+     */
+    public function testShortNullableIsAnErrorInJumbo(): void
+    {
+        $file = $this->copyToTempFile(null, "<?php\n\nfunction run(int|null \$a): void {}\n");
+        $args = ['-s', '--sniffs=Jumbo.TypeHints.CompoundType', '--report=emacs', $file];
+
+        try {
+            $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', ...$args]);
+            $percs31 = $this->runTool('phpcs', ['--standard=PERCS31', ...$args]);
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertMatchesRegularExpression('/ error - .*CompoundType\.ShortNullable/', $jumbo['output']);
+        $this->assertMatchesRegularExpression('/ warning - .*CompoundType\.ShortNullable/', $percs31['output']);
+    }
+
     #endregion
+
+    /**
+     * Run one sniff over a source, as Jumbo sets it or at its defaults, and return what it reports.
+     *
+     * @param string $sniff The sniff's name.
+     * @param string $source The source to check.
+     * @param bool $inJumbo True to run the sniff as Jumbo's ruleset sets it, false for its defaults.
+     * @return string The messages, one per line, in the emacs report's format, or '' if there are none.
+     */
+    private function runSniff(string $sniff, string $source, bool $inJumbo): string
+    {
+        $file = $this->copyToTempFile(null, $source);
+        $ruleset = $this->copyToTempFile(
+            null,
+            "<?xml version=\"1.0\"?>\n<ruleset name=\"OneSniff\">\n    <rule ref=\"{$sniff}\"/>\n</ruleset>\n",
+            '.xml',
+        );
+        $standard = $inJumbo ? ['--standard=Jumbo', "--sniffs={$sniff}"] : ["--standard={$ruleset}"];
+
+        try {
+            $result = $this->runTool('phpcs', ['-s', '--report=emacs', ...$standard, $file]);
+        } finally {
+            unlink($file);
+            unlink($ruleset);
+        }
+
+        return trim($result['output']);
+    }
 }
