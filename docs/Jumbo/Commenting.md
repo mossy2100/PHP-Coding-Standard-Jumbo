@@ -861,7 +861,7 @@ it's renamed.
 - **A `@return` variable** is removed when the rest of the description is empty or starts with a capital, so reads as
   a sentence.
 - **A tag isn't required,** and one that only repeats the native type is removed by the `UselessAnnotation` codes of
-  `Jumbo.TypeHints.ParameterTypeHint` and `SlevomatCodingStandard.TypeHints.ReturnTypeHint`.
+  `Jumbo.TypeHints.ParameterTypeHint` and `Jumbo.TypeHints.ReturnTypeHint`.
 
 ### `@var`
 

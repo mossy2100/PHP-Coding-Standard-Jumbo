@@ -299,6 +299,74 @@ class RulesetUnitTest extends TestCase
         $this->assertFixedTo($expected, $source);
     }
 
+    /**
+     * Test that phpcbf fixes the name of a constructor or destructor that isn't in lower case, and doesn't give it a
+     * void return type, which is a fatal error, though it gives one to a method that needs it.
+     */
+    public function testMiscasedConstructorGetsNoReturnType(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace Vendor\Package;
+
+            /**
+             * A thing.
+             */
+            class Thing
+            {
+                /**
+                 * Constructor.
+                 */
+                public function __Construct() {}
+
+                /**
+                 * Destructor.
+                 */
+                public function __DESTRUCT() {}
+
+                /**
+                 * Run.
+                 */
+                public function run() {}
+            }
+
+            PHP;
+        $expected = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace Vendor\Package;
+
+            /**
+             * A thing.
+             */
+            class Thing
+            {
+                /**
+                 * Constructor.
+                 */
+                public function __construct() {}
+
+                /**
+                 * Destructor.
+                 */
+                public function __destruct() {}
+
+                /**
+                 * Run.
+                 */
+                public function run(): void {}
+            }
+
+            PHP;
+
+        $this->assertFixedTo($expected, $source);
+    }
+
     #endregion
 
     #region PERCS31 rules in Jumbo tests.

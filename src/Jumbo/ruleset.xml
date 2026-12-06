@@ -149,7 +149,9 @@
     </rule>
     <rule ref="SlevomatCodingStandard.TypeHints.NullableTypeForNullDefaultValue"/>
     <rule ref="SlevomatCodingStandard.TypeHints.PropertyTypeHint"/>
-    <rule ref="SlevomatCodingStandard.TypeHints.ReturnTypeHint"/>
+    <!-- The Jumbo version of ReturnTypeHint, which waits while a constructor's or destructor's name is miscased, as the
+         parent then adds a void return type, which is a fatal error (Slevomat bug) -->
+    <rule ref="Jumbo.TypeHints.ReturnTypeHint"/>
     <rule ref="SlevomatCodingStandard.TypeHints.ClassConstantTypeHint"/>
 
     <!-- Docblock types: array<int>, not int[] -->

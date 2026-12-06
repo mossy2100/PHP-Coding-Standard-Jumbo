@@ -169,57 +169,6 @@ that added it, going by phpcs's `php_version`.
 
 ---
 
-## SlevomatCodingStandard.TypeHints.ReturnTypeHint
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Fixable:** partly: a native type that a `@return` gives, a less specific one, and a useless annotation
-
-Requires a native return type on a function or method, a doc type for what's in a returned array or other iterable,
-and removes a `@return` that only repeats the native type, with no description.
-
-**Good:**
-
-```php
-/**
- * Returns the IDs.
- *
- * @return list<int>
- */
-function ids(): array
-{
-    return [];
-}
-```
-
-**Bad:**
-
-```php
-function ids()
-{
-    return [];
-}
-```
-
-**Codes:**
-
-- `MissingAnyTypeHint`: a function with no return type at all.
-- `MissingNativeTypeHint`: a function with a doc return type that could be native.
-- `LessSpecificNativeTypeHint`: a native type less specific than the doc type, as `object` for a class.
-- `MissingTraversableTypeHintSpecification`: an iterable return type with no doc type saying what's in it.
-- `UselessAnnotation`: a `@return` that only repeats the native type.
-- `UselessSuppress`: a `@phpcsSuppress` for a code that isn't reported.
-
-**Settings:**
-
-The `enable*` properties, such as `enableNeverTypeHint`, are unset by default, which turns each on from the PHP version
-that added it, going by phpcs's `php_version`.
-
-| Property               | Default | Description                                             |
-| ---------------------- | ------- | ------------------------------------------------------- |
-| `traversableTypeHints` | `[]`    | More classes that need a doc type saying what's in them |
-
----
-
 ## SlevomatCodingStandard.TypeHints.ReturnTypeHintSpacing
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -309,3 +258,63 @@ function total($prices): int
 - `UselessAnnotation`: a `@param` that only repeats the native type.
 - `UselessSuppress`: a `@phpcsSuppress` for a code that isn't reported.
 
+---
+
+## Jumbo.TypeHints.ReturnTypeHint
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.TypeHints.ReturnTypeHint`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Fixable:** partly: a native type that a `@return` gives, a less specific one, and a useless annotation
+
+Requires a native return type on a function or method, a doc type for what's in a returned array or other iterable,
+and removes a `@return` that only repeats the native type, with no description.
+
+The parent knows that `__construct`, `__destruct`, and `__clone` take no `void` return type, but it compares the name
+as it's written. PHP's method names aren't case-sensitive, so `__Construct()` is a constructor too. The parent's fix
+gives it `: void`, which is a fatal error. The subclass skips such a method.
+[`Jumbo.PHP.BuiltInNameCase`](PHP.md#jumbophpbuiltinnamecase) fixes the name, and on phpcbf's next pass the parent
+reads it correctly. Everything else is left to the parent, and the subclass can go once Slevomat compares the name in
+lower case.
+
+**Good:**
+
+```php
+/**
+ * Returns the IDs.
+ *
+ * @return list<int>
+ */
+function ids(): array
+{
+    return [];
+}
+```
+
+**Bad:**
+
+```php
+function ids()
+{
+    return [];
+}
+```
+
+**Codes:**
+
+- `MissingAnyTypeHint`: a function with no return type at all.
+- `MissingNativeTypeHint`: a function with a doc return type that could be native, or a closure with no `void`.
+- `SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint`: a function or method with no `void`. The
+  parent reports this one under its own full name, so that's the name to use for it in a ruleset or a `phpcs:ignore`.
+- `LessSpecificNativeTypeHint`: a native type less specific than the doc type, as `object` for a class.
+- `MissingTraversableTypeHintSpecification`: an iterable return type with no doc type saying what's in it.
+- `UselessAnnotation`: a `@return` that only repeats the native type.
+- `UselessSuppress`: a `@phpcsSuppress` for a code that isn't reported.
+
+**Settings:**
+
+The `enable*` properties, such as `enableNeverTypeHint`, are unset by default, which turns each on from the PHP version
+that added it, going by phpcs's `php_version`.
+
+| Property               | Default | Description                                             |
+| ---------------------- | ------- | ------------------------------------------------------- |
+| `traversableTypeHints` | `[]`    | More classes that need a doc type saying what's in them |

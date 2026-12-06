@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.TypeHints.ReturnTypeHint` (breaking).** Replaces the Slevomat sniff of the same name, whose fix gave a
+  constructor or destructor a `void` return type when its name wasn't in lower case, as in `__Construct()`. That's a
+  fatal error. It skips such a method, whose name `Jumbo.PHP.BuiltInNameCase` fixes, and checks everything else as
+  before. Its codes now start with `Jumbo.TypeHints.ReturnTypeHint`, apart from a missing `void` on a function or
+  method, which the parent reports as `SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint`.
 - **Long docblock lines wrapped, and broken text refilled, in Jumbo (breaking).** `Jumbo.Commenting.DocBlock` has three
   new codes, all fixable:
   - `TooLongForOneLine`, a warning: a docblock on one line too long for `maxLineLength` goes over three lines.
