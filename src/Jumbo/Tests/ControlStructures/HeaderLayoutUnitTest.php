@@ -19,13 +19,8 @@ class HeaderLayoutUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(string $testFile = ''): array
     {
-        if ($testFile === 'HeaderLayoutUnitTest.2.inc') {
-            // With the indent set to 2: a header too long for 40 characters, split with its condition indented 2.
-            return [8 => 1];
-        }
-
         // HeaderLayoutUnitTest.1.inc is a live-coding case with an unclosed header, which must produce no
-        // errors.
+        // errors. HeaderLayoutUnitTest.2.inc only has a header that's too long, which is a warning.
         if ($testFile !== 'HeaderLayoutUnitTest.inc') {
             return [];
         }
@@ -48,6 +43,31 @@ class HeaderLayoutUnitTest extends AbstractSniffTestCase
             85 => 1,
             92 => 1,
             100 => 1,
+            // catch: split but fits, twice.
+            140 => 1,
+            144 => 1,
+        ];
+    }
+
+    /**
+     * Returns the lines where warnings should occur: a header too long for one line, as the line length is a soft
+     * limit.
+     *
+     * @param string $testFile The name of the test input file.
+     * @return array<int, int> Line number => warning count.
+     */
+    protected function getWarningList(string $testFile = ''): array
+    {
+        if ($testFile === 'HeaderLayoutUnitTest.2.inc') {
+            // With the indent set to 2: a header too long for 40 characters, split with its condition indented 2.
+            return [8 => 1];
+        }
+
+        if ($testFile !== 'HeaderLayoutUnitTest.inc') {
+            return [];
+        }
+
+        return [
             // Too long for one line, so split.
             105 => 1,
             107 => 1,
@@ -56,22 +76,10 @@ class HeaderLayoutUnitTest extends AbstractSniffTestCase
             119 => 1,
             123 => 1,
             128 => 1,
-            // catch: split but fits, twice, then too long, with a variable, with one type, and with none.
-            140 => 1,
-            144 => 1,
+            // catch: too long, with a variable, with one type, and with none.
             149 => 1,
             151 => 1,
             153 => 1,
         ];
-    }
-
-    /**
-     * Returns the lines where warnings should occur.
-     *
-     * @return array<int, int> Line number => warning count.
-     */
-    protected function getWarningList(): array
-    {
-        return [];
     }
 }

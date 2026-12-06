@@ -785,6 +785,52 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
+     * Test that a line over 120 characters that can be split is a warning in Jumbo, not an error, for an expression, a
+     * control structure's header and a function's signature, as PER Coding Style 3.1, section 2.3, says "There MUST NOT
+     * be a hard limit on line length". PERCS31 only warns about the line's length. phpcbf still splits each one.
+     */
+    public function testLineThatCanBeSplitIsAWarningInJumbo(): void
+    {
+        $name = '$' . str_repeat('a', 110);
+        $source = <<<TEXT
+            <?php
+
+            declare(strict_types=1);
+
+            \$sum = \$b + \$c + \$d + {$name};
+
+            while (\$b < {$name}) {
+                run(\$b, \$b);
+            }
+
+            function run(int \$b, int {$name}): void {}
+
+            TEXT;
+        $file = $this->copyToTempFile(null, $source);
+        $args = ['-s', '--report=emacs', self::EXCLUDE_CLASS_FILE_NAME_AND_DOCBLOCK, $file];
+
+        try {
+            $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', ...$args])['output'];
+            $percs31 = $this->runTool('phpcs', ['--standard=PERCS31', ...$args])['output'];
+            $this->runTool('phpcbf', ['--standard=Jumbo', self::EXCLUDE_CLASS_FILE_NAME_AND_DOCBLOCK, $file]);
+            $fixed = (string) file_get_contents($file);
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertMatchesRegularExpression('/:5:\d+: warning - .*ExpressionFormat\.TooLong/', $jumbo);
+        $this->assertMatchesRegularExpression('/:7:\d+: warning - .*HeaderLayout\.ShouldBeMultiLine/', $jumbo);
+        $this->assertMatchesRegularExpression(
+            '/:11:\d+: warning - .*FunctionSignatureLayout\.ShouldBeMultiLine/',
+            $jumbo,
+        );
+        $this->assertStringNotContainsString(' error - ', $jumbo);
+        $this->assertStringNotContainsString(' error - ', $percs31);
+        $this->assertSame(3, substr_count($percs31, 'LineLength.MaxExceeded'), $percs31);
+        $this->assertLessThanOrEqual(120, max(array_map(strlen(...), explode("\n", $fixed))), $fixed);
+    }
+
+    /**
      * Test that Jumbo hides an UPPER_CASE enum constant's warning by default, and shows it at severity 4.
      */
     public function testEnumConstantCaseWarningNeedsWarningSeverity4InJumbo(): void

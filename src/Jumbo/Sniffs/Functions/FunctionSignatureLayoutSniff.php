@@ -105,7 +105,8 @@ class FunctionSignatureLayoutSniff implements Sniff
     }
 
     /**
-     * Check a signature on one line, and split it if it's too long.
+     * Check a signature on one line, and split it if it's too long. It's reported as a warning, as the line length is a
+     * soft limit.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the function, closure or arrow function keyword.
@@ -118,7 +119,7 @@ class FunctionSignatureLayoutSniff implements Sniff
             return;
         }
 
-        $error = "A function signature that doesn't fit within %s characters must be split over lines, one item per "
+        $warning = "A function signature that doesn't fit within %s characters must be split over lines, one item per "
             . 'line.';
         $data = [$this->maxLineLength];
 
@@ -126,13 +127,13 @@ class FunctionSignatureLayoutSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         for ($i = $opener; $i <= $end; $i++) {
             if (isset(Tokens::COMMENT_TOKENS[$tokens[$i]['code']]) || $tokens[$i]['code'] === T_OPEN_CURLY_BRACKET) {
-                $phpcsFile->addError($error, $stackPtr, self::CODE_SHOULD_BE_MULTI_LINE, $data);
+                $phpcsFile->addWarning($warning, $stackPtr, self::CODE_SHOULD_BE_MULTI_LINE, $data);
 
                 return;
             }
         }
 
-        if (!$phpcsFile->addFixableError($error, $stackPtr, self::CODE_SHOULD_BE_MULTI_LINE, $data)) {
+        if (!$phpcsFile->addFixableWarning($warning, $stackPtr, self::CODE_SHOULD_BE_MULTI_LINE, $data)) {
             return;
         }
 

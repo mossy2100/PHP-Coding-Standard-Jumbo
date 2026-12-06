@@ -350,7 +350,7 @@ if (is_int($caseCloser) && $caseCloser < $endOfScope && in_array($tokens[$caseCl
 **Codes:**
 
 - `ShouldBeSingleLine`: a split header that fits on one line.
-- `ShouldBeMultiLine`: a header on one line that's too long.
+- `ShouldBeMultiLine`: a warning for a header on one line that's too long, as the line length is a soft limit.
 
 **Settings:**
 

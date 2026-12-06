@@ -19,16 +19,9 @@ class FunctionSignatureLayoutUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(string $testFile = ''): array
     {
-        if ($testFile === 'FunctionSignatureLayoutUnitTest.2.inc') {
-            // At a line length of 40: a function, an abstract method, an interface method, an arrow function, items
-            // with commas in them, six closures, then a comment and a promoted property's hook, not fixed.
-            return [21 => 1, 27 => 1, 31 => 1, 33 => 1, 34 => 1]
-                + [39 => 1, 42 => 1, 45 => 1, 48 => 1, 51 => 1, 54 => 1] + [59 => 1, 65 => 1];
-        }
-
-        if ($testFile === 'FunctionSignatureLayoutUnitTest.3.inc') {
-            // With the indent set to 2: a method split with its items indented 2.
-            return [8 => 1];
+        // The other two files only have signatures that are too long, which are warnings.
+        if ($testFile !== 'FunctionSignatureLayoutUnitTest.inc') {
+            return [];
         }
 
         return [
@@ -49,12 +42,26 @@ class FunctionSignatureLayoutUnitTest extends AbstractSniffTestCase
     }
 
     /**
-     * Returns the lines where warnings should occur.
+     * Returns the lines where warnings should occur: a signature too long for one line, as the line length is a soft
+     * limit.
      *
+     * @param string $testFile The name of the test input file.
      * @return array<int, int> Line number => warning count.
      */
-    protected function getWarningList(): array
+    protected function getWarningList(string $testFile = ''): array
     {
+        if ($testFile === 'FunctionSignatureLayoutUnitTest.2.inc') {
+            // At a line length of 40: a function, an abstract method, an interface method, an arrow function, items
+            // with commas in them, six closures, then a comment and a promoted property's hook, not fixed.
+            return [21 => 1, 27 => 1, 31 => 1, 33 => 1, 34 => 1]
+                + [39 => 1, 42 => 1, 45 => 1, 48 => 1, 51 => 1, 54 => 1] + [59 => 1, 65 => 1];
+        }
+
+        if ($testFile === 'FunctionSignatureLayoutUnitTest.3.inc') {
+            // With the indent set to 2: a method split with its items indented 2.
+            return [8 => 1];
+        }
+
         return [];
     }
 }

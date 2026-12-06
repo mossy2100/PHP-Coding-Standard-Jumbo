@@ -95,7 +95,8 @@ class HeaderLayoutSniff implements Sniff
     }
 
     /**
-     * Report a header on one line that's too long for the line length, and fix it by splitting it.
+     * Report a header on one line that's too long for the line length, and fix it by splitting it. It's a warning, as
+     * the line length is a soft limit.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the keyword.
@@ -110,7 +111,7 @@ class HeaderLayoutSniff implements Sniff
             return;
         }
 
-        $fix = $phpcsFile->addFixableError(
+        $fix = $phpcsFile->addFixableWarning(
             'The %s header is too long for %s characters, so it must be split over lines.',
             $stackPtr,
             self::CODE_SHOULD_BE_MULTI_LINE,

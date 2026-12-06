@@ -880,6 +880,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **A line that can be split is a warning in Jumbo, not an error (breaking).**
+  `Jumbo.Formatting.ExpressionFormat.TooLong`, `Jumbo.ControlStructures.HeaderLayout.ShouldBeMultiLine`, and
+  `Jumbo.Functions.FunctionSignatureLayout.ShouldBeMultiLine` reported an expression, a header, or a signature over 120
+  characters as an error, though PER says "There MUST NOT be a hard limit on line length". Each is now a warning, and
+  `phpcbf` still splits the line.
 - **Four `SwitchDeclaration` codes are in PascalCase (breaking).** `SpaceBeforeColonCASE`, `SpaceBeforeColonDEFAULT`,
   `BodyOnNextLineCASE`, and `BodyOnNextLineDEFAULT` are now `SpaceBeforeColonCase`, `SpaceBeforeColonDefault`,
   `BodyOnNextLineCase`, and `BodyOnNextLineDefault`, and their messages name the keyword in lower case. Change any

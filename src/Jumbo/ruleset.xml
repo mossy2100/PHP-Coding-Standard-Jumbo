@@ -432,13 +432,25 @@
 
     <!-- An expression on one line if it fits, otherwise split only before its loosest operators, and string
          expressions as the fewest strings, as errors. PER allows a split before any operator, so PERCS31 only warns
-         about an expression on one line that's too long (strict set to true). -->
+         about an expression on one line that's too long (strict set to true). That one, TooLong, stays a warning here
+         too, as PER's line length is a soft limit, so each other code is made an error by name. -->
     <rule ref="Jumbo.Formatting.ExpressionFormat">
-        <type>error</type>
         <properties>
             <property name="reflowStringExpressions" value="true"/>
             <property name="strict" value="true"/>
         </properties>
+    </rule>
+    <rule ref="Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine">
+        <type>error</type>
+    </rule>
+    <rule ref="Jumbo.Formatting.ExpressionFormat.IncorrectSplit">
+        <type>error</type>
+    </rule>
+    <rule ref="Jumbo.Formatting.ExpressionFormat.IncorrectStringFormat">
+        <type>error</type>
+    </rule>
+    <rule ref="Jumbo.Formatting.ExpressionFormat.UseHeredoc">
+        <type>error</type>
     </rule>
 
     <!-- A split statement or class header on one line if it fits. PER allows the split. -->

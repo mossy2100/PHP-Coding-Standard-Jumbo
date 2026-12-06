@@ -247,7 +247,7 @@ $format = static function (string $messageTemplate, array $replacementValues, bo
 **Codes:**
 
 - `ShouldBeSingleLine`: a split signature that fits on one line.
-- `ShouldBeMultiLine`: a signature on one line that's too long.
+- `ShouldBeMultiLine`: a warning for a signature on one line that's too long, as the line length is a soft limit.
 
 **Settings:**
 

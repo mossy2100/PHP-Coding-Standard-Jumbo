@@ -251,7 +251,7 @@ Lays out an expression over lines, split only before its loosest operators. It w
   warnings, as the line length is soft.
 - **`strict`:** the one layout below is required: on one line if it fits, otherwise split only before its loosest
   operators. Without it, an expression can be split anywhere, even inside a group while the operators around the group
-  stay on one line. [Jumbo](../Jumbo/Index.md#percs31) turns it on, and makes the reports errors.
+  stay on one line. [Jumbo](../Jumbo/Index.md#percs31) turns it on, and makes the reports errors, apart from `TooLong`.
 
 Splitting before the loosest operators first is a judgement call that never gives a layout PER forbids.
 
