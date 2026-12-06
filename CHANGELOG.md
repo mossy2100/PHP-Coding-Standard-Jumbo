@@ -1210,6 +1210,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A comment after `case` gave a badly laid out fix.** For `case // Why.` with the condition on the next line,
+  `Jumbo.ControlStructures.SwitchDeclaration` added parentheses after the comment, and `Jumbo.WhiteSpace.ScopeIndent`
+  indented the body twice. `MultiLineConditionParentheses` now has no fix when a comment is between `case` and the
+  condition, and a case's body is indented once past the `case`, not past the line its colon is on.
 - **A blank line after a comment on the opening bracket's line passed.** After `foo( // Why.`, a blank line before the
   first argument wasn't reported, though one straight after `foo(` was. The same went for a parameter list, a closure's
   `use` list, and an array. `Jumbo.Functions.FunctionCallLayout`, `Jumbo.Functions.MultiLineFunctionDeclaration`, and

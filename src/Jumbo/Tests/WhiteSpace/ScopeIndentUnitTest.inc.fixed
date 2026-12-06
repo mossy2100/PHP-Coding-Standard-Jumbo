@@ -486,3 +486,16 @@ $a = match ($x
     + $y) {
     default => 3,
 };
+
+// A case body after a condition split with no parentheses is indented once past the case, not past the colon's line:
+// right, then too far.
+switch ($a) {
+    case $b
+        && $c:
+        run();
+        break;
+    case // Why.
+        4:
+        run();
+        break;
+}

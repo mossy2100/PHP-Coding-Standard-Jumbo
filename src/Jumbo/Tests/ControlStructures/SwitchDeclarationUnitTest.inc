@@ -281,3 +281,14 @@ switch ($a) {
         $someLongConditionNameNumber0 || $someLongConditionNameNumber1 || $someLongConditionNameNumber2 || $someLongConditionNameNumber3 || $someLongConditionNameNumber4:
         break;
 }
+
+// A comment between case and its condition: not fixable, as it would be left before the parenthesis, on the case line.
+switch ($a) {
+    case // Why.
+        4:
+        break;
+    case /* Why. */
+        $b
+        && $c:
+        break;
+}

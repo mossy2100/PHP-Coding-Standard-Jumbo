@@ -529,7 +529,8 @@ $label = match ($code) {
 
 - **From:** Jumbo, a fork of `PSR2.ControlStructures.SwitchDeclaration`, from PHP_CodeSniffer 4.0.4
 - **PER-CS:** [5.2 `switch`, `case`, `match`](https://www.php-fig.org/per/coding-style/#52-switch-case-match)
-- **Fixable:** yes, apart from a `default` that falls through, or with a comment in the way
+- **Fixable:** yes, apart from a `default` that falls through, or with a comment in the way, as in `case // Why.` with
+  the condition on the next line
 
 Checks `switch` statements: the `case` and `default` labels, their bodies, and the statement that ends each one. It
 keeps the PSR-2 sniff's codes and messages, apart from two renamed for clarity, and adds these rules from section 5.2:

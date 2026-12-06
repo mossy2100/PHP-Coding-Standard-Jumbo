@@ -32,7 +32,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * - A multi-line case condition MUST be wrapped in parentheses, and MUST end with a line containing only `):`, level
  *   with the `case`, as the example shows. A `):` indented too little is left to Jumbo.WhiteSpace.ScopeIndent. Its
  *   first condition goes on the line after `(`, and each line is indented at least once. The fixes add the parentheses,
- *   move the `)` or the first condition, or indent the line.
+ *   move the `)` or the first condition, or indent the line. A comment between `case` and the condition, or between the
+ *   condition and the colon, would end up outside the parentheses, so the missing parentheses then have no fix.
  * - A condition on one line that fits on the `case` line isn't multi-line, though `case` or the colon is on another
  *   line, as in `case` then `0:`. It isn't wrapped: the SpacingAfterCase and SpaceBeforeColon fixes join it, as
  *   `case 0:`. The SpacingAfterCase fix removes a line break and its indent in one pass.
@@ -649,9 +650,13 @@ class SwitchDeclarationSniff implements Sniff
                 return;
             }
 
+            // A comment between `case` and the condition would end up before the `(`, on the `case` line, so there's
+            // no fix.
+            $hasLeadingComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($case + 1), $first) !== false;
+            $isFixable = !$hasLeadingComment && !$hasTrailingComment;
             $error = 'A multi-line case condition must be wrapped in parentheses';
             $code = self::CODE_MULTI_LINE_CONDITION_PARENTHESES;
-            if (!FixerHelper::addFixableErrorIf($phpcsFile, !$hasTrailingComment, $error, $case, $code)) {
+            if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $case, $code)) {
                 return;
             }
 

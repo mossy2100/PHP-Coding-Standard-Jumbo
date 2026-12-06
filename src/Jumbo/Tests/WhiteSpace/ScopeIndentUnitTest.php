@@ -77,6 +77,8 @@ class ScopeIndentUnitTest extends AbstractSniffTestCase
             461 => 1,
             // A match arm indented twice after a split subject.
             487 => 1,
+            // A case body indented once past the colon's line, after a condition split with no parentheses.
+            499 => 1,
         ];
     }
 

@@ -1001,7 +1001,15 @@ class ScopeIndentSniff implements Sniff
             ) {
                 $anchor = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($checkToken - 1), null, true);
                 $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($anchor - 1), null, true);
-                if ($tokens[$before]['code'] === T_CLOSE_PARENTHESIS) {
+                $label  = ($tokens[$anchor]['scope_condition'] ?? null);
+                if ($tokens[$anchor]['code'] === T_COLON
+                    && $label !== null
+                    && in_array($tokens[$label]['code'], [T_CASE, T_DEFAULT], true) === true
+                ) {
+                    // A case condition may be split over lines, with or without parentheses, so the colon's own line
+                    // can be a continuation line. Measure from the `case`.
+                    $anchor = $label;
+                } else if ($tokens[$before]['code'] === T_CLOSE_PARENTHESIS) {
                     $anchor = $tokens[$before]['parenthesis_opener'];
                 } else {
                     // A return type is between the `)` and the brace, and it may be split over lines, so the brace's

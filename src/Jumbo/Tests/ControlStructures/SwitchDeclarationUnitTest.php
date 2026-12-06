@@ -116,6 +116,9 @@ class SwitchDeclarationUnitTest extends AbstractSniffTestCase
             276 => 2,
             // The same, too long for the case line: wrapped in parentheses.
             280 => 2,
+            // A comment between case and its condition, on one line and on two: not fixable.
+            287 => 1,
+            290 => 1,
         ];
     }
 
