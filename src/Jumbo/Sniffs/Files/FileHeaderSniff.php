@@ -63,9 +63,10 @@ use PHPCSUtils\Utils\UseStatements;
  * of the file". This sniff reports one as ImportAfterCode, but not in a file with more than one namespace, where each
  * namespace has its own imports. It isn't fixed, as moving an import can change what a name resolves to.
  *
- * A file that starts with `<?php declare(strict_types=1) ?>` may carry its header on in the next PHP block, when no
- * markup or `<?=` block comes before it. Then an import after that block's header is reported, as in any PHP file.
- * Otherwise, an import after the first markup or `<?=` block is.
+ * A file that starts with `<?php declare(strict_types=1) ?>` has the rest of its header in the next PHP block, when no
+ * markup or `<?=` block comes before it. That block's header is checked as a PHP file's is, for its order and its blank
+ * lines, with the first line left out, and an import after it is reported. A block with only code has no header.
+ * Otherwise, an import after the first markup or `<?=` block is reported.
  */
 class FileHeaderSniff extends Psr12Sniff
 {
@@ -96,13 +97,20 @@ class FileHeaderSniff extends Psr12Sniff
             return $phpcsFile->numTokens;
         }
 
-        // The header may carry on in the next PHP block, if no markup or `<?=` block comes first. Then an import after
-        // that block's header is past it. Otherwise, an import after the markup or the `<?=` is.
+        // The header carries on in the next PHP block, if no markup or `<?=` block comes first. Then its blocks are
+        // checked as a PHP file's are, and an import after them is past the header. Otherwise, an import after the
+        // markup or the `<?=` is.
         if (FileHeaderHelper::hasInlineDeclare($phpcsFile)) {
             $output = self::findOutput($phpcsFile, $stackPtr);
             $nextTag = $phpcsFile->findNext(T_OPEN_TAG, ($stackPtr + 1));
             if ($nextTag !== false && ($output === null || $nextTag < $output)) {
                 $this->checkImportsAfterCode($phpcsFile, $nextTag);
+
+                // A block with only code has no header, and a tag that shares its line has no blank line after it.
+                $headerLines = $this->getHeaderLines($phpcsFile, $nextTag);
+                if (count($headerLines) > 1 && !FileHeaderHelper::tagSharesLine($phpcsFile, $nextTag)) {
+                    $this->processHeaderLines($phpcsFile, $headerLines);
+                }
             } elseif ($output !== null) {
                 $this->checkImportsAfterCode($phpcsFile, $stackPtr, false, $output);
             }

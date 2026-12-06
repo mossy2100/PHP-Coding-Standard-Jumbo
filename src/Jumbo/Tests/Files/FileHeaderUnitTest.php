@@ -64,6 +64,22 @@ class FileHeaderUnitTest extends AbstractSniffTestCase
             return $inLaterBlock[$testFile];
         }
 
+        $inNextBlock = [
+            // A declare statement before the file docblock, and a function import before a class import.
+            'FileHeaderUnitTest.49.inc' => [6 => 1, 14 => 1],
+            // No blank line after the tag or between the blocks.
+            'FileHeaderUnitTest.50.inc' => [2 => 1, 5 => 1, 6 => 1, 7 => 1, 8 => 1, 9 => 1],
+            // No blank line after the header's last block, before the closing tag.
+            'FileHeaderUnitTest.54.inc' => [4 => 1],
+        ];
+        if (isset($inNextBlock[$testFile])) {
+            // A file with markup that starts with the first-line declaration, whose header is in the next PHP block,
+            // and is checked as a PHP file's is. File 51 has it in order, with one blank line between its blocks. In
+            // file 52 the block has only code, so no header, and in file 53 its tag shares its line. Nothing is
+            // reported in those.
+            return $inNextBlock[$testFile];
+        }
+
         if ($testFile === 'FileHeaderUnitTest.7.inc') {
             // No blank line after a use statement with several imports.
             return [7 => 1];

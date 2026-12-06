@@ -1206,6 +1206,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **The header after `<?php declare(strict_types=1) ?>` wasn't checked (breaking).** In a file with markup that starts
+  with the first-line declaration, the rest of the header is in the next PHP block, and `Jumbo.Files.FileHeader` only
+  checked it for imports after code. It now checks that block's order and blank lines as a PHP file's, so a `declare`
+  before the file docblock, or a header with no blank lines between its blocks, is reported. A block with only code
+  isn't checked.
 - **`strict_types` below the first line, after a PHP block with only a comment.** In a file with markup,
   `<?php /* A template. */ ?>` then `<?php declare(strict_types=1) ?>` passed, as `Jumbo.Files.FileHeader` only looked
   for the declaration in the first PHP block. It's now reported as `StrictTypesNotOnFirstLine`, and fixed. Jumbo also

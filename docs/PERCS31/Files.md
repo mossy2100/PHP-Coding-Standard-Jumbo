@@ -290,6 +290,10 @@ The PSR-12 sniff makes these checks. The subclass fixes how it reads a header in
   `declare(ticks=1,strict_types=1);` leaves `declare(ticks=1);`. A statement or PHP block left empty is removed. One
   with a comment inside its parentheses isn't fixed. See
   [Moving `strict_types` to the First Line](JudgementCalls.md#moving-strict_types-to-the-first-line).
+- **The rest of the header is in the next PHP block,** when the file starts with the first-line declaration and no
+  markup or `<?=` block comes before that block. Its order and blank lines are checked as a PHP file's are, with the
+  first line left out. A block with only code has no header, and a tag that shares its line needs no blank line after
+  it. See [The Header in a File With Markup](JudgementCalls.md#the-header-in-a-file-with-markup).
 - **Markup before the first `<?php`,** as in a template, means the file has no header, so its blocks and blank lines
   aren't checked. With only one PHP tag in the file, the PSR-12 sniff reported a `declare` after the markup, and its
   fixes looped.

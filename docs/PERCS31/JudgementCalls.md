@@ -1145,6 +1145,48 @@ an import after that block's header is reported, as is one after markup or a `<?
 
 ---
 
+### The Header in a File With Markup
+
+**Issue:** The header's blocks "MUST be in the order listed", starting with the opening tag and the file docblock, then
+"One or more declare statements". But in a file with markup, the strict types declaration "MUST be on the first line
+of the file", in its own tags, before the file docblock. The spec doesn't say how the two fit together.
+
+**Decision:** The first-line declaration isn't one of the header's blocks. The header follows it, in the next PHP
+block, in the usual order, with one blank line between its blocks:
+
+```php
+<?php declare(strict_types=1) ?>
+<?php
+
+/**
+ * A template.
+ */
+
+declare(ticks=1);
+
+namespace Vendor\Package;
+
+use Vendor\Package\Bar;
+
+?>
+<html>
+```
+
+- The first line may be missing, or set `strict_types=0`, as PER doesn't require strict types. Then the header starts
+  at the first opening tag, as in a PHP file.
+- The header's `declare` statements don't include `strict_types`, which is on the first line.
+- No markup comes between the first line and the header. PHP rejects a `namespace` after any markup, and an import
+  after markup is reported (see [Imports After Code](#imports-after-code)).
+- A next block with only code has no header, so nothing is checked. Nor are the blank lines after a tag that shares
+  its line, as in `<?php require 'header.php'; ?>`.
+- A `declare(ticks=1);` may also go in the rest of the code (see
+  [A `declare` After the Header](#a-declare-after-the-header)).
+
+**Why:** It's the only reading that meets both rules. The sections "MUST be present at the top of the file", and the
+block straight after the first line is as near the top as they can be.
+
+---
+
 ### The Case of a Directive
 
 **Issue:** [Section 2.5](https://www.php-fig.org/per/coding-style/#25-keywords-and-types) says "All PHP reserved keywords and types MUST be in lower case". A `declare` directive's name,
