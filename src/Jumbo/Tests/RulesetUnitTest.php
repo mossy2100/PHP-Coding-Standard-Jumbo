@@ -194,6 +194,41 @@ class RulesetUnitTest extends TestCase
         $this->assertSame($expected, $fixed);
     }
 
+    /**
+     * Test that a file with markup keeps the imports its markup uses, when phpcbf moves its `strict_types` declaration
+     * to the first line, which puts the imports in a later PHP block.
+     */
+    public function testMarkupFileKeepsItsImports(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            use Vendor\Other\Alpha;
+
+            ?>
+            <p><?= Alpha::A ?></p>
+            <?php
+            echo Alpha::B;
+
+            PHP;
+        $expected = <<<'PHP'
+            <?php declare(strict_types=1) ?>
+            <?php
+
+            use Vendor\Other\Alpha;
+
+            ?>
+            <p><?= Alpha::A ?></p>
+            <?php
+            echo Alpha::B;
+
+            PHP;
+
+        $this->assertFixedTo($expected, $source);
+    }
+
     #endregion
 
     #region PERCS31 rules in Jumbo tests.

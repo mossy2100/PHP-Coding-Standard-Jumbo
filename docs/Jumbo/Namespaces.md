@@ -245,8 +245,26 @@ The Slevomat sniff reads the type of a `use` statement with a case-sensitive che
 treated as a class import. It then reports the import as unused, and phpcbf deletes it, which can break the code. This
 subclass skips the whole file while a `function` or `const` keyword after `use` isn't in lower case.
 [`Universal.UseStatements.LowercaseFunctionConst`](../PERCS31/Namespaces.md#universalusestatementslowercasefunctionconst)
-fixes that, and on phpcbf's next pass the import is read correctly. Everything else is left to the parent, and the
-subclass can go once Slevomat fixes the check.
+fixes that, and on phpcbf's next pass the import is read correctly.
+
+The Slevomat sniff also loses track of an import after a second `<?php` tag, unless a `namespace` comes first. It
+reports every such import as unused, and phpcbf deletes them. That's where a file with markup has its imports, as
+[PER-CS section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements)
+says the `strict_types` declaration "MUST be on the first line of the file and include an opening PHP tag, the strict
+types declaration, and closing tag." This subclass skips the whole file when it has such an import, so an unused
+import isn't reported there:
+
+```php
+<?php declare(strict_types=1) ?>
+<?php
+
+use App\Models\Order;
+
+?>
+<p><?= Order::COUNT ?></p>
+```
+
+Everything else is left to the parent, and the subclass can go once Slevomat fixes both.
 
 **Good:**
 

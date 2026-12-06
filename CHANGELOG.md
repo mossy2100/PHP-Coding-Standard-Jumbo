@@ -1210,6 +1210,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **In a file with markup, every import was reported as unused, and deleted, in Jumbo.** With
+  `<?php declare(strict_types=1) ?>` on the first line, as PER requires for a file with markup, and the imports in the
+  next PHP block, `Jumbo.Namespaces.UnusedUses` reported each import, though it was used, and `phpcbf` removed it. The
+  Slevomat sniff it extends loses track of an import after a second `<?php` tag with no `namespace` before it. Such a
+  file is now skipped, so an unused import isn't reported there.
 - **An anonymous class with attributes was reported, and couldn't be fixed, in Jumbo.** For `$a = new`, then
   `#[Attribute]` and `class {` on the next two lines, as PER requires, `Jumbo.Formatting.RequireSingleLineStatement`
   reported `ShouldBeSingleLine`. Its fix joined the lines, `Jumbo.Attributes.AttributeLayout` split them again, and

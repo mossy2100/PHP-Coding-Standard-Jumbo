@@ -6,10 +6,12 @@ namespace Jumbo\Sniffs\Namespaces;
 
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
+use SlevomatCodingStandard\Helpers\UseStatementHelper;
 use SlevomatCodingStandard\Sniffs\Namespaces\UnusedUsesSniff as SlevomatSniff;
 
 /**
- * Reports unused use statements, skipping a file whose `function` or `const` keyword isn't in lower case.
+ * Reports unused use statements, skipping a file whose `function` or `const` keyword isn't in lower case, and one with
+ * an import in a later PHP block.
  *
  * SlevomatCodingStandard.Namespaces.UnusedUses reads the type of a use statement with a case-sensitive check, so
  * `use Function Vendor\helper;` is treated as a class import. As no class named `helper` is used, the sniff reports the
@@ -17,8 +19,16 @@ use SlevomatCodingStandard\Sniffs\Namespaces\UnusedUsesSniff as SlevomatSniff;
  * which a subclass can't change.
  *
  * This sniff skips the whole file while such a keyword is there. Universal.UseStatements.LowercaseFunctionConst reports
- * the keyword and fixes it, and on phpcbf's next pass the import is read correctly. Everything else is left to the
- * parent. This can be removed once Slevomat fixes the check.
+ * the keyword and fixes it, and on phpcbf's next pass the import is read correctly.
+ *
+ * The parent also files each import under the `<?php` tag or `namespace` before it, but looks an import up under the
+ * file's first tag, or a `namespace`. So in a file with markup, an import after a later `<?php` tag, with no
+ * `namespace` between, is never found, and every such import is reported as unused, and deleted. PER Coding Style 3.1,
+ * section 3, puts a markup file's imports there, as it says the `strict_types` declaration "MUST be on the first line
+ * of the file and include an opening PHP tag, the strict types declaration, and closing tag." This sniff skips the
+ * whole file when it has such an import.
+ *
+ * Everything else is left to the parent. Both checks can be removed once Slevomat fixes them.
  */
 class UnusedUsesSniff extends SlevomatSniff
 {
@@ -30,7 +40,7 @@ class UnusedUsesSniff extends SlevomatSniff
      */
     public function process(File $phpcsFile, int $openTagPointer): void
     {
-        if (self::hasMiscasedKeyword($phpcsFile)) {
+        if (self::hasMiscasedKeyword($phpcsFile) || self::hasImportInLaterBlock($phpcsFile)) {
             return;
         }
 
@@ -57,6 +67,25 @@ class UnusedUsesSniff extends SlevomatSniff
             assert(is_string($content));
             $lower = strtolower($content);
             if (($lower === 'function' || $lower === 'const') && $content !== $lower) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Check whether the file has an import that the parent files under a `<?php` tag other than the file's first.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @return bool True if it has one.
+     */
+    private static function hasImportInLaterBlock(File $phpcsFile): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $firstOpenTag = $phpcsFile->findNext(T_OPEN_TAG, 0);
+        foreach (array_keys(UseStatementHelper::getFileUseStatements($phpcsFile)) as $pointer) {
+            if ($pointer !== $firstOpenTag && $tokens[$pointer]['code'] === T_OPEN_TAG) {
                 return true;
             }
         }
