@@ -90,8 +90,8 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
         }
 
         if ($testFile === 'ExpressionFormatUnitTest.2.inc') {
-            // String expressions, from line 20 to line 46, then too long from line 49.
-            $lines = [...range(20, 46), 49, 50, 51, 52, 56, 57, 58, 59, 63, 66];
+            // String expressions, from line 20 to line 46, then too long from line 49, and in an attribute on line 70.
+            $lines = [...range(20, 46), 49, 50, 51, 52, 56, 57, 58, 59, 63, 66, 70];
 
             return array_fill_keys($lines, 1);
         }

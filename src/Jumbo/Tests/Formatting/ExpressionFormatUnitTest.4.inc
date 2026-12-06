@@ -23,3 +23,11 @@ $labels = [
     'description' =>
         'A long description that fits on a line of its own, so the line breaks before its => to put it there.',
 ];
+
+// Left alone: an attribute's arguments, whose layout is Jumbo.Attributes.AttributeLayout's, on a class that ends the
+// file.
+#[Attribute1(
+    FIRST_LONG_CONSTANT_NAME * SECOND_LONG_CONSTANT_NAME + THIRD_LONG_CONSTANT_NAME * FOURTH_LONG_CONSTANT_NAME + FIFTH_NAME,
+    5,
+)]
+class Attributed {}

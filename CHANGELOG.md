@@ -1210,6 +1210,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **An attribute with a split argument list crashed `phpcs`.** For an attribute on a class, interface, trait, or enum,
+  with its arguments over several lines and one of them too long for its line, `Jumbo.Formatting.ExpressionFormat` read
+  on past the attribute to the end of the file, and `phpcs` reported `Internal.Exception`. An expression inside an
+  attribute now ends at its comma, or at the attribute's `]`. In Jumbo, a string too long for its line is now split
+  there, as it is in a call.
 - **A blank line after a comment on the opening brace's line passed, in Jumbo.** After `get { // Why.`, or the same on
   a hook list or a block `declare`, `Jumbo.WhiteSpace.BlockBlankLines` didn't report a blank line, though it reported
   one straight after the brace. It now takes a comment that ends the brace's line as part of that line. The fix removes

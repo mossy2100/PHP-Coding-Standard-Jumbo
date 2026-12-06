@@ -128,15 +128,19 @@ class TokenHelper
     /**
      * Find the closer that matches an opening parenthesis, bracket, brace or attribute.
      *
-     * Only one of these is set on any token, so the order doesn't matter. A keyword such as `function` has its
-     * parameter list's closer, not its body's.
+     * A keyword such as `function` has its parameter list's closer, not its body's. Every token inside an attribute has
+     * the attribute's closer too, which only counts for the `#[` itself, so a walk forward that jumps to the closer
+     * never leaves the attribute from inside it.
      *
      * @param array<string, mixed> $token The token.
      * @return ?int The closer's position, or null if the token doesn't open anything.
      */
     public static function findCloser(array $token): ?int
     {
-        $closer = $token['parenthesis_closer'] ?? $token['bracket_closer'] ?? $token['attribute_closer'] ?? null;
+        $closer = $token['parenthesis_closer'] ?? $token['bracket_closer'] ?? null;
+        if ($closer === null && $token['code'] === T_ATTRIBUTE) {
+            $closer = $token['attribute_closer'] ?? null;
+        }
 
         return is_int($closer) ? $closer : null;
     }

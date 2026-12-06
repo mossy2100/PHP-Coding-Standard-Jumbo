@@ -65,5 +65,11 @@ $result = $n < 0
     : $monkeys->monkeyNames();
 $result = $cachedValueFromSomewhere ?? 'Some long message about the ' . $thing . ' that goes on and on and on past the limit of the line';
 
+// Invalid: too long, as an argument of an attribute on a class, which ends where the argument does.
+#[Description(
+    'A description of the class that goes on and on and on, well past the line length limit of one hundred and twenty chars.',
+)]
+class Described {}
+
 // phpcs:set Jumbo.Formatting.ExpressionFormat reflowStringExpressions false
 // phpcs:set Jumbo.Formatting.ExpressionFormat strict false

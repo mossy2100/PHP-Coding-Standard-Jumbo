@@ -323,6 +323,11 @@ class ExpressionHelper
             $from = $fromCloser - 1;
         }
 
+        // An expression found from an attribute's `#[` goes on after its `]`.
+        if ($tokens[$from]['code'] === T_ATTRIBUTE) {
+            $from = TokenHelper::findCloser($tokens[$from]) ?? $from;
+        }
+
         $count = count($tokens);
         for ($after = ($from + 1); $after < $count; $after++) {
             $code = $tokens[$after]['code'];
@@ -685,7 +690,7 @@ class ExpressionHelper
         }
 
         $end = $region[3];
-        while ($tokens[$end]['code'] === T_COMMA) {
+        while (($tokens[$end]['code'] ?? null) === T_COMMA) {
             $next = self::findExpression(
                 $phpcsFile,
                 (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($end + 1), null, true),
@@ -741,7 +746,7 @@ class ExpressionHelper
         $tokens = $phpcsFile->getTokens();
         [, , $before, $after] = $region;
         $question = match (true) {
-            $tokens[$after]['code'] === T_INLINE_THEN => $after,
+            ($tokens[$after]['code'] ?? null) === T_INLINE_THEN => $after,
             $before >= 0 && $tokens[$before]['code'] === T_INLINE_THEN => $before,
             $before >= 0 && $tokens[$before]['code'] === T_INLINE_ELSE => self::findAtLevel($phpcsFile, $before, -1),
             default => null,
@@ -1020,7 +1025,7 @@ class ExpressionHelper
         }
 
         $tokens = $phpcsFile->getTokens();
-        $opener = $tokens[$after]['code'] === T_CLOSE_PARENTHESIS
+        $opener = ($tokens[$after]['code'] ?? null) === T_CLOSE_PARENTHESIS
             ? ($tokens[$after]['parenthesis_opener'] ?? null)
             : $before;
         if (!is_int($opener) || !self::isGrouping($phpcsFile, $opener)) {
