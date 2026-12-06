@@ -33,6 +33,13 @@ class InheritedRulesUnitTest extends TestCase
      * @var array<string, array{string, string, string}>
      */
     private const array RULES = [
+        'a space before the ... of a first-class callable' => [
+            "<?php\n\n\$a = strlen( ... );\n",
+            'Universal.WhiteSpace.FirstClassCallableSpacing.SpacingBefore',
+            'error',
+        ],
+        'a space before a semicolon'
+            => ["<?php\n\n\$a = 1 ;\n", 'Squiz.WhiteSpace.SemicolonSpacing.Incorrect', 'error'],
         '::CLASS in upper case' => [
             "<?php\n\n\$a = Foo::CLASS;\n",
             'Universal.Constants.LowercaseClassResolutionKeyword.Uppercase',
@@ -281,6 +288,23 @@ class InheritedRulesUnitTest extends TestCase
         ],
         'a space at the end of a line'
             => ["<?php\n\n\$a = 1; \n", 'Squiz.WhiteSpace.SuperfluousWhitespace.EndLine', 'error'],
+        'a class with no namespace'
+            => ["<?php\n\nclass Demo\n{\n}\n", 'PSR1.Classes.ClassDeclaration.MissingNamespace', 'error'],
+        'a function and a statement with a side effect in one file' => [
+            "<?php\n\nnamespace A;\n\nfunction a(): void\n{\n}\n\necho 1;\n",
+            'PSR1.Files.SideEffects.FoundWithSymbols',
+            'warning',
+        ],
+        'a trait use after a property' => [
+            "<?php\n\nnamespace A;\n\nclass Demo\n{\n    public int \$c = 1;\n\n    use D;\n}\n",
+            'PSR12.Traits.UseDeclaration.UseAfterBrace',
+            'error',
+        ],
+        'a compound namespace more than two levels deep' => [
+            "<?php\n\nuse Vendor\\Package\\{A\\B\\C\\D};\n",
+            'PSR12.Namespaces.CompoundNamespaceDepth.TooDeep',
+            'error',
+        ],
     ];
 
     /**
