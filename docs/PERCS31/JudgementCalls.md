@@ -487,6 +487,73 @@ iCalendar, or an email does, so the author decides.
 
 ---
 
+### A File Containing Only PHP
+
+**Issue:** [Section 2.2](https://www.php-fig.org/per/coding-style/#22-files) says:
+
+> The closing `?>` tag MUST be omitted from files containing only PHP.
+
+The spec doesn't say what such a file is. A file may have several PHP blocks with nothing between them, as in a template
+that's only `<?= $a ?>` lines, so it has closing tags that don't end the file.
+
+**Decision:** A file contains only PHP when nothing is outside its PHP tags, apart from a shebang line. Every `?>` in it
+is reported, not only the last, and the fix joins the blocks into one:
+
+```php
+<?= $title ?>
+<?php echo $body ?>
+```
+
+becomes:
+
+```php
+<?php
+
+echo $title;
+echo $body;
+```
+
+- Each `?>` becomes a line break, with a `;` after the code before it where one is needed.
+- The opening tag after it goes, and `<?=` becomes `echo`.
+
+**Why:** The rule omits the tag from the file, with no mention of the file's end, so it covers every closing tag. PHP
+reads `?>` as a `;`, and takes the line break after it as part of the tag, so nothing is output between two such blocks,
+and joining them changes nothing the file does. [Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements)'s first-line form,
+`<?php declare(strict_types=1) ?>`, is only for "a file containing markup", so this file can't use it either.
+
+---
+
+### White Space Outside the PHP Tags
+
+**Issue:** [Section 2.2](https://www.php-fig.org/per/coding-style/#22-files) omits the closing tag from "files containing only PHP", and [section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements)
+gives a different header to "a file containing markup outside of PHP opening and closing tags". Neither says whether
+white space outside the tags is markup.
+
+**Decision:** It is, wherever it comes. The line break straight after a `?>` isn't, as PHP takes it as part of the tag.
+
+| Outside the tags                        | The file   | Result                                              |
+| --------------------------------------- | ---------- | --------------------------------------------------- |
+| Nothing: the file ends `?>`, line break | Only PHP   | The `?>` is removed                                 |
+| A blank line before the first `<?php`   | Has markup | A `strict_types` declaration goes on its first line |
+| A blank line between two blocks         | Has markup | The `?>` may stay                                   |
+| A blank line after the last `?>`        | Has markup | The `?>` may stay                                   |
+
+```php
+<?php declare(strict_types=1) ?>
+
+<?php
+
+$a = 1;
+```
+
+**Why:** PHP outputs that white space, so it's part of what the file produces, as any markup is. A fix that removed it,
+or joined two blocks across it, would change the file's output, and a fixer can't tell a mistake from output that's
+meant. A file that starts with a blank line also can't take an ordinary `declare(strict_types=1);`, as PHP requires it
+to be the first statement, before any output. Jumbo reports a `?>` at the end of a file with markup as well, which
+removes the last case.
+
+---
+
 ## 2.3 Lines
 
 ### Line Length
@@ -557,6 +624,31 @@ PHP_CodeSniffer reads the same PSR-12 wording this way.
 </body>
 </html>
 ```
+
+---
+
+### A Tag Indented by Part of a Level
+
+**Issue:** [Section 2.4](https://www.php-fig.org/per/coding-style/#24-indenting) says:
+
+> Code MUST use an indent of 4 spaces for each indent level.
+
+Markup's indent isn't PER's to set, so an opening tag may be indented by any number of spaces, such as 1 or 3. Code
+level with that tag isn't at a whole number of levels.
+
+**Decision:** The code is indented by at least the tag's indent rounded up to a whole level, so by at least 4 after a
+tag indented by 1 to 4 spaces. The tag isn't moved, and the indent of `?>` isn't checked.
+
+```php
+<p>Markup</p>
+ <?php
+    $a = 1;
+ ?>
+```
+
+**Why:** The rule is about code, and the tag's position belongs to the markup around it. Rounding up keeps the code on
+PER's 4-space levels without moving anything in the markup. Jumbo sets the indent exactly: the tag's indent rounded up,
+or with markup before the tag on its line, the next whole level past that line's indent.
 
 ---
 
@@ -2979,9 +3071,9 @@ It doesn't say when it's possible.
 Its additions cover the space after `fn`, around `=>` and before the `;`, and a wrapped `=>` "on the second line". They
 don't cover a nested arrow function's wrapped `=>`.
 
-**Decision:** No space after `fn`. A split parameter list follows the closure rules. No space before the closing
-semicolon. A wrapped `=>` is indented once past the line its own `fn` starts on, so each nested arrow function's wrapped
-`=>` is indented once more than the one before it, as shown in [Operators in Grouping Parentheses](#operators-in-grouping-parentheses).
+**Decision:** A split parameter list follows the closure rules. No space before the closing semicolon. A wrapped `=>` is indented
+once past the line its own `fn` starts on, so each nested arrow function's wrapped `=>` is indented once more than the one
+before it, as shown in [Operators in Grouping Parentheses](#operators-in-grouping-parentheses).
 
 **Why:** An arrow function is a closure, so the closure rules fill the gaps. The wrapped `=>` "MUST be indented once",
 and for a nested one, the line it's indented from is its own `fn`'s.
@@ -3365,6 +3457,7 @@ class Box
 }
 
 $pure = #[Pure] #[Label] static fn(int $x): int => $x * 2;
+
 $handler = #[Pure]
     #[Label]
     static function (int $x): int {

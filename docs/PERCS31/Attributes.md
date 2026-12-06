@@ -339,5 +339,6 @@ $handler = #[Marker] #[Label] static function (int $x): int {
 > ```
 > 
 > This layout satisfies several conditions:
-> 1. It avoids having the `=` operator at the end of the line. Normally when we break at an operator, the rule (from PER-CS 3.1 section 6.4) is to place the operator at the start of the next line.
-> 2. Each attributes is on its own line, indented the same amount (i.e. aligned), as for a normal function. This isn't a PER requirement, but a preference.
+> 1. PER is ambiguous about how attributes should be formatted for closures, but based off the rules for functions and anonymous classes, we can infer that each attribute block should be placed on its own line, preceding the closure.
+> 2. It avoids having the `=` operator at the end of the line. Normally when we break at an operator, the rule is to place the operator at the start of the next line (PER-CS 3.1 section 6.4).
+> 3. The parentheses allow the attribute blocks to be indented equally (i.e. aligned), which looks neater and matches all examples given in PER-CS 3.1.
