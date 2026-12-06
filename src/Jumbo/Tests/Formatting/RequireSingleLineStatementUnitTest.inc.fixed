@@ -216,5 +216,22 @@ $g = (
     static fn(int $value): int => $value * $value + $value * 3 + $value ** 2 + $value * 4 + $value ** 5 + $value * 6
 )(5) + 100;
 
+// Valid: an anonymous class's attributes, on the lines after `new`, laid out by Jumbo.Attributes.AttributeLayout.
+$e = new
+    #[A]
+    class {
+        public int $a = 1;
+    };
+$f = foo(new
+    #[A]
+    class {});
+
 // Invalid: a closure's attributes continue the statement, so they're part of it, and it fits.
 $b = #[A] #[B] static fn($x) => $x;
+
+// Invalid: the line before an anonymous class's attributes is joined as far as `new`.
+return new
+    #[A]
+    class {
+        public int $a = 1;
+    };

@@ -325,6 +325,55 @@ class RulesetUnitTest extends TestCase
         }
     }
 
+    /**
+     * Test that an anonymous class's attributes keep the lines PER Coding Style 3.1, section 8, gives them: "they MUST
+     * be placed starting on the next line after the `new` keyword, indented once", and the rest "MUST start on a new
+     * line". Jumbo.Formatting.RequireSingleLineStatement doesn't join them, so phpcbf can lay them out.
+     */
+    public function testAnonymousClassAttributesKeepTheirLines(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            $example = new
+                #[Attribute]
+                class {
+                    // ...
+                };
+            $joined = new #[Attribute] class {
+                public int $a = 1;
+            };
+            $instance = foo(new
+            #[Attribute]
+            class {});
+
+            PHP;
+        $expected = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            $example = new
+                #[Attribute]
+                class {
+                    // ...
+                };
+            $joined = new
+                #[Attribute]
+                class {
+                    public int $a = 1;
+                };
+            $instance = foo(new
+                #[Attribute]
+                class {});
+
+            PHP;
+
+        $this->assertFixedTo($expected, $source);
+    }
+
     #endregion
 
     /**
@@ -345,6 +394,31 @@ class RulesetUnitTest extends TestCase
         }
 
         $result = $this->runTool('phpcs', ['--standard=Jumbo', '--report=emacs', $good]);
+        $this->assertSame(0, $result['exitCode'], $result['output']);
+    }
+
+    /**
+     * Assert that phpcbf, with Jumbo, fixes a source to exactly the expected one without failing to finish, and that
+     * phpcs then reports nothing for it.
+     *
+     * @param string $expected The fixed source.
+     * @param string $source The source to fix.
+     */
+    private function assertFixedTo(string $expected, string $source): void
+    {
+        $file = $this->copyToTempFile(null, $source);
+
+        try {
+            $fixer = $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $fixed = (string) file_get_contents($file);
+            $args = ['-s', '--standard=Jumbo', '--report=emacs', self::EXCLUDE_CLASS_FILE_NAME, $file];
+            $result = $this->runTool('phpcs', $args);
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertStringNotContainsString('FAILED TO FIX', $fixer['output']);
+        $this->assertSame($expected, $fixed);
         $this->assertSame(0, $result['exitCode'], $result['output']);
     }
 }

@@ -1210,6 +1210,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **An anonymous class with attributes was reported, and couldn't be fixed, in Jumbo.** For `$a = new`, then
+  `#[Attribute]` and `class {` on the next two lines, as PER requires, `Jumbo.Formatting.RequireSingleLineStatement`
+  reported `ShouldBeSingleLine`. Its fix joined the lines, `Jumbo.Attributes.AttributeLayout` split them again, and
+  `phpcbf` failed to finish, for a wrongly laid out one too. The lines from `new` to `class` are now left to
+  `AttributeLayout`, and only the lines before `new` are joined.
 - **An attribute with a split argument list crashed `phpcs`.** For an attribute on a class, interface, trait, or enum,
   with its arguments over several lines and one of them too long for its line, `Jumbo.Formatting.ExpressionFormat` read
   on past the attribute to the end of the file, and `phpcs` reported `Internal.Exception`. An expression inside an

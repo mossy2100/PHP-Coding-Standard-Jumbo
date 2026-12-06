@@ -67,6 +67,10 @@ These are skipped:
   joined.
 - An import or a function declaration, which have their own rules.
 - A heredoc or nowdoc, and any part of a statement with a comment or a multi-line string.
+- The lines from `new` to the `class` of an anonymous class with attributes, which
+  [`Jumbo.Attributes.AttributeLayout`](../PERCS31/Attributes.md#jumboattributesattributelayout) lays out.
+  [PER-CS section 8](https://www.php-fig.org/per/coding-style/#8-anonymous-classes) says: "If an anonymous class has
+  attributes, they MUST be placed starting on the next line after the `new` keyword, indented once".
 
 **Good:**
 

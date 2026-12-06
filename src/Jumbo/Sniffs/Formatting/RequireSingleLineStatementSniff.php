@@ -28,6 +28,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * - A chain of two or more methods, each on its own line, which ExpressionFormat lays out.
  * - An import or a function declaration, which have their own rules.
  * - A heredoc or nowdoc, and any part of a statement with a comment or a multi-line string.
+ * - The lines from `new` to the `class` of an anonymous class with attributes, which section 8 puts on lines of their
+ *   own, and Jumbo.Attributes.AttributeLayout lays out.
  */
 class RequireSingleLineStatementSniff implements Sniff
 {
@@ -102,7 +104,10 @@ class RequireSingleLineStatementSniff implements Sniff
             return;
         }
 
-        $collapsed = SingleLineHelper::collapse($phpcsFile, $start, $end, $this->maxLineLength);
+        // An anonymous class with attributes can't go on one line, so only the lines around it are joined.
+        $collapsed = self::hasAttributedAnonClass($phpcsFile, $start, $end)
+            ? null
+            : SingleLineHelper::collapse($phpcsFile, $start, $end, $this->maxLineLength);
         if ($collapsed !== null) {
             $this->report($phpcsFile, $start, $end, $collapsed);
             return;
@@ -161,6 +166,16 @@ class RequireSingleLineStatementSniff implements Sniff
                 continue;
             }
 
+            // The part before an anonymous class with attributes ends at its `new`, and the next starts at its closer.
+            $attributed = self::findAttributedAnonClass($phpcsFile, $i);
+            $attributedCloser = $attributed === null ? null : ($tokens[$attributed]['scope_closer'] ?? null);
+            if (is_int($attributedCloser)) {
+                $this->joinPart($phpcsFile, $partStart, $i, $attributedCloser, $i);
+                $partStart = $attributedCloser;
+                $i = $attributedCloser;
+                continue;
+            }
+
             // A body's part ends before its `{`, which SingleLineHelper won't collapse, and resumes at its closer. So
             // its head, as in `function () use ($a)`, joins the part before it, with any line break before the
             // keyword, unless the head is split itself, as a signature is, which its own sniff joins.
@@ -208,8 +223,9 @@ class RequireSingleLineStatementSniff implements Sniff
      * @param int $start The position of the part's first token.
      * @param int $end The position of the part's last token.
      * @param ?int $closer The closer of the multi-line brackets or body after the part, if any.
+     * @param ?int $levelWith The token whose line the lines after the part are indented from, if not the closer's.
      */
-    private function joinPart(File $phpcsFile, int $start, int $end, ?int $closer = null): void
+    private function joinPart(File $phpcsFile, int $start, int $end, ?int $closer = null, ?int $levelWith = null): void
     {
         $tokens = $phpcsFile->getTokens();
         if ($tokens[$start]['line'] === $tokens[$end]['line']) {
@@ -218,7 +234,7 @@ class RequireSingleLineStatementSniff implements Sniff
 
         $collapsed = SingleLineHelper::collapse($phpcsFile, $start, $end, $this->maxLineLength);
         if ($collapsed !== null && $this->report($phpcsFile, $start, $end, $collapsed) && $closer !== null) {
-            self::shiftLines($phpcsFile, $start, $end, $closer);
+            self::shiftLines($phpcsFile, $start, $end, $closer, $levelWith ?? $closer);
         }
     }
 
@@ -232,19 +248,22 @@ class RequireSingleLineStatementSniff implements Sniff
      * @param int $start The position of the part's first token.
      * @param int $end The position of the part's last token.
      * @param int $closer The closer of the multi-line brackets or body after the part.
+     * @param int $levelWith The token whose line's indent becomes the part's first line's: the closer, or the `new`
+     * that an anonymous class's attributes are indented from.
      */
-    private static function shiftLines(File $phpcsFile, int $start, int $end, int $closer): void
+    private static function shiftLines(File $phpcsFile, int $start, int $end, int $closer, int $levelWith): void
     {
         $tokens = $phpcsFile->getTokens();
         $firstOnLine = $phpcsFile->findFirstOnLine(T_WHITESPACE, $start, true);
         $firstOnCloserLine = $phpcsFile->findFirstOnLine(T_WHITESPACE, $closer, true);
-        if ($firstOnLine === false || $firstOnCloserLine === false) {
+        $firstOnLevelLine = $phpcsFile->findFirstOnLine(T_WHITESPACE, $levelWith, true);
+        if ($firstOnLine === false || $firstOnCloserLine === false || $firstOnLevelLine === false) {
             return;
         }
 
-        $closerColumn = $tokens[$firstOnCloserLine]['column'];
+        $levelColumn = $tokens[$firstOnLevelLine]['column'];
         $column = $tokens[$firstOnLine]['column'];
-        if (!is_int($closerColumn) || !is_int($column) || $closerColumn <= $column) {
+        if (!is_int($levelColumn) || !is_int($column) || $levelColumn <= $column) {
             return;
         }
 
@@ -254,7 +273,7 @@ class RequireSingleLineStatementSniff implements Sniff
                 && in_array($tokens[$i]['code'], [T_WHITESPACE, T_DOC_COMMENT_WHITESPACE], true)
                 && !str_contains($tokens[$i]['content'], "\n");
             if ($isIndent) {
-                $indent = max(0, (strlen($tokens[$i]['content']) - ($closerColumn - $column)));
+                $indent = max(0, (strlen($tokens[$i]['content']) - ($levelColumn - $column)));
                 $phpcsFile->fixer->replaceToken($i, str_repeat(' ', $indent));
             }
         }
@@ -412,6 +431,59 @@ class RequireSingleLineStatementSniff implements Sniff
     }
 
     /**
+     * Find the anonymous class a `new` creates, if the class has attributes.
+     *
+     * PER Coding Style 3.1, section 8, says: "If an anonymous class has attributes, they MUST be placed starting on the
+     * next line after the `new` keyword, indented once", and "The remaining anonymous class declaration after the final
+     * attribute MUST start on a new line". So the lines from `new` to `class` are never joined.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of a token, which may be the `new`.
+     * @return ?int The position of `class`, or null if the token isn't the `new` of such a class.
+     */
+    private static function findAttributedAnonClass(File $phpcsFile, int $stackPtr): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        if ($tokens[$stackPtr]['code'] !== T_NEW) {
+            return null;
+        }
+
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        if ($next === false || $tokens[$next]['code'] !== T_ATTRIBUTE) {
+            return null;
+        }
+
+        // `readonly` is the only modifier an anonymous class can have.
+        while ($next !== false && in_array($tokens[$next]['code'], [T_ATTRIBUTE, T_READONLY], true)) {
+            $blockEnd = TokenHelper::findCloser($tokens[$next]) ?? $next;
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($blockEnd + 1), null, true);
+        }
+
+        return $next !== false && $tokens[$next]['code'] === T_ANON_CLASS ? $next : null;
+    }
+
+    /**
+     * Check whether a statement holds an anonymous class with attributes.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of the statement's first token.
+     * @param int $end The position of the semicolon or `case` label's colon.
+     * @return bool True if it does.
+     */
+    private static function hasAttributedAnonClass(File $phpcsFile, int $start, int $end): bool
+    {
+        for ($new = $phpcsFile->findNext(T_NEW, $start, $end); $new !== false;) {
+            if (self::findAttributedAnonClass($phpcsFile, $new) !== null) {
+                return true;
+            }
+
+            $new = $phpcsFile->findNext(T_NEW, ($new + 1), $end);
+        }
+
+        return false;
+    }
+
+    /**
      * Check whether a statement has a line break outside a call or an array, whose own sniffs report those, and outside
      * an expression's layout, which Jumbo.Formatting.ExpressionFormat reports.
      *
@@ -466,10 +538,12 @@ class RequireSingleLineStatementSniff implements Sniff
      */
     private static function findOwnSniffCloser(File $phpcsFile, int $stackPtr): ?int
     {
-        // A closure's, `match`'s or anonymous class's body: its lines aren't the statement's.
+        // A closure's, `match`'s or anonymous class's body: its lines aren't the statement's. Nor are those from the
+        // `new` of an anonymous class with attributes, which Jumbo.Attributes.AttributeLayout lays out.
         $tokens = $phpcsFile->getTokens();
-        if (in_array($tokens[$stackPtr]['code'], [T_CLOSURE, T_ANON_CLASS, T_MATCH], true)) {
-            $closer = $tokens[$stackPtr]['scope_closer'] ?? null;
+        $owner = self::findAttributedAnonClass($phpcsFile, $stackPtr) ?? $stackPtr;
+        if (in_array($tokens[$owner]['code'], [T_CLOSURE, T_ANON_CLASS, T_MATCH], true)) {
+            $closer = $tokens[$owner]['scope_closer'] ?? null;
 
             return is_int($closer) ? $closer : null;
         }
