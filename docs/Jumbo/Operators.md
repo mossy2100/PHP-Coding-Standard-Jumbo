@@ -123,11 +123,11 @@ and `NoBrackets` codes are left out, as `NotStandalone` reports those lines.
 `$i++;`, not `++$i;`, where it's standalone: a statement of its own, or a `for` loop's step, where its value isn't used,
 so the two forms do the same. One whose value is used, as in `$x = ++$i`, is left alone.
 
-### In Place of Adding 1
+### In Place of Adding or Subtracting 1
 
-`$i++;`, not `$i += 1;`, `$i -= 1;`, `$i = $i + 1;`, or `$i = $i - 1;`. It's only fixed when standalone and the variable
-is certainly a number, as `++` does nothing to `null` or a `bool`, where `+= 1` gives `1` or `2`, and it increments the
-letters of a string. A variable is certainly a number when:
+`$i++;`, not `$i += 1;` or `$i = $i + 1;`, and `$i--;`, not `$i -= 1;` or `$i = $i - 1;`. It's only fixed when
+standalone and the variable is certainly a number, as `++` does nothing to `null` or a `bool`, where `+= 1` gives `1`
+or `2`, and it increments the letters of a string. A variable is certainly a number when:
 
 - It's a parameter typed `int` or `float`, or every write to it in the function is a number: a numeric literal, or
   arithmetic on it and numeric literals.
