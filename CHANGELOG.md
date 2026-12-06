@@ -1235,6 +1235,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **Code after a file's first opening tag, when the tag is indented by 1 to 3 spaces.** `Jumbo.WhiteSpace.ScopeIndent`
+  rounded a tag's indent up to a whole level for every opening tag but the file's first, so code level with a first tag
+  indented by one space passed, and the same code in a later block was reported. It now rounds for the first tag too, in
+  both standards.
 - **Code after an opening tag indented by 1 to 3 spaces, in Jumbo.** `Jumbo.PHP.EmbeddedPhp` wanted it level with the
   tag, `Jumbo.WhiteSpace.ScopeIndent` wanted it indented by 4, and phpcbf failed. `EmbeddedPhp` now puts the code at a
   whole number of indents: the tag's indent rounded up, or with markup before the tag, the next whole indent past the

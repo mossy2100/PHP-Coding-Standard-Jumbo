@@ -614,6 +614,10 @@ marked with a `Jumbo:` comment in the source, so a diff against the original sho
 - **An opening tag in a file containing only PHP:** its indent isn't checked. White space before it is outside the PHP
   tags, so PHP outputs it, and indenting it would stop [`Jumbo.Files.ClosingTag`](Files.md#jumbofilesclosingtag) joining
   it to the block before it.
+- **The file's first opening tag:** its indent is rounded up to a whole level, as a later tag's is. So code after a tag
+  indented by 1 to 3 spaces must be indented by at least 4, in the file's first PHP block too. The original only
+  rounded for later tags, so the same code passed in the first block and was reported in the next. See
+  [A Tag Indented by Part of a Level](JudgementCalls.md#a-tag-indented-by-part-of-a-level).
 - **`phpcs:set`:** a `phpcs:set` comment for this sniff's own code sets its `exact` property, as one for the original's
   code does there.
 - **A braced `case` body:** after one, the original never finished on `} default:`, as its jump over a scope on one line

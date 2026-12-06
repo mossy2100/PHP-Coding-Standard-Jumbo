@@ -193,6 +193,9 @@ class ScopeIndentSniff implements Sniff
             $currentIndent = (strlen($tokens[$first]['content']) - strlen($trimmed));
         }
 
+        // Jumbo: the file's first opening tag gets an indent divisible by the expected indent too, as a later one does.
+        $currentIndent = (int) (ceil($currentIndent / $this->indent) * $this->indent);
+
         // Jumbo: the code in a block may be indented once past its opening tag.
         if ($this->isBlockIndentedPastTag($phpcsFile, $stackPtr, $currentIndent) === true) {
             $currentIndent += $this->indent;

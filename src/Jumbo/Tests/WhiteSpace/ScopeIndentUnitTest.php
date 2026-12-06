@@ -27,6 +27,11 @@ class ScopeIndentUnitTest extends AbstractSniffTestCase
             return [];
         }
 
+        // Code level with an opening tag indented by one space: after the file's first tag, and after a later one.
+        if ($testFile === 'ScopeIndentUnitTest.4.inc') {
+            return [3 => 1, 7 => 1];
+        }
+
         if ($testFile === 'ScopeIndentUnitTest.2.inc') {
             return [
                 // A body indented too far, and too little, past an indented PHP opening tag.
