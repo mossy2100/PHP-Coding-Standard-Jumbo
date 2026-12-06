@@ -29,10 +29,11 @@ class RequireSingleLineStatementUnitTest extends AbstractSniffTestCase
             // A break before a body's keyword, after return.
             157 => 1,
             164 => 1,
-            170 => 1,
-            173 => 1,
+            // A break after return, but not before a ternary's `?` or `:`.
+            172 => 1,
+            181 => 1,
             // A closure's attributes that continue the statement.
-            214 => 1,
+            232 => 1,
         ];
     }
 

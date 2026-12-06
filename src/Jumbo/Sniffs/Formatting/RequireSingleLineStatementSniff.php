@@ -23,8 +23,8 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * It only reports a line break outside those constructs, so they keep their own messages. Once it does, the fix
  * collapses the whole statement. If it can't, as it holds a closure, or a call or array too long for one line, the fix
- * joins the lines around it instead, so `$a = $b` then `? function () {` becomes `$a = $b ? function () {`. It's
- * skipped for:
+ * joins the lines around it instead, so `return` then `function () {` becomes `return function () {`. A ternary's `?`,
+ * `?:` or `:` that starts a line keeps it, as section 6.4 says the operator then starts the line. It's skipped for:
  * - A chain of two or more methods, each on its own line, which ExpressionFormat lays out.
  * - An import or a function declaration, which have their own rules.
  * - A heredoc or nowdoc, and any part of a statement with a comment or a multi-line string.
@@ -147,8 +147,20 @@ class RequireSingleLineStatementSniff implements Sniff
     private function joinLinesAroundBrackets(File $phpcsFile, int $start, int $end): void
     {
         $tokens = $phpcsFile->getTokens();
+        $depth = count($tokens[$start]['nested_parenthesis'] ?? []);
         $partStart = $start;
         for ($i = $start; $i <= $end; $i++) {
+            // A ternary's `?`, `?:` or `:` that starts its line keeps it, as the ternary still spans lines, and PER
+            // Coding Style 3.1, section 6.4, says the operator then starts the line and a ternary takes 3 lines.
+            $isTernary = in_array($tokens[$i]['code'], [T_INLINE_THEN, T_INLINE_ELSE], true)
+                && count($tokens[$i]['nested_parenthesis'] ?? []) === $depth;
+            $previous = $isTernary ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($i - 1), $partStart, true) : false;
+            if ($previous !== false && $tokens[$previous]['line'] !== $tokens[$i]['line']) {
+                $this->joinPart($phpcsFile, $partStart, $previous);
+                $partStart = $i;
+                continue;
+            }
+
             // A body's part ends before its `{`, which SingleLineHelper won't collapse, and resumes at its closer. So
             // its head, as in `function () use ($a)`, joins the part before it, with any line break before the
             // keyword, unless the head is split itself, as a signature is, which its own sniff joins.

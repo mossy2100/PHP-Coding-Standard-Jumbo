@@ -1192,6 +1192,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Formatting.RequireSingleLineStatement` joined a ternary's `?` and `:` around a body.** In `$a = $b` then
+  `? function () {` and, after the body, `: null;`, the lines around the closure were joined, leaving `?` and `:` inside
+  lines, against PER-CS section 6.4. `Jumbo.Formatting.ExpressionFormat` then split them again, so phpcbf never
+  finished. A `?`, `?:`, or `:` that starts a line now keeps it, and the code on each side is still joined.
+
 - **`Jumbo.Files.LineLength` skipped long comments.** The Generic sniff it extends skips a line holding only a comment
   whose last word wouldn't fit on a line of its own, meant for a long URL, so no long one-line docblock was reported, as
   its last word is the `*/`. Every long comment line is now reported, as code is, so files may get new reports. A

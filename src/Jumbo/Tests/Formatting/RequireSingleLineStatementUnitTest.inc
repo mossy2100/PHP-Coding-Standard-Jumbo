@@ -151,7 +151,7 @@ $a = foo(
     ->bar();
 
 // Invalid: the lines around a body, or a call or array too long to collapse, are joined, a break before its keyword
-// too.
+// too, but not a break before a ternary's `?` or `:`.
 function returnsClosure()
 {
     return
@@ -167,16 +167,29 @@ function returnsMatch($x)
             default => 3,
         };
 }
-$a = $b
-    ? function () {
-        return 1;
-    }
-    : null;
+function returnsTernary($b)
+{
+    return
+        $b
+        ? function () {
+            return 1;
+        }
+        : null;
+}
+function returnsTernaryOnClosure()
+{
+    return
+        foo(function () {
+            return 1;
+        })
+        ? 1
+        : 2;
+}
 $a = $b
     ?? ['abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz', 'abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz'];
 
-// Valid: a comment in the part to join, a chain of two or more with a body, or a body whose head is split, which its
-// own sniff joins first.
+// Valid: a comment in the part to join, a chain of two or more with a body, a body whose head is split, which its own
+// sniff joins first, or a ternary's `?` and `:` around a body.
 function returnsSplitClosure()
 {
     return
@@ -190,6 +203,11 @@ $a = $b // Why.
     ?? function () {
         return 1;
     };
+$a = $b
+    ? function () {
+        return 1;
+    }
+    : null;
 $a
     ->b(function () {
         return 1;

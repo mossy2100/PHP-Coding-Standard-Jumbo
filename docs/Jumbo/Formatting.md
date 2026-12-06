@@ -34,16 +34,31 @@ A statement with a closure, `match`, or anonymous class body, or a call or array
 whole. So the lines around it are joined instead, and it moves left to match:
 
 ```php
-$a = $b
-    ? function () {
-        return 1;
-    }
-    : null;
+return
+    function () {
+        $total = 1;
+        return $total;
+    };
 
 // Becomes:
-$a = $b ? function () {
-    return 1;
-} : null;
+return function () {
+    $total = 1;
+    return $total;
+};
+```
+
+A ternary's `?`, `?:`, or `:` that starts a line keeps it, as the ternary still spans lines, and
+[PER-CS section 6.4](https://www.php-fig.org/per/coding-style/#64-operators-placement) says: "When doing so, the
+operator MUST be placed at the beginning of the new line; ternaries MUST occupy 3 lines, never 2." So this is left
+alone:
+
+```php
+$a = $b
+    ? function () {
+        $total = 1;
+        return $total;
+    }
+    : null;
 ```
 
 These are skipped:
