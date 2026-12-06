@@ -7,30 +7,40 @@ namespace Jumbo\Sniffs\PhpUnit;
 use Jumbo\Helpers\FunctionCallHelper;
 use Jumbo\Helpers\PhpUnitHelper;
 use PHP_CodeSniffer\Files\File;
+use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
-use PhpCollective\Sniffs\Testing\AssertPrimitivesSniff;
 
 /**
  * Requires PHPUnit's dedicated assertions: `assertNull($a)`, not `assertSame(null, $a)`, and `assertIsInt($a)`, not
  * `assertTrue(is_int($a))`, for clearer failure messages.
  *
- * PER Coding Style 3.1 has no rules for tests, so this is an extra rule. This extends
- * PhpCollective.Testing.AssertPrimitives, which reports `assertSame()` with `null`, `true` or `false`, as
- * InvalidAssert, and adds php-cs-fixer's `php_unit_dedicate_assert`, as DedicatedAssertion: `assertTrue()` or
- * `assertFalse()` of a check that has its own assertion, such as `is_int()` for `assertIsInt()` or `assertIsNotInt()`,
- * or `array_key_exists()` for `assertArrayHasKey()`. "Failed asserting that 'abc' is of type int" says more than
- * "Failed asserting that false is true". Only exact equivalents are fixed: `is_nan()` and `is_finite()` have no
- * negative, `is_resource()` differs on a closed resource, and `empty()` and `in_array()` aren't checked.
+ * PER Coding Style 3.1 has no rules for tests, so this is an extra rule. It has two checks, after
+ * PhpCollective.Testing.AssertPrimitives and php-cs-fixer's `php_unit_dedicate_assert`:
+ * - InvalidAssert: `assertSame()` with `null`, `true` or `false` as its first argument, which must be the whole
+ *   argument. With a comment before the second argument, it's reported but not fixed.
+ * - DedicatedAssertion: `assertTrue()` or `assertFalse()` of a check that has its own assertion, such as `is_int()` for
+ *   `assertIsInt()` or `assertIsNotInt()`, or `array_key_exists()` for `assertArrayHasKey()`. "Failed asserting that
+ *   'abc' is of type int" says more than "Failed asserting that false is true". Only exact equivalents are fixed:
+ *   `is_nan()` and `is_finite()` have no negative, `is_resource()` differs on a closed resource, and `empty()` and
+ *   `in_array()` aren't checked.
  *
- * A test class is one that extends `PHPUnit\Framework\TestCase`, so the parent's limit to files named `*Test.php` is
- * lifted. The new check covers `self::` and `static::` calls too, as well as `$this->`.
+ * A test class is one that extends `PHPUnit\Framework\TestCase`. Both checks cover a call to the class's own method,
+ * however it's written: `$this->`, `self::` or `static::`.
  */
-class RequireDedicatedAssertionsSniff extends AssertPrimitivesSniff
+class RequireDedicatedAssertionsSniff implements Sniff
 {
     /**
      * The error codes this sniff reports.
      */
+    public const string CODE_INVALID_ASSERT = 'InvalidAssert';
     public const string CODE_DEDICATED_ASSERTION = 'DedicatedAssertion';
+
+    /**
+     * The assertion for each value that has one, by its token.
+     *
+     * @var array<int|string, string>
+     */
+    private const array PRIMITIVES = [T_NULL => 'assertNull', T_TRUE => 'assertTrue', T_FALSE => 'assertFalse'];
 
     /**
      * The checks with their own assertions, by lower-case name: the assertion for `assertTrue()`, and for
@@ -61,20 +71,26 @@ class RequireDedicatedAssertionsSniff extends AssertPrimitivesSniff
     ];
 
     /**
+     * Returns the token types that this sniff is interested in.
+     *
+     * @return list<int|string> The token types.
+     */
+    public function register(): array
+    {
+        return [T_FUNCTION];
+    }
+
+    /**
      * Processes this test, when one of its tokens is encountered.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the `function` keyword.
      */
-    // phpcs:ignore Jumbo.TypeHints.ParameterTypeHint.MissingNativeTypeHint -- The parent's $stackPtr has no type.
-    public function process(File $phpcsFile, $stackPtr): void
+    public function process(File $phpcsFile, int $stackPtr): void
     {
-        if (!$this->isTest($phpcsFile, $stackPtr)) {
-            return;
+        if (self::isTest($phpcsFile, $stackPtr)) {
+            self::checkAssertions($phpcsFile, $stackPtr);
         }
-
-        $this->assertSameUsage($phpcsFile, $stackPtr);
-        self::checkDedicatedAssertions($phpcsFile, $stackPtr);
     }
 
     /**
@@ -84,7 +100,7 @@ class RequireDedicatedAssertionsSniff extends AssertPrimitivesSniff
      * @param int $stackPtr The position of the `function` keyword.
      * @return bool True if it is.
      */
-    protected function isTest(File $phpcsFile, int $stackPtr): bool
+    private static function isTest(File $phpcsFile, int $stackPtr): bool
     {
         foreach ($phpcsFile->getTokens()[$stackPtr]['conditions'] as $ptr => $code) {
             if ($code === T_CLASS && PhpUnitHelper::isTestCase($phpcsFile, $ptr)) {
@@ -96,12 +112,12 @@ class RequireDedicatedAssertionsSniff extends AssertPrimitivesSniff
     }
 
     /**
-     * Report `assertTrue()` or `assertFalse()` of a check with its own assertion, in a method, and fix it.
+     * Report each assertion in a method that has a dedicated one, and fix it.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the `function` keyword.
      */
-    private static function checkDedicatedAssertions(File $phpcsFile, int $stackPtr): void
+    private static function checkAssertions(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
         $opener = $tokens[$stackPtr]['scope_opener'] ?? null;
@@ -112,10 +128,61 @@ class RequireDedicatedAssertionsSniff extends AssertPrimitivesSniff
 
         for ($i = ($opener + 1); $i < $closer; $i++) {
             $name = strtolower($tokens[$i]['content']);
-            if ($tokens[$i]['code'] === T_STRING && ($name === 'asserttrue' || $name === 'assertfalse')) {
+            if ($tokens[$i]['code'] !== T_STRING) {
+                continue;
+            }
+
+            if ($name === 'assertsame') {
+                self::checkPrimitive($phpcsFile, $i);
+            } elseif ($name === 'asserttrue' || $name === 'assertfalse') {
                 self::checkAssertion($phpcsFile, $i, $name === 'asserttrue');
             }
         }
+    }
+
+    /**
+     * Report one `assertSame()` with `null`, `true` or `false` as its first argument, and fix it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $methodPtr The position of the assertion's name.
+     */
+    private static function checkPrimitive(File $phpcsFile, int $methodPtr): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $opener = self::findOwnCallOpener($phpcsFile, $methodPtr);
+        $value = $opener === null ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($opener + 1), null, true);
+        $comma = $value === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($value + 1), null, true);
+        $second = $comma === false ? false : $phpcsFile->findNext(T_WHITESPACE, ($comma + 1), null, true);
+
+        // The value must be the whole first argument.
+        if (
+            $opener === null || $value === false || $comma === false || $second === false
+            || !isset(self::PRIMITIVES[$tokens[$value]['code']]) || $tokens[$comma]['code'] !== T_COMMA
+        ) {
+            return;
+        }
+
+        $error = '%s() used, expected %s()';
+        $data = [$tokens[$methodPtr]['content'], self::PRIMITIVES[$tokens[$value]['code']]];
+
+        // Removing the argument would leave a comment beside it describing nothing.
+        if ($phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($opener + 1), $second) !== false) {
+            $phpcsFile->addError($error, $methodPtr, self::CODE_INVALID_ASSERT, $data);
+
+            return;
+        }
+
+        if (!$phpcsFile->addFixableError($error, $methodPtr, self::CODE_INVALID_ASSERT, $data)) {
+            return;
+        }
+
+        $phpcsFile->fixer->beginChangeset();
+        $phpcsFile->fixer->replaceToken($methodPtr, $data[1]);
+        for ($i = $value; $i < $second; $i++) {
+            $phpcsFile->fixer->replaceToken($i, '');
+        }
+
+        $phpcsFile->fixer->endChangeset();
     }
 
     /**
@@ -128,14 +195,8 @@ class RequireDedicatedAssertionsSniff extends AssertPrimitivesSniff
     private static function checkAssertion(File $phpcsFile, int $methodPtr, bool $isTrue): void
     {
         $tokens = $phpcsFile->getTokens();
-        $operator = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($methodPtr - 1), null, true);
-        $object
-            = $operator === false ? false : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($operator - 1), null, true);
-        $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($methodPtr + 1), null, true);
-        if (
-            $operator === false || $object === false || $opener === false
-            || !self::isOwnCall($tokens, $operator, $object)
-        ) {
+        $opener = self::findOwnCallOpener($phpcsFile, $methodPtr);
+        if ($opener === null) {
             return;
         }
 
@@ -176,20 +237,31 @@ class RequireDedicatedAssertionsSniff extends AssertPrimitivesSniff
     }
 
     /**
-     * Check whether a call is to the test class's own method: `$this->`, `self::` or `static::`.
+     * Find the opening parenthesis of a call to the test class's own method: `$this->`, `self::` or `static::`.
      *
-     * @param array<int, array<string, mixed>> $tokens The file's tokens.
-     * @param int $operator The position of the `->` or `::`.
-     * @param int $object The position of what comes before it.
-     * @return bool True if it is.
+     * @param File $phpcsFile The file being scanned.
+     * @param int $methodPtr The position of the method's name.
+     * @return ?int The position of the `(`, or null if it isn't such a call.
      */
-    private static function isOwnCall(array $tokens, int $operator, int $object): bool
+    private static function findOwnCallOpener(File $phpcsFile, int $methodPtr): ?int
     {
-        if ($tokens[$operator]['code'] === T_OBJECT_OPERATOR) {
-            return $tokens[$object]['code'] === T_VARIABLE && $tokens[$object]['content'] === '$this';
+        $tokens = $phpcsFile->getTokens();
+        $operator = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($methodPtr - 1), null, true);
+        $object
+            = $operator === false ? false : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($operator - 1), null, true);
+        $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($methodPtr + 1), null, true);
+        if (
+            $operator === false || $object === false || $opener === false
+            || $tokens[$opener]['code'] !== T_OPEN_PARENTHESIS
+        ) {
+            return null;
         }
 
-        return $tokens[$operator]['code'] === T_DOUBLE_COLON
-            && in_array($tokens[$object]['code'], [T_SELF, T_STATIC], true);
+        $isOwn = $tokens[$operator]['code'] === T_OBJECT_OPERATOR
+            ? $tokens[$object]['code'] === T_VARIABLE && $tokens[$object]['content'] === '$this'
+            : $tokens[$operator]['code'] === T_DOUBLE_COLON
+                && in_array($tokens[$object]['code'], [T_SELF, T_STATIC], true);
+
+        return $isOwn ? $opener : null;
     }
 }

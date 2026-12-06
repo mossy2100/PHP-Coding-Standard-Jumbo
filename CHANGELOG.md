@@ -1223,6 +1223,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`assertSame(null, $a)` was only reported for a `$this->` call.** `Jumbo.PhpUnit.RequireDedicatedAssertions` now
+  reports `InvalidAssert` for `self::` and `static::` calls too, as `DedicatedAssertion` already did. The value must be
+  the whole first argument, where `assertSame(null ?? $a, $b)` was fixed to code PHP rejects. A call with a comment
+  before its second argument is reported but not fixed. The sniff no longer extends
+  `PhpCollective.Testing.AssertPrimitives`.
 - **A concatenation with a `match` over several lines was reported, and couldn't be fixed, in Jumbo.** For
   `$a . '...' . match ($type) {`, with an arm on each line, `Jumbo.Formatting.ExpressionFormat` reported
   `IncorrectStringFormat`, though nothing could be joined. Its fix wrote the `match` on one line, other sniffs split it

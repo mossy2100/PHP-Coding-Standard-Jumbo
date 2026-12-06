@@ -15,6 +15,10 @@ class CalculatorTest extends TestCase
         $this->assertTrue(is_file($a));
         $this->assertTrue($object->is_int($a));
         $other->assertTrue(is_int($a));
+        $this->assertSame(null ?? $a, $b);
+        $this->assertSame($a, null);
+        $other->assertSame(null, $a);
+        $callable = $this->assertSame(...);
     }
 
     public function testInvalid(): void
@@ -27,6 +31,14 @@ class CalculatorTest extends TestCase
         $this->assertTrue(array_key_exists('key', $array));
         $this->assertTrue(\is_dir($path));
         $this->assertTrue(is_nan($a));
+        self::assertSame(true, $a);
+        static::assertSame(false, $a, 'Not false.');
+        $this->assertSame(
+            null,
+            $a,
+        );
+        $this->assertSame(null /* nothing */, $a);
+        self::assertSame(true, is_int($a));
     }
 }
 

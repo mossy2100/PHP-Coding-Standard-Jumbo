@@ -10,17 +10,17 @@ Back to [Jumbo](Index.md).
 
 ## Jumbo.PhpUnit.RequireDedicatedAssertions
 
-- **From:** Jumbo, a subclass of `PhpCollective.Testing.AssertPrimitives`, from
-  [PhpCollective](https://github.com/php-collective/code-sniffer), adding PHP-CS-Fixer's `php_unit_dedicate_assert`
-- **Fixable:** yes
+- **From:** Jumbo, new, after `PhpCollective.Testing.AssertPrimitives`, from
+  [PhpCollective](https://github.com/php-collective/code-sniffer), and PHP-CS-Fixer's `php_unit_dedicate_assert`
+- **Fixable:** yes, apart from an `assertSame()` with a comment before its second argument
 
 Requires PHPUnit's dedicated assertions. A dedicated assertion fails with a clearer message: "Failed asserting that
-'abc' is of type int", not "Failed asserting that false is true". The parent only checks files named `*Test.php`, and
-this subclass replaces it in Jumbo.
+'abc' is of type int", not "Failed asserting that false is true". Both checks cover `$this->`, `self::`, and
+`static::` calls:
 
 - **`assertNull($a)`, `assertTrue($a)`, or `assertFalse($a)`,** not `assertSame()` with `null`, `true`, or `false`.
-- **An assertion of its own,** not `assertTrue()` or `assertFalse()` of a check. That covers `$this->`, `self::`, and
-  `static::` calls:
+  The value must be the whole first argument, so `assertSame(null ?? $a, $b)` is left alone.
+- **An assertion of its own,** not `assertTrue()` or `assertFalse()` of a check:
   - `assertIsInt($a)` or `assertIsNotInt($a)` for `is_int()`, and the same for the other `is_*()` type checks
   - `assertNull()` for `is_null()`
   - `assertNan()`, `assertFinite()`, and `assertInfinite()`

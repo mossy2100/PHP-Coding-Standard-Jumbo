@@ -19,17 +19,24 @@ class RequireDedicatedAssertionsUnitTest extends AbstractSniffTestCase
     protected function getErrorList(): array
     {
         return [
-            // The parent's assertSame() with null.
-            22 => 1,
+            // assertSame() with null.
+            26 => 1,
             // assertTrue() and assertFalse() of checks, through $this, self and static, with a message, two arguments,
             // a fully qualified function, and is_nan().
-            23 => 1,
-            24 => 1,
-            25 => 1,
-            26 => 1,
             27 => 1,
             28 => 1,
             29 => 1,
+            30 => 1,
+            31 => 1,
+            32 => 1,
+            33 => 1,
+            // assertSame() with true and false, through self and static, with a message, over several lines, with a
+            // comment, which isn't fixed, and with a check, which is fixed twice.
+            34 => 1,
+            35 => 1,
+            36 => 1,
+            40 => 1,
+            41 => 1,
         ];
     }
 
