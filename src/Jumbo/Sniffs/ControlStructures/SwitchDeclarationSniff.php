@@ -204,7 +204,7 @@ class SwitchDeclarationSniff implements Sniff
         $closer = $tokens[$opener]['scope_closer'] ?? null;
         $isFixable = is_int($closer) && $tokens[$closer]['code'] === T_CLOSE_CURLY_BRACKET;
         $error = 'The %s body must not be wrapped in braces';
-        $data = [strtoupper($type)];
+        $data = [$type];
         if (
             !FixerHelper::addFixableErrorIf(
                 $phpcsFile,
@@ -240,8 +240,8 @@ class SwitchDeclarationSniff implements Sniff
             return;
         }
 
-        $error = '%3$s keyword must be lowercase; expected "%1$s" but found "%2$s"';
-        $data = [$expected, $content, strtoupper($type)];
+        $error = 'The `%3$s` keyword must be lowercase; expected "%1$s" but found "%2$s"';
+        $data = [$expected, $content, $type];
         if ($phpcsFile->addFixableError($error, $case, "{$type}NotLower", $data)) {
             $phpcsFile->fixer->replaceToken($case, $expected);
         }
@@ -286,8 +286,8 @@ class SwitchDeclarationSniff implements Sniff
     private static function reportMissingColon(File $phpcsFile, int $case, int $opener, string $type): void
     {
         $tokens = $phpcsFile->getTokens();
-        $error = '%s statements must be defined using a colon';
-        $data = [strtoupper($type)];
+        $error = 'A %s statement must be defined using a colon';
+        $data = [$type];
         if ($tokens[$opener]['code'] !== T_SEMICOLON && $tokens[$opener]['code'] !== T_CLOSE_TAG) {
             $phpcsFile->addError($error, $case, self::CODE_MISSING_COLON, $data);
             return;
@@ -519,7 +519,7 @@ class SwitchDeclarationSniff implements Sniff
         }
 
         $error = 'The %s body must start on the line following the statement';
-        $data = [strtoupper((string) $tokens[$case]['content'])];
+        $data = [strtolower((string) $tokens[$case]['content'])];
         if ($phpcsFile->addFixableError($error, $case, self::CODE_STATEMENT_ON_LABEL_LINE, $data)) {
             $padding = str_repeat(' ', ($tokens[$case]['column'] - 1 + $this->indent));
             $phpcsFile->fixer->addContentBefore($next, "{$phpcsFile->eolChar}{$padding}");
