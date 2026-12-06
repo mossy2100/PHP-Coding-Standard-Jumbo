@@ -20,7 +20,7 @@
  * - The closing brace's alignment is only checked when the brace is first on its line. The original's fix replaces the
  *   token before the brace, which is only the line's indent after the removed check's fix has run.
  *
- * Apart from the namespace, every change from upstream is marked with a "PERCS31:" comment, so a diff against the
+ * Apart from the namespace, every change from upstream is marked with a "Jumbo:" comment, so a diff against the
  * upstream file shows only these. To update the fork to a new PHP_CodeSniffer release, copy the new upstream file,
  * re-apply the marked changes, and run the tests. Remove the fork once upstream handles several directives.
  *
@@ -83,7 +83,7 @@ class DeclareStatementSniff implements Sniff
             }
         }
 
-        // PERCS31: check each directive in turn, separated by commas, with any value, not just one with an integer
+        // Jumbo: check each directive in turn, separated by commas, with any value, not just one with an integer
         // value.
         if ($parenthesis === false || isset($tokens[$parenthesis]['parenthesis_closer']) === false) {
             // Live coding / parse error.
@@ -103,7 +103,7 @@ class DeclareStatementSniff implements Sniff
         }
 
         $parenthesis = $closer;
-        // PERCS31: end of change.
+        // Jumbo: end of change.
 
         // Check for semicolon.
         $curlyBracket = false;
@@ -113,10 +113,10 @@ class DeclareStatementSniff implements Sniff
             if ($tokens[$token]['type'] === 'T_OPEN_CURLY_BRACKET') {
                 // Block declaration.
                 $curlyBracket = $token;
-            // PERCS31: a block declare in the alternative syntax has no semicolon or brace to check.
+            // Jumbo: a block declare in the alternative syntax has no semicolon or brace to check.
             } elseif ($tokens[$token]['type'] === 'T_COLON') {
                 return;
-            // PERCS31: end of change.
+            // Jumbo: end of change.
             } elseif ($tokens[$token]['type'] === 'T_SEMICOLON') {
                 $error = 'Expected no space between the closing parenthesis and the semicolon in a declare statement';
                 $fix   = $phpcsFile->addFixableError($error, $parenthesis, 'SpaceFoundBeforeSemicolon');
@@ -154,7 +154,7 @@ class DeclareStatementSniff implements Sniff
             } elseif ($phpcsFile->getTokensAsString(($prevToken + 1), ($curlyBracket - $prevToken - 1)) !== ' ') {
                 $fix = $phpcsFile->addFixableError($error, $curlyBracket, 'ExtraSpaceFoundAfterBracket');
                 if ($fix === true) {
-                    // PERCS31: remove whatever is between them, then add one space. The original's loop started past
+                    // Jumbo: remove whatever is between them, then add one space. The original's loop started past
                     // the brace when there was no space at all, as in `){`, so it never ended.
                     $phpcsFile->fixer->beginChangeset();
                     for ($i = ($prevToken + 1); $i < $curlyBracket; $i++) {
@@ -163,18 +163,18 @@ class DeclareStatementSniff implements Sniff
 
                     $phpcsFile->fixer->addContentBefore($curlyBracket, ' ');
                     $phpcsFile->fixer->endChangeset();
-                    // PERCS31: end of change.
+                    // Jumbo: end of change.
                 }
             }
 
             $closeCurlyBracket = $tokens[$curlyBracket]['bracket_closer'];
 
-            // PERCS31: the check that the closing brace is on a new line is removed.
+            // Jumbo: the check that the closing brace is on a new line is removed.
             // Jumbo.WhiteSpace.ScopeClosingBrace reports the same thing, and with both fixes, the result has a blank
             // line before the brace.
 
             // Closing curly bracket must align with the declare keyword.
-            // PERCS31: only a brace that's first on its line is checked. The original's fix replaces the token before
+            // Jumbo: only a brace that's first on its line is checked. The original's fix replaces the token before
             // the brace, taking it for the line's indent. With the new-line check gone, that token can be code, as in
             // `declare(ticks=1) {echo 1;}`, where the fix deleted the `;`. Jumbo.WhiteSpace.ScopeClosingBrace moves
             // such a brace to its own line first.
@@ -217,7 +217,7 @@ class DeclareStatementSniff implements Sniff
     }
 
     /**
-     * PERCS31: checks one directive, and the spacing around it.
+     * Jumbo: checks one directive, and the spacing around it.
      *
      * @param \PHP_CodeSniffer\Files\File $phpcsFile The file being scanned.
      * @param int                         $before    The position of the opening parenthesis or comma before the
@@ -283,7 +283,7 @@ class DeclareStatementSniff implements Sniff
 
 
     /**
-     * PERCS31: reports whitespace between two tokens, and fixes it by removing it.
+     * Jumbo: reports whitespace between two tokens, and fixes it by removing it.
      *
      * @param \PHP_CodeSniffer\Files\File $phpcsFile The file being scanned.
      * @param int                         $from      The position of the token before the gap.

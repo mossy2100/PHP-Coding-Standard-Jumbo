@@ -21,7 +21,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * - After a braced body, it reads a scope_condition the next label's closer doesn't have, which aborts the file's
  *   checks, and stops phpcbf altogether.
  *
- * Every change from the original is marked with a "PERCS31:" comment. They are:
+ * Every change from the original is marked with a "Jumbo:" comment. They are:
  * - A body is reported as wrapped in braces, as CaseBodyInBraces, only when a block starts straight after the label,
  *   and its `}` is followed by the next label or the switch's `}`. The fix removes the braces. A block followed by
  *   anything else is part of the body, and the case gets every other check, measured from its colon.
@@ -100,7 +100,7 @@ class SwitchDeclarationSniff implements Sniff
             return;
         }
 
-        // PERCS31: each label is checked up to the next one, or the switch's `}`, so a braced body and a body that
+        // Jumbo: each label is checked up to the next one, or the switch's `}`, so a braced body and a body that
         // shares its closer with the next case are measured the same way.
         $cases = self::findCases($phpcsFile, $stackPtr, $closer);
         foreach ($cases as $index => $case) {
@@ -142,7 +142,7 @@ class SwitchDeclarationSniff implements Sniff
             return;
         }
 
-        // PERCS31: a block straight after the label is only an error when it's the whole body. Otherwise the case is
+        // Jumbo: a block straight after the label is only an error when it's the whole body. Otherwise the case is
         // checked from its colon, as any other.
         $colon = self::findColon($phpcsFile, $case);
         if ($colon === null) {
@@ -162,7 +162,7 @@ class SwitchDeclarationSniff implements Sniff
             $this->checkMultiLineCondition($phpcsFile, $case, $colon);
         }
 
-        // PERCS31: a `default` that isn't last is checked for fall-through too, and the last label for a terminating
+        // Jumbo: a `default` that isn't last is checked for fall-through too, and the last label for a terminating
         // statement.
         if ($hasNextLabel) {
             $this->checkFallThrough($phpcsFile, $case, $colon, $end);
@@ -172,7 +172,7 @@ class SwitchDeclarationSniff implements Sniff
     }
 
     /**
-     * PERCS31: report a body wrapped in braces, and fix it by removing them. The original reports it, with no fix.
+     * Jumbo: report a body wrapped in braces, and fix it by removing them. The original reports it, with no fix.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $case The position of the label's keyword.
@@ -364,14 +364,14 @@ class SwitchDeclarationSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $terminator = null;
         if ($tokens[$opener]['code'] === T_COLON) {
-            // Only once, even if the closer is shared between several labels. PERCS31: a closer that has no
+            // Only once, even if the closer is shared between several labels. Jumbo: a closer that has no
             // scope_condition, after a braced body, crashed the original.
             $closer = $tokens[$case]['scope_closer'] ?? null;
             if (is_int($closer) && ($tokens[$closer]['scope_condition'] ?? null) === $case) {
                 $terminator = $closer;
             }
         } else {
-            // PERCS31: after a block that's part of the body, the statement that ends the case comes after the block.
+            // Jumbo: after a block that's part of the body, the statement that ends the case comes after the block.
             // One that's also an earlier case's closer, after a fall-through, is checked with that case.
             $terminator = self::findTerminatorAfterBlock($phpcsFile, $opener, $end);
             if ($terminator !== null && isset($tokens[$terminator]['scope_condition'])) {
@@ -412,7 +412,7 @@ class SwitchDeclarationSniff implements Sniff
     }
 
     /**
-     * PERCS31: find the statement that ends a case whose body starts with a block, after the block.
+     * Jumbo: find the statement that ends a case whose body starts with a block, after the block.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the block's `{`.
@@ -439,7 +439,7 @@ class SwitchDeclarationSniff implements Sniff
     }
 
     /**
-     * PERCS31: find the first token of the statement a semicolon ends.
+     * Jumbo: find the first token of the statement a semicolon ends.
      *
      * When a case falls through to the next one, the tokenizer makes the next one's `break`, or similar, the closer of
      * both. findStartOfStatement() then jumps from that `break` back to the first case's keyword. Here the `break`

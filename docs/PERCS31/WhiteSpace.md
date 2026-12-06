@@ -594,7 +594,7 @@ if ($ready) {
 - **Fixable:** yes
 
 Checks that code is indented correctly, including property hooks and an anonymous class with attributes. Every change is
-marked with a `PERCS31:` comment in the source, so a diff against the original shows only these.
+marked with a `Jumbo:` comment in the source, so a diff against the original shows only these.
 
 ### What the Fork Changes
 

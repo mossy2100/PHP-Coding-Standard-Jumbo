@@ -28,7 +28,7 @@
  *   its fix left the statements after it indented wrongly. PER doesn't forbid the braces. Jumbo's RemoveUselessCode
  *   reports them as UnneededBraces.
  *
- * Apart from the namespace and the import of PropertyHookHelper, every change from upstream is marked with a "PERCS31:"
+ * Apart from the namespace and the import of PropertyHookHelper, every change from upstream is marked with a "Jumbo:"
  * comment, so a diff against the upstream file shows only these. To update the fork to a new PHP_CodeSniffer release,
  * copy the new upstream file, re-apply the marked changes, and run the tests.
  *
@@ -93,7 +93,7 @@ class ScopeIndentSniff implements Sniff
      * or PHP open/close tags can escape from here and have their own
      * rules elsewhere.
      *
-     * PERCS31: a comment and a docblock by default, as PER Coding Style 3.1 has no rule for a comment's indent.
+     * Jumbo: a comment and a docblock by default, as PER Coding Style 3.1 has no rule for a comment's indent.
      *
      * @var array<int|string>
      */
@@ -124,7 +124,7 @@ class ScopeIndentSniff implements Sniff
     private $debug = false;
 
     /**
-     * PERCS31: property hook scopes for the current file, mapping each opener position to its closer position.
+     * Jumbo: property hook scopes for the current file, mapping each opener position to its closer position.
      *
      * @var array<int, int>
      */
@@ -153,7 +153,7 @@ class ScopeIndentSniff implements Sniff
      */
     public function process(File $phpcsFile, int $stackPtr)
     {
-        // PERCS31: build the property hook scope map for this file.
+        // Jumbo: build the property hook scope map for this file.
         $this->propertyHookScopes = PropertyHookHelper::findHookScopes($phpcsFile);
 
         $debug = Config::getConfigData('scope_indent_debug');
@@ -180,7 +180,7 @@ class ScopeIndentSniff implements Sniff
         $disableExactStack = [];
         $disableExactEnd   = 0;
 
-        // PERCS31: the property hook scopes currently open, mapping each closer position to its opener position.
+        // Jumbo: the property hook scopes currently open, mapping each closer position to its opener position.
         $openPropertyHooks = [];
 
         $tokens  = $phpcsFile->getTokens();
@@ -192,7 +192,7 @@ class ScopeIndentSniff implements Sniff
             $currentIndent = (strlen($tokens[$first]['content']) - strlen($trimmed));
         }
 
-        // PERCS31: the code in a block may be indented once past its opening tag.
+        // Jumbo: the code in a block may be indented once past its opening tag.
         if ($this->isBlockIndentedPastTag($phpcsFile, $stackPtr, $currentIndent) === true) {
             $currentIndent += $this->indent;
         }
@@ -229,7 +229,7 @@ class ScopeIndentSniff implements Sniff
                 break;
             }
 
-            // PERCS31: check for a property hook opener.
+            // Jumbo: check for a property hook opener.
             if (isset($this->propertyHookScopes[$i]) === true) {
                 $closer = $this->propertyHookScopes[$i];
                 if ($tokens[$i]['line'] !== $tokens[$closer]['line']) {
@@ -251,7 +251,7 @@ class ScopeIndentSniff implements Sniff
             if ($checkAnnotations === true
                 && $tokens[$i]['code'] === T_PHPCS_SET
                 && isset($tokens[$i]['sniffCode']) === true
-                // PERCS31: also accept this sniff's own code.
+                // Jumbo: also accept this sniff's own code.
                 && ($tokens[$i]['sniffCode'] === 'Generic.WhiteSpace.ScopeIndent'
                 || $tokens[$i]['sniffCode'] === 'Jumbo.WhiteSpace.ScopeIndent')
                 && $tokens[$i]['sniffProperty'] === 'exact'
@@ -781,7 +781,7 @@ class ScopeIndentSniff implements Sniff
                 // CASEs using the same BREAK) needs to reduce the indent level so its
                 // indent is checked correctly. It will then increase the indent again
                 // (as all openers do) after being checked.
-                // PERCS31: a case that falls through to one with a braced body doesn't share its closer, as the braced
+                // Jumbo: a case that falls through to one with a braced body doesn't share its closer, as the braced
                 // case's closer is its `}`. Its own closer is still after the next label, so the label is placed the
                 // same way.
                 $caseTokens      = [T_CASE, T_DEFAULT];
@@ -790,11 +790,11 @@ class ScopeIndentSniff implements Sniff
                     && in_array($tokens[$lastOpener]['code'], $caseTokens, true) === true
                     && in_array($tokens[$checkToken]['code'], $caseTokens, true) === true
                     && $tokens[$lastOpener]['scope_closer'] > $checkToken;
-                // PERCS31: end of change.
+                // Jumbo: end of change.
                 if ($lastOpener !== null
                     && isset($tokens[$lastOpener]['scope_closer']) === true
                     && $tokens[$lastOpener]['level'] === $tokens[$checkToken]['level']
-                    // PERCS31: also a fall-through case, as above.
+                    // Jumbo: also a fall-through case, as above.
                     && ($tokens[$lastOpener]['scope_closer'] === $tokens[$checkToken]['scope_closer']
                     || $isFallThrough === true)
                 ) {
@@ -892,7 +892,7 @@ class ScopeIndentSniff implements Sniff
                 }
             }
 
-            // PERCS31: a close tag's indent isn't checked, as PER Coding Style 3.1 has no rule on it. The original
+            // Jumbo: a close tag's indent isn't checked, as PER Coding Style 3.1 has no rule on it. The original
             // requires an exact indent. Jumbo.PHP.EmbeddedPhp requires one level with the open tag.
             if ($checkToken !== null && $tokens[$checkToken]['code'] === T_CLOSE_TAG) {
                 $checkToken = null;
@@ -919,7 +919,7 @@ class ScopeIndentSniff implements Sniff
                 $checkIndent = $currentIndent;
             }
 
-            // PERCS31: an anonymous class with attributes, after `new` on an earlier line, is indented once from that
+            // Jumbo: an anonymous class with attributes, after `new` on an earlier line, is indented once from that
             // line, as PER Coding Style 3.1, section 8, requires. Its body and closing brace follow from it.
             if ($checkToken !== null && $tokens[$checkToken]['code'] === T_ANON_CLASS) {
                 $newPtr = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($checkToken - 1), null, true);
@@ -944,7 +944,7 @@ class ScopeIndentSniff implements Sniff
                 }
             }
 
-            // PERCS31: check for a property hook closer. At this point $checkToken is set.
+            // Jumbo: check for a property hook closer. At this point $checkToken is set.
             if ($checkToken !== null && isset($openPropertyHooks[$checkToken]) === true) {
                 $opener = $openPropertyHooks[$checkToken];
                 unset($openPropertyHooks[$checkToken]);
@@ -971,7 +971,7 @@ class ScopeIndentSniff implements Sniff
                 }
             }
 
-            // PERCS31: a line starting a match arm is indented exactly once past the line the match's opening brace is
+            // Jumbo: a line starting a match arm is indented exactly once past the line the match's opening brace is
             // on, as section 5.2 shows. Nothing else reports one indented too far. PER says nothing about a later
             // condition in an arm, split over lines, so that's not checked here. A match inside parentheses, such as a
             // call's argument, is checked too: only a line directly inside them is exempt, as for a scope opener above.
@@ -991,7 +991,7 @@ class ScopeIndentSniff implements Sniff
                 $exact = true;
             }
 
-            // PERCS31: a body's first line is indented exactly once past the line its opening brace is on, or that
+            // Jumbo: a body's first line is indented exactly once past the line its opening brace is on, or that
             // brace's `)` opens on, as sections 2.4 and 5 require. Nothing else reports one indented too far.
             if ($checkToken !== null
                 && $exact === false
@@ -1040,9 +1040,9 @@ class ScopeIndentSniff implements Sniff
 
             if ($checkToken !== null
                 && isset($this->ignoreIndentation[$tokens[$checkToken]['code']]) === false
-                // PERCS31: a line inside a block comment, after its first, isn't checked.
+                // Jumbo: a line inside a block comment, after its first, isn't checked.
                 && $this->isInsideBlockComment($tokens, $checkToken) === false
-                // PERCS31: the closing brace of a block in a case, with statements after it, isn't checked.
+                // Jumbo: the closing brace of a block in a case, with statements after it, isn't checked.
                 && $this->closesBlockInCase($tokens, $checkToken) === false
                 && (($tokenIndent !== $checkIndent && $exact === true)
                 || ($tokenIndent < $checkIndent && $exact === false))
@@ -1203,7 +1203,7 @@ class ScopeIndentSniff implements Sniff
                 $currentIndent  = (int) (ceil($currentIndent / $this->indent) * $this->indent);
                 $setIndents[$i] = $currentIndent;
 
-                // PERCS31: the code in a block may be indented once past its opening tag.
+                // Jumbo: the code in a block may be indented once past its opening tag.
                 if ($this->isBlockIndentedPastTag($phpcsFile, $i, $currentIndent) === true) {
                     $currentIndent += $this->indent;
                 }
@@ -1331,10 +1331,10 @@ class ScopeIndentSniff implements Sniff
                         StatusWriter::write("* ignoring single-line $type on line $line *");
                     }
 
-                    // PERCS31: never move back. After a braced case body, the next label's closer is the `}` before
+                    // Jumbo: never move back. After a braced case body, the next label's closer is the `}` before
                     // it, so the original's `$i = $closer;` looped forever.
                     $i = max($i, $closer);
-                    // PERCS31: end of change.
+                    // Jumbo: end of change.
                     continue;
                 }
 
@@ -1594,7 +1594,7 @@ class ScopeIndentSniff implements Sniff
 
 
     /**
-     * PERCS31: checks whether a block's code starts one level past its opening tag. PER Coding Style 3.1, section 3,
+     * Jumbo: checks whether a block's code starts one level past its opening tag. PER Coding Style 3.1, section 3,
      * does that in its own example, so a block may use either 0 or 1 levels. It must have a closing tag, so this
      * doesn't apply to a PHP file's code, and not be inside a scope, where the scope sets the indent.
      *
@@ -1623,7 +1623,7 @@ class ScopeIndentSniff implements Sniff
 
 
     /**
-     * PERCS31: finds the first token on a line, passing whitespace and any inline HTML that's only an indent, so a line
+     * Jumbo: finds the first token on a line, passing whitespace and any inline HTML that's only an indent, so a line
      * starting with an indented PHP opening tag, as in a template, is measured from the tag, not column 1.
      *
      * @param \PHP_CodeSniffer\Files\File $phpcsFile The file being scanned.
@@ -1644,7 +1644,7 @@ class ScopeIndentSniff implements Sniff
 
 
     /**
-     * PERCS31: checks whether a token is the first code in a body: it follows a scope's opening brace, or a `case` or
+     * Jumbo: checks whether a token is the first code in a body: it follows a scope's opening brace, or a `case` or
      * `default` colon.
      *
      * @param \PHP_CodeSniffer\Files\File $phpcsFile The file being scanned.
@@ -1676,7 +1676,7 @@ class ScopeIndentSniff implements Sniff
 
 
     /**
-     * PERCS31: checks whether a token is directly inside parentheses that are still open, not in a deeper scope inside
+     * Jumbo: checks whether a token is directly inside parentheses that are still open, not in a deeper scope inside
      * them, where exact indents aren't checked.
      *
      * @param array<int, array<string, mixed>> $tokens            The file's tokens.
@@ -1697,7 +1697,7 @@ class ScopeIndentSniff implements Sniff
     }
 
     /**
-     * PERCS31: checks whether a token starts a match arm: it follows the match's opening brace, or the comma that ends
+     * Jumbo: checks whether a token starts a match arm: it follows the match's opening brace, or the comma that ends
      * the arm before it, and not a comma between two conditions in one arm.
      *
      * @param \PHP_CodeSniffer\Files\File $phpcsFile The file being scanned.
@@ -1751,7 +1751,7 @@ class ScopeIndentSniff implements Sniff
     }
 
     /**
-     * PERCS31: check whether a token is the closing brace of a block in a `case` or `default` that has statements
+     * Jumbo: check whether a token is the closing brace of a block in a `case` or `default` that has statements
      * after it, before the next label or the end of the switch.
      *
      * @param array<int, array<string, mixed>> $tokens The file's tokens.
@@ -1784,7 +1784,7 @@ class ScopeIndentSniff implements Sniff
     }
 
     /**
-     * PERCS31: checks whether a token is a line of a block comment after its first line.
+     * Jumbo: checks whether a token is a line of a block comment after its first line.
      *
      * @param array<int, array<string, mixed>> $tokens The token stack.
      * @param int $ptr The position of the first token on a line.
