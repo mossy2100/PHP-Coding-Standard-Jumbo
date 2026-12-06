@@ -151,7 +151,7 @@ No examples, as a byte order mark is invisible.
 
 ## Jumbo.Files.DeclareStatement
 
-- **From:** Jumbo, a fork of `PSR12.Files.DeclareStatement`, from PHP_CodeSniffer 4.0.4
+- **From:** Jumbo, based on `PSR12.Files.DeclareStatement`, from PHP_CodeSniffer 4.0.4
 - **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements): "Declare statements MUST NOT contain any spaces
   inside the parentheses", and "Block declare statements are allowed and MUST be formatted as below"
 - **Fixable:** yes
@@ -161,18 +161,18 @@ and a block declare's braces. It keeps the PSR-12 sniff's codes and messages.
 
 The PSR-12 sniff assumes one directive with a whole number for its value. So it rejects
 `declare(ticks=1,strict_types=1);` and `declare(encoding='UTF-8');`, however they're spaced, and its later checks then
-look in the wrong place. The fork checks each directive in turn, with any value. It's meant to be temporary, until
-PHP_CodeSniffer handles several directives. It also changes these:
+look in the wrong place. This sniff checks each directive in turn, with any value. It also differs in these:
 
 - **A directive's name in upper or mixed case**, as in `declare(STRICT_TYPES=1);`, is reported, and fixed. PHP accepts
   any case, but the spec writes what PHP defines in lower case. See [The Case of a Directive](JudgementCalls.md#the-case-of-a-directive).
-- **The space before a block declare's `{`.** The PSR-12 fix never ended on `){`, with no space at all. The fork's fix
-  removes whatever is between them, and adds one space.
-- **A block declare's `}`.** The check that it's on a new line is removed, as [`Jumbo.WhiteSpace.ScopeClosingBrace`](WhiteSpace.md#jumbowhitespacescopeclosingbrace) makes
+- **The space before a block declare's `{`.** The PSR-12 fix never ended on `){`, with no space at all. This sniff's
+  fix removes whatever is between them, and adds one space.
+- **A block declare's `}`.** There's no check that it's on a new line, as [`Jumbo.WhiteSpace.ScopeClosingBrace`](WhiteSpace.md#jumbowhitespacescopeclosingbrace) makes
   it, and with both fixes the result had a blank line before the brace. Its alignment is only checked when it's first on
   its line, as the PSR-12 fix could delete the `;` before it. PERCS31 excludes that code too, `CloseBracketNotAligned`,
   as [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) reports the same brace.
-- **The `:` of the alternative syntax**, as in `declare(ticks=1):`, was read as a misplaced `;`. The fork skips it.
+- **The `:` of the alternative syntax**, as in `declare(ticks=1):`, is skipped. The PSR-12 sniff reads it as a
+  misplaced `;`.
   `Universal.ControlStructures.DisallowAlternativeSyntax` reports the syntax itself.
 
 **Good:**
