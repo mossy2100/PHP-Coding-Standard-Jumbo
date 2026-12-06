@@ -18,9 +18,8 @@ use PHPUnit\Framework\TestCase;
  * is a small file that breaks one rule. phpcs runs once, over all of them.
  *
  * The last rows are for the sniffs that only come in through PSR-12, so that nothing passes unnoticed if a
- * PHP_CodeSniffer release drops one from PSR-12. Two have no row. What Generic.PHP.DisallowShortOpenTag reports depends
- * on PHP's short_open_tag setting. Generic.PHP.DisallowAlternativePHPTags's message for an ASP-style tag ends with the
- * tag's line, so its code isn't on the line this test reads.
+ * PHP_CodeSniffer release drops one from PSR-12. Generic.PHP.DisallowShortOpenTag has no row, as what it reports
+ * depends on PHP's short_open_tag setting.
  */
 #[CoversNothing]
 class InheritedRulesUnitTest extends TestCase
@@ -305,6 +304,11 @@ class InheritedRulesUnitTest extends TestCase
             'PSR12.Namespaces.CompoundNamespaceDepth.TooDeep',
             'error',
         ],
+        'an ASP-style tag' => [
+            "<?php\n\n\$a = 1;\n?>\n<% echo 1; %>\n",
+            'Generic.PHP.DisallowAlternativePHPTags.MaybeASPOpenTagFound',
+            'warning',
+        ],
     ];
 
     /**
@@ -351,31 +355,8 @@ class InheritedRulesUnitTest extends TestCase
             return self::$reports;
         }
 
-        $files = [];
-        foreach (self::RULES as $name => [$source]) {
-            $files[basename($this->copyToTempFile(null, $source))] = $name;
-        }
-
-        $paths = array_map(static fn(string $file): string => sys_get_temp_dir() . "/{$file}", array_keys($files));
-
-        try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--no-cache', '--report=emacs', ...$paths]);
-        } finally {
-            array_map(unlink(...), $paths);
-        }
-
-        $pattern = '/^(.+):\d+:\d+: (error|warning) - .*\(([\w.]+)\)$/m';
-        preg_match_all($pattern, $result['output'], $matches, PREG_SET_ORDER);
-
-        $reports = array_fill_keys(array_keys(self::RULES), []);
-        foreach ($matches as [, $path, $type, $code]) {
-            $name = $files[basename($path)] ?? null;
-            if ($name !== null) {
-                $reports[$name][] = "{$type} {$code}";
-            }
-        }
-
-        self::$reports = $reports;
+        $sources = array_map(static fn(array $rule): string => $rule[0], self::RULES);
+        self::$reports = $this->collectReports('PERCS31', $sources);
 
         return self::$reports;
     }

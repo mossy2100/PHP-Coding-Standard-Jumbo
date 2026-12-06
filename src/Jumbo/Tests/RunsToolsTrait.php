@@ -49,4 +49,42 @@ trait RunsToolsTrait
 
         return $path;
     }
+
+    /**
+     * Run phpcs once over a temporary file for each source, and collect the messages for each.
+     *
+     * @param string $standard The standard to run.
+     * @param array<string, string> $sources Each file's contents, keyed by a name for it.
+     * @return array<string, list<string>> The messages for each name, as "type code".
+     */
+    private function collectReports(string $standard, array $sources): array
+    {
+        $files = [];
+        foreach ($sources as $name => $source) {
+            $files[basename($this->copyToTempFile(null, $source))] = $name;
+        }
+
+        $paths = array_map(static fn(string $file): string => sys_get_temp_dir() . "/{$file}", array_keys($files));
+
+        try {
+            $result
+                = $this->runTool('phpcs', ['-s', "--standard={$standard}", '--no-cache', '--report=emacs', ...$paths]);
+        } finally {
+            array_map(unlink(...), $paths);
+        }
+
+        // A message can hold a line break, so its code may be on a later line than its type.
+        $pattern = '/^([^\n]+):\d+:\d+: (error|warning) - .*?\(([\w.]+)\)$/ms';
+        preg_match_all($pattern, $result['output'], $matches, PREG_SET_ORDER);
+
+        $reports = array_fill_keys(array_keys($sources), []);
+        foreach ($matches as [, $path, $type, $code]) {
+            $name = $files[basename($path)] ?? null;
+            if ($name !== null) {
+                $reports[$name][] = "{$type} {$code}";
+            }
+        }
+
+        return $reports;
+    }
 }
