@@ -99,12 +99,12 @@ The complete [PERCS31](../PERCS31/Index.md) standard is included, which is built
   `const` or `define()`, and an alias of a constant, must be in UPPER_CASE, with no leading, trailing, or doubled
   underscores, as a class constant must. PERCS31 doesn't check these, as PER doesn't require them.
 - `Jumbo.NamingConventions.ValidConstantName`'s `EnumConstantNotPascalCase` warning has a severity of 4, not 5, so
-  it's hidden by default, as Jumbo uses UPPER_CASE for every constant. Run `phpcs --warning-severity=4` to see it.
+  it's hidden by default, as Jumbo mandates UPPER_CASE for every constant, including enum constants. Run `phpcs --warning-severity=4` to see it.
 - `Jumbo.NamingConventions.ValidFunctionName` has `checkGlobalFunctions` set to `true`, so a function's name must be
   in camelCase, with no underscores, as a method's must. PERCS31 doesn't check it, as PER has no rule for function
   names.
 - `Jumbo.NamingConventions.ValidFunctionName` has `checkFunctionAlias` and `checkTraitAlias` set to `true`, so a
-  function import's alias and a trait method's alias must be in camelCase.
+  function import's alias and a trait method's alias must also be in camelCase.
 - `Jumbo.NamingConventions.ValidPropertyName` has `checkCamelCase` set to `true`, so a property's name must be in
   camelCase where it's declared. PERCS31 doesn't check it, as PER has no case rule for properties.
 - `Jumbo.NamingConventions.ValidClassName` has `checkImportAlias` set to `true`, so an import's alias, as in
@@ -131,7 +131,7 @@ PERCS31 sniff runs in Jumbo too. The pages follow the [PERCS31](../PERCS31/Index
 | [Control Structures](ControlStructures.md) | Shorter forms where they fit, such as `??=` and `?->`, and a header's layout                    |
 | [Files](Files.md)                          | No executable bit, closing tag, or merge conflict markers, and functions apart from classes     |
 | [Formatting](Formatting.md)                | A statement that fits on one line is written on one                                             |
-| [Functions and Methods](Functions.md)      | Arrow functions and static closures where they fit, signature layout, and length                |
+| [Functions](Functions.md)                  | Arrow functions and static closures where they fit, signature layout, and length                |
 | [Namespaces](Namespaces.md)                | One import per statement, sorted and used, and no fully qualified names in code                 |
 | [Naming Conventions](NamingConventions.md) | camelCase for variables, properties, functions, and methods, and ASCII names                    |
 | [Operators](Operators.md)                  | Combined assignment operators, `&&` and `\|\|` over `and` and `or`, and increment style         |

@@ -68,7 +68,7 @@ Each sniff links to the section of PER Coding Style 3.1 it applies, with example
 | [Control Structures](ControlStructures.md) | `if`, `switch`, `match`, loops, and `try`: braces, spacing, and split conditions              |
 | [Files](Files.md)                          | Encoding, line endings, line length, the file header, and `declare`                           |
 | [Formatting](Formatting.md)                | One statement per line, empty bodies, closing braces, trailing commas, and long expressions   |
-| [Functions and Methods](Functions.md)      | Declarations, method names, parameters, calls, closures, and arrow functions                  |
+| [Functions](Functions.md)                  | Declarations, method names, parameters, calls, closures, and arrow functions                  |
 | [Namespaces](Namespaces.md)                | `namespace` and import `use` statements                                                       |
 | [Naming Conventions](NamingConventions.md) | Class, constant, and enum case names, and acronyms                                            |
 | [Operators](Operators.md)                  | Spacing around operators, and where a split expression's operators go                         |
@@ -83,11 +83,11 @@ Each sniff links to the section of PER Coding Style 3.1 it applies, with example
 
 The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included. These PSR-12 sniffs are replaced by PERCS31 versions:
 
-- **Generic.Formatting.DisallowMultipleStatements**, by [`Jumbo.Formatting.DisallowMultipleStatements`](Formatting.md#jumboformattingdisallowmultiplestatements), which allows `{
-  get; set; }` on an abstract or interface property.
+- **Generic.Formatting.DisallowMultipleStatements**, by [`Jumbo.Formatting.DisallowMultipleStatements`](Formatting.md#jumboformattingdisallowmultiplestatements), which allows
+  `{ get; set; }` on an abstract or interface property.
 - **Generic.Files.LineEndings**, by [`Jumbo.Files.LineEndings`](Files.md#jumbofileslineendings), which checks every line, not only the first.
-- **Generic.Files.LineLength**, by [`Jumbo.Files.LineLength`](Files.md#jumbofileslinelength), which calls the line length `maxLineLength`, as every
-  other sniff that checks or wraps long lines does.
+- **Generic.Files.LineLength**, by [`Jumbo.Files.LineLength`](Files.md#jumbofileslinelength), which calls the line length `maxLineLength`, as every other
+  sniff that checks or wraps long lines does.
 - **Generic.PHP.LowerCaseKeyword**, by [`Jumbo.PHP.LowerCaseKeyword`](PHP.md#jumbophplowercasekeyword), which also checks a property hook's name.
   **Squiz.ControlStructures.LowercaseDeclaration** and **Squiz.Functions.LowercaseFunctionKeywords** are excluded, as it
   reports every keyword they do, so an upper-case `IF` or `FUNCTION` was reported twice.
@@ -112,15 +112,18 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
 - **PSR12.Functions.NullableTypeDeclaration**, by [`Jumbo.Functions.NullableTypeDeclaration`](Functions.md#jumbofunctionsnullabletypedeclaration), which also checks a `set`
   hook's parameter.
 - **PSR12.Operators.OperatorSpacing**, by [`Jumbo.Operators.OperatorSpacing`](Operators.md#jumbooperatorsoperatorspacing), which also covers the pipe operator `|>`.
-- **PSR12.Traits.UseDeclaration** is kept. Its `NoBlankLineAfterUse` code is replaced by [`Jumbo.Classes.TraitUseLayout`](Classes.md#jumboclassestraituselayout),
-  as it takes a comment at the end of the last `use` statement's line for something after it. A blank line between two
-  `use` statements, and more than one after the last, are allowed, as section 4.2 forbids neither. Its
-  `BlankLineAfterLastUse` code is excluded, as [`Jumbo.Classes.ClassDeclaration`](Classes.md#jumboclassesclassdeclaration) reports the same blank line before the
-  class's closing brace. Its `MultipleImport` code is replaced by `SlevomatCodingStandard.Classes.TraitUseDeclaration`,
-  which also reports several traits in a `use` statement with a `{
-  }` block. Its `SpaceAfterOpeningBrace` and `SpaceBeforeClosingBrace` codes are replaced by
-  [`Jumbo.Classes.TraitUseLayout`](Classes.md#jumboclassestraituselayout), as they also report a blank line in the block. Its `ConflictSameLine` code is
-  excluded, as [`Jumbo.Formatting.DisallowMultipleStatements`](Formatting.md#jumboformattingdisallowmultiplestatements) reports the same two statements on a line.
+- **PSR12.Traits.UseDeclaration** is kept, but some of its codes are replaced or excluded:
+  - `NoBlankLineAfterUse` is replaced by [`Jumbo.Classes.TraitUseLayout`](Classes.md#jumboclassestraituselayout), as it takes a comment at the end of the last
+    `use` statement's line for something after it. A blank line between two `use` statements, and more than one after
+    the last, are allowed, as section 4.2 forbids neither.
+  - `BlankLineAfterLastUse` is excluded, as [`Jumbo.Classes.ClassDeclaration`](Classes.md#jumboclassesclassdeclaration) reports the same blank line before the
+    class's closing brace.
+  - `MultipleImport` is replaced by `SlevomatCodingStandard.Classes.TraitUseDeclaration`, which also reports several
+    traits in a `use` statement with a `{ }` block.
+  - `SpaceAfterOpeningBrace` and `SpaceBeforeClosingBrace` are replaced by [`Jumbo.Classes.TraitUseLayout`](Classes.md#jumboclassestraituselayout), as they also
+    report a blank line in the block.
+  - `ConflictSameLine` is excluded, as [`Jumbo.Formatting.DisallowMultipleStatements`](Formatting.md#jumboformattingdisallowmultiplestatements) reports the same two statements on
+    a line.
 - **PSR12.Classes.AnonClassDeclaration** is kept, but its three comma spacing codes are replaced by
   `Universal.WhiteSpace.CommaSpacing`, which reports the same. Its six codes for the layout of the argument list are
   excluded, as [`Jumbo.Functions.FunctionCallLayout`](Functions.md#jumbofunctionsfunctioncalllayout) reports the same problems.
@@ -128,7 +131,7 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
   space after `function` and before the opening parenthesis, with a fix.
 - **PSR12.Properties.ConstantVisibility**, by [`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility), which reports a constant with no
   visibility as an error, not a warning, as [Section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants) says MUST, and adds `public`.
-- **PSR2.Classes.ClassDeclaration**, **Squiz.Functions.MultiLineFunctionDeclaration** and
+- **PSR2.Classes.ClassDeclaration**, **Squiz.Functions.MultiLineFunctionDeclaration**, and
   **Squiz.WhiteSpace.ScopeClosingBrace**, by versions that allow an empty body as `{}`. See
   [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody).
 - **Squiz.Scope.MethodScope**, by [`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility), which adds the missing `public`.
@@ -195,9 +198,9 @@ parameter's included.
 
 ## Known Issues
 
-- **An arrow function with a `throw` or `exit` in a `case` body.** PHP_CodeSniffer 4.0.4 never finishes on `$b = fn() =>
-  throw new Exception();` directly inside a `case` or `default`, under any standard, as it hangs before any sniff runs.
-  Wrap the body in a closure, or move the arrow function out of the `switch`.
+- **An arrow function with a `throw` or `exit` in a `case` body.** PHP_CodeSniffer 4.0.4 never finishes on
+  `$b = fn() => throw new Exception();` directly inside a `case` or `default`, under any standard, as it hangs before
+  any sniff runs. Wrap the body in a closure, or move the arrow function out of the `switch`.
 - **A backed enum after a partial function application (PHP 8.6).** PHP_CodeSniffer 4.0.4 reads the placeholder in
   `foo(1, ?)` as a ternary's `?`, and pairs it with the next `:` it can't place. In a file with a placeholder before
   `enum Status: string`, that's the enum's colon, so the enum is misread, as in "Enum name "Status:" is not in
