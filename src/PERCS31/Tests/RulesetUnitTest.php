@@ -702,6 +702,32 @@ class RulesetUnitTest extends TestCase
     }
 
     /**
+     * Test that a closing tag may stay in a file with white space outside its PHP tags, as PHP outputs that white
+     * space, which makes the file one with markup: before the first opening tag, between two blocks, or after the last
+     * closing tag. PER Coding Style 3.1, section 2.2, only says "The closing `?>` tag MUST be omitted from files
+     * containing only PHP".
+     */
+    public function testClosingTagMayStayInFileWithWhiteSpaceOutsideItsTags(): void
+    {
+        $sources = [
+            'before the first opening tag' => "\n<?php\n\n\$a = 1;\n?>\n",
+            'between two blocks' => "<?php\n\necho \$a ?>\n\n<?php echo \$b;\n",
+            'after the last closing tag' => "<?php\n\n\$a = 1;\n\n?>\n\n",
+        ];
+        foreach ($sources as $name => $source) {
+            $file = $this->copyToTempFile(null, $source);
+
+            try {
+                $result = $this->runTool('phpcs', ['--standard=PERCS31', '--report=emacs', $file]);
+            } finally {
+                unlink($file);
+            }
+
+            $this->assertSame('', trim($result['output']), $name);
+        }
+    }
+
+    /**
      * Test that a strict_types declaration in a PHP block after one that holds only a comment is reported, in a file
      * with markup, and moved to the first line, without moving the comment.
      */

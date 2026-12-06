@@ -220,16 +220,19 @@ class RulesetUnitTest extends TestCase
     }
 
     /**
-     * Test that white space between a closing tag and a later opening tag makes a file one with markup, as PHP outputs
-     * it between the two blocks. So the closing tag stays, and the file declares strict types on its first line. White
-     * space after the file's last closing tag doesn't, so that closing tag goes.
+     * Test that white space outside the PHP tags makes a file one with markup, as PHP outputs it: between two blocks,
+     * or before the first opening tag. So a closing tag stays, and the file declares strict types on its first line.
+     *
+     * After the last closing tag, Jumbo removes that tag, as it ends a file with markup, which leaves a file of only
+     * PHP.
      */
-    public function testWhiteSpaceBetweenPhpBlocksIsMarkup(): void
+    public function testWhiteSpaceOutsidePhpTagsIsMarkup(): void
     {
         $this->assertFixedTo(
             "<?php declare(strict_types=1) ?>\n<?php\n\necho \$a\n?>\n\n<?php\necho \$b;\n",
             "<?php\n\ndeclare(strict_types=1);\n\necho \$a ?>\n\n<?php echo \$b;\n",
         );
+        $this->assertFixedTo("<?php declare(strict_types=1) ?>\n\n<?php\n\n\$a = 1;\n", "\n<?php\n\n\$a = 1;\n");
         $this->assertFixedTo(
             "<?php\n\ndeclare(strict_types=1);\n\n\$a = 1;\n",
             "<?php\n\ndeclare(strict_types=1);\n\n\$a = 1;\n\n?>\n\n",

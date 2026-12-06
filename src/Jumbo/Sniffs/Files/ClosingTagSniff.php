@@ -14,11 +14,11 @@ use PHP_CodeSniffer\Util\Tokens;
  * Reports every closing tag in a file containing only PHP, and removes it.
  *
  * PER Coding Style 3.1, section 2.2, says "The closing `?>` tag MUST be omitted from files containing only PHP". A file
- * contains only PHP when nothing is outside its PHP tags, apart from a shebang line, and white space before the first
- * opening tag or after the last closing tag. White space between a closing tag and a later opening tag is markup, as
- * PHP outputs it. This replaces PSR2.Files.ClosingTag, which only reports a closing tag that ends such a file. So it
- * missed one followed by another opening tag, as in a file that's only `<?= $a ?>` lines, and its fix left the file
- * between a file of PHP and a file with markup, where the sniffs for each then undid one another's fixes.
+ * contains only PHP when nothing is outside its PHP tags, apart from a shebang line. White space outside the tags is
+ * markup, as PHP outputs it, but the line break straight after a closing tag is part of the tag. This replaces
+ * PSR2.Files.ClosingTag, which only reports a closing tag that ends such a file. So it missed one followed by another
+ * opening tag, as in a file that's only `<?= $a ?>` lines, and its fix left the file between a file of PHP and a file
+ * with markup, where the sniffs for each then undid one another's fixes.
  *
  * PHP reads a closing tag as a `;`, and takes one line break straight after it as part of the tag. So where an opening
  * tag follows straight after a closing tag, nothing is output between them, and the fix joins the two blocks:

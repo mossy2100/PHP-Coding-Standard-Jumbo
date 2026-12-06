@@ -126,13 +126,10 @@ No examples, as a byte order mark is invisible.
 Disallows every `?>` in a file containing only PHP. Anything after a `?>`, even a line break, is output, which can break
 headers or a download.
 
-A file contains only PHP when nothing is outside its PHP tags, apart from:
-
-- A shebang line.
-- White space before the first opening tag, or after the last `?>`, which is most likely a mistake.
-
-White space between a `?>` and a later opening tag is markup, as PHP outputs it between the two blocks. So that file is
-one with markup, and may keep its closing tags.
+A file contains only PHP when nothing is outside its PHP tags, apart from a shebang line. White space outside the tags
+is markup, as PHP outputs it: before the first opening tag, between two blocks, or after the last `?>`. So a file with
+any is one with markup, and may keep its closing tags. The line break straight after a `?>` is part of the tag, so a
+file that ends with `?>` and a line break contains only PHP.
 
 A `?>` straight before another opening tag is reported too, as in a file that's only `<?= $a ?>` lines. PHP reads `?>`
 as a `;`, and takes one line break after it as part of the tag, so nothing is output between the two blocks. The fix

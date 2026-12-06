@@ -463,10 +463,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   now reported, and phpcbf makes it one PHP block: each `?>` becomes a line break, with a `;` where one is needed, and
   `<?=` becomes `echo`. In the Jumbo standard, a file with markup must not end in a `?>` either
   (`checkFilesWithMarkup`, code `EndsFileWithMarkup`), which `Zend.Files.ClosingTag` checked before.
-- **White space between PHP blocks is markup (breaking).** A file with white space between a `?>` and a later opening
-  tag is now a file with markup, as PHP outputs that white space. So it may keep its closing tags, and it declares
-  strict types on its first line, as `<?php declare(strict_types=1) ?>`. White space before the first opening tag, or
-  after the last `?>`, doesn't make a file one with markup.
+- **White space outside PHP tags is markup (breaking).** A file with white space before its first opening tag, between
+  a `?>` and a later opening tag, or after its last `?>`, is now a file with markup, as PHP outputs that white space. So
+  it may keep its closing tags, and it declares strict types on its first line, as `<?php declare(strict_types=1) ?>`.
+  In PERCS31, a `?>` with a blank line after it at the end of a file is no longer reported. Jumbo still reports it, as
+  `EndsFileWithMarkup`. A file with a blank line before `<?php` and no declaration is now fixed, where phpcbf failed.
 - **`Jumbo.Arrays.ElementComma` (breaking).** In a multi-line array or destructuring list, the comma after an element
   must be on the element's last line, keyed or not, in the Jumbo standard. It replaces Squiz `ArrayDeclaration`'s
   `NoComma`, which only checked a keyed element, and reported a heredoc element written `EOT,`, as PHP 7.3 and later
