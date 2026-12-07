@@ -103,7 +103,7 @@ class LineLengthSniff extends GenericSniff
             return false;
         }
 
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($last - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $last - 1, null, true);
 
         return $previous === false || $tokens[$previous]['line'] !== $tokens[$last]['line'];
     }

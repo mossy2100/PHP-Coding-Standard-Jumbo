@@ -147,7 +147,7 @@ class ArrowSpacingSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $count = count($tokens);
-        for ($i = ($yieldPtr + 1); $i < $count; $i++) {
+        for ($i = $yieldPtr + 1; $i < $count; $i++) {
             $code = $tokens[$i]['code'];
             if ($code === T_DOUBLE_ARROW) {
                 return $i;

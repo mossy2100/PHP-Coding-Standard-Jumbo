@@ -205,7 +205,7 @@ class CanonicalTypesSniff implements Sniff
             return;
         }
 
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             $code = $tokens[$i]['code'];
             if ($code === T_DOC_COMMENT_OPEN_TAG || $code === T_FUNCTION) {
                 $i = $tokens[$i]['comment_closer'] ?? $tokens[$i]['scope_closer'] ?? $i;
@@ -270,13 +270,13 @@ class CanonicalTypesSniff implements Sniff
     private static function processBackingType(File $phpcsFile, int $enumPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        $name = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($enumPtr + 1), null, true);
-        $colon = $name === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($name + 1), null, true);
+        $name = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $enumPtr + 1, null, true);
+        $colon = $name === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $name + 1, null, true);
         if ($colon === false || $tokens[$colon]['code'] !== T_COLON) {
             return;
         }
 
-        $type = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($colon + 1), null, true);
+        $type = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $colon + 1, null, true);
         if ($type !== false) {
             self::processRange($phpcsFile, $type, $type, 'an enum\'s backing type', true);
         }
@@ -295,15 +295,15 @@ class CanonicalTypesSniff implements Sniff
             return;
         }
 
-        $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         if ($opener === false || !PropertyHookHelper::isHookParameterList($phpcsFile, $opener)) {
             return;
         }
 
         $closer = $tokens[$opener]['parenthesis_closer'];
-        $variable = $phpcsFile->findNext(T_VARIABLE, ($opener + 1), $closer);
+        $variable = $phpcsFile->findNext(T_VARIABLE, $opener + 1, $closer);
         if ($variable !== false) {
-            self::processRange($phpcsFile, ($opener + 1), ($variable - 1), 'a parameter type');
+            self::processRange($phpcsFile, $opener + 1, $variable - 1, 'a parameter type');
         }
     }
 
@@ -372,7 +372,7 @@ class CanonicalTypesSniff implements Sniff
                 }
             }
 
-            $use = $phpcsFile->findNext(T_USE, ($use + 1), $stackPtr);
+            $use = $phpcsFile->findNext(T_USE, $use + 1, $stackPtr);
         }
 
         return false;

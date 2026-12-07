@@ -49,7 +49,7 @@ class FileHeaderHelper
         }
 
         $line = $tokens[$tag]['line'];
-        $declare = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($tag + 1), null, true);
+        $declare = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $tag + 1, null, true);
         if ($declare === false || $tokens[$declare]['code'] !== T_DECLARE || $tokens[$declare]['line'] !== $line) {
             return false;
         }
@@ -59,9 +59,9 @@ class FileHeaderHelper
             return false;
         }
 
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
         if ($next !== false && $tokens[$next]['code'] === T_SEMICOLON) {
-            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($next + 1), null, true);
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $next + 1, null, true);
         }
 
         return $next !== false && $tokens[$next]['code'] === T_CLOSE_TAG && $tokens[$next]['line'] === $line;
@@ -105,7 +105,7 @@ class FileHeaderHelper
     public static function tagSharesLine(File $phpcsFile, int $tagPtr): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $next = $phpcsFile->findNext(T_WHITESPACE, ($tagPtr + 1), null, true);
+        $next = $phpcsFile->findNext(T_WHITESPACE, $tagPtr + 1, null, true);
 
         return $next !== false && $tokens[$next]['line'] === $tokens[$tagPtr]['line'];
     }
@@ -126,15 +126,15 @@ class FileHeaderHelper
         $tokens = $phpcsFile->getTokens();
         $tag = self::findFirstLineTag($phpcsFile);
         $directives = [];
-        $next = $tag === null ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($tag + 1), null, true);
+        $next = $tag === null ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $tag + 1, null, true);
         while ($next !== false) {
             if ($tokens[$next]['code'] === T_CLOSE_TAG) {
                 // Anything between the tags, even a blank line, is markup, which ends the declare statements.
-                if (($tokens[($next + 1)]['code'] ?? null) !== T_OPEN_TAG) {
+                if (($tokens[$next + 1]['code'] ?? null) !== T_OPEN_TAG) {
                     break;
                 }
 
-                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($next + 2), null, true);
+                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $next + 2, null, true);
                 continue;
             }
 
@@ -143,7 +143,7 @@ class FileHeaderHelper
                 break;
             }
 
-            for ($i = ($next + 1); $i < $closer; $i++) {
+            for ($i = $next + 1; $i < $closer; $i++) {
                 $isName = $tokens[$i]['code'] === T_STRING && strtolower($tokens[$i]['content']) === 'strict_types';
                 if ($isName && self::findDirectiveValue($phpcsFile, $i) !== null) {
                     $directives[] = $i;
@@ -151,9 +151,9 @@ class FileHeaderHelper
             }
 
             // A closing tag ends a statement as a semicolon does. A block declare's brace or colon ends the search.
-            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
             if ($next !== false && $tokens[$next]['code'] === T_SEMICOLON) {
-                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($next + 1), null, true);
+                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $next + 1, null, true);
             }
         }
 
@@ -170,12 +170,12 @@ class FileHeaderHelper
     public static function findDirectiveValue(File $phpcsFile, int $directive): ?int
     {
         $tokens = $phpcsFile->getTokens();
-        $equals = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($directive + 1), null, true);
+        $equals = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $directive + 1, null, true);
         if ($equals === false || $tokens[$equals]['code'] !== T_EQUAL) {
             return null;
         }
 
-        $value = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($equals + 1), null, true);
+        $value = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $equals + 1, null, true);
 
         return $value === false || $tokens[$value]['code'] === T_CLOSE_PARENTHESIS ? null : $value;
     }
@@ -203,8 +203,8 @@ class FileHeaderHelper
         }
 
         $changes = [];
-        $before = $phpcsFile->findPrevious(T_COMMA, ($directive - 1), $opener);
-        $after = $phpcsFile->findNext(T_COMMA, ($directive + 1), $closer);
+        $before = $phpcsFile->findPrevious(T_COMMA, $directive - 1, $opener);
+        $after = $phpcsFile->findNext(T_COMMA, $directive + 1, $closer);
         if ($before !== false) {
             // After another directive: the comma before it goes with it.
             $first = $before;
@@ -213,7 +213,7 @@ class FileHeaderHelper
             // Before another directive: the comma after it goes with it, and the space after that.
             $first = $opener + 1;
             $last = $after;
-            while ($tokens[($last + 1)]['code'] === T_WHITESPACE) {
+            while ($tokens[$last + 1]['code'] === T_WHITESPACE) {
                 $last++;
             }
         } else {
@@ -243,10 +243,10 @@ class FileHeaderHelper
     private static function getStatementRemoval(File $phpcsFile, int $declare, int $closer): array
     {
         $tokens = $phpcsFile->getTokens();
-        $end = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+        $end = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
         $end = $end !== false && $tokens[$end]['code'] === T_SEMICOLON ? $end : $closer;
-        $previous = (int) $phpcsFile->findPrevious(T_WHITESPACE, ($declare - 1), null, true);
-        $next = $phpcsFile->findNext(T_WHITESPACE, ($end + 1), null, true);
+        $previous = (int) $phpcsFile->findPrevious(T_WHITESPACE, $declare - 1, null, true);
+        $next = $phpcsFile->findNext(T_WHITESPACE, $end + 1, null, true);
 
         // All that's in its PHP block: the block goes.
         $isClosed = $next !== false && $tokens[$next]['code'] === T_CLOSE_TAG;
@@ -260,33 +260,33 @@ class FileHeaderHelper
         $endsLine = $next === false || $tokens[$next]['line'] > $tokens[$end]['line'];
         if ($startsLine && $endsLine) {
             // On lines of its own: the lines go, and the blank line after them, if there's one before them too.
-            while ($tokens[($first - 1)]['line'] === $tokens[$declare]['line']) {
+            while ($tokens[$first - 1]['line'] === $tokens[$declare]['line']) {
                 $first--;
             }
 
-            while (isset($tokens[($last + 1)]) && $tokens[($last + 1)]['line'] === $tokens[$end]['line']) {
+            while (isset($tokens[$last + 1]) && $tokens[$last + 1]['line'] === $tokens[$end]['line']) {
                 $last++;
             }
 
-            $isBlankBefore = self::isBlankLine($phpcsFile, ($first - 1));
-            $isBlankAfter = self::isBlankLine($phpcsFile, ($last + 1));
+            $isBlankBefore = self::isBlankLine($phpcsFile, $first - 1);
+            $isBlankAfter = self::isBlankLine($phpcsFile, $last + 1);
 
-            return [$first, ($isBlankBefore && $isBlankAfter ? $last + 1 : $last), []];
+            return [$first, $isBlankBefore && $isBlankAfter ? $last + 1 : $last, []];
         }
 
         // Sharing a line: the space after it goes, or the space before it, if it ends the line.
         if (!$endsLine) {
-            return [$first, ($tokens[($end + 1)]['code'] === T_WHITESPACE ? $end + 1 : $end), []];
+            return [$first, $tokens[$end + 1]['code'] === T_WHITESPACE ? $end + 1 : $end, []];
         }
 
-        if ($tokens[($declare - 1)]['code'] === T_WHITESPACE) {
-            return [($declare - 1), $last, []];
+        if ($tokens[$declare - 1]['code'] === T_WHITESPACE) {
+            return [$declare - 1, $last, []];
         }
 
         // Straight after the opening tag, whose own trailing space goes.
         $isAfterTag = $previous === $declare - 1 && $tokens[$previous]['code'] === T_OPEN_TAG;
 
-        return [$first, $last, ($isAfterTag ? [$previous => rtrim($tokens[$previous]['content'])] : [])];
+        return [$first, $last, $isAfterTag ? [$previous => rtrim($tokens[$previous]['content'])] : []];
     }
 
     /**
@@ -321,7 +321,7 @@ class FileHeaderHelper
         $content = $tokens[0]['content'];
         if (FileInfo::hasSheBang($phpcsFile)) {
             $newline = strpos($content, "\n");
-            $content = $newline === false ? '' : substr($content, ($newline + 1));
+            $content = $newline === false ? '' : substr($content, $newline + 1);
         }
 
         return $content !== '';

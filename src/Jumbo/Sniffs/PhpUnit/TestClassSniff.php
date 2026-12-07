@@ -263,11 +263,11 @@ class TestClassSniff implements Sniff
         $tags = [];
         $tagPointers = $tokens[$opener]['comment_tags'];
         foreach ($tagPointers as $index => $tag) {
-            $end = $tagPointers[($index + 1)] ?? $closer;
+            $end = $tagPointers[$index + 1] ?? $closer;
             $lines = [];
             $value = '';
             $last = $tokens[$tag]['line'];
-            for ($i = ($tag + 1); $i < $end; $i++) {
+            for ($i = $tag + 1; $i < $end; $i++) {
                 if ($tokens[$i]['code'] !== T_DOC_COMMENT_STRING) {
                     continue;
                 }
@@ -352,7 +352,7 @@ class TestClassSniff implements Sniff
         self::removeLines($phpcsFile, $declaration, $removeLines);
         self::insertAttributes($phpcsFile, $declaration, $attributes);
         if ($rename !== null) {
-            $namePtr = $phpcsFile->findNext(T_STRING, ($declaration + 1));
+            $namePtr = $phpcsFile->findNext(T_STRING, $declaration + 1);
             if ($namePtr !== false) {
                 $phpcsFile->fixer->replaceToken($namePtr, reset($rename));
             }
@@ -686,7 +686,7 @@ class TestClassSniff implements Sniff
 
         // The lines left with text, and whether each other line between the ends is blank.
         $kept = [];
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             $line = $tokens[$i]['line'];
             if (
                 !isset($remove[$line]) && in_array($tokens[$i]['code'], [T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], true)
@@ -696,7 +696,7 @@ class TestClassSniff implements Sniff
         }
 
         if ($kept === []) {
-            $next = $phpcsFile->findNext(T_WHITESPACE, ($closer + 1), null, true);
+            $next = $phpcsFile->findNext(T_WHITESPACE, $closer + 1, null, true);
             $end = $next === false ? $closer : ($next - 1);
             for ($i = $opener; $i <= $end; $i++) {
                 $phpcsFile->fixer->replaceToken($i, '');
@@ -707,11 +707,11 @@ class TestClassSniff implements Sniff
 
         // A blank line between the last line left and the end, which was there to separate the removed tags.
         $lastKept = max(array_keys($kept));
-        for ($line = ($lastKept + 1); $line < $tokens[$closer]['line']; $line++) {
+        for ($line = $lastKept + 1; $line < $tokens[$closer]['line']; $line++) {
             $remove[$line] = true;
         }
 
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             if (isset($remove[$tokens[$i]['line']]) && $tokens[$i]['line'] !== $tokens[$opener]['line']) {
                 $phpcsFile->fixer->replaceToken($i, '');
             }
@@ -729,7 +729,7 @@ class TestClassSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $opener = (int) DocCommentHelper::findDocCommentOpenPointer($phpcsFile, $declaration);
-        $start = $phpcsFile->findNext(T_WHITESPACE, ($tokens[$opener]['comment_closer'] + 1), null, true);
+        $start = $phpcsFile->findNext(T_WHITESPACE, $tokens[$opener]['comment_closer'] + 1, null, true);
         if ($start === false) {
             return;
         }
@@ -763,7 +763,7 @@ class TestClassSniff implements Sniff
         for ($i = $start; $i < $declaration; $i++) {
             if ($tokens[$i]['code'] === T_ATTRIBUTE && isset($tokens[$i]['attribute_closer'])) {
                 $closer = $tokens[$i]['attribute_closer'];
-                $existing[] = self::shortForm($phpcsFile->getTokensAsString($i, ($closer - $i + 1)));
+                $existing[] = self::shortForm($phpcsFile->getTokensAsString($i, $closer - $i + 1));
                 $i = $closer;
             }
         }
@@ -785,7 +785,7 @@ class TestClassSniff implements Sniff
         $arguments = $parenthesis === false ? '' : substr($inner, $parenthesis);
         $lastBackslash = strrpos($name, '\\');
 
-        return ($lastBackslash === false ? $name : substr($name, ($lastBackslash + 1))) . $arguments;
+        return ($lastBackslash === false ? $name : substr($name, $lastBackslash + 1)) . $arguments;
     }
 
     /**
@@ -813,7 +813,7 @@ class TestClassSniff implements Sniff
                 $isName = in_array($tokens[$j]['code'], [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED], true);
                 $shortName = $isName ? substr((string) strrchr("\\{$tokens[$j]['content']}", '\\'), 1) : '';
                 $isDepends = in_array($shortName, self::DEPENDS_ON_METHOD, true);
-                $argument = $isDepends ? $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($j + 2), null, true) : false;
+                $argument = $isDepends ? $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $j + 2, null, true) : false;
                 if ($argument === false || $tokens[$argument]['code'] !== T_CONSTANT_ENCAPSED_STRING) {
                     continue;
                 }
@@ -847,7 +847,7 @@ class TestClassSniff implements Sniff
         }
 
         $tokens = $phpcsFile->getTokens();
-        $public = $phpcsFile->findPrevious(T_PUBLIC, ($method - 1));
+        $public = $phpcsFile->findPrevious(T_PUBLIC, $method - 1);
         if ($public === false || $tokens[$public]['line'] !== $tokens[$method]['line']) {
             return;
         }

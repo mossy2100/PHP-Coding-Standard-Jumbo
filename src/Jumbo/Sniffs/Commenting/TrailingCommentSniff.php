@@ -48,7 +48,7 @@ class TrailingCommentSniff implements Sniff
             return;
         }
 
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($stackPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $stackPtr - 1, null, true);
         if (
             $previous === false || $tokens[$previous]['line'] !== $tokens[$stackPtr]['line']
             || $tokens[$previous]['code'] === T_OPEN_TAG

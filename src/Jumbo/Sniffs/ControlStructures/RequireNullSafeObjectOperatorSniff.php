@@ -47,15 +47,14 @@ class RequireNullSafeObjectOperatorSniff extends SlevomatSniff
     {
         $tokens = $phpcsFile->getTokens();
         $end = $phpcsFile->findEndOfStatement($identicalPointer);
-        for ($i = ($identicalPointer + 1); $i <= $end; $i++) {
+        for ($i = $identicalPointer + 1; $i <= $end; $i++) {
             $closer = $tokens[$i]['parenthesis_closer'] ?? null;
             if ($tokens[$i]['code'] !== T_OPEN_PARENTHESIS || !is_int($closer)) {
                 continue;
             }
 
-            $name = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($i - 1), null, true);
-            $operator
-                = $name === false ? false : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($name - 1), null, true);
+            $name = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $i - 1, null, true);
+            $operator = $name === false ? false : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $name - 1, null, true);
             $isMethodCall = $name !== false && $operator !== false && $tokens[$name]['code'] === T_STRING
                 && in_array($tokens[$operator]['code'], [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR], true);
             if (!$isMethodCall) {
@@ -63,14 +62,14 @@ class RequireNullSafeObjectOperatorSniff extends SlevomatSniff
             }
 
             // A first-class callable is `...` alone, not `...$arguments`, which unpacks them.
-            $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($i + 1), $closer, true);
+            $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $i + 1, $closer, true);
             $isFirstClass = $first !== false && $tokens[$first]['code'] === T_ELLIPSIS
-                && $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($first + 1), null, true) === $closer;
+                && $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $first + 1, null, true) === $closer;
             if ($isFirstClass) {
                 return true;
             }
 
-            for ($j = ($i + 1); $j < $closer; $j++) {
+            for ($j = $i + 1; $j < $closer; $j++) {
                 if (OperatorHelper::isPlaceholder($phpcsFile, $j)) {
                     return true;
                 }

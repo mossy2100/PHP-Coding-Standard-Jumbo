@@ -90,7 +90,7 @@ class FunctionCallLayoutSniff extends Psr2Sniff
                 return;
             }
         } else {
-            $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+            $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
             if ($opener !== false && PropertyHookHelper::isHookParameterList($phpcsFile, $opener)) {
                 return;
             }
@@ -150,7 +150,7 @@ class FunctionCallLayoutSniff extends Psr2Sniff
     {
         $closer = $tokens[$openBracket]['parenthesis_closer'] ?? null;
         if (is_int($closer)) {
-            for ($i = ($openBracket + 1); $i < $closer; $i++) {
+            for ($i = $openBracket + 1; $i < $closer; $i++) {
                 if ($tokens[$i]['code'] === T_START_HEREDOC || $tokens[$i]['code'] === T_START_NOWDOC) {
                     unset($tokens[$i]['scope_opener']);
                 }
@@ -179,7 +179,7 @@ class FunctionCallLayoutSniff extends Psr2Sniff
         }
 
         // A function's name in its declaration isn't a call, as the parent has it.
-        $previous = $phpcsFile->findPrevious([...Tokens::EMPTY_TOKENS, T_BITWISE_AND], ($stackPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious([...Tokens::EMPTY_TOKENS, T_BITWISE_AND], $stackPtr - 1, null, true);
         if ($previous !== false && $tokens[$previous]['code'] === T_FUNCTION) {
             return;
         }
@@ -214,13 +214,13 @@ class FunctionCallLayoutSniff extends Psr2Sniff
         $tokens = $phpcsFile->getTokens();
         if (
             $tokens[$stackPtr]['code'] === T_ANON_CLASS || $tokens[$opener]['code'] !== T_OPEN_PARENTHESIS
-            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($stackPtr + 1), $opener) === false
+            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $stackPtr + 1, $opener) === false
         ) {
             return false;
         }
 
         // The name of a function's declaration isn't a call.
-        $previous = $phpcsFile->findPrevious([...Tokens::EMPTY_TOKENS, T_BITWISE_AND], ($stackPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious([...Tokens::EMPTY_TOKENS, T_BITWISE_AND], $stackPtr - 1, null, true);
         if ($previous !== false && $tokens[$previous]['code'] === T_FUNCTION) {
             return false;
         }

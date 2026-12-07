@@ -180,11 +180,11 @@ class StringHelper
             }
 
             $lastFit = $i;
-            if ($atoms[($i - 1)]->isSpace() && !$atoms[$i]->isSpace()) {
+            if ($atoms[$i - 1]->isSpace() && !$atoms[$i]->isSpace()) {
                 $lastSpaceFit = $i;
             }
 
-            if ($atoms[($i - 1)]->kind === StringAtom::VARIABLE) {
+            if ($atoms[$i - 1]->kind === StringAtom::VARIABLE) {
                 $lastVariableFit = $i;
             }
         }
@@ -225,7 +225,7 @@ class StringHelper
         $code = '';
         foreach ($atoms as $index => $atom) {
             $text = (string) $atom->single;
-            $next = isset($atoms[($index + 1)]) ? (string) $atoms[($index + 1)]->single : "'";
+            $next = isset($atoms[$index + 1]) ? (string) $atoms[$index + 1]->single : "'";
 
             // A backslash written alone would escape the next one, or the quote.
             if ($text === '\\' && ($next === '' || $next[0] === '\\' || $next[0] === "'")) {
@@ -261,7 +261,7 @@ class StringHelper
     {
         $code = '';
         foreach ($atoms as $index => $atom) {
-            $next = isset($atoms[($index + 1)]) ? $atoms[($index + 1)]->double : '';
+            $next = isset($atoms[$index + 1]) ? $atoms[$index + 1]->double : '';
             $text = $isHeredoc ? (['\\"' => '"', '\\n' => "\n"][$atom->double] ?? $atom->double) : $atom->double;
             if (
                 $atom->kind === StringAtom::TEXT && $text === '$' && preg_match('/^[A-Za-z_\x80-\xff{]/', $next) === 1
@@ -528,7 +528,7 @@ class StringHelper
 
         // A string conversion is redundant, as `.` converts its operands to strings.
         if ($tokens[$start]['code'] === T_STRING_CAST) {
-            $start = (int) $this->phpcsFile->findNext(T_WHITESPACE, ($start + 1), ($end + 1), true);
+            $start = (int) $this->phpcsFile->findNext(T_WHITESPACE, $start + 1, $end + 1, true);
         }
 
         if ($this->isToStringCall($end) && ($end - 4) >= $start) {
@@ -540,8 +540,8 @@ class StringHelper
             $tokens[$start]['code'] === T_OPEN_PARENTHESIS && ($tokens[$start]['parenthesis_closer'] ?? null) === $end
             && ExpressionHelper::isGrouping($this->phpcsFile, $start)
         ) {
-            $innerStart = $this->phpcsFile->findNext(T_WHITESPACE, ($start + 1), $end, true);
-            $innerEnd = $this->phpcsFile->findPrevious(T_WHITESPACE, ($end - 1), $start, true);
+            $innerStart = $this->phpcsFile->findNext(T_WHITESPACE, $start + 1, $end, true);
+            $innerEnd = $this->phpcsFile->findPrevious(T_WHITESPACE, $end - 1, $start, true);
             $inner = is_int($innerStart) && is_int($innerEnd)
                 ? ExpressionParser::parse($this->phpcsFile, $innerStart, $innerEnd)
                 : null;
@@ -626,9 +626,9 @@ class StringHelper
         $tokens = $this->phpcsFile->getTokens();
 
         return $end >= 4 && $tokens[$end]['code'] === T_CLOSE_PARENTHESIS
-            && $tokens[($end - 1)]['code'] === T_OPEN_PARENTHESIS && $tokens[($end - 2)]['code'] === T_STRING
-            && strtolower($tokens[($end - 2)]['content']) === '__tostring'
-            && $tokens[($end - 3)]['code'] === T_OBJECT_OPERATOR;
+            && $tokens[$end - 1]['code'] === T_OPEN_PARENTHESIS && $tokens[$end - 2]['code'] === T_STRING
+            && strtolower($tokens[$end - 2]['content']) === '__tostring'
+            && $tokens[$end - 3]['code'] === T_OBJECT_OPERATOR;
     }
 
     /**
@@ -678,7 +678,7 @@ class StringHelper
         $token = $tokens[$ptr];
         $last = self::findLiteralEnd($this->phpcsFile, $ptr);
         // Its original content, as PHP_CodeSniffer replaces a tab at the start of a line with spaces.
-        $content = $this->phpcsFile->getTokensAsString($ptr, ($last - $ptr + 1), true);
+        $content = $this->phpcsFile->getTokensAsString($ptr, $last - $ptr + 1, true);
         $atoms = [];
         if ($token['code'] === T_LNUMBER && preg_match('/^(0|[1-9][0-9]*)$/', $content) === 1) {
             foreach (str_split($content) as $digit) {
@@ -718,8 +718,8 @@ class StringHelper
         $atoms = [];
         $length = strlen($content);
         for ($i = 0; $i < $length; $i++) {
-            if ($content[$i] === '\\' && $i + 1 < $length && in_array($content[($i + 1)], ['\\', "'"], true)) {
-                $char = $content[($i + 1)];
+            if ($content[$i] === '\\' && $i + 1 < $length && in_array($content[$i + 1], ['\\', "'"], true)) {
+                $char = $content[$i + 1];
                 $atoms[] = new StringAtom(StringAtom::TEXT, "\\{$char}", self::escapeDouble($char), $source);
                 $i++;
                 continue;
@@ -842,8 +842,8 @@ class StringHelper
     {
         $count = count($parts);
         $variable = is_array($parts[$index]) ? $parts[$index][1] : $parts[$index];
-        while (isset($parts[($index + 1)])) {
-            $next = $parts[($index + 1)];
+        while (isset($parts[$index + 1])) {
+            $next = $parts[$index + 1];
             $nextId = is_array($next) ? $next[0] : null;
             if (in_array($nextId, [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR], true)) {
                 $variable .= "{$next[1]}{$parts[($index + 2)][1]}";
@@ -887,16 +887,16 @@ class StringHelper
 
         $simple = true;
         $steps = 0;
-        for ($i = ($start + 1); $i <= $end; $i++) {
+        for ($i = $start + 1; $i <= $end; $i++) {
             $code = $tokens[$i]['code'];
             if (
                 in_array($code, [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR], true)
-                && ($tokens[($i + 1)]['code'] ?? null) === T_STRING
+                && ($tokens[$i + 1]['code'] ?? null) === T_STRING
             ) {
                 $i++;
                 $steps++;
-                if (($tokens[($i + 1)]['code'] ?? null) === T_OPEN_PARENTHESIS && $i + 1 <= $end) {
-                    $i = (int) $tokens[($i + 1)]['parenthesis_closer'];
+                if (($tokens[$i + 1]['code'] ?? null) === T_OPEN_PARENTHESIS && $i + 1 <= $end) {
+                    $i = (int) $tokens[$i + 1]['parenthesis_closer'];
                     $simple = false;
                 }
 
@@ -905,7 +905,7 @@ class StringHelper
 
             if ($code === T_OPEN_SQUARE_BRACKET && isset($tokens[$i]['bracket_closer'])) {
                 $closer = $tokens[$i]['bracket_closer'];
-                $key = $this->phpcsFile->getTokensAsString(($i + 1), ($closer - $i - 1));
+                $key = $this->phpcsFile->getTokensAsString($i + 1, $closer - $i - 1);
                 $simple = $simple
                     && preg_match('/^(-?(0|[1-9][0-9]*)|\$[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*)$/', $key) === 1;
                 $i = $closer;

@@ -187,7 +187,7 @@ class IncrementStyleSniff implements Sniff
             return;
         }
 
-        $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         if (
             $start === false
             || !in_array($tokens[$start]['code'], [T_VARIABLE, T_STRING, T_SELF, T_STATIC, T_PARENT], true)
@@ -204,7 +204,7 @@ class IncrementStyleSniff implements Sniff
         }
 
         $operator = $tokens[$stackPtr]['content'];
-        $variable = $phpcsFile->getTokensAsString($start, ($end - $start + 1));
+        $variable = $phpcsFile->getTokensAsString($start, $end - $start + 1);
         $error = 'Write a standalone increment or decrement after its variable; expected %s but found %s';
         $data = ["{$variable}{$operator}", "{$operator}{$variable}"];
         if (!$phpcsFile->addFixableError($error, $stackPtr, self::CODE_PRE_INCREMENT, $data)) {
@@ -231,11 +231,11 @@ class IncrementStyleSniff implements Sniff
     private static function checkStandalone(File $phpcsFile, int $stackPtr): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $next = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $next = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         $variableEnd = IdentificatorHelper::findEndPointer($phpcsFile, $next);
         $isPost = $variableEnd === null;
         if ($isPost) {
-            $variableEnd = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+            $variableEnd = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
             $variableStart = IdentificatorHelper::findStartPointer($phpcsFile, $variableEnd) ?? $variableEnd;
             [$start, $end] = [$variableStart, $stackPtr];
         } else {
@@ -243,8 +243,8 @@ class IncrementStyleSniff implements Sniff
             [$start, $end] = [$stackPtr, $variableEnd];
         }
 
-        $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($start - 1), null, true);
-        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($end + 1), null, true);
+        $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $start - 1, null, true);
+        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $end + 1, null, true);
         $afterOwner = ($after === false) ? null : ($tokens[$after]['parenthesis_owner'] ?? null);
         $isStandalone = $before !== false && isset(self::STANDALONE_STARTS[$tokens[$before]['code']])
             && $after !== false
@@ -271,7 +271,7 @@ class IncrementStyleSniff implements Sniff
         $increment = "{$tokens[$variableStart]['content']}{$tokens[$stackPtr]['content']};";
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($stackPtr, '');
-        [$from, $to] = $isPost ? [($variableEnd + 1), ($stackPtr - 1)] : [($stackPtr + 1), ($variableStart - 1)];
+        [$from, $to] = $isPost ? [$variableEnd + 1, $stackPtr - 1] : [$stackPtr + 1, $variableStart - 1];
         for ($i = $from; $i <= $to; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
@@ -321,7 +321,7 @@ class IncrementStyleSniff implements Sniff
             $lineStart--;
         }
 
-        $afterSemicolon = $phpcsFile->findNext(T_WHITESPACE, ($semicolon + 1), null, true);
+        $afterSemicolon = $phpcsFile->findNext(T_WHITESPACE, $semicolon + 1, null, true);
         $isLineStart
             = $lineStart === $start || ($tokens[$lineStart]['code'] === T_WHITESPACE && $lineStart + 1 === $start);
         if (
@@ -351,7 +351,7 @@ class IncrementStyleSniff implements Sniff
         $count = count($tokens);
         $closerKeys = ['parenthesis_closer', 'bracket_closer'];
         $openerKeys = ['parenthesis_opener', 'bracket_opener'];
-        for ($i = ($stackPtr + $step); $i >= 0 && $i < $count; $i += $step) {
+        for ($i = $stackPtr + $step; $i >= 0 && $i < $count; $i += $step) {
             $token = $tokens[$i];
             $code = $token['code'];
             $isBlockBrace = in_array($code, [T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET], true)
@@ -363,7 +363,7 @@ class IncrementStyleSniff implements Sniff
             }
 
             if ($isBoundary) {
-                $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($i + 1), null, true);
+                $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $i + 1, null, true);
 
                 return ($first === false) ? null : $first;
             }
@@ -448,7 +448,7 @@ class IncrementStyleSniff implements Sniff
                 continue;
             }
 
-            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($i - 1), null, true);
+            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $i - 1, null, true);
             if (
                 $previous !== false && in_array($tokens[$previous]['code'], [T_BITWISE_AND, T_GLOBAL, T_STATIC], true)
             ) {
@@ -469,7 +469,7 @@ class IncrementStyleSniff implements Sniff
     private static function checkAssignment(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        $variable = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        $variable = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         if ($variable === false || $tokens[$variable]['code'] !== T_VARIABLE) {
             return;
         }
@@ -482,13 +482,13 @@ class IncrementStyleSniff implements Sniff
         }
 
         $name = $tokens[$variable]['content'];
-        $last = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($end - 1), null, true);
+        $last = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $end - 1, null, true);
         $isStandalone = FunctionCallHelper::isStatement($phpcsFile, $variable, $last)
             || self::isForStep($phpcsFile, $variable, $last);
         $expected = $isStandalone ? "{$name}{$operator}{$operator}" : "{$operator}{$operator}{$name}";
         $kind = ($operator === '+') ? 'Increment' : 'Decrement';
         $error = '%s operators should be used where possible; found "%s" but expected "%s"';
-        $data = [$kind, $phpcsFile->getTokensAsString($variable, ($last - $variable + 1)), $expected];
+        $data = [$kind, $phpcsFile->getTokensAsString($variable, $last - $variable + 1), $expected];
         $isSimple = self::isSimpleStep($phpcsFile, $stackPtr, $variable, $last);
         if (!$isStandalone || !$isSimple || !self::isCertainlyNumber($phpcsFile, $variable, $operator === '-')) {
             $phpcsFile->addError($error, $stackPtr, self::CODE_INCREMENT_ASSIGNMENT, $data);
@@ -501,7 +501,7 @@ class IncrementStyleSniff implements Sniff
 
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($variable, $expected);
-        for ($i = ($variable + 1); $i <= $last; $i++) {
+        for ($i = $variable + 1; $i <= $last; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 
@@ -522,13 +522,13 @@ class IncrementStyleSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $allowed = Tokens::EMPTY_TOKENS + [T_LNUMBER => T_LNUMBER, T_VARIABLE => T_VARIABLE, T_PLUS => T_PLUS]
             + [T_MINUS => T_MINUS, T_OPEN_PARENTHESIS => T_OPEN_PARENTHESIS];
-        if ($phpcsFile->findNext($allowed, ($stackPtr + 1), $end, true) !== false) {
+        if ($phpcsFile->findNext($allowed, $stackPtr + 1, $end, true) !== false) {
             return null;
         }
 
         $variables = [];
         $numbers = [];
-        for ($i = ($stackPtr + 1); $i < $end; $i++) {
+        for ($i = $stackPtr + 1; $i < $end; $i++) {
             if ($tokens[$i]['code'] === T_VARIABLE) {
                 $variables[] = $i;
             } elseif ($tokens[$i]['code'] === T_LNUMBER) {
@@ -545,13 +545,13 @@ class IncrementStyleSniff implements Sniff
         }
 
         if ($isEqual && isset($variables[0])) {
-            $sign = $phpcsFile->findNext([T_PLUS, T_MINUS], ($variables[0] + 1), $end);
+            $sign = $phpcsFile->findNext([T_PLUS, T_MINUS], $variables[0] + 1, $end);
 
             return ($sign === false) ? null : $tokens[$sign]['content'];
         }
 
         $operator = $tokens[$stackPtr]['content'][0];
-        $isNegative = $phpcsFile->findPrevious(T_MINUS, ($numbers[0] - 1), $stackPtr) !== false;
+        $isNegative = $phpcsFile->findPrevious(T_MINUS, $numbers[0] - 1, $stackPtr) !== false;
 
         return $isNegative ? (($operator === '+') ? '-' : '+') : $operator;
     }
@@ -570,7 +570,7 @@ class IncrementStyleSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $codes = [];
-        for ($i = ($variable + 1); $i <= $last; $i++) {
+        for ($i = $variable + 1; $i <= $last; $i++) {
             if (isset(Tokens::COMMENT_TOKENS[$tokens[$i]['code']])) {
                 return false;
             }
@@ -622,7 +622,7 @@ class IncrementStyleSniff implements Sniff
         $opener = $tokens[$function]['scope_opener'];
         $closer = $tokens[$function]['scope_closer'];
         $isFirst = true;
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             if (!self::isSafeToken($phpcsFile, $i)) {
                 return false;
             }
@@ -641,7 +641,7 @@ class IncrementStyleSniff implements Sniff
 
             if ($isFirst) {
                 $isFirst = false;
-                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($i + 1), null, true);
+                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $i + 1, null, true);
                 $conditions = array_keys($tokens[$i]['conditions']);
                 $isDefined = $isDefined
                     || ($next !== false && $tokens[$next]['code'] === T_EQUAL && end($conditions) === $function
@@ -683,8 +683,8 @@ class IncrementStyleSniff implements Sniff
     private static function isNumericUse(File $phpcsFile, int $stackPtr): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         if (
             ($previous !== false && isset(self::WRITING_BEFORE[$tokens[$previous]['code']]))
             || ($next !== false && isset(self::NOT_NUMERIC_AFTER[$tokens[$next]['code']]))
@@ -700,7 +700,7 @@ class IncrementStyleSniff implements Sniff
             }
 
             $owner = $tokens[$parenthesis]['parenthesis_owner'] ?? null;
-            $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($parenthesis - 1), null, true);
+            $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $parenthesis - 1, null, true);
             $beforeCode = ($before === false) ? null : $tokens[$before]['code'];
             if (is_int($owner) ? $tokens[$owner]['code'] === T_FOREACH : !self::isGroupingBefore($beforeCode)) {
                 return false;
@@ -747,7 +747,7 @@ class IncrementStyleSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $depth = 0;
         $count = 0;
-        for ($i = ($assignment + 1); isset($tokens[$i]); $i++) {
+        for ($i = $assignment + 1; isset($tokens[$i]); $i++) {
             $code = $tokens[$i]['code'];
             if ($depth === 0 && in_array($code, [T_SEMICOLON, T_COMMA, T_CLOSE_PARENTHESIS], true)) {
                 return $count > 0;
@@ -797,7 +797,7 @@ class IncrementStyleSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $end = $start;
-        for ($i = ($start + 1); isset($tokens[$i]); $i++) {
+        for ($i = $start + 1; isset($tokens[$i]); $i++) {
             if (!in_array($tokens[$i]['code'], self::VARIABLE_TOKENS, true)) {
                 break;
             }
@@ -828,12 +828,12 @@ class IncrementStyleSniff implements Sniff
         }
 
         $semicolons = 0;
-        for ($i = ($opener + 1); $i < $start; $i++) {
+        for ($i = $opener + 1; $i < $start; $i++) {
             $semicolons += $tokens[$i]['code'] === T_SEMICOLON ? 1 : 0;
         }
 
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($start - 1), null, true);
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($end + 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $start - 1, null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $end + 1, null, true);
 
         return $semicolons === 2 && $previous !== false && $next !== false
             && in_array($tokens[$previous]['code'], [T_SEMICOLON, T_COMMA], true)

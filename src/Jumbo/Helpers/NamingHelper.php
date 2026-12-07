@@ -176,21 +176,21 @@ class NamingHelper
         $end = strlen($part);
         while ($end > 0) {
             $start = $end;
-            while ($start > 0 && self::isDigit($part[($start - 1)])) {
+            while ($start > 0 && self::isDigit($part[$start - 1])) {
                 $start--;
             }
 
-            if ($start > 0 && self::isCapital($part[($start - 1)])) {
-                while ($start > 0 && (self::isCapital($part[($start - 1)]) || self::isDigit($part[($start - 1)]))) {
+            if ($start > 0 && self::isCapital($part[$start - 1])) {
+                while ($start > 0 && (self::isCapital($part[$start - 1]) || self::isDigit($part[$start - 1]))) {
                     $start--;
                 }
             } elseif ($start > 0) {
-                while ($start > 0 && !self::isCapital($part[($start - 1)]) && !self::isDigit($part[($start - 1)])) {
+                while ($start > 0 && !self::isCapital($part[$start - 1]) && !self::isDigit($part[$start - 1])) {
                     $start--;
                 }
 
                 // The capital that starts the word belongs to it.
-                if ($start > 0 && self::isCapital($part[($start - 1)])) {
+                if ($start > 0 && self::isCapital($part[$start - 1])) {
                     $start--;
                 }
             } elseif ($words !== []) {
@@ -199,7 +199,7 @@ class NamingHelper
                 break;
             }
 
-            array_unshift($words, substr($part, $start, ($end - $start)));
+            array_unshift($words, substr($part, $start, $end - $start));
             $end = $start;
         }
 
@@ -262,7 +262,7 @@ class NamingHelper
     {
         $tokens = $phpcsFile->getTokens();
         $names = [];
-        for ($i = ($constPtr + 1); $i < $phpcsFile->numTokens; $i++) {
+        for ($i = $constPtr + 1; $i < $phpcsFile->numTokens; $i++) {
             if ($tokens[$i]['code'] === T_SEMICOLON) {
                 return $names;
             }
@@ -279,7 +279,7 @@ class NamingHelper
                 continue;
             }
 
-            $namePtr = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($i - 1), $constPtr, true);
+            $namePtr = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $i - 1, $constPtr, true);
             if ($namePtr !== false) {
                 $names[] = $namePtr;
             }
@@ -316,12 +316,12 @@ class NamingHelper
             return false;
         }
 
-        $usePtr = $phpcsFile->findPrevious(T_USE, ($asPtr - 1));
+        $usePtr = $phpcsFile->findPrevious(T_USE, $asPtr - 1);
         if ($usePtr === false || !UseStatements::isImportUse($phpcsFile, $usePtr)) {
             return false;
         }
 
-        $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($asPtr + 1), null, true);
+        $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $asPtr + 1, null, true);
         if ($namePtr === false || $tokens[$namePtr]['code'] !== T_STRING) {
             return false;
         }
@@ -347,12 +347,12 @@ class NamingHelper
             return false;
         }
 
-        $usePtr = $phpcsFile->findPrevious(T_USE, ($asPtr - 1));
+        $usePtr = $phpcsFile->findPrevious(T_USE, $asPtr - 1);
         if ($usePtr === false || !UseStatements::isTraitUse($phpcsFile, $usePtr)) {
             return false;
         }
 
-        $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS + Tokens::METHOD_MODIFIERS, ($asPtr + 1), null, true);
+        $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS + Tokens::METHOD_MODIFIERS, $asPtr + 1, null, true);
 
         return $namePtr !== false && $tokens[$namePtr]['code'] === T_STRING ? $namePtr : false;
     }
@@ -372,7 +372,7 @@ class NamingHelper
         }
 
         $notCalls = [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON, T_NEW, T_FUNCTION];
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         if ($previous !== false && in_array($tokens[$previous]['code'], $notCalls, true)) {
             return false;
         }
@@ -382,7 +382,7 @@ class NamingHelper
             return false;
         }
 
-        $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $name['start'], ($name['end'] + 1), true);
+        $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $name['start'], $name['end'] + 1, true);
 
         return $namePtr !== false && $tokens[$namePtr]['code'] === T_CONSTANT_ENCAPSED_STRING ? $namePtr : false;
     }
@@ -399,7 +399,7 @@ class NamingHelper
         $tokens = $phpcsFile->getTokens();
         $code = $tokens[$stackPtr]['code'];
         if ($code === T_VARIABLE) {
-            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
             $isStaticAccess = $previous !== false && $tokens[$previous]['code'] === T_DOUBLE_COLON;
 
             return $isStaticAccess || Variables::isPHPReservedVarName($tokens[$stackPtr]['content'])
@@ -415,11 +415,11 @@ class NamingHelper
             return self::findDefinedConstantName($phpcsFile, $stackPtr);
         }
 
-        $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
 
         // A function that returns by reference has a `&` before its name.
         if ($namePtr !== false && $tokens[$namePtr]['code'] === T_BITWISE_AND) {
-            $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($namePtr + 1), null, true);
+            $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $namePtr + 1, null, true);
         }
 
         if ($namePtr === false) {
@@ -449,7 +449,7 @@ class NamingHelper
         }
 
         $skip = Tokens::EMPTY_TOKENS + Tokens::METHOD_MODIFIERS;
-        $namePtr = $phpcsFile->findNext($skip, ($stackPtr + 1), null, true);
+        $namePtr = $phpcsFile->findNext($skip, $stackPtr + 1, null, true);
         if ($namePtr === false || $tokens[$namePtr]['code'] !== T_STRING) {
             return false;
         }

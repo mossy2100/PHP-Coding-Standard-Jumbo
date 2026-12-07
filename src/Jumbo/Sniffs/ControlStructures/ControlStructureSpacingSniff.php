@@ -91,12 +91,12 @@ class ControlStructureSpacingSniff extends Psr12Sniff
             return;
         }
 
-        $next = $tokens[($opener + 2)]['code'] ?? null;
+        $next = $tokens[$opener + 2]['code'] ?? null;
         if ($next !== T_COMMENT) {
-            self::checkSpace($phpcsFile, $stackPtr, ($opener + 1), 'after the opening', self::CODE_SPACE_AFTER_OPEN);
+            self::checkSpace($phpcsFile, $stackPtr, $opener + 1, 'after the opening', self::CODE_SPACE_AFTER_OPEN);
         }
 
-        self::checkSpace($phpcsFile, $stackPtr, ($closer - 1), 'before the closing', self::CODE_SPACE_BEFORE_CLOSE);
+        self::checkSpace($phpcsFile, $stackPtr, $closer - 1, 'before the closing', self::CODE_SPACE_BEFORE_CLOSE);
     }
 
     /**
@@ -127,7 +127,7 @@ class ControlStructureSpacingSniff extends Psr12Sniff
             return;
         }
 
-        $last = $phpcsFile->findPrevious(T_WHITESPACE, ($closer - 1), $opener, true);
+        $last = $phpcsFile->findPrevious(T_WHITESPACE, $closer - 1, $opener, true);
         if ($last === false || $last === $opener) {
             return;
         }
@@ -152,7 +152,7 @@ class ControlStructureSpacingSniff extends Psr12Sniff
 
         // Keep the line break after the last expression, and the closing parenthesis's indent.
         $phpcsFile->fixer->beginChangeset();
-        for ($i = ($last + 1); $i < $closer; $i++) {
+        for ($i = $last + 1; $i < $closer; $i++) {
             if ($tokens[$i]['line'] === $tokens[$closer]['line']) {
                 break;
             }
@@ -202,15 +202,15 @@ class ControlStructureSpacingSniff extends Psr12Sniff
     private function checkAs(File $phpcsFile, int $stackPtr, int $opener, int $closer): void
     {
         $tokens = $phpcsFile->getTokens();
-        $as = TokenHelper::findNextAtLevel($phpcsFile, ($opener + 1), $closer, static fn(array $token): bool
+        $as = TokenHelper::findNextAtLevel($phpcsFile, $opener + 1, $closer, static fn(array $token): bool
             => $token['code'] === T_AS);
-        $before = $as === null ? false : $phpcsFile->findPrevious(T_WHITESPACE, ($as - 1), $opener, true);
+        $before = $as === null ? false : $phpcsFile->findPrevious(T_WHITESPACE, $as - 1, $opener, true);
         if ($as === null || $before === false) {
             return;
         }
 
         $first = $phpcsFile->findFirstOnLine(T_WHITESPACE, $stackPtr, true);
-        $indent = str_repeat(' ', (($tokens[(int) $first]['column'] - 1) + $this->indent));
+        $indent = str_repeat(' ', ($tokens[(int) $first]['column'] - 1) + $this->indent);
 
         if ($tokens[$before]['line'] === $tokens[$as]['line']) {
             $error = 'In a multi-line foreach, "as" must start a line';
@@ -219,10 +219,10 @@ class ControlStructureSpacingSniff extends Psr12Sniff
             }
         } elseif (($tokens[$as]['column'] - 1) !== strlen($indent)) {
             $error = 'In a multi-line foreach, "as" must be indented once; expected %s spaces but found %s';
-            $data = [strlen($indent), ($tokens[$as]['column'] - 1)];
+            $data = [strlen($indent), $tokens[$as]['column'] - 1];
             if ($phpcsFile->addFixableError($error, $as, self::CODE_AS_INDENT, $data)) {
                 $lineStart = $phpcsFile->findFirstOnLine([], $as, true);
-                FixerHelper::replaceBetween($phpcsFile, ((int) $lineStart - 1), $as, $indent);
+                FixerHelper::replaceBetween($phpcsFile, (int) $lineStart - 1, $as, $indent);
             }
         }
 
@@ -240,7 +240,7 @@ class ControlStructureSpacingSniff extends Psr12Sniff
     private static function checkVariablesOnAsLine(File $phpcsFile, int $as, int $closer): void
     {
         $tokens = $phpcsFile->getTokens();
-        $last = $phpcsFile->findPrevious(T_WHITESPACE, ($closer - 1), $as, true);
+        $last = $phpcsFile->findPrevious(T_WHITESPACE, $closer - 1, $as, true);
         if ($last === false) {
             return;
         }
@@ -248,14 +248,14 @@ class ControlStructureSpacingSniff extends Psr12Sniff
         // The first token after `as` that's on a later line. A comment holds its own line break, so the lines are
         // compared, not the whitespace.
         $asLine = $tokens[$as]['line'];
-        $after = TokenHelper::findNextAtLevel($phpcsFile, ($as + 1), ($last + 1), static fn(array $token): bool
+        $after = TokenHelper::findNextAtLevel($phpcsFile, $as + 1, $last + 1, static fn(array $token): bool
             => $token['code'] !== T_WHITESPACE && $token['line'] > $asLine);
         if ($after === null) {
             return;
         }
 
         // A comment before the break would swallow what's joined to its line, so that's left to a person.
-        $before = $phpcsFile->findPrevious(T_WHITESPACE, ($after - 1), $as, true);
+        $before = $phpcsFile->findPrevious(T_WHITESPACE, $after - 1, $as, true);
         $isFixable = $before !== false && !isset(Tokens::COMMENT_TOKENS[$tokens[$before]['code']]);
         $error = 'In a multi-line foreach, the variables must be on the same line as "as"';
         $code = self::CODE_VARIABLES_NOT_ON_AS_LINE;

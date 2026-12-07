@@ -88,14 +88,14 @@ class ArrowFunctionSpacingSniff implements Sniff
     private static function checkLineBreakAfterFn(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         if ($next === false || $tokens[$next]['line'] === $tokens[$stackPtr]['line']) {
             return;
         }
 
         // A comment between them would be lost, so that's left to a person.
         $error = 'There must be no line break after "fn"';
-        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($stackPtr + 1), $next) === false;
+        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $stackPtr + 1, $next) === false;
         $code = self::CODE_LINE_BREAK_AFTER_FN;
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $stackPtr, $code)) {
             return;

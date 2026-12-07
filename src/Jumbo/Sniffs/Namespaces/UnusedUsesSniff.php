@@ -57,8 +57,8 @@ class UnusedUsesSniff extends SlevomatSniff
     {
         $tokens = $phpcsFile->getTokens();
         $usePtr = $phpcsFile->findNext(T_USE, 0);
-        for (; $usePtr !== false; $usePtr = $phpcsFile->findNext(T_USE, ($usePtr + 1))) {
-            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($usePtr + 1), null, true);
+        for (; $usePtr !== false; $usePtr = $phpcsFile->findNext(T_USE, $usePtr + 1)) {
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $usePtr + 1, null, true);
             if ($next === false || $tokens[$next]['code'] !== T_STRING) {
                 continue;
             }

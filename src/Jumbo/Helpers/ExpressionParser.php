@@ -90,7 +90,7 @@ class ExpressionParser
     private static function parseEchoList(File $phpcsFile, int $start, int $end): ExpressionNode|false|null
     {
         $tokens = $phpcsFile->getTokens();
-        $echo = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($start - 1), null, true);
+        $echo = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $start - 1, null, true);
         if ($echo === false || $tokens[$echo]['code'] !== T_ECHO) {
             return false;
         }
@@ -112,7 +112,7 @@ class ExpressionParser
         $valueStart = $start;
         foreach ([...$commas, $end + 1] as $boundary) {
             $first = $phpcsFile->findNext(T_WHITESPACE, $valueStart, $boundary, true);
-            $last = $phpcsFile->findPrevious(T_WHITESPACE, ($boundary - 1), $valueStart, true);
+            $last = $phpcsFile->findPrevious(T_WHITESPACE, $boundary - 1, $valueStart, true);
             $child = $first === false || $last === false ? null : self::parse($phpcsFile, $first, $last);
             if ($child === null) {
                 return null;
@@ -165,8 +165,8 @@ class ExpressionParser
      */
     private static function parseAssignment(File $phpcsFile, int $start, int $end, int $operator): ?ExpressionNode
     {
-        $targetEnd = (int) $phpcsFile->findPrevious(T_WHITESPACE, ($operator - 1), $start, true);
-        $valueStart = $phpcsFile->findNext(T_WHITESPACE, ($operator + 1), ($end + 1), true);
+        $targetEnd = (int) $phpcsFile->findPrevious(T_WHITESPACE, $operator - 1, $start, true);
+        $valueStart = $phpcsFile->findNext(T_WHITESPACE, $operator + 1, $end + 1, true);
         $target = self::parse($phpcsFile, $start, $targetEnd);
         $value = $valueStart === false ? null : self::parse($phpcsFile, $valueStart, $end);
         if ($target === null || $value === null) {
@@ -210,7 +210,7 @@ class ExpressionParser
             return false;
         }
 
-        $headEnd = $phpcsFile->findPrevious(T_WHITESPACE, ($arrows[0] - 1), $start, true);
+        $headEnd = $phpcsFile->findPrevious(T_WHITESPACE, $arrows[0] - 1, $start, true);
         $head = $headEnd === false ? null : self::parse($phpcsFile, $start, $headEnd);
         if ($head === null) {
             return null;
@@ -219,8 +219,8 @@ class ExpressionParser
         $children = [$head];
         $flatLength = $head->flatLength;
         foreach ($arrows as $index => $arrow) {
-            $linkStart = $phpcsFile->findNext(T_WHITESPACE, ($arrow + 1), ($end + 1), true);
-            $linkEnd = $phpcsFile->findPrevious(T_WHITESPACE, (($arrows[$index + 1] ?? ($end + 1)) - 1), $arrow, true);
+            $linkStart = $phpcsFile->findNext(T_WHITESPACE, $arrow + 1, $end + 1, true);
+            $linkEnd = $phpcsFile->findPrevious(T_WHITESPACE, ($arrows[$index + 1] ?? ($end + 1)) - 1, $arrow, true);
             $link = $linkStart === false || $linkEnd === false || $linkEnd < $linkStart
                 ? null
                 : self::parse($phpcsFile, $linkStart, $linkEnd);
@@ -249,7 +249,7 @@ class ExpressionParser
     {
         $tokens = $phpcsFile->getTokens();
         $fn = $tokens[$start]['code'] === T_STATIC
-            ? $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($start + 1), $end, true)
+            ? $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $start + 1, $end, true)
             : $start;
         $arrow = $fn === false ? null : ($tokens[$fn]['scope_opener'] ?? null);
         $closer = $fn === false ? null : ($tokens[$fn]['scope_closer'] ?? null);
@@ -257,10 +257,10 @@ class ExpressionParser
             return false;
         }
 
-        $bodyEnd = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($closer - 1), $arrow, true);
-        $bodyStart = $phpcsFile->findNext(T_WHITESPACE, ($arrow + 1), ($end + 1), true);
-        $signatureEnd = (int) $phpcsFile->findPrevious(T_WHITESPACE, ($arrow - 1), $start, true);
-        $signature = $phpcsFile->getTokensAsString($start, ($signatureEnd - $start + 1));
+        $bodyEnd = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $closer - 1, $arrow, true);
+        $bodyStart = $phpcsFile->findNext(T_WHITESPACE, $arrow + 1, $end + 1, true);
+        $signatureEnd = (int) $phpcsFile->findPrevious(T_WHITESPACE, $arrow - 1, $start, true);
+        $signature = $phpcsFile->getTokensAsString($start, $signatureEnd - $start + 1);
         if ($bodyEnd !== $end) {
             return false;
         }
@@ -351,11 +351,11 @@ class ExpressionParser
         int $colon,
     ): ?ExpressionNode {
         $tokens = $phpcsFile->getTokens();
-        $conditionEnd = $phpcsFile->findPrevious(T_WHITESPACE, ($question - 1), $start, true);
-        $elseStart = $phpcsFile->findNext(T_WHITESPACE, ($colon + 1), ($end + 1), true);
-        $isShort = $phpcsFile->findNext(T_WHITESPACE, ($question + 1), $colon, true) === false;
-        $thenStart = $isShort ? false : $phpcsFile->findNext(T_WHITESPACE, ($question + 1), $colon, true);
-        $thenEnd = $isShort ? false : $phpcsFile->findPrevious(T_WHITESPACE, ($colon - 1), $question, true);
+        $conditionEnd = $phpcsFile->findPrevious(T_WHITESPACE, $question - 1, $start, true);
+        $elseStart = $phpcsFile->findNext(T_WHITESPACE, $colon + 1, $end + 1, true);
+        $isShort = $phpcsFile->findNext(T_WHITESPACE, $question + 1, $colon, true) === false;
+        $thenStart = $isShort ? false : $phpcsFile->findNext(T_WHITESPACE, $question + 1, $colon, true);
+        $thenEnd = $isShort ? false : $phpcsFile->findPrevious(T_WHITESPACE, $colon - 1, $question, true);
         if (
             $conditionEnd === false || $elseStart === false
             || (!$isShort && ($thenStart === false || $thenEnd === false))
@@ -420,8 +420,8 @@ class ExpressionParser
     private static function parseArm(File $phpcsFile, int $start, int $end, int $arrow): ?ExpressionNode
     {
         $tokens = $phpcsFile->getTokens();
-        $conditionsEnd = $phpcsFile->findPrevious(T_WHITESPACE, ($arrow - 1), $start, true);
-        $valueStart = $phpcsFile->findNext(T_WHITESPACE, ($arrow + 1), ($end + 1), true);
+        $conditionsEnd = $phpcsFile->findPrevious(T_WHITESPACE, $arrow - 1, $start, true);
+        $valueStart = $phpcsFile->findNext(T_WHITESPACE, $arrow + 1, $end + 1, true);
         if ($conditionsEnd === false || $valueStart === false) {
             return null;
         }
@@ -439,15 +439,15 @@ class ExpressionParser
         $trailingComma = $commas !== [] && end($commas) === $conditionsEnd ? array_pop($commas) : null;
         $children = [];
         $conditionStart = $start;
-        foreach ([...$commas, ($trailingComma ?? $conditionsEnd + 1)] as $boundary) {
-            $last = $phpcsFile->findPrevious(T_WHITESPACE, ($boundary - 1), $conditionStart, true);
+        foreach ([...$commas, $trailingComma ?? $conditionsEnd + 1] as $boundary) {
+            $last = $phpcsFile->findPrevious(T_WHITESPACE, $boundary - 1, $conditionStart, true);
             $child = $last === false ? null : self::parse($phpcsFile, $conditionStart, $last);
             if ($child === null) {
                 return null;
             }
 
             $children[] = $child;
-            $conditionStart = (int) $phpcsFile->findNext(T_WHITESPACE, ($boundary + 1), null, true);
+            $conditionStart = (int) $phpcsFile->findNext(T_WHITESPACE, $boundary + 1, null, true);
         }
 
         $value = self::parse($phpcsFile, $valueStart, $end);
@@ -507,7 +507,7 @@ class ExpressionParser
 
             $segmentEnd = $end;
             if ($operator !== null) {
-                $segmentEnd = $phpcsFile->findPrevious(T_WHITESPACE, ($operator - 1), null, true);
+                $segmentEnd = $phpcsFile->findPrevious(T_WHITESPACE, $operator - 1, null, true);
             }
 
             if ($segmentEnd === false) {
@@ -527,7 +527,7 @@ class ExpressionParser
             $children[] = $child;
             $flatLength += $child->flatLength;
             if ($operator !== null) {
-                $next = $phpcsFile->findNext(T_WHITESPACE, ($operator + 1), null, true);
+                $next = $phpcsFile->findNext(T_WHITESPACE, $operator + 1, null, true);
                 if ($next === false) {
                     return null;
                 }
@@ -568,7 +568,7 @@ class ExpressionParser
             $opener++;
         }
 
-        $prefix = $phpcsFile->getTokensAsString($start, ($opener - $start));
+        $prefix = $phpcsFile->getTokensAsString($start, $opener - $start);
         $isGroup = ExpressionHelper::isGrouping($phpcsFile, $opener)
             && ($tokens[$opener]['parenthesis_closer'] ?? null) === $end;
         if (!$isGroup) {
@@ -579,7 +579,7 @@ class ExpressionParser
 
             // A call, an array or a body can span lines; any other operand that does is left alone.
             $call = self::parseCall($phpcsFile, $start, $end) ?? self::parseBody($phpcsFile, $start, $end);
-            $text = $phpcsFile->getTokensAsString($start, ($end - $start + 1));
+            $text = $phpcsFile->getTokensAsString($start, $end - $start + 1);
 
             // A string literal written over several lines, measured with its line breaks written as `\n`.
             if ($end > $start && StringHelper::findLiteralEnd($phpcsFile, $start) === $end) {
@@ -598,8 +598,8 @@ class ExpressionParser
             return new ExpressionNode(ExpressionNode::OPERAND, $start, $end, mb_strlen($text));
         }
 
-        $innerStart = $phpcsFile->findNext(T_WHITESPACE, ($opener + 1), $end, true);
-        $innerEnd = $phpcsFile->findPrevious(T_WHITESPACE, ($end - 1), $opener, true);
+        $innerStart = $phpcsFile->findNext(T_WHITESPACE, $opener + 1, $end, true);
+        $innerEnd = $phpcsFile->findPrevious(T_WHITESPACE, $end - 1, $opener, true);
         if (str_contains($prefix, "\n") || $innerStart === false || $innerEnd === false) {
             return null;
         }
@@ -627,10 +627,10 @@ class ExpressionParser
     {
         $tokens = $phpcsFile->getTokens();
         $keyword = $tokens[$start]['code'] === T_STATIC
-            ? $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($start + 1), $end, true)
+            ? $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $start + 1, $end, true)
             : $start;
         if ($keyword !== false && $tokens[$keyword]['code'] === T_NEW) {
-            $keyword = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($keyword + 1), $end, true);
+            $keyword = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $keyword + 1, $end, true);
             $keyword = $keyword !== false && $tokens[$keyword]['code'] === T_ANON_CLASS ? $keyword : false;
         }
 
@@ -643,12 +643,11 @@ class ExpressionParser
         }
 
         // A closure's signature may be split, and its first line is up to its first line break.
-        $head = $phpcsFile->getTokensAsString($start, ($opener - $start + 1));
+        $head = $phpcsFile->getTokensAsString($start, $opener - $start + 1);
         $parameters = $tokens[$keyword]['parenthesis_opener'] ?? null;
         if (str_contains($head, "\n")) {
             $break = strpos($head, "\n");
-            $beforeSignature
-                = is_int($parameters) ? $phpcsFile->getTokensAsString($start, ($parameters - $start)) : "\n";
+            $beforeSignature = is_int($parameters) ? $phpcsFile->getTokensAsString($start, $parameters - $start) : "\n";
             if ($tokens[$keyword]['code'] !== T_CLOSURE || str_contains($beforeSignature, "\n")) {
                 return null;
             }
@@ -686,9 +685,8 @@ class ExpressionParser
         $ptr = $start;
         $hasName = $tokens[$ptr]['code'] === T_PARAM_NAME;
         if ($hasName) {
-            $colon = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($ptr + 1), ($end + 1), true);
-            $ptr
-                = $colon === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($colon + 1), ($end + 1), true);
+            $colon = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $ptr + 1, $end + 1, true);
+            $ptr = $colon === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $colon + 1, $end + 1, true);
             if ($colon === false || $ptr === false || $tokens[$colon]['code'] !== T_COLON) {
                 return null;
             }
@@ -697,8 +695,8 @@ class ExpressionParser
         // The parentheses around a closure's attribute blocks and the closure.
         $last = $end;
         if (ExpressionHelper::isGrouping($phpcsFile, $ptr) && ($tokens[$ptr]['parenthesis_closer'] ?? null) === $end) {
-            $inner = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($ptr + 1), $end, true);
-            $innerEnd = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($end - 1), $ptr, true);
+            $inner = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $ptr + 1, $end, true);
+            $innerEnd = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $end - 1, $ptr, true);
             if ($inner === false || $innerEnd === false || $tokens[$inner]['code'] !== T_ATTRIBUTE) {
                 return null;
             }
@@ -710,9 +708,7 @@ class ExpressionParser
         $hasAttributes = $tokens[$ptr]['code'] === T_ATTRIBUTE;
         while ($tokens[$ptr]['code'] === T_ATTRIBUTE) {
             $closer = $tokens[$ptr]['attribute_closer'] ?? null;
-            $next = is_int($closer)
-                ? $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), ($last + 1), true)
-                : false;
+            $next = is_int($closer) ? $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, $last + 1, true) : false;
             if ($next === false) {
                 return null;
             }
@@ -726,7 +722,7 @@ class ExpressionParser
             return null;
         }
 
-        $lines = explode("\n", $phpcsFile->getTokensAsString($start, ($end - $start + 1)));
+        $lines = explode("\n", $phpcsFile->getTokensAsString($start, $end - $start + 1));
         if (count($lines) === 1) {
             return null;
         }
@@ -764,7 +760,7 @@ class ExpressionParser
         for ($i = $start; $i < $opener; $i++) {
             $closer = TokenHelper::findCloser($tokens[$i]);
             if ($closer !== null && $closer > $i) {
-                $inside = $phpcsFile->getTokensAsString($i, ($closer - $i + 1));
+                $inside = $phpcsFile->getTokensAsString($i, $closer - $i + 1);
                 if (str_contains($inside, "\n")) {
                     return null;
                 }
@@ -779,9 +775,9 @@ class ExpressionParser
                 continue;
             }
 
-            $afterRun = $phpcsFile->findNext(T_WHITESPACE, ($i + 1), $opener, true);
+            $afterRun = $phpcsFile->findNext(T_WHITESPACE, $i + 1, $opener, true);
             $runEnd = ($afterRun === false ? $opener : $afterRun) - 1;
-            $run = $phpcsFile->getTokensAsString($i, ($runEnd - $i + 1));
+            $run = $phpcsFile->getTokensAsString($i, $runEnd - $i + 1);
             if (!str_contains($run, "\n")) {
                 $callee .= $run;
                 $i = $runEnd;
@@ -801,7 +797,7 @@ class ExpressionParser
 
         // The commas between the arguments, outside any brackets or bodies in them.
         $commas = [];
-        for ($i = ($opener + 1); $i < $end; $i++) {
+        for ($i = $opener + 1; $i < $end; $i++) {
             if ($tokens[$i]['code'] === T_COMMA) {
                 $commas[] = $i;
             }
@@ -814,7 +810,7 @@ class ExpressionParser
         $trailingComma = null;
         $argumentStart = $opener;
         foreach ([...$commas, $end] as $boundary) {
-            $first = $phpcsFile->findNext(T_WHITESPACE, ($argumentStart + 1), $boundary, true);
+            $first = $phpcsFile->findNext(T_WHITESPACE, $argumentStart + 1, $boundary, true);
             // A destructuring list's skipped element, as in `[$a, , $c] = $list`, isn't read.
             if ($first === false && $boundary !== $end) {
                 return null;
@@ -829,7 +825,7 @@ class ExpressionParser
                 break;
             }
 
-            $last = (int) $phpcsFile->findPrevious(T_WHITESPACE, ($boundary - 1), $first, true);
+            $last = (int) $phpcsFile->findPrevious(T_WHITESPACE, $boundary - 1, $first, true);
             $child = self::parse($phpcsFile, $first, $last);
             if ($child === null) {
                 return null;

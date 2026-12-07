@@ -139,7 +139,7 @@ class PhpDocTagOrderSniff implements Sniff
 
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($stackPtr, implode("\n", $newLines));
-        for ($i = ($stackPtr + 1); $i <= $closer; $i++) {
+        for ($i = $stackPtr + 1; $i <= $closer; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 
@@ -273,8 +273,7 @@ class PhpDocTagOrderSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $function = DocBlockHelper::findFunction($phpcsFile, $opener);
         if ($function === null) {
-            $next
-                = $phpcsFile->findNext([T_WHITESPACE, T_STATIC], ($tokens[$opener]['comment_closer'] + 1), null, true);
+            $next = $phpcsFile->findNext([T_WHITESPACE, T_STATIC], $tokens[$opener]['comment_closer'] + 1, null, true);
             $isClosure = $next !== false && in_array($tokens[$next]['code'], [T_CLOSURE, T_FN], true);
             $function = $isClosure ? $next : null;
         }

@@ -254,7 +254,7 @@ class DisallowInvisibleCharactersSniff implements Sniff
         $first = $content[$prefix] ?? '';
         if ($code === T_CONSTANT_ENCAPSED_STRING && self::isSingleQuoted($phpcsFile, $stackPtr)) {
             $isWhole = $first === "'" && strlen($content) > ($prefix + 1) && str_ends_with($content, "'");
-            $body = substr($content, ($prefix + 1), -1);
+            $body = substr($content, $prefix + 1, -1);
             if (!$isWhole || str_contains($body, '$') || str_contains($body, '\\')) {
                 return [$content, []];
             }
@@ -294,7 +294,7 @@ class DisallowInvisibleCharactersSniff implements Sniff
             return [$content, []];
         }
 
-        for ($i = ($start + 1); $i < $end; $i++) {
+        for ($i = $start + 1; $i < $end; $i++) {
             if (str_contains($tokens[$i]['content'], '$') || str_contains($tokens[$i]['content'], '\\')) {
                 return [$content, []];
             }
@@ -332,7 +332,7 @@ class DisallowInvisibleCharactersSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $first = $stackPtr;
-        while ($first > 0 && $tokens[($first - 1)]['code'] === T_CONSTANT_ENCAPSED_STRING) {
+        while ($first > 0 && $tokens[$first - 1]['code'] === T_CONSTANT_ENCAPSED_STRING) {
             $first--;
         }
 

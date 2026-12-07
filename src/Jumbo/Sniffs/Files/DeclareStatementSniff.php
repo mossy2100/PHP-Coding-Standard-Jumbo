@@ -148,7 +148,7 @@ class DeclareStatementSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         if ($tokens[$stackPtr]['code'] !== T_DECLARE) {
             // The strict_types declarations are checked once, from the file's first opening tag.
-            if ($phpcsFile->findPrevious([T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO], ($stackPtr - 1)) === false) {
+            if ($phpcsFile->findPrevious([T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO], $stackPtr - 1) === false) {
                 $this->checkStrictTypes($phpcsFile, $stackPtr);
             }
 
@@ -165,7 +165,7 @@ class DeclareStatementSniff implements Sniff
         // Each directive in turn, separated by commas, with any value.
         $before = $opener;
         while ($before < $closer) {
-            $after = $phpcsFile->findNext(T_COMMA, ($before + 1), $closer);
+            $after = $phpcsFile->findNext(T_COMMA, $before + 1, $closer);
             if ($after === false) {
                 $after = $closer;
             }
@@ -190,7 +190,7 @@ class DeclareStatementSniff implements Sniff
     private static function checkSpaceAfterDeclare(File $phpcsFile, int $stackPtr): ?int
     {
         $tokens = $phpcsFile->getTokens();
-        $next = $phpcsFile->findNext(T_WHITESPACE, ($stackPtr + 1), null, true);
+        $next = $phpcsFile->findNext(T_WHITESPACE, $stackPtr + 1, null, true);
         if ($next === false) {
             return null;
         }
@@ -203,13 +203,13 @@ class DeclareStatementSniff implements Sniff
         if ($tokens[$next]['code'] !== T_OPEN_PARENTHESIS) {
             // A comment between them, which is left to a person.
             $phpcsFile->addError($error, $next, self::CODE_SPACE_FOUND_AFTER_DECLARE);
-            $opener = $phpcsFile->findNext(T_OPEN_PARENTHESIS, ($next + 1));
+            $opener = $phpcsFile->findNext(T_OPEN_PARENTHESIS, $next + 1);
 
             return $opener === false ? null : $opener;
         }
 
         if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_SPACE_FOUND_AFTER_DECLARE)) {
-            $phpcsFile->fixer->replaceToken(($stackPtr + 1), '');
+            $phpcsFile->fixer->replaceToken($stackPtr + 1, '');
         }
 
         return $next;
@@ -225,9 +225,9 @@ class DeclareStatementSniff implements Sniff
     private static function checkDirective(File $phpcsFile, int $before, int $after): void
     {
         $tokens = $phpcsFile->getTokens();
-        $directive = $phpcsFile->findNext(T_WHITESPACE, ($before + 1), $after, true);
-        $equals = $directive === false ? false : $phpcsFile->findNext(T_WHITESPACE, ($directive + 1), $after, true);
-        $value = $equals === false ? false : $phpcsFile->findNext(T_WHITESPACE, ($equals + 1), $after, true);
+        $directive = $phpcsFile->findNext(T_WHITESPACE, $before + 1, $after, true);
+        $equals = $directive === false ? false : $phpcsFile->findNext(T_WHITESPACE, $directive + 1, $after, true);
+        $value = $equals === false ? false : $phpcsFile->findNext(T_WHITESPACE, $equals + 1, $after, true);
         if (
             $directive === false || $equals === false || $value === false || $tokens[$directive]['code'] !== T_STRING
             || $tokens[$equals]['code'] !== T_EQUAL
@@ -293,7 +293,7 @@ class DeclareStatementSniff implements Sniff
             return;
         }
 
-        if ($phpcsFile->findNext(T_WHITESPACE, ($from + 1), $to, true) !== false) {
+        if ($phpcsFile->findNext(T_WHITESPACE, $from + 1, $to, true) !== false) {
             // A comment in the gap, which is left to a person.
             $phpcsFile->addError($error, $to, $code);
 
@@ -321,7 +321,7 @@ class DeclareStatementSniff implements Sniff
     private static function checkEnd(File $phpcsFile, int $closer): ?int
     {
         $tokens = $phpcsFile->getTokens();
-        $next = $phpcsFile->findNext(T_WHITESPACE, ($closer + 1), null, true);
+        $next = $phpcsFile->findNext(T_WHITESPACE, $closer + 1, null, true);
         if ($next === false || $tokens[$next]['code'] === T_COLON) {
             // A block declare in the alternative syntax has no semicolon or brace to check.
             return null;
@@ -335,7 +335,7 @@ class DeclareStatementSniff implements Sniff
         if ($tokens[$next]['code'] === T_SEMICOLON) {
             $hasSpace = $next !== $closer + 1;
             if ($hasSpace && $phpcsFile->addFixableError($error, $closer, self::CODE_SPACE_FOUND_BEFORE_SEMICOLON)) {
-                $phpcsFile->fixer->replaceToken(($closer + 1), '');
+                $phpcsFile->fixer->replaceToken($closer + 1, '');
             }
 
             return null;
@@ -345,7 +345,7 @@ class DeclareStatementSniff implements Sniff
             if ($tokens[$closer]['line'] !== $tokens[$next]['line']) {
                 $tagError = 'The close tag must be on the same line as the declare statement';
                 if ($phpcsFile->addFixableError($tagError, $closer, self::CODE_CLOSE_TAG_ON_NEW_LINE)) {
-                    $phpcsFile->fixer->replaceToken(($closer + 1), ' ');
+                    $phpcsFile->fixer->replaceToken($closer + 1, ' ');
                 }
             }
 
@@ -354,7 +354,7 @@ class DeclareStatementSniff implements Sniff
 
         // A comment before the semicolon or the brace, which is left to a person.
         $phpcsFile->addError($error, $closer, self::CODE_SPACE_FOUND_BEFORE_SEMICOLON);
-        $after = $phpcsFile->findNext([T_WHITESPACE, T_COMMENT], ($next + 1), null, true);
+        $after = $phpcsFile->findNext([T_WHITESPACE, T_COMMENT], $next + 1, null, true);
 
         return $after !== false && $tokens[$after]['code'] === T_OPEN_CURLY_BRACKET ? $after : null;
     }
@@ -370,11 +370,11 @@ class DeclareStatementSniff implements Sniff
     private static function checkBraces(File $phpcsFile, int $stackPtr, int $brace): void
     {
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($brace - 1), null, true);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $brace - 1, null, true);
         $error = 'Expected one space between closing parenthesis and opening curly bracket in a declare statement';
         if ($previous === false || $tokens[$previous]['code'] !== T_CLOSE_PARENTHESIS) {
             $phpcsFile->addError($error, $brace, self::CODE_EXTRA_SPACE_FOUND_AFTER_BRACKET);
-        } elseif ($phpcsFile->getTokensAsString(($previous + 1), ($brace - $previous - 1)) !== ' ') {
+        } elseif ($phpcsFile->getTokensAsString($previous + 1, $brace - $previous - 1) !== ' ') {
             if ($phpcsFile->addFixableError($error, $brace, self::CODE_EXTRA_SPACE_FOUND_AFTER_BRACKET)) {
                 // Whatever is between them goes, then one space is added, so `){` is fixed too.
                 $phpcsFile->fixer->beginChangeset();
@@ -395,22 +395,22 @@ class DeclareStatementSniff implements Sniff
             return;
         }
 
-        $beforeBrace = $phpcsFile->findPrevious(T_WHITESPACE, ($closeBrace - 1), null, true);
+        $beforeBrace = $phpcsFile->findPrevious(T_WHITESPACE, $closeBrace - 1, null, true);
         $isFirstOnLine = $beforeBrace !== false && $tokens[$beforeBrace]['line'] !== $tokens[$closeBrace]['line'];
         if ($isFirstOnLine && $tokens[$stackPtr]['column'] !== $tokens[$closeBrace]['column']) {
             $alignError = 'The closing curly bracket of a declare statements must be aligned with the declare keyword';
             if ($phpcsFile->addFixableError($alignError, $closeBrace, self::CODE_CLOSE_BRACKET_NOT_ALIGNED)) {
-                $indent = str_repeat(' ', ($tokens[$stackPtr]['column'] - 1));
+                $indent = str_repeat(' ', $tokens[$stackPtr]['column'] - 1);
                 if ($tokens[$closeBrace]['column'] === 1) {
                     $phpcsFile->fixer->addContentBefore($closeBrace, $indent);
                 } else {
-                    $phpcsFile->fixer->replaceToken(($closeBrace - 1), $indent);
+                    $phpcsFile->fixer->replaceToken($closeBrace - 1, $indent);
                 }
             }
         }
 
         // The opening brace is the last code on its line.
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($brace + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $brace + 1, null, true);
         if ($next === false || $tokens[$brace]['line'] !== $tokens[$next]['line']) {
             return;
         }
@@ -565,7 +565,7 @@ class DeclareStatementSniff implements Sniff
 
         // A short echo tag can't hold a statement before what it echoes, so it becomes an opening tag and an echo.
         if ($tokens[$tagPtr]['code'] === T_OPEN_TAG_WITH_ECHO) {
-            $space = ($tokens[($tagPtr + 1)]['code'] ?? null) === T_WHITESPACE ? '' : ' ';
+            $space = ($tokens[$tagPtr + 1]['code'] ?? null) === T_WHITESPACE ? '' : ' ';
             $phpcsFile
                 ->fixer
                 ->replaceToken($tagPtr, "<?php{$eol}{$eol}declare(strict_types=1);{$eol}{$eol}echo{$space}");
@@ -575,7 +575,7 @@ class DeclareStatementSniff implements Sniff
 
         // Before any other declare statements, as a separate statement. Otherwise, after the file docblock, as the
         // header's order is the opening tag, the file docblock, then the declare statements.
-        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($tagPtr + 1), null, true);
+        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $tagPtr + 1, null, true);
         if ($first !== false && $tokens[$first]['code'] === T_DECLARE) {
             $phpcsFile->fixer->addContentBefore($first, "declare(strict_types=1);{$eol}");
 

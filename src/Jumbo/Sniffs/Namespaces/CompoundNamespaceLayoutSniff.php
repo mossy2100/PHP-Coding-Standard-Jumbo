@@ -70,20 +70,20 @@ class CompoundNamespaceLayoutSniff implements Sniff
     public function process(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        $closer = $phpcsFile->findNext(T_CLOSE_USE_GROUP, ($stackPtr + 1));
+        $closer = $phpcsFile->findNext(T_CLOSE_USE_GROUP, $stackPtr + 1);
         if ($closer === false) {
             return;
         }
 
         if ($tokens[$closer]['line'] === $tokens[$stackPtr]['line']) {
-            self::checkNoSpace($phpcsFile, ($stackPtr + 1), 'after the opening', self::CODE_SPACE_AFTER_OPEN_BRACE);
-            self::checkNoSpace($phpcsFile, ($closer - 1), 'before the closing', self::CODE_SPACE_BEFORE_CLOSE_BRACE);
+            self::checkNoSpace($phpcsFile, $stackPtr + 1, 'after the opening', self::CODE_SPACE_AFTER_OPEN_BRACE);
+            self::checkNoSpace($phpcsFile, $closer - 1, 'before the closing', self::CODE_SPACE_BEFORE_CLOSE_BRACE);
 
             return;
         }
 
         $indent = LayoutHelper::lineIndent($phpcsFile, $stackPtr);
-        $nameIndent = str_repeat(' ', ($indent + $this->indent));
+        $nameIndent = str_repeat(' ', $indent + $this->indent);
 
         // Each name follows the `{` or a comma.
         $first
@@ -94,7 +94,7 @@ class CompoundNamespaceLayoutSniff implements Sniff
                 continue;
             }
 
-            $name = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($i + 1), $closer, true);
+            $name = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $i + 1, $closer, true);
             if ($name === false) {
                 continue;
             }
@@ -104,7 +104,7 @@ class CompoundNamespaceLayoutSniff implements Sniff
             self::checkStartsLine($phpcsFile, $i, $name, $nameIndent, $error, $code);
         }
 
-        $last = $phpcsFile->findPrevious(T_WHITESPACE, ($closer - 1), $stackPtr, true);
+        $last = $phpcsFile->findPrevious(T_WHITESPACE, $closer - 1, $stackPtr, true);
         if ($last !== false) {
             $error = 'The closing brace of a compound namespace split across lines must be on a line of its own';
             $closerIndent = str_repeat(' ', $indent);
@@ -125,7 +125,7 @@ class CompoundNamespaceLayoutSniff implements Sniff
      */
     private static function checkBlankLines(File $phpcsFile, int $opener, int $closer): void
     {
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             if (!LayoutHelper::isBlankLine($phpcsFile, $i)) {
                 continue;
             }
@@ -149,7 +149,7 @@ class CompoundNamespaceLayoutSniff implements Sniff
     private static function checkNameIndents(File $phpcsFile, int $opener, int $closer, int $expected): void
     {
         $tokens = $phpcsFile->getTokens();
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             if (isset(Tokens::EMPTY_TOKENS[$tokens[$i]['code']]) || !LayoutHelper::startsLine($phpcsFile, $i)) {
                 continue;
             }
@@ -209,7 +209,7 @@ class CompoundNamespaceLayoutSniff implements Sniff
             return;
         }
 
-        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($previous + 1), $ptr) === false;
+        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $previous + 1, $ptr) === false;
         if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $ptr, $code)) {
             FixerHelper::replaceBetween($phpcsFile, $previous, $ptr, "{$phpcsFile->eolChar}{$indent}");
         }

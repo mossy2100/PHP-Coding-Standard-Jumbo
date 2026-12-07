@@ -42,10 +42,10 @@ class DisallowTrailingCommaInCallSniff extends SlevomatSniff
         }
 
         $tokens = $phpcsFile->getTokens();
-        $comma = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($closer - 1), null, true);
+        $comma = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $closer - 1, null, true);
         if (
             $comma === false || $tokens[$comma]['code'] !== T_COMMA
-            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($comma + 1), $closer) === false
+            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $comma + 1, $closer) === false
         ) {
             parent::process($phpcsFile, $parenthesisOpenerPointer);
             return;
@@ -81,12 +81,12 @@ class DisallowTrailingCommaInCallSniff extends SlevomatSniff
             T_CLOSE_PARENTHESIS,
             ...SlevomatTokenHelper::CLASS_KEYWORD_CODES,
         ];
-        $before = SlevomatTokenHelper::findPreviousEffective($phpcsFile, ($opener - 1));
+        $before = SlevomatTokenHelper::findPreviousEffective($phpcsFile, $opener - 1);
         if ($before === null || !in_array($tokens[$before]['code'], $callCodes, true)) {
             return false;
         }
 
-        $function = SlevomatTokenHelper::findPreviousEffective($phpcsFile, ($before - 1));
+        $function = SlevomatTokenHelper::findPreviousEffective($phpcsFile, $before - 1);
 
         return $function === null
             || !in_array($tokens[$function]['code'], SlevomatTokenHelper::FUNCTION_TOKEN_CODES, true);

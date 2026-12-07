@@ -60,7 +60,7 @@ class BodyOnNextLineSniff implements Sniff
         }
 
         // The first code after the brace, or a comment on a later line. A comment on the brace's line is skipped.
-        for ($next = ($opener + 1); $next < $phpcsFile->numTokens; $next++) {
+        for ($next = $opener + 1; $next < $phpcsFile->numTokens; $next++) {
             $code = $tokens[$next]['code'];
             if ($code === T_WHITESPACE || ($code === T_INLINE_HTML && trim($tokens[$next]['content']) === '')) {
                 continue;
@@ -84,7 +84,7 @@ class BodyOnNextLineSniff implements Sniff
         }
 
         $phpcsFile->fixer->beginChangeset();
-        for ($i = ($opener + 1); $i < $next; $i++) {
+        for ($i = $opener + 1; $i < $next; $i++) {
             if (trim($tokens[$i]['content']) !== '') {
                 break;
             }

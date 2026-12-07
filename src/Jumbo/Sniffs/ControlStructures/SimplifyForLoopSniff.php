@@ -57,7 +57,7 @@ class SimplifyForLoopSniff implements Sniff
         $hasCode = [false, false, false];
         $hasComment = [false, false, false];
         $hasComma = false;
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             $code = $tokens[$i]['code'];
             $part = min(count($semicolons), 2);
             if ($code === T_SEMICOLON) {
@@ -93,11 +93,11 @@ class SimplifyForLoopSniff implements Sniff
         }
 
         // Keep the condition, without the whitespace around it.
-        $first = $phpcsFile->findNext(T_WHITESPACE, ($semicolons[0] + 1), $semicolons[1], true);
-        $last = $phpcsFile->findPrevious(T_WHITESPACE, ($semicolons[1] - 1), $semicolons[0], true);
+        $first = $phpcsFile->findNext(T_WHITESPACE, $semicolons[0] + 1, $semicolons[1], true);
+        $last = $phpcsFile->findPrevious(T_WHITESPACE, $semicolons[1] - 1, $semicolons[0], true);
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($stackPtr, 'while');
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             if ($first === false || $last === false || $i < $first || $i > $last) {
                 $phpcsFile->fixer->replaceToken($i, '');
             }

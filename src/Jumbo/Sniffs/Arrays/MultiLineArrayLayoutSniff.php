@@ -127,7 +127,7 @@ class MultiLineArrayLayoutSniff implements Sniff
             return;
         }
 
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($stackPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $stackPtr - 1, null, true);
         if ($previous === false || $tokens[$previous]['line'] === $tokens[$stackPtr]['line']) {
             return;
         }
@@ -135,7 +135,7 @@ class MultiLineArrayLayoutSniff implements Sniff
         // A comment before the bracket doesn't change what the bracket follows, so look past it for the statement's
         // start.
         $code = $tokens[$previous]['code'];
-        $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         $startsStatement = $before === false || in_array($tokens[$before]['code'], self::STATEMENT_ENDS, true);
         if ($startsStatement || $this->isListItem($phpcsFile, $stackPtr)) {
             return;
@@ -162,7 +162,7 @@ class MultiLineArrayLayoutSniff implements Sniff
     private function isListItem(File $phpcsFile, int $opener): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($opener - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true);
         $starts = [T_COMMA, T_OPEN_SHORT_ARRAY, T_OPEN_PARENTHESIS];
         if ($previous === false || !in_array($tokens[$previous]['code'], $starts, true)) {
             return false;
@@ -234,7 +234,7 @@ class MultiLineArrayLayoutSniff implements Sniff
         }
 
         foreach ($values as $index => $first) {
-            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($first - 1), null, true);
+            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $first - 1, null, true);
             if ($previous === false || $tokens[$previous]['line'] !== $tokens[$first]['line']) {
                 continue;
             }
@@ -269,7 +269,7 @@ class MultiLineArrayLayoutSniff implements Sniff
                 continue;
             }
 
-            $value = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($arrow + 1), ($end + 1), true);
+            $value = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $arrow + 1, $end + 1, true);
             if (
                 $value === false || $tokens[$value]['line'] === $tokens[$arrow]['line']
                 || in_array($tokens[$value]['code'], [T_START_HEREDOC, T_START_NOWDOC], true)
@@ -304,7 +304,7 @@ class MultiLineArrayLayoutSniff implements Sniff
             $end = (int) $item['end'];
 
             // An empty slot in a list, as in `[, $b]`, has nothing to place.
-            $first = $start > $end ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $start, ($end + 1), true);
+            $first = $start > $end ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $start, $end + 1, true);
             if ($first === false) {
                 continue;
             }

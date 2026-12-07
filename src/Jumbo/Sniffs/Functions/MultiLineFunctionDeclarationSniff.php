@@ -134,7 +134,7 @@ class MultiLineFunctionDeclarationSniff extends SquizSniff
         }
 
         // A comment between them would be lost.
-        $isFixable = $phpcsFile->findNext(T_WHITESPACE, ($closer + 1), $use, true) === false;
+        $isFixable = $phpcsFile->findNext(T_WHITESPACE, $closer + 1, $use, true) === false;
         $error = 'Expected 1 space before USE keyword; found newline';
         if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $use, 'SpaceBeforeUse')) {
             FixerHelper::replaceBetween($phpcsFile, $closer, $use, ' ');
@@ -159,7 +159,7 @@ class MultiLineFunctionDeclarationSniff extends SquizSniff
             return null;
         }
 
-        $use = $phpcsFile->findNext(T_USE, ($closer + 1), $opener);
+        $use = $phpcsFile->findNext(T_USE, $closer + 1, $opener);
 
         return $use === false ? null : $use;
     }
@@ -234,7 +234,7 @@ class MultiLineFunctionDeclarationSniff extends SquizSniff
                 continue;
             }
 
-            for ($i = ($opener + 1); $i <= $closer; $i++) {
+            for ($i = $opener + 1; $i <= $closer; $i++) {
                 if (!LayoutHelper::startsLine($phpcsFile, $i) || $tokens[$i]['code'] === T_WHITESPACE) {
                     continue;
                 }
@@ -284,7 +284,7 @@ class MultiLineFunctionDeclarationSniff extends SquizSniff
         }
 
         // An item, or its attributes, follows the opening parenthesis, a comma or an attribute block.
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($first - 1), $opener, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $first - 1, $opener, true);
         $starts = [T_COMMA, T_ATTRIBUTE_END];
 
         return $previous === $opener || in_array($tokens[$previous]['code'] ?? null, $starts, true) ? 1 : null;
@@ -380,12 +380,12 @@ class MultiLineFunctionDeclarationSniff extends SquizSniff
     {
         $tokens = $phpcsFile->getTokens();
         $blankLines = [];
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             if (!LayoutHelper::isBlankLine($phpcsFile, $i)) {
                 continue;
             }
 
-            $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($i - 1), $opener, true);
+            $previous = $phpcsFile->findPrevious(T_WHITESPACE, $i - 1, $opener, true);
             if ($previous !== false && $tokens[$previous]['code'] === T_ATTRIBUTE_END) {
                 $blankLines[] = $i;
             }

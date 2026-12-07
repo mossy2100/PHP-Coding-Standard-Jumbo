@@ -201,7 +201,7 @@ class TodoSniff implements Sniff
 
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($opener, implode("\n", self::moveLines(array_values($lines), $moves)));
-        for ($i = ($opener + 1); $i <= $closer; $i++) {
+        for ($i = $opener + 1; $i <= $closer; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 
@@ -229,7 +229,7 @@ class TodoSniff implements Sniff
         if ("{$prefix}{$canonical}" !== $text && self::reportFormat($phpcsFile, $opener, $canonical)) {
             $phpcsFile->fixer->beginChangeset();
             $phpcsFile->fixer->replaceToken($opener, "{$prefix}{$canonical}");
-            for ($i = ($opener + 1); $i <= $closer; $i++) {
+            for ($i = $opener + 1; $i <= $closer; $i++) {
                 $phpcsFile->fixer->replaceToken($i, '');
             }
 
@@ -334,7 +334,7 @@ class TodoSniff implements Sniff
      */
     private static function isBeforeText(array $lines, int $index, int $end, array $markers): bool
     {
-        for ($i = ($index + 1); $i < $end; $i++) {
+        for ($i = $index + 1; $i < $end; $i++) {
             if (!isset($markers[$i]) && !self::isBlank($lines[$i])) {
                 return true;
             }

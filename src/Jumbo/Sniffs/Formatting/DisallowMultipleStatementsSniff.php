@@ -38,7 +38,7 @@ class DisallowMultipleStatementsSniff extends GenericSniff
             return;
         }
 
-        $prev = $phpcsFile->findPrevious(T_SEMICOLON, ($stackPtr - 1));
+        $prev = $phpcsFile->findPrevious(T_SEMICOLON, $stackPtr - 1);
         if (
             $prev !== false && self::endsHookOperation($phpcsFile, $stackPtr)
             && self::endsHookOperation($phpcsFile, $prev)
@@ -62,7 +62,7 @@ class DisallowMultipleStatementsSniff extends GenericSniff
     {
         $tokens = $phpcsFile->getTokens();
         $line = $tokens[$semicolonPtr]['line'];
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($semicolonPtr + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $semicolonPtr + 1, null, true);
         if (
             $next === false || $tokens[$next]['line'] !== $line || $tokens[$next]['code'] === T_CLOSE_CURLY_BRACKET
             || $tokens[$next]['code'] === T_CLOSE_TAG
@@ -71,12 +71,12 @@ class DisallowMultipleStatementsSniff extends GenericSniff
         }
 
         // What follows `__halt_compiler();` is data, not code.
-        if ($phpcsFile->findPrevious(T_HALT_COMPILER, ($semicolonPtr - 1)) !== false) {
+        if ($phpcsFile->findPrevious(T_HALT_COMPILER, $semicolonPtr - 1) !== false) {
             return;
         }
 
         // The semicolons in a for loop's parentheses separate expressions, not statements.
-        foreach (($tokens[$semicolonPtr]['nested_parenthesis'] ?? []) as $opener => $closer) {
+        foreach ($tokens[$semicolonPtr]['nested_parenthesis'] ?? [] as $opener => $closer) {
             $owner = $tokens[$opener]['parenthesis_owner'] ?? null;
             if (is_int($owner) && $tokens[$owner]['code'] === T_FOR) {
                 return;
@@ -95,8 +95,8 @@ class DisallowMultipleStatementsSniff extends GenericSniff
         }
 
         // The line break goes before the statement, so a comment after the semicolon stays with the first statement.
-        if ($tokens[($next - 1)]['code'] === T_WHITESPACE) {
-            $phpcsFile->fixer->replaceToken(($next - 1), $phpcsFile->eolChar);
+        if ($tokens[$next - 1]['code'] === T_WHITESPACE) {
+            $phpcsFile->fixer->replaceToken($next - 1, $phpcsFile->eolChar);
         } else {
             $phpcsFile->fixer->addContentBefore($next, $phpcsFile->eolChar);
         }
@@ -131,7 +131,7 @@ class DisallowMultipleStatementsSniff extends GenericSniff
      */
     private static function endsHookOperation(File $phpcsFile, int $semicolonPtr): bool
     {
-        $keyword = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($semicolonPtr - 1), null, true);
+        $keyword = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $semicolonPtr - 1, null, true);
 
         return $keyword !== false && PropertyHookHelper::isHookName($phpcsFile, $keyword);
     }

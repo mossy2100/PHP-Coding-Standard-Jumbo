@@ -79,7 +79,7 @@ class MagicMethodsSniff implements Sniff
     {
         $hasToString
             = array_any(array_keys($methods), static fn(string $name): bool => strtolower($name) === '__tostring');
-        $namePtr = $phpcsFile->findNext(T_STRING, ($classPtr + 1), $phpcsFile->getTokens()[$classPtr]['scope_opener']);
+        $namePtr = $phpcsFile->findNext(T_STRING, $classPtr + 1, $phpcsFile->getTokens()[$classPtr]['scope_opener']);
         if (
             !$hasToString || $namePtr === false
             || ObjectDeclarations::findImplementedInterfaceNames($phpcsFile, $classPtr) !== false

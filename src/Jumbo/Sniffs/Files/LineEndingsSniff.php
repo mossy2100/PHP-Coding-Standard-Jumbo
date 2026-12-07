@@ -149,7 +149,7 @@ class LineEndingsSniff implements Sniff
      */
     private static function processLiteral(File $phpcsFile, int $start, int $end): void
     {
-        $code = $phpcsFile->getTokensAsString($start, ($end - $start + 1), true);
+        $code = $phpcsFile->getTokensAsString($start, $end - $start + 1, true);
         if (!str_contains($code, "\r")) {
             return;
         }
@@ -168,7 +168,7 @@ class LineEndingsSniff implements Sniff
 
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($start, $rewritten);
-        for ($i = ($start + 1); $i <= $end; $i++) {
+        for ($i = $start + 1; $i <= $end; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 
@@ -187,8 +187,8 @@ class LineEndingsSniff implements Sniff
     {
         $content = self::content($phpcsFile, $stackPtr);
         $fix = false;
-        for ($offset = strpos($content, "\r"); $offset !== false; $offset = strpos($content, "\r", ($offset + 1))) {
-            $next = $content[($offset + 1)] ?? self::nextByte($phpcsFile, $stackPtr);
+        for ($offset = strpos($content, "\r"); $offset !== false; $offset = strpos($content, "\r", $offset + 1)) {
+            $next = $content[$offset + 1] ?? self::nextByte($phpcsFile, $stackPtr);
             $data = [$next === "\n" ? '\r\n' : '\r'];
             if ($canFix) {
                 $fix = $phpcsFile->addFixableError(self::ERROR, $stackPtr, self::CODE_INVALID_EOL_CHAR, $data) || $fix;
@@ -223,7 +223,7 @@ class LineEndingsSniff implements Sniff
      */
     private static function nextByte(File $phpcsFile, int $stackPtr): string
     {
-        $next = ($stackPtr + 1) < $phpcsFile->numTokens ? self::content($phpcsFile, ($stackPtr + 1)) : '';
+        $next = ($stackPtr + 1) < $phpcsFile->numTokens ? self::content($phpcsFile, $stackPtr + 1) : '';
 
         return $next === '' ? '' : $next[0];
     }

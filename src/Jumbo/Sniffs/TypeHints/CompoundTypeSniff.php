@@ -315,7 +315,7 @@ class CompoundTypeSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         if (
             !$this->joinSplitTypes || $tokens[$typeStart]['line'] === $tokens[$typeEnd]['line']
-            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $typeStart, ($typeEnd + 1)) !== false
+            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $typeStart, $typeEnd + 1) !== false
         ) {
             return false;
         }
@@ -327,7 +327,7 @@ class CompoundTypeSniff implements Sniff
         }
 
         $rest = '';
-        for ($i = ($typeEnd + 1); isset($tokens[$i]) && $tokens[$i]['line'] === $tokens[$typeEnd]['line']; $i++) {
+        for ($i = $typeEnd + 1; isset($tokens[$i]) && $tokens[$i]['line'] === $tokens[$typeEnd]['line']; $i++) {
             $rest .= $tokens[$i]['content'];
         }
 
@@ -380,7 +380,7 @@ class CompoundTypeSniff implements Sniff
         }
 
         if ($this->checkShortNullable && count($members) === 2) {
-            $other = $members[(1 - $nullIndex)];
+            $other = $members[1 - $nullIndex];
             if ($other[0] === $other[1]) {
                 // Fix it once null is placed, so the two fixes don't clash.
                 self::reportShortNullable($phpcsFile, $start, $end, $other[0], $type, $fixable && $isPlaced);
@@ -514,7 +514,7 @@ class CompoundTypeSniff implements Sniff
     {
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($start, $code);
-        for ($i = ($start + 1); $i <= $end; $i++) {
+        for ($i = $start + 1; $i <= $end; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 
@@ -545,8 +545,8 @@ class CompoundTypeSniff implements Sniff
     private static function reportSplitIntersection(File $phpcsFile, int $symbol): void
     {
         $error = 'All intersections in a union segment must be on the same line';
-        $prev = $phpcsFile->findPrevious(T_WHITESPACE, ($symbol - 1), null, true);
-        $prevContent = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($symbol - 1), null, true);
+        $prev = $phpcsFile->findPrevious(T_WHITESPACE, $symbol - 1, null, true);
+        $prevContent = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $symbol - 1, null, true);
         if ($prev === false || $prev !== $prevContent) {
             // A comment before the symbol would end up inside the type's line, so leave that to a person.
             $phpcsFile->addError($error, $symbol, self::CODE_SPLIT_INTERSECTION);
@@ -588,11 +588,11 @@ class CompoundTypeSniff implements Sniff
     private static function checkSpacing(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        $before = $tokens[($stackPtr - 1)];
-        $after = $tokens[($stackPtr + 1)];
+        $before = $tokens[$stackPtr - 1];
+        $after = $tokens[$stackPtr + 1];
         // An indent before the symbol, at the start of its line, isn't a space before it.
         $hasSpaceBefore
-            = $before['code'] === T_WHITESPACE && $tokens[($stackPtr - 2)]['line'] === $tokens[$stackPtr]['line'];
+            = $before['code'] === T_WHITESPACE && $tokens[$stackPtr - 2]['line'] === $tokens[$stackPtr]['line'];
         $isLineEnd = $after['code'] === T_WHITESPACE && str_contains($after['content'], $phpcsFile->eolChar);
         $hasSpaceAfter = $after['code'] === T_WHITESPACE && !$isLineEnd;
         $data = [$tokens[$stackPtr]['content']];
@@ -618,11 +618,11 @@ class CompoundTypeSniff implements Sniff
 
         $phpcsFile->fixer->beginChangeset();
         if ($hasSpaceBefore) {
-            $phpcsFile->fixer->replaceToken(($stackPtr - 1), '');
+            $phpcsFile->fixer->replaceToken($stackPtr - 1, '');
         }
 
         if ($hasSpaceAfter) {
-            $phpcsFile->fixer->replaceToken(($stackPtr + 1), '');
+            $phpcsFile->fixer->replaceToken($stackPtr + 1, '');
         }
 
         $phpcsFile->fixer->endChangeset();
@@ -641,7 +641,7 @@ class CompoundTypeSniff implements Sniff
         $closer = $tokens[$opener]['parenthesis_closer'] ?? null;
         if (
             !is_int($closer)
-            || ($tokens[($opener + 1)]['code'] !== T_WHITESPACE && $tokens[($closer - 1)]['code'] !== T_WHITESPACE)
+            || ($tokens[$opener + 1]['code'] !== T_WHITESPACE && $tokens[$closer - 1]['code'] !== T_WHITESPACE)
         ) {
             return;
         }
@@ -656,11 +656,11 @@ class CompoundTypeSniff implements Sniff
         }
 
         $phpcsFile->fixer->beginChangeset();
-        for ($i = ($opener + 1); $tokens[$i]['code'] === T_WHITESPACE; $i++) {
+        for ($i = $opener + 1; $tokens[$i]['code'] === T_WHITESPACE; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 
-        for ($i = ($closer - 1); $tokens[$i]['code'] === T_WHITESPACE; $i--) {
+        for ($i = $closer - 1; $tokens[$i]['code'] === T_WHITESPACE; $i--) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 
@@ -688,14 +688,14 @@ class CompoundTypeSniff implements Sniff
         }
 
         // The symbol moves to just before the first type on the next line, after its indent.
-        $next = $phpcsFile->findNext(T_WHITESPACE, ($stackPtr + 1), null, true);
+        $next = $phpcsFile->findNext(T_WHITESPACE, $stackPtr + 1, null, true);
         if ($next === false) {
             return;
         }
 
         $phpcsFile->fixer->beginChangeset();
         if ($hasSpaceBefore) {
-            $phpcsFile->fixer->replaceToken(($stackPtr - 1), '');
+            $phpcsFile->fixer->replaceToken($stackPtr - 1, '');
         }
 
         $phpcsFile->fixer->replaceToken($stackPtr, '');
@@ -722,9 +722,9 @@ class CompoundTypeSniff implements Sniff
 
         $members = [];
         $from = $start;
-        foreach ([...$unions, ($end + 1)] as $to) {
+        foreach ([...$unions, $end + 1] as $to) {
             $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $from, $to, true);
-            $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($to - 1), $from, true);
+            $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $to - 1, $from, true);
             if ($first !== false && $last !== false) {
                 $members[] = [$first, $last];
             }
@@ -767,7 +767,7 @@ class CompoundTypeSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
 
         return $tokens[$start]['line'] === $tokens[$end]['line']
-            && $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $start, ($end + 1)) === false;
+            && $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $start, $end + 1) === false;
     }
 
     /**
@@ -816,7 +816,7 @@ class CompoundTypeSniff implements Sniff
 
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($start, $shortForm);
-        FixerHelper::blankBetween($phpcsFile, $start, ($end + 1));
+        FixerHelper::blankBetween($phpcsFile, $start, $end + 1);
         $phpcsFile->fixer->endChangeset();
     }
 
@@ -913,7 +913,7 @@ class CompoundTypeSniff implements Sniff
                 || $fix;
         }
 
-        $other = $nullIndex === null || count($node->types) !== 2 ? null : $node->types[(1 - $nullIndex)];
+        $other = $nullIndex === null || count($node->types) !== 2 ? null : $node->types[1 - $nullIndex];
         if ($this->checkShortNullable && $other instanceof IdentifierTypeNode) {
             $warning = 'A union of one type and null should be written as ?T; found "%s", use "?%s"';
             $data = [$whole, $printer->print($other)];
@@ -1046,7 +1046,7 @@ class CompoundTypeSniff implements Sniff
             $fix = true;
             $phpcsFile->fixer->beginChangeset();
             $phpcsFile->fixer->replaceToken($string, $joined);
-            for ($i = ($string + 1); $i <= $last; $i++) {
+            for ($i = $string + 1; $i <= $last; $i++) {
                 $phpcsFile->fixer->replaceToken($i, '');
             }
 
@@ -1074,7 +1074,7 @@ class CompoundTypeSniff implements Sniff
 
         $lines = [];
         $closer = $tokens[$string]['comment_closer'] ?? null;
-        for ($i = ($string + 1); isset($tokens[$i]) && $isOpen; $i++) {
+        for ($i = $string + 1; isset($tokens[$i]) && $isOpen; $i++) {
             $code = $tokens[$i]['code'];
             if ($code === T_DOC_COMMENT_CLOSE_TAG || $code === T_DOC_COMMENT_TAG || $i === $closer) {
                 return null;
@@ -1138,7 +1138,7 @@ class CompoundTypeSniff implements Sniff
         // The text before the type on its line, from the line break before it, or the start of the doc comment.
         $before = '';
         $indent = $this->docColumn - 1;
-        for ($i = ($start - 1); $i >= 0; $i--) {
+        for ($i = $start - 1; $i >= 0; $i--) {
             [$value, $type] = [$docTokens[$i][Lexer::VALUE_OFFSET], $docTokens[$i][Lexer::TYPE_OFFSET]];
             if ($type === Lexer::TOKEN_PHPDOC_EOL) {
                 $before = ltrim($value, "\r\n") . $before;
@@ -1151,7 +1151,7 @@ class CompoundTypeSniff implements Sniff
 
         $after = '';
         $count = count($docTokens);
-        for ($i = ($end + 1); $i < $count && $docTokens[$i][Lexer::TYPE_OFFSET] !== Lexer::TOKEN_PHPDOC_EOL; $i++) {
+        for ($i = $end + 1; $i < $count && $docTokens[$i][Lexer::TYPE_OFFSET] !== Lexer::TOKEN_PHPDOC_EOL; $i++) {
             $after .= $docTokens[$i][Lexer::VALUE_OFFSET];
         }
 
@@ -1184,12 +1184,12 @@ class CompoundTypeSniff implements Sniff
         $count = count($node->types);
         for ($index = 0; ($index + 1) < $count; $index++) {
             $from = $node->types[$index]->getAttribute(Attribute::END_INDEX);
-            $to = $node->types[($index + 1)]->getAttribute(Attribute::START_INDEX);
+            $to = $node->types[$index + 1]->getAttribute(Attribute::START_INDEX);
             if (!is_int($from) || !is_int($to)) {
                 continue;
             }
 
-            for ($i = ($from + 1); $i < $to; $i++) {
+            for ($i = $from + 1; $i < $to; $i++) {
                 $type = $docTokens[$i][Lexer::TYPE_OFFSET] ?? null;
                 $isSplit = $isSplit || $type === Lexer::TOKEN_PHPDOC_EOL;
                 $isSpaced = $isSpaced || $type === Lexer::TOKEN_HORIZONTAL_WS;

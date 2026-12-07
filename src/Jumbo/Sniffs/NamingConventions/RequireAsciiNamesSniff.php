@@ -198,7 +198,7 @@ class RequireAsciiNamesSniff implements Sniff
         }
 
         if ($owner !== null && $tokens[$owner]['code'] === T_USE) {
-            $closure = $phpcsFile->findPrevious(T_CLOSURE, ($owner - 1));
+            $closure = $phpcsFile->findPrevious(T_CLOSURE, $owner - 1);
             if ($closure !== false) {
                 return $closure;
             }

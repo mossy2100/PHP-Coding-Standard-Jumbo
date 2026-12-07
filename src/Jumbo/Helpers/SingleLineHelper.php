@@ -203,7 +203,7 @@ class SingleLineHelper
                 return false;
             }
 
-            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
         }
 
         return $next !== false && TokenHelper::findClosureKeyword($phpcsFile, $next) !== null;

@@ -64,7 +64,7 @@ class BlockCommentSniff implements Sniff
         // Each line of a comment over several lines is a token of its own.
         $last = $stackPtr;
         while (
-            isset($tokens[($last + 1)]) && $tokens[($last + 1)]['code'] === T_COMMENT
+            isset($tokens[$last + 1]) && $tokens[$last + 1]['code'] === T_COMMENT
             && !str_contains($tokens[$last]['content'], '*/')
         ) {
             $last++;
@@ -91,14 +91,14 @@ class BlockCommentSniff implements Sniff
         // The stars of a comment with one on each line are a column to the right of the /*, and its closer may be too.
         $column = $tokens[$lineStart]['column'];
         $hasStars = true;
-        for ($i = ($first + 1); $i < $last; $i++) {
+        for ($i = $first + 1; $i < $last; $i++) {
             $text = trim($tokens[$i]['content']);
             $hasStars = $hasStars && ($text === '' || $text[0] === '*');
         }
 
         $isCloserAlone = trim($tokens[$last]['content']) === '*/';
         $end = $isCloserAlone ? $last : ($last + 1);
-        for ($i = ($first + 1); $i < $end; $i++) {
+        for ($i = $first + 1; $i < $end; $i++) {
             $line = $tokens[$i]['content'];
             $indent = strlen($line) - strlen(ltrim($line, ' '));
             if (trim($line) === '' || $indent >= ($column - 1)) {
@@ -106,9 +106,9 @@ class BlockCommentSniff implements Sniff
             }
 
             $error = 'Block comment line indented incorrectly; expected at least %s spaces, found %s';
-            $data = [($column - 1), $indent];
+            $data = [$column - 1, $indent];
             if ($phpcsFile->addFixableError($error, $i, self::CODE_CONTENT_INDENT, $data)) {
-                $phpcsFile->fixer->replaceToken($i, str_repeat(' ', ($column - 1)) . ltrim($line, ' '));
+                $phpcsFile->fixer->replaceToken($i, str_repeat(' ', $column - 1) . ltrim($line, ' '));
             }
         }
 

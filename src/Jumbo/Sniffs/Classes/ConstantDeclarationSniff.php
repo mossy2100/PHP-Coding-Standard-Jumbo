@@ -74,7 +74,7 @@ class ConstantDeclarationSniff implements Sniff
      */
     public function process(File $phpcsFile, int $stackPtr): void
     {
-        $first = $phpcsFile->findNext(T_WHITESPACE, ($stackPtr + 1), null, true);
+        $first = $phpcsFile->findNext(T_WHITESPACE, $stackPtr + 1, null, true);
         if ($phpcsFile->getTokens()[$stackPtr]['code'] === T_ENUM_CASE) {
             if ($first !== false) {
                 FixerHelper::requireSingleSpace(

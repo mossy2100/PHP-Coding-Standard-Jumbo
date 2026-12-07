@@ -131,7 +131,7 @@ class BooleanOperatorPrecedenceSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $find = Tokens::BOOLEAN_OPERATORS + [T_INLINE_THEN => T_INLINE_THEN, T_INLINE_ELSE => T_INLINE_ELSE];
         $start = $phpcsFile->findStartOfStatement($stackPtr);
-        $previous = $phpcsFile->findPrevious($find, ($stackPtr - 1), $start, false, null, true);
+        $previous = $phpcsFile->findPrevious($find, $stackPtr - 1, $start, false, null, true);
         if ($previous === false || $tokens[$previous]['code'] === $tokens[$stackPtr]['code']) {
             return;
         }
@@ -206,8 +206,8 @@ class BooleanOperatorPrecedenceSniff implements Sniff
             }
 
             if ($code === T_BOOLEAN_OR) {
-                $operands[] = [$operandStart, ($i - 1), $hasAnd];
-                $operandStart = ($i + 1);
+                $operands[] = [$operandStart, $i - 1, $hasAnd];
+                $operandStart = $i + 1;
                 $hasAnd = false;
             } elseif ($code === T_BOOLEAN_AND) {
                 $hasAnd = true;
@@ -221,8 +221,8 @@ class BooleanOperatorPrecedenceSniff implements Sniff
         foreach ($operands as [$from, $to, $isGroup]) {
             if ($isGroup) {
                 $groups[] = [
-                    (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $from, ($to + 1), true),
-                    (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $to, ($from - 1), true),
+                    (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $from, $to + 1, true),
+                    (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $to, $from - 1, true),
                 ];
             }
         }
@@ -244,7 +244,7 @@ class BooleanOperatorPrecedenceSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $count = count($tokens);
-        for ($i = ($stackPtr + $step); $i >= 0 && $i < $count; $i += $step) {
+        for ($i = $stackPtr + $step; $i >= 0 && $i < $count; $i += $step) {
             $code = $tokens[$i]['code'];
 
             // A bracket that opens before the operator when walking back, or closes after it when walking on, is

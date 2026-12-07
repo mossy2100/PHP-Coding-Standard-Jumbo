@@ -63,7 +63,7 @@ class ArrayBracketSpacingSniff extends PhpCollectiveSniff
         // the array.
         $opener = $bounds['opener'];
         $start = LayoutHelper::findTrailingComment($phpcsFile, $opener) ?? $opener;
-        $first = $phpcsFile->findNext(T_WHITESPACE, ($start + 1), $bounds['closer'], true);
+        $first = $phpcsFile->findNext(T_WHITESPACE, $start + 1, $bounds['closer'], true);
         if ($first === false || LayoutHelper::countBlankLinesBetween($phpcsFile, $start, $first) === 0) {
             return;
         }
@@ -76,7 +76,7 @@ class ArrayBracketSpacingSniff extends PhpCollectiveSniff
         if ($fix) {
             // A `//` comment's token ends with its line break.
             $break = str_ends_with($tokens[$start]['content'], $phpcsFile->eolChar) ? '' : $phpcsFile->eolChar;
-            $indent = str_repeat(' ', ($tokens[$first]['column'] - 1));
+            $indent = str_repeat(' ', $tokens[$first]['column'] - 1);
             FixerHelper::replaceBetween($phpcsFile, $start, $first, "{$break}{$indent}");
         }
     }

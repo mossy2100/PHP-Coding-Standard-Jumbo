@@ -224,7 +224,7 @@ class CompoundTypeHelper
     {
         $tokens = $phpcsFile->getTokens();
         $ends = [T_VARIABLE, T_EQUAL, T_OPEN_CURLY_BRACKET, T_SEMICOLON, T_FN_ARROW];
-        $after = $phpcsFile->findNext($ends, ($stackPtr + 1));
+        $after = $phpcsFile->findNext($ends, $stackPtr + 1);
         if ($after === false) {
             return null;
         }
@@ -237,7 +237,7 @@ class CompoundTypeHelper
             }
 
             if ($tokens[$after]['code'] === T_EQUAL) {
-                $const = $phpcsFile->findPrevious(T_CONST, ($stackPtr - 1));
+                $const = $phpcsFile->findPrevious(T_CONST, $stackPtr - 1);
                 $constant = $const === false ? null : Constants::getProperties($phpcsFile, $const);
 
                 return $constant === null
@@ -266,8 +266,8 @@ class CompoundTypeHelper
     private static function findReturnTypeOwner(File $phpcsFile, int $stackPtr): ?int
     {
         $tokens = $phpcsFile->getTokens();
-        $colon = $phpcsFile->findPrevious(T_COLON, ($stackPtr - 1));
-        $closer = $colon === false ? false : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($colon - 1), null, true);
+        $colon = $phpcsFile->findPrevious(T_COLON, $stackPtr - 1);
+        $closer = $colon === false ? false : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $colon - 1, null, true);
         if ($closer === false) {
             return null;
         }
@@ -279,7 +279,7 @@ class CompoundTypeHelper
 
         // After a closure's `use` list, the parentheses belong to `use`.
         if ($tokens[$owner]['code'] === T_USE) {
-            $closure = $phpcsFile->findPrevious(T_CLOSURE, ($owner - 1));
+            $closure = $phpcsFile->findPrevious(T_CLOSURE, $owner - 1);
 
             return $closure === false ? null : $closure;
         }
@@ -319,7 +319,7 @@ class CompoundTypeHelper
         }
 
         $start = $stackPtr;
-        while (($start - 1) > $limit && self::isTypeToken($tokens[($start - 1)]['code'], true)) {
+        while (($start - 1) > $limit && self::isTypeToken($tokens[$start - 1]['code'], true)) {
             $start--;
         }
 
@@ -327,15 +327,15 @@ class CompoundTypeHelper
         $closer = $limit === -1 ? null : ($tokens[$limit]['parenthesis_closer'] ?? null);
         $end = $stackPtr;
         while (
-            isset($tokens[($end + 1)]) && (!is_int($closer) || ($end + 1) < $closer)
-            && self::isTypeToken($tokens[($end + 1)]['code'], true)
+            isset($tokens[$end + 1]) && (!is_int($closer) || ($end + 1) < $closer)
+            && self::isTypeToken($tokens[$end + 1]['code'], true)
         ) {
             $end++;
         }
 
         // The symbol itself isn't empty, so both searches stop at it at the latest.
-        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $start, ($stackPtr + 1), true);
-        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $end, ($stackPtr - 1), true);
+        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $start, $stackPtr + 1, true);
+        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $end, $stackPtr - 1, true);
 
         return [$first === false ? $stackPtr : $first, $last === false ? $stackPtr : $last];
     }

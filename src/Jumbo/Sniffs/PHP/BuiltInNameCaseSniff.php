@@ -113,7 +113,7 @@ class BuiltInNameCaseSniff implements Sniff
      */
     private static function checkReferences(File $phpcsFile, int $stackPtr): void
     {
-        if ($phpcsFile->findPrevious(T_OPEN_TAG, ($stackPtr - 1)) !== false) {
+        if ($phpcsFile->findPrevious(T_OPEN_TAG, $stackPtr - 1) !== false) {
             return;
         }
 
@@ -128,7 +128,7 @@ class BuiltInNameCaseSniff implements Sniff
             $namePtr = $phpcsFile->findNext(self::NAME_TOKENS, $start, $end);
             if (
                 !$reference->isClass() || $namePtr === false
-                || $phpcsFile->findNext(self::NAME_TOKENS, ($namePtr + 1), $end) !== false
+                || $phpcsFile->findNext(self::NAME_TOKENS, $namePtr + 1, $end) !== false
             ) {
                 continue;
             }
@@ -148,8 +148,8 @@ class BuiltInNameCaseSniff implements Sniff
     private static function checkUseStatement(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
-        $end = $phpcsFile->findNext([T_SEMICOLON, T_OPEN_USE_GROUP], ($stackPtr + 1));
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
+        $end = $phpcsFile->findNext([T_SEMICOLON, T_OPEN_USE_GROUP], $stackPtr + 1);
         if (
             $next === false || $end === false || $tokens[$end]['code'] !== T_SEMICOLON
             || in_array(strtolower($tokens[$next]['content']), ['function', 'const'], true)
@@ -159,7 +159,7 @@ class BuiltInNameCaseSniff implements Sniff
         }
 
         for ($i = $next; $i < $end; $i++) {
-            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($i - 1), null, true);
+            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $i - 1, null, true);
             if (in_array($tokens[$i]['code'], self::NAME_TOKENS, true) && $tokens[$previous]['code'] !== T_AS) {
                 $written = $tokens[$i]['content'];
                 self::checkClassName($phpcsFile, $i, $written, $written);
@@ -231,7 +231,7 @@ class BuiltInNameCaseSniff implements Sniff
     {
         // The name comes after any `&`, as in `function &__get()`.
         $opener = $phpcsFile->getTokens()[$stackPtr]['parenthesis_opener'] ?? null;
-        $namePtr = is_int($opener) ? $phpcsFile->findNext(T_STRING, ($stackPtr + 1), $opener) : false;
+        $namePtr = is_int($opener) ? $phpcsFile->findNext(T_STRING, $stackPtr + 1, $opener) : false;
         if ($namePtr !== false && Scopes::isOOMethod($phpcsFile, $stackPtr)) {
             self::checkMagicName($phpcsFile, $namePtr);
         }
@@ -251,8 +251,8 @@ class BuiltInNameCaseSniff implements Sniff
         }
 
         $operators = [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON];
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         if (
             $previous !== false && $next !== false && in_array($tokens[$previous]['code'], $operators, true)
             && $tokens[$next]['code'] === T_OPEN_PARENTHESIS

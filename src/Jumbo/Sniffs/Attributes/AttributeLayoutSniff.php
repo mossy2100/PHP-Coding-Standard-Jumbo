@@ -121,7 +121,7 @@ class AttributeLayoutSniff implements Sniff
         self::checkJoined($phpcsFile, $stackPtr);
         self::checkBlankLineBefore($phpcsFile, $stackPtr);
         $closerPtr = $tokens[$stackPtr]['attribute_closer'];
-        $targetPtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closerPtr + 1), null, true);
+        $targetPtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closerPtr + 1, null, true);
 
         if ($targetPtr === false) {
             return;
@@ -132,7 +132,7 @@ class AttributeLayoutSniff implements Sniff
         // An anonymous class's attributes are checked together, from the first one.
         $anonClassPtr = self::findAnonClass($phpcsFile, $stackPtr);
         if ($anonClassPtr !== null) {
-            $newPtr = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+            $newPtr = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
             if ($newPtr !== false && $tokens[$newPtr]['code'] === T_NEW) {
                 $this->processAnonClass($phpcsFile, $newPtr, $anonClassPtr);
             }
@@ -209,7 +209,7 @@ class AttributeLayoutSniff implements Sniff
             : 'In a multi-line parameter list, an attribute must be on the line before its parameter.';
 
         // A comment between the attribute and its target would have to move too, so leave that to a person.
-        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($closerPtr + 1), $targetPtr) === false;
+        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $closerPtr + 1, $targetPtr) === false;
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $stackPtr, self::CODE_SAME_LINE)) {
             return;
         }
@@ -247,7 +247,7 @@ class AttributeLayoutSniff implements Sniff
                 return;
             }
 
-            $targetPtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closerPtr + 1), null, true);
+            $targetPtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closerPtr + 1, null, true);
         }
 
         if (
@@ -264,7 +264,7 @@ class AttributeLayoutSniff implements Sniff
 
         // When the target shares the attribute's line too, SameLine moves it, to this line's indent.
         $isTargetOnLine = $tokens[$targetPtr]['line'] === $tokens[$stackPtr]['line'];
-        $indent = LayoutHelper::lineIndent($phpcsFile, ($isTargetOnLine ? $stackPtr : $targetPtr));
+        $indent = LayoutHelper::lineIndent($phpcsFile, $isTargetOnLine ? $stackPtr : $targetPtr);
         $phpcsFile->fixer->beginChangeset();
         FixerHelper::breakLineBefore($phpcsFile, $stackPtr, $indent);
         $phpcsFile->fixer->endChangeset();
@@ -287,7 +287,7 @@ class AttributeLayoutSniff implements Sniff
                 return null;
             }
 
-            $targetPtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closerPtr + 1), null, true);
+            $targetPtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closerPtr + 1, null, true);
             if ($targetPtr === false) {
                 return null;
             }
@@ -332,7 +332,7 @@ class AttributeLayoutSniff implements Sniff
         }
 
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($firstPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $firstPtr - 1, null, true);
 
         return $previous !== false && !in_array($tokens[$previous]['code'], [T_SEMICOLON, T_CLOSE_CURLY_BRACKET], true);
     }
@@ -358,7 +358,7 @@ class AttributeLayoutSniff implements Sniff
             : 'Each attribute block must be on a line of its own.';
 
         // A comment between the blocks would have to move too, so leave that to a person.
-        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($closerPtr + 1), $nextPtr) === false;
+        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $closerPtr + 1, $nextPtr) === false;
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $nextPtr, self::CODE_BLOCKS_ON_ONE_LINE)) {
             return;
         }
@@ -395,7 +395,7 @@ class AttributeLayoutSniff implements Sniff
             T_DOUBLE_QUOTED_STRING,
             T_INLINE_HTML,
         ];
-        for ($i = ($fromPtr + 1); $i <= $toPtr; $i++) {
+        for ($i = $fromPtr + 1; $i <= $toPtr; $i++) {
             if ($tokens[$i]['column'] !== 1 || $tokens[$i]['line'] === $fromLine) {
                 continue;
             }
@@ -410,7 +410,7 @@ class AttributeLayoutSniff implements Sniff
             }
 
             $text = ltrim($content, ' ');
-            $indent = max(0, (strlen($content) - strlen($text) + $shift));
+            $indent = max(0, strlen($content) - strlen($text) + $shift);
             $phpcsFile->fixer->replaceToken($i, str_repeat(' ', $indent) . $text);
         }
     }
@@ -427,7 +427,7 @@ class AttributeLayoutSniff implements Sniff
     private static function reportTargetOnSameLine(File $phpcsFile, int $stackPtr, int $closerPtr, int $targetPtr): void
     {
         $error = 'With two or more attribute blocks, the target must be on the line after them.';
-        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($closerPtr + 1), $targetPtr) === false;
+        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $closerPtr + 1, $targetPtr) === false;
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $stackPtr, self::CODE_SAME_LINE)) {
             return;
         }
@@ -459,10 +459,10 @@ class AttributeLayoutSniff implements Sniff
         }
 
         // A `set` hook can have a parameter list before its body.
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($namePtr + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $namePtr + 1, null, true);
         if ($next !== false && $tokens[$next]['code'] === T_OPEN_PARENTHESIS) {
             $closer = $tokens[$next]['parenthesis_closer'] ?? $next;
-            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
         }
 
         return $next === false || $tokens[$next]['code'] !== T_OPEN_CURLY_BRACKET;
@@ -489,14 +489,14 @@ class AttributeLayoutSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $isParameter = AttributeHelper::findParameterListOpener($phpcsFile, $stackPtr) !== null;
-        if ($phpcsFile->findNext(T_DOC_COMMENT_OPEN_TAG, ($closerPtr + 1), $targetPtr) !== false) {
+        if ($phpcsFile->findNext(T_DOC_COMMENT_OPEN_TAG, $closerPtr + 1, $targetPtr) !== false) {
             return;
         }
 
         // A comment at the end of the attribute's line, e.g. `#[Override] // Stringable`, is fine. One before
         // something on the same line isn't, as in `#[A] /* Why. */ #[B]`.
         $isSameLine = $tokens[$targetPtr]['line'] === $tokens[$closerPtr]['line'];
-        for ($i = ($closerPtr + 1); $i < $targetPtr; $i++) {
+        for ($i = $closerPtr + 1; $i < $targetPtr; $i++) {
             $isComment = isset(Tokens::COMMENT_TOKENS[$tokens[$i]['code']]);
             if ($isComment && ($isSameLine || $tokens[$i]['line'] > $tokens[$closerPtr]['line'])) {
                 $phpcsFile->addError(
@@ -526,7 +526,7 @@ class AttributeLayoutSniff implements Sniff
 
         // Remove only the blank lines, keeping any comment at the end of the attribute's line.
         $phpcsFile->fixer->beginChangeset();
-        for ($i = ($closerPtr + 1); $i < $targetPtr; $i++) {
+        for ($i = $closerPtr + 1; $i < $targetPtr; $i++) {
             $line = $tokens[$i]['line'];
             $isBlankLine = $tokens[$i]['code'] === T_WHITESPACE && $tokens[$i]['column'] === 1
                 && $line > $tokens[$closerPtr]['line'] && $line < $tokens[$targetPtr]['line'];
@@ -547,7 +547,7 @@ class AttributeLayoutSniff implements Sniff
     private static function checkBlankLineBefore(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($stackPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $stackPtr - 1, null, true);
         if (
             $previous === false
             || !in_array($tokens[$previous]['code'], [T_DOC_COMMENT_CLOSE_TAG, T_ATTRIBUTE_END], true)
@@ -564,7 +564,7 @@ class AttributeLayoutSniff implements Sniff
             return;
         }
 
-        $indent = str_repeat(' ', ($tokens[$stackPtr]['column'] - 1));
+        $indent = str_repeat(' ', $tokens[$stackPtr]['column'] - 1);
         FixerHelper::replaceBetween($phpcsFile, $previous, $stackPtr, "{$phpcsFile->eolChar}{$indent}");
     }
 
@@ -597,13 +597,13 @@ class AttributeLayoutSniff implements Sniff
         $blocks = [];
         $isValid = true;
         $previous = $newPtr;
-        for ($i = ($newPtr + 1); $i < $anonClassPtr; $i++) {
+        for ($i = $newPtr + 1; $i < $anonClassPtr; $i++) {
             if ($tokens[$i]['code'] !== T_ATTRIBUTE) {
                 continue;
             }
 
             $closer = $tokens[$i]['attribute_closer'];
-            $blocks[] = $phpcsFile->getTokensAsString($i, ($closer - $i + 1));
+            $blocks[] = $phpcsFile->getTokensAsString($i, $closer - $i + 1);
             $isValid = $isValid && self::startsLineAt($phpcsFile, $i, $previous, strlen($indent));
 
             // The first block starts on the line after `new`, or after comments on the lines between, but not after a
@@ -625,7 +625,7 @@ class AttributeLayoutSniff implements Sniff
             . 'the line after them';
 
         // A comment between them would be lost.
-        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($newPtr + 1), $anonClassPtr) === false;
+        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $newPtr + 1, $anonClassPtr) === false;
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $newPtr, self::CODE_ANON_CLASS)) {
             return;
         }
@@ -688,7 +688,7 @@ class AttributeLayoutSniff implements Sniff
 
         $tokens = $phpcsFile->getTokens();
         $closerPtr = $tokens[$stackPtr]['attribute_closer'];
-        $nextPtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closerPtr + 1), null, true);
+        $nextPtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closerPtr + 1, null, true);
         if ($nextPtr === false) {
             return;
         }
@@ -721,7 +721,7 @@ class AttributeLayoutSniff implements Sniff
         // The closure's later lines move with it.
         $endPtr = $nextPtr === $targetPtr ? TokenHelper::findClosureEnd($phpcsFile, $targetPtr) : null;
         if ($endPtr !== null) {
-            self::shiftLines($phpcsFile, $targetPtr, $endPtr, ($expected - $found));
+            self::shiftLines($phpcsFile, $targetPtr, $endPtr, $expected - $found);
         }
 
         $phpcsFile->fixer->endChangeset();
@@ -740,13 +740,13 @@ class AttributeLayoutSniff implements Sniff
     private function reportParenthesesIndent(File $phpcsFile, int $firstPtr, int $targetPtr): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $opener = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($firstPtr - 1), null, true);
+        $opener = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $firstPtr - 1, null, true);
         $endPtr = TokenHelper::findClosureEnd($phpcsFile, $targetPtr);
         if ($opener === false || $endPtr === null || !ExpressionHelper::isGrouping($phpcsFile, $opener)) {
             return false;
         }
 
-        $closer = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($endPtr + 1), null, true);
+        $closer = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $endPtr + 1, null, true);
         if ($closer === false || $closer !== ($tokens[$opener]['parenthesis_closer'] ?? null)) {
             return false;
         }
@@ -768,7 +768,7 @@ class AttributeLayoutSniff implements Sniff
 
         $phpcsFile->fixer->beginChangeset();
         FixerHelper::setIndent($phpcsFile, $firstPtr, $expected);
-        self::shiftLines($phpcsFile, $firstPtr, $endPtr, ($expected - $found));
+        self::shiftLines($phpcsFile, $firstPtr, $endPtr, $expected - $found);
         if ($startsLine && $tokens[$closer]['line'] !== $tokens[$endPtr]['line']) {
             FixerHelper::setIndent($phpcsFile, $closer, $base);
         }
@@ -797,7 +797,7 @@ class AttributeLayoutSniff implements Sniff
     ): void {
         // A comment between the attribute and the closure would have to move too, so leave that to a person.
         $error = 'An attribute must be on the line before its target.';
-        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($closerPtr + 1), $targetPtr) === false;
+        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $closerPtr + 1, $targetPtr) === false;
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $stackPtr, self::CODE_SAME_LINE)) {
             return;
         }
@@ -812,7 +812,7 @@ class AttributeLayoutSniff implements Sniff
                 $phpcsFile,
                 $targetPtr,
                 $endPtr,
-                ($indent - LayoutHelper::lineIndent($phpcsFile, $targetPtr)),
+                $indent - LayoutHelper::lineIndent($phpcsFile, $targetPtr),
             );
         }
 
@@ -837,7 +837,7 @@ class AttributeLayoutSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $error = 'An attribute must be on its own line, with no code before it.';
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($firstPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $firstPtr - 1, null, true);
         $endPtr = TokenHelper::findClosureEnd($phpcsFile, $targetPtr);
         if ($previous === false || $endPtr === null) {
             $phpcsFile->addError($error, $firstPtr, self::CODE_NOT_ON_OWN_LINE);
@@ -850,15 +850,15 @@ class AttributeLayoutSniff implements Sniff
             = in_array($code, [T_COMMA, T_OPEN_SHORT_ARRAY], true) || ($code === T_OPEN_PARENTHESIS && !$isGrouping);
 
         // The closure's own parentheses, as in `(#[A] fn() => 1)()`.
-        $afterEnd = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($endPtr + 1), null, true);
+        $afterEnd = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $endPtr + 1, null, true);
         $groupCloser = $isGrouping ? ($tokens[$previous]['parenthesis_closer'] ?? null) : null;
         $ownCloser = is_int($groupCloser) && $afterEnd === $groupCloser ? $groupCloser : null;
 
         // A comment before the closure, or before its closing parenthesis, would have to move, so leave that to a
         // person.
-        $hasCommentBefore = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($previous + 1), $targetPtr) !== false;
+        $hasCommentBefore = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $previous + 1, $targetPtr) !== false;
         $hasCommentAfter
-            = $ownCloser !== null && $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($endPtr + 1), $ownCloser) !== false;
+            = $ownCloser !== null && $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $endPtr + 1, $ownCloser) !== false;
         $isFixable = !$hasCommentBefore && !$hasCommentAfter;
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $firstPtr, self::CODE_NOT_ON_OWN_LINE)) {
             return;
@@ -878,15 +878,15 @@ class AttributeLayoutSniff implements Sniff
         $phpcsFile->fixer->beginChangeset();
         FixerHelper::setBetween($phpcsFile, $previous, $firstPtr, ($addsParentheses ? ' (' : '') . $break);
         $closerPtr = $tokens[$firstPtr]['attribute_closer'];
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closerPtr + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closerPtr + 1, null, true);
         while ($next !== false && $next !== $targetPtr && isset($tokens[$next]['attribute_closer'])) {
             FixerHelper::setBetween($phpcsFile, $closerPtr, $next, $break);
             $closerPtr = $tokens[$next]['attribute_closer'];
-            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closerPtr + 1), null, true);
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closerPtr + 1, null, true);
         }
 
         FixerHelper::setBetween($phpcsFile, $closerPtr, $targetPtr, $break);
-        self::shiftLines($phpcsFile, $targetPtr, $endPtr, ($indent - $targetIndent));
+        self::shiftLines($phpcsFile, $targetPtr, $endPtr, $indent - $targetIndent);
 
         $closing = $phpcsFile->eolChar . str_repeat(' ', $base);
         if ($addsParentheses) {
@@ -946,7 +946,7 @@ class AttributeLayoutSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $next = $attributePtr;
         while ($tokens[$next]['code'] === T_ATTRIBUTE && isset($tokens[$next]['attribute_closer'])) {
-            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($tokens[$next]['attribute_closer'] + 1), null, true);
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $tokens[$next]['attribute_closer'] + 1, null, true);
             if ($next === false) {
                 return null;
             }
@@ -955,7 +955,7 @@ class AttributeLayoutSniff implements Sniff
         // `readonly` is the only modifier an anonymous class can have.
         $class = $next;
         if ($tokens[$class]['code'] === T_READONLY) {
-            $class = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($class + 1), null, true);
+            $class = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $class + 1, null, true);
         }
 
         return $class !== false && $tokens[$class]['code'] === T_ANON_CLASS ? $next : null;
@@ -981,7 +981,7 @@ class AttributeLayoutSniff implements Sniff
             $start = $attribute['start'];
             $end = $attribute['end'];
             if (is_int($start) && is_int($end)) {
-                $attributes[] = trim($phpcsFile->getTokensAsString($start, ($end - $start + 1)));
+                $attributes[] = trim($phpcsFile->getTokensAsString($start, $end - $start + 1));
             }
         }
         if (count($attributes) < 2) {
@@ -1000,7 +1000,7 @@ class AttributeLayoutSniff implements Sniff
 
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($stackPtr, implode("{$phpcsFile->eolChar}{$indent}", $blocks));
-        for ($i = ($stackPtr + 1); $i <= $closer; $i++) {
+        for ($i = $stackPtr + 1; $i <= $closer; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 

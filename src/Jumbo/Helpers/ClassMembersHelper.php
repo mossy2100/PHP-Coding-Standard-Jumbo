@@ -71,7 +71,7 @@ class ClassMembersHelper
         }
 
         $level = $tokens[$classPtr]['level'] + 1;
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             if ($tokens[$i]['level'] !== $level) {
                 continue;
             }
@@ -80,8 +80,8 @@ class ClassMembersHelper
             if ($code === T_FUNCTION) {
                 $members['methods'][] = strtolower((string) $phpcsFile->getDeclarationName($i));
             } elseif ($code === T_CONST || $code === T_ENUM_CASE) {
-                $nameToken = $phpcsFile->findNext(T_STRING, ($i + 1));
-                $assignment = $phpcsFile->findNext([T_EQUAL, T_SEMICOLON], ($i + 1));
+                $nameToken = $phpcsFile->findNext(T_STRING, $i + 1);
+                $assignment = $phpcsFile->findNext([T_EQUAL, T_SEMICOLON], $i + 1);
                 if ($nameToken !== false && ($assignment === false || $nameToken < $assignment)) {
                     $members['constants'][]
                         = self::lastName($phpcsFile, $i, $assignment === false ? $closer : $assignment);
@@ -115,7 +115,7 @@ class ClassMembersHelper
      */
     private static function lastName(File $phpcsFile, int $start, int $end): string
     {
-        $name = $phpcsFile->findPrevious(T_STRING, ($end - 1), $start);
+        $name = $phpcsFile->findPrevious(T_STRING, $end - 1, $start);
 
         return $name === false ? '' : $phpcsFile->getTokens()[$name]['content'];
     }
@@ -154,7 +154,7 @@ class ClassMembersHelper
         $closer = $tokens[$classPtr]['scope_closer'] ?? null;
         for ($i = (int) $opener; is_int($closer) && $i < $closer; $i++) {
             if ($tokens[$i]['code'] === T_USE && $tokens[$i]['level'] === $tokens[$classPtr]['level'] + 1) {
-                $end = $phpcsFile->findNext([T_SEMICOLON, T_OPEN_CURLY_BRACKET], ($i + 1));
+                $end = $phpcsFile->findNext([T_SEMICOLON, T_OPEN_CURLY_BRACKET], $i + 1);
                 $text = $phpcsFile->getTokensAsString($i + 1, (int) $end - $i - 1);
                 $names = [...$names, ...array_map(trim(...), explode(',', $text))];
             }
@@ -172,7 +172,7 @@ class ClassMembersHelper
                     $related[] = $declaration;
                 }
 
-                $declaration = $phpcsFile->findNext([T_CLASS, T_TRAIT, T_INTERFACE, T_ENUM], ($declaration + 1));
+                $declaration = $phpcsFile->findNext([T_CLASS, T_TRAIT, T_INTERFACE, T_ENUM], $declaration + 1);
             }
         }
 

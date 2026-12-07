@@ -87,12 +87,12 @@ class MethodChainingSniff implements Sniff
         $this->checkIndents($phpcsFile, $chain);
         $tokens = $phpcsFile->getTokens();
         foreach ($chain as $operator) {
-            $name = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($operator + 1), null, true);
+            $name = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $operator + 1, null, true);
             if ($name === false) {
                 return;
             }
 
-            $paren = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($name + 1), null, true);
+            $paren = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $name + 1, null, true);
             if ($paren === false || $tokens[$paren]['code'] !== T_OPEN_PARENTHESIS) {
                 // A property access, not a method call.
                 continue;
@@ -139,13 +139,13 @@ class MethodChainingSniff implements Sniff
     private static function checkEndOfLine(File $phpcsFile, int $operator): void
     {
         $tokens = $phpcsFile->getTokens();
-        $name = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($operator + 1), null, true);
+        $name = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $operator + 1, null, true);
         if ($name === false || $tokens[$name]['line'] === $tokens[$operator]['line']) {
             return;
         }
 
         $error = 'An object operator must be at the start of a line, not the end';
-        $isFixable = $phpcsFile->findNext(T_WHITESPACE, ($operator + 1), $name, true) === false;
+        $isFixable = $phpcsFile->findNext(T_WHITESPACE, $operator + 1, $name, true) === false;
         $code = self::CODE_OPERATOR_AT_END_OF_LINE;
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $operator, $code)) {
             return;
@@ -156,8 +156,8 @@ class MethodChainingSniff implements Sniff
             // The operator is alone on its line, so the name joins it.
             FixerHelper::setBetween($phpcsFile, $operator, $name, '');
         } else {
-            if ($tokens[($operator - 1)]['code'] === T_WHITESPACE) {
-                $phpcsFile->fixer->replaceToken(($operator - 1), '');
+            if ($tokens[$operator - 1]['code'] === T_WHITESPACE) {
+                $phpcsFile->fixer->replaceToken($operator - 1, '');
             }
 
             $phpcsFile->fixer->replaceToken($operator, '');
@@ -220,7 +220,7 @@ class MethodChainingSniff implements Sniff
         ];
 
         // Anything in brackets is part of the chain, such as a call's arguments, so it's passed over.
-        for ($i = ($stackPtr - 1); $i >= $start; $i--) {
+        for ($i = $stackPtr - 1; $i >= $start; $i--) {
             $opener = TokenHelper::findOpener($tokens[$i]);
             if ($opener !== null && $opener < $i) {
                 $i = $opener;
@@ -233,7 +233,7 @@ class MethodChainingSniff implements Sniff
             }
         }
 
-        for ($i = ($stackPtr + 1); $i <= $end; $i++) {
+        for ($i = $stackPtr + 1; $i <= $end; $i++) {
             $closer = TokenHelper::findCloser($tokens[$i]);
             if ($closer !== null && $closer > $i) {
                 $i = $closer;
@@ -320,6 +320,6 @@ class MethodChainingSniff implements Sniff
         [$start] = self::findChainBounds($phpcsFile, $operator);
         $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $start, null, true);
 
-        return LayoutHelper::lineIndent($phpcsFile, ($first === false ? $operator : $first)) + $this->indent;
+        return LayoutHelper::lineIndent($phpcsFile, $first === false ? $operator : $first) + $this->indent;
     }
 }

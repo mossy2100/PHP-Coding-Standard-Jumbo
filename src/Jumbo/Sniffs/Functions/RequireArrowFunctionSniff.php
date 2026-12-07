@@ -146,8 +146,8 @@ class RequireArrowFunctionSniff extends SlevomatSniff
         }
 
         // A bare `return;` has nothing to put after `=>`.
-        $return = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($opener + 1), $closer, true);
-        $first = $return === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($return + 1), $closer, true);
+        $return = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $opener + 1, $closer, true);
+        $first = $return === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $return + 1, $closer, true);
         if ($this->checkEmptyOnly || $return === false || $tokens[$return]['code'] !== T_RETURN || $first === false) {
             return;
         }
@@ -161,13 +161,13 @@ class RequireArrowFunctionSniff extends SlevomatSniff
         }
 
         // The parent's allowNested setting, which it only checks before its own report.
-        if (!$this->allowNested && $phpcsFile->findNext([T_CLOSURE, T_FN], ($opener + 1), $closer) !== false) {
+        if (!$this->allowNested && $phpcsFile->findNext([T_CLOSURE, T_FN], $opener + 1, $closer) !== false) {
             return;
         }
 
         // The fix removes what's between the parameters and the expression, and after the `return`'s semicolon.
-        $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($parametersCloser + 1), $first) !== false
-            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($semicolon + 1), $closer) !== false;
+        $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $parametersCloser + 1, $first) !== false
+            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $semicolon + 1, $closer) !== false;
         if ($hasComment) {
             $phpcsFile->addError('Use arrow function.', $closurePointer, self::CODE_REQUIRED_ARROW_FUNCTION);
 
@@ -197,7 +197,7 @@ class RequireArrowFunctionSniff extends SlevomatSniff
         $tokens = $phpcsFile->getTokens();
         $opener = (int) $tokens[$closurePointer]['scope_opener'];
         $parametersCloser = (int) $tokens[$closurePointer]['parenthesis_closer'];
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closurePointer + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closurePointer + 1, null, true);
         $returnType = strtolower($phpcsFile->getMethodProperties($closurePointer)['return_type']);
 
         // An arrow function always returns a value, so it can't be void or never. One that returns by reference is
@@ -211,7 +211,7 @@ class RequireArrowFunctionSniff extends SlevomatSniff
 
         // A comment anywhere before the body is left to a person, so the fix can't lose or misplace it.
         $message = 'An empty closure should be replaced with an arrow function, as in fn() => null';
-        if ($phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($closurePointer + 1), $opener) !== false) {
+        if ($phpcsFile->findNext(Tokens::COMMENT_TOKENS, $closurePointer + 1, $opener) !== false) {
             $phpcsFile->addWarning($message, $closurePointer, self::CODE_EMPTY_CLOSURE);
 
             return;
@@ -222,25 +222,25 @@ class RequireArrowFunctionSniff extends SlevomatSniff
         }
 
         // The fix removes the use list, and puts `=> null` after the last token before the body.
-        $use = $phpcsFile->findNext(T_USE, ($parametersCloser + 1), $opener);
+        $use = $phpcsFile->findNext(T_USE, $parametersCloser + 1, $opener);
         $useCloser = $use === false ? null : ($tokens[$use]['parenthesis_closer'] ?? null);
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($opener - 1), null, true);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $opener - 1, null, true);
 
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($closurePointer, 'fn');
         if ($next === ($closurePointer + 2)) {
             // `fn` has no space before its parenthesis.
-            $phpcsFile->fixer->replaceToken(($closurePointer + 1), '');
+            $phpcsFile->fixer->replaceToken($closurePointer + 1, '');
         }
 
         if (is_int($useCloser)) {
-            for ($i = ($parametersCloser + 1); $i <= $useCloser; $i++) {
+            for ($i = $parametersCloser + 1; $i <= $useCloser; $i++) {
                 $phpcsFile->fixer->replaceToken($i, '');
             }
         }
 
         $last = $previous === $useCloser ? $parametersCloser : (int) $previous;
-        for ($i = ($last + 1); $i <= $tokens[$closurePointer]['scope_closer']; $i++) {
+        for ($i = $last + 1; $i <= $tokens[$closurePointer]['scope_closer']; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 
@@ -265,8 +265,8 @@ class RequireArrowFunctionSniff extends SlevomatSniff
     {
         $tokens = $phpcsFile->getTokens();
         $start = self::findStart($phpcsFile, $closurePointer);
-        $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($start - 1), null, true);
-        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($tokens[$closurePointer]['scope_closer'] + 1), null, true);
+        $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $start - 1, null, true);
+        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $tokens[$closurePointer]['scope_closer'] + 1, null, true);
         $isOperatorBefore = $before !== false && !isset(Tokens::ASSIGNMENT_TOKENS[$tokens[$before]['code']])
             && !in_array($tokens[$before]['code'], self::NOT_OPERATORS_BEFORE, true);
 
@@ -300,10 +300,10 @@ class RequireArrowFunctionSniff extends SlevomatSniff
     {
         $tokens = $phpcsFile->getTokens();
         $start = $closurePointer;
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($start - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $start - 1, null, true);
         if ($previous !== false && $tokens[$previous]['code'] === T_STATIC) {
             $start = $previous;
-            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($start - 1), null, true);
+            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $start - 1, null, true);
         }
 
         if ($previous === false || $tokens[$previous]['code'] !== T_ATTRIBUTE_END) {
@@ -324,7 +324,7 @@ class RequireArrowFunctionSniff extends SlevomatSniff
     private static function findReturnEnd(File $phpcsFile, int $return, int $closer): ?int
     {
         $tokens = $phpcsFile->getTokens();
-        for ($i = ($return + 1); $i < $closer; $i++) {
+        for ($i = $return + 1; $i < $closer; $i++) {
             if ($tokens[$i]['code'] === T_SEMICOLON && ScopeHelper::isInSameScope($phpcsFile, $return, $i)) {
                 return $i;
             }
@@ -397,7 +397,7 @@ class RequireArrowFunctionSniff extends SlevomatSniff
     private static function isInConstantExpression(File $phpcsFile, int $closurePointer): bool
     {
         $tokens = $phpcsFile->getTokens();
-        for ($i = ($closurePointer - 1); $i >= 0; $i--) {
+        for ($i = $closurePointer - 1; $i >= 0; $i--) {
             $code = $tokens[$i]['code'];
 
             // Skip a whole group before the closure in the same expression, such as an earlier argument or element.
@@ -456,20 +456,20 @@ class RequireArrowFunctionSniff extends SlevomatSniff
     private static function startsConstantExpression(File $phpcsFile, int $boundary, int $closurePointer): bool
     {
         $tokens = $phpcsFile->getTokens();
-        if ($phpcsFile->findNext(T_CONST, ($boundary + 1), $closurePointer) !== false) {
+        if ($phpcsFile->findNext(T_CONST, $boundary + 1, $closurePointer) !== false) {
             return true;
         }
 
-        $variable = $phpcsFile->findNext(T_VARIABLE, ($boundary + 1), $closurePointer);
+        $variable = $phpcsFile->findNext(T_VARIABLE, $boundary + 1, $closurePointer);
         if ($variable === false) {
             return false;
         }
 
-        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($boundary + 1), null, true);
+        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $boundary + 1, null, true);
 
         return Scopes::isOOProperty($phpcsFile, $variable)
             || ($first !== false && $tokens[$first]['code'] === T_STATIC && $first < $variable
-                && $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($first + 1), null, true) === $variable);
+                && $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $first + 1, null, true) === $variable);
     }
 
     /**
@@ -483,7 +483,7 @@ class RequireArrowFunctionSniff extends SlevomatSniff
     private static function hasReferenceUse(File $phpcsFile, int $parametersCloser, int $opener): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $use = $phpcsFile->findNext(T_USE, ($parametersCloser + 1), $opener);
+        $use = $phpcsFile->findNext(T_USE, $parametersCloser + 1, $opener);
         $useCloser = $use === false ? null : ($tokens[$use]['parenthesis_closer'] ?? null);
 
         return is_int($useCloser) && $phpcsFile->findNext(T_BITWISE_AND, (int) $use, $useCloser) !== false;

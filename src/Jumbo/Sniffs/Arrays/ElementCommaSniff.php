@@ -104,8 +104,8 @@ class ElementCommaSniff implements Sniff
     private static function checkElement(File $phpcsFile, int $start, int $end, int $closer): void
     {
         $tokens = $phpcsFile->getTokens();
-        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $end, ($start - 1), true);
-        $comma = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($end + 1), $closer, true);
+        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $end, $start - 1, true);
+        $comma = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $end + 1, $closer, true);
         if ($last === false || $comma === false || $tokens[$comma]['code'] !== T_COMMA) {
             return;
         }
@@ -115,7 +115,7 @@ class ElementCommaSniff implements Sniff
         }
 
         $error = 'The comma after an array element must be on the element\'s last line';
-        if ($phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($last + 1), $comma) !== false) {
+        if ($phpcsFile->findNext(Tokens::COMMENT_TOKENS, $last + 1, $comma) !== false) {
             $phpcsFile->addError($error, $comma, self::CODE_NOT_ON_ELEMENT_LINE);
             return;
         }
@@ -126,7 +126,7 @@ class ElementCommaSniff implements Sniff
 
         // Only whitespace is between them, so remove it with the comma, and put the comma after the element.
         $phpcsFile->fixer->beginChangeset();
-        for ($i = ($last + 1); $i <= $comma; $i++) {
+        for ($i = $last + 1; $i <= $comma; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 

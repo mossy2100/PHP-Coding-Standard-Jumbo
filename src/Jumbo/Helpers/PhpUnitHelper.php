@@ -56,7 +56,7 @@ class PhpUnitHelper
         }
 
         $methods = [];
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             if ($tokens[$i]['code'] === T_FUNCTION) {
                 $methods[] = $i;
             }

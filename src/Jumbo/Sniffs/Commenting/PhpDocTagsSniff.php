@@ -401,7 +401,7 @@ class PhpDocTagsSniff implements Sniff
 
         $parts = array_filter([$type, $variable, $match[2] ?? ''], static fn(string $part): bool => $part !== '');
         $expected = implode(' ', $parts);
-        $gap = $tokens[($tag + 1)]['content'];
+        $gap = $tokens[$tag + 1]['content'];
         $isSpaced = ($expected !== $value && !$hasName) || $gap !== ' ';
         if ($isSpaced) {
             $error = 'Expected one space between the parts of a @var tag';
@@ -410,7 +410,7 @@ class PhpDocTagsSniff implements Sniff
 
         if (($hasName || $isSpaced) && ($fix ?? false)) {
             $phpcsFile->fixer->beginChangeset();
-            $phpcsFile->fixer->replaceToken(($tag + 1), ' ');
+            $phpcsFile->fixer->replaceToken($tag + 1, ' ');
             $phpcsFile->fixer->replaceToken($stringPtr, "{$expected}{$trailing}");
             $phpcsFile->fixer->endChangeset();
         }
@@ -430,8 +430,8 @@ class PhpDocTagsSniff implements Sniff
             return;
         }
 
-        $after = $tokens[($opener + 1)];
-        $before = $tokens[($closer - 1)];
+        $after = $tokens[$opener + 1];
+        $before = $tokens[$closer - 1];
         $isAfterOk = $after['code'] === T_DOC_COMMENT_WHITESPACE && $after['content'] === ' ';
         $isBeforeOk = $before['code'] === T_DOC_COMMENT_WHITESPACE
             ? $before['content'] === ' '
@@ -448,7 +448,7 @@ class PhpDocTagsSniff implements Sniff
         $phpcsFile->fixer->beginChangeset();
         if (!$isAfterOk) {
             $after['code'] === T_DOC_COMMENT_WHITESPACE
-                ? $phpcsFile->fixer->replaceToken(($opener + 1), ' ')
+                ? $phpcsFile->fixer->replaceToken($opener + 1, ' ')
                 : $phpcsFile->fixer->addContent($opener, ' ');
         }
 
@@ -456,7 +456,7 @@ class PhpDocTagsSniff implements Sniff
             $phpcsFile
                 ->fixer
                 ->replaceToken(
-                    ($closer - 1),
+                    $closer - 1,
                     $before['code'] === T_DOC_COMMENT_WHITESPACE ? ' ' : rtrim($before['content']) . ' ',
                 );
         }
@@ -671,7 +671,7 @@ class PhpDocTagsSniff implements Sniff
 
         $parts = array_filter([$type, $match[1], $match[2] ?? ''], static fn(string $part): bool => $part !== '');
         $expected = implode(' ', $parts);
-        $gap = $tokens[($tag + 1)]['content'];
+        $gap = $tokens[$tag + 1]['content'];
         if ($expected === $value && $gap === ' ') {
             return;
         }
@@ -680,7 +680,7 @@ class PhpDocTagsSniff implements Sniff
         $name = $node instanceof ParamTagValueNode ? 'param' : 'return';
         if ($phpcsFile->addFixableError($error, $tag, self::CODE_SPACING, [$name])) {
             $phpcsFile->fixer->beginChangeset();
-            $phpcsFile->fixer->replaceToken(($tag + 1), ' ');
+            $phpcsFile->fixer->replaceToken($tag + 1, ' ');
             $phpcsFile->fixer->replaceToken($stringPtr, "{$expected}{$trailing}");
             $phpcsFile->fixer->endChangeset();
         }
@@ -969,7 +969,7 @@ class PhpDocTagsSniff implements Sniff
         $error = 'Expected one space between the parts of a @%s tag';
         if ($phpcsFile->addFixableError($error, $tag, self::CODE_SPACING, [$name])) {
             $phpcsFile->fixer->beginChangeset();
-            $phpcsFile->fixer->replaceToken(($tag + 1), ' ');
+            $phpcsFile->fixer->replaceToken($tag + 1, ' ');
             $phpcsFile->fixer->replaceToken($stringPtr, "{$expected}{$trailing}");
             $phpcsFile->fixer->endChangeset();
         }
@@ -998,7 +998,7 @@ class PhpDocTagsSniff implements Sniff
         }
 
         // Code on the next line, after a title or nothing, as in `@example Basic usage` then `$a = foo();`.
-        $next = $phpcsFile->findNext([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], ($tag + ($hasValue ? 3 : 1)));
+        $next = $phpcsFile->findNext([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], $tag + ($hasValue ? 3 : 1));
         $isCodeAfter = $next !== false && $tokens[$next]['code'] === T_DOC_COMMENT_STRING
             && $tokens[$next]['line'] === $tokens[$tag]['line'] + 1
             && ($value === '' || preg_match('/[;($=]|->/', $tokens[$next]['content']) === 1);
@@ -1024,7 +1024,7 @@ class PhpDocTagsSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $content = [];
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             if (in_array($tokens[$i]['code'], [T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], true)) {
                 $content[] = $i;
             }
@@ -1247,10 +1247,10 @@ class PhpDocTagsSniff implements Sniff
     private static function findDeprecatedAttribute(File $phpcsFile, int $closer): ?int
     {
         $tokens = $phpcsFile->getTokens();
-        $next = $phpcsFile->findNext(T_WHITESPACE, ($closer + 1), null, true);
+        $next = $phpcsFile->findNext(T_WHITESPACE, $closer + 1, null, true);
         while ($next !== false && $tokens[$next]['code'] === T_ATTRIBUTE && isset($tokens[$next]['attribute_closer'])) {
             $attributeCloser = $tokens[$next]['attribute_closer'];
-            for ($i = ($next + 1); $i < $attributeCloser; $i++) {
+            for ($i = $next + 1; $i < $attributeCloser; $i++) {
                 $isTopLevel = ($tokens[$i]['nested_parenthesis'] ?? []) === [];
                 $content = ltrim($tokens[$i]['content'], '\\');
                 $isName = in_array($tokens[$i]['code'], [T_STRING, T_NAME_FULLY_QUALIFIED], true)
@@ -1260,7 +1260,7 @@ class PhpDocTagsSniff implements Sniff
                 }
             }
 
-            $next = $phpcsFile->findNext(T_WHITESPACE, ($attributeCloser + 1), null, true);
+            $next = $phpcsFile->findNext(T_WHITESPACE, $attributeCloser + 1, null, true);
         }
 
         return null;
@@ -1361,7 +1361,7 @@ class PhpDocTagsSniff implements Sniff
             $phpcsFile->fixer->endChangeset();
         }
 
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             if ($tokens[$i]['code'] === T_DOC_COMMENT_STRING && !isset($braceLines[$tokens[$i]['line']])) {
                 self::processInlineSeeTags($phpcsFile, $i, $classPtr);
             }
@@ -1479,7 +1479,7 @@ class PhpDocTagsSniff implements Sniff
         $first = $tags[0] ?? null;
         $before = $first === null
             ? false
-            : $phpcsFile->findPrevious([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], ($first - 1), $opener);
+            : $phpcsFile->findPrevious([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], $first - 1, $opener);
         $isAfterText = $first !== null && $before !== false && $tokens[$before]['code'] === T_DOC_COMMENT_STRING
             && $tokens[$before]['line'] === $tokens[$first]['line'] - 1;
         if (!$isAfterText) {
@@ -1501,11 +1501,11 @@ class PhpDocTagsSniff implements Sniff
         }
 
         $paragraphStart = $before;
-        $previous = $phpcsFile->findPrevious([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], ($paragraphStart - 1), $opener);
+        $previous = $phpcsFile->findPrevious([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], $paragraphStart - 1, $opener);
         while ($previous !== false && $tokens[$previous]['line'] === $tokens[$paragraphStart]['line'] - 1) {
             $paragraphStart = $previous;
             $previous
-                = $phpcsFile->findPrevious([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], ($paragraphStart - 1), $opener);
+                = $phpcsFile->findPrevious([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], $paragraphStart - 1, $opener);
         }
 
         $isAfterSummary = $previous === false;

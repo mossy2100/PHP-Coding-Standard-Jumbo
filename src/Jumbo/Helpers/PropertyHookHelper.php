@@ -139,16 +139,16 @@ class PropertyHookHelper
             return false;
         }
 
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         if ($previous !== false && in_array($tokens[$previous]['code'], self::AMPERSANDS, true)) {
-            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($previous - 1), null, true);
+            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $previous - 1, null, true);
         }
 
         if ($previous === false || !in_array($tokens[$previous]['code'], self::BEFORE_HOOK_NAME, true)) {
             return false;
         }
 
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         if ($next === false || !in_array($tokens[$next]['code'], self::AFTER_HOOK_NAME, true)) {
             return false;
         }
@@ -176,13 +176,13 @@ class PropertyHookHelper
             return false;
         }
 
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         if ($next === false || $tokens[$next]['code'] !== T_STRING || strtolower($tokens[$next]['content']) !== 'get') {
             return false;
         }
 
         // A hook name follows the list's opening brace, the end of the previous hook, a modifier or an attribute.
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         if ($previous === false || !in_array($tokens[$previous]['code'], self::BEFORE_HOOK_NAME, true)) {
             return false;
         }
@@ -419,7 +419,7 @@ class PropertyHookHelper
         }
 
         $lists = [];
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             if ($tokens[$i]['code'] !== T_VARIABLE || !self::isPropertyVariable($phpcsFile, $i)) {
                 continue;
             }
@@ -460,7 +460,7 @@ class PropertyHookHelper
             return false;
         }
 
-        $prev = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        $prev = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         return $prev !== false && isset(self::PROPERTY_PREFIX_TOKENS[$tokens[$prev]['code']]);
     }
 
@@ -480,14 +480,14 @@ class PropertyHookHelper
 
         // Find the start of this parameter: the previous comma at the same nesting level, or the opening parenthesis.
         $start = $opener;
-        for ($j = ($varPtr - 1); $j > $opener; $j--) {
+        for ($j = $varPtr - 1; $j > $opener; $j--) {
             if ($tokens[$j]['code'] === T_COMMA && ($tokens[$j]['nested_parenthesis'] ?? []) === $nestedParenthesis) {
                 $start = $j;
                 break;
             }
         }
 
-        return $phpcsFile->findPrevious(self::PROMOTION_MODIFIERS, ($varPtr - 1), $start) !== false;
+        return $phpcsFile->findPrevious(self::PROMOTION_MODIFIERS, $varPtr - 1, $start) !== false;
     }
 
     /**
@@ -500,18 +500,18 @@ class PropertyHookHelper
     public static function isHookParameterList(File $phpcsFile, int $opener): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $name = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($opener - 1), null, true);
+        $name = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true);
         if ($name === false || $tokens[$name]['code'] !== T_STRING || strtolower($tokens[$name]['content']) !== 'set') {
             return false;
         }
 
         $closer = $tokens[$opener]['parenthesis_closer'] ?? null;
-        $after = is_int($closer) ? $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true) : false;
+        $after = is_int($closer) ? $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true) : false;
         if ($after === false || !in_array($tokens[$after]['code'], [T_OPEN_CURLY_BRACKET, T_DOUBLE_ARROW], true)) {
             return false;
         }
 
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($name - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $name - 1, null, true);
         if ($previous === false || !in_array($tokens[$previous]['code'], self::BEFORE_HOOK_NAME, true)) {
             return false;
         }

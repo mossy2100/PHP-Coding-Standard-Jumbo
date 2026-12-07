@@ -90,8 +90,8 @@ class FunctionCallHelper
             return null;
         }
 
-        $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         if (
             $opener === false || $tokens[$opener]['code'] !== T_OPEN_PARENTHESIS
             || ($previous !== false && in_array($tokens[$previous]['code'], self::NOT_A_CALL_AFTER, true))
@@ -116,7 +116,7 @@ class FunctionCallHelper
      */
     public static function opener(File $phpcsFile, int $stackPtr): int
     {
-        return (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        return (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
     }
 
     /**
@@ -200,8 +200,8 @@ class FunctionCallHelper
     public static function isStatement(File $phpcsFile, int $start, int $end): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($start - 1), null, true);
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($end + 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $start - 1, null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $end + 1, null, true);
         $starts = [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_OPEN_TAG];
 
         $isStart = $previous === false || in_array($tokens[$previous]['code'], $starts, true);
@@ -315,8 +315,8 @@ class FunctionCallHelper
     private static function importedFunctionNames(File $phpcsFile, int $usePtr): array
     {
         $tokens = $phpcsFile->getTokens();
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($usePtr + 1), null, true);
-        $end = $phpcsFile->findNext(T_SEMICOLON, ($usePtr + 1));
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $usePtr + 1, null, true);
+        $end = $phpcsFile->findNext(T_SEMICOLON, $usePtr + 1);
         if ($next === false || $end === false || strtolower($tokens[$next]['content']) !== 'function') {
             return [];
         }
@@ -324,7 +324,7 @@ class FunctionCallHelper
         $names = [];
         $imported = null;
         $alias = null;
-        for ($i = ($next + 1); $i <= $end; $i++) {
+        for ($i = $next + 1; $i <= $end; $i++) {
             $code = $tokens[$i]['code'];
             if (in_array($code, [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED], true)) {
                 $imported === null ? $imported = ltrim($tokens[$i]['content'], '\\') : $alias = $tokens[$i]['content'];

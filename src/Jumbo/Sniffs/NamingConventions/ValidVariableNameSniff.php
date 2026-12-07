@@ -91,7 +91,7 @@ class ValidVariableNameSniff extends AbstractVariableSniff
             return;
         }
 
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($stackPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $stackPtr - 1, null, true);
         $isStaticProperty = $previous !== false && $tokens[$previous]['code'] === T_DOUBLE_COLON;
         $isPromoted = isset($tokens[$stackPtr]['nested_parenthesis'])
             && PropertyHookHelper::isPropertyVariable($phpcsFile, $stackPtr);
@@ -238,7 +238,7 @@ class ValidVariableNameSniff extends AbstractVariableSniff
 
         $nested = [];
         $plan = [];
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             $token = $tokens[$i];
             $code = $token['code'];
             if (isset(self::NESTED_SCOPES[$code])) {
@@ -305,7 +305,7 @@ class ValidVariableNameSniff extends AbstractVariableSniff
             }
 
             // A static property of the same name isn't the variable. A global or static declaration makes it unsafe.
-            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
             $previousCode = ($previous === false) ? null : $tokens[$previous]['code'];
             if ($previousCode === T_DOUBLE_COLON) {
                 return null;

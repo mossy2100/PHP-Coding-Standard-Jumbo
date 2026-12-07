@@ -87,7 +87,7 @@ class ClassInstantiationParenthesesSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $closer = $tokens[$stackPtr]['parenthesis_closer'] ?? null;
-        $newPtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $newPtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         if (!is_int($closer) || $newPtr === false || $tokens[$newPtr]['code'] !== T_NEW) {
             return;
         }
@@ -100,7 +100,7 @@ class ClassInstantiationParenthesesSniff implements Sniff
         // A call's argument list, as in `foo(new Foo())->bar()`, or the class expression of `new (...)`. The
         // parentheses after `include` or `require` group the expression. Those after `clone` are left to
         // Jumbo.PHP.RequireCloneParentheses.
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         $previousCode = $previous === false ? null : $tokens[$previous]['code'];
         $isCall = !isset(Tokens::INCLUDE_TOKENS[$previousCode])
             && (TokenHelper::isArgumentListOpener($phpcsFile, $stackPtr) || $previousCode === T_NEW
@@ -111,11 +111,11 @@ class ClassInstantiationParenthesesSniff implements Sniff
 
         // The parentheses must hold just the `new` expression.
         $end = TokenHelper::findNewExpressionEnd($phpcsFile, $newPtr, $closer);
-        if ($end === null || $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($end + 1), null, true) !== $closer) {
+        if ($end === null || $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $end + 1, null, true) !== $closer) {
             return;
         }
 
-        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
         if ($after === false || !isset(Collections::objectOperators()[$tokens[$after]['code']])) {
             return;
         }
@@ -123,8 +123,8 @@ class ClassInstantiationParenthesesSniff implements Sniff
         // A comment between the parentheses and the expression would be lost, so leave that to a person.
         $warning
             = 'Unnecessary parentheses around a class instantiation; use "new Foo()->bar()", not "(new Foo())->bar()"';
-        $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($stackPtr + 1), $newPtr) !== false
-            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($end + 1), $closer) !== false;
+        $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $stackPtr + 1, $newPtr) !== false
+            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $end + 1, $closer) !== false;
         if ($hasComment) {
             $phpcsFile->addWarning($warning, $stackPtr, self::CODE_UNNECESSARY);
             return;
@@ -135,16 +135,16 @@ class ClassInstantiationParenthesesSniff implements Sniff
         }
 
         // A word straight before the parenthesis, as in `return(new Foo())`, needs a space in its place.
-        $before = $tokens[($stackPtr - 1)];
+        $before = $tokens[$stackPtr - 1];
         $isGlued = $before['code'] !== T_WHITESPACE && preg_match('/\w$/', $before['content']) === 1;
 
         $phpcsFile->fixer->beginChangeset();
-        FixerHelper::blankBetween($phpcsFile, ($stackPtr - 1), $newPtr);
+        FixerHelper::blankBetween($phpcsFile, $stackPtr - 1, $newPtr);
         if ($isGlued) {
-            $phpcsFile->fixer->addContent(($stackPtr - 1), ' ');
+            $phpcsFile->fixer->addContent($stackPtr - 1, ' ');
         }
 
-        FixerHelper::blankBetween($phpcsFile, $end, ($closer + 1));
+        FixerHelper::blankBetween($phpcsFile, $end, $closer + 1);
 
         $phpcsFile->fixer->endChangeset();
     }
@@ -158,7 +158,7 @@ class ClassInstantiationParenthesesSniff implements Sniff
     private static function checkDynamicClass(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         if ($opener === false || $tokens[$opener]['code'] !== T_OPEN_PARENTHESIS) {
             return;
         }
@@ -169,7 +169,7 @@ class ClassInstantiationParenthesesSniff implements Sniff
             return;
         }
 
-        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
         if ($after !== false && $tokens[$after]['code'] === T_OPEN_PARENTHESIS) {
             return;
         }

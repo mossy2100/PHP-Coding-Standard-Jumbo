@@ -140,7 +140,7 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
         $tokens = $phpcsFile->getTokens();
 
         // Only whitespace at the start of a line is an indent.
-        if ($stackPtr > 0 && $tokens[($stackPtr - 1)]['line'] === $tokens[$stackPtr]['line']) {
+        if ($stackPtr > 0 && $tokens[$stackPtr - 1]['line'] === $tokens[$stackPtr]['line']) {
             return;
         }
 
@@ -157,7 +157,7 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
 
         // A line that starts with a closing bracket doesn't start a statement, even after a closure's `}`.
         $closers = [T_CLOSE_CURLY_BRACKET, T_CLOSE_PARENTHESIS, T_CLOSE_SHORT_ARRAY, T_CLOSE_SQUARE_BRACKET];
-        $next = $phpcsFile->findNext(T_WHITESPACE, ($stackPtr + 1), null, true);
+        $next = $phpcsFile->findNext(T_WHITESPACE, $stackPtr + 1, null, true);
         if ($next === false || $tokens[$next]['line'] !== $line || in_array($tokens[$next]['code'], $closers, true)) {
             return;
         }
@@ -214,7 +214,7 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
             return false;
         }
 
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         if (!$this->checkComments || $previous === false || !self::endsStatement($phpcsFile, $previous)) {
             return true;
         }
@@ -242,7 +242,7 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($stackPtr, str_repeat(' ', $expected));
         if ($isDocBlock) {
-            self::shiftDocBlockLines($phpcsFile, $next, ($found - $expected));
+            self::shiftDocBlockLines($phpcsFile, $next, $found - $expected);
         }
 
         $phpcsFile->fixer->endChangeset();
@@ -260,9 +260,9 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
     private static function shiftDocBlockLines(File $phpcsFile, int $opener, int $spaces): void
     {
         $tokens = $phpcsFile->getTokens();
-        for ($i = ($opener + 1); $i < $tokens[$opener]['comment_closer']; $i++) {
+        for ($i = $opener + 1; $i < $tokens[$opener]['comment_closer']; $i++) {
             if ($tokens[$i]['column'] === 1 && $tokens[$i]['code'] === T_DOC_COMMENT_WHITESPACE) {
-                $phpcsFile->fixer->replaceToken($i, str_repeat(' ', max(0, ($tokens[$i]['length'] - $spaces))));
+                $phpcsFile->fixer->replaceToken($i, str_repeat(' ', max(0, $tokens[$i]['length'] - $spaces)));
             }
         }
     }
@@ -308,7 +308,7 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
             return;
         }
 
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         if ($previous === false || !self::endsStatement($phpcsFile, $previous)) {
             return;
         }
@@ -489,7 +489,7 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
     {
         $tokens = $phpcsFile->getTokens();
         $boundaries = [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_COLON, T_OPEN_TAG];
-        for ($i = ($endPtr - 1); $i > 0; $i--) {
+        for ($i = $endPtr - 1; $i > 0; $i--) {
             if (in_array($tokens[$i]['code'], $boundaries, true)) {
                 break;
             }
@@ -498,7 +498,7 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
             $i = TokenHelper::findOpener($tokens[$i]) ?? $i;
         }
 
-        $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($i + 1), $endPtr, true);
+        $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $i + 1, $endPtr, true);
 
         return $start === false ? $endPtr : $start;
     }

@@ -30,7 +30,7 @@ trait SkipsMemberOnLastLineTrait
     public function process(File $phpcsFile, int $pointer): int
     {
         // A member ends at its `;`, or the closing brace of a property's hook list.
-        $end = $phpcsFile->findNext([T_SEMICOLON, T_OPEN_CURLY_BRACKET], ($pointer + 1));
+        $end = $phpcsFile->findNext([T_SEMICOLON, T_OPEN_CURLY_BRACKET], $pointer + 1);
         $end = $end === false ? false : ($phpcsFile->getTokens()[$end]['bracket_closer'] ?? $end);
         if (!is_int($end) || TokenHelper::findFirstTokenOnNextLine($phpcsFile, $end) === null) {
             return $pointer + 1;

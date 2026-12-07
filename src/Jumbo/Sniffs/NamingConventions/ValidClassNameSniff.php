@@ -67,7 +67,7 @@ class ValidClassNameSniff implements Sniff
             return;
         }
 
-        $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         if ($namePtr === false || $tokens[$namePtr]['code'] !== T_STRING) {
             return;
         }

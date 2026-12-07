@@ -144,7 +144,7 @@ class OperatorSpacingSniff extends SquizSniff
             return;
         }
 
-        $elsePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $elsePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         if ($elsePtr !== false && $elsePtr !== ($stackPtr + 1)) {
             self::reportSplitShortTernary($phpcsFile, $stackPtr, $elsePtr);
         }
@@ -161,20 +161,20 @@ class OperatorSpacingSniff extends SquizSniff
     private static function reportSplitShortTernary(File $phpcsFile, int $thenPtr, int $elsePtr): void
     {
         $error = 'The short ternary operator must be written "?:", with nothing between "?" and ":"';
-        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($thenPtr + 1), $elsePtr) === false;
+        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $thenPtr + 1, $elsePtr) === false;
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $thenPtr, self::CODE_SPLIT_SHORT_TERNARY)) {
             return;
         }
 
         $tokens = $phpcsFile->getTokens();
-        $before = $phpcsFile->findPrevious(T_WHITESPACE, ($thenPtr - 1), null, true);
+        $before = $phpcsFile->findPrevious(T_WHITESPACE, $thenPtr - 1, null, true);
         $endsLine = $before !== false && $tokens[$before]['line'] === $tokens[$thenPtr]['line']
             && $tokens[$elsePtr]['line'] !== $tokens[$thenPtr]['line'];
 
         $phpcsFile->fixer->beginChangeset();
         if ($endsLine) {
             // `$a ?` then `: $b` on the next line: the `?` moves down to join the `:`.
-            for ($i = ($before + 1); $i <= $thenPtr; $i++) {
+            for ($i = $before + 1; $i <= $thenPtr; $i++) {
                 $phpcsFile->fixer->replaceToken($i, '');
             }
 
@@ -196,7 +196,7 @@ class OperatorSpacingSniff extends SquizSniff
     protected function isOperator(File $phpcsFile, int $stackPtr): bool
     {
         $tokens = $phpcsFile->getTokens();
-        if ($tokens[$stackPtr]['code'] === T_EQUAL && ($tokens[($stackPtr + 1)]['code'] ?? null) === T_BITWISE_AND) {
+        if ($tokens[$stackPtr]['code'] === T_EQUAL && ($tokens[$stackPtr + 1]['code'] ?? null) === T_BITWISE_AND) {
             return true;
         }
 

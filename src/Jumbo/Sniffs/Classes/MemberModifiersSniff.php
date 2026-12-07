@@ -93,7 +93,7 @@ class MemberModifiersSniff implements Sniff
 
             // A trait alias of only `as final;` would be left as `as ;`.
             $error = 'A member of a final class doesn\'t need to be final';
-            $next = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($i + 1), null, true);
+            $next = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $i + 1, null, true);
             if ($tokens[$next]['code'] === T_SEMICOLON) {
                 $phpcsFile->addWarning($error, $i, self::CODE_UNNECESSARY_FINAL);
                 continue;
@@ -106,7 +106,7 @@ class MemberModifiersSniff implements Sniff
             $phpcsFile->fixer->beginChangeset();
             $phpcsFile->fixer->replaceToken($i, '');
             if ($tokens[$i + 1]['code'] === T_WHITESPACE) {
-                $phpcsFile->fixer->replaceToken(($i + 1), '');
+                $phpcsFile->fixer->replaceToken($i + 1, '');
             }
 
             $phpcsFile->fixer->endChangeset();
@@ -196,7 +196,7 @@ class MemberModifiersSniff implements Sniff
             $code = $tokens[$i]['code'];
             $content = $tokens[$i]['content'];
             $isString = in_array($code, [T_DOUBLE_QUOTED_STRING, T_HEREDOC], true);
-            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($i - 1), null, true);
+            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $i - 1, null, true);
             $isBoundClosure = in_array($code, [T_CLOSURE, T_FN], true)
                 && ($previous === false || $tokens[$previous]['code'] !== T_STATIC);
             if (
@@ -227,9 +227,9 @@ class MemberModifiersSniff implements Sniff
     private static function callsStaticMethod(File $phpcsFile, int $ptr, array $statics): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $operator = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($ptr + 1), null, true);
-        $name = $operator === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($operator + 1), null, true);
-        $opener = $name === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($name + 1), null, true);
+        $operator = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $ptr + 1, null, true);
+        $name = $operator === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $operator + 1, null, true);
+        $opener = $name === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $name + 1, null, true);
         if (
             $opener === false || $tokens[$operator]['code'] !== T_DOUBLE_COLON || $tokens[$name]['code'] !== T_STRING
             || $tokens[$opener]['code'] !== T_OPEN_PARENTHESIS
@@ -258,10 +258,10 @@ class MemberModifiersSniff implements Sniff
                 continue;
             }
 
-            $operator = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($i + 1), null, true);
+            $operator = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $i + 1, null, true);
             $method
-                = $operator === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($operator + 1), null, true);
-            $opener = $method === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($method + 1), null, true);
+                = $operator === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $operator + 1, null, true);
+            $opener = $method === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $method + 1, null, true);
             if (
                 $opener !== false && self::findClass($tokens[$i]) === $classPtr
                 && $tokens[$operator]['code'] === T_OBJECT_OPERATOR && strtolower($tokens[$method]['content']) === $name

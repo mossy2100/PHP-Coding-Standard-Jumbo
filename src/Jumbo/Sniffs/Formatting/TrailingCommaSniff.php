@@ -126,7 +126,7 @@ class TrailingCommaSniff implements Sniff
             $kind = 'list()';
         } else {
             $opener = $stackPtr;
-            $found = $phpcsFile->findNext(T_CLOSE_USE_GROUP, ($stackPtr + 1));
+            $found = $phpcsFile->findNext(T_CLOSE_USE_GROUP, $stackPtr + 1);
             $closer = $found === false ? null : $found;
             $kind = 'compound namespace';
         }
@@ -162,7 +162,7 @@ class TrailingCommaSniff implements Sniff
                 return;
             }
 
-            $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+            $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
             $closer = $opener === false ? null : ($tokens[$opener]['parenthesis_closer'] ?? null);
             $kind = 'closure use list';
         } else {
@@ -175,10 +175,10 @@ class TrailingCommaSniff implements Sniff
             return;
         }
 
-        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($closer - 1), $opener, true);
+        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $closer - 1, $opener, true);
         if (
             $last === false || $tokens[$last]['code'] !== T_COMMA
-            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($last + 1), $closer) === false
+            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $last + 1, $closer) === false
         ) {
             return;
         }
@@ -208,7 +208,7 @@ class TrailingCommaSniff implements Sniff
 
             [$opener, $closer] = $parentheses;
         } else {
-            $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+            $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
             if ($opener === false || $tokens[$opener]['code'] !== T_OPEN_PARENTHESIS) {
                 return;
             }
@@ -233,7 +233,7 @@ class TrailingCommaSniff implements Sniff
     private static function isExpressionCall(File $phpcsFile, int $opener): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($opener - 1), null, true);
+        $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true);
         if ($before === false) {
             return false;
         }
@@ -268,7 +268,7 @@ class TrailingCommaSniff implements Sniff
         // As in a call, a single argument split over lines, as in `clone($a, [` ... `]);`, doesn't split the list. A
         // closing parenthesis after the last argument of a badly split list is left to the layout sniff.
         $isSplit = LayoutHelper::isSplitList($phpcsFile, $opener, $closer);
-        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($closer - 1), $opener, true);
+        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $closer - 1, $opener, true);
         if ($isSplit && $last !== false && $tokens[$last]['line'] === $tokens[$closer]['line']) {
             return;
         }
@@ -288,7 +288,7 @@ class TrailingCommaSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         foreach (MatchHelper::findArms($phpcsFile, $opener, $closer) as $arm) {
-            $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($arm['arrow'] - 1), $arm['start'], true);
+            $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $arm['arrow'] - 1, $arm['start'], true);
             if ($last === false) {
                 continue;
             }
@@ -336,7 +336,7 @@ class TrailingCommaSniff implements Sniff
             return false;
         }
 
-        $as = $phpcsFile->findNext(T_AS, ($opener + 1), $parentheses[$opener]);
+        $as = $phpcsFile->findNext(T_AS, $opener + 1, $parentheses[$opener]);
 
         return $as !== false && $as < $stackPtr;
     }
@@ -354,7 +354,7 @@ class TrailingCommaSniff implements Sniff
     private static function checkList(File $phpcsFile, int $opener, int $closer, string $kind, bool $isSplit): void
     {
         $tokens = $phpcsFile->getTokens();
-        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($closer - 1), $opener, true);
+        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $closer - 1, $opener, true);
         if ($last === false || $last === $opener) {
             return;
         }

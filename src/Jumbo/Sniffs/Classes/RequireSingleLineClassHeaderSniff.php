@@ -51,7 +51,7 @@ class RequireSingleLineClassHeaderSniff implements Sniff
             return;
         }
 
-        $end = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($bodyOpener - 1), null, true);
+        $end = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $bodyOpener - 1, null, true);
         if ($end === false || $tokens[$stackPtr]['line'] === $tokens[$end]['line']) {
             return;
         }

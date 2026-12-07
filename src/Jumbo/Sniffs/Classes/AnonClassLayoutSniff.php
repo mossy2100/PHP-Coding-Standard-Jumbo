@@ -68,7 +68,7 @@ class AnonClassLayoutSniff extends GenericSniff
     {
         $tokens = $phpcsFile->getTokens();
         $closer = $tokens[$stackPtr]['parenthesis_closer'] ?? null;
-        $next = is_int($closer) ? ($tokens[($closer + 1)] ?? null) : null;
+        $next = is_int($closer) ? ($tokens[$closer + 1] ?? null) : null;
         if (!is_int($closer) || $next === null || !in_array($next['code'], [T_EXTENDS, T_IMPLEMENTS], true)) {
             return;
         }
@@ -76,7 +76,7 @@ class AnonClassLayoutSniff extends GenericSniff
         FixerHelper::requireSingleSpace(
             $phpcsFile,
             $closer,
-            ($closer + 1),
+            $closer + 1,
             'Expected 1 space before the %s keyword of an anonymous class; 0 found',
             self::CODE_SPACE_AFTER_ARGUMENTS,
             data: [strtolower($next['content'])],

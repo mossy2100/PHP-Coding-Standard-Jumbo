@@ -89,13 +89,13 @@ class TraitUseLayoutSniff implements Sniff
         $modifiers = Tokens::SCOPE_MODIFIERS + [T_FINAL => T_FINAL];
 
         // Only a trait's `as` can be followed by a modifier. A `foreach`'s or an import's can't.
-        $modifier = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $modifier = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         if ($modifier === false || !isset($modifiers[$tokens[$modifier]['code']])) {
             return;
         }
 
         // A modifier with no alias, as in `sayHello as protected;`, has nothing after it to space.
-        $alias = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($modifier + 1), null, true);
+        $alias = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $modifier + 1, null, true);
         if ($alias === false || $tokens[$alias]['code'] === T_SEMICOLON) {
             return;
         }
@@ -127,20 +127,20 @@ class TraitUseLayoutSniff implements Sniff
         }
 
         $indent = LayoutHelper::lineIndent($phpcsFile, $use);
-        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($opener + 1), $closer, true);
+        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $opener + 1, $closer, true);
         if ($first !== false && $tokens[$first]['line'] === $tokens[$opener]['line']) {
             $error = 'A trait conflict resolution statement must not be on the opening brace\'s line';
-            $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($opener + 1), $first) === false;
+            $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $opener + 1, $first) === false;
             $code = self::CODE_STATEMENT_ON_OPEN_BRACE_LINE;
             if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $first, $code)) {
-                FixerHelper::breakLineBefore($phpcsFile, $first, ($indent + $this->indent));
+                FixerHelper::breakLineBefore($phpcsFile, $first, $indent + $this->indent);
             }
         }
 
-        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($closer - 1), $opener, true);
+        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $closer - 1, $opener, true);
         if ($last !== false && $last !== $opener && $tokens[$last]['line'] === $tokens[$closer]['line']) {
             $error = 'The closing brace of a trait conflict block must be on a line of its own';
-            $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($last + 1), $closer) === false;
+            $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $last + 1, $closer) === false;
             $code = self::CODE_CLOSE_BRACE_NOT_ON_OWN_LINE;
             if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $closer, $code)) {
                 FixerHelper::breakLineBefore($phpcsFile, $closer, $indent);
@@ -148,7 +148,7 @@ class TraitUseLayoutSniff implements Sniff
         }
 
         $error = 'There must be no blank line in a trait conflict block';
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             if (!LayoutHelper::isBlankLine($phpcsFile, $i)) {
                 continue;
             }
@@ -175,13 +175,13 @@ class TraitUseLayoutSniff implements Sniff
 
         $tokens = $phpcsFile->getTokens();
         $classCloser = $tokens[(int) array_key_last($tokens[$use]['conditions'])]['scope_closer'] ?? null;
-        $end = $tokens[$use]['scope_closer'] ?? $phpcsFile->findNext(T_SEMICOLON, ($use + 1));
+        $end = $tokens[$use]['scope_closer'] ?? $phpcsFile->findNext(T_SEMICOLON, $use + 1);
         if (!is_int($classCloser) || !is_int($end)) {
             return;
         }
 
         // A trait use straight after this one, with only comments between, has no blank line before it.
-        $nextCode = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($end + 1), $classCloser, true);
+        $nextCode = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $end + 1, $classCloser, true);
         if ($nextCode !== false && $tokens[$nextCode]['code'] === T_USE) {
             self::checkBlankLinesBetween($phpcsFile, $end, $nextCode);
             return;
@@ -189,7 +189,7 @@ class TraitUseLayoutSniff implements Sniff
 
         // Only the last trait use is checked, as PSR12.Traits.UseDeclaration does. A later one is reported as
         // NotGrouped instead.
-        for ($i = ($end + 1); $i < $classCloser; $i++) {
+        for ($i = $end + 1; $i < $classCloser; $i++) {
             if ($tokens[$i]['code'] === T_USE && UseStatements::isTraitUse($phpcsFile, $i)) {
                 return;
             }
@@ -197,13 +197,13 @@ class TraitUseLayoutSniff implements Sniff
 
         // A comment at the end of the statement's line is part of it.
         $lineEnd = $end;
-        $next = $phpcsFile->findNext(T_WHITESPACE, ($end + 1), null, true);
+        $next = $phpcsFile->findNext(T_WHITESPACE, $end + 1, null, true);
         while (
             $next !== false && isset(Tokens::COMMENT_TOKENS[$tokens[$next]['code']])
             && $tokens[$next]['line'] === $tokens[$end]['line']
         ) {
             $lineEnd = $next;
-            $next = $phpcsFile->findNext(T_WHITESPACE, ($next + 1), null, true);
+            $next = $phpcsFile->findNext(T_WHITESPACE, $next + 1, null, true);
         }
 
         // With nothing after it, the class's closing brace follows, which ClassDeclaration checks.
@@ -216,8 +216,8 @@ class TraitUseLayoutSniff implements Sniff
             if ($tokens[$next]['line'] === $tokens[$end]['line']) {
                 $break = "{$phpcsFile->eolChar}{$phpcsFile->eolChar}"
                     . str_repeat(' ', LayoutHelper::lineIndent($phpcsFile, $use));
-                if ($tokens[($next - 1)]['code'] === T_WHITESPACE) {
-                    $phpcsFile->fixer->replaceToken(($next - 1), $break);
+                if ($tokens[$next - 1]['code'] === T_WHITESPACE) {
+                    $phpcsFile->fixer->replaceToken($next - 1, $break);
                 } else {
                     $phpcsFile->fixer->addContentBefore($next, $break);
                 }
@@ -237,7 +237,7 @@ class TraitUseLayoutSniff implements Sniff
     private static function checkBlankLinesBetween(File $phpcsFile, int $end, int $next): void
     {
         $error = 'There must be no blank line between two trait use statements';
-        for ($i = ($end + 1); $i < $next; $i++) {
+        for ($i = $end + 1; $i < $next; $i++) {
             if (!LayoutHelper::isBlankLine($phpcsFile, $i)) {
                 continue;
             }

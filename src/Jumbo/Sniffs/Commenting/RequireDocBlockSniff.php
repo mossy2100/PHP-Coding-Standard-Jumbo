@@ -191,7 +191,7 @@ class RequireDocBlockSniff implements Sniff
             return false;
         }
 
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
 
         return $previous === false || $tokens[$previous]['code'] !== T_COMMA;
     }
@@ -207,7 +207,7 @@ class RequireDocBlockSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $start = $stackPtr;
-        for ($i = ($stackPtr - 1); $i >= 0 && in_array($tokens[$i]['code'], self::LEAD_TOKENS, true); $i--) {
+        for ($i = $stackPtr - 1; $i >= 0 && in_array($tokens[$i]['code'], self::LEAD_TOKENS, true); $i--) {
             if ($tokens[$i]['code'] !== T_WHITESPACE) {
                 $start = $i;
             }
@@ -226,12 +226,12 @@ class RequireDocBlockSniff implements Sniff
     private static function findBefore(File $phpcsFile, int $start): false|int
     {
         $tokens = $phpcsFile->getTokens();
-        $before = $phpcsFile->findPrevious(self::SKIPPED, ($start - 1), null, true);
+        $before = $phpcsFile->findPrevious(self::SKIPPED, $start - 1, null, true);
         while (
             $before !== false && $tokens[$before]['code'] === T_ATTRIBUTE_END
             && isset($tokens[$before]['attribute_opener'])
         ) {
-            $before = $phpcsFile->findPrevious(self::SKIPPED, ($tokens[$before]['attribute_opener'] - 1), null, true);
+            $before = $phpcsFile->findPrevious(self::SKIPPED, $tokens[$before]['attribute_opener'] - 1, null, true);
         }
 
         return $before;
@@ -248,7 +248,7 @@ class RequireDocBlockSniff implements Sniff
     private static function isInConstantRun(File $phpcsFile, int $start): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($start - 1), null, true);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $start - 1, null, true);
         if ($previous === false || $tokens[$previous]['code'] !== T_SEMICOLON) {
             return false;
         }
@@ -271,7 +271,7 @@ class RequireDocBlockSniff implements Sniff
     private static function isOverride(File $phpcsFile, int $stackPtr, int $start): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $before = $phpcsFile->findPrevious(self::SKIPPED, ($start - 1), null, true);
+        $before = $phpcsFile->findPrevious(self::SKIPPED, $start - 1, null, true);
         while (
             $before !== false && $tokens[$before]['code'] === T_ATTRIBUTE_END
             && isset($tokens[$before]['attribute_opener'])
@@ -284,7 +284,7 @@ class RequireDocBlockSniff implements Sniff
                 return true;
             }
 
-            $before = $phpcsFile->findPrevious(self::SKIPPED, ($tokens[$before]['attribute_opener'] - 1), null, true);
+            $before = $phpcsFile->findPrevious(self::SKIPPED, $tokens[$before]['attribute_opener'] - 1, null, true);
         }
 
         $class = self::findClass($phpcsFile, $stackPtr);
@@ -311,13 +311,13 @@ class RequireDocBlockSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $first = $start;
-        $before = $phpcsFile->findPrevious(T_WHITESPACE, ($start - 1), null, true);
+        $before = $phpcsFile->findPrevious(T_WHITESPACE, $start - 1, null, true);
         while (
             $before !== false && $tokens[$before]['code'] === T_ATTRIBUTE_END
             && isset($tokens[$before]['attribute_opener'])
         ) {
             $first = $tokens[$before]['attribute_opener'];
-            $before = $phpcsFile->findPrevious(T_WHITESPACE, ($first - 1), null, true);
+            $before = $phpcsFile->findPrevious(T_WHITESPACE, $first - 1, null, true);
         }
 
         return $first;

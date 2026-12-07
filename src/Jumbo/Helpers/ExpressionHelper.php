@@ -186,7 +186,7 @@ class ExpressionHelper
         }
 
         // Walk back over the array's elements to its opening bracket, skipping anything in brackets.
-        for ($i = ($stackPtr - 1); $i >= 0; $i--) {
+        for ($i = $stackPtr - 1; $i >= 0; $i--) {
             $opener = TokenHelper::findOpener($tokens[$i]);
             if ($opener !== null) {
                 $i = $opener;
@@ -227,7 +227,7 @@ class ExpressionHelper
         $match = end($matches);
         $opener = is_int($match) ? ($tokens[$match]['scope_opener'] ?? null) : null;
         $closer = is_int($match) ? ($tokens[$match]['scope_closer'] ?? null) : null;
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($arrow - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $arrow - 1, null, true);
         if (!is_int($opener) || !is_int($closer) || $previous === false || $tokens[$previous]['code'] === T_COMMA) {
             return false;
         }
@@ -293,7 +293,7 @@ class ExpressionHelper
     public static function findExpression(File $phpcsFile, int $stackPtr, ?int $skipTo = null): ?array
     {
         $tokens = $phpcsFile->getTokens();
-        for ($before = ($stackPtr - 1); $before >= 0; $before--) {
+        for ($before = $stackPtr - 1; $before >= 0; $before--) {
             $code = $tokens[$before]['code'];
             if ($code === T_CLOSE_CURLY_BRACKET && OperatorHelper::closesStatementBlock($phpcsFile, $before)) {
                 break;
@@ -329,7 +329,7 @@ class ExpressionHelper
         }
 
         $count = count($tokens);
-        for ($after = ($from + 1); $after < $count; $after++) {
+        for ($after = $from + 1; $after < $count; $after++) {
             $code = $tokens[$after]['code'];
 
             // An arrow function runs to the token that ends its body.
@@ -366,8 +366,8 @@ class ExpressionHelper
             }
         }
 
-        $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($before + 1), ($stackPtr + 1), true);
-        $end = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($after - 1), ($stackPtr - 1), true);
+        $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $before + 1, $stackPtr + 1, true);
+        $end = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $after - 1, $stackPtr - 1, true);
         if ($start === false || $end === false) {
             return null;
         }
@@ -392,7 +392,7 @@ class ExpressionHelper
 
         // An assignment is found from its value.
         if (self::isAssignmentPair($phpcsFile, $stackPtr)) {
-            $stackPtr = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+            $stackPtr = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         }
 
         $candidates = [$stackPtr];
@@ -594,7 +594,7 @@ class ExpressionHelper
         }
 
         // One in a ternary's branch, as in `$a ? $b = 1 : $c = 2`, isn't read.
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($ptr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $ptr - 1, null, true);
         $target = $previous === false ? null : self::findExpressionAround($phpcsFile, $previous);
         if (
             $target === null
@@ -626,13 +626,13 @@ class ExpressionHelper
     {
         [$start, $end, $before, $after] = $region;
         if ($toTarget && $before >= 0 && self::isAssignmentPair($phpcsFile, $before)) {
-            $previous = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($before - 1), null, true);
+            $previous = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $before - 1, null, true);
             $target = self::findExpressionAround($phpcsFile, $previous);
 
             return $target === null ? null : [$target[0], $end, $target[2], $after];
         }
 
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($after + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $after + 1, null, true);
         if ($next === false || !self::isAssignmentPair($phpcsFile, $after)) {
             return null;
         }
@@ -693,7 +693,7 @@ class ExpressionHelper
         while (($tokens[$end]['code'] ?? null) === T_COMMA) {
             $next = self::findExpression(
                 $phpcsFile,
-                (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($end + 1), null, true),
+                (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $end + 1, null, true),
             );
             if ($next === null) {
                 return null;
@@ -702,8 +702,8 @@ class ExpressionHelper
             $end = $next[3];
         }
 
-        $first = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($echo + 1), null, true);
-        $last = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($end - 1), null, true);
+        $first = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $echo + 1, null, true);
+        $last = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $end - 1, null, true);
         $list = [$first, $last, $echo, $end];
 
         return $list === $region || $phpcsFile->findNext(T_COMMA, $first, $last) === false ? null : $list;
@@ -724,7 +724,7 @@ class ExpressionHelper
             return null;
         }
 
-        $fn = $phpcsFile->findPrevious(T_FN, ($arrow - 1));
+        $fn = $phpcsFile->findPrevious(T_FN, $arrow - 1);
         $closer = $fn === false ? null : ($tokens[$fn]['scope_closer'] ?? null);
         if ($fn === false || ($tokens[$fn]['scope_opener'] ?? null) !== $arrow || !is_int($closer)) {
             return null;
@@ -756,8 +756,8 @@ class ExpressionHelper
             return null;
         }
 
-        $conditionEnd = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($question - 1), null, true);
-        $elseStart = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($colon + 1), null, true);
+        $conditionEnd = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $question - 1, null, true);
+        $elseStart = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $colon + 1, null, true);
         $condition = $conditionEnd === false ? null : self::findExpressionAround($phpcsFile, $conditionEnd);
         $else = $elseStart === false ? null : self::findExpressionAround($phpcsFile, $elseStart);
         if ($condition === null || $else === null) {
@@ -879,8 +879,8 @@ class ExpressionHelper
                 continue;
             }
 
-            $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($after - 1), $arm['start'], true);
-            $armBefore = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($arm['start'] - 1), null, true);
+            $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $after - 1, $arm['start'], true);
+            $armBefore = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $arm['start'] - 1, null, true);
             $isSeveral = count(MatchHelper::findConditions($phpcsFile, $arm)) > 1;
 
             return $isSeveral && $last !== false && $armBefore !== false
@@ -915,7 +915,7 @@ class ExpressionHelper
         }
 
         // A list() is assigned to, not laid out.
-        $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($opener - 1), null, true);
+        $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true);
 
         return TokenHelper::isArgumentListOpener($phpcsFile, $opener)
             && ($before === false || $tokens[$before]['code'] !== T_LIST);
@@ -974,7 +974,7 @@ class ExpressionHelper
         $ptr = $operator;
         if (in_array($phpcsFile->getTokens()[$operator]['code'], [T_INLINE_THEN, T_INLINE_ELSE], true)) {
             $skip = [...array_keys(Tokens::EMPTY_TOKENS), T_INLINE_ELSE];
-            $ptr = (int) $phpcsFile->findNext($skip, ($operator + 1), null, true);
+            $ptr = (int) $phpcsFile->findNext($skip, $operator + 1, null, true);
         }
 
         $region = self::findOutermostExpression($phpcsFile, $ptr, true);
@@ -1033,7 +1033,7 @@ class ExpressionHelper
         }
 
         $closer = $tokens[$opener]['parenthesis_closer'];
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             if (self::isBinary($phpcsFile, $i)) {
                 return $i;
             }
@@ -1045,8 +1045,8 @@ class ExpressionHelper
         }
 
         $outside = [
-            $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($opener - 1), null, true),
-            $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true),
+            $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true),
+            $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true),
         ];
         foreach ($outside as $ptr) {
             $isTernary = $ptr !== false

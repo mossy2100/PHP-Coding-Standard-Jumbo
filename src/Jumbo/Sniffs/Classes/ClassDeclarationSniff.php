@@ -96,30 +96,30 @@ class ClassDeclarationSniff extends Psr2Sniff
         $tokens = $phpcsFile->getTokens();
         $opener = $tokens[$stackPtr]['scope_opener'] ?? null;
         $keywordCode = $tokens[$stackPtr]['code'] === T_INTERFACE ? T_EXTENDS : T_IMPLEMENTS;
-        $keyword = is_int($opener) ? $phpcsFile->findNext($keywordCode, ($stackPtr + 1), $opener) : false;
+        $keyword = is_int($opener) ? $phpcsFile->findNext($keywordCode, $stackPtr + 1, $opener) : false;
         if (!is_int($opener) || $keyword === false) {
             return;
         }
 
-        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($opener - 1), $keyword, true);
+        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, $keyword, true);
         if ($last === false || $tokens[$last]['line'] === $tokens[$keyword]['line']) {
             return;
         }
 
-        $indent = str_repeat(' ', (LayoutHelper::lineIndent($phpcsFile, $stackPtr) + $this->indent));
+        $indent = str_repeat(' ', LayoutHelper::lineIndent($phpcsFile, $stackPtr) + $this->indent);
         for (
-            $comma = $phpcsFile->findNext(T_COMMA, ($keyword + 1), $opener);
+            $comma = $phpcsFile->findNext(T_COMMA, $keyword + 1, $opener);
             $comma !== false;
-            $comma = $phpcsFile->findNext(T_COMMA, ($comma + 1), $opener)
+            $comma = $phpcsFile->findNext(T_COMMA, $comma + 1, $opener)
         ) {
-            $name = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($comma + 1), $opener, true);
+            $name = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $comma + 1, $opener, true);
             if ($name === false || $phpcsFile->findFirstOnLine(T_WHITESPACE, $name, true) === $name) {
                 continue;
             }
 
             $error = 'Only one interface may be specified per line in a multi-line %s declaration';
             $data = [strtolower($tokens[$keyword]['content'])];
-            $before = $phpcsFile->findPrevious(T_WHITESPACE, ($name - 1), $keyword, true);
+            $before = $phpcsFile->findPrevious(T_WHITESPACE, $name - 1, $keyword, true);
             $code = self::CODE_INTERFACE_NOT_ON_OWN_LINE;
             if ($before !== false && $phpcsFile->addFixableError($error, $name, $code, $data)) {
                 FixerHelper::replaceBetween($phpcsFile, $before, $name, "{$phpcsFile->eolChar}{$indent}");

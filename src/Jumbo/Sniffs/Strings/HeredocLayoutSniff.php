@@ -81,7 +81,7 @@ class HeredocLayoutSniff implements Sniff
         }
 
         $tokens = $phpcsFile->getTokens();
-        $end = $phpcsFile->findNext([T_END_HEREDOC, T_END_NOWDOC], ($stackPtr + 1));
+        $end = $phpcsFile->findNext([T_END_HEREDOC, T_END_NOWDOC], $stackPtr + 1);
         $firstOnLine = $phpcsFile->findFirstOnLine(T_WHITESPACE, $stackPtr, true);
         if ($end === false || $firstOnLine === false) {
             return;
@@ -103,7 +103,7 @@ class HeredocLayoutSniff implements Sniff
             [$kind, $expected, $found],
         );
         if ($fix) {
-            self::reindent($phpcsFile, $stackPtr, $end, ($expected - $found));
+            self::reindent($phpcsFile, $stackPtr, $end, $expected - $found);
         }
     }
 
@@ -117,7 +117,7 @@ class HeredocLayoutSniff implements Sniff
     private static function checkContext(File $phpcsFile, int $stackPtr): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $context = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        $context = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         if ($context === false) {
             return false;
         }
@@ -137,7 +137,7 @@ class HeredocLayoutSniff implements Sniff
             return false;
         }
 
-        $target = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($context - 1), null, true);
+        $target = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $context - 1, null, true);
         if ($target === false || $tokens[$target]['line'] === $tokens[$context]['line']) {
             return false;
         }
@@ -159,7 +159,7 @@ class HeredocLayoutSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $kind = $tokens[$stackPtr]['code'] === T_START_NOWDOC ? 'nowdoc' : 'heredoc';
         $error = 'A %s must begin on the same line as the context it\'s used in';
-        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($from + 1), $to) === false;
+        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $from + 1, $to) === false;
         $code = self::CODE_NOT_ON_CONTEXT_LINE;
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $stackPtr, $code, [$kind])) {
             return;
@@ -207,7 +207,7 @@ class HeredocLayoutSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $phpcsFile->fixer->beginChangeset();
-        for ($i = ($start + 1); $i <= $end; $i++) {
+        for ($i = $start + 1; $i <= $end; $i++) {
             if ($tokens[$i]['column'] !== 1) {
                 continue;
             }

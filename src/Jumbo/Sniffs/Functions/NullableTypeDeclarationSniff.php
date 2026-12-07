@@ -44,7 +44,7 @@ class NullableTypeDeclarationSniff extends Psr12Sniff
                 return;
             }
 
-            $next = $phpcsFile->findNext(T_WHITESPACE, ($stackPtr + 1), null, true);
+            $next = $phpcsFile->findNext(T_WHITESPACE, $stackPtr + 1, null, true);
             if ($next !== false && $tokens[$next]['code'] === T_ARRAY) {
                 self::checkArraySpacing($phpcsFile, $stackPtr, $next);
                 return;

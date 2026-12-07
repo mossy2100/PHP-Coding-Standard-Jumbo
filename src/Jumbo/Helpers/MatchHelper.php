@@ -29,9 +29,9 @@ class MatchHelper
     {
         $tokens = $phpcsFile->getTokens();
         $arms = [];
-        $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($opener + 1), $closer, true);
+        $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $opener + 1, $closer, true);
         $arrow = null;
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             $code = $tokens[$i]['code'];
             if ($code === T_MATCH_ARROW && $arrow === null) {
                 $arrow = $i;
@@ -40,7 +40,7 @@ class MatchHelper
                     $arms[] = ['start' => $start, 'arrow' => $arrow, 'end' => $i];
                 }
 
-                $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($i + 1), $closer, true);
+                $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $i + 1, $closer, true);
                 $arrow = null;
             }
 
@@ -71,7 +71,7 @@ class MatchHelper
         $conditions = [$arm['start']];
         for ($i = $arm['start']; $i < $arm['arrow']; $i++) {
             if ($tokens[$i]['code'] === T_COMMA) {
-                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($i + 1), $arm['arrow'], true);
+                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $i + 1, $arm['arrow'], true);
                 if ($next !== false) {
                     $conditions[] = $next;
                 }
@@ -99,7 +99,7 @@ class MatchHelper
     public static function hasSplitConditions(File $phpcsFile, array $arm): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($arm['arrow'] - 1), $arm['start'], true);
+        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $arm['arrow'] - 1, $arm['start'], true);
 
         return $last !== false && $tokens[$last]['line'] !== $tokens[$arm['start']]['line'];
     }

@@ -196,11 +196,11 @@ class AssignmentPlacementSniff implements Sniff
         $error = 'Variable assignment found within a condition. Did you mean to do a comparison ?';
 
         $startPos = $opener;
-        $assignment = $phpcsFile->findNext($assignments, ($opener + 1), $closer);
+        $assignment = $phpcsFile->findNext($assignments, $opener + 1, $closer);
         while ($assignment !== false) {
-            $conditionStart = $phpcsFile->findPrevious($starts, ($assignment - 1), $startPos);
+            $conditionStart = $phpcsFile->findPrevious($starts, $assignment - 1, $startPos);
             $conditionStart = ($conditionStart === false) ? $startPos : $conditionStart;
-            $target = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($assignment - 1), $conditionStart, true);
+            $target = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $assignment - 1, $conditionStart, true);
             if ($target !== false && in_array($tokens[$target]['code'], [T_VARIABLE, T_CLOSE_SQUARE_BRACKET], true)) {
                 $move = self::findMove($phpcsFile, $stackPtr, $opener, $assignment, $target);
                 if ($move === null) {
@@ -211,7 +211,7 @@ class AssignmentPlacementSniff implements Sniff
             }
 
             $startPos = $assignment;
-            $assignment = $phpcsFile->findNext($assignments, ($assignment + 1), $closer);
+            $assignment = $phpcsFile->findNext($assignments, $assignment + 1, $closer);
         }
     }
 
@@ -236,7 +236,7 @@ class AssignmentPlacementSniff implements Sniff
         // As in the Squiz sniff: what's before the variable must start the statement, or be one of a few tokens.
         $tokens = $phpcsFile->getTokens();
         $start = $phpcsFile->findStartOfStatement($variable);
-        $before = (int) $phpcsFile->findPrevious(self::NAME_PARTS, ($variable - 1), null, true);
+        $before = (int) $phpcsFile->findPrevious(self::NAME_PARTS, $variable - 1, null, true);
         if (
             $before < $start && $tokens[$before]['code'] !== T_OPEN_PARENTHESIS
             && $tokens[$before]['code'] !== T_OPEN_SQUARE_BRACKET
@@ -305,10 +305,10 @@ class AssignmentPlacementSniff implements Sniff
         }
 
         $indent = ($tokens[$lineStart]['code'] === T_WHITESPACE) ? $tokens[$lineStart]['content'] : '';
-        $assignment = $phpcsFile->getTokensAsString($variable, ($valueEnd - $variable + 1));
+        $assignment = $phpcsFile->getTokensAsString($variable, $valueEnd - $variable + 1);
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->addContentBefore($keyword, "{$assignment};{$phpcsFile->eolChar}{$indent}");
-        for ($i = ($variable + 1); $i <= $valueEnd; $i++) {
+        for ($i = $variable + 1; $i <= $valueEnd; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 
@@ -329,10 +329,10 @@ class AssignmentPlacementSniff implements Sniff
     private static function findStatementValueEnd(File $phpcsFile, int $stackPtr, int $keyword, int $variable): ?int
     {
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($keyword - 1), null, true);
-        $afterVariable = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($variable + 1), null, true);
-        $beforeVariable = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($variable - 1), null, true);
-        $valueStart = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $keyword - 1, null, true);
+        $afterVariable = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $variable + 1, null, true);
+        $beforeVariable = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $variable - 1, null, true);
+        $valueStart = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         $startsLine = $keyword === 0 || $tokens[$keyword - 1]['line'] !== $tokens[$keyword]['line']
             || ($tokens[$keyword - 1]['code'] === T_WHITESPACE
                 && ($keyword < 2 || $tokens[$keyword - 2]['line'] !== $tokens[$keyword]['line']));
@@ -348,11 +348,11 @@ class AssignmentPlacementSniff implements Sniff
         $isEcho = $tokens[$keyword]['code'] === T_ECHO;
         $end = null;
         $count = count($tokens);
-        for ($i = ($stackPtr + 1); $i < $count; $i++) {
+        for ($i = $stackPtr + 1; $i < $count; $i++) {
             $code = $tokens[$i]['code'];
             if ($end === null && ($code === T_SEMICOLON || ($isEcho && $code === T_COMMA))) {
-                $end = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($i - 1), null, true);
-                if ($phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($stackPtr + 1), $i) !== false) {
+                $end = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $i - 1, null, true);
+                if ($phpcsFile->findNext(Tokens::COMMENT_TOKENS, $stackPtr + 1, $i) !== false) {
                     return null;
                 }
             }
@@ -407,7 +407,7 @@ class AssignmentPlacementSniff implements Sniff
         }
 
         $find = [T_CASE, T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_COLON];
-        $case = $phpcsFile->findPrevious($find, ($stackPtr - 1));
+        $case = $phpcsFile->findPrevious($find, $stackPtr - 1);
         $caseOpener = ($case === false) ? null : ($tokens[$case]['scope_opener'] ?? null);
 
         return $case !== false && $tokens[$case]['code'] === T_CASE && is_int($caseOpener) && $caseOpener > $stackPtr;
@@ -436,10 +436,9 @@ class AssignmentPlacementSniff implements Sniff
             return [$token['parenthesis_opener'], $token['parenthesis_closer']];
         }
 
-        $first = $phpcsFile->findNext(T_SEMICOLON, ($token['parenthesis_opener'] + 1), $token['parenthesis_closer']);
-        $second = ($first === false)
-            ? false
-            : $phpcsFile->findNext(T_SEMICOLON, ($first + 1), $token['parenthesis_closer']);
+        $first = $phpcsFile->findNext(T_SEMICOLON, $token['parenthesis_opener'] + 1, $token['parenthesis_closer']);
+        $second
+            = ($first === false) ? false : $phpcsFile->findNext(T_SEMICOLON, $first + 1, $token['parenthesis_closer']);
 
         return ($first === false || $second === false) ? null : [$first, $second];
     }
@@ -467,7 +466,7 @@ class AssignmentPlacementSniff implements Sniff
 
         // Only parentheses can come before the variable, and the innermost one holds the assignment.
         $group = $opener;
-        for ($i = ($opener + 1); $i < $target; $i++) {
+        for ($i = $opener + 1; $i < $target; $i++) {
             if ($tokens[$i]['code'] === T_OPEN_PARENTHESIS) {
                 $group = $i;
             } elseif (!isset(Tokens::EMPTY_TOKENS[$tokens[$i]['code']])) {
@@ -477,11 +476,11 @@ class AssignmentPlacementSniff implements Sniff
 
         $groupCloser = $tokens[$group]['parenthesis_closer'] ?? null;
         $valueEnd = is_int($groupCloser)
-            ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($groupCloser - 1), $assignment, true)
+            ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $groupCloser - 1, $assignment, true)
             : false;
         if (
             !is_int($groupCloser) || $valueEnd === false || $valueEnd === $assignment
-            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($assignment + 1), $groupCloser) !== false
+            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $assignment + 1, $groupCloser) !== false
         ) {
             return null;
         }
@@ -500,15 +499,14 @@ class AssignmentPlacementSniff implements Sniff
     private static function startsStatement(File $phpcsFile, int $stackPtr): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         if ($tokens[$stackPtr]['code'] === T_MATCH && $previous !== false) {
             if ($tokens[$previous]['code'] === T_RETURN) {
-                $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($previous - 1), null, true);
+                $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $previous - 1, null, true);
             } elseif ($tokens[$previous]['code'] === T_EQUAL) {
-                $variable = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($previous - 1), null, true);
+                $variable = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $previous - 1, null, true);
                 $isVariable = $variable !== false && $tokens[$variable]['code'] === T_VARIABLE;
-                $previous
-                    = $isVariable ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($variable - 1), null, true) : 0;
+                $previous = $isVariable ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $variable - 1, null, true) : 0;
             }
         }
 
@@ -527,7 +525,7 @@ class AssignmentPlacementSniff implements Sniff
     {
         [$first, $last, $valueEnd] = $move;
         $tokens = $phpcsFile->getTokens();
-        $statement = $phpcsFile->getTokensAsString($target, ($valueEnd - $target + 1));
+        $statement = $phpcsFile->getTokensAsString($target, $valueEnd - $target + 1);
 
         // The statement the structure starts, back past `return` or `$variable =` for a `match`.
         $start = $phpcsFile->findStartOfStatement($stackPtr);
@@ -540,7 +538,7 @@ class AssignmentPlacementSniff implements Sniff
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->addContentBefore($start, "{$statement};{$phpcsFile->eolChar}{$indent}");
         $phpcsFile->fixer->replaceToken($first, $tokens[$target]['content']);
-        for ($i = ($first + 1); $i <= $last; $i++) {
+        for ($i = $first + 1; $i <= $last; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 
@@ -557,7 +555,7 @@ class AssignmentPlacementSniff implements Sniff
     private static function isAllowedPlace(File $phpcsFile, int $stackPtr): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $function = $phpcsFile->findPrevious([T_FUNCTION, T_CLOSURE, T_FN], ($stackPtr - 1), null, false, null, true);
+        $function = $phpcsFile->findPrevious([T_FUNCTION, T_CLOSURE, T_FN], $stackPtr - 1, null, false, null, true);
         if ($function !== false) {
             $opener = $tokens[$function]['parenthesis_opener'] ?? null;
             $closer = $tokens[$function]['parenthesis_closer'] ?? null;
@@ -583,7 +581,7 @@ class AssignmentPlacementSniff implements Sniff
     private static function findVariable(File $phpcsFile, int $stackPtr): ?int
     {
         $tokens = $phpcsFile->getTokens();
-        for ($i = ($stackPtr - 1); $i > 0; $i--) {
+        for ($i = $stackPtr - 1; $i > 0; $i--) {
             $code = $tokens[$i]['code'];
             if (in_array($code, [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_TAG], true)) {
                 return null;
@@ -601,7 +599,7 @@ class AssignmentPlacementSniff implements Sniff
             }
 
             if ($code === T_VARIABLE) {
-                $previous = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($i - 1), null, true);
+                $previous = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $i - 1, null, true);
                 if ($tokens[$previous]['code'] !== T_OBJECT_OPERATOR) {
                     return $i;
                 }
@@ -626,7 +624,7 @@ class AssignmentPlacementSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $start = $phpcsFile->findStartOfStatement($stackPtr);
         $semicolon = $phpcsFile->findEndOfStatement($stackPtr);
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($start - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $start - 1, null, true);
         $starts = [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_OPEN_TAG];
         if (
             $tokens[$semicolon]['code'] !== T_SEMICOLON
@@ -645,10 +643,10 @@ class AssignmentPlacementSniff implements Sniff
             return null;
         }
 
-        $targets[] = [$start, (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($equal - 1), null, true)];
+        $targets[] = [$start, (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $equal - 1, null, true)];
         while (true) {
-            $next = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($equal + 1), null, true);
-            $after = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($next + 1), null, true);
+            $next = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $equal + 1, null, true);
+            $after = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $next + 1, null, true);
             if ($tokens[$next]['code'] !== T_VARIABLE || $tokens[$after]['code'] !== T_EQUAL) {
                 break;
             }
@@ -661,8 +659,8 @@ class AssignmentPlacementSniff implements Sniff
             $equal = $after;
         }
 
-        $valueStart = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($equal + 1), null, true);
-        $valueEnd = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($semicolon - 1), null, true);
+        $valueStart = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $equal + 1, null, true);
+        $valueEnd = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $semicolon - 1, null, true);
         if (
             count($targets) < 2 || $equal < $stackPtr || $tokens[$valueStart]['code'] === T_BITWISE_AND
             || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $start, $valueStart) !== false
@@ -678,7 +676,7 @@ class AssignmentPlacementSniff implements Sniff
 
         $isLineStart
             = $lineStart === $start || ($tokens[$lineStart]['code'] === T_WHITESPACE && $lineStart + 1 === $start);
-        $afterSemicolon = $phpcsFile->findNext(T_WHITESPACE, ($semicolon + 1), null, true);
+        $afterSemicolon = $phpcsFile->findNext(T_WHITESPACE, $semicolon + 1, null, true);
         if (
             !$isLineStart
             || ($afterSemicolon !== false && $tokens[$afterSemicolon]['line'] === $tokens[$semicolon]['line'])
@@ -705,13 +703,13 @@ class AssignmentPlacementSniff implements Sniff
     {
         $names = [];
         foreach ($chain['targets'] as [$first, $last]) {
-            $names[] = $phpcsFile->getTokensAsString($first, ($last - $first + 1));
+            $names[] = $phpcsFile->getTokensAsString($first, $last - $first + 1);
         }
 
         [$valueStart, $valueEnd] = $chain['value'];
-        $value = $phpcsFile->getTokensAsString($valueStart, ($valueEnd - $valueStart + 1));
+        $value = $phpcsFile->getTokensAsString($valueStart, $valueEnd - $valueStart + 1);
         $statements = [];
-        for ($index = (count($names) - 1); $index >= 0; $index--) {
+        for ($index = count($names) - 1; $index >= 0; $index--) {
             $statements[]
                 = "{$names[$index]} = " . (($index === (count($names) - 1)) ? $value : $names[$index + 1]) . ';';
         }
@@ -720,7 +718,7 @@ class AssignmentPlacementSniff implements Sniff
         $phpcsFile
             ->fixer
             ->replaceToken($chain['start'], implode("{$phpcsFile->eolChar}{$chain['indent']}", $statements));
-        for ($i = ($chain['start'] + 1); $i <= $chain['semicolon']; $i++) {
+        for ($i = $chain['start'] + 1; $i <= $chain['semicolon']; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 

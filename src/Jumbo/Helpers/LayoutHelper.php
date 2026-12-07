@@ -36,7 +36,7 @@ class LayoutHelper
     public static function startsLine(File $phpcsFile, int $ptr): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($ptr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $ptr - 1, null, true);
 
         return $previous === false || $tokens[$previous]['line'] !== $tokens[$ptr]['line'];
     }
@@ -57,7 +57,7 @@ class LayoutHelper
     {
         $tokens = $phpcsFile->getTokens();
         $length = 0;
-        for ($i = ($end + 1); isset($tokens[$i]); $i++) {
+        for ($i = $end + 1; isset($tokens[$i]); $i++) {
             $code = $tokens[$i]['code'];
             if (
                 $code === T_WHITESPACE || isset(Tokens::COMMENT_TOKENS[$code])
@@ -84,7 +84,7 @@ class LayoutHelper
     {
         $tokens = $phpcsFile->getTokens();
         $usedLines = [];
-        for ($i = ($from + 1); $i < $to; $i++) {
+        for ($i = $from + 1; $i < $to; $i++) {
             if ($tokens[$i]['code'] !== T_WHITESPACE && $tokens[$i]['line'] > $tokens[$from]['line']) {
                 $usedLines[$tokens[$i]['line']] = true;
             }
@@ -95,7 +95,7 @@ class LayoutHelper
         $toLine = $tokens[$to]['line'];
         assert(is_int($fromLine) && is_int($toLine));
 
-        return max(0, ($toLine - $fromLine - 1 - count($usedLines)));
+        return max(0, $toLine - $fromLine - 1 - count($usedLines));
     }
 
     /**
@@ -114,8 +114,8 @@ class LayoutHelper
     public static function isSplitList(File $phpcsFile, int $opener, int $closer): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($opener + 1), $closer, true);
-        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($closer - 1), $opener, true);
+        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $opener + 1, $closer, true);
+        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $closer - 1, $opener, true);
         if ($first === false || $last === false) {
             return false;
         }
@@ -139,7 +139,7 @@ class LayoutHelper
         $tokens = $phpcsFile->getTokens();
         $previous = null;
         $afterComma = false;
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             if (isset(Tokens::EMPTY_TOKENS[$tokens[$i]['code']])) {
                 continue;
             }
@@ -172,8 +172,8 @@ class LayoutHelper
     {
         $tokens = $phpcsFile->getTokens();
 
-        return $tokens[$ptr]['code'] === T_WHITESPACE && $tokens[$ptr]['column'] === 1 && isset($tokens[($ptr + 1)])
-            && $tokens[$ptr]['line'] !== $tokens[($ptr + 1)]['line'];
+        return $tokens[$ptr]['code'] === T_WHITESPACE && $tokens[$ptr]['column'] === 1 && isset($tokens[$ptr + 1])
+            && $tokens[$ptr]['line'] !== $tokens[$ptr + 1]['line'];
     }
 
     /**
@@ -187,7 +187,7 @@ class LayoutHelper
     {
         $tokens = $phpcsFile->getTokens();
         $blankLines = [];
-        for ($i = ($ptr - 1); $i >= 0 && $tokens[$i]['code'] === T_WHITESPACE; $i--) {
+        for ($i = $ptr - 1; $i >= 0 && $tokens[$i]['code'] === T_WHITESPACE; $i--) {
             if (self::isBlankLine($phpcsFile, $i)) {
                 $blankLines[] = $i;
             }
@@ -207,7 +207,7 @@ class LayoutHelper
     {
         $tokens = $phpcsFile->getTokens();
         $blankLines = [];
-        for ($i = ($ptr + 1); isset($tokens[$i]) && $tokens[$i]['code'] === T_WHITESPACE; $i++) {
+        for ($i = $ptr + 1; isset($tokens[$i]) && $tokens[$i]['code'] === T_WHITESPACE; $i++) {
             if (self::isBlankLine($phpcsFile, $i)) {
                 $blankLines[] = $i;
             }
@@ -229,7 +229,7 @@ class LayoutHelper
     {
         $tokens = $phpcsFile->getTokens();
         $comment = null;
-        for ($i = ($ptr + 1); isset($tokens[$i]) && $tokens[$i]['line'] === $tokens[$ptr]['line']; $i++) {
+        for ($i = $ptr + 1; isset($tokens[$i]) && $tokens[$i]['line'] === $tokens[$ptr]['line']; $i++) {
             if (!isset(Tokens::EMPTY_TOKENS[$tokens[$i]['code']])) {
                 return null;
             }
@@ -266,13 +266,13 @@ class LayoutHelper
         $tokens = $phpcsFile->getTokens();
         $blankLines = [];
         $start = $isAfterComment ? (self::findTrailingComment($phpcsFile, $opener) ?? $opener) : $opener;
-        for ($i = ($start + 1); $i < $closer && $tokens[$i]['code'] === T_WHITESPACE; $i++) {
+        for ($i = $start + 1; $i < $closer && $tokens[$i]['code'] === T_WHITESPACE; $i++) {
             if (self::isBlankLine($phpcsFile, $i)) {
                 $blankLines[$i] = $i;
             }
         }
 
-        for ($i = ($closer - 1); $i > $opener && $tokens[$i]['code'] === T_WHITESPACE; $i--) {
+        for ($i = $closer - 1; $i > $opener && $tokens[$i]['code'] === T_WHITESPACE; $i--) {
             if (self::isBlankLine($phpcsFile, $i)) {
                 $blankLines[$i] = $i;
             }

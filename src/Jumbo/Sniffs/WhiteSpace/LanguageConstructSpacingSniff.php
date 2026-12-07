@@ -45,7 +45,7 @@ class LanguageConstructSpacingSniff extends GenericSniff
     public function process(File $phpcsFile, int $stackPtr): ?int
     {
         $tokens = $phpcsFile->getTokens();
-        $next = $tokens[($stackPtr + 1)]['code'] ?? null;
+        $next = $tokens[$stackPtr + 1]['code'] ?? null;
         $endsExpression
             = in_array($next, [T_CLOSE_PARENTHESIS, T_CLOSE_SQUARE_BRACKET, T_CLOSE_SHORT_ARRAY, T_COMMA], true);
         if ($tokens[$stackPtr]['code'] === T_YIELD && $endsExpression) {
@@ -54,8 +54,8 @@ class LanguageConstructSpacingSniff extends GenericSniff
 
         // Section 8 puts an anonymous class's attributes on the line after `new`.
         if ($tokens[$stackPtr]['code'] === T_NEW) {
-            $attribute = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
-            $isLineBreak = $next === T_WHITESPACE && str_contains($tokens[($stackPtr + 1)]['content'], "\n");
+            $attribute = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
+            $isLineBreak = $next === T_WHITESPACE && str_contains($tokens[$stackPtr + 1]['content'], "\n");
             if ($isLineBreak && $attribute !== false && $tokens[$attribute]['code'] === T_ATTRIBUTE) {
                 return null;
             }

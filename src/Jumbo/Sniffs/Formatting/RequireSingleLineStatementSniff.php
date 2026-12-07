@@ -161,7 +161,7 @@ class RequireSingleLineStatementSniff implements Sniff
             // Coding Style 3.1, section 6.4, says the operator then starts the line and a ternary takes 3 lines.
             $isTernary = in_array($tokens[$i]['code'], [T_INLINE_THEN, T_INLINE_ELSE], true)
                 && count($tokens[$i]['nested_parenthesis'] ?? []) === $depth;
-            $previous = $isTernary ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($i - 1), $partStart, true) : false;
+            $previous = $isTernary ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $i - 1, $partStart, true) : false;
             if ($previous !== false && $tokens[$previous]['line'] !== $tokens[$i]['line']) {
                 $this->joinPart($phpcsFile, $partStart, $previous);
                 $partStart = $i;
@@ -184,9 +184,9 @@ class RequireSingleLineStatementSniff implements Sniff
             if (in_array($tokens[$i]['code'], [T_CLOSURE, T_ANON_CLASS, T_MATCH], true)) {
                 $bodyCloser = $tokens[$i]['scope_closer'] ?? null;
                 $bodyOpener = $tokens[$i]['scope_opener'] ?? null;
-                $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($i - 1), $partStart, true);
+                $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $i - 1, $partStart, true);
                 $headEnd = is_int($bodyOpener)
-                    ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($bodyOpener - 1), $i, true)
+                    ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $bodyOpener - 1, $i, true)
                     : false;
                 if ($headEnd !== false && $tokens[$headEnd]['line'] === $tokens[$i]['line']) {
                     $before = $headEnd;
@@ -270,12 +270,12 @@ class RequireSingleLineStatementSniff implements Sniff
         }
 
         $phpcsFile->fixer->beginChangeset();
-        for ($i = ($end + 1); $i < $firstOnCloserLine; $i++) {
+        for ($i = $end + 1; $i < $firstOnCloserLine; $i++) {
             $isIndent = $tokens[$i]['column'] === 1
                 && in_array($tokens[$i]['code'], [T_WHITESPACE, T_DOC_COMMENT_WHITESPACE], true)
                 && !str_contains($tokens[$i]['content'], "\n");
             if ($isIndent) {
-                $indent = max(0, (strlen($tokens[$i]['content']) - ($levelColumn - $column)));
+                $indent = max(0, strlen($tokens[$i]['content']) - ($levelColumn - $column));
                 $phpcsFile->fixer->replaceToken($i, str_repeat(' ', $indent));
             }
         }
@@ -297,7 +297,7 @@ class RequireSingleLineStatementSniff implements Sniff
     private static function findStart(File $phpcsFile, int $stackPtr): int
     {
         $tokens = $phpcsFile->getTokens();
-        for ($i = ($stackPtr - 1); $i >= 0; $i--) {
+        for ($i = $stackPtr - 1; $i >= 0; $i--) {
             $code = $tokens[$i]['code'];
             if ($code === T_CLOSE_PARENTHESIS && isset($tokens[$i]['parenthesis_opener'])) {
                 $i = $tokens[$i]['parenthesis_opener'];
@@ -327,7 +327,7 @@ class RequireSingleLineStatementSniff implements Sniff
             }
         }
 
-        $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($i + 1), $stackPtr, true);
+        $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $i + 1, $stackPtr, true);
 
         return $start === false ? $stackPtr : $start;
     }
@@ -348,11 +348,11 @@ class RequireSingleLineStatementSniff implements Sniff
             return false;
         }
 
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($opener - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true);
         while ($previous !== false && $tokens[$previous]['code'] === T_ATTRIBUTE_END) {
             $previous = $phpcsFile->findPrevious(
                 Tokens::EMPTY_TOKENS,
-                ($tokens[$previous]['attribute_opener'] - 1),
+                $tokens[$previous]['attribute_opener'] - 1,
                 null,
                 true,
             );
@@ -373,7 +373,7 @@ class RequireSingleLineStatementSniff implements Sniff
     private static function isAttributeGroup(File $phpcsFile, int $opener): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($opener + 1), null, true);
+        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $opener + 1, null, true);
 
         return $first !== false && $tokens[$first]['code'] === T_ATTRIBUTE
             && $tokens[$first]['line'] !== $tokens[$opener]['line'];
@@ -399,7 +399,7 @@ class RequireSingleLineStatementSniff implements Sniff
             return in_array($tokens[$condition]['code'], [T_CLOSURE, T_ANON_CLASS, T_MATCH], true);
         }
 
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($opener - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true);
 
         $objectOperators = [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON];
 
@@ -423,7 +423,7 @@ class RequireSingleLineStatementSniff implements Sniff
                 continue;
             }
 
-            $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($i - 1), null, true);
+            $previous = $phpcsFile->findPrevious(T_WHITESPACE, $i - 1, null, true);
             if ($previous !== false && $tokens[$previous]['line'] !== $tokens[$i]['line']) {
                 $count++;
             }
@@ -450,7 +450,7 @@ class RequireSingleLineStatementSniff implements Sniff
             return null;
         }
 
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         if ($next === false || $tokens[$next]['code'] !== T_ATTRIBUTE) {
             return null;
         }
@@ -458,7 +458,7 @@ class RequireSingleLineStatementSniff implements Sniff
         // `readonly` is the only modifier an anonymous class can have.
         while ($next !== false && in_array($tokens[$next]['code'], [T_ATTRIBUTE, T_READONLY], true)) {
             $blockEnd = TokenHelper::findCloser($tokens[$next]) ?? $next;
-            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($blockEnd + 1), null, true);
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $blockEnd + 1, null, true);
         }
 
         return $next !== false && $tokens[$next]['code'] === T_ANON_CLASS ? $next : null;
@@ -479,7 +479,7 @@ class RequireSingleLineStatementSniff implements Sniff
                 return true;
             }
 
-            $new = $phpcsFile->findNext(T_NEW, ($new + 1), $end);
+            $new = $phpcsFile->findNext(T_NEW, $new + 1, $end);
         }
 
         return false;
@@ -506,7 +506,7 @@ class RequireSingleLineStatementSniff implements Sniff
             if ($tokens[$i]['line'] !== $line) {
                 // A break in a compound type is Jumbo.TypeHints.CompoundType's, and one beside `++` or `--` is
                 // Generic.WhiteSpace.IncrementDecrementSpacing's.
-                $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($i - 1), null, true);
+                $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $i - 1, null, true);
                 $others = [T_TYPE_UNION, T_TYPE_INTERSECTION, T_INC, T_DEC];
                 $isOthers = $previous !== false
                     && (in_array($tokens[$previous]['code'], $others, true)
@@ -560,7 +560,7 @@ class RequireSingleLineStatementSniff implements Sniff
             return null;
         }
 
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         $isCall = $previous !== false
             && (isset(Tokens::FUNCTION_NAME_TOKENS[$tokens[$previous]['code']])
                 || in_array($tokens[$previous]['code'], self::CALLABLE_ENDS, true)

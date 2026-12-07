@@ -64,10 +64,10 @@ class AttributeHelper
     public static function findFirstAttribute(File $phpcsFile, int $attributePtr): int
     {
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($attributePtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $attributePtr - 1, null, true);
         while ($previous !== false && $tokens[$previous]['code'] === T_ATTRIBUTE_END) {
             $attributePtr = $tokens[$previous]['attribute_opener'];
-            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($attributePtr - 1), null, true);
+            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $attributePtr - 1, null, true);
         }
 
         return $attributePtr;

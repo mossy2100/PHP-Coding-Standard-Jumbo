@@ -108,7 +108,7 @@ class FileHeaderSniff extends Psr12Sniff
         // markup or the `<?=` is.
         if (FileHeaderHelper::hasInlineDeclare($phpcsFile)) {
             $output = self::findOutput($phpcsFile, $stackPtr);
-            $nextTag = $phpcsFile->findNext(T_OPEN_TAG, ($stackPtr + 1));
+            $nextTag = $phpcsFile->findNext(T_OPEN_TAG, $stackPtr + 1);
             if ($nextTag !== false && ($output === null || $nextTag < $output)) {
                 $this->checkImportsAfterCode($phpcsFile, $nextTag);
 
@@ -131,7 +131,7 @@ class FileHeaderSniff extends Psr12Sniff
             return $phpcsFile->numTokens;
         }
 
-        if ($phpcsFile->findPrevious(T_OPEN_TAG, ($stackPtr - 1)) === false) {
+        if ($phpcsFile->findPrevious(T_OPEN_TAG, $stackPtr - 1) === false) {
             $this->checkImportsAfterCode($phpcsFile, $stackPtr);
         }
 
@@ -199,12 +199,12 @@ class FileHeaderSniff extends Psr12Sniff
         foreach ($headerLines as $i => $line) {
             // Only a block's last line has a blank line after it.
             $end = $line['end'];
-            if (!is_int($end) || (isset($headerLines[($i + 1)]) && $headerLines[($i + 1)]['type'] === $line['type'])) {
+            if (!is_int($end) || (isset($headerLines[$i + 1]) && $headerLines[$i + 1]['type'] === $line['type'])) {
                 continue;
             }
 
-            $next = $phpcsFile->findNext(T_WHITESPACE, ($end + 1), null, true);
-            for ($ptr = ($end + 1); $next !== false && $ptr < $next; $ptr++) {
+            $next = $phpcsFile->findNext(T_WHITESPACE, $end + 1, null, true);
+            for ($ptr = $end + 1; $next !== false && $ptr < $next; $ptr++) {
                 $isSurplus = $tokens[$ptr]['line'] >= ($tokens[$end]['line'] + 2)
                     && $tokens[$ptr]['line'] < $tokens[$next]['line'];
                 if ($isSurplus) {
@@ -232,18 +232,18 @@ class FileHeaderSniff extends Psr12Sniff
             return;
         }
 
-        $star = $phpcsFile->findNext(T_DOC_COMMENT_STAR, ($opener + 1), $closer);
-        $prefix = $star === false ? null : str_repeat(' ', ($tokens[$star]['column'] - 1)) . '*';
+        $star = $phpcsFile->findNext(T_DOC_COMMENT_STAR, $opener + 1, $closer);
+        $prefix = $star === false ? null : str_repeat(' ', $tokens[$star]['column'] - 1) . '*';
 
         $error = 'Header blocks must not contain blank lines';
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             // Look at each line from its first token, and skip the opening tag's line.
             if ($tokens[$i]['column'] !== 1) {
                 continue;
             }
 
             $last = $i;
-            while (isset($tokens[($last + 1)]) && $tokens[($last + 1)]['line'] === $tokens[$i]['line']) {
+            while (isset($tokens[$last + 1]) && $tokens[$last + 1]['line'] === $tokens[$i]['line']) {
                 $last++;
             }
 
@@ -284,7 +284,7 @@ class FileHeaderSniff extends Psr12Sniff
         $lines = self::includeTrailingComments($phpcsFile, $lines);
 
         // Code on the first line's opening tag is reported by PSR12.Files.OpenTag, so the tag's blank line isn't.
-        $next = $phpcsFile->findNext(T_WHITESPACE, ($stackPtr + 1), null, true);
+        $next = $phpcsFile->findNext(T_WHITESPACE, $stackPtr + 1, null, true);
         if (
             $stackPtr === 0 && $next !== false && $tokens[$next]['line'] === $tokens[$stackPtr]['line']
             && ($lines[0]['type'] ?? null) === 'tag'
@@ -299,7 +299,7 @@ class FileHeaderSniff extends Psr12Sniff
 
         $lastEnd = $last['end'];
         assert(is_int($lastEnd));
-        $next = $phpcsFile->findNext(T_WHITESPACE, ($lastEnd + 1), null, true);
+        $next = $phpcsFile->findNext(T_WHITESPACE, $lastEnd + 1, null, true);
         if ($next === false || $tokens[$next]['code'] !== T_DECLARE || !isset($tokens[$next]['scope_closer'])) {
             return $lines;
         }
@@ -330,10 +330,10 @@ class FileHeaderSniff extends Psr12Sniff
                 continue;
             }
 
-            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($end + 1), null, true);
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $end + 1, null, true);
             while ($next !== false && $tokens[$next]['code'] === T_ATTRIBUTE) {
                 $closer = (int) ($tokens[$next]['attribute_closer'] ?? $next);
-                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
             }
 
             $isDeclaration = $next !== false && in_array($tokens[$next]['code'], [T_CONST, T_VARIABLE], true);
@@ -359,7 +359,7 @@ class FileHeaderSniff extends Psr12Sniff
         $tokens = $phpcsFile->getTokens();
         $hasTag = false;
         $tagLine = null;
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             $code = $tokens[$i]['code'];
             if ($code === T_DOC_COMMENT_TAG) {
                 $name = strtolower($tokens[$i]['content']);
@@ -407,7 +407,7 @@ class FileHeaderSniff extends Psr12Sniff
         }
 
         $lines[$index]['end'] = $semicolon;
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($semicolon + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $semicolon + 1, null, true);
         while ($next !== false && $tokens[$next]['code'] === T_USE) {
             $semicolon = $phpcsFile->findNext(T_SEMICOLON, $next);
             if ($semicolon === false) {
@@ -415,14 +415,14 @@ class FileHeaderSniff extends Psr12Sniff
             }
 
             $type = 'use';
-            $useType = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($next + 1), null, true);
+            $useType = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $next + 1, null, true);
             $content = $useType === false ? '' : strtolower($tokens[$useType]['content']);
             if ($content === 'function' || $content === 'const') {
                 $type .= " {$content}";
             }
 
             $lines[] = ['type' => $type, 'start' => $next, 'end' => $semicolon];
-            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($semicolon + 1), null, true);
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $semicolon + 1, null, true);
         }
 
         return $lines;
@@ -448,13 +448,13 @@ class FileHeaderSniff extends Psr12Sniff
                 continue;
             }
 
-            $next = $phpcsFile->findNext(T_WHITESPACE, ($end + 1), null, true);
+            $next = $phpcsFile->findNext(T_WHITESPACE, $end + 1, null, true);
             while (
                 $next !== false && isset(Tokens::COMMENT_TOKENS[$tokens[$next]['code']])
                 && $tokens[$next]['line'] === $tokens[$end]['line']
             ) {
                 $lines[$index]['end'] = $next;
-                $next = $phpcsFile->findNext(T_WHITESPACE, ($next + 1), null, true);
+                $next = $phpcsFile->findNext(T_WHITESPACE, $next + 1, null, true);
             }
         }
 
@@ -483,7 +483,7 @@ class FileHeaderSniff extends Psr12Sniff
                 $namespaces++;
             }
 
-            $namespace = $phpcsFile->findNext(T_NAMESPACE, ($namespace + 1));
+            $namespace = $phpcsFile->findNext(T_NAMESPACE, $namespace + 1);
         }
 
         if ($namespaces > 1) {
@@ -495,7 +495,7 @@ class FileHeaderSniff extends Psr12Sniff
         $headerEnd = $after ?? ($last === false ? $stackPtr : $last['end']);
         assert(is_int($headerEnd));
 
-        $use = $phpcsFile->findNext(T_USE, ($headerEnd + 1));
+        $use = $phpcsFile->findNext(T_USE, $headerEnd + 1);
         while ($use !== false) {
             if ($tokens[$use]['conditions'] === [] && UseStatements::isImportUse($phpcsFile, $use)) {
                 $phpcsFile->addError(
@@ -505,7 +505,7 @@ class FileHeaderSniff extends Psr12Sniff
                 );
             }
 
-            $use = $phpcsFile->findNext(T_USE, ($use + 1));
+            $use = $phpcsFile->findNext(T_USE, $use + 1);
         }
     }
 
@@ -520,13 +520,13 @@ class FileHeaderSniff extends Psr12Sniff
     private static function findOutput(File $phpcsFile, int $stackPtr): ?int
     {
         $tokens = $phpcsFile->getTokens();
-        $output = $phpcsFile->findNext([T_INLINE_HTML, T_OPEN_TAG_WITH_ECHO], ($stackPtr + 1));
+        $output = $phpcsFile->findNext([T_INLINE_HTML, T_OPEN_TAG_WITH_ECHO], $stackPtr + 1);
         while ($output !== false) {
             if ($tokens[$output]['code'] === T_OPEN_TAG_WITH_ECHO || trim($tokens[$output]['content']) !== '') {
                 return $output;
             }
 
-            $output = $phpcsFile->findNext([T_INLINE_HTML, T_OPEN_TAG_WITH_ECHO], ($output + 1));
+            $output = $phpcsFile->findNext([T_INLINE_HTML, T_OPEN_TAG_WITH_ECHO], $output + 1);
         }
 
         return null;
@@ -558,7 +558,7 @@ class FileHeaderSniff extends Psr12Sniff
             return false;
         }
 
-        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         if ($declare === $first && FileHeaderHelper::hasInlineDeclare($phpcsFile)) {
             return false;
         }

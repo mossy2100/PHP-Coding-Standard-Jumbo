@@ -190,8 +190,8 @@ class AfterClosingBraceSniff implements Sniff
         // A phpcs annotation only works on its line, so it's allowed there. A comment after a promoted property's
         // comma is still after its hook list's brace.
         $comments = array_diff_key(Tokens::COMMENT_TOKENS, Tokens::PHPCS_ANNOTATION_TOKENS);
-        $skipped = in_array(T_COMMA, ($allowed ?? []), true) ? [T_WHITESPACE, T_COMMA] : [T_WHITESPACE];
-        $comment = $phpcsFile->findNext($skipped, ($closer + 1), null, true);
+        $skipped = in_array(T_COMMA, $allowed ?? [], true) ? [T_WHITESPACE, T_COMMA] : [T_WHITESPACE];
+        $comment = $phpcsFile->findNext($skipped, $closer + 1, null, true);
         $hasComment
             = $comment !== false && $tokens[$comment]['line'] === $line && isset($comments[$tokens[$comment]['code']]);
         if ($hasComment && $isCommentBanned) {
@@ -203,7 +203,7 @@ class AfterClosingBraceSniff implements Sniff
             );
         }
 
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
         if (
             $allowed === null || $next === false || $tokens[$next]['line'] !== $line
             || in_array($tokens[$next]['code'], $allowed, true)
@@ -213,7 +213,7 @@ class AfterClosingBraceSniff implements Sniff
 
         // An empty statement isn't moved, as it should be removed.
         $isFixable = $tokens[$next]['code'] !== T_SEMICOLON
-            && $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($closer + 1), $next) === false;
+            && $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $closer + 1, $next) === false;
         $error = 'A statement must not follow a closing brace on the same line';
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $next, self::CODE_STATEMENT_AFTER)) {
             return;
@@ -224,7 +224,7 @@ class AfterClosingBraceSniff implements Sniff
         $phpcsFile->fixer->beginChangeset();
         FixerHelper::blankBetween($phpcsFile, $closer, $next);
 
-        $indent = str_repeat(' ', ($tokens[$firstOnLine]['column'] - 1));
+        $indent = str_repeat(' ', $tokens[$firstOnLine]['column'] - 1);
         $phpcsFile->fixer->addContent($closer, "{$phpcsFile->eolChar}{$indent}");
         $phpcsFile->fixer->endChangeset();
     }
@@ -244,19 +244,19 @@ class AfterClosingBraceSniff implements Sniff
             return false;
         }
 
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($condition - 1), null, true);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $condition - 1, null, true);
         while ($previous !== false && $tokens[$previous]['code'] === T_SEMICOLON) {
             $start = $phpcsFile->findStartOfStatement($previous);
             if ($tokens[$start]['code'] !== T_DECLARE) {
                 return false;
             }
 
-            $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($start - 1), null, true);
+            $previous = $phpcsFile->findPrevious(T_WHITESPACE, $start - 1, null, true);
         }
 
         if ($previous !== false && $tokens[$previous]['code'] === T_DOC_COMMENT_CLOSE_TAG) {
             $opener = $tokens[$previous]['comment_opener'];
-            $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($opener - 1), null, true);
+            $previous = $phpcsFile->findPrevious(T_WHITESPACE, $opener - 1, null, true);
         }
 
         return $previous !== false && $tokens[$previous]['code'] === T_OPEN_TAG;

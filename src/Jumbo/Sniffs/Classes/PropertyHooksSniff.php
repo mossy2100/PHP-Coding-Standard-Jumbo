@@ -113,7 +113,7 @@ class PropertyHooksSniff implements Sniff
         self::checkHookParameters($phpcsFile, $opener, $closer);
 
         $arrows = self::findArrows($phpcsFile, $opener, $closer);
-        $hasBlockBody = $phpcsFile->findNext(T_OPEN_CURLY_BRACKET, ($opener + 1), $closer) !== false;
+        $hasBlockBody = $phpcsFile->findNext(T_OPEN_CURLY_BRACKET, $opener + 1, $closer) !== false;
         if ($arrows === [] && !$hasBlockBody) {
             self::checkBodiless($phpcsFile, $opener, $closer);
             return;
@@ -190,12 +190,12 @@ class PropertyHooksSniff implements Sniff
     private static function checkOpener(File $phpcsFile, int $opener): void
     {
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($opener - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true);
         if ($previous === false) {
             return;
         }
 
-        $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($previous + 1), $opener) !== false;
+        $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $previous + 1, $opener) !== false;
         if ($tokens[$previous]['line'] !== $tokens[$opener]['line']) {
             $error = 'The opening brace of a property\'s hooks must be on the same line as the property';
             $code = self::CODE_OPENER_NOT_ON_SAME_LINE;
@@ -206,7 +206,7 @@ class PropertyHooksSniff implements Sniff
             return;
         }
 
-        if ($hasComment || $phpcsFile->getTokensAsString(($previous + 1), ($opener - $previous - 1)) === ' ') {
+        if ($hasComment || $phpcsFile->getTokensAsString($previous + 1, $opener - $previous - 1) === ' ') {
             return;
         }
 
@@ -229,13 +229,13 @@ class PropertyHooksSniff implements Sniff
     private static function checkArrow(File $phpcsFile, int $arrow): void
     {
         $tokens = $phpcsFile->getTokens();
-        $name = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($arrow - 1), null, true);
-        $body = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($arrow + 1), null, true);
+        $name = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $arrow - 1, null, true);
+        $body = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $arrow + 1, null, true);
         if ($name === false || $body === false) {
             return;
         }
 
-        $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($name + 1), $body) !== false;
+        $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $name + 1, $body) !== false;
         if ($tokens[$body]['line'] !== $tokens[$arrow]['line']) {
             $error = 'The body of a short property hook must begin on the same line as its "=>"';
             $code = self::CODE_BODY_NOT_ON_SAME_LINE;
@@ -246,8 +246,8 @@ class PropertyHooksSniff implements Sniff
             return;
         }
 
-        $before = $phpcsFile->getTokensAsString(($name + 1), ($arrow - $name - 1));
-        $after = $phpcsFile->getTokensAsString(($arrow + 1), ($body - $arrow - 1));
+        $before = $phpcsFile->getTokensAsString($name + 1, $arrow - $name - 1);
+        $after = $phpcsFile->getTokensAsString($arrow + 1, $body - $arrow - 1);
         if ($hasComment || ($before === ' ' && $after === ' ')) {
             return;
         }
@@ -276,7 +276,7 @@ class PropertyHooksSniff implements Sniff
     private static function checkLongFormCloser(File $phpcsFile, int $opener, int $closer): void
     {
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($closer - 1), $opener, true);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $closer - 1, $opener, true);
         if ($previous !== false && $tokens[$previous]['line'] === $tokens[$closer]['line']) {
             $error = 'The closing brace of a property\'s hooks must be on its own line';
             $isFixable = !isset(Tokens::COMMENT_TOKENS[$tokens[$previous]['code']]);
@@ -300,7 +300,7 @@ class PropertyHooksSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         foreach (PropertyHookHelper::parseHooks($phpcsFile, $opener, $closer) ?? [] as $hook) {
-            $parenOpener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($hook['namePtr'] + 1), null, true);
+            $parenOpener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $hook['namePtr'] + 1, null, true);
             if ($parenOpener === false || $tokens[$parenOpener]['code'] !== T_OPEN_PARENTHESIS) {
                 continue;
             }
@@ -365,7 +365,7 @@ class PropertyHooksSniff implements Sniff
         string $error,
         string $code,
     ): void {
-        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($before + 1), $after) === false;
+        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $before + 1, $after) === false;
         if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $after, $code)) {
             FixerHelper::replaceBetween($phpcsFile, $before, $after, '');
         }
@@ -412,10 +412,10 @@ class PropertyHooksSniff implements Sniff
     private static function reportTooManyBlankLines(File $phpcsFile, int $previousEnd, int $start): void
     {
         $error = 'There must be no more than one blank line between hooks';
-        $isFixable = $phpcsFile->findNext(T_WHITESPACE, ($previousEnd + 1), $start, true) === false;
+        $isFixable = $phpcsFile->findNext(T_WHITESPACE, $previousEnd + 1, $start, true) === false;
         $code = self::CODE_TOO_MANY_BLANK_LINES_BETWEEN_HOOKS;
         if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $start, $code)) {
-            $indent = str_repeat(' ', ($phpcsFile->getTokens()[$start]['column'] - 1));
+            $indent = str_repeat(' ', $phpcsFile->getTokens()[$start]['column'] - 1);
             $eol = $phpcsFile->eolChar;
             FixerHelper::replaceBetween($phpcsFile, $previousEnd, $start, "{$eol}{$eol}{$indent}");
         }
@@ -430,14 +430,14 @@ class PropertyHooksSniff implements Sniff
      */
     private static function checkInlineSpacing(File $phpcsFile, int $opener, int $closer): void
     {
-        $first = $phpcsFile->findNext(T_WHITESPACE, ($opener + 1), $closer, true);
-        $last = $phpcsFile->findPrevious(T_WHITESPACE, ($closer - 1), $opener, true);
+        $first = $phpcsFile->findNext(T_WHITESPACE, $opener + 1, $closer, true);
+        $last = $phpcsFile->findPrevious(T_WHITESPACE, $closer - 1, $opener, true);
         if ($first === false || $last === false) {
             return;
         }
 
-        $after = $phpcsFile->getTokensAsString(($opener + 1), ($first - $opener - 1));
-        $before = $phpcsFile->getTokensAsString(($last + 1), ($closer - $last - 1));
+        $after = $phpcsFile->getTokensAsString($opener + 1, $first - $opener - 1);
+        $before = $phpcsFile->getTokensAsString($last + 1, $closer - $last - 1);
         if ($after === ' ' && $before === ' ') {
             return;
         }
@@ -467,22 +467,22 @@ class PropertyHooksSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $operations = [];
         $start = $opener + 1;
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             if ($tokens[$i]['code'] === T_SEMICOLON) {
-                $operations[] = trim($phpcsFile->getTokensAsString($start, ($i - $start))) . ';';
+                $operations[] = trim($phpcsFile->getTokensAsString($start, $i - $start)) . ';';
                 $start = $i + 1;
             }
         }
 
         $expected = ' ' . implode(' ', $operations) . ' ';
-        $actual = $phpcsFile->getTokensAsString(($opener + 1), ($closer - $opener - 1));
+        $actual = $phpcsFile->getTokensAsString($opener + 1, $closer - $opener - 1);
         if ($operations === [] || $actual === $expected) {
             return;
         }
 
         $error = 'A property hook list with no bodies must be written on one line, with single spaces, e.g. "{ get; '
             . 'set; }"';
-        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($opener + 1), $closer) === false;
+        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $opener + 1, $closer) === false;
         if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $opener, self::CODE_BODILESS_LAYOUT)) {
             FixerHelper::replaceBetween($phpcsFile, $opener, $closer, $expected);
         }
@@ -498,25 +498,25 @@ class PropertyHooksSniff implements Sniff
     private static function checkBodilessSemicolons(File $phpcsFile, int $opener, int $closer): void
     {
         $tokens = $phpcsFile->getTokens();
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             $jumpTo = TokenHelper::findCloser($tokens[$i]);
             if (is_int($jumpTo) && $jumpTo > $i && $jumpTo < $closer) {
                 $i = $jumpTo;
                 continue;
             }
 
-            if ($tokens[$i]['code'] !== T_SEMICOLON || $tokens[($i - 1)]['code'] !== T_WHITESPACE) {
+            if ($tokens[$i]['code'] !== T_SEMICOLON || $tokens[$i - 1]['code'] !== T_WHITESPACE) {
                 continue;
             }
 
             // Only a bodiless hook's `;` follows its name directly.
-            $name = $phpcsFile->findPrevious(T_WHITESPACE, ($i - 1), $opener, true);
+            $name = $phpcsFile->findPrevious(T_WHITESPACE, $i - 1, $opener, true);
             if ($name === false || !in_array(strtolower($tokens[$name]['content']), ['get', 'set'], true)) {
                 continue;
             }
 
             // A member named `get` or `set`, as in `get => $this->set ;`, isn't a hook's name.
-            $beforeName = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($name - 1), $opener, true);
+            $beforeName = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $name - 1, $opener, true);
             $accesses = [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON];
             if ($beforeName !== false && in_array($tokens[$beforeName]['code'], $accesses, true)) {
                 continue;
@@ -592,13 +592,13 @@ class PropertyHooksSniff implements Sniff
     private static function checkHookStart(File $phpcsFile, int $boundary, int $closer, int $hookIndent): void
     {
         $tokens = $phpcsFile->getTokens();
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($boundary + 1), $closer, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $boundary + 1, $closer, true);
         if ($next === false || $tokens[$next]['line'] !== $tokens[$boundary]['line']) {
             return;
         }
 
         $error = 'A property hook must start on its own line, unless the list is a single short hook on one line';
-        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($boundary + 1), $next) === false;
+        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $boundary + 1, $next) === false;
         if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $next, self::CODE_HOOK_NOT_ON_OWN_LINE)) {
             FixerHelper::replaceBetween(
                 $phpcsFile,
@@ -618,12 +618,12 @@ class PropertyHooksSniff implements Sniff
     private static function checkHookBrace(File $phpcsFile, int $bodyOpener): void
     {
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($bodyOpener - 1), null, true);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $bodyOpener - 1, null, true);
         if ($previous === false) {
             return;
         }
 
-        $isOneSpace = ($bodyOpener - $previous) === 2 && $tokens[($bodyOpener - 1)]['content'] === ' ';
+        $isOneSpace = ($bodyOpener - $previous) === 2 && $tokens[$bodyOpener - 1]['content'] === ' ';
         if ($isOneSpace && !isset(Tokens::COMMENT_TOKENS[$tokens[$previous]['code']])) {
             return;
         }
@@ -652,18 +652,18 @@ class PropertyHooksSniff implements Sniff
             return;
         }
 
-        $last = $phpcsFile->findPrevious(T_WHITESPACE, ($bodyCloser - 1), $bodyOpener, true);
+        $last = $phpcsFile->findPrevious(T_WHITESPACE, $bodyCloser - 1, $bodyOpener, true);
         if ($last === false || $last === $bodyOpener) {
             return;
         }
 
-        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($bodyOpener + 1), $bodyCloser, true);
+        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $bodyOpener + 1, $bodyCloser, true);
         if ($first !== false && $tokens[$first]['line'] === $tokens[$bodyOpener]['line']) {
             $error = 'The body of a property hook must start on the line after its opening brace';
-            $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($bodyOpener + 1), $first) === false;
+            $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $bodyOpener + 1, $first) === false;
             $code = self::CODE_HOOK_BODY_NOT_ON_NEW_LINE;
             if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $first, $code)) {
-                $indent = str_repeat(' ', ($hookIndent + $this->indent));
+                $indent = str_repeat(' ', $hookIndent + $this->indent);
                 FixerHelper::replaceBetween($phpcsFile, $bodyOpener, $first, "{$phpcsFile->eolChar}{$indent}");
             }
         }
@@ -729,12 +729,12 @@ class PropertyHooksSniff implements Sniff
             return;
         }
 
-        $setText = $phpcsFile->getTokensAsString($setHook['start'], ($setHook['end'] - $setHook['start'] + 1));
-        $getText = $phpcsFile->getTokensAsString($getHook['start'], ($getHook['end'] - $getHook['start'] + 1));
+        $setText = $phpcsFile->getTokensAsString($setHook['start'], $setHook['end'] - $setHook['start'] + 1);
+        $getText = $phpcsFile->getTokensAsString($getHook['start'], $getHook['end'] - $getHook['start'] + 1);
         $phpcsFile->fixer->beginChangeset();
         foreach ([[$setHook, $getText], [$getHook, $setText]] as [$hook, $text]) {
             $phpcsFile->fixer->replaceToken($hook['start'], $text);
-            for ($i = ($hook['start'] + 1); $i <= $hook['end']; $i++) {
+            for ($i = $hook['start'] + 1; $i <= $hook['end']; $i++) {
                 $phpcsFile->fixer->replaceToken($i, '');
             }
         }

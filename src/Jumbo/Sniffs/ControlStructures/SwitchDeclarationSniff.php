@@ -115,7 +115,7 @@ class SwitchDeclarationSniff implements Sniff
         // shares its closer with the next case are measured the same way.
         $cases = self::findCases($phpcsFile, $stackPtr, $closer);
         foreach ($cases as $index => $case) {
-            $this->checkLabel($phpcsFile, $case, $cases[($index + 1)] ?? $closer, isset($cases[($index + 1)]));
+            $this->checkLabel($phpcsFile, $case, $cases[$index + 1] ?? $closer, isset($cases[$index + 1]));
         }
     }
 
@@ -135,13 +135,12 @@ class SwitchDeclarationSniff implements Sniff
         self::checkKeywordCase($phpcsFile, $case, $type);
 
         if (
-            $type === 'case'
-            && ($tokens[($case + 1)]['code'] !== T_WHITESPACE || $tokens[($case + 1)]['content'] !== ' ')
+            $type === 'case' && ($tokens[$case + 1]['code'] !== T_WHITESPACE || $tokens[$case + 1]['content'] !== ' ')
         ) {
             $error = 'The `case` keyword must be followed by a single space';
             if ($phpcsFile->addFixableError($error, $case, self::CODE_SPACING_AFTER_CASE)) {
                 // Jumbo: a condition on the next line is joined to the `case` in one pass, unless a comment is first.
-                $next = (int) $phpcsFile->findNext(T_WHITESPACE, ($case + 1), null, true);
+                $next = (int) $phpcsFile->findNext(T_WHITESPACE, $case + 1, null, true);
                 $isComment = isset(Tokens::COMMENT_TOKENS[$tokens[$next]['code']]);
                 $phpcsFile->fixer->beginChangeset();
                 for ($i = $case + 1; $i < ($isComment ? $case + 2 : $next); $i++) {
@@ -270,7 +269,7 @@ class SwitchDeclarationSniff implements Sniff
             return null;
         }
 
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($opener - 1), $case, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, $case, true);
 
         return $previous !== false && $tokens[$previous]['code'] === T_COLON ? $previous : null;
     }
@@ -302,7 +301,7 @@ class SwitchDeclarationSniff implements Sniff
             return;
         }
 
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($opener - 1), null, true);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $opener - 1, null, true);
         if ($previous !== false) {
             $phpcsFile->fixer->addContent($previous, ':');
         }
@@ -321,14 +320,14 @@ class SwitchDeclarationSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $codeSuffix = ucfirst($type);
-        if ($tokens[($colon - 1)]['code'] === T_WHITESPACE) {
+        if ($tokens[$colon - 1]['code'] === T_WHITESPACE) {
             $error = 'There must be no space before the colon in a %s statement';
             if ($phpcsFile->addFixableError($error, $case, "SpaceBeforeColon{$codeSuffix}", [$type])) {
-                $phpcsFile->fixer->replaceToken(($colon - 1), '');
+                $phpcsFile->fixer->replaceToken($colon - 1, '');
             }
         }
 
-        for ($next = ($colon + 1); $next < $end; $next++) {
+        for ($next = $colon + 1; $next < $end; $next++) {
             $code = $tokens[$next]['code'];
             $isCommentOnLaterLine
                 = isset(Tokens::COMMENT_TOKENS[$code]) && $tokens[$next]['line'] !== $tokens[$colon]['line'];
@@ -347,13 +346,13 @@ class SwitchDeclarationSniff implements Sniff
         }
 
         if ($tokens[$next]['line'] === $tokens[$colon]['line']) {
-            $padding = str_repeat(' ', ($tokens[$case]['column'] - 1 + $this->indent));
+            $padding = str_repeat(' ', $tokens[$case]['column'] - 1 + $this->indent);
             $phpcsFile->fixer->addContentBefore($next, "{$phpcsFile->eolChar}{$padding}");
             return;
         }
 
         $phpcsFile->fixer->beginChangeset();
-        for ($i = ($colon + 1); $i < $next; $i++) {
+        for ($i = $colon + 1; $i < $next; $i++) {
             // Ignore trailing comments.
             if ($tokens[$i]['line'] === $tokens[$colon]['line']) {
                 continue;
@@ -401,7 +400,7 @@ class SwitchDeclarationSniff implements Sniff
             return;
         }
 
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($terminator - 1), $case, true);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $terminator - 1, $case, true);
         if ($previous !== false && $tokens[$previous]['line'] === $tokens[$terminator]['line']) {
             $error = 'Terminating statement must be on a line by itself';
             if ($phpcsFile->addFixableError($error, $terminator, self::CODE_BREAK_NOT_NEW_LINE)) {
@@ -412,7 +411,7 @@ class SwitchDeclarationSniff implements Sniff
             return;
         }
 
-        $diff = ($tokens[$case]['column'] + $this->indent - $tokens[$terminator]['column']);
+        $diff = $tokens[$case]['column'] + $this->indent - $tokens[$terminator]['column'];
         if ($diff === 0) {
             return;
         }
@@ -425,7 +424,7 @@ class SwitchDeclarationSniff implements Sniff
         if ($diff > 0) {
             $phpcsFile->fixer->addContentBefore($terminator, str_repeat(' ', $diff));
         } else {
-            $phpcsFile->fixer->substrToken(($terminator - 1), 0, $diff);
+            $phpcsFile->fixer->substrToken($terminator - 1, 0, $diff);
         }
     }
 
@@ -446,7 +445,7 @@ class SwitchDeclarationSniff implements Sniff
             return null;
         }
 
-        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($end - 1), $blockCloser, true);
+        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $end - 1, $blockCloser, true);
         if ($last === false || $tokens[$last]['code'] !== T_SEMICOLON) {
             return null;
         }
@@ -470,7 +469,7 @@ class SwitchDeclarationSniff implements Sniff
     private static function findStatementStart(File $phpcsFile, int $semicolon): int
     {
         $tokens = $phpcsFile->getTokens();
-        $start = $phpcsFile->findStartOfStatement(($semicolon - 1));
+        $start = $phpcsFile->findStartOfStatement($semicolon - 1);
         $closer = $tokens[$start]['scope_closer'] ?? null;
         $isCase = $tokens[$start]['code'] === T_CASE || $tokens[$start]['code'] === T_DEFAULT;
 
@@ -489,7 +488,7 @@ class SwitchDeclarationSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $cases = [];
-        for ($i = ($switch + 1); $i < $closer; $i++) {
+        for ($i = $switch + 1; $i < $closer; $i++) {
             $isCase = $tokens[$i]['code'] === T_CASE || $tokens[$i]['code'] === T_DEFAULT;
             $conditions = $tokens[$i]['conditions'] ?? [];
             if ($isCase && is_array($conditions) && array_key_last($conditions) === $switch) {
@@ -513,7 +512,7 @@ class SwitchDeclarationSniff implements Sniff
     private function checkStatementOnLabelLine(File $phpcsFile, int $case, int $colon): void
     {
         $tokens = $phpcsFile->getTokens();
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($colon + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $colon + 1, null, true);
         if ($next === false || $tokens[$next]['line'] !== $tokens[$colon]['line']) {
             return;
         }
@@ -521,7 +520,7 @@ class SwitchDeclarationSniff implements Sniff
         $error = 'The %s body must start on the line following the statement';
         $data = [strtolower((string) $tokens[$case]['content'])];
         if ($phpcsFile->addFixableError($error, $case, self::CODE_STATEMENT_ON_LABEL_LINE, $data)) {
-            $padding = str_repeat(' ', ($tokens[$case]['column'] - 1 + $this->indent));
+            $padding = str_repeat(' ', $tokens[$case]['column'] - 1 + $this->indent);
             $phpcsFile->fixer->addContentBefore($next, "{$phpcsFile->eolChar}{$padding}");
         }
     }
@@ -538,7 +537,7 @@ class SwitchDeclarationSniff implements Sniff
     private function checkFallThrough(File $phpcsFile, int $case, int $colon, int $next): void
     {
         $tokens = $phpcsFile->getTokens();
-        $last = $phpcsFile->findPrevious(T_WHITESPACE, ($next - 1), $case, true);
+        $last = $phpcsFile->findPrevious(T_WHITESPACE, $next - 1, $case, true);
         if ($last === false || $last === $colon || isset(Tokens::COMMENT_TOKENS[$tokens[$last]['code']])) {
             return;
         }
@@ -575,7 +574,7 @@ class SwitchDeclarationSniff implements Sniff
             return true;
         }
 
-        return $this->findNestedTerminator($phpcsFile, ($colon + 1), $end) !== false;
+        return $this->findNestedTerminator($phpcsFile, $colon + 1, $end) !== false;
     }
 
     /**
@@ -589,7 +588,7 @@ class SwitchDeclarationSniff implements Sniff
     private function checkLastCase(File $phpcsFile, int $case, int $colon, int $closer): void
     {
         $tokens = $phpcsFile->getTokens();
-        if ($phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($colon + 1), $closer, true) === false) {
+        if ($phpcsFile->findNext(Tokens::EMPTY_TOKENS, $colon + 1, $closer, true) === false) {
             return;
         }
 
@@ -599,18 +598,18 @@ class SwitchDeclarationSniff implements Sniff
 
         // The fix adds `break;` on a line of its own before the `}`, so the `}` must start its line.
         $error = 'The last case in a switch must end with a break, return or similar terminating statement';
-        $beforeCloser = $phpcsFile->findPrevious(T_WHITESPACE, ($closer - 1), null, true);
+        $beforeCloser = $phpcsFile->findPrevious(T_WHITESPACE, $closer - 1, null, true);
         $isFixable = $beforeCloser !== false && $tokens[$beforeCloser]['line'] !== $tokens[$closer]['line'];
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $case, self::CODE_MISSING_TERMINATOR)) {
             return;
         }
 
         $lineStart = $closer;
-        while ($tokens[($lineStart - 1)]['line'] === $tokens[$closer]['line']) {
+        while ($tokens[$lineStart - 1]['line'] === $tokens[$closer]['line']) {
             $lineStart--;
         }
 
-        $indent = str_repeat(' ', ($tokens[$case]['column'] - 1 + $this->indent));
+        $indent = str_repeat(' ', $tokens[$case]['column'] - 1 + $this->indent);
         $phpcsFile->fixer->addContentBefore($lineStart, "{$indent}break;{$phpcsFile->eolChar}");
     }
 
@@ -629,21 +628,21 @@ class SwitchDeclarationSniff implements Sniff
             return;
         }
 
-        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($case + 1), $colon, true);
-        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($colon - 1), $case, true);
+        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $case + 1, $colon, true);
+        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $colon - 1, $case, true);
         if ($first === false || $last === false) {
             return;
         }
 
-        $indent = str_repeat(' ', ($tokens[$case]['column'] - 1));
-        $hasTrailingComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($last + 1), $colon) !== false;
+        $indent = str_repeat(' ', $tokens[$case]['column'] - 1);
+        $hasTrailingComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $last + 1, $colon) !== false;
         $isWrapped = $tokens[$first]['code'] === T_OPEN_PARENTHESIS
             && ($tokens[$first]['parenthesis_closer'] ?? null) === $last;
         if (!$isWrapped) {
             // A condition on one line that fits after `case` isn't complex enough to be multi-line, so it isn't
             // wrapped. The line break after `case`, or before the colon, is reported and fixed as spacing.
             $isOnOneLine = $tokens[$first]['line'] === $tokens[$last]['line']
-                && $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($case + 1), $colon) === false;
+                && $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $case + 1, $colon) === false;
             $length = $tokens[$case]['column']
                 + mb_strlen("case {$phpcsFile->getTokensAsString($first, $last - $first + 1)}");
             if ($isOnOneLine && $length <= $this->maxLineLength) {
@@ -652,7 +651,7 @@ class SwitchDeclarationSniff implements Sniff
 
             // A comment between `case` and the condition would end up before the `(`, on the `case` line, so there's
             // no fix.
-            $hasLeadingComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($case + 1), $first) !== false;
+            $hasLeadingComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $case + 1, $first) !== false;
             $isFixable = !$hasLeadingComment && !$hasTrailingComment;
             $error = 'A multi-line case condition must be wrapped in parentheses';
             $code = self::CODE_MULTI_LINE_CONDITION_PARENTHESES;
@@ -670,7 +669,7 @@ class SwitchDeclarationSniff implements Sniff
         $this->checkFirstConditionLine($phpcsFile, $first, $last, $indent);
         $this->checkConditionIndent($phpcsFile, $case, $first, $last);
 
-        $beforeCloser = $phpcsFile->findPrevious(T_WHITESPACE, ($last - 1), $case, true);
+        $beforeCloser = $phpcsFile->findPrevious(T_WHITESPACE, $last - 1, $case, true);
         if ($beforeCloser === false || $tokens[$beforeCloser]['line'] !== $tokens[$last]['line']) {
             // On a line of its own, the closing parenthesis lines up with the `case`, as section 5.2's example shows.
             // Too little is left to Jumbo.WhiteSpace.ScopeIndent, which reports it, so it isn't reported twice.
@@ -715,13 +714,13 @@ class SwitchDeclarationSniff implements Sniff
     private function checkFirstConditionLine(File $phpcsFile, int $opener, int $closer, string $indent): void
     {
         $tokens = $phpcsFile->getTokens();
-        $condition = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($opener + 1), $closer, true);
+        $condition = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $opener + 1, $closer, true);
         if ($condition === false || $tokens[$condition]['line'] !== $tokens[$opener]['line']) {
             return;
         }
 
         $error = 'The first condition of a multi-line case condition must be on the line after the opening parenthesis';
-        $next = $phpcsFile->findNext(T_WHITESPACE, ($opener + 1), $closer, true);
+        $next = $phpcsFile->findNext(T_WHITESPACE, $opener + 1, $closer, true);
         $isFixable = $next === $condition;
         $code = self::CODE_MULTI_LINE_CONDITION_FIRST_LINE;
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $condition, $code)) {
@@ -746,18 +745,18 @@ class SwitchDeclarationSniff implements Sniff
     private function checkConditionIndent(File $phpcsFile, int $case, int $opener, int $closer): void
     {
         $tokens = $phpcsFile->getTokens();
-        $minimum = ($tokens[$case]['column'] - 1 + $this->indent);
+        $minimum = $tokens[$case]['column'] - 1 + $this->indent;
         $skipped = Tokens::HEREDOC_TOKENS + Tokens::STRING_TOKENS + [T_WHITESPACE => T_WHITESPACE];
-        for ($i = ($opener + 1); $i < $closer; $i++) {
-            $isLineStart = $tokens[$i]['line'] !== $tokens[($i - 1)]['line'];
+        for ($i = $opener + 1; $i < $closer; $i++) {
+            $isLineStart = $tokens[$i]['line'] !== $tokens[$i - 1]['line'];
             $code = $tokens[$i]['code'];
             if ($isLineStart && $code === T_WHITESPACE) {
-                $code = $tokens[($i + 1)]['code'];
-                if ($code === T_WHITESPACE || $tokens[($i + 1)]['line'] !== $tokens[$i]['line']) {
+                $code = $tokens[$i + 1]['code'];
+                if ($code === T_WHITESPACE || $tokens[$i + 1]['line'] !== $tokens[$i]['line']) {
                     continue;
                 }
 
-                $isIndented = $tokens[($i + 1)]['column'] - 1 >= $minimum;
+                $isIndented = $tokens[$i + 1]['column'] - 1 >= $minimum;
                 $i++;
             } elseif ($isLineStart) {
                 $isIndented = $minimum === 0;
@@ -773,8 +772,8 @@ class SwitchDeclarationSniff implements Sniff
             $fix = $phpcsFile->addFixableError($error, $i, self::CODE_MULTI_LINE_CONDITION_INDENT);
             if ($fix) {
                 $padding = str_repeat(' ', $minimum);
-                if ($tokens[($i - 1)]['code'] === T_WHITESPACE && $tokens[($i - 1)]['column'] === 1) {
-                    $phpcsFile->fixer->replaceToken(($i - 1), $padding);
+                if ($tokens[$i - 1]['code'] === T_WHITESPACE && $tokens[$i - 1]['column'] === 1) {
+                    $phpcsFile->fixer->replaceToken($i - 1, $padding);
                 } else {
                     $phpcsFile->fixer->addContentBefore($i, $padding);
                 }
@@ -821,7 +820,7 @@ class SwitchDeclarationSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
 
-        $lastToken = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($end - 1), $stackPtr, true);
+        $lastToken = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $end - 1, $stackPtr, true);
         if ($lastToken === false) {
             return false;
         }
@@ -850,7 +849,7 @@ class SwitchDeclarationSniff implements Sniff
                 return false;
             }
 
-            $prevToken = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($scopeOpener - 1), $stackPtr, true);
+            $prevToken = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $scopeOpener - 1, $stackPtr, true);
             if ($prevToken === false) {
                 return false;
             }
@@ -872,40 +871,40 @@ class SwitchDeclarationSniff implements Sniff
                     return false;
                 }
 
-                return $this->findNestedTerminator($phpcsFile, ($scopeOpener + 1), $scopeCloser);
+                return $this->findNestedTerminator($phpcsFile, $scopeOpener + 1, $scopeCloser);
             }
 
             if ($code === T_ELSEIF || $code === T_ELSE) {
                 // With a terminating statement in this block, carry on with the previous elseif or if.
-                if ($this->findNestedTerminator($phpcsFile, ($scopeOpener + 1), $scopeCloser) === false) {
+                if ($this->findNestedTerminator($phpcsFile, $scopeOpener + 1, $scopeCloser) === false) {
                     return false;
                 }
 
-                $currentCloser = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($prevToken - 1), $stackPtr, true);
+                $currentCloser = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $prevToken - 1, $stackPtr, true);
                 $hasElseBlock = $hasElseBlock || $code === T_ELSE;
             } elseif ($code === T_FINALLY) {
                 // A terminating statement in the finally block covers the whole try/catch/finally.
-                $hasTerminator = $this->findNestedTerminator($phpcsFile, ($scopeOpener + 1), $scopeCloser);
+                $hasTerminator = $this->findNestedTerminator($phpcsFile, $scopeOpener + 1, $scopeCloser);
                 if ($hasTerminator !== false) {
                     return $hasTerminator;
                 }
 
                 // Otherwise, carry on with the previous try or catch.
-                $currentCloser = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($prevToken - 1), $stackPtr, true);
+                $currentCloser = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $prevToken - 1, $stackPtr, true);
             } elseif ($code === T_TRY) {
                 // A catch without one, and no finally with one, means the try doesn't need checking.
                 if ($hasCatchWithoutTerminator) {
                     return false;
                 }
 
-                return $this->findNestedTerminator($phpcsFile, ($scopeOpener + 1), $scopeCloser);
+                return $this->findNestedTerminator($phpcsFile, $scopeOpener + 1, $scopeCloser);
             } elseif ($code === T_CATCH) {
                 // Note a catch without one, but carry on, as a finally before it may still have one.
-                if ($this->findNestedTerminator($phpcsFile, ($scopeOpener + 1), $scopeCloser) === false) {
+                if ($this->findNestedTerminator($phpcsFile, $scopeOpener + 1, $scopeCloser) === false) {
                     $hasCatchWithoutTerminator = true;
                 }
 
-                $currentCloser = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($prevToken - 1), $stackPtr, true);
+                $currentCloser = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $prevToken - 1, $stackPtr, true);
             } elseif ($code === T_SWITCH) {
                 return $this->findSwitchTerminator($phpcsFile, $prevToken);
             } else {
@@ -933,8 +932,8 @@ class SwitchDeclarationSniff implements Sniff
 
         $hasDefaultBlock = false;
         $hasTerminator = false;
-        $nextCase = self::findNextCase($phpcsFile, ($switch + 1), $endOfSwitch);
-        for (; $nextCase !== false; $nextCase = self::findNextCase($phpcsFile, ($nextCase + 1), $endOfSwitch)) {
+        $nextCase = self::findNextCase($phpcsFile, $switch + 1, $endOfSwitch);
+        for (; $nextCase !== false; $nextCase = self::findNextCase($phpcsFile, $nextCase + 1, $endOfSwitch)) {
             $hasDefaultBlock = $hasDefaultBlock || $tokens[$nextCase]['code'] === T_DEFAULT;
             $opener = $tokens[$nextCase]['scope_opener'] ?? null;
             if (!is_int($opener)) {
@@ -942,13 +941,13 @@ class SwitchDeclarationSniff implements Sniff
             }
 
             // A case with no body is skipped.
-            $nextCode = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($opener + 1), $endOfSwitch, true);
+            $nextCode = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $opener + 1, $endOfSwitch, true);
             if ($nextCode !== false && in_array($tokens[$nextCode]['code'], [T_CASE, T_DEFAULT], true)) {
                 continue;
             }
 
-            $endOfCase = self::findNextCase($phpcsFile, ($opener + 1), $endOfSwitch);
-            $hasTerminator = $this->findNestedTerminator($phpcsFile, ($opener + 1), $endOfCase ?: $endOfSwitch);
+            $endOfCase = self::findNextCase($phpcsFile, $opener + 1, $endOfSwitch);
+            $hasTerminator = $this->findNestedTerminator($phpcsFile, $opener + 1, $endOfCase ?: $endOfSwitch);
             if ($hasTerminator === false) {
                 return false;
             }

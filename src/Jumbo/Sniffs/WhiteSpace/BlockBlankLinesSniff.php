@@ -60,7 +60,7 @@ class BlockBlankLinesSniff implements Sniff
         }
 
         $owners = [T_DECLARE, T_ANON_CLASS];
-        $owner = $phpcsFile->findNext($owners, ($stackPtr + 1));
+        $owner = $phpcsFile->findNext($owners, $stackPtr + 1);
         while ($owner !== false) {
             $opener = $tokens[$owner]['scope_opener'] ?? null;
             $closer = $tokens[$owner]['scope_closer'] ?? null;
@@ -71,7 +71,7 @@ class BlockBlankLinesSniff implements Sniff
                 self::checkBlock($phpcsFile, $opener, $closer, $kind, $isDeclare);
             }
 
-            $owner = $phpcsFile->findNext($owners, ($owner + 1));
+            $owner = $phpcsFile->findNext($owners, $owner + 1);
         }
 
         return $phpcsFile->numTokens;
@@ -95,7 +95,7 @@ class BlockBlankLinesSniff implements Sniff
     ): void {
         // A comment that ends the opening brace's line is part of that line, so a blank line after it starts the block.
         $start = LayoutHelper::findTrailingComment($phpcsFile, $opener) ?? $opener;
-        $firstContent = $phpcsFile->findNext(T_WHITESPACE, ($start + 1), null, true);
+        $firstContent = $phpcsFile->findNext(T_WHITESPACE, $start + 1, null, true);
         foreach (LayoutHelper::findBlankLinesAtStartAndEnd($phpcsFile, $opener, $closer, true) as $blankLine) {
             $isAtStart = $firstContent === false || $blankLine < $firstContent;
             if (!$isAtStart && !$checkEnd) {

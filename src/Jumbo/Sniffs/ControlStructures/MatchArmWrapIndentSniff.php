@@ -76,7 +76,7 @@ class MatchArmWrapIndentSniff implements Sniff
         }
 
         foreach (MatchHelper::findArms($phpcsFile, $opener, $closer) as $arm) {
-            $value = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($arm['arrow'] + 1), $closer, true);
+            $value = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $arm['arrow'] + 1, $closer, true);
             if ($value === false) {
                 continue;
             }
@@ -100,7 +100,7 @@ class MatchArmWrapIndentSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         if (
             $tokens[$armStart]['line'] === $tokens[$value]['line']
-            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($armStart + 1), $value) !== false
+            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $armStart + 1, $value) !== false
         ) {
             return false;
         }
@@ -138,14 +138,14 @@ class MatchArmWrapIndentSniff implements Sniff
         }
 
         $phpcsFile->fixer->beginChangeset();
-        for ($i = ($armStart + 1); $i < $value; $i++) {
+        for ($i = $armStart + 1; $i < $value; $i++) {
             if ($tokens[$i]['code'] !== T_WHITESPACE) {
                 continue;
             }
 
             $phpcsFile->fixer->replaceToken($i, '');
-            if ($tokens[($i - 1)]['code'] !== T_WHITESPACE) {
-                $phpcsFile->fixer->addContent(($i - 1), ' ');
+            if ($tokens[$i - 1]['code'] !== T_WHITESPACE) {
+                $phpcsFile->fixer->addContent($i - 1, ' ');
             }
         }
 
@@ -186,7 +186,7 @@ class MatchArmWrapIndentSniff implements Sniff
     private function checkArrowStartsLine(File $phpcsFile, array $arm): void
     {
         $arrow = $arm['arrow'];
-        $before = $phpcsFile->findPrevious(T_WHITESPACE, ($arrow - 1), $arm['start'], true);
+        $before = $phpcsFile->findPrevious(T_WHITESPACE, $arrow - 1, $arm['start'], true);
         if ($before === false || $phpcsFile->findFirstOnLine(T_WHITESPACE, $arrow, true) === $arrow) {
             return;
         }
@@ -199,10 +199,10 @@ class MatchArmWrapIndentSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $firstOfArm = $phpcsFile->findFirstOnLine(T_WHITESPACE, $arm['start'], true);
         assert(is_int($firstOfArm));
-        $indent = str_repeat(' ', (($tokens[$firstOfArm]['column'] - 1) + $this->indent));
+        $indent = str_repeat(' ', ($tokens[$firstOfArm]['column'] - 1) + $this->indent);
 
         $phpcsFile->fixer->beginChangeset();
-        for ($i = ($before + 1); $i < $arrow; $i++) {
+        for ($i = $before + 1; $i < $arrow; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 
@@ -250,7 +250,7 @@ class MatchArmWrapIndentSniff implements Sniff
         if ($found === 0) {
             $phpcsFile->fixer->addContentBefore($stackPtr, str_repeat(' ', $expected));
         } else {
-            $phpcsFile->fixer->replaceToken(($stackPtr - 1), str_repeat(' ', $expected));
+            $phpcsFile->fixer->replaceToken($stackPtr - 1, str_repeat(' ', $expected));
         }
     }
 }

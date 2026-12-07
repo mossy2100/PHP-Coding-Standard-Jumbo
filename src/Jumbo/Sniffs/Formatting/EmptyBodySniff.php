@@ -70,11 +70,11 @@ class EmptyBodySniff implements Sniff
 
         $opener = $tokens[$stackPtr]['scope_opener'];
         $closer = $tokens[$stackPtr]['scope_closer'];
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($opener - 1), null, true);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $opener - 1, null, true);
         assert(is_int($previous));
 
         // Already ' {}', which may follow a block comment, as in `function () /* Why. */ {}`.
-        if ($closer === ($opener + 1) && $previous === ($opener - 2) && $tokens[($opener - 1)]['content'] === ' ') {
+        if ($closer === ($opener + 1) && $previous === ($opener - 2) && $tokens[$opener - 1]['content'] === ' ') {
             return;
         }
 
@@ -100,7 +100,7 @@ class EmptyBodySniff implements Sniff
             return;
         }
 
-        FixerHelper::replaceBetween($phpcsFile, $previous, ($closer + 1), ' {}');
+        FixerHelper::replaceBetween($phpcsFile, $previous, $closer + 1, ' {}');
     }
 
     /**

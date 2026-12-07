@@ -166,7 +166,7 @@ class MemberVisibilitySniff implements Sniff
         $find = Tokens::SCOPE_MODIFIERS + self::OTHER_MODIFIERS;
         $find += [T_VARIABLE => T_VARIABLE, T_VAR => T_VAR, T_SEMICOLON => T_SEMICOLON];
         $find[T_OPEN_CURLY_BRACKET] = T_OPEN_CURLY_BRACKET;
-        $previous = $phpcsFile->findPrevious($find, ($stackPtr - 1));
+        $previous = $phpcsFile->findPrevious($find, $stackPtr - 1);
         if ($previous === false || $tokens[$previous]['code'] === T_VARIABLE) {
             return;
         }
@@ -200,7 +200,7 @@ class MemberVisibilitySniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $modifiers = [];
-        for ($i = ($stackPtr - 1); $i > 0; $i--) {
+        for ($i = $stackPtr - 1; $i > 0; $i--) {
             $code = $tokens[$i]['code'];
             if (in_array($code, [T_OPEN_PARENTHESIS, T_COMMA, T_ATTRIBUTE_END], true)) {
                 break;
@@ -232,7 +232,7 @@ class MemberVisibilitySniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $modifiers = [];
-        for ($i = ($start - 1); $i > 0; $i--) {
+        for ($i = $start - 1; $i > 0; $i--) {
             $code = $tokens[$i]['code'];
             if (isset(self::OTHER_MODIFIERS[$code])) {
                 $modifiers[] = $i;
@@ -320,8 +320,8 @@ class MemberVisibilitySniff implements Sniff
         $phpcsFile->fixer->replaceToken($protectedPtr, 'private');
         if ($finalPtr !== null) {
             $phpcsFile->fixer->replaceToken($finalPtr, '');
-            if ($tokens[($finalPtr + 1)]['code'] === T_WHITESPACE) {
-                $phpcsFile->fixer->replaceToken(($finalPtr + 1), '');
+            if ($tokens[$finalPtr + 1]['code'] === T_WHITESPACE) {
+                $phpcsFile->fixer->replaceToken($finalPtr + 1, '');
             }
         }
 
@@ -359,11 +359,11 @@ class MemberVisibilitySniff implements Sniff
     {
         $found = $phpcsFile->findPrevious(
             [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_ATTRIBUTE_END],
-            ($functionPtr - 1),
+            $functionPtr - 1,
         );
         $start = $found === false ? null : $found;
-        $protectedPtr = $phpcsFile->findPrevious(T_PROTECTED, ($functionPtr - 1), $start);
-        $finalPtr = $phpcsFile->findPrevious(T_FINAL, ($functionPtr - 1), $start);
+        $protectedPtr = $phpcsFile->findPrevious(T_PROTECTED, $functionPtr - 1, $start);
+        $finalPtr = $phpcsFile->findPrevious(T_FINAL, $functionPtr - 1, $start);
 
         return [$protectedPtr === false ? null : $protectedPtr, $finalPtr === false ? null : $finalPtr];
     }

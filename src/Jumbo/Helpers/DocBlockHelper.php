@@ -96,7 +96,7 @@ class DocBlockHelper
             T_VAR,
             ...array_keys(Tokens::SCOPE_MODIFIERS),
         ];
-        for ($i = ($end + 1); isset($tokens[$i]); $i++) {
+        for ($i = $end + 1; isset($tokens[$i]); $i++) {
             $attributeCloser = $tokens[$i]['code'] === T_ATTRIBUTE ? ($tokens[$i]['attribute_closer'] ?? null) : null;
             if (is_int($attributeCloser)) {
                 $i = $attributeCloser;
@@ -129,10 +129,10 @@ class DocBlockHelper
      */
     public static function isFileDocBlock(File $phpcsFile, int $opener): bool
     {
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($opener - 1), null, true);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $opener - 1, null, true);
 
         return $previous !== false && $phpcsFile->getTokens()[$previous]['code'] === T_OPEN_TAG
-            && $phpcsFile->findPrevious(T_OPEN_TAG, ($previous - 1)) === false
+            && $phpcsFile->findPrevious(T_OPEN_TAG, $previous - 1) === false
             && self::findTargetKind($phpcsFile, $opener) === 'other';
     }
 
@@ -155,7 +155,7 @@ class DocBlockHelper
 
         // A property hook's body isn't a scope, so check the class's braces are the innermost ones.
         $classOpener = $tokens[(int) array_key_last($conditions)]['scope_opener'] ?? null;
-        for ($i = ($pointer - 1); is_int($classOpener) && $i > $classOpener; $i--) {
+        for ($i = $pointer - 1; is_int($classOpener) && $i > $classOpener; $i--) {
             if ($tokens[$i]['code'] === T_CLOSE_CURLY_BRACKET && isset($tokens[$i]['bracket_opener'])) {
                 $i = $tokens[$i]['bracket_opener'];
             } elseif ($tokens[$i]['code'] === T_OPEN_CURLY_BRACKET) {
@@ -193,7 +193,7 @@ class DocBlockHelper
             return null;
         }
 
-        for ($i = ($closer + 1); isset($tokens[$i]); $i++) {
+        for ($i = $closer + 1; isset($tokens[$i]); $i++) {
             $attributeCloser = $tokens[$i]['code'] === T_ATTRIBUTE ? ($tokens[$i]['attribute_closer'] ?? null) : null;
             if (is_int($attributeCloser)) {
                 $i = $attributeCloser;
@@ -221,7 +221,7 @@ class DocBlockHelper
         $conditions = $tokens[$opener]['conditions'];
         $scope = $conditions === [] ? null : $conditions[array_key_last($conditions)];
         $targets = [T_CONST, T_VARIABLE, T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_FUNCTION];
-        $target = $phpcsFile->findNext($targets, ($tokens[$opener]['comment_closer'] + 1));
+        $target = $phpcsFile->findNext($targets, $tokens[$opener]['comment_closer'] + 1);
         if ($target === false || $scope === null || !isset(Tokens::OO_SCOPE_TOKENS[$scope])) {
             return ['', false];
         }
@@ -287,7 +287,7 @@ class DocBlockHelper
     {
         $tokens = $phpcsFile->getTokens();
         $content = $tokens[$stringPtr]['content'];
-        $next = $tokens[($stringPtr + 1)] ?? null;
+        $next = $tokens[$stringPtr + 1] ?? null;
         if ($next === null || $next['code'] !== T_DOC_COMMENT_CLOSE_TAG) {
             return [$content, ''];
         }
@@ -316,7 +316,7 @@ class DocBlockHelper
             '',
             array_map(
                 static fn(array $token): string => $token[Lexer::VALUE_OFFSET],
-                array_slice($lexTokens, $start, ($end - $start + 1)),
+                array_slice($lexTokens, $start, $end - $start + 1),
             ),
         );
     }
@@ -351,14 +351,13 @@ class DocBlockHelper
     public static function isOneLineTag(File $phpcsFile, int $tag): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $next = $phpcsFile->findNext([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG, T_DOC_COMMENT_CLOSE_TAG], ($tag + 1));
+        $next = $phpcsFile->findNext([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG, T_DOC_COMMENT_CLOSE_TAG], $tag + 1);
         while ($next !== false && $tokens[$next]['line'] === $tokens[$tag]['line']) {
             if ($tokens[$next]['code'] === T_DOC_COMMENT_CLOSE_TAG) {
                 return false;
             }
 
-            $next
-                = $phpcsFile->findNext([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG, T_DOC_COMMENT_CLOSE_TAG], ($next + 1));
+            $next = $phpcsFile->findNext([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG, T_DOC_COMMENT_CLOSE_TAG], $next + 1);
         }
 
         return $next !== false && $tokens[$next]['code'] !== T_DOC_COMMENT_STRING;

@@ -94,12 +94,12 @@ class StringLiteralHelper
         rsort($offsets);
         foreach ($offsets as $offset) {
             $character = (string) mb_substr(substr($text, $offset), 0, 1);
-            $escape = self::escapeFor($character, $text[($offset + strlen($character))] ?? '');
+            $escape = self::escapeFor($character, $text[$offset + strlen($character)] ?? '');
             if ($checkBackslashes && (strspn(strrev(substr($text, 0, $offset)), '\\') % 2) === 1) {
                 $escape = "\\{$escape}";
             }
 
-            $text = substr($text, 0, $offset) . $escape . substr($text, ($offset + strlen($character)));
+            $text = substr($text, 0, $offset) . $escape . substr($text, $offset + strlen($character));
         }
 
         return $text;
@@ -139,7 +139,7 @@ class StringLiteralHelper
     {
         $prefixLength = strspn($code, 'bB');
         $prefix = substr($code, 0, $prefixLength);
-        $body = substr($code, ($prefixLength + 1), -1);
+        $body = substr($code, $prefixLength + 1, -1);
         if (!str_contains($body, "\r")) {
             return $code;
         }
@@ -171,11 +171,11 @@ class StringLiteralHelper
         // The line break before a heredoc's closing marker isn't part of its value.
         $last = count($tokens) - 1;
         $boundary = '';
-        $beforeEnd = $tokens[($last - 1)] ?? null;
+        $beforeEnd = $tokens[$last - 1] ?? null;
         if ($isHeredoc && is_array($beforeEnd) && $beforeEnd[0] === T_ENCAPSED_AND_WHITESPACE) {
             preg_match('/(\r\n|\n|\r)$/', $beforeEnd[1], $match);
             $boundary = $match[1] ?? '';
-            $tokens[($last - 1)] = [T_ENCAPSED_AND_WHITESPACE, substr($beforeEnd[1], 0, -strlen($boundary)), 0];
+            $tokens[$last - 1] = [T_ENCAPSED_AND_WHITESPACE, substr($beforeEnd[1], 0, -strlen($boundary)), 0];
         }
 
         $valueHasCarriageReturn = false;
@@ -231,7 +231,7 @@ class StringLiteralHelper
     private static function escapeCarriageReturns(string $text): string
     {
         $offsets = [];
-        for ($offset = strpos($text, "\r"); $offset !== false; $offset = strpos($text, "\r", ($offset + 1))) {
+        for ($offset = strpos($text, "\r"); $offset !== false; $offset = strpos($text, "\r", $offset + 1)) {
             $offsets[] = $offset;
         }
 

@@ -160,7 +160,7 @@ class OperatorPlacementSniff implements Sniff
                 return;
             }
 
-            $lastPtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+            $lastPtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
             assert(is_int($lastPtr));
             // A `?` and `:` with something between them are joined by Jumbo.Operators.OperatorSpacing first.
             if ($lastPtr !== ($stackPtr + 1)) {
@@ -172,7 +172,7 @@ class OperatorPlacementSniff implements Sniff
             return;
         }
 
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($lastPtr + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $lastPtr + 1, null, true);
         if (
             $next !== false && in_array($tokens[$next]['code'], [T_START_HEREDOC, T_START_NOWDOC], true)
             && (isset(Tokens::ASSIGNMENT_TOKENS[$code]) || $code === T_FN_ARROW)
@@ -195,11 +195,11 @@ class OperatorPlacementSniff implements Sniff
             return;
         }
 
-        $operator = $phpcsFile->getTokensAsString($stackPtr, ($lastPtr - $stackPtr + 1));
+        $operator = $phpcsFile->getTokensAsString($stackPtr, $lastPtr - $stackPtr + 1);
         $error = 'Operator "%s" must be at the start of the next line, not the end of this one';
 
         // A comment after the operator would be moved with it, or separated from it, so leave that to a person.
-        $afterOperator = $phpcsFile->findNext(T_WHITESPACE, ($lastPtr + 1), null, true);
+        $afterOperator = $phpcsFile->findNext(T_WHITESPACE, $lastPtr + 1, null, true);
         if ($afterOperator !== $next) {
             $phpcsFile->addError($error, $stackPtr, self::CODE_AT_END_OF_LINE, [$operator]);
             return;
@@ -210,10 +210,10 @@ class OperatorPlacementSniff implements Sniff
             return;
         }
 
-        $before = $phpcsFile->findPrevious(T_WHITESPACE, ($stackPtr - 1), null, true);
+        $before = $phpcsFile->findPrevious(T_WHITESPACE, $stackPtr - 1, null, true);
         assert(is_int($before));
         $phpcsFile->fixer->beginChangeset();
-        for ($i = ($before + 1); $i <= $lastPtr; $i++) {
+        for ($i = $before + 1; $i <= $lastPtr; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 
@@ -231,7 +231,7 @@ class OperatorPlacementSniff implements Sniff
     private function checkIndent(File $phpcsFile, int $stackPtr, int $lastPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        $prev = $phpcsFile->findPrevious(T_WHITESPACE, ($stackPtr - 1), null, true);
+        $prev = $phpcsFile->findPrevious(T_WHITESPACE, $stackPtr - 1, null, true);
         if ($prev === false || $tokens[$prev]['line'] === $tokens[$stackPtr]['line']) {
             return;
         }
@@ -239,7 +239,7 @@ class OperatorPlacementSniff implements Sniff
         $openers = array_values(array_filter(array_keys($tokens[$stackPtr]['nested_parenthesis'] ?? []), is_int(...)));
         foreach ($openers as $opener) {
             // A multi-line case condition's parentheses have no owner, and its indent isn't checked.
-            $beforeOpener = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($opener - 1), null, true);
+            $beforeOpener = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true);
             if ($beforeOpener !== false && $tokens[$beforeOpener]['code'] === T_CASE) {
                 return;
             }
@@ -253,7 +253,7 @@ class OperatorPlacementSniff implements Sniff
         }
 
         $boundary = self::findExpressionBoundary($phpcsFile, $stackPtr);
-        $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($boundary + 1), null, true);
+        $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $boundary + 1, null, true);
         if ($start === false) {
             return;
         }
@@ -293,7 +293,7 @@ class OperatorPlacementSniff implements Sniff
     private static function findArrowFunction(File $phpcsFile, int $stackPtr, int $boundary): ?int
     {
         $tokens = $phpcsFile->getTokens();
-        for ($i = ($stackPtr - 1); $i > $boundary; $i--) {
+        for ($i = $stackPtr - 1; $i > $boundary; $i--) {
             $closer = $tokens[$i]['scope_closer'] ?? null;
             if ($tokens[$i]['code'] === T_FN && is_int($closer) && $closer >= $stackPtr) {
                 return $i;
@@ -365,7 +365,7 @@ class OperatorPlacementSniff implements Sniff
             $i = (TokenHelper::findOpener($tokens[$i]) ?? $i) - 1;
         }
 
-        $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($i + 1), $stackPtr, true);
+        $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $i + 1, $stackPtr, true);
 
         return $start === false ? $stackPtr : $start;
     }
@@ -388,7 +388,7 @@ class OperatorPlacementSniff implements Sniff
         int $expected,
         int $found,
     ): void {
-        $operator = $phpcsFile->getTokensAsString($stackPtr, ($lastPtr - $stackPtr + 1));
+        $operator = $phpcsFile->getTokensAsString($stackPtr, $lastPtr - $stackPtr + 1);
         $data = [$operator, $expected, $found];
         FixerHelper::reportIndent($phpcsFile, $stackPtr, $expected, $error, self::CODE_INDENT, $data);
     }
@@ -406,7 +406,7 @@ class OperatorPlacementSniff implements Sniff
     private static function findExpressionBoundary(File $phpcsFile, int $stackPtr): int
     {
         $tokens = $phpcsFile->getTokens();
-        for ($i = ($stackPtr - 1); $i >= 0; $i--) {
+        for ($i = $stackPtr - 1; $i >= 0; $i--) {
             $code = $tokens[$i]['code'];
             if ($code === T_CLOSE_PARENTHESIS && isset($tokens[$i]['parenthesis_opener'])) {
                 $i = $tokens[$i]['parenthesis_opener'];
@@ -437,7 +437,7 @@ class OperatorPlacementSniff implements Sniff
             // The comma after the last of a `match` arm's split conditions, before its `=>`, is inside the arm, so the
             // arm's value still belongs to the line its last condition is on.
             if ($code === T_COMMA) {
-                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($i + 1), null, true);
+                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $i + 1, null, true);
                 if ($next !== false && $tokens[$next]['code'] === T_MATCH_ARROW) {
                     continue;
                 }
@@ -537,8 +537,8 @@ class OperatorPlacementSniff implements Sniff
         $phpcsFile->fixer->beginChangeset();
         foreach ($operators as $operator) {
             // A new line and the indentation before the operator, and one space after it.
-            $before = $phpcsFile->findPrevious(T_WHITESPACE, ($operator - 1), null, true);
-            $after = $phpcsFile->findNext(T_WHITESPACE, ($operator + 1), null, true);
+            $before = $phpcsFile->findPrevious(T_WHITESPACE, $operator - 1, null, true);
+            $after = $phpcsFile->findNext(T_WHITESPACE, $operator + 1, null, true);
             assert(is_int($before) && is_int($after));
             FixerHelper::blankBetween($phpcsFile, $before, $operator);
 
@@ -583,8 +583,8 @@ class OperatorPlacementSniff implements Sniff
     private static function isSplitAtOperator(File $phpcsFile, int $operator): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($operator - 1), null, true);
-        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($operator + 1), null, true);
+        $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $operator - 1, null, true);
+        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $operator + 1, null, true);
 
         return ($before !== false && $tokens[$before]['line'] !== $tokens[$operator]['line'])
             || ($after !== false && $tokens[$after]['line'] !== $tokens[$operator]['line']);
@@ -616,7 +616,7 @@ class OperatorPlacementSniff implements Sniff
 
         // A ternary nested in another's branch starts after the enclosing ternary's `?` or `:`.
         $closers = [T_CLOSE_PARENTHESIS, T_CLOSE_SQUARE_BRACKET, T_CLOSE_SHORT_ARRAY];
-        for ($i = ($inlineThenPointer - 1); $i >= $startPointer; $i--) {
+        for ($i = $inlineThenPointer - 1; $i >= $startPointer; $i--) {
             // Brackets before the `?` are part of the condition, whatever's inside them.
             $code = $tokens[$i]['code'];
             $isDynamicName = $code === T_CLOSE_CURLY_BRACKET && !isset($tokens[$i]['scope_condition']);
@@ -631,7 +631,7 @@ class OperatorPlacementSniff implements Sniff
             $isTernary = isset(Collections::ternaryOperators()[$code]);
             $isEnclosingTernary = $isTernary && !Operators::isShortTernary($phpcsFile, $i);
             if ($isEnclosingTernary || in_array($code, $boundaries, true)) {
-                $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($i + 1), $inlineThenPointer, true);
+                $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $i + 1, $inlineThenPointer, true);
 
                 return $first === false ? $startPointer : $first;
             }
@@ -653,7 +653,7 @@ class OperatorPlacementSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $depth = 0;
-        for ($i = ($inlineThenPointer + 1); $i < $phpcsFile->numTokens; $i++) {
+        for ($i = $inlineThenPointer + 1; $i < $phpcsFile->numTokens; $i++) {
             $code = $tokens[$i]['code'];
             if ($code === T_SEMICOLON || in_array($code, [T_CLOSE_PARENTHESIS, T_CLOSE_SQUARE_BRACKET], true)) {
                 return null;
@@ -709,7 +709,7 @@ class OperatorPlacementSniff implements Sniff
     private static function hasOperandOnLine(File $phpcsFile, int $operator): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($operator + 1), null, true);
+        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $operator + 1, null, true);
 
         return $after !== false && $tokens[$after]['line'] === $tokens[$operator]['line'];
     }
@@ -725,8 +725,8 @@ class OperatorPlacementSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         foreach ($operators as $operator) {
-            $before = $phpcsFile->findPrevious(T_WHITESPACE, ($operator - 1), null, true);
-            $after = $phpcsFile->findNext(T_WHITESPACE, ($operator + 1), null, true);
+            $before = $phpcsFile->findPrevious(T_WHITESPACE, $operator - 1, null, true);
+            $after = $phpcsFile->findNext(T_WHITESPACE, $operator + 1, null, true);
             foreach ([$before, $after] as $pointer) {
                 if ($pointer !== false && isset(Tokens::COMMENT_TOKENS[$tokens[$pointer]['code']])) {
                     return true;

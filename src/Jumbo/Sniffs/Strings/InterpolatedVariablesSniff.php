@@ -108,14 +108,14 @@ class InterpolatedVariablesSniff implements Sniff
         $bodyCode = $isHeredoc ? T_HEREDOC : T_DOUBLE_QUOTED_STRING;
 
         // A string over several lines is several tokens, which are checked together, from the first.
-        if (!$isHeredoc && ($tokens[($stackPtr - 1)]['code'] ?? null) === T_DOUBLE_QUOTED_STRING) {
+        if (!$isHeredoc && ($tokens[$stackPtr - 1]['code'] ?? null) === T_DOUBLE_QUOTED_STRING) {
             return;
         }
 
         $first = $isHeredoc ? $stackPtr + 1 : $stackPtr;
         $last = $first - 1;
         $body = '';
-        while (($tokens[($last + 1)]['code'] ?? null) === $bodyCode) {
+        while (($tokens[$last + 1]['code'] ?? null) === $bodyCode) {
             $last++;
             $body .= $tokens[$last]['content'];
         }
@@ -196,7 +196,7 @@ class InterpolatedVariablesSniff implements Sniff
             return false;
         }
 
-        $fixed = substr($code, strlen($prefix), (strlen($code) - strlen($prefix) - strlen($suffix)));
+        $fixed = substr($code, strlen($prefix), strlen($code) - strlen($prefix) - strlen($suffix));
         self::replace($phpcsFile, $first, $last, $fixed);
 
         return true;
@@ -215,7 +215,7 @@ class InterpolatedVariablesSniff implements Sniff
         $inner = [];
         $depth = 1;
         $count = count($parts);
-        for ($i = ($index + 1); $i < $count; $i++) {
+        for ($i = $index + 1; $i < $count; $i++) {
             $part = $parts[$i];
             $text = is_array($part) ? $part[1] : $part;
             $isOpener = $text === '{'
@@ -252,7 +252,7 @@ class InterpolatedVariablesSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $isHeredoc = $tokens[$stackPtr]['code'] === T_START_HEREDOC;
-        $closer = $isHeredoc ? $tokens[($last + 1)]['content'] ?? '' : '';
+        $closer = $isHeredoc ? $tokens[$last + 1]['content'] ?? '' : '';
         $prefix = '<?php ' . ($isHeredoc ? $tokens[$stackPtr]['content'] : '');
         $suffix = $isHeredoc ? "{$closer};" : '';
 
@@ -276,7 +276,7 @@ class InterpolatedVariablesSniff implements Sniff
             return;
         }
 
-        $fixed = substr($fixed, strlen($prefix), (strlen($fixed) - strlen($prefix) - strlen($suffix)));
+        $fixed = substr($fixed, strlen($prefix), strlen($fixed) - strlen($prefix) - strlen($suffix));
         $fix = false;
         foreach ($variables as $variable) {
             $fix = $phpcsFile->addFixableError(
@@ -304,7 +304,7 @@ class InterpolatedVariablesSniff implements Sniff
     {
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($first, $content);
-        for ($i = ($first + 1); $i <= $last; $i++) {
+        for ($i = $first + 1; $i <= $last; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 
@@ -366,8 +366,8 @@ class InterpolatedVariablesSniff implements Sniff
     private static function isConvertedToString(File $phpcsFile, int $first, int $last): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $previous = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($first - 1), null, true);
-        $next = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($last + 1), null, true);
+        $previous = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $first - 1, null, true);
+        $next = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $last + 1, null, true);
         $previousCode = $tokens[$previous]['code'];
         $nextCode = $tokens[$next]['code'];
 
@@ -396,7 +396,7 @@ class InterpolatedVariablesSniff implements Sniff
     private static function isEchoArgument(File $phpcsFile, int $stackPtr): bool
     {
         $tokens = $phpcsFile->getTokens();
-        for ($i = ($stackPtr - 1); $i >= 0; $i--) {
+        for ($i = $stackPtr - 1; $i >= 0; $i--) {
             $code = $tokens[$i]['code'];
             if (in_array($code, [T_ECHO, T_OPEN_TAG_WITH_ECHO], true)) {
                 return true;
@@ -472,12 +472,12 @@ class InterpolatedVariablesSniff implements Sniff
     private static function readVariable(array $parts, int $index): array
     {
         $written = $parts[$index][1];
-        $next = $parts[($index + 1)] ?? null;
+        $next = $parts[$index + 1] ?? null;
         if (is_array($next) && in_array($next[0], [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR], true)) {
-            $name = is_array($parts[($index + 2)] ?? null) ? $parts[($index + 2)][1] : '';
+            $name = is_array($parts[$index + 2] ?? null) ? $parts[$index + 2][1] : '';
             $written .= "{$next[1]}{$name}";
 
-            return [$written, $written, ($index + 2)];
+            return [$written, $written, $index + 2];
         }
 
         if ($next !== '[') {
@@ -485,7 +485,7 @@ class InterpolatedVariablesSniff implements Sniff
         }
 
         $key = '';
-        for ($i = ($index + 2); isset($parts[$i]) && $parts[$i] !== ']'; $i++) {
+        for ($i = $index + 2; isset($parts[$i]) && $parts[$i] !== ']'; $i++) {
             $key .= is_array($parts[$i]) ? $parts[$i][1] : $parts[$i];
         }
 

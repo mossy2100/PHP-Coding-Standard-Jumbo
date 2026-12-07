@@ -93,7 +93,7 @@ class UnaryOperatorSpacingSniff implements Sniff
     public function process(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        if (($tokens[($stackPtr + 1)]['code'] ?? null) !== T_WHITESPACE) {
+        if (($tokens[$stackPtr + 1]['code'] ?? null) !== T_WHITESPACE) {
             return;
         }
 
@@ -102,7 +102,7 @@ class UnaryOperatorSpacingSniff implements Sniff
             return;
         }
 
-        $operand = $phpcsFile->findNext(T_WHITESPACE, ($stackPtr + 1), null, true);
+        $operand = $phpcsFile->findNext(T_WHITESPACE, $stackPtr + 1, null, true);
         if ($operand !== false && self::wouldJoin($tokens[$stackPtr]['code'], $tokens[$operand]['code'])) {
             return;
         }

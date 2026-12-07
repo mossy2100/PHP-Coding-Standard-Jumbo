@@ -60,7 +60,7 @@ class EmptyBodyHelper
 
         // The alternative syntax, as in `if ($a):`, has no braces.
         return $tokens[$opener]['code'] === T_OPEN_CURLY_BRACKET
-            && $phpcsFile->findNext(T_WHITESPACE, ($opener + 1), $closer, true) === false;
+            && $phpcsFile->findNext(T_WHITESPACE, $opener + 1, $closer, true) === false;
     }
 
     /**
@@ -81,7 +81,7 @@ class EmptyBodyHelper
         $tokens = $phpcsFile->getTokens();
         $opener = $tokens[$ownerPtr]['scope_opener'];
         $closer = $tokens[$ownerPtr]['scope_closer'];
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($opener - 1), null, true);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $opener - 1, null, true);
 
         return $previous !== false && $tokens[$previous]['line'] === $tokens[$opener]['line']
             && $tokens[$opener]['line'] === $tokens[$closer]['line'];

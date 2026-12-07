@@ -194,7 +194,7 @@ class FunctionSignatureLayoutSniff implements Sniff
     {
         $closer = (int) $phpcsFile->getTokens()[$opener]['parenthesis_closer'];
 
-        return mb_strlen(trim($phpcsFile->getTokensAsString(($opener + 1), ($closer - $opener - 1))));
+        return mb_strlen(trim($phpcsFile->getTokensAsString($opener + 1, $closer - $opener - 1)));
     }
 
     /**
@@ -247,7 +247,7 @@ class FunctionSignatureLayoutSniff implements Sniff
         $start = $opener + 1;
         for ($i = $start; $i <= $closer; $i++) {
             if ($i === $closer || $tokens[$i]['code'] === T_COMMA) {
-                $item = trim($phpcsFile->getTokensAsString($start, ($i - $start)));
+                $item = trim($phpcsFile->getTokensAsString($start, $i - $start));
                 if ($item !== '') {
                     $items[] = $item;
                 }
@@ -299,7 +299,7 @@ class FunctionSignatureLayoutSniff implements Sniff
     private static function replaceSignature(File $phpcsFile, int $opener, int $end, string $text): void
     {
         $phpcsFile->fixer->replaceToken($opener, $text);
-        for ($i = ($opener + 1); $i <= $end; $i++) {
+        for ($i = $opener + 1; $i <= $end; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
     }
@@ -319,13 +319,13 @@ class FunctionSignatureLayoutSniff implements Sniff
         if (
             $tokens[$stackPtr]['code'] !== T_FUNCTION || !is_int($brace)
             || $tokens[$brace]['line'] === $tokens[$end]['line']
-            || $phpcsFile->findNext(T_WHITESPACE, ($end + 1), $brace, true) !== false
+            || $phpcsFile->findNext(T_WHITESPACE, $end + 1, $brace, true) !== false
         ) {
             return;
         }
 
-        $phpcsFile->fixer->replaceToken(($end + 1), ' ');
-        for ($i = ($end + 2); $i < $brace; $i++) {
+        $phpcsFile->fixer->replaceToken($end + 1, ' ');
+        for ($i = $end + 2; $i < $brace; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
     }

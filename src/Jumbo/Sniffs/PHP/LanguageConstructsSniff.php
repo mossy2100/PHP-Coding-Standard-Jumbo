@@ -94,8 +94,8 @@ class LanguageConstructsSniff implements Sniff
      */
     private static function processPrint(File $phpcsFile, int $stackPtr): void
     {
-        $end = $phpcsFile->findNext([T_SEMICOLON, T_CLOSE_TAG], ($stackPtr + 1));
-        $last = $end === false ? false : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($end - 1), null, true);
+        $end = $phpcsFile->findNext([T_SEMICOLON, T_CLOSE_TAG], $stackPtr + 1);
+        $last = $end === false ? false : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $end - 1, null, true);
         if ($last === false || !FunctionCallHelper::isStatement($phpcsFile, $stackPtr, $last)) {
             return;
         }
@@ -117,19 +117,18 @@ class LanguageConstructsSniff implements Sniff
     private static function processIssets(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         if ($previous !== false && !self::isLooseNeighbour($phpcsFile, $previous)) {
             return;
         }
 
         // A call after `&&` that joins with the one before it is reported with that one.
         $before
-            = $previous === false ? false : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($previous - 1), null, true);
+            = $previous === false ? false : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $previous - 1, null, true);
         if ($before !== false && $tokens[$previous]['code'] === T_BOOLEAN_AND) {
             $earlier = self::findCallBefore($phpcsFile, $before, T_ISSET);
-            $beforeEarlier = $earlier === null
-                ? false
-                : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($earlier - 1), null, true);
+            $beforeEarlier
+                = $earlier === null ? false : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $earlier - 1, null, true);
             $isEarlierJoined = $beforeEarlier === false || self::isLooseNeighbour($phpcsFile, $beforeEarlier);
             if ($earlier !== null && $isEarlierJoined) {
                 return;
@@ -144,7 +143,7 @@ class LanguageConstructsSniff implements Sniff
         }
 
         $lastCloser = FunctionCallHelper::closer($phpcsFile, end($chain));
-        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($lastCloser + 1), null, true);
+        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $lastCloser + 1, null, true);
         if ($after === false || !self::isLooseNeighbour($phpcsFile, $after)) {
             array_pop($chain);
         }
@@ -171,8 +170,8 @@ class LanguageConstructsSniff implements Sniff
 
         // A statement straight after another is reported with that one.
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($stackPtr - 1), null, true);
-        $before = $previous === false ? false : $phpcsFile->findPrevious(T_WHITESPACE, ($previous - 1), null, true);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $stackPtr - 1, null, true);
+        $before = $previous === false ? false : $phpcsFile->findPrevious(T_WHITESPACE, $previous - 1, null, true);
         if ($before !== false && $tokens[$previous]['code'] === T_SEMICOLON) {
             $earlier = self::findCallBefore($phpcsFile, $before, T_UNSET);
             if ($earlier !== null && self::isUnsetStatement($phpcsFile, $earlier)) {
@@ -184,11 +183,11 @@ class LanguageConstructsSniff implements Sniff
         while (true) {
             $semicolon = $phpcsFile->findNext(
                 T_WHITESPACE,
-                (FunctionCallHelper::closer($phpcsFile, end($chain)) + 1),
+                FunctionCallHelper::closer($phpcsFile, end($chain)) + 1,
                 null,
                 true,
             );
-            $next = $semicolon === false ? false : $phpcsFile->findNext(T_WHITESPACE, ($semicolon + 1), null, true);
+            $next = $semicolon === false ? false : $phpcsFile->findNext(T_WHITESPACE, $semicolon + 1, null, true);
             if ($next === false || $tokens[$next]['code'] !== T_UNSET || !self::isUnsetStatement($phpcsFile, $next)) {
                 break;
             }
@@ -248,7 +247,7 @@ class LanguageConstructsSniff implements Sniff
             }
 
             // A trailing comma in the call before already separates the arguments.
-            $lastArgument = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($closer - 1), null, true);
+            $lastArgument = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $closer - 1, null, true);
             $hasTrailingComma = $lastArgument !== false && $tokens[$lastArgument]['code'] === T_COMMA;
             $phpcsFile->fixer->replaceToken($opener, $hasTrailingComma ? ' ' : ', ');
         }
@@ -268,7 +267,7 @@ class LanguageConstructsSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $operator = $phpcsFile->findNext(
             Tokens::EMPTY_TOKENS,
-            (FunctionCallHelper::closer($phpcsFile, $issetPtr) + 1),
+            FunctionCallHelper::closer($phpcsFile, $issetPtr) + 1,
             null,
             true,
         );
@@ -276,7 +275,7 @@ class LanguageConstructsSniff implements Sniff
             return null;
         }
 
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($operator + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $operator + 1, null, true);
 
         return $next !== false && $tokens[$next]['code'] === T_ISSET ? $next : null;
     }
@@ -297,7 +296,7 @@ class LanguageConstructsSniff implements Sniff
             return null;
         }
 
-        $name = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($opener - 1), null, true);
+        $name = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true);
 
         return $name !== false && $tokens[$name]['code'] === $keyword ? $name : null;
     }
@@ -312,7 +311,7 @@ class LanguageConstructsSniff implements Sniff
     private static function isUnsetStatement(File $phpcsFile, int $unsetPtr): bool
     {
         $closer = FunctionCallHelper::closer($phpcsFile, $unsetPtr);
-        $next = $phpcsFile->findNext(T_WHITESPACE, ($closer + 1), null, true);
+        $next = $phpcsFile->findNext(T_WHITESPACE, $closer + 1, null, true);
 
         return $next !== false && $phpcsFile->getTokens()[$next]['code'] === T_SEMICOLON
             && FunctionCallHelper::isStatement($phpcsFile, $unsetPtr, $closer);

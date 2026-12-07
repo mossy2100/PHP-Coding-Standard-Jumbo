@@ -150,7 +150,7 @@ class DocBlockSniff implements Sniff
     private function checkOneLine(File $phpcsFile, int $opener, int $closer, bool $isDeclaration): void
     {
         $tokens = $phpcsFile->getTokens();
-        $first = $phpcsFile->findNext(T_DOC_COMMENT_WHITESPACE, ($opener + 1), $closer, true);
+        $first = $phpcsFile->findNext(T_DOC_COMMENT_WHITESPACE, $opener + 1, $closer, true);
         $isStarInText = $first !== false && $tokens[$first]['code'] === T_DOC_COMMENT_STRING
             && preg_match('/^\*(?!\/)\s*/', $tokens[$first]['content']) === 1;
         $error = 'A docblock on one line has no * besides those in /** and */';
@@ -158,7 +158,7 @@ class DocBlockSniff implements Sniff
             $phpcsFile->fixer->replaceToken($first, ltrim(substr($tokens[$first]['content'], 1)));
         }
 
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             if ($tokens[$i]['code'] !== T_DOC_COMMENT_STAR) {
                 continue;
             }
@@ -213,7 +213,7 @@ class DocBlockSniff implements Sniff
     private function checkLayout(File $phpcsFile, int $opener, int $closer, bool $isStatement): void
     {
         $tokens = $phpcsFile->getTokens();
-        $last = $phpcsFile->findPrevious([T_DOC_COMMENT_WHITESPACE, T_DOC_COMMENT_STAR], ($closer - 1), $opener, true);
+        $last = $phpcsFile->findPrevious([T_DOC_COMMENT_WHITESPACE, T_DOC_COMMENT_STAR], $closer - 1, $opener, true);
         if ($last !== false && $last !== $opener && $tokens[$last]['line'] === $tokens[$closer]['line']) {
             $error = 'The */ of a docblock over several lines must be on a line of its own';
             if ($this->report($phpcsFile, $closer, $error, self::CODE_CONTENT_BEFORE_CLOSE)) {
@@ -230,7 +230,7 @@ class DocBlockSniff implements Sniff
             }
         }
 
-        $after = $phpcsFile->findNext(T_WHITESPACE, ($closer + 1), null, true);
+        $after = $phpcsFile->findNext(T_WHITESPACE, $closer + 1, null, true);
         if (
             $after !== false && $tokens[$after]['line'] === $tokens[$closer]['line']
             && $tokens[$after]['code'] !== T_COMMENT
@@ -239,12 +239,12 @@ class DocBlockSniff implements Sniff
             $phpcsFile->addError($error, $after, self::CODE_CONTENT_AFTER_CLOSE);
         }
 
-        $first = $phpcsFile->findNext([T_DOC_COMMENT_WHITESPACE, T_DOC_COMMENT_STAR], ($opener + 1), $closer, true);
+        $first = $phpcsFile->findNext([T_DOC_COMMENT_WHITESPACE, T_DOC_COMMENT_STAR], $opener + 1, $closer, true);
         if ($first !== false && $tokens[$first]['line'] > $tokens[$opener]['line'] + 1) {
             $error = 'No blank line may come straight after the /** of a docblock';
             if ($this->report($phpcsFile, $first, $error, self::CODE_BLANK_LINE_AT_START)) {
                 $phpcsFile->fixer->beginChangeset();
-                for ($i = ($opener + 1); $tokens[$i]['line'] < $tokens[$first]['line']; $i++) {
+                for ($i = $opener + 1; $tokens[$i]['line'] < $tokens[$first]['line']; $i++) {
                     if ($tokens[$i]['line'] > $tokens[$opener]['line']) {
                         $phpcsFile->fixer->replaceToken($i, '');
                     }
@@ -273,7 +273,7 @@ class DocBlockSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $content = [];
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             if (in_array($tokens[$i]['code'], [T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], true)) {
                 $content[] = $i;
             }
@@ -315,7 +315,7 @@ class DocBlockSniff implements Sniff
         $isNewParagraph = true;
         $isInTags = false;
         $isInFence = false;
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             if ($tokens[$i]['code'] !== T_DOC_COMMENT_STAR) {
                 continue;
             }
@@ -426,7 +426,7 @@ class DocBlockSniff implements Sniff
         $content = $tokens[$comment]['content'];
         $isLine = str_starts_with($content, '//');
         $isBlock = str_starts_with($content, '/*');
-        $before = $phpcsFile->findPrevious(T_WHITESPACE, ($comment - 1), null, true);
+        $before = $phpcsFile->findPrevious(T_WHITESPACE, $comment - 1, null, true);
         $isOwnLine = $before === false || $tokens[$before]['line'] < $tokens[$comment]['line'];
         $isFirst = !$isLine || $before === false
             || !self::isLineCommentAt($phpcsFile, $before, $tokens[$comment]['line'] - 1);
@@ -437,17 +437,17 @@ class DocBlockSniff implements Sniff
         // The comment's tokens: the lines of a block comment, or a run of // lines.
         $parts = [$comment];
         $end = $isBlock ? self::findBlockCommentEnd($phpcsFile, $comment) : $comment;
-        for ($i = ($comment + 1); $isBlock && $i <= $end; $i++) {
+        for ($i = $comment + 1; $isBlock && $i <= $end; $i++) {
             if ($tokens[$i]['code'] === T_COMMENT) {
                 $parts[] = $i;
             }
         }
 
-        $next = $phpcsFile->findNext(T_WHITESPACE, ($end + 1), null, true);
+        $next = $phpcsFile->findNext(T_WHITESPACE, $end + 1, null, true);
         while ($isLine && $next !== false && self::isLineCommentAt($phpcsFile, $next, $tokens[$end]['line'] + 1)) {
             $parts[] = $next;
             $end = $next;
-            $next = $phpcsFile->findNext(T_WHITESPACE, ($end + 1), null, true);
+            $next = $phpcsFile->findNext(T_WHITESPACE, $end + 1, null, true);
         }
 
         $isStraightBefore = $next !== false && $tokens[$next]['line'] === $tokens[$end]['line'] + 1
@@ -482,7 +482,7 @@ class DocBlockSniff implements Sniff
         );
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($comment, "/**\n" . implode("\n", $lines) . "\n{$indent} */\n");
-        for ($i = ($comment + 1); $i <= $end; $i++) {
+        for ($i = $comment + 1; $i <= $end; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 
@@ -516,7 +516,7 @@ class DocBlockSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $end = $comment;
         while (!str_contains($tokens[$end]['content'], '*/') && isset($tokens[$end + 1])) {
-            $end = $phpcsFile->findNext(T_COMMENT, ($end + 1)) ?: $end;
+            $end = $phpcsFile->findNext(T_COMMENT, $end + 1) ?: $end;
             if ($tokens[$end]['code'] !== T_COMMENT) {
                 break;
             }
@@ -558,7 +558,7 @@ class DocBlockSniff implements Sniff
     private function checkMultiple(File $phpcsFile, int $opener, int $closer): void
     {
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious([T_WHITESPACE, T_COMMENT], ($opener - 1), null, true);
+        $previous = $phpcsFile->findPrevious([T_WHITESPACE, T_COMMENT], $opener - 1, null, true);
         if ($previous === false || $tokens[$previous]['code'] !== T_DOC_COMMENT_CLOSE_TAG) {
             return;
         }
@@ -569,7 +569,7 @@ class DocBlockSniff implements Sniff
         }
 
         $error = 'A declaration has one docblock, so the second must be merged into the first';
-        if ($phpcsFile->findNext(T_COMMENT, ($previous + 1), $opener) !== false) {
+        if ($phpcsFile->findNext(T_COMMENT, $previous + 1, $opener) !== false) {
             $phpcsFile->addError($error, $opener, self::CODE_MULTIPLE);
 
             return;
@@ -806,7 +806,7 @@ class DocBlockSniff implements Sniff
         $firstTag = $tags[0] ?? null;
         $lastText = $firstTag === null
             ? false
-            : $phpcsFile->findPrevious([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], ($firstTag - 1), $opener);
+            : $phpcsFile->findPrevious([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], $firstTag - 1, $opener);
         if ($firstTag === null || $lastText === false || $tokens[$lastText]['code'] !== T_DOC_COMMENT_STRING) {
             return;
         }
@@ -876,8 +876,8 @@ class DocBlockSniff implements Sniff
     private function checkReflow(File $phpcsFile, int $opener, int $closer): void
     {
         $tokens = $phpcsFile->getTokens();
-        $first = $phpcsFile->findNext(T_DOC_COMMENT_WHITESPACE, ($opener + 1), $closer, true);
-        $last = $phpcsFile->findPrevious([T_DOC_COMMENT_WHITESPACE, T_DOC_COMMENT_STAR], ($closer - 1), $opener, true);
+        $first = $phpcsFile->findNext(T_DOC_COMMENT_WHITESPACE, $opener + 1, $closer, true);
+        $last = $phpcsFile->findPrevious([T_DOC_COMMENT_WHITESPACE, T_DOC_COMMENT_STAR], $closer - 1, $opener, true);
         if (
             ($first !== false && $tokens[$first]['line'] === $tokens[$opener]['line'])
             || ($last !== false && $last !== $opener && $tokens[$last]['line'] === $tokens[$closer]['line'])
@@ -1046,7 +1046,7 @@ class DocBlockSniff implements Sniff
     {
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($opener, $text);
-        for ($i = ($opener + 1); $i <= $closer; $i++) {
+        for ($i = $opener + 1; $i <= $closer; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 

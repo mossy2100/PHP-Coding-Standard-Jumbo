@@ -57,23 +57,23 @@ class OneImportPerStatementSniff implements Sniff
         }
 
         $tokens = $phpcsFile->getTokens();
-        $end = $phpcsFile->findNext([T_SEMICOLON, T_CLOSE_TAG], ($stackPtr + 1));
+        $end = $phpcsFile->findNext([T_SEMICOLON, T_CLOSE_TAG], $stackPtr + 1);
         if ($end === false) {
             return;
         }
 
-        $brace = $phpcsFile->findNext(T_OPEN_USE_GROUP, ($stackPtr + 1), $end);
+        $brace = $phpcsFile->findNext(T_OPEN_USE_GROUP, $stackPtr + 1, $end);
         if ($brace !== false) {
             $error = 'A use statement must import one name, not a compound namespace';
             $code = self::CODE_COMPOUND_NAMESPACE;
-        } elseif ($phpcsFile->findNext(T_COMMA, ($stackPtr + 1), $end) !== false) {
+        } elseif ($phpcsFile->findNext(T_COMMA, $stackPtr + 1, $end) !== false) {
             $error = 'A use statement must import one name';
             $code = self::CODE_MULTIPLE_IMPORTS;
         } else {
             return;
         }
 
-        $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($stackPtr + 1), $end) !== false;
+        $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $stackPtr + 1, $end) !== false;
         if ($hasComment || $tokens[$end]['code'] !== T_SEMICOLON) {
             $phpcsFile->addError($error, $stackPtr, $code);
             return;
@@ -100,7 +100,7 @@ class OneImportPerStatementSniff implements Sniff
         $indent = ($tokens[$lineStart]['code'] === T_WHITESPACE) ? $tokens[$lineStart]['content'] : '';
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($stackPtr, implode("{$phpcsFile->eolChar}{$indent}", $statements));
-        for ($i = ($stackPtr + 1); $i <= $end; $i++) {
+        for ($i = $stackPtr + 1; $i <= $end; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 

@@ -164,7 +164,7 @@ class DocTypeHelper
         $closer = $phpcsFile->getTokens()[$docOpener]['comment_closer'];
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($docOpener, $content);
-        for ($i = ($docOpener + 1); $i <= $closer; $i++) {
+        for ($i = $docOpener + 1; $i <= $closer; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 

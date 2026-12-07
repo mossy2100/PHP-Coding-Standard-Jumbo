@@ -61,7 +61,7 @@ class ForEachSpacingSniff implements Sniff
         // Directly in the parentheses, so the `=>` of an array or a list isn't taken for the loop's.
         $asPtr = TokenHelper::findNextAtLevel(
             $phpcsFile,
-            ($opener + 1),
+            $opener + 1,
             $closer,
             static fn(array $token): bool => $token['code'] === T_AS,
         );
@@ -74,7 +74,7 @@ class ForEachSpacingSniff implements Sniff
 
         $arrowPtr = TokenHelper::findNextAtLevel(
             $phpcsFile,
-            ($asPtr + 1),
+            $asPtr + 1,
             $closer,
             static fn(array $token): bool => $token['code'] === T_DOUBLE_ARROW,
         );

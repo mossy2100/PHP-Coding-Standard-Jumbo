@@ -63,16 +63,16 @@ class FixerHelper
         bool $reportIfComment = true,
         array $data = [],
     ): void {
-        if ($phpcsFile->getTokensAsString(($from + 1), ($to - $from - 1)) === ' ') {
+        if ($phpcsFile->getTokensAsString($from + 1, $to - $from - 1) === ' ') {
             return;
         }
 
-        $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($from + 1), $to) !== false;
+        $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $from + 1, $to) !== false;
         if ($hasComment && !$reportIfComment) {
             return;
         }
 
-        if (self::addFixableErrorIf($phpcsFile, !$hasComment, $error, ($reportPtr ?? $to), $code, $data)) {
+        if (self::addFixableErrorIf($phpcsFile, !$hasComment, $error, $reportPtr ?? $to, $code, $data)) {
             self::replaceBetween($phpcsFile, $from, $to, ' ');
         }
     }
@@ -89,7 +89,7 @@ class FixerHelper
      */
     public static function hasSingleSpaceBeside(File $phpcsFile, int $ptr, bool $isBefore): bool
     {
-        $side = $phpcsFile->getTokens()[($isBefore ? ($ptr - 1) : ($ptr + 1))] ?? null;
+        $side = $phpcsFile->getTokens()[$isBefore ? ($ptr - 1) : ($ptr + 1)] ?? null;
 
         if ($side === null || $side['code'] !== T_WHITESPACE) {
             return false;
@@ -131,7 +131,7 @@ class FixerHelper
      */
     public static function blankBetween(File $phpcsFile, int $from, int $to): void
     {
-        for ($i = ($from + 1); $i < $to; $i++) {
+        for ($i = $from + 1; $i < $to; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
     }
@@ -193,8 +193,8 @@ class FixerHelper
     public static function breakLineBefore(File $phpcsFile, int $ptr, int $spaces = 0): void
     {
         $break = $phpcsFile->eolChar . str_repeat(' ', $spaces);
-        if ($phpcsFile->getTokens()[($ptr - 1)]['code'] === T_WHITESPACE) {
-            $phpcsFile->fixer->replaceToken(($ptr - 1), $break);
+        if ($phpcsFile->getTokens()[$ptr - 1]['code'] === T_WHITESPACE) {
+            $phpcsFile->fixer->replaceToken($ptr - 1, $break);
         } else {
             $phpcsFile->fixer->addContentBefore($ptr, $break);
         }
@@ -244,7 +244,7 @@ class FixerHelper
         array $report,
         array $endReport,
     ): void {
-        $last = $phpcsFile->findPrevious(T_WHITESPACE, ($closer - 1), $opener, true);
+        $last = $phpcsFile->findPrevious(T_WHITESPACE, $closer - 1, $opener, true);
         foreach ($blankLines as $blankLine) {
             $isAtEnd = $last !== false && $last !== $opener && $blankLine > $last;
             [$error, $code] = $isAtEnd ? $endReport : $report;

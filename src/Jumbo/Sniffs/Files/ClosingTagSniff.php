@@ -88,7 +88,7 @@ class ClosingTagSniff implements Sniff
                 continue;
             }
 
-            $next = $tokens[($i + 1)]['code'] ?? null;
+            $next = $tokens[$i + 1]['code'] ?? null;
             $isJoined = $next === T_OPEN_TAG || $next === T_OPEN_TAG_WITH_ECHO;
             $error = 'A closing tag is not permitted in a file containing only PHP';
             $isFixing = $phpcsFile->addFixableError($error, $i, self::CODE_NOT_ALLOWED) || $isFixing;
@@ -102,15 +102,15 @@ class ClosingTagSniff implements Sniff
 
             if ($isJoined) {
                 $isEcho = $next === T_OPEN_TAG_WITH_ECHO;
-                $changes[($i + 1)] = $isEcho ? 'echo' . self::findSpaceAfter($phpcsFile, ($i + 1)) : '';
+                $changes[$i + 1] = $isEcho ? 'echo' . self::findSpaceAfter($phpcsFile, $i + 1) : '';
 
                 // The space after an opening tag that goes would indent the code after it, and the line break after
                 // one alone on its line would leave a blank line.
-                $after = $tokens[($i + 2)] ?? null;
+                $after = $tokens[$i + 2] ?? null;
                 if (!$isEcho && $after !== null && $after['code'] === T_WHITESPACE) {
                     $eol = $phpcsFile->eolChar;
                     $rest = str_starts_with($after['content'], $eol) ? substr($after['content'], strlen($eol)) : '';
-                    $changes[($i + 2)] = str_contains($after['content'], $eol) ? $rest : '';
+                    $changes[$i + 2] = str_contains($after['content'], $eol) ? $rest : '';
                 }
             }
         }
@@ -130,7 +130,7 @@ class ClosingTagSniff implements Sniff
     private static function checkEndOfFileWithMarkup(File $phpcsFile): void
     {
         $tokens = $phpcsFile->getTokens();
-        for ($last = ($phpcsFile->numTokens - 1); $last > 0; $last--) {
+        for ($last = $phpcsFile->numTokens - 1; $last > 0; $last--) {
             if (trim($tokens[$last]['content']) !== '') {
                 break;
             }
@@ -169,7 +169,7 @@ class ClosingTagSniff implements Sniff
             $changes[$before] = '';
         }
 
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($closeTag - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $closeTag - 1, null, true);
         if ($previous !== false && self::needsSemicolon($phpcsFile, $previous)) {
             $changes[$previous] = "{$tokens[$previous]['content']};";
         }
@@ -205,7 +205,7 @@ class ClosingTagSniff implements Sniff
      */
     private static function findSpaceAfter(File $phpcsFile, int $tagPtr): string
     {
-        $next = $phpcsFile->getTokens()[($tagPtr + 1)]['code'] ?? null;
+        $next = $phpcsFile->getTokens()[$tagPtr + 1]['code'] ?? null;
 
         return $next === T_WHITESPACE ? '' : ' ';
     }

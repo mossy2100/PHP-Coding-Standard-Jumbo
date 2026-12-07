@@ -59,19 +59,19 @@ class ControlStructureEmptyStatementSniff extends PhpCollectiveSniff
             return;
         }
 
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         if ($next === false || $tokens[$next]['code'] !== T_SEMICOLON) {
             return;
         }
 
         // A comment between `else` and the `;` would be lost, so that's left to a person.
         $error = 'Empty else statement detected: semicolon found after else. Use "else {}"';
-        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($stackPtr + 1), $next) === false;
+        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $stackPtr + 1, $next) === false;
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $next, self::CODE_EMPTY_STATEMENT)) {
             return;
         }
 
-        FixerHelper::replaceBetween($phpcsFile, $stackPtr, ($next + 1), ' {}');
+        FixerHelper::replaceBetween($phpcsFile, $stackPtr, $next + 1, ' {}');
     }
 
     /**
@@ -89,7 +89,7 @@ class ControlStructureEmptyStatementSniff extends PhpCollectiveSniff
         $tokens = $phpcsFile->getTokens();
 
         // Straight after the closing brace of a `do` loop, it ends that loop.
-        $prev = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($whilePtr - 1), null, true);
+        $prev = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $whilePtr - 1, null, true);
         $owner = $prev === false ? null : ($tokens[$prev]['scope_condition'] ?? null);
         if ($owner !== null && $tokens[$owner]['code'] === T_DO) {
             return false;
@@ -100,7 +100,7 @@ class ControlStructureEmptyStatementSniff extends PhpCollectiveSniff
         // The number of `while` tokens passed that end a `do` with no braces, each of which pairs with a `do` further
         // back.
         $pending = 0;
-        for ($i = ($whilePtr - 1); $i > 0; $i--) {
+        for ($i = $whilePtr - 1; $i > 0; $i--) {
             $code = $tokens[$i]['code'];
 
             // Skip a block at this level.

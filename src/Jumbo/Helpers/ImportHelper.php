@@ -85,12 +85,12 @@ class ImportHelper
         $useStatements = UseStatementHelper::getUseStatementsForPointer($phpcsFile, $pointer);
         if ($useStatements !== []) {
             $lastUse = $useStatements[array_key_last($useStatements)]->getPointer();
-            $place = $phpcsFile->findNext(T_SEMICOLON, ($lastUse + 1));
+            $place = $phpcsFile->findNext(T_SEMICOLON, $lastUse + 1);
         } else {
             $namespace = $phpcsFile->findPrevious(T_NAMESPACE, $pointer);
             $place = $namespace === false
                 ? false
-                : $phpcsFile->findNext([T_SEMICOLON, T_OPEN_CURLY_BRACKET], ($namespace + 1));
+                : $phpcsFile->findNext([T_SEMICOLON, T_OPEN_CURLY_BRACKET], $namespace + 1);
         }
 
         if ($place === false) {
@@ -116,7 +116,7 @@ class ImportHelper
                 return true;
             }
 
-            $declaration = $phpcsFile->findNext([T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM], ($declaration + 1));
+            $declaration = $phpcsFile->findNext([T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM], $declaration + 1);
         }
 
         return false;

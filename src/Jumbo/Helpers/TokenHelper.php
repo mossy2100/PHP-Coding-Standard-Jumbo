@@ -95,7 +95,7 @@ class TokenHelper
         $tokens = $phpcsFile->getTokens();
         $isUnowned = ($tokens[$opener]['code'] ?? null) === T_OPEN_PARENTHESIS
             && !isset($tokens[$opener]['parenthesis_owner']);
-        $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($opener - 1), null, true);
+        $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true);
         if (!$isUnowned || $before === false) {
             return false;
         }
@@ -120,7 +120,7 @@ class TokenHelper
     {
         $tokens = $phpcsFile->getTokens();
         $brace = $tokens[$closer]['bracket_opener'] ?? null;
-        $owner = is_int($brace) ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($brace - 1), null, true) : false;
+        $owner = is_int($brace) ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $brace - 1, null, true) : false;
 
         return $owner !== false && in_array($tokens[$owner]['code'], self::BEFORE_NAME_BRACE, true);
     }
@@ -207,7 +207,7 @@ class TokenHelper
     {
         $tokens = $phpcsFile->getTokens();
         $openers = [T_OPEN_PARENTHESIS, T_OPEN_SQUARE_BRACKET, T_OPEN_SHORT_ARRAY, T_OPEN_CURLY_BRACKET];
-        for ($i = ($ptr - 1); $i >= 0; $i--) {
+        for ($i = $ptr - 1; $i >= 0; $i--) {
             $code = $tokens[$i]['code'];
             if (in_array($code, $openers, true)) {
                 return $i;
@@ -239,7 +239,7 @@ class TokenHelper
     {
         $tokens = $phpcsFile->getTokens();
         $limit ??= $phpcsFile->numTokens;
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($newPtr + 1), $limit, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $newPtr + 1, $limit, true);
         if ($next === false) {
             return null;
         }
@@ -279,7 +279,7 @@ class TokenHelper
     public static function findCloneArguments(File $phpcsFile, int $clonePtr): ?array
     {
         $tokens = $phpcsFile->getTokens();
-        $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($clonePtr + 1), null, true);
+        $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $clonePtr + 1, null, true);
         if ($opener === false || $tokens[$opener]['code'] !== T_OPEN_PARENTHESIS) {
             return null;
         }
@@ -289,7 +289,7 @@ class TokenHelper
             return null;
         }
 
-        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
         if ($after !== false && in_array($tokens[$after]['code'], self::DEREFERENCE, true)) {
             return null;
         }
@@ -313,12 +313,12 @@ class TokenHelper
             return null;
         }
 
-        $ellipsis = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($opener + 1), $closer, true);
+        $ellipsis = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $opener + 1, $closer, true);
         if ($ellipsis === false || $tokens[$ellipsis]['code'] !== T_ELLIPSIS) {
             return null;
         }
 
-        return $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($ellipsis + 1), $closer, true) === false ? $ellipsis : null;
+        return $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $ellipsis + 1, $closer, true) === false ? $ellipsis : null;
     }
 
     /**
@@ -340,7 +340,7 @@ class TokenHelper
             return true;
         }
 
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
 
         return $next === false || in_array($tokens[$next]['code'], [T_CASE, T_DEFAULT, T_CLOSE_CURLY_BRACKET], true);
     }
@@ -356,7 +356,7 @@ class TokenHelper
     {
         $tokens = $phpcsFile->getTokens();
         if ($tokens[$ptr]['code'] === T_STATIC) {
-            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($ptr + 1), null, true);
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $ptr + 1, null, true);
             if ($next === false) {
                 return null;
             }
@@ -415,7 +415,7 @@ class TokenHelper
             return $closer;
         }
 
-        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($closer - 1), $fnPtr, true);
+        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $closer - 1, $fnPtr, true);
 
         return $last === false ? null : $last;
     }

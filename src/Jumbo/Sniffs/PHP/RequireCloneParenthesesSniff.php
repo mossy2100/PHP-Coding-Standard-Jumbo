@@ -59,7 +59,7 @@ class RequireCloneParenthesesSniff implements Sniff
     public function process(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
         if ($next === false) {
             return;
         }
@@ -75,8 +75,7 @@ class RequireCloneParenthesesSniff implements Sniff
 
         $error = 'Use parentheses with clone, e.g. "clone($a)", not "clone $a"';
         $end = self::findOperandEnd($phpcsFile, $next);
-        $hasComment
-            = $end !== null && $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($stackPtr + 1), ($end + 1)) !== false;
+        $hasComment = $end !== null && $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $stackPtr + 1, $end + 1) !== false;
         if ($end === null || $hasComment) {
             $phpcsFile->addWarning($error, $stackPtr, self::CODE_MISSING);
             return;
@@ -111,7 +110,7 @@ class RequireCloneParenthesesSniff implements Sniff
             . '"clone($a)->b"';
         // Only a comment between clone and the parentheses would be lost. One further on stays where it is.
         $end = self::findChainEnd($phpcsFile, $closer);
-        $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($stackPtr + 1), $opener) !== false;
+        $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $stackPtr + 1, $opener) !== false;
         if ($end === null || $hasComment) {
             $phpcsFile->addWarning($error, $stackPtr, self::CODE_PART_OF_OPERAND);
 
@@ -123,8 +122,8 @@ class RequireCloneParenthesesSniff implements Sniff
         }
 
         // A simple expression needs no parentheses of its own, so its closing one moves. Anything else keeps them.
-        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($opener + 1), null, true);
-        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($closer - 1), null, true);
+        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $opener + 1, null, true);
+        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $closer - 1, null, true);
         $isSimple = $first !== false && self::findOperandEnd($phpcsFile, $first) === $last;
 
         $phpcsFile->fixer->beginChangeset();
@@ -152,7 +151,7 @@ class RequireCloneParenthesesSniff implements Sniff
         // A variable variable starts with a `$` of its own, as in `$$a` or `${$a}`.
         $tokens = $phpcsFile->getTokens();
         if ($tokens[$start]['code'] === T_DOLLAR) {
-            $start = (int) $phpcsFile->findNext([...Tokens::EMPTY_TOKENS, T_DOLLAR], ($start + 1), null, true);
+            $start = (int) $phpcsFile->findNext([...Tokens::EMPTY_TOKENS, T_DOLLAR], $start + 1, null, true);
         }
 
         if ($tokens[$start]['code'] === T_OPEN_CURLY_BRACKET) {
@@ -179,7 +178,7 @@ class RequireCloneParenthesesSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         while ($end !== null) {
-            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($end + 1), null, true);
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $end + 1, null, true);
             if ($next === false) {
                 return $end;
             }
@@ -196,7 +195,7 @@ class RequireCloneParenthesesSniff implements Sniff
             }
 
             // A member's name may be in braces, as in `->{$name}`, or a variable variable, as in `->$$name`.
-            $member = $phpcsFile->findNext([...Tokens::EMPTY_TOKENS, T_DOLLAR], ($next + 1), null, true);
+            $member = $phpcsFile->findNext([...Tokens::EMPTY_TOKENS, T_DOLLAR], $next + 1, null, true);
             if ($member !== false && $tokens[$member]['code'] === T_OPEN_CURLY_BRACKET) {
                 $closer = TokenHelper::findCloser($tokens[$member]);
                 $end = is_int($closer) ? $closer : null;

@@ -126,7 +126,7 @@ class RequireDedicatedAssertionsSniff implements Sniff
             return;
         }
 
-        for ($i = ($opener + 1); $i < $closer; $i++) {
+        for ($i = $opener + 1; $i < $closer; $i++) {
             $name = strtolower($tokens[$i]['content']);
             if ($tokens[$i]['code'] !== T_STRING) {
                 continue;
@@ -150,9 +150,9 @@ class RequireDedicatedAssertionsSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $opener = self::findOwnCallOpener($phpcsFile, $methodPtr);
-        $value = $opener === null ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($opener + 1), null, true);
-        $comma = $value === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($value + 1), null, true);
-        $second = $comma === false ? false : $phpcsFile->findNext(T_WHITESPACE, ($comma + 1), null, true);
+        $value = $opener === null ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $opener + 1, null, true);
+        $comma = $value === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $value + 1, null, true);
+        $second = $comma === false ? false : $phpcsFile->findNext(T_WHITESPACE, $comma + 1, null, true);
 
         // The value must be the whole first argument.
         if (
@@ -166,7 +166,7 @@ class RequireDedicatedAssertionsSniff implements Sniff
         $data = [$tokens[$methodPtr]['content'], self::PRIMITIVES[$tokens[$value]['code']]];
 
         // Removing the argument would leave a comment beside it describing nothing.
-        if ($phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($opener + 1), $second) !== false) {
+        if ($phpcsFile->findNext(Tokens::COMMENT_TOKENS, $opener + 1, $second) !== false) {
             $phpcsFile->addError($error, $methodPtr, self::CODE_INVALID_ASSERT, $data);
 
             return;
@@ -200,7 +200,7 @@ class RequireDedicatedAssertionsSniff implements Sniff
             return;
         }
 
-        $check = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($opener + 1), null, true);
+        $check = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $opener + 1, null, true);
         $function = $check === false ? null : FunctionCallHelper::globalFunctionName($phpcsFile, $check);
         $assertion = $function === null ? null : (self::ASSERTIONS[$function][$isTrue ? 0 : 1] ?? null);
         if ($check === false || $assertion === null) {
@@ -210,7 +210,7 @@ class RequireDedicatedAssertionsSniff implements Sniff
         // The check must be the whole first argument.
         $checkOpener = FunctionCallHelper::opener($phpcsFile, $check);
         $checkCloser = $tokens[$checkOpener]['parenthesis_closer'];
-        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($checkCloser + 1), null, true);
+        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $checkCloser + 1, null, true);
         $arguments = FunctionCallHelper::arguments($phpcsFile, $check);
         $expected = $function === 'array_key_exists' ? 2 : 1;
         if (
@@ -246,10 +246,10 @@ class RequireDedicatedAssertionsSniff implements Sniff
     private static function findOwnCallOpener(File $phpcsFile, int $methodPtr): ?int
     {
         $tokens = $phpcsFile->getTokens();
-        $operator = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($methodPtr - 1), null, true);
+        $operator = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $methodPtr - 1, null, true);
         $object
-            = $operator === false ? false : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($operator - 1), null, true);
-        $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($methodPtr + 1), null, true);
+            = $operator === false ? false : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $operator - 1, null, true);
+        $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $methodPtr + 1, null, true);
         if (
             $operator === false || $object === false || $opener === false
             || $tokens[$opener]['code'] !== T_OPEN_PARENTHESIS

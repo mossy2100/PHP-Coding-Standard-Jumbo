@@ -208,7 +208,7 @@ class ExpressionFormatSniff implements Sniff
 
         if (in_array($code, [T_ECHO, T_PRINT, T_OPEN_TAG_WITH_ECHO], true)) {
             // An `echo` with several values is laid out as a list, from its first value.
-            $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+            $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
             $value = $code === T_ECHO && $first !== false ? ExpressionHelper::findExpression($phpcsFile, $first) : null;
             if ($value === null || $phpcsFile->getTokens()[$value[3]]['code'] !== T_COMMA) {
                 return;
@@ -339,7 +339,7 @@ class ExpressionFormatSniff implements Sniff
 
         $tokens = $phpcsFile->getTokens();
         $rest = 0;
-        for ($i = ($root->end + 1); isset($tokens[$i]) && $tokens[$i]['line'] === $tokens[$root->end]['line']; $i++) {
+        for ($i = $root->end + 1; isset($tokens[$i]) && $tokens[$i]['line'] === $tokens[$root->end]['line']; $i++) {
             $rest += mb_strlen(rtrim($tokens[$i]['content'], "\r\n"));
         }
 
@@ -367,11 +367,11 @@ class ExpressionFormatSniff implements Sniff
 
             // The blocks, then their target.
             $isLaidOut = LayoutHelper::startsLine($phpcsFile, $i);
-            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
             while ($next !== false && isset($tokens[$next]['attribute_closer'])) {
                 $isLaidOut = $isLaidOut && LayoutHelper::startsLine($phpcsFile, $next);
                 $closer = $tokens[$next]['attribute_closer'];
-                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
             }
 
             $isClosure = $next !== false && TokenHelper::findClosureKeyword($phpcsFile, $next) !== null;
@@ -414,8 +414,7 @@ class ExpressionFormatSniff implements Sniff
             return $stackPtr;
         }
 
-        $first
-            = $phpcsFile->findNext([...array_keys(Tokens::EMPTY_TOKENS), T_INLINE_ELSE], ($stackPtr + 1), null, true);
+        $first = $phpcsFile->findNext([...array_keys(Tokens::EMPTY_TOKENS), T_INLINE_ELSE], $stackPtr + 1, null, true);
 
         return $first === false ? null : $first;
     }
@@ -695,8 +694,8 @@ class ExpressionFormatSniff implements Sniff
             $innerStart < $innerEnd && ExpressionHelper::isGrouping($phpcsFile, $innerStart)
             && $tokens[$innerStart]['parenthesis_closer'] === $innerEnd
         ) {
-            $innerStart = (int) $phpcsFile->findNext(T_WHITESPACE, ($innerStart + 1), $innerEnd, true);
-            $innerEnd = (int) $phpcsFile->findPrevious(T_WHITESPACE, ($innerEnd - 1), $innerStart, true);
+            $innerStart = (int) $phpcsFile->findNext(T_WHITESPACE, $innerStart + 1, $innerEnd, true);
+            $innerEnd = (int) $phpcsFile->findPrevious(T_WHITESPACE, $innerEnd - 1, $innerStart, true);
         }
 
         $owner = $before >= 0 ? ($tokens[$before]['parenthesis_owner'] ?? null) : null;
@@ -785,13 +784,13 @@ class ExpressionFormatSniff implements Sniff
      */
     private function reportString(File $phpcsFile, int $start, int $end, string $code): void
     {
-        if ($phpcsFile->getTokensAsString($start, ($end - $start + 1)) === $code) {
+        if ($phpcsFile->getTokensAsString($start, $end - $start + 1) === $code) {
             return;
         }
 
         // A heredoc's closing marker would run into a name straight after it, as in `"..."and $b`.
         $isHeredoc = str_starts_with($code, '<<<');
-        $next = $phpcsFile->getTokens()[($end + 1)]['content'] ?? '';
+        $next = $phpcsFile->getTokens()[$end + 1]['content'] ?? '';
         if ($isHeredoc && preg_match('/^[A-Za-z0-9_\x80-\xff]/', $next) === 1) {
             $code .= ' ';
         }
@@ -808,7 +807,7 @@ class ExpressionFormatSniff implements Sniff
 
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($start, $code);
-        for ($i = ($start + 1); $i <= $end; $i++) {
+        for ($i = $start + 1; $i <= $end; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 
@@ -910,7 +909,7 @@ class ExpressionFormatSniff implements Sniff
         $end = $this->layout($phpcsFile, $first, $column, $lineIndent, $indent, 0, $inCondition, $breaks);
         $isAfterSplitGroup = $first->kind === ExpressionNode::GROUP && $end !== $column + $first->flatLength;
         foreach ($node->operators as $index => $operator) {
-            $child = $node->children[($index + 1)];
+            $child = $node->children[$index + 1];
             $childTrailing = ($index + 1) === $lastIndex ? $trailing : 0;
             $operatorLength = mb_strlen($tokens[$operator]['content']);
             $joinedEnd = $end + $operatorLength + 2 + $child->flatLength;
@@ -1078,7 +1077,7 @@ class ExpressionFormatSniff implements Sniff
      */
     private static function isEchoList(File $phpcsFile, ExpressionNode $node): bool
     {
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($node->start - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $node->start - 1, null, true);
 
         return $previous !== false && $phpcsFile->getTokens()[$previous]['code'] === T_ECHO;
     }
@@ -1117,14 +1116,14 @@ class ExpressionFormatSniff implements Sniff
             $this->callLayouts[$opener] = [null, 0];
             $child = $node->children[0];
             $childColumn = $column + $node->calleeLength() + 1;
-            $end = $this->delegateString($phpcsFile, $child, $childColumn, $argumentIndent, ($trailing + 1), true)
+            $end = $this->delegateString($phpcsFile, $child, $childColumn, $argumentIndent, $trailing + 1, true)
                 ?? $this->layout(
                     $phpcsFile,
                     $child,
                     $childColumn,
                     $lineIndent,
                     $argumentIndent,
-                    ($trailing + 1),
+                    $trailing + 1,
                     false,
                     $breaks,
                 );
@@ -1305,16 +1304,8 @@ class ExpressionFormatSniff implements Sniff
         $innerColumn = $column + ($node->flatLength - $inner->flatLength - 1);
         $innerIndent = $lineIndent + $this->indent;
 
-        return $this->layout(
-            $phpcsFile,
-            $inner,
-            $innerColumn,
-            $lineIndent,
-            $innerIndent,
-            ($trailing + 1),
-            false,
-            $breaks,
-        ) + 1;
+        return $this->layout($phpcsFile, $inner, $innerColumn, $lineIndent, $innerIndent, $trailing + 1, false, $breaks)
+            + 1;
     }
 
     /**
@@ -1495,7 +1486,7 @@ class ExpressionFormatSniff implements Sniff
         $this->delegated[$node->start] = [$node, str_replace("\n", $phpcsFile->eolChar, $code)];
         $lastNewline = strrpos($code, "\n");
 
-        return $lastNewline === false ? $column + mb_strlen($code) : mb_strlen(substr($code, ($lastNewline + 1)));
+        return $lastNewline === false ? $column + mb_strlen($code) : mb_strlen(substr($code, $lastNewline + 1));
     }
 
     /**
@@ -1515,8 +1506,8 @@ class ExpressionFormatSniff implements Sniff
 
         $tokens = $phpcsFile->getTokens();
         foreach ($node->operators as $operator) {
-            $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($operator - 1), null, true);
-            $next = $phpcsFile->findNext(T_WHITESPACE, ($operator + 1), null, true);
+            $previous = $phpcsFile->findPrevious(T_WHITESPACE, $operator - 1, null, true);
+            $next = $phpcsFile->findNext(T_WHITESPACE, $operator + 1, null, true);
             if ($previous !== false && $tokens[$previous]['line'] !== $tokens[$operator]['line']) {
                 $current[$operator] = true;
             }
@@ -1610,7 +1601,7 @@ class ExpressionFormatSniff implements Sniff
                 $before
                     = isset($breaks[$operator]) ? $phpcsFile->eolChar . str_repeat(' ', $breaks[$operator]) : $space;
                 self::setGap($phpcsFile, $node->children[$index]->end, $operator, $before);
-                self::setGap($phpcsFile, $operator, $node->children[($index + 1)]->start, $space);
+                self::setGap($phpcsFile, $operator, $node->children[$index + 1]->start, $space);
             }
         }
 
@@ -1720,7 +1711,7 @@ class ExpressionFormatSniff implements Sniff
      */
     private static function setGap(File $phpcsFile, int $from, int $to, string $content): void
     {
-        if ($phpcsFile->getTokensAsString(($from + 1), ($to - $from - 1)) !== $content) {
+        if ($phpcsFile->getTokensAsString($from + 1, $to - $from - 1) !== $content) {
             FixerHelper::setBetween($phpcsFile, $from, $to, $content);
         }
     }

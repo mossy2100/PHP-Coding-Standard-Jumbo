@@ -34,12 +34,12 @@ class FunctionSignatureHelper
         }
 
         // The `{` of a body, an arrow function's `=>`, or the `;` of a method with no body.
-        $after = $tokens[$function]['scope_opener'] ?? $phpcsFile->findNext(T_SEMICOLON, ($closer + 1));
+        $after = $tokens[$function]['scope_opener'] ?? $phpcsFile->findNext(T_SEMICOLON, $closer + 1);
         if (!is_int($after)) {
             return null;
         }
 
-        return (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($after - 1), $closer, true);
+        return (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $after - 1, $closer, true);
     }
 
     /**
@@ -57,8 +57,8 @@ class FunctionSignatureHelper
             return null;
         }
 
-        $use = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
-        $opener = $use === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($use + 1), null, true);
+        $use = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
+        $opener = $use === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $use + 1, null, true);
         if (
             $use === false || $opener === false || $tokens[$use]['code'] !== T_USE
             || !is_int($tokens[$opener]['parenthesis_closer'] ?? null)
@@ -80,7 +80,7 @@ class FunctionSignatureHelper
     {
         $closer = (int) $phpcsFile->getTokens()[$opener]['parenthesis_closer'];
 
-        return $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($opener + 1), $closer, true) !== false;
+        return $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $opener + 1, $closer, true) !== false;
     }
 
     /**

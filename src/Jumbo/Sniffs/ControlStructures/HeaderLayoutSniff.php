@@ -106,7 +106,7 @@ class HeaderLayoutSniff implements Sniff
     private function splitIfTooLong(File $phpcsFile, int $stackPtr, int $openPtr, int $closePtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        $first = $phpcsFile->findNext(T_WHITESPACE, ($openPtr + 1), $closePtr, true);
+        $first = $phpcsFile->findNext(T_WHITESPACE, $openPtr + 1, $closePtr, true);
         if ($first === false || self::lineLength($phpcsFile, $openPtr) <= $this->maxLineLength) {
             return;
         }
@@ -122,8 +122,8 @@ class HeaderLayoutSniff implements Sniff
         }
 
         $indent = LayoutHelper::lineIndent($phpcsFile, $stackPtr);
-        $innerBreak = $phpcsFile->eolChar . str_repeat(' ', ($indent + $this->indent));
-        $last = $phpcsFile->findPrevious(T_WHITESPACE, ($closePtr - 1), $openPtr, true);
+        $innerBreak = $phpcsFile->eolChar . str_repeat(' ', $indent + $this->indent);
+        $last = $phpcsFile->findPrevious(T_WHITESPACE, $closePtr - 1, $openPtr, true);
 
         $phpcsFile->fixer->beginChangeset();
         self::setGap($phpcsFile, $openPtr, $first, $innerBreak);
@@ -131,7 +131,7 @@ class HeaderLayoutSniff implements Sniff
         // A for header's expressions go on a line each.
         if ($tokens[$stackPtr]['code'] === T_FOR) {
             for ($i = $first; $i < $closePtr; $i++) {
-                $next = $phpcsFile->findNext(T_WHITESPACE, ($i + 1), $closePtr, true);
+                $next = $phpcsFile->findNext(T_WHITESPACE, $i + 1, $closePtr, true);
                 if ($tokens[$i]['code'] === T_SEMICOLON && $next !== false) {
                     self::setGap($phpcsFile, $i, $next, $innerBreak);
                 }
@@ -140,8 +140,8 @@ class HeaderLayoutSniff implements Sniff
 
         // A multi-catch's types go on a line each, each after the first starting with its `|`.
         if ($tokens[$stackPtr]['code'] === T_CATCH) {
-            for ($i = ($first + 1); $i < $closePtr; $i++) {
-                $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($i - 1), $openPtr, true);
+            for ($i = $first + 1; $i < $closePtr; $i++) {
+                $previous = $phpcsFile->findPrevious(T_WHITESPACE, $i - 1, $openPtr, true);
                 if ($tokens[$i]['content'] === '|' && $previous !== false) {
                     self::setGap($phpcsFile, $previous, $i, $innerBreak);
                 }
@@ -171,7 +171,7 @@ class HeaderLayoutSniff implements Sniff
             $text = "{$tokens[$i]['content']}{$text}";
         }
 
-        for ($i = ($ptr + 1); isset($tokens[$i]) && $tokens[$i]['line'] === $line; $i++) {
+        for ($i = $ptr + 1; isset($tokens[$i]) && $tokens[$i]['line'] === $line; $i++) {
             $text .= $tokens[$i]['content'];
         }
 
@@ -188,7 +188,7 @@ class HeaderLayoutSniff implements Sniff
      */
     private static function setGap(File $phpcsFile, int $from, int $to, string $content): void
     {
-        for ($i = ($from + 1); $i < $to; $i++) {
+        for ($i = $from + 1; $i < $to; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 

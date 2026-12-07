@@ -209,7 +209,7 @@ class SeeTagHelper
                 return true;
             }
 
-            $function = $phpcsFile->findNext(T_FUNCTION, ($function + 1));
+            $function = $phpcsFile->findNext(T_FUNCTION, $function + 1);
         }
 
         return false;
@@ -238,13 +238,13 @@ class SeeTagHelper
         $tokens = $phpcsFile->getTokens();
         $const = $phpcsFile->findNext(T_CONST, 0);
         while ($const !== false) {
-            $nameToken = $phpcsFile->findNext(T_STRING, ($const + 1));
+            $nameToken = $phpcsFile->findNext(T_STRING, $const + 1);
             $isGlobal = $tokens[$const]['conditions'] === [];
             if ($isGlobal && $nameToken !== false && $tokens[$nameToken]['content'] === $name) {
                 return true;
             }
 
-            $const = $phpcsFile->findNext(T_CONST, ($const + 1));
+            $const = $phpcsFile->findNext(T_CONST, $const + 1);
         }
 
         return false;
@@ -261,10 +261,8 @@ class SeeTagHelper
     {
         $tokens = $phpcsFile->getTokens();
         if (DocBlockHelper::findTargetKind($phpcsFile, $opener) === 'structure') {
-            $declaration = $phpcsFile->findNext(
-                [T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM],
-                ($tokens[$opener]['comment_closer'] + 1),
-            );
+            $declaration
+                = $phpcsFile->findNext([T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM], $tokens[$opener]['comment_closer'] + 1);
 
             return $declaration === false ? null : $declaration;
         }

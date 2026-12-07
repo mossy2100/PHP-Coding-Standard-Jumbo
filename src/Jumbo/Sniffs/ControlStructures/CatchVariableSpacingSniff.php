@@ -55,18 +55,18 @@ class CatchVariableSpacingSniff implements Sniff
         }
 
         // A catch with no variable (PHP 8.0) has nothing to space.
-        $variable = $phpcsFile->findPrevious(T_WHITESPACE, ($closer - 1), $opener, true);
+        $variable = $phpcsFile->findPrevious(T_WHITESPACE, $closer - 1, $opener, true);
         if ($variable === false || $tokens[$variable]['code'] !== T_VARIABLE) {
             return;
         }
 
         // Anything but whitespace before the variable is the type, or a comment, which is left alone.
-        $type = $phpcsFile->findPrevious(T_WHITESPACE, ($variable - 1), $opener, true);
+        $type = $phpcsFile->findPrevious(T_WHITESPACE, $variable - 1, $opener, true);
         if ($type === false || isset(Tokens::COMMENT_TOKENS[$tokens[$type]['code']])) {
             return;
         }
 
-        $gap = $phpcsFile->getTokensAsString(($type + 1), ($variable - $type - 1));
+        $gap = $phpcsFile->getTokensAsString($type + 1, $variable - $type - 1);
         $found = str_contains($gap, "\n") ? 'newline' : strlen($gap);
         $error = 'Expected 1 space between the type and the variable of a catch; %s found';
         $code = self::CODE_SPACE_BEFORE_VARIABLE;

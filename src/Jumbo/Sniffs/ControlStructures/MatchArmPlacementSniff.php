@@ -76,13 +76,13 @@ class MatchArmPlacementSniff implements Sniff
     private static function checkNextArm(File $phpcsFile, int $comma, int $closer): void
     {
         $tokens = $phpcsFile->getTokens();
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($comma + 1), $closer, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $comma + 1, $closer, true);
         if ($next === false || $tokens[$next]['line'] !== $tokens[$comma]['line']) {
             return;
         }
 
         $error = 'Each match arm must start on a new line';
-        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($comma + 1), $next) === false;
+        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $comma + 1, $next) === false;
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $next, self::CODE_NOT_ON_OWN_LINE)) {
             return;
         }
@@ -110,7 +110,7 @@ class MatchArmPlacementSniff implements Sniff
                 continue;
             }
 
-            $before = $phpcsFile->findPrevious(T_WHITESPACE, ($condition - 1), $arm['start'], true);
+            $before = $phpcsFile->findPrevious(T_WHITESPACE, $condition - 1, $arm['start'], true);
             if ($before === false) {
                 continue;
             }

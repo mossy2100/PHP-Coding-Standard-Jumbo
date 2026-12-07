@@ -102,7 +102,7 @@ class OperatorHelper
             return true;
         }
 
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         if ($previous === false) {
             return true;
         }
@@ -140,7 +140,7 @@ class OperatorHelper
             return false;
         }
 
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
 
         return $next !== false && in_array($tokens[$next]['code'], [T_COMMA, T_CLOSE_PARENTHESIS], true);
     }

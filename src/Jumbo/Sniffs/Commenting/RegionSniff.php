@@ -90,7 +90,7 @@ class RegionSniff implements Sniff
                 self::checkBlankLines($phpcsFile, $comment);
             }
 
-            $comment = $phpcsFile->findNext(T_COMMENT, ($comment + 1));
+            $comment = $phpcsFile->findNext(T_COMMENT, $comment + 1);
         }
 
         foreach ($open as [$region]) {
@@ -111,7 +111,7 @@ class RegionSniff implements Sniff
     private static function readMarker(File $phpcsFile, int $comment): ?array
     {
         $tokens = $phpcsFile->getTokens();
-        $before = $phpcsFile->findPrevious(T_WHITESPACE, ($comment - 1), null, true);
+        $before = $phpcsFile->findPrevious(T_WHITESPACE, $comment - 1, null, true);
         if ($before !== false && $tokens[$before]['line'] === $tokens[$comment]['line']) {
             return null;
         }
@@ -192,7 +192,7 @@ class RegionSniff implements Sniff
     private static function findEnclosingOpener(File $phpcsFile, int $position): ?int
     {
         $tokens = $phpcsFile->getTokens();
-        for ($i = ($position - 1); $i >= 0; $i--) {
+        for ($i = $position - 1; $i >= 0; $i--) {
             $closer = $tokens[$i]['bracket_closer'] ?? $tokens[$i]['parenthesis_closer'] ?? null;
             if (is_int($closer) && $closer !== $i) {
                 if ($closer > $position) {
@@ -220,13 +220,13 @@ class RegionSniff implements Sniff
     private static function checkBlankLines(File $phpcsFile, int $comment): void
     {
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($comment - 1), null, true);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $comment - 1, null, true);
         if ($previous !== false) {
             $isOpener = $tokens[$previous]['code'] === T_OPEN_CURLY_BRACKET;
             self::checkGap($phpcsFile, $comment, $previous, $comment, $isOpener ? 0 : 1);
         }
 
-        $next = $phpcsFile->findNext(T_WHITESPACE, ($comment + 1), null, true);
+        $next = $phpcsFile->findNext(T_WHITESPACE, $comment + 1, null, true);
         $isCloser = $next !== false && $tokens[$next]['code'] === T_CLOSE_CURLY_BRACKET;
         self::checkGap(
             $phpcsFile,
@@ -275,7 +275,7 @@ class RegionSniff implements Sniff
         } else {
             // Remove whole blank lines, keeping the ones expected next to the earlier token.
             $firstRemoved = $fromLine + 1 + $expected;
-            for ($i = ($earlier + 1); $i < ($later ?? $phpcsFile->numTokens); $i++) {
+            for ($i = $earlier + 1; $i < ($later ?? $phpcsFile->numTokens); $i++) {
                 if ($tokens[$i]['line'] >= $firstRemoved && $tokens[$i]['line'] < $toLine) {
                     $phpcsFile->fixer->replaceToken($i, '');
                 }
