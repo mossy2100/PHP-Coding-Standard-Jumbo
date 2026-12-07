@@ -361,6 +361,52 @@ if (is_int($caseCloser) && $caseCloser < $endOfScope && in_array($tokens[$caseCl
 
 ---
 
+## Jumbo.ControlStructures.MaskedCatch
+
+- **From:** Jumbo, new
+- **Fixable:** no
+
+Disallows a type in a `catch` that an earlier `catch` in the same `try` already catches: `Throwable`, the same class,
+or a parent class or interface of it, alone or in a union. The type never reaches the later `catch`, and when every
+type in a `catch` is masked, the `catch` can never run.
+
+Only PHP's own classes have a parent that can be known, as a sniff can't load the code that declares the rest.
+
+It isn't fixed, as the code was usually meant to run, with the catches in the wrong order, so a person decides whether
+to reorder or remove them.
+
+It replaces `SlevomatCodingStandard.Exceptions.DeadCatch`, which only finds a `catch` after one for `Throwable`.
+
+**Good:**
+
+```php
+try {
+    $this->load();
+} catch (JsonException $e) {
+    $this->log($e);
+} catch (Exception $e) {
+    $this->fail($e);
+}
+```
+
+**Bad:**
+
+```php
+try {
+    $this->load();
+} catch (Exception $e) {
+    $this->fail($e);
+} catch (JsonException $e) {
+    $this->log($e);
+}
+```
+
+**Codes:**
+
+- `MaskedType`: a type in a `catch` that an earlier `catch` already catches.
+
+---
+
 ## Jumbo.ControlStructures.MatchArmWrapIndent
 
 - **From:** Jumbo, new

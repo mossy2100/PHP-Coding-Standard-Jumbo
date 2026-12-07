@@ -45,21 +45,12 @@ class RemoveUnnecessaryCodeUnitTest extends AbstractSniffTestCase
             69 => 1,
             73 => 1,
             77 => 1,
-            // Masked catches: after Throwable, imported or not, the same class, a union's type, a subclass alone and
-            // in a union, and one type of a union.
-            90 => 1,
-            98 => 1,
-            106 => 1,
-            114 => 1,
-            122 => 1,
-            124 => 1,
-            132 => 1,
             // String conversions: in echo, two in one echo, in print, with a comment after the cast, and in <?=.
-            149 => 1,
-            150 => 2,
-            151 => 1,
-            152 => 1,
-            159 => 1,
+            82 => 1,
+            83 => 2,
+            84 => 1,
+            85 => 1,
+            92 => 1,
         ];
     }
 

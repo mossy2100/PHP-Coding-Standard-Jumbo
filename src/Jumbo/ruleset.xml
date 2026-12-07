@@ -323,10 +323,9 @@
 
     <!-- No code that does nothing: $this->, not $this?->; no b prefix on a string; no braces around a block on its
          own; no return; at the end of a function; no (string) or ->__toString() around an argument of echo, print or
-         <?=; no parentheses around a whole value, as in $x = ($a + $b); or return ($a);; and, not fixed, no type in a
-         catch that an earlier catch already catches. Replaces SlevomatCodingStandard.Exceptions.DeadCatch, which only
-         finds one after Throwable, and SlevomatCodingStandard.ControlStructures.LanguageConstructWithParentheses,
-         which only checks parentheses after a keyword, and removes them from die(). -->
+         <?=; and no parentheses around a whole value, as in $x = ($a + $b); or return ($a);. Replaces
+         SlevomatCodingStandard.ControlStructures.LanguageConstructWithParentheses, which only checks parentheses
+         after a keyword, and removes them from die(). -->
     <rule ref="Jumbo.PHP.RemoveUnnecessaryCode"/>
 
     <!-- No extract(), which creates variables from an array's keys -->
@@ -416,6 +415,10 @@
 
     <rule ref="SlevomatCodingStandard.ControlStructures.UselessIfConditionWithReturn"/>
     <rule ref="SlevomatCodingStandard.Exceptions.RequireNonCapturingCatch"/>
+
+    <!-- No type in a catch that an earlier catch already catches, which isn't fixed. Replaces
+         SlevomatCodingStandard.Exceptions.DeadCatch, which only finds one after Throwable. -->
+    <rule ref="Jumbo.ControlStructures.MaskedCatch"/>
 
     <!-- A control structure's header on one line if it fits, and split with its condition on its own line if it
          doesn't. Jumbo.Formatting.ExpressionFormat splits the condition itself. -->

@@ -12,13 +12,11 @@ use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
-use ReflectionClass;
-use SlevomatCodingStandard\Helpers\CatchHelper;
 
 /**
  * Requires code that does nothing to be removed.
  *
- * PER Coding Style 3.1 has no rules for these, so this is an extra rule. Each is fixed, but MaskedCatch:
+ * PER Coding Style 3.1 has no rules for these, so this is an extra rule. Each is fixed:
  * - NullsafeThis: `$this?->` as `$this->`, as `$this` is never null. From php-cs-fixer's
  *   `no_useless_nullsafe_operator`.
  * - BinaryString: a string without the `b` prefix, which does nothing. From Laravel Pint's `no_binary_string`.
@@ -26,12 +24,6 @@ use SlevomatCodingStandard\Helpers\CatchHelper;
  *   From Laravel Pint's `no_unneeded_braces`. Braces that wrap a whole `case` body are
  *   Jumbo.ControlStructures.SwitchDeclaration's, as CaseBodyInBraces.
  * - UnnecessaryReturn: no `return;` as a function's last statement. From Laravel Pint's `no_useless_return`.
- * - MaskedCatch: a type in a `catch` that an earlier `catch` in the same `try` already catches, so it never reaches
- *   this one: `Throwable`, the same class, or a parent class of it. Only PHP's own classes have a parent class that
- *   can be known, as a sniff can't load the code that declares the rest. When every type in the `catch` is masked, the
- *   `catch` can never run. It isn't fixed, as the code was usually meant to run, and the catches put in the wrong
- *   order: a person decides whether to reorder or remove them. It replaces SlevomatCodingStandard.Exceptions.DeadCatch,
- *   which only finds a `catch` after one for `Throwable`.
  * - UnnecessaryStringConversion: a `(string)` cast or `->__toString()` call around a whole argument of `echo`, `print`
  *   or `<?=`, which convert their arguments to strings anyway. One in a concatenation is left to
  *   Jumbo.Formatting.ExpressionFormat, as part of rewriting the string expression.
@@ -60,7 +52,6 @@ class RemoveUnnecessaryCodeSniff implements Sniff
     public const string CODE_BINARY_STRING = 'BinaryString';
     public const string CODE_UNNECESSARY_BRACES = 'UnnecessaryBraces';
     public const string CODE_UNNECESSARY_RETURN = 'UnnecessaryReturn';
-    public const string CODE_MASKED_CATCH = 'MaskedCatch';
     public const string CODE_UNNECESSARY_STRING_CONVERSION = 'UnnecessaryStringConversion';
     public const string CODE_UNNECESSARY_PARENTHESES = 'UnnecessaryParentheses';
 
@@ -146,7 +137,6 @@ class RemoveUnnecessaryCodeSniff implements Sniff
             T_START_NOWDOC,
             T_OPEN_CURLY_BRACKET,
             T_RETURN,
-            T_TRY,
             T_ECHO,
             T_PRINT,
             T_OPEN_TAG_WITH_ECHO,
@@ -166,7 +156,6 @@ class RemoveUnnecessaryCodeSniff implements Sniff
             T_NULLSAFE_OBJECT_OPERATOR => self::checkNullsafe($phpcsFile, $stackPtr),
             T_OPEN_CURLY_BRACKET => self::checkBraces($phpcsFile, $stackPtr),
             T_RETURN => self::checkReturn($phpcsFile, $stackPtr),
-            T_TRY => self::checkCatches($phpcsFile, $stackPtr),
             T_ECHO, T_PRINT, T_OPEN_TAG_WITH_ECHO => self::checkStringConversions($phpcsFile, $stackPtr),
             T_OPEN_PARENTHESIS => self::checkParentheses($phpcsFile, $stackPtr),
             default => self::checkBinaryString($phpcsFile, $stackPtr),
@@ -317,81 +306,6 @@ class RemoveUnnecessaryCodeSniff implements Sniff
         }
 
         $phpcsFile->fixer->endChangeset();
-    }
-
-    /**
-     * Report each type in a `try` statement's catches that an earlier catch already catches.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the `try` keyword.
-     */
-    private static function checkCatches(File $phpcsFile, int $stackPtr): void
-    {
-        $tokens = $phpcsFile->getTokens();
-        $closer = $tokens[$stackPtr]['scope_closer'] ?? null;
-        $caught = [];
-        while (is_int($closer)) {
-            $catch = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
-            if (
-                $catch === false || $tokens[$catch]['code'] !== T_CATCH || !isset($tokens[$catch]['parenthesis_opener'])
-            ) {
-                return;
-            }
-
-            $types = CatchHelper::findCaughtTypesInCatch($phpcsFile, $tokens[$catch]);
-            foreach ($types as $type) {
-                $line = self::findCatchingLine($type, $caught);
-                if ($line !== null) {
-                    $error = '%s is already caught by the catch on line %d, so it never reaches this one';
-                    $phpcsFile->addError($error, $catch, self::CODE_MASKED_CATCH, [ltrim($type, '\\'), $line]);
-                }
-            }
-
-            foreach ($types as $type) {
-                $caught[] = [$type, $tokens[$catch]['line']];
-            }
-
-            $closer = $tokens[$catch]['scope_closer'] ?? null;
-        }
-    }
-
-    /**
-     * Find the earlier catch that catches a type: `Throwable`, the same class, or one of PHP's own classes that's a
-     * parent class or interface of it.
-     *
-     * @param string $type The type's fully qualified name.
-     * @param list<array{string, int}> $caught Each earlier catch's types, and the line of its catch.
-     * @return ?int The line of the catch that catches it, or null if none does.
-     */
-    private static function findCatchingLine(string $type, array $caught): ?int
-    {
-        $name = strtolower(ltrim($type, '\\'));
-        foreach ($caught as [$earlier, $line]) {
-            $earlierName = strtolower(ltrim($earlier, '\\'));
-            if (
-                $earlierName === $name || $earlierName === 'throwable'
-                || (self::isBuiltIn($name) && self::isBuiltIn($earlierName) && is_subclass_of($name, $earlierName))
-            ) {
-                return $line;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Check whether a class or interface is one of PHP's own, whose parents are known without loading any code.
-     *
-     * @param string $name The name, without a leading backslash.
-     * @return bool True if it is.
-     */
-    private static function isBuiltIn(string $name): bool
-    {
-        if (!class_exists($name, false) && !interface_exists($name, false)) {
-            return false;
-        }
-
-        return new ReflectionClass($name)->isInternal();
     }
 
     /**

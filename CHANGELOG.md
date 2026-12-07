@@ -829,10 +829,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   (`NullsafeThis`), the `b` prefix on a string (`BinaryString`), braces around a block on its own
   (`UnnecessaryBraces`), `return;` at the end of a function (`UnnecessaryReturn`), and a `(string)` or
   `->__toString()` around an argument of `echo`, `print` or `<?=` (`UnnecessaryStringConversion`), all auto-fixable,
-  unless a comment is in the way. It also reports a type in a `catch` that an earlier `catch` already catches
-  (`MaskedCatch`), not fixed: after `Throwable`, the same class twice, or a subclass after one of PHP's own parent
-  classes, alone or in a union. It replaces `SlevomatCodingStandard.Exceptions.DeadCatch`, which only finds a `catch`
-  after one for `Throwable`.
+  unless a comment is in the way.
+- **No masked catch, in Jumbo (breaking).** The new `Jumbo.ControlStructures.MaskedCatch` reports a type in a `catch`
+  that an earlier `catch` already catches, as `MaskedType`, not fixed: after `Throwable`, the same class twice, or a
+  subclass after one of PHP's own parent classes, alone or in a union. It replaces
+  `SlevomatCodingStandard.Exceptions.DeadCatch`, which only finds a `catch` after one for `Throwable`.
 - **No parentheses around a whole value, in Jumbo (breaking).** `Jumbo.PHP.RemoveUnnecessaryCode` also reports grouping
   parentheses that hold a whole value, as `UnnecessaryParentheses`, and removes them: `$x = ($a + $b);`,
   `return ($a);`, `foo(($a + 1))`, `$list[($i + 1)]`, `if (($a > $b))`, and `echo('x')`, and those around an array

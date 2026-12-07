@@ -896,12 +896,11 @@ if (isset($a) && isset($b)) {
 - **From:** Jumbo, new. The first four are PHP-CS-Fixer's `no_useless_nullsafe_operator`, and Laravel Pint's
   `no_binary_string`, `no_unneeded_braces`, and `no_useless_return`. The parentheses check replaces
   `SlevomatCodingStandard.ControlStructures.LanguageConstructWithParentheses`.
-- **Fixable:** mostly: all but `MaskedCatch`, unless a comment is in the code the fix would remove
+- **Fixable:** yes, unless a comment is in the code the fix would remove
 
 Requires code that does nothing to be removed. `$this` is never null, the `b` prefix has done nothing since PHP 6 was
-dropped, braces don't make a scope in PHP, a function returns at its end anyway, an earlier `catch` takes a masked type
-first, `echo`, `print`, and `<?=` convert their arguments to strings, and parentheses around a whole value group
-nothing.
+dropped, braces don't make a scope in PHP, a function returns at its end anyway, `echo`, `print`, and `<?=` convert
+their arguments to strings, and parentheses around a whole value group nothing.
 
 - **Braces:** a block that isn't a control structure's, function's, or class's, including one inside a `case` body,
   followed by more of it. Braces that wrap a whole `case` body are
@@ -909,12 +908,6 @@ nothing.
   A block with a function or class declared in it is left alone, as the braces make the declaration conditional. The
   fix leaves the block's code indented as it was, for the indent sniff to fix.
 - **`return;`:** only the last statement of a function or closure. One that ends a branch early is left alone.
-- **A masked catch:** a type in a `catch` that an earlier `catch` in the same `try` already catches: `Throwable`, the
-  same class, or a parent class or interface of it, alone or in a union. When every type in a `catch` is masked, the
-  `catch` can never run. Only PHP's own classes have a parent that can be known, as a sniff can't load the code that
-  declares the rest. It isn't fixed, as its code was usually meant to run, with the catches in the wrong order, so a
-  person decides whether to reorder or remove them. It replaces `SlevomatCodingStandard.Exceptions.DeadCatch`, which
-  only finds a `catch` after one for `Throwable`.
 - **A string conversion:** a `(string)` cast or `->__toString()` call around a whole argument of `echo`, `print`, or
   `<?=`, as in `echo (string) $total;`. One in a concatenation is left to
   [`Jumbo.Formatting.ExpressionFormat`](../PERCS31/Formatting.md#jumboformattingexpressionformat), which drops it as
@@ -979,14 +972,6 @@ then laid out by [`Jumbo.Formatting.ExpressionFormat`](../PERCS31/Formatting.md#
 **Good:**
 
 ```php
-try {
-    $this->load();
-} catch (JsonException $e) {
-    $this->log($e);
-} catch (Exception $e) {
-    $this->fail($e);
-}
-
 $total = $price + $tax;
 $area = ($width + $margin) * $height;
 echo $total;
@@ -995,14 +980,6 @@ echo $total;
 **Bad:**
 
 ```php
-try {
-    $this->load();
-} catch (Exception $e) {
-    $this->fail($e);
-} catch (JsonException $e) {
-    $this->log($e);
-}
-
 $total = ($price + $tax);
 $next = $items[($index + 1)];
 echo($total);
@@ -1014,6 +991,5 @@ echo($total);
 - `BinaryString`: a `b` prefix on a string, as in `b'abc'`.
 - `UnnecessaryBraces`: braces around a block on its own.
 - `UnnecessaryReturn`: `return;` at the end of a function.
-- `MaskedCatch`: a type in a `catch` that an earlier `catch` already catches. Not fixed.
 - `UnnecessaryStringConversion`: a `(string)` or `->__toString()` around an argument of `echo`, `print`, or `<?=`.
 - `UnnecessaryParentheses`: grouping parentheses that hold a whole value.
