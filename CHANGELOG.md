@@ -42,14 +42,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   length as `maxLineLength`, default 120, so setting it on the standard, as in `<rule ref="Jumbo">` with
   `<property name="maxLineLength" value="100"/>`, changes it throughout. See
   [Changing the Line Length](README.md#changing-the-line-length).
-- **Attribute blocks before a closure go in parentheses, in Jumbo (breaking).** Two or more blocks after code, before a
-  closure that doesn't fit on one line, as in `$cb = #[A] #[B] static function () {`, are reported as
-  `Jumbo.Attributes.AttributeLayout.ClosureParentheses`, and fixed by putting the closure in parentheses, each block
-  and the closure on a line of its own. One that fits on one line is joined. PERCS31 has it as the
-  `parenthesiseClosure` setting, off.
-- **The indent of attribute blocks that continue a statement is checked.** In `$pure = #[A]`, the blocks after the
-  first, and the closure, must be indented once past the statement's line, as
-  `Jumbo.Attributes.AttributeLayout.ContinuationIndent`.
+- **A closure's attributes go on lines of their own (breaking).** A closure or an arrow function is a function, so PER
+  Coding Style 3.1, section 12.2, puts each of its attribute blocks "on their own line, immediately prior" to it,
+  however short it is. `Jumbo.Attributes.AttributeLayout` reports one after other code on its line, as in
+  `array_map(#[Pure] fn($x) => $x * 2, $items)` or `$f = #[Pure] fn($x) => $x;`, as `NotOnOwnLine`. The fix splits an
+  argument list or a list array. After anything else, such as a named argument's `name:`, `=`, `return`, or a pair's
+  `=>`, it puts the blocks and the closure in parentheses, as in `$f = (`, `#[Pure]`, `fn($x) => $x`, `);`. In PERCS31,
+  a line break after a pair's `=>` is also accepted. See [Closures and Arrow Functions](docs/PERCS31/JudgementCalls.md#closures-and-arrow-functions).
+- **A named argument's closure doesn't start on the call's line, in Jumbo (breaking).**
+  `Jumbo.Formatting.ExpressionFormat` now reads a closure after `name:`, and one with attributes, so a call such as
+  `$items->each(callback: function ($item) {` is split one argument per line, as a call with a positional closure is.
 - **Tested on PHP 8.4, 8.5, and 8.6.** Both standards now pass their tests on each, and check PHP 8.6's partial
   function application, as in `foo(1, ?)`.
 - **No backtick operator, in Jumbo (breaking).** `Generic.PHP.BacktickOperator` reports the backtick operator, as in
@@ -424,8 +426,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   attributes can stay inline on a short hook, as in `#[A, B] get => 1;`. Uses
   `Jumbo.Attributes.DisallowMultipleAttributesPerLine`, which replaces the Slevomat sniff of the same name.
   Auto-fixable.
-- **One space after an attribute on its target's line (breaking).** On a short property hook or a closure outside a
-  call, `Jumbo.Attributes.AttributeLayout` requires a single space, as PER Coding Style 3.1 does for a parameter in a
+- **One space after an attribute on its target's line (breaking).** On a short property hook,
+  `Jumbo.Attributes.AttributeLayout` requires a single space, as PER Coding Style 3.1 does for a parameter in a
   single-line list. An enum case is treated as a constant, and a hook with a body in braces, as in `get {`, as a method,
   so the attribute on either must be on the line before. Auto-fixable.
 - **A default value's `=` can be aligned in PERCS31.** It's a binary operator, so PER Coding Style 3.1 only requires at
@@ -508,8 +510,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Blank lines and spacing around attributes (breaking).** As PER Coding Style 3.1 requires,
   `Jumbo.Attributes.AttributeLayout` now reports a blank line between a docblock and the attributes after it, or
   between two attribute blocks, and anything but a single space between an attribute and its parameter on the same line.
-  A closure that's a call's argument follows the parameter rule: its attribute is inline after a single space when the
-  argument list is on one line, and on its own line before it when the list is split. Auto-fixable.
+  Auto-fixable.
 - **Spacing inside attribute blocks (breaking).** As PER Coding Style 3.1 requires, there's no space after `#[` or
   before `]`, and attributes in one block are separated by a comma with a space after it and none before, e.g.
   `#[Foo, Bar]`. Adds PHPCSExtra's `Universal.Attributes.BracketSpacing`, and the attribute block codes of
@@ -938,10 +939,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - **`DisallowMultipleAttributesPerLine` is folded into `AttributeLayout` (breaking).** Two attribute blocks on one line
   are reported as `Jumbo.Attributes.AttributeLayout.BlocksOnOneLine`, and no longer where the blocks and their target
-  are all on one line, as before an arrow function on one line, as in `$pure = #[A] #[B] static fn($x) => $x;`, or a
-  short property hook. Change any reference to `Jumbo.Attributes.DisallowMultipleAttributesPerLine` to the new code.
-- **`ExpressionFormat` leaves an expression with two or more attribute blocks before a closure alone**, where it split
-  before `=`, leaving a layout `AttributeLayout` then rejected.
+  are all on one line, in a single-line parameter list or before a short property hook. Change any reference to
+  `Jumbo.Attributes.DisallowMultipleAttributesPerLine` to the new code.
+- **`ExpressionFormat` leaves an expression alone while a closure's attributes aren't on lines of their own**, where it
+  split before `=`, leaving a layout `AttributeLayout` then rejected.
+- **Parentheses around a closure with attributes are allowed after `return`, in Jumbo.**
+  `Jumbo.ControlStructures.LanguageConstructWithParentheses` no longer removes them, as `AttributeLayout` adds them.
 
 - **The sniff docs are reorganised.** Each standard now has a page for each group of sniffs, such as Arrays or Classes,
   in `docs/PERCS31/` and `docs/Jumbo/`, linked from its `Index.md`. Each sniff's entry gives the PER Coding Style

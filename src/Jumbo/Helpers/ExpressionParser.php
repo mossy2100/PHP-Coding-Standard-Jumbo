@@ -553,6 +553,11 @@ class ExpressionParser
      */
     private static function parseOperand(File $phpcsFile, int $start, int $end): ?ExpressionNode
     {
+        $closure = self::parseLaidOutClosure($phpcsFile, $start, $end);
+        if ($closure !== null) {
+            return $closure;
+        }
+
         $tokens = $phpcsFile->getTokens();
         $opener = $start;
         while (
@@ -658,6 +663,81 @@ class ExpressionParser
             flatLength: ExpressionNode::BODY_LENGTH,
             headLength: mb_strlen($head),
             isMatch: $tokens[$keyword]['code'] === T_MATCH,
+        );
+    }
+
+    /**
+     * Parse a closure or an arrow function over several lines, with what's laid out with it, as a body: a named
+     * argument's `name:` before it, its attribute blocks, each on a line of its own, and the parentheses that
+     * Jumbo.Attributes.AttributeLayout puts around the blocks and the closure after code. Where the lines break inside
+     * it is that sniff's, so it's never split or joined here.
+     *
+     * A closure with neither a name nor an attribute is parseBody()'s, and an arrow function with only a name is laid
+     * out as any other.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of the operand's first token.
+     * @param int $end The position of its last token.
+     * @return ?ExpressionNode The body, or null if the operand isn't one, or is all on one line.
+     */
+    private static function parseLaidOutClosure(File $phpcsFile, int $start, int $end): ?ExpressionNode
+    {
+        $tokens = $phpcsFile->getTokens();
+        $ptr = $start;
+        $hasName = $tokens[$ptr]['code'] === T_PARAM_NAME;
+        if ($hasName) {
+            $colon = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($ptr + 1), ($end + 1), true);
+            $ptr
+                = $colon === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($colon + 1), ($end + 1), true);
+            if ($colon === false || $ptr === false || $tokens[$colon]['code'] !== T_COLON) {
+                return null;
+            }
+        }
+
+        // The parentheses around a closure's attribute blocks and the closure.
+        $last = $end;
+        if (ExpressionHelper::isGrouping($phpcsFile, $ptr) && ($tokens[$ptr]['parenthesis_closer'] ?? null) === $end) {
+            $inner = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($ptr + 1), $end, true);
+            $innerEnd = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($end - 1), $ptr, true);
+            if ($inner === false || $innerEnd === false || $tokens[$inner]['code'] !== T_ATTRIBUTE) {
+                return null;
+            }
+
+            $ptr = $inner;
+            $last = $innerEnd;
+        }
+
+        $hasAttributes = $tokens[$ptr]['code'] === T_ATTRIBUTE;
+        while ($tokens[$ptr]['code'] === T_ATTRIBUTE) {
+            $closer = $tokens[$ptr]['attribute_closer'] ?? null;
+            $next = is_int($closer)
+                ? $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), ($last + 1), true)
+                : false;
+            if ($next === false) {
+                return null;
+            }
+
+            $ptr = $next;
+        }
+
+        $keyword = TokenHelper::findClosureKeyword($phpcsFile, $ptr);
+        $isRead = $hasAttributes || ($hasName && $keyword !== null && $tokens[$keyword]['code'] === T_CLOSURE);
+        if (!$isRead || $keyword === null || TokenHelper::findClosureEnd($phpcsFile, $ptr) !== $last) {
+            return null;
+        }
+
+        $lines = explode("\n", $phpcsFile->getTokensAsString($start, ($end - $start + 1)));
+        if (count($lines) === 1) {
+            return null;
+        }
+
+        return new ExpressionNode(
+            kind: ExpressionNode::BODY,
+            start: $start,
+            end: $end,
+            flatLength: ExpressionNode::BODY_LENGTH,
+            headLength: mb_strlen(rtrim($lines[0])),
+            tailLength: mb_strlen(trim($lines[count($lines) - 1])),
         );
     }
 

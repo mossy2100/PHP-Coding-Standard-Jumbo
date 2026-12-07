@@ -20,9 +20,9 @@ class LanguageConstructWithParenthesesUnitTest extends AbstractSniffTestCase
     {
         return [
             // echo with parentheses.
-            12 => 1,
+            18 => 1,
             // print with parentheses.
-            13 => 1,
+            19 => 1,
         ];
     }
 

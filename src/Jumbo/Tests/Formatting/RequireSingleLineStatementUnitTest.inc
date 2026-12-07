@@ -238,10 +238,21 @@ $f = foo(new
     #[A]
     class {});
 
-// Invalid: a closure's attributes continue the statement, so they're part of it, and it fits.
-$b = #[A]
+// Valid: a closure's attributes are on lines of their own, so the statement can't go on one line.
+$b = (
+    #[A]
     #[B]
+    static fn($x) => $x
+);
+$b = #[A]
     static fn($x) => $x;
+
+// Invalid: the line before a closure in parentheses with its attributes is joined, and the closure moves with it.
+$b
+    = (
+        #[A]
+        static fn($x) => $x
+    );
 
 // Invalid: the line before an anonymous class's attributes is joined as far as `new`.
 return

@@ -71,6 +71,9 @@ These are skipped:
   [`Jumbo.Attributes.AttributeLayout`](../PERCS31/Attributes.md#jumboattributesattributelayout) lays out.
   [PER-CS section 8](https://www.php-fig.org/per/coding-style/#8-anonymous-classes) says: "If an anonymous class has
   attributes, they MUST be placed starting on the next line after the `new` keyword, indented once".
+- The lines of a closure's or an arrow function's attributes, which the same sniff lays out, as
+  [section 12.2](https://www.php-fig.org/per/coding-style/#122-placement) puts a function's attributes "on their own
+  line".
 
 **Good:**
 

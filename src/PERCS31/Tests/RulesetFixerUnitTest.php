@@ -840,23 +840,38 @@ class RulesetFixerUnitTest extends TestCase
     #endregion
 
     /**
-     * Test that two or more attribute blocks before a closure stay on one line when everything is, and otherwise are
-     * fixed to a continuation, each block and the closure on a line of its own, indented once, with its body.
+     * Test that a closure's attribute blocks are fixed onto lines of their own, straight before the closure: an
+     * argument list or a list array is split, and after other code, as a named argument's name, an assignment, a pair's
+     * `=>` or `return`, the blocks and the closure go in parentheses. A line break after a pair's `=>` is left as it
+     * is.
      */
-    public function testAttributedClosuresAreFixedToTheContinuationLayout(): void
+    public function testAttributedClosuresAreLaidOut(): void
     {
         $source = <<<'PHP'
             <?php
 
+            $doubled = array_map(#[Pure] static fn(int $x): int => $x * 2, $items);
+            usort($items, #[A] #[B] static function ($a, $b): int {
+                return $a <=> $b;
+            });
+            $items->each(callback: #[Pure] static function ($item): void {
+                run($item);
+            });
             $oneLine = #[A] #[B] static fn($x) => $x;
             $notIndented = #[A]
             #[B]
             static fn($x) => $x;
-            $closure = #[A] #[B] static function ($x) {
-                return $x;
-            };
-            $oneBlock = #[A] static function ($x) {
-                return $x;
+            $handlers = [
+                'save' => #[Pure] static fn(int $x): int => $x,
+                'load' =>
+                    #[Pure]
+                    static fn(int $x): int => $x,
+            ];
+            $callbacks = [#[Pure] static fn(int $x): int => $x];
+            $called = (#[Pure] static fn(int $x): int => $x * $x)(5) + 100;
+            $make = static function (): Closure {
+                run(1);
+                return #[Pure] static fn(int $x): int => $x * 2;
             };
 
             PHP;
@@ -873,18 +888,104 @@ class RulesetFixerUnitTest extends TestCase
         $expected = <<<'PHP'
             <?php
 
-            $oneLine = #[A] #[B] static fn($x) => $x;
-            $notIndented = #[A]
+            $doubled = array_map(
+                #[Pure]
+                static fn(int $x): int => $x * 2,
+                $items,
+            );
+            usort(
+                $items,
+                #[A]
                 #[B]
-                static fn($x) => $x;
-            $closure = #[A]
+                static function ($a, $b): int {
+                    return $a <=> $b;
+                },
+            );
+            $items->each(callback: (
+                #[Pure]
+                static function ($item): void {
+                    run($item);
+                }
+            ));
+            $oneLine = (
+                #[A]
                 #[B]
-                static function ($x) {
-                    return $x;
-                };
-            $oneBlock = #[A] static function ($x) {
-                return $x;
+                static fn($x) => $x
+            );
+            $notIndented = (
+                #[A]
+                #[B]
+                static fn($x) => $x
+            );
+            $handlers = [
+                'save' => (
+                    #[Pure]
+                    static fn(int $x): int => $x
+                ),
+                'load' =>
+                    #[Pure]
+                    static fn(int $x): int => $x,
+            ];
+            $callbacks = [
+                #[Pure]
+                static fn(int $x): int => $x,
+            ];
+            $called = (
+                #[Pure]
+                static fn(int $x): int => $x * $x
+            )(5) + 100;
+            $make = static function (): Closure {
+                run(1);
+                return (
+                    #[Pure]
+                    static fn(int $x): int => $x * 2
+                );
             };
+
+            PHP;
+        $this->assertSame($expected, $fixed);
+        $this->assertSame(0, $result['exitCode'], $result['output']);
+    }
+
+    /**
+     * Test that a closure with an attribute goes in parentheses as a parameter's default value.
+     */
+    public function testAttributedClosureAsDefaultValueIsLaidOut(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            function reduce(array $items, Closure $callback = #[Pure] static function (int $carry, int $item): int {
+                return $carry + $item;
+            }): int {
+                return array_reduce($items, $callback, 0);
+            }
+
+            PHP;
+        $file = $this->copyToTempFile(null, $source);
+
+        try {
+            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $fixed = (string) file_get_contents($file);
+            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
+        } finally {
+            unlink($file);
+        }
+
+        $expected = <<<'PHP'
+            <?php
+
+            function reduce(
+                array $items,
+                Closure $callback = (
+                    #[Pure]
+                    static function (int $carry, int $item): int {
+                        return $carry + $item;
+                    }
+                ),
+            ): int {
+                return array_reduce($items, $callback, 0);
+            }
 
             PHP;
         $this->assertSame($expected, $fixed);

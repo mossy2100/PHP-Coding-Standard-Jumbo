@@ -30,6 +30,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * - A heredoc or nowdoc, and any part of a statement with a comment or a multi-line string.
  * - The lines from `new` to the `class` of an anonymous class with attributes, which section 8 puts on lines of their
  *   own, and Jumbo.Attributes.AttributeLayout lays out.
+ * - The lines of a closure's or an arrow function's attributes, which section 12.2 puts on lines of their own, and the
+ *   same sniff lays out.
  */
 class RequireSingleLineStatementSniff implements Sniff
 {
@@ -362,7 +364,7 @@ class RequireSingleLineStatementSniff implements Sniff
 
     /**
      * Check whether grouping parentheses hold attributes and a closure laid out over lines, as in `$f = (` then `#[A]`,
-     * which Jumbo.Attributes.AttributeLayout's parenthesiseClosure lays out.
+     * which Jumbo.Attributes.AttributeLayout lays out.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the `(`.

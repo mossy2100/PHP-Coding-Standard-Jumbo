@@ -20,8 +20,8 @@ class AttributeLayoutUnitTest extends AbstractSniffTestCase
     protected function getErrorList(string $testFile = ''): array
     {
         if ($testFile === 'AttributeLayoutUnitTest.4.inc') {
-            // With the indent set to 2: an attribute block and a closure that continue a statement, indented 6.
-            return [6 => 1, 7 => 1];
+            // With the indent set to 2: a closure put in parentheses, and one in them already, indented 4.
+            return [5 => 1, 7 => 1];
         }
 
         // Several attributes in a block split over lines.
@@ -38,9 +38,9 @@ class AttributeLayoutUnitTest extends AbstractSniffTestCase
             ];
         }
 
-        // Two or more blocks before a closure go in parentheses, with parenthesiseClosure on.
+        // A closure's or an arrow function's attributes.
         if ($testFile === 'AttributeLayoutUnitTest.3.inc') {
-            return self::getParenthesisedErrorList();
+            return self::getClosureErrorList();
         }
 
         return [
@@ -75,128 +75,130 @@ class AttributeLayoutUnitTest extends AbstractSniffTestCase
             129 => 1,
             // Two spaces, and no space, between an attribute and its parameter.
             134 => 2,
-            // A closure argument: two spaces in a single-line list, inline in a split list, and mis-indented.
-            149 => 1,
-            151 => 1,
-            155 => 1,
             // A blank line, and a comment, between the last attribute and its target.
-            180 => 1,
-            184 => 1,
+            140 => 1,
+            144 => 1,
             // A blank line after an attribute with a comment at the end of its line.
-            199 => 1,
+            159 => 1,
             // An enum case, as for a constant: one attribute, several in a block, and one not fixable.
-            223 => 1,
-            228 => 1,
-            230 => 1,
-            235 => 2,
+            168 => 1,
+            173 => 1,
+            175 => 1,
+            180 => 2,
             // A constant in an enum.
-            237 => 1,
+            182 => 1,
             // A comment on its own line before a parameter.
-            241 => 1,
-            245 => 1,
+            186 => 1,
+            190 => 1,
             // A hook with a body in braces, unlike a short hook.
-            270 => 1,
-            // Two spaces after a closure's attribute outside a call.
-            161 => 1,
-            171 => 1,
+            215 => 1,
             // A hook's parameter: two spaces, and inline in a split list.
-            293 => 1,
-            309 => 1,
+            238 => 1,
+            254 => 1,
             // A method called get.
-            316 => 1,
+            261 => 1,
             // Two spaces before a short hook on the same line.
-            322 => 1,
-            327 => 1,
-            331 => 1,
+            267 => 1,
+            272 => 1,
+            276 => 1,
             // A comment between an attribute and a short hook on its line.
-            344 => 1,
+            289 => 1,
             // An enum case on its attribute's line, after two spaces, and after one.
-            350 => 1,
-            352 => 1,
-            // Two spaces before a closure outside a call.
-            358 => 1,
-            363 => 1,
-            // An enum case on its attribute's line, and two spaces after an attribute on a closure outside a call.
-            369 => 1,
-            372 => 1,
+            295 => 1,
+            297 => 1,
+            // An enum case on its attribute's line.
+            305 => 1,
             // Two or more attribute blocks on an enum case, sharing its line, one block holding two attributes, and
             // one not fixable.
-            378 => 2,
-            381 => 1,
-            383 => 1,
-            385 => 3,
-            // Two spaces between inline blocks in a single-line parameter list, and three in an argument list.
-            402 => 1,
-            404 => 1,
-            // Code before the blocks.
-            408 => 1,
+            312 => 2,
+            315 => 1,
+            317 => 1,
+            319 => 3,
+            // Two spaces between inline blocks in a single-line parameter list.
+            334 => 1,
             // A readonly anonymous class, with its attribute on the line of `new`, and on the line of `readonly`.
-            417 => 1,
-            421 => 1,
+            343 => 1,
+            347 => 1,
             // A hook with a body in braces: one attribute block on its line, and two, which share a line.
-            432 => 1,
-            445 => 2,
+            358 => 1,
+            371 => 2,
             // An attribute with no space before its target.
-            457 => 1,
-            459 => 1,
+            383 => 1,
+            385 => 1,
             // An attribute after other code on its line: on a method, a constant, a hook with a body, and an enum case.
-            465 => 1,
-            468 => 1,
-            471 => 1,
-            485 => 1,
+            391 => 1,
+            394 => 1,
+            397 => 1,
+            411 => 1,
             // An anonymous class's first attribute after a blank line, without and with a comment (not fixable).
-            491 => 1,
-            502 => 1,
+            417 => 1,
+            428 => 1,
             // A comment on its own line between two attribute blocks: on a class, a property and a parameter. Then
             // one before a parameter, which was already reported. A comment at the end of a block's line passes.
-            510 => 1,
-            515 => 1,
-            529 => 1,
-            534 => 1,
+            436 => 1,
+            441 => 1,
+            455 => 1,
+            460 => 1,
             // In a single-line parameter list, a comment between two blocks, and one before the parameter. A comment
             // before the blocks passes.
-            546 => 1,
-            548 => 1,
-            // Two blocks with two spaces between them, where everything is on one line.
-            597 => 1,
+            472 => 1,
+            474 => 1,
             // Two blocks on one line before a class, and before a short hook on the next line, then with a comment
             // between them (not fixable), and after the end of another statement.
-            601 => 1,
-            607 => 1,
-            612 => 2,
-            616 => 2,
-            // Two blocks sharing a closure's line: a `function` closure, a wrapped arrow function, in an array, and
-            // after `return`.
-            621 => 2,
-            624 => 2,
-            627 => 2,
-            634 => 2,
-            // A continuation not indented once.
-            640 => 1,
-            641 => 1,
-            643 => 1,
-            644 => 1,
-            647 => 1,
+            486 => 1,
+            492 => 1,
+            497 => 2,
+            501 => 2,
         ];
     }
 
     /**
-     * Returns the lines where errors should occur in the fixture with parenthesiseClosure on.
+     * Returns the lines where errors should occur in the fixture of closures and arrow functions.
      *
      * @return array<int, int> Line number => error count.
      */
-    private static function getParenthesisedErrorList(): array
+    private static function getClosureErrorList(): array
     {
         return [
-            // A `function` closure, inline, as a continuation, and in an array.
-            35 => 1,
-            38 => 1,
-            44 => 1,
-            // An arrow function too long for its line, and one in parentheses of its own.
-            50 => 1,
-            51 => 1,
-            // A comment between the blocks (not fixable), which is reported too.
-            54 => 2,
+            // After a list's opener or comma: an argument, in a `function` closure, two blocks, an array's element,
+            // and a nested call's argument.
+            106 => 1,
+            107 => 1,
+            110 => 1,
+            111 => 1,
+            112 => 1,
+            // A named argument, in a single-line list and a split one.
+            117 => 1,
+            119 => 1,
+            122 => 1,
+            // An assignment: one block, two, and blocks already on lines of their own.
+            126 => 1,
+            127 => 1,
+            130 => 1,
+            // A pair's value, an operator, an arrow function's body, and `return`.
+            138 => 1,
+            140 => 1,
+            141 => 1,
+            145 => 1,
+            // A parameter's default value, a constant and a property.
+            150 => 1,
+            158 => 1,
+            162 => 1,
+            // The closure's own parentheses.
+            168 => 1,
+            172 => 1,
+            // A comment between the attribute and the closure (not fixable), which is reported too.
+            175 => 2,
+            // Two blocks on one line, the closure on the block's line, and both.
+            181 => 1,
+            186 => 1,
+            190 => 2,
+            // A block, and the closure, not indented the same as the first block.
+            198 => 1,
+            199 => 1,
+            // The closure's own parentheses, indented too far and not at all.
+            207 => 1,
+            213 => 1,
         ];
     }
 

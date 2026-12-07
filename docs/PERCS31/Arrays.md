@@ -271,9 +271,9 @@ are allowed:
 A `foreach` and a `match` have no split rule in PER, so `foreach ([` and `match ([` are required.
 
 **Each value starts a line,** the first included. This covers an array with one value, and one that mixes keyed and
-unkeyed values, which the Squiz check missed. An attribute is part of its value, so `#[Pure] static fn() => 1,` on a
-line of its own is fine. An array whose values all have keys is left to `Squiz.Arrays.ArrayDeclaration`'s
-`IndexNoNewline`.
+unkeyed values, which the Squiz check missed. An attribute is part of its value, so a closure's attribute starts the
+value's line, with the closure on the line after it. An array whose values all have keys is left to
+`Squiz.Arrays.ArrayDeclaration`'s `IndexNoNewline`.
 
 **A value wrapped after its `=>` is indented once,** past the line the `=>` is on. A heredoc or nowdoc is left to
 [`Jumbo.Strings.HeredocLayout`](Strings.md#jumbostringsheredoclayout). The `=>` of a `foreach`, a `yield`, or a `match` arm isn't an array's, so it isn't
@@ -298,8 +298,10 @@ $rows = [
 ];
 
 $handlers = [
-    #[Pure] static fn(int $x): int => $x,
-    #[Pure] static fn(int $x): int => $x * 2,
+    #[Pure]
+    static fn(int $x): int => $x,
+    #[Pure]
+    static fn(int $x): int => $x * 2,
 ];
 ```
 

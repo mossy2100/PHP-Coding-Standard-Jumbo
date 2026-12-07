@@ -2183,19 +2183,40 @@ line". One rule for every `->` is simpler than a rule that depends on how many a
 ### Closures as Arguments
 
 **Issue:** [The Split-Argument Exemption](#the-split-argument-exemption) names a closure as an argument that may span lines without splitting the
-argument list. It doesn't say where the closure's attribute goes, which matters for a named argument.
+argument list. It doesn't say what happens when the closure has an attribute.
 
-**Decision:** A closure that spans lines doesn't split the argument list, and its attribute may stay inline, before
-`function`, even after a named argument's `name:`.
+**Decision:** A closure with no attribute may start on the call's line, and doesn't split the list. One with an
+attribute can't, as the attribute goes on a line of its own. So a positional closure splits the list, and a named
+argument's closure goes in parentheses. The parentheses may start on the call's line, as they hold a single argument
+split across lines.
 
 ```php
-$items->each(callback: #[Pure] function ($item) {
+// No attribute: the list isn't split.
+$items->each(function ($item) {
     return $item;
 });
+
+// An attribute on a positional closure: the list is split.
+$items->each(
+    #[Pure]
+    function ($item) {
+        return $item;
+    },
+);
+
+// An attribute on a named argument's closure: parentheses, which may start on the call's line.
+$items->each(callback: (
+    #[Pure]
+    function ($item) {
+        return $item;
+    }
+));
 ```
 
-**Why:** The exemption names closures, and its example passes a multi-line closure as one argument. As the list isn't
-split, the closure's attribute follows the rule for a single-line list, inline. See [Targets 12.2 Doesn't List](#targets-122-doesnt-list).
+**Why:** [Section 12.2](https://www.php-fig.org/per/coding-style/#122-placement) says a function's attribute "MUST be placed on their own line, immediately prior to the structure
+being described", and a closure is a function (see [Closures and Arrow Functions](#closures-and-arrow-functions)). A positional closure's attribute
+can't start a line inside a list that isn't split. A named argument's parentheses give the attribute its line, and the
+exemption says a single argument split across lines "does not constitute splitting the argument list itself".
 
 ---
 
@@ -3413,24 +3434,6 @@ after the `[` isn't on the next line, and the same goes for the `]`. Nothing for
 
 ---
 
-### A Closure Attribute in an Array Element
-
-**Issue:** [Section 12.2](https://www.php-fig.org/per/coding-style/#122-placement) doesn't say where a closure's attribute goes when the closure is an array element.
-
-**Decision:** It may be on the closure's line or the line before.
-
-```php
-$handlers = [
-    #[Pure] fn(): int => 1,
-    #[Pure]
-    fn(): int => 2,
-];
-```
-
-**Why:** The attribute is part of the value, and neither placement breaks a rule.
-
----
-
 ### An Array Over the Line Length
 
 **Issue:** [Section 11](https://www.php-fig.org/per/coding-style/#11-arrays) says:
@@ -3452,6 +3455,105 @@ the limit is then split by its own rules, such as an expression's or a string's.
 
 ## 12.2 Placement
 
+### Closures and Arrow Functions
+
+**Issue:** [Section 12.2](https://www.php-fig.org/per/coding-style/#122-placement) says:
+
+> Attributes on classes, methods, functions, constants and properties MUST be placed on their own line, immediately
+> prior to the structure being described.
+
+It doesn't say whether "functions" includes closures and arrow functions. Its next rule is "For attributes on
+parameters", and sections [4.5](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters) and [7](https://www.php-fig.org/per/coding-style/#7-closures) call a parameter list "the argument list", so it's also unclear whether that rule
+covers a closure passed as an argument.
+
+**Decision:** A closure or an arrow function is a function. Each of its attribute blocks goes on its own line,
+immediately before it and indented the same, however short the closure is. The rule for parameters covers a
+declaration's parameters only.
+
+An attribute can't have a line of its own while code comes before it on that line. So:
+
+- As an argument, or an element of a list array, the argument list or the array is split, and the attribute starts the
+  item's line.
+- After a named argument's `name:`, an operator such as `=`, or `return`, the attribute blocks and the closure go in
+  parentheses: each on a line of its own, indented once, with the closing parenthesis on a line of its own.
+- After an associative array's `=>`, either the parentheses or a line break after the `=>`.
+
+```php
+$doubled = array_map(
+    #[Pure]
+    fn($x) => $x * 2,
+    $items,
+);
+
+$items->each(
+    callback: (
+        #[Pure]
+        function ($item) {
+            return $item;
+        }
+    ),
+);
+
+$double = (
+    #[Pure]
+    fn(int $x): int => $x * 2
+);
+```
+
+In an array, a list array's element is laid out like an argument. An associative array's value takes either form after
+its `=>`:
+
+```php
+$handlers = [
+    #[Pure]
+    fn(): int => 1,
+];
+
+$named = [
+    'save' => (
+        #[Pure]
+        fn(): int => 2
+    ),
+    'load' =>
+        #[Pure]
+        fn(): int => 3,
+];
+```
+
+[Jumbo](../Jumbo/Index.md) allows only the parentheses there, as its layout for a pair never has a line break after the `=>`.
+
+The same goes for a closure in a constant expression, such as a parameter's default value:
+
+```php
+function reduce(
+    array $items,
+    Closure $callback = (
+        #[Pure]
+        static function ($carry, $item) {
+            return $carry + $item;
+        }
+    ),
+): mixed {
+    return array_reduce($items, $callback, 0);
+}
+```
+
+**Why:** [Section 7](https://www.php-fig.org/per/coding-style/#7-closures) opens "Closures, also known as anonymous functions", and [section 7.1](https://www.php-fig.org/per/coding-style/#71-short-closures) says short closures "MUST follow
+the same guidelines and principles as long closures". PHP treats a closure's attribute as a function's, as it treats an
+enum case's as a constant's (see [Targets 12.2 Doesn't List](#targets-122-doesnt-list)). PHP only allows an attribute on a declaration's parameter,
+never on a call's argument, so the rule for parameters can't cover a closure argument, whichever word the spec uses for
+the list.
+
+The parentheses follow from other rules. [Section 4.7](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls) requires "a single space between the colon and the argument value".
+[Section 6.4](https://www.php-fig.org/per/coding-style/#64-operators-placement) says "the operator MUST be placed at the beginning of the new line" (see [Where a Wrapped Operator Goes](#where-a-wrapped-operator-goes)).
+`return` is followed by a single space (see [Spacing Shown by Example](#spacing-shown-by-example)). So none of them can end a line, and parentheses
+are the only way to give the attribute a line of its own.
+
+The spec has no such rule for an array's `=>`, so a line may end there, and the attribute gets its line without the
+parentheses. They're allowed there too, as the same layout then works after any code.
+
+---
+
 ### Targets 12.2 Doesn't List
 
 **Issue:** [Section 12.2](https://www.php-fig.org/per/coding-style/#122-placement) says:
@@ -3462,7 +3564,7 @@ the limit is then split by its own rules, such as an expression's or a string's.
 > For attributes on parameters, if the parameter list is presented on a single line, the attribute MUST be placed inline
 > with the parameter it describes, separated by a single space.
 
-It doesn't mention enum cases, property hooks, or closures.
+It doesn't mention enum cases or property hooks.
 
 **Decision:**
 
@@ -3470,12 +3572,6 @@ It doesn't mention enum cases, property hooks, or closures.
 - A hook with a body in braces, as in `get {`: the attribute goes on the line before, as for a method.
 - A short hook, as in `get => 1;`, or one with no body, as in `get;`: the attribute may be on its line, followed by a
   single space, or on the line before. So may two or more blocks, as the hook is all on one line.
-- A closure as a call's argument follows the parameter rule. Elsewhere, such as in an assignment or an array, its
-  attribute may be on the closure's line or the line before, and one on the closure's line is followed by a single
-  space. Two or more blocks may share the line of an arrow function that's all on it. Otherwise they go on lines of
-  their own, as a `function` closure's body always makes it a multi-line context. When code comes before the blocks, as
-  in `$pure = #[A]`, the blocks after the first, and the closure, continue the statement, so each starts a line indented
-  once past it. See [Continuation Lines](#continuation-lines).
 
 ```php
 enum Suit
@@ -3494,14 +3590,6 @@ class Box
         #[Pure] set => $value;
     }
 }
-
-$pure = #[Pure] #[Label] static fn(int $x): int => $x * 2;
-
-$handler = #[Pure]
-    #[Label]
-    static function (int $x): int {
-        return $x * 2;
-    };
 ```
 
 An attribute that must be on the line before its target must also have that line to itself, so one that follows other
@@ -3529,12 +3617,11 @@ It doesn't say what a multi-line context is, or whether two blocks may share a l
 **Decision:** A multi-line context is one over more than one line. So two or more blocks may share a line where they and
 their target are all on it, each followed by exactly one space:
 
-- A parameter in a single-line parameter list, or a closure in a single-line argument list.
-- An arrow function that's all on the blocks' line, outside a call, as in `$pure = #[A] #[B] static fn($x) => $x;`.
+- A parameter in a single-line parameter list.
 - A short hook, or one with no body, on the blocks' line, as in `#[A] #[B] get => 1;`.
 
-A `function` closure's body is on lines of its own, so its blocks always go on lines of their own. So do the blocks
-before a target on a later line, and before an arrow function that's split over lines.
+The blocks before a target on a later line go on lines of their own. So do a closure's or an arrow function's, always
+(see [Closures and Arrow Functions](#closures-and-arrow-functions)).
 
 **Why:** Where everything is on one line, there's no multi-line context, and in a single-line parameter list, "the
 attribute MUST be placed inline with the parameter it describes, separated by a single space".

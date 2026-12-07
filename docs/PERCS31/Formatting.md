@@ -386,7 +386,9 @@ These are left alone. In Jumbo, [`Jumbo.Formatting.RequireSingleLineStatement`](
   `return`, a `key => value` pair that starts its line, a condition on its own line, or an argument or value on its own
   line in a call or array split over lines. Anywhere else, a split would clash with the layout around it.
 - A ternary with another inside it that isn't in brackets.
-- An expression with two or more attribute blocks before a closure, whose layout is [`AttributeLayout`](Attributes.md#jumboattributesattributelayout)'s.
+- An expression with a closure whose attribute blocks aren't on lines of their own yet, which [`AttributeLayout`](Attributes.md#jumboattributesattributelayout) lays out
+  first. Once they are, the blocks, the closure, the parentheses around them, and a named argument's name before them
+  are laid out as one closure, whose own lines are never split or joined.
 - An expression with a closure or arrow function whose signature, on one line, is too long for it. In Jumbo,
   [`Jumbo.Functions.FunctionSignatureLayout`](../Jumbo/Functions.md#jumbofunctionsfunctionsignaturelayout) splits the
   signature where it is, and the expression is laid out once it's split.

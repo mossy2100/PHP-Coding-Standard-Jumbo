@@ -32,8 +32,9 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
         if ($testFile === 'ExpressionFormatUnitTest.9.inc') {
             // Split arrow function signatures, at a line length of 40: `=> body` on the next line when it fits after
             // the signature, after it when it doesn't, too long for its own line, and nested. Then a closure with a
-            // split signature in a call, and one with no parameters in an assignment.
-            return [24 => 1, 29 => 1, 33 => 1, 39 => 1, 44 => 1, 51 => 1];
+            // split signature in a call, and one with no parameters in an assignment. Then a named argument's closure
+            // that starts on the call's line, without an attribute and with one.
+            return [24 => 1, 29 => 1, 33 => 1, 39 => 1, 44 => 1, 51 => 1, 86 => 1, 89 => 1];
         }
 
         if ($testFile === 'ExpressionFormatUnitTest.8.inc') {
@@ -84,9 +85,8 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
         }
 
         if ($testFile === 'ExpressionFormatUnitTest.4.inc') {
-            // Not strict: only the expression written on one line that's too long, and one with one attribute block
-            // before a closure.
-            return [10 => 1, 19 => 1];
+            // Not strict: only the expression written on one line that's too long.
+            return [10 => 1];
         }
 
         if ($testFile === 'ExpressionFormatUnitTest.2.inc') {

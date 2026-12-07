@@ -616,10 +616,11 @@ class RulesetUnitTest extends TestCase
     #endregion
 
     /**
-     * Test that two or more attribute blocks before a closure that doesn't fit on one line are fixed into parentheses
-     * in Jumbo, and that one that fits is joined onto one line.
+     * Test that a closure's attribute blocks are fixed onto lines of their own in Jumbo: an argument list or a list
+     * array is split, a named argument's list too, and after other code the blocks and the closure go in parentheses,
+     * which a line break after a pair's `=>` or parentheses after `return` don't undo.
      */
-    public function testAttributedClosuresGoInParenthesesInJumbo(): void
+    public function testAttributedClosuresAreLaidOutInJumbo(): void
     {
         $good = self::FIXTURES . '/AttributedClosuresGood.inc';
         $file = $this->copyToTempFile(self::FIXTURES . '/AttributedClosuresBad.inc');

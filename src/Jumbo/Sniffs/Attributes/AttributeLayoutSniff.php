@@ -5,16 +5,15 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\Attributes;
 
 use Jumbo\Helpers\AttributeHelper;
+use Jumbo\Helpers\ExpressionHelper;
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\PropertyHookHelper;
+use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
-use PHPCSUtils\Tokens\Collections;
 use PHPCSUtils\Utils\AttributeBlock;
-use PHPCSUtils\Utils\Parentheses;
-use PHPCSUtils\Utils\PassedParameters;
 
 /**
  * Checks the layout of attribute blocks: each is on the line before its target, except on a parameter in a single-line
@@ -26,16 +25,15 @@ use PHPCSUtils\Utils\PassedParameters;
  *
  * "Its own line" works both ways. An attribute that shares a line with its target is reported as SameLine, and one that
  * follows other code on its line, as in `public int $a = 1; #[A]`, as NotOnOwnLine. Both cover the same targets:
- * the ones section 12.2 lists, an enum case, and a hook with a body in braces.
+ * the ones section 12.2 lists, a closure or arrow function, an enum case, and a hook with a body in braces.
  *
- * A closure or arrow function isn't a structure in that list, but as a call's argument, its attribute follows the
- * parameter rule: inline after a single space when the argument list is on one line, and on its own line before the
- * closure, indented the same, when the list is split. A closure split over lines doesn't split the list, as section
- * 4.7 says, so `usort($items, #[Pure] static function ($a, $b) {` keeps its attribute inline. A named argument's
- * closure keeps its attribute inline too, as `callback: #[Pure] function () {`, as section 4.7 requires a single space
- * between the colon and the value, and PHP doesn't allow the attribute before the name. Elsewhere, such as in an
- * assignment or an array, PER says nothing about where the attribute goes, so it may be on the closure's line or the
- * line before. An attribute on the closure's line is followed by a single space.
+ * A closure or an arrow function is a function, so each of its attribute blocks goes on its own line too, with the
+ * closure on the line after the last, indented the same. An attribute can't have its own line while code comes before
+ * it, so the fix depends on what that code is. After the `(`, `[` or `,` of a list, as for an argument or an array's
+ * element, the fix starts a new line before the first block, and the list's own sniff lays the list out. After anything
+ * else, as in `$f = #[A]`, `return #[A]` or a named argument's `callback: #[A]`, a line can't end there, so the fix
+ * puts the blocks and the closure in parentheses: `(` after the code, each block and the closure on a line of its own,
+ * indented once, and `)` on a line of its own. A closure already in parentheses of its own gets no more.
  *
  * An enum case isn't in section 12.2's list either. It's treated as a constant, which is how PHP targets its
  * attributes, so its attribute goes on the line before. Nor is a property hook. A hook with a body in braces is laid
@@ -43,8 +41,8 @@ use PHPCSUtils\Utils\PassedParameters;
  * one with no body, as in `get;`, fits on a line, so its attribute may share it. A hook's parameter follows the
  * parameter rule.
  *
- * Where an attribute may be on its target's line, on such a hook or a closure outside a call, it's followed by a single
- * space, as section 12.2 requires for a parameter in a single-line list.
+ * Where an attribute may be on its target's line, on such a hook, it's followed by a single space, as section 12.2
+ * requires for a parameter in a single-line list.
  *
  * It also reports a blank line between the last attribute and its target, and a comment between an attribute and its
  * target. A comment between two attribute blocks is between the first one and its target, so it's reported too. One at
@@ -62,19 +60,9 @@ use PHPCSUtils\Utils\PassedParameters;
  * checked here too.
  *
  * Section 12.2 only puts two attribute blocks on separate lines "in a multi-line context". So two or more blocks may
- * share a line, each followed by a single space, where everything is on one line: in a single-line parameter or
- * argument list, before an arrow function that's all on the line, and before a short hook, or one with no body, on the
- * blocks' line. Everywhere else, two blocks on one line are reported as BlocksOnOneLine, and the target goes on the
- * line after the blocks. A `function` closure's body is on lines of its own, so it's always a multi-line context.
- *
- * When code comes before the blocks on their line, as in `$f = #[A]`, the blocks after the first, and the closure, are
- * a continuation of the statement, so each starts a line indented once past the statement's line. Anything else is
- * reported as ContinuationIndent.
- *
- * With parenthesiseClosure on, as in Jumbo, an extra rule, two or more blocks after code, before a closure that's over
- * several lines or too long for its line, go in parentheses instead, each block and the closure on a line of its own,
- * indented once, and the closing parenthesis on a line of its own. If the closure is already in parentheses of its own,
- * no more are added. That's reported as ClosureParentheses.
+ * share a line, each followed by a single space, where everything is on one line: in a single-line parameter list, and
+ * before a short hook, or one with no body, on the blocks' line. Everywhere else, two blocks on one line are reported
+ * as BlocksOnOneLine, and the target goes on the line after the blocks.
  *
  * Section 12.3 allows several attributes in one block, e.g. `#[Attribute, Deprecated]`, but says that if the list is
  * split into multiple lines, the attributes MUST be in separate blocks. That's reported as Joined.
@@ -94,30 +82,16 @@ class AttributeLayoutSniff implements Sniff
     public const string CODE_BLANK_LINE_AFTER = 'BlankLineAfter';
     public const string CODE_COMMENT_BEFORE_TARGET = 'CommentBeforeTarget';
     public const string CODE_PARAMETER_SPACING = 'ParameterSpacing';
-    public const string CODE_CLOSURE_SPACING = 'ClosureSpacing';
     public const string CODE_CLOSURE_INDENT = 'ClosureIndent';
     public const string CODE_SAME_LINE_SPACING = 'SameLineSpacing';
     public const string CODE_BLOCK_SPACING = 'BlockSpacing';
     public const string CODE_JOINED = 'Joined';
     public const string CODE_BLOCKS_ON_ONE_LINE = 'BlocksOnOneLine';
-    public const string CODE_CONTINUATION_INDENT = 'ContinuationIndent';
-    public const string CODE_CLOSURE_PARENTHESES = 'ClosureParentheses';
 
     /**
      * The number of spaces in one indent.
      */
     public int $indent = 4;
-
-    /**
-     * Whether two or more attribute blocks after code, before a closure over several lines or too long for its line, go
-     * in parentheses, an extra rule. Off by default, as PER allows the blocks to continue the statement.
-     */
-    public bool $parenthesiseClosure = false;
-
-    /**
-     * Maximum line length, for parenthesiseClosure.
-     */
-    public int $maxLineLength = 120;
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -166,26 +140,19 @@ class AttributeLayoutSniff implements Sniff
             return;
         }
 
-        self::checkStartsLine($phpcsFile, $stackPtr);
-
         $firstPtr = AttributeHelper::findFirstAttribute($phpcsFile, $stackPtr);
         $groupTargetPtr = self::findGroupTarget($phpcsFile, $firstPtr);
         if ($groupTargetPtr === null) {
             return;
         }
 
-        // Two or more blocks before a closure that goes in parentheses are checked together, from the first one.
-        if ($this->isParenthesised($phpcsFile, $firstPtr, $groupTargetPtr)) {
-            if ($stackPtr === $firstPtr) {
-                $this->processParentheses($phpcsFile, $firstPtr, $groupTargetPtr);
-            }
-
+        // A closure is a function, so each of its blocks is on its own line, wherever the closure is.
+        if (TokenHelper::findClosureKeyword($phpcsFile, $groupTargetPtr) !== null) {
+            $this->processClosure($phpcsFile, $stackPtr, $firstPtr, $groupTargetPtr);
             return;
         }
 
-        if ($stackPtr !== $firstPtr) {
-            $this->checkContinuationIndent($phpcsFile, $stackPtr, $firstPtr, $groupTargetPtr);
-        }
+        self::checkStartsLine($phpcsFile, $stackPtr);
 
         // Another attribute follows, so the last one in the group is checked against the target. Where everything is
         // on one line, the blocks stay inline, each followed by a single space.
@@ -200,20 +167,16 @@ class AttributeLayoutSniff implements Sniff
                 return;
             }
 
-            $this->reportBlocksOnOneLine($phpcsFile, $closerPtr, $targetPtr, $firstPtr);
+            // Only a parameter or a hook with no body in braces can share a line with its blocks.
+            $canShareLine = AttributeHelper::findParameterListOpener($phpcsFile, $firstPtr) !== null
+                || self::isHookWithoutBlock($phpcsFile, $groupTargetPtr);
+            $extra = self::isContinued($phpcsFile, $firstPtr) ? $this->indent : 0;
+            $indent = LayoutHelper::lineIndent($phpcsFile, $firstPtr) + $extra;
+            self::reportBlocksOnOneLine($phpcsFile, $closerPtr, $targetPtr, $indent, $canShareLine);
             return;
         }
 
         $isGroup = $firstPtr !== $stackPtr;
-
-        if (self::isClosure($phpcsFile, $targetPtr)) {
-            if ($isGroup) {
-                $this->checkContinuationIndent($phpcsFile, $targetPtr, $firstPtr, $targetPtr);
-            }
-
-            $this->processClosure($phpcsFile, $stackPtr, $closerPtr, $targetPtr);
-            return;
-        }
 
         if ($tokens[$targetPtr]['line'] !== $tokens[$closerPtr]['line']) {
             return;
@@ -227,7 +190,7 @@ class AttributeLayoutSniff implements Sniff
         }
 
         if ($isInlineTarget) {
-            $this->reportTargetOnSameLine($phpcsFile, $stackPtr, $closerPtr, $targetPtr);
+            self::reportTargetOnSameLine($phpcsFile, $stackPtr, $closerPtr, $targetPtr);
             return;
         }
 
@@ -262,8 +225,8 @@ class AttributeLayoutSniff implements Sniff
      * in braces, when code comes before it on its line, as in `public int $a = 1; #[A]`. Section 12.2 says these
      * attributes MUST be on their own line. The fix starts a new line before the attribute, at its target's indent.
      *
-     * An attribute that may share a line isn't checked: one on a parameter, a closure or arrow function, or a hook with
-     * no body in braces.
+     * An attribute that may share a line isn't checked: one on a parameter, or a hook with no body in braces. A
+     * closure's is checked with its other blocks, as its fix depends on what comes before it.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the attribute block's opener.
@@ -288,8 +251,7 @@ class AttributeLayoutSniff implements Sniff
         }
 
         if (
-            $targetPtr === false || self::isClosure($phpcsFile, $targetPtr)
-            || self::isHookWithoutBlock($phpcsFile, $targetPtr)
+            $targetPtr === false || self::isHookWithoutBlock($phpcsFile, $targetPtr)
             || AttributeHelper::findParameterListOpener($phpcsFile, $stackPtr) !== null
         ) {
             return;
@@ -336,8 +298,7 @@ class AttributeLayoutSniff implements Sniff
 
     /**
      * Check whether a run of attribute blocks and its target are in a single-line context, where two or more blocks may
-     * share a line: a single-line parameter or argument list, an arrow function outside a call that's all on the
-     * blocks' line, or a short hook, or one with no body, on the blocks' line.
+     * share a line: a single-line parameter list, or a short hook, or one with no body, on the blocks' line.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $firstPtr The position of the first attribute block's opener.
@@ -351,30 +312,14 @@ class AttributeLayoutSniff implements Sniff
         }
 
         $tokens = $phpcsFile->getTokens();
-        if ($tokens[$targetPtr]['line'] !== $tokens[$firstPtr]['line']) {
-            return false;
-        }
 
-        if (self::isHookWithoutBlock($phpcsFile, $targetPtr)) {
-            return true;
-        }
-
-        $fnPtr = self::findClosureKeyword($phpcsFile, $targetPtr);
-        if (
-            $fnPtr === null || $tokens[$fnPtr]['code'] !== T_FN
-            || self::findCallArguments($phpcsFile, $firstPtr) !== null
-        ) {
-            return false;
-        }
-
-        $endPtr = self::findArrowFunctionEnd($phpcsFile, $fnPtr);
-
-        return $endPtr !== null && $tokens[$endPtr]['line'] === $tokens[$firstPtr]['line'];
+        return $tokens[$targetPtr]['line'] === $tokens[$firstPtr]['line']
+            && self::isHookWithoutBlock($phpcsFile, $targetPtr);
     }
 
     /**
-     * Check whether a run of attribute blocks continues a statement: code comes before the first block on its line, and
-     * it isn't the end of another statement, as in `public int $a = 1; #[A]`.
+     * Check whether a run of attribute blocks continues a statement: code comes before the first block on its line, as
+     * in `function a(#[A]`, and it isn't the end of another statement, as in `public int $a = 1; #[A]`.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $firstPtr The position of the first attribute block's opener.
@@ -393,297 +338,33 @@ class AttributeLayoutSniff implements Sniff
     }
 
     /**
-     * Report an attribute block on the same line as the block before it, and fix it onto a line of its own: lined up
-     * with the first block's line, or indented once past it when the blocks continue a statement, as in `$f = #[A]`.
+     * Report an attribute block on the same line as the block before it, and fix it onto a line of its own.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $closerPtr The position of the earlier block's closer.
      * @param int $nextPtr The position of the next block's opener.
-     * @param int $firstPtr The position of the first attribute block's opener.
+     * @param int $indent The number of spaces to indent the next block by, on its new line.
+     * @param bool $canShareLine Whether the target is one whose blocks may share its line, where they all fit on it.
      */
-    private function reportBlocksOnOneLine(File $phpcsFile, int $closerPtr, int $nextPtr, int $firstPtr): void
-    {
+    private static function reportBlocksOnOneLine(
+        File $phpcsFile,
+        int $closerPtr,
+        int $nextPtr,
+        int $indent,
+        bool $canShareLine,
+    ): void {
+        $error = $canShareLine
+            ? 'Each attribute block must be on a line of its own, unless they and their target are all on one line'
+            : 'Each attribute block must be on a line of its own.';
+
         // A comment between the blocks would have to move too, so leave that to a person.
-        $error = 'Each attribute block must be on a line of its own, unless they and their target are all on one line';
         $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($closerPtr + 1), $nextPtr) === false;
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $nextPtr, self::CODE_BLOCKS_ON_ONE_LINE)) {
             return;
         }
 
-        $extra = self::isContinued($phpcsFile, $firstPtr) ? $this->indent : 0;
-        $indent = str_repeat(' ', (LayoutHelper::lineIndent($phpcsFile, $firstPtr) + $extra));
-        FixerHelper::replaceBetween($phpcsFile, $closerPtr, $nextPtr, "{$phpcsFile->eolChar}{$indent}");
-    }
-
-    /**
-     * Check the indent of an attribute block after the first, or of the closure, when the blocks continue a statement,
-     * as in `$f = #[A]`: each one that starts a line is indented once past the statement's line.
-     *
-     * A closure as a call's argument follows the call's layout, so it isn't checked here.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $ptr The position of the block's opener, or of the closure's first token.
-     * @param int $firstPtr The position of the first attribute block's opener.
-     * @param int $targetPtr The position of the target's first token.
-     */
-    private function checkContinuationIndent(File $phpcsFile, int $ptr, int $firstPtr, int $targetPtr): void
-    {
-        if (
-            !LayoutHelper::startsLine($phpcsFile, $ptr) || !self::isContinued($phpcsFile, $firstPtr)
-            || !self::isClosure($phpcsFile, $targetPtr) || self::findCallArguments($phpcsFile, $firstPtr) !== null
-        ) {
-            return;
-        }
-
-        $tokens = $phpcsFile->getTokens();
-        $expected = LayoutHelper::lineIndent($phpcsFile, $firstPtr) + $this->indent;
-        $found = $tokens[$ptr]['column'] - 1;
-        if ($found === $expected) {
-            return;
-        }
-
-        $error = 'An attribute block or closure that continues a statement must be indented once past the statement\'s '
-            . 'line; expected %s spaces, found %s';
-        $fix = $phpcsFile->addFixableError($error, $ptr, self::CODE_CONTINUATION_INDENT, [$expected, $found]);
-        if (!$fix) {
-            return;
-        }
-
-        $phpcsFile->fixer->beginChangeset();
-        FixerHelper::setIndent($phpcsFile, $ptr, $expected);
-
-        // A closure's later lines move with it.
-        $endPtr = $ptr === $targetPtr ? self::findClosureEnd($phpcsFile, $targetPtr) : null;
-        if ($endPtr !== null) {
-            self::shiftLines($phpcsFile, $ptr, $endPtr, ($expected - $found));
-        }
-
-        $phpcsFile->fixer->endChangeset();
-    }
-
-    /**
-     * Check whether two or more attribute blocks before a closure go in parentheses, with parenthesiseClosure on: they
-     * continue a statement, and the closure isn't a call's argument, and doesn't fit on one line.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $firstPtr The position of the first attribute block's opener.
-     * @param int $targetPtr The position of the target's first token.
-     * @return bool True if they do, and so are laid out wrongly, as the first block doesn't start its line.
-     */
-    private function isParenthesised(File $phpcsFile, int $firstPtr, int $targetPtr): bool
-    {
-        if (!$this->parenthesiseClosure || !self::isClosure($phpcsFile, $targetPtr)) {
-            return false;
-        }
-
-        $tokens = $phpcsFile->getTokens();
-        $afterFirst
-            = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($tokens[$firstPtr]['attribute_closer'] + 1), null, true);
-        if (
-            $afterFirst === false || $tokens[$afterFirst]['code'] !== T_ATTRIBUTE
-            || !self::isContinued($phpcsFile, $firstPtr) || self::findCallArguments($phpcsFile, $firstPtr) !== null
-        ) {
-            return false;
-        }
-
-        $endPtr = self::findClosureEnd($phpcsFile, $targetPtr);
-        if ($endPtr === null) {
-            return false;
-        }
-
-        // An arrow function that fits on one line goes there, which Jumbo.Formatting.RequireSingleLineStatement does.
-        $keywordPtr = self::findClosureKeyword($phpcsFile, $targetPtr);
-
-        return $keywordPtr === null || $tokens[$keywordPtr]['code'] !== T_FN
-            || self::joinedLength($phpcsFile, $firstPtr, $endPtr) > $this->maxLineLength;
-    }
-
-    /**
-     * Report two or more attribute blocks before a closure that aren't in parentheses, and fix them: `(` after the code
-     * before them, unless the closure is already in parentheses of its own, each block and the closure on a line of its
-     * own, indented once, and `)` on a line of its own after the closure.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $firstPtr The position of the first attribute block's opener.
-     * @param int $targetPtr The position of the closure's first token.
-     */
-    private function processParentheses(File $phpcsFile, int $firstPtr, int $targetPtr): void
-    {
-        $tokens = $phpcsFile->getTokens();
-        $endPtr = self::findClosureEnd($phpcsFile, $targetPtr);
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($firstPtr - 1), null, true);
-        if ($endPtr === null || $previous === false) {
-            return;
-        }
-
-        // The closure's own parentheses, as in `(#[A] #[B] fn() => 1)()`.
-        $parenCloser = null;
-        if ($tokens[$previous]['code'] === T_OPEN_PARENTHESIS && !isset($tokens[$previous]['parenthesis_owner'])) {
-            $closer = $tokens[$previous]['parenthesis_closer'] ?? null;
-            $afterEnd = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($endPtr + 1), null, true);
-            $parenCloser = is_int($closer) && $afterEnd === $closer ? $closer : null;
-        }
-
-        $error = 'Two or more attribute blocks before a closure that doesn\'t fit on one line must be in parentheses, '
-            . 'each on a line of its own';
-        $last = $parenCloser ?? $targetPtr;
-        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($firstPtr + 1), $targetPtr) === false
-            && ($parenCloser === null || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($endPtr + 1), $last) === false);
-        if (
-            !FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $firstPtr, self::CODE_CLOSURE_PARENTHESES)
-        ) {
-            return;
-        }
-
-        $eol = $phpcsFile->eolChar;
-        $base = LayoutHelper::lineIndent($phpcsFile, $firstPtr);
-        $inner = str_repeat(' ', ($base + $this->indent));
-        $targetIndent = LayoutHelper::startsLine($phpcsFile, $targetPtr)
-            ? $tokens[$targetPtr]['column'] - 1
-            : LayoutHelper::lineIndent($phpcsFile, $targetPtr);
-
-        $phpcsFile->fixer->beginChangeset();
-        FixerHelper::setBetween(
-            $phpcsFile,
-            $previous,
-            $firstPtr,
-            ($parenCloser === null ? ' (' : '') . "{$eol}{$inner}",
-        );
-        $closerPtr = $tokens[$firstPtr]['attribute_closer'];
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closerPtr + 1), null, true);
-        while ($next !== false && $tokens[$next]['code'] === T_ATTRIBUTE) {
-            FixerHelper::setBetween($phpcsFile, $closerPtr, $next, "{$eol}{$inner}");
-            $closerPtr = $tokens[$next]['attribute_closer'];
-            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closerPtr + 1), null, true);
-        }
-
-        FixerHelper::setBetween($phpcsFile, $closerPtr, $targetPtr, "{$eol}{$inner}");
-        self::shiftLines($phpcsFile, $targetPtr, $endPtr, (strlen($inner) - $targetIndent));
-
-        $closing = $eol . str_repeat(' ', $base);
-        if ($parenCloser === null) {
-            $phpcsFile->fixer->addContent($endPtr, "{$closing})");
-        } else {
-            FixerHelper::setBetween($phpcsFile, $endPtr, $parenCloser, $closing);
-        }
-
-        $phpcsFile->fixer->endChangeset();
-    }
-
-    /**
-     * Find a closure's `function` or `fn` keyword, after any `static`.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $targetPtr The position of the first token after the attributes.
-     * @return ?int The position of the keyword, or null if it isn't a closure.
-     */
-    private static function findClosureKeyword(File $phpcsFile, int $targetPtr): ?int
-    {
-        $tokens = $phpcsFile->getTokens();
-        if ($tokens[$targetPtr]['code'] === T_STATIC) {
-            $targetPtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($targetPtr + 1), null, true);
-            if ($targetPtr === false) {
-                return null;
-            }
-        }
-
-        return in_array($tokens[$targetPtr]['code'], [T_CLOSURE, T_FN], true) ? $targetPtr : null;
-    }
-
-    /**
-     * Find a closure's last token: the closing brace of a closure's body, or the last token of an arrow function's.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $targetPtr The position of the closure's first token.
-     * @return ?int The position of its last token, or null if it isn't a closure, or isn't closed.
-     */
-    private static function findClosureEnd(File $phpcsFile, int $targetPtr): ?int
-    {
-        $keywordPtr = self::findClosureKeyword($phpcsFile, $targetPtr);
-        if ($keywordPtr === null) {
-            return null;
-        }
-
-        $tokens = $phpcsFile->getTokens();
-        if ($tokens[$keywordPtr]['code'] === T_FN) {
-            return self::findArrowFunctionEnd($phpcsFile, $keywordPtr);
-        }
-
-        $closer = $tokens[$keywordPtr]['scope_closer'] ?? null;
-
-        return is_int($closer) ? $closer : null;
-    }
-
-    /**
-     * Find the last token of an arrow function's body. PHP_CodeSniffer's scope closer for `fn` is sometimes that token,
-     * and sometimes the token that ends the body, such as a `;`, a `,`, or a bracket around the arrow function.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $fnPtr The position of `fn`.
-     * @return ?int The position of the body's last token, or null if it isn't known.
-     */
-    private static function findArrowFunctionEnd(File $phpcsFile, int $fnPtr): ?int
-    {
-        $tokens = $phpcsFile->getTokens();
-        $closer = $tokens[$fnPtr]['scope_closer'] ?? null;
-        if (!is_int($closer)) {
-            return null;
-        }
-
-        $code = $tokens[$closer]['code'];
-        $opener = $tokens[$closer]['parenthesis_opener'] ?? $tokens[$closer]['bracket_opener'] ?? null;
-        $isEnd = in_array($code, [T_SEMICOLON, T_COMMA, T_CLOSE_TAG, T_DOUBLE_ARROW, T_INLINE_ELSE], true)
-            || (is_int($opener) && $opener < $fnPtr);
-        if (!$isEnd) {
-            return $closer;
-        }
-
-        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($closer - 1), $fnPtr, true);
-
-        return $last === false ? null : $last;
-    }
-
-    /**
-     * Find the length of the lines from one token's to another's, if they were joined into one: each line break and the
-     * indent after it become a single space, or nothing after `(` or `[`, or before `)` or `]`.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $fromPtr The position of a token on the first line.
-     * @param int $toPtr The position of a token on the last line.
-     * @return int The number of characters on the joined line, from the first line's start to the last line's end.
-     */
-    private static function joinedLength(File $phpcsFile, int $fromPtr, int $toPtr): int
-    {
-        $tokens = $phpcsFile->getTokens();
-        $start = $fromPtr;
-        while ($start > 0 && $tokens[($start - 1)]['line'] === $tokens[$fromPtr]['line']) {
-            $start--;
-        }
-
-        $tight = [T_OPEN_PARENTHESIS, T_OPEN_SQUARE_BRACKET, T_OPEN_SHORT_ARRAY];
-        $tightAfter = [T_CLOSE_PARENTHESIS, T_CLOSE_SQUARE_BRACKET, T_CLOSE_SHORT_ARRAY];
-        $content = '';
-        $count = count($tokens);
-        $lastLine = $tokens[$toPtr]['line'];
-        for ($i = $start; $i < $count && $tokens[$i]['line'] <= $lastLine; $i++) {
-            $text = $tokens[$i]['content'];
-            if ($tokens[$i]['code'] === T_WHITESPACE && str_contains($text, "\n") && $tokens[$i]['line'] < $lastLine) {
-                $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($i - 1), null, true);
-                $next = $phpcsFile->findNext(T_WHITESPACE, ($i + 1), null, true);
-                $isTight = ($previous !== false && in_array($tokens[$previous]['code'], $tight, true))
-                    || ($next !== false && in_array($tokens[$next]['code'], $tightAfter, true));
-                $text = $isTight ? '' : ' ';
-
-                // Skip the next line's indent.
-                while (($i + 1) < $count && $tokens[($i + 1)]['code'] === T_WHITESPACE) {
-                    $i++;
-                }
-            }
-
-            $content .= $text;
-        }
-
-        return mb_strlen(rtrim($content, "\r\n"));
+        $break = $phpcsFile->eolChar . str_repeat(' ', $indent);
+        FixerHelper::replaceBetween($phpcsFile, $closerPtr, $nextPtr, $break);
     }
 
     /**
@@ -735,16 +416,15 @@ class AttributeLayoutSniff implements Sniff
     }
 
     /**
-     * Report a target that shares a line with two or more attribute blocks, and fix it onto the next line. It's
-     * indented as the line is, or one level more if code comes before the attributes, as in `$f = #[A]`. A closure's
-     * later lines move with it.
+     * Report a hook that shares a line with two or more attribute blocks, and fix it onto the next line. It's indented
+     * as the line is.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the last attribute block's opener.
      * @param int $closerPtr The position of the last attribute block's closer.
      * @param int $targetPtr The position of the target's first token.
      */
-    private function reportTargetOnSameLine(File $phpcsFile, int $stackPtr, int $closerPtr, int $targetPtr): void
+    private static function reportTargetOnSameLine(File $phpcsFile, int $stackPtr, int $closerPtr, int $targetPtr): void
     {
         $error = 'With two or more attribute blocks, the target must be on the line after them.';
         $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($closerPtr + 1), $targetPtr) === false;
@@ -752,27 +432,8 @@ class AttributeLayoutSniff implements Sniff
             return;
         }
 
-        $tokens = $phpcsFile->getTokens();
-        $firstOnLine = $phpcsFile->findFirstOnLine(T_WHITESPACE, $stackPtr, true);
-        assert(is_int($firstOnLine));
-        $extra = $tokens[$firstOnLine]['code'] === T_ATTRIBUTE ? 0 : $this->indent;
-        $indent = $tokens[$firstOnLine]['column'] - 1 + $extra;
-
-        $phpcsFile->fixer->beginChangeset();
-        FixerHelper::setBetween($phpcsFile, $closerPtr, $targetPtr, $phpcsFile->eolChar . str_repeat(' ', $indent));
-
-        // A closure's later lines, its body or a wrapped `=>`, move with it.
-        $endPtr = self::findClosureEnd($phpcsFile, $targetPtr);
-        if ($endPtr !== null) {
-            self::shiftLines(
-                $phpcsFile,
-                $targetPtr,
-                $endPtr,
-                ($indent - LayoutHelper::lineIndent($phpcsFile, $targetPtr)),
-            );
-        }
-
-        $phpcsFile->fixer->endChangeset();
+        $indent = str_repeat(' ', LayoutHelper::lineIndent($phpcsFile, $stackPtr));
+        FixerHelper::replaceBetween($phpcsFile, $closerPtr, $targetPtr, "{$phpcsFile->eolChar}{$indent}");
     }
 
     /**
@@ -998,93 +659,243 @@ class AttributeLayoutSniff implements Sniff
     }
 
     /**
-     * Check a closure's attribute, as for a parameter when the closure is a call's argument.
+     * Check a closure's or an arrow function's attribute blocks. Section 12.2 puts a function's attributes on their own
+     * line, and a closure is a function. So each block is on a line of its own, and the closure on the line after the
+     * last, all indented the same as the first block.
      *
-     * In a call's argument list that isn't split, the attribute is inline with the closure, after a single space. A
-     * closure split over lines doesn't split the list, as section 4.7 says. In a split list, the attribute is on its
-     * own line before the closure, which is indented the same. Anywhere else, PER says nothing, so only the spacing is
-     * checked.
+     * Where the first block's line starts is the layout's around it: a list's, for an argument or an array's element,
+     * or the closure's own parentheses, which are checked here.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the attribute block's opener.
+     * @param int $firstPtr The position of the first attribute block's opener.
+     * @param int $targetPtr The position of the closure's first token.
+     */
+    private function processClosure(File $phpcsFile, int $stackPtr, int $firstPtr, int $targetPtr): void
+    {
+        // The first block's fix lays out all the blocks and the closure, so nothing else is reported before it's done.
+        if (!LayoutHelper::startsLine($phpcsFile, $firstPtr)) {
+            if ($stackPtr === $firstPtr) {
+                $this->reportClosureAfterCode($phpcsFile, $firstPtr, $targetPtr);
+            }
+
+            return;
+        }
+
+        if ($stackPtr === $firstPtr && $this->reportParenthesesIndent($phpcsFile, $firstPtr, $targetPtr)) {
+            return;
+        }
+
+        $tokens = $phpcsFile->getTokens();
+        $closerPtr = $tokens[$stackPtr]['attribute_closer'];
+        $nextPtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closerPtr + 1), null, true);
+        if ($nextPtr === false) {
+            return;
+        }
+
+        $expected = $tokens[$firstPtr]['column'] - 1;
+        if ($tokens[$nextPtr]['line'] === $tokens[$closerPtr]['line'] && $nextPtr !== $targetPtr) {
+            self::reportBlocksOnOneLine($phpcsFile, $closerPtr, $nextPtr, $expected, false);
+            return;
+        }
+
+        if ($tokens[$nextPtr]['line'] === $tokens[$closerPtr]['line']) {
+            self::reportClosureOnSameLine($phpcsFile, $stackPtr, $closerPtr, $targetPtr, $expected);
+            return;
+        }
+
+        // The next block, or the closure, is indented the same as the first block.
+        $found = $tokens[$nextPtr]['column'] - 1;
+        if (!LayoutHelper::startsLine($phpcsFile, $nextPtr) || $found === $expected) {
+            return;
+        }
+
+        $error = 'A closure and its attributes must be indented the same; expected %s spaces, found %s';
+        if (!$phpcsFile->addFixableError($error, $nextPtr, self::CODE_CLOSURE_INDENT, [$expected, $found])) {
+            return;
+        }
+
+        $phpcsFile->fixer->beginChangeset();
+        FixerHelper::setIndent($phpcsFile, $nextPtr, $expected);
+
+        // The closure's later lines move with it.
+        $endPtr = $nextPtr === $targetPtr ? TokenHelper::findClosureEnd($phpcsFile, $targetPtr) : null;
+        if ($endPtr !== null) {
+            self::shiftLines($phpcsFile, $targetPtr, $endPtr, ($expected - $found));
+        }
+
+        $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
+     * Check the indent of a closure in its own parentheses, where its first attribute block starts the line after the
+     * opening parenthesis: the blocks and the closure are indented once past that parenthesis's line, and a closing
+     * parenthesis that starts a line is level with it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $firstPtr The position of the first attribute block's opener.
+     * @param int $targetPtr The position of the closure's first token.
+     * @return bool True if it's reported.
+     */
+    private function reportParenthesesIndent(File $phpcsFile, int $firstPtr, int $targetPtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $opener = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($firstPtr - 1), null, true);
+        $endPtr = TokenHelper::findClosureEnd($phpcsFile, $targetPtr);
+        if ($opener === false || $endPtr === null || !ExpressionHelper::isGrouping($phpcsFile, $opener)) {
+            return false;
+        }
+
+        $closer = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($endPtr + 1), null, true);
+        if ($closer === false || $closer !== ($tokens[$opener]['parenthesis_closer'] ?? null)) {
+            return false;
+        }
+
+        $base = LayoutHelper::lineIndent($phpcsFile, $opener);
+        $expected = $base + $this->indent;
+        $found = $tokens[$firstPtr]['column'] - 1;
+        $startsLine = LayoutHelper::startsLine($phpcsFile, $closer);
+        $isCloserLevel = !$startsLine || ($tokens[$closer]['column'] - 1) === $base;
+        if ($found === $expected && $isCloserLevel) {
+            return false;
+        }
+
+        $error = 'A closure in parentheses, with its attributes, must be indented once past the line of the opening '
+            . 'parenthesis, and the closing parenthesis level with that line';
+        if (!$phpcsFile->addFixableError($error, $firstPtr, self::CODE_CLOSURE_INDENT)) {
+            return true;
+        }
+
+        $phpcsFile->fixer->beginChangeset();
+        FixerHelper::setIndent($phpcsFile, $firstPtr, $expected);
+        self::shiftLines($phpcsFile, $firstPtr, $endPtr, ($expected - $found));
+        if ($startsLine && $tokens[$closer]['line'] !== $tokens[$endPtr]['line']) {
+            FixerHelper::setIndent($phpcsFile, $closer, $base);
+        }
+
+        $phpcsFile->fixer->endChangeset();
+
+        return true;
+    }
+
+    /**
+     * Report a closure on the same line as its last attribute block, and fix it onto the next line, with its later
+     * lines.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the last attribute block's opener.
      * @param int $closerPtr The position of the last attribute block's closer.
      * @param int $targetPtr The position of the closure's first token.
+     * @param int $indent The number of spaces to indent the closure by, on its new line.
      */
-    private function processClosure(File $phpcsFile, int $stackPtr, int $closerPtr, int $targetPtr): void
+    private static function reportClosureOnSameLine(
+        File $phpcsFile,
+        int $stackPtr,
+        int $closerPtr,
+        int $targetPtr,
+        int $indent,
+    ): void {
+        // A comment between the attribute and the closure would have to move too, so leave that to a person.
+        $error = 'An attribute must be on the line before its target.';
+        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($closerPtr + 1), $targetPtr) === false;
+        if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $stackPtr, self::CODE_SAME_LINE)) {
+            return;
+        }
+
+        $phpcsFile->fixer->beginChangeset();
+        FixerHelper::setBetween($phpcsFile, $closerPtr, $targetPtr, $phpcsFile->eolChar . str_repeat(' ', $indent));
+
+        // The closure's later lines, its body or a wrapped `=>`, move with it.
+        $endPtr = TokenHelper::findClosureEnd($phpcsFile, $targetPtr);
+        if ($endPtr !== null) {
+            self::shiftLines(
+                $phpcsFile,
+                $targetPtr,
+                $endPtr,
+                ($indent - LayoutHelper::lineIndent($phpcsFile, $targetPtr)),
+            );
+        }
+
+        $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
+     * Report a closure's first attribute block when code comes before it on its line, and fix it by laying out all the
+     * blocks and the closure, each on a line of its own.
+     *
+     * What comes before decides how. After a list's `(`, `[` or `,`, as for an argument or an array's element, a new
+     * line starts before the first block, and the list's own sniff lays out the rest of the list. After anything else,
+     * as in `$f = #[A]`, `return #[A]` or a named argument's `callback: #[A]`, a line can't end there, so the blocks
+     * and the closure go in parentheses: `(` after the code, each block and the closure indented once, and `)` on a
+     * line of its own. A closure already in parentheses of its own gets no more.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $firstPtr The position of the first attribute block's opener.
+     * @param int $targetPtr The position of the closure's first token.
+     */
+    private function reportClosureAfterCode(File $phpcsFile, int $firstPtr, int $targetPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        $firstPtr = AttributeHelper::findFirstAttribute($phpcsFile, $stackPtr);
-        $arguments = self::findCallArguments($phpcsFile, $firstPtr);
-        if ($arguments === null && $firstPtr !== $stackPtr) {
-            if (self::isSingleLineContext($phpcsFile, $firstPtr, $targetPtr)) {
-                self::checkSameLineSpacing($phpcsFile, $closerPtr, $targetPtr);
-            } elseif ($tokens[$targetPtr]['line'] === $tokens[$closerPtr]['line']) {
-                $this->reportTargetOnSameLine($phpcsFile, $stackPtr, $closerPtr, $targetPtr);
-            }
-
+        $error = 'An attribute must be on its own line, with no code before it.';
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($firstPtr - 1), null, true);
+        $endPtr = TokenHelper::findClosureEnd($phpcsFile, $targetPtr);
+        if ($previous === false || $endPtr === null) {
+            $phpcsFile->addError($error, $firstPtr, self::CODE_NOT_ON_OWN_LINE);
             return;
         }
 
-        if ($arguments === null) {
-            self::checkSameLineSpacing($phpcsFile, $closerPtr, $targetPtr);
+        $code = $tokens[$previous]['code'];
+        $isGrouping = ExpressionHelper::isGrouping($phpcsFile, $previous);
+        $isListItem
+            = in_array($code, [T_COMMA, T_OPEN_SHORT_ARRAY], true) || ($code === T_OPEN_PARENTHESIS && !$isGrouping);
+
+        // The closure's own parentheses, as in `(#[A] fn() => 1)()`.
+        $afterEnd = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($endPtr + 1), null, true);
+        $groupCloser = $isGrouping ? ($tokens[$previous]['parenthesis_closer'] ?? null) : null;
+        $ownCloser = is_int($groupCloser) && $afterEnd === $groupCloser ? $groupCloser : null;
+
+        // A comment before the closure, or before its closing parenthesis, would have to move, so leave that to a
+        // person.
+        $hasCommentBefore = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($previous + 1), $targetPtr) !== false;
+        $hasCommentAfter
+            = $ownCloser !== null && $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($endPtr + 1), $ownCloser) !== false;
+        $isFixable = !$hasCommentBefore && !$hasCommentAfter;
+        if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $firstPtr, self::CODE_NOT_ON_OWN_LINE)) {
             return;
         }
 
-        // The closure is a direct argument, so the innermost parentheses around its attributes are the call's.
-        $listOpener = Parentheses::getLastOpener($phpcsFile, $firstPtr);
-        $listCloser = $listOpener === false ? null : ($tokens[$listOpener]['parenthesis_closer'] ?? null);
-        if (!is_int($listOpener) || !is_int($listCloser)) {
-            return;
+        // A list's item is level with the list's other items: indented once if the list starts on this line.
+        $base = LayoutHelper::lineIndent($phpcsFile, $firstPtr);
+        $container = TokenHelper::findContainer($phpcsFile, $firstPtr);
+        $isLevel = $isListItem && $container !== null && $tokens[$container]['line'] !== $tokens[$firstPtr]['line'];
+        $indent = $isLevel ? $base : ($base + $this->indent);
+        $break = $phpcsFile->eolChar . str_repeat(' ', $indent);
+        $targetIndent = LayoutHelper::startsLine($phpcsFile, $targetPtr)
+            ? $tokens[$targetPtr]['column'] - 1
+            : LayoutHelper::lineIndent($phpcsFile, $targetPtr);
+        $addsParentheses = !$isListItem && $ownCloser === null;
+
+        $phpcsFile->fixer->beginChangeset();
+        FixerHelper::setBetween($phpcsFile, $previous, $firstPtr, ($addsParentheses ? ' (' : '') . $break);
+        $closerPtr = $tokens[$firstPtr]['attribute_closer'];
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closerPtr + 1), null, true);
+        while ($next !== false && $next !== $targetPtr && isset($tokens[$next]['attribute_closer'])) {
+            FixerHelper::setBetween($phpcsFile, $closerPtr, $next, $break);
+            $closerPtr = $tokens[$next]['attribute_closer'];
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closerPtr + 1), null, true);
         }
 
-        if (!LayoutHelper::isSplitList($phpcsFile, $listOpener, $listCloser)) {
-            self::checkInlineSpacing(
-                $phpcsFile,
-                $closerPtr,
-                $targetPtr,
-                'In a single-line argument list, a closure\'s attribute must be inline, after a single space',
-                self::CODE_CLOSURE_SPACING,
-            );
-            return;
+        FixerHelper::setBetween($phpcsFile, $closerPtr, $targetPtr, $break);
+        self::shiftLines($phpcsFile, $targetPtr, $endPtr, ($indent - $targetIndent));
+
+        $closing = $phpcsFile->eolChar . str_repeat(' ', $base);
+        if ($addsParentheses) {
+            $phpcsFile->fixer->addContent($endPtr, "{$closing})");
+        } elseif ($ownCloser !== null) {
+            FixerHelper::setBetween($phpcsFile, $endPtr, $ownCloser, $closing);
         }
 
-        $startsLine = LayoutHelper::startsLine($phpcsFile, $stackPtr);
-        $indent = $tokens[$stackPtr]['column'] - 1;
-        $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($closerPtr + 1), $targetPtr) !== false;
-
-        if ($tokens[$targetPtr]['line'] === $tokens[$closerPtr]['line']) {
-            $error = 'In a multi-line argument list, a closure\'s attribute must be on the line before it.';
-            $isFixable = $startsLine && !$hasComment;
-            if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $stackPtr, self::CODE_SAME_LINE)) {
-                FixerHelper::replaceBetween(
-                    $phpcsFile,
-                    $closerPtr,
-                    $targetPtr,
-                    $phpcsFile->eolChar . str_repeat(' ', $indent),
-                );
-            }
-
-            return;
-        }
-
-        // The attribute is indented the same as its closure, the argument, as section 12.2 says of a parameter.
-        $expected = $tokens[$targetPtr]['column'] - 1;
-        if (!$startsLine || $indent === $expected) {
-            return;
-        }
-
-        $fix = $phpcsFile->addFixableError(
-            'In a multi-line argument list, a closure\'s attribute must be indented the same as the closure; expected '
-                . '%s spaces, found %s',
-            $stackPtr,
-            self::CODE_CLOSURE_INDENT,
-            [$expected, $indent],
-        );
-        if (!$fix) {
-            return;
-        }
-
-        FixerHelper::setIndent($phpcsFile, $stackPtr, $expected);
+        $phpcsFile->fixer->endChangeset();
     }
 
     /**
@@ -1120,59 +931,6 @@ class AttributeLayoutSniff implements Sniff
         string $code,
     ): void {
         FixerHelper::requireSingleSpace($phpcsFile, $closerPtr, $targetPtr, $error, $code, $closerPtr, false);
-    }
-
-    /**
-     * Find the arguments of the call an attributed closure is a direct argument of, if any.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $attributePtr The position of the closure's first attribute block's opener.
-     * @return array<int|string, array<string, int|string>>|null The call's arguments, as PHPCSUtils'
-     *     PassedParameters::getParameters() gives them, or null if the closure isn't one of them.
-     */
-    private static function findCallArguments(File $phpcsFile, int $attributePtr): ?array
-    {
-        $opener = Parentheses::getLastOpener($phpcsFile, $attributePtr);
-        if ($opener === false) {
-            return null;
-        }
-
-        $tokens = $phpcsFile->getTokens();
-        $namePtr = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($opener - 1), null, true);
-        if ($namePtr === false || !isset(Collections::functionCallTokens()[$tokens[$namePtr]['code']])) {
-            return null;
-        }
-
-        // A named argument's closure follows `name:`, so it can't start its own line; it's treated as being elsewhere.
-        $arguments = PassedParameters::getParameters($phpcsFile, $namePtr);
-        foreach ($arguments as $argument) {
-            $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, (int) $argument['start'], null, true);
-            if ($first === $attributePtr) {
-                return isset($argument['name_token']) ? null : $arguments;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Check whether an attribute's target is a closure or arrow function, which section 12.2 doesn't list.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $targetPtr The position of the first token after the attributes.
-     * @return bool True for `function`, `fn`, or `static` before either.
-     */
-    private static function isClosure(File $phpcsFile, int $targetPtr): bool
-    {
-        $tokens = $phpcsFile->getTokens();
-        if ($tokens[$targetPtr]['code'] === T_STATIC) {
-            $targetPtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($targetPtr + 1), null, true);
-            if ($targetPtr === false) {
-                return false;
-            }
-        }
-
-        return $tokens[$targetPtr]['code'] === T_CLOSURE || $tokens[$targetPtr]['code'] === T_FN;
     }
 
     /**

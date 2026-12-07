@@ -370,9 +370,11 @@ if (is_int($caseCloser) && $caseCloser < $endOfScope && in_array($tokens[$caseCl
 Disallows parentheses around a language construct's argument, as in `echo('x')`, except for `exit` and `die`.
 
 The Slevomat sniff reports `die()`, and fixes it to `die`. But PER says `exit()` and `die()` SHOULD have parentheses,
-which [`Universal.PHP.RequireExitDieParentheses`](../PERCS31/PHP.md#universalphprequireexitdieparentheses) checks, so
-the two sniffs would undo each other's fixes. The subclass skips `exit` and `die`, and leaves everything else to the
-parent.
+which [`Universal.PHP.RequireExitDieParentheses`](../PERCS31/PHP.md#universalphprequireexitdieparentheses) checks, so the two sniffs would undo each other's fixes. The subclass
+skips `exit` and `die`.
+
+It also allows the parentheses around a closure with attributes, as in `return (` then `#[Pure]`, which
+[`Jumbo.Attributes.AttributeLayout`](../PERCS31/Attributes.md#jumboattributesattributelayout) adds to give the attribute a line of its own. Everything else is left to the parent.
 
 **Good:**
 
@@ -380,6 +382,11 @@ parent.
 echo $value;
 
 exit();
+
+return (
+    #[Pure]
+    static fn(int $x): int => $x * 2
+);
 ```
 
 **Bad:**

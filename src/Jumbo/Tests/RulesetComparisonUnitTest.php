@@ -1167,8 +1167,9 @@ class RulesetComparisonUnitTest extends TestCase
 
     /**
      * Test that two or more attribute blocks go on separate lines in both standards, with the target on the next line,
-     * except where they and their target are all on one line, in a single-line list or before an arrow function, where
-     * they stay inline, and that phpcbf gives the same result in each.
+     * except in a single-line parameter list, where they stay inline, and that phpcbf gives the same result in each.
+     *
+     * A closure's blocks are never inline: an argument list is split, and after other code they go in parentheses.
      */
     #[DataProvider('standardProvider')]
     public function testSeparateAttributeBlocksAreSplit(string $standard): void
@@ -1188,7 +1189,6 @@ class RulesetComparisonUnitTest extends TestCase
             function f(#[A] #[B] int $c): void {}
 
             usort($items, #[A] #[B] static fn($x) => $x);
-
             $pure = #[A] #[B] static fn($x) => $x;
 
             PHP;
@@ -1209,9 +1209,17 @@ class RulesetComparisonUnitTest extends TestCase
 
             function f(#[A] #[B] int $c): void {}
 
-            usort($items, #[A] #[B] static fn($x) => $x);
-
-            $pure = #[A] #[B] static fn($x) => $x;
+            usort(
+                $items,
+                #[A]
+                #[B]
+                static fn($x) => $x,
+            );
+            $pure = (
+                #[A]
+                #[B]
+                static fn($x) => $x
+            );
 
             PHP;
         $file = $this->copyToTempFile(null, $source);

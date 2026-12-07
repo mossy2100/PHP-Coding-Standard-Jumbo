@@ -230,13 +230,13 @@ class ExpressionFormatSniff implements Sniff
         }
 
         // On PHP 8.4, a pipe operator is read as `|` and `>`, so an expression with one can't be laid out. Nor is one
-        // with two or more attribute blocks before a closure, whose layout is Jumbo.Attributes.AttributeLayout's, or
-        // with a closure or arrow function whose signature is too long for its line, which is split where it is first.
+        // with a closure whose attribute blocks Jumbo.Attributes.AttributeLayout has yet to lay out, or with a closure
+        // or arrow function whose signature is too long for its line, which is split where it is first.
         $region = ExpressionHelper::findOutermostExpression($phpcsFile, $stackPtr, $this->strict);
         if (
             $region === null || isset($this->checked[$region[0]])
             || OperatorHelper::hasSplitPipe($phpcsFile, $region[0], $region[1])
-            || self::hasAttributedClosure($phpcsFile, $region[0], $region[1])
+            || self::hasUnlaidOutClosure($phpcsFile, $region[0], $region[1])
             || FunctionSignatureHelper::hasTooLongInSpan($phpcsFile, $region[0], $region[1], $this->maxLineLength)
         ) {
             return;
@@ -347,16 +347,16 @@ class ExpressionFormatSniff implements Sniff
     }
 
     /**
-     * Check whether an expression holds two or more attribute blocks before a closure. Where their lines break is
-     * Jumbo.Attributes.AttributeLayout's, as section 12.2 puts two blocks in a multi-line context on separate lines, so
-     * a break before `=` or `=>` would leave them in a layout that sniff reports.
+     * Check whether an expression holds a closure whose attribute blocks aren't laid out yet: a block, or the closure,
+     * doesn't start its line. Section 12.2 puts each block on its own line, which Jumbo.Attributes.AttributeLayout
+     * fixes, so a split or a join here before it has would only be undone.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $start The position of the expression's first token.
      * @param int $end The position of its last token.
-     * @return bool True if it holds them.
+     * @return bool True if it holds one.
      */
-    private static function hasAttributedClosure(File $phpcsFile, int $start, int $end): bool
+    private static function hasUnlaidOutClosure(File $phpcsFile, int $start, int $end): bool
     {
         $tokens = $phpcsFile->getTokens();
         for ($i = $start; $i <= $end; $i++) {
@@ -365,23 +365,17 @@ class ExpressionFormatSniff implements Sniff
                 continue;
             }
 
+            // The blocks, then their target.
+            $isLaidOut = LayoutHelper::startsLine($phpcsFile, $i);
             $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
-            if ($next === false || $tokens[$next]['code'] !== T_ATTRIBUTE) {
-                $i = $closer;
-                continue;
-            }
-
-            // Two or more blocks: find the token after the last one.
             while ($next !== false && isset($tokens[$next]['attribute_closer'])) {
-                $next
-                    = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($tokens[$next]['attribute_closer'] + 1), null, true);
+                $isLaidOut = $isLaidOut && LayoutHelper::startsLine($phpcsFile, $next);
+                $closer = $tokens[$next]['attribute_closer'];
+                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
             }
 
-            if ($next !== false && $tokens[$next]['code'] === T_STATIC) {
-                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($next + 1), null, true);
-            }
-
-            if ($next !== false && in_array($tokens[$next]['code'], [T_CLOSURE, T_FN], true)) {
+            $isClosure = $next !== false && TokenHelper::findClosureKeyword($phpcsFile, $next) !== null;
+            if ($isClosure && !($isLaidOut && LayoutHelper::startsLine($phpcsFile, (int) $next))) {
                 return true;
             }
 

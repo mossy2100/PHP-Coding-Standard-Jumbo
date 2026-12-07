@@ -59,5 +59,50 @@ $handlerWithAVeryLongName
     return 1;
 };
 
+// Valid: a closure with its attribute blocks on lines of their own, which is never split or joined: an argument,
+// in parentheses after an assignment and after a pair's `=>`, and a named argument's in a list split one per line.
+usort(
+    $items,
+    #[Pure]
+    static fn($a, $b) => $a <=> $b,
+);
+$f = (
+    #[Pure]
+    static fn($x) => $x
+);
+$handlers = [
+    'save' => (
+        #[Pure]
+        static fn($x) => $x
+    ),
+];
+$items->each(
+    callback: (
+        #[Pure]
+        static function ($item) {
+            return $item;
+        }
+    ),
+);
+
+// Left alone: a closure whose attribute isn't on a line of its own yet.
+$g = #[Pure] static fn($x) => $x;
+$items->each(callback: #[Pure] fn($x) => $x);
+
+// Invalid: a named argument's closure that starts on the call's line, without an attribute and with one.
+$items->each(
+    callback: function ($x) {
+    return $x;
+},
+);
+$items->each(
+    callback: (
+    #[Pure]
+    static function ($item) {
+        return $item;
+    }
+),
+);
+
 // phpcs:set Jumbo.Formatting.ExpressionFormat maxLineLength 120
 // phpcs:set Jumbo.Formatting.ExpressionFormat strict false

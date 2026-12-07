@@ -13,8 +13,8 @@ $total = $someLongVariableName * $anotherLongVariableName + $yetAnotherLongVaria
 if ($someLongVariableName > $anotherLongVariableName && $yetAnotherLongVariableName > $finalLongVariableName || $other) {
 }
 
-// Left alone: two attribute blocks before a closure, whose layout is Jumbo.Attributes.AttributeLayout's. One block
-// isn't.
+// Left alone: a closure whose attribute blocks aren't on lines of their own yet, which Jumbo.Attributes.AttributeLayout
+// lays out first.
 $pureCallbackForTheThing = #[Attribute1] #[Attribute2] static fn(int $value): int => $value * $value + $value * 3 + $value ** 2 + $value;
 $pureCallbackForTheThings = #[Attribute1] static fn(int $value): int => $value * $value + $value * 3 + $value ** 2 + $value;
 

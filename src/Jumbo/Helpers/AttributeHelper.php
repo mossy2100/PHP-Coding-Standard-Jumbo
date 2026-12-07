@@ -35,41 +35,23 @@ class AttributeHelper
     }
 
     /**
-     * Find the opening parenthesis of a single-line parameter or argument list that an attribute's target is in.
+     * Find the opening parenthesis of the single-line parameter list an attribute is in, if it is on a parameter.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $attributePtr The position of an attribute block's opener.
-     * @return ?int The list's opening parenthesis, or null if the attribute isn't on a parameter, or a call's
-     *     argument, in a list on one line.
+     * @return ?int The list's opening parenthesis, or null if the attribute isn't on a parameter, or the list is over
+     *     several lines.
      */
     public static function findSingleLineListOpener(File $phpcsFile, int $attributePtr): ?int
     {
-        $opener = Parentheses::getLastOpener($phpcsFile, $attributePtr);
-        if ($opener === false) {
+        $opener = self::findParameterListOpener($phpcsFile, $attributePtr);
+        if ($opener === null) {
             return null;
         }
 
         $tokens = $phpcsFile->getTokens();
-        if ($tokens[$opener]['line'] !== $tokens[$tokens[$opener]['parenthesis_closer']]['line']) {
-            return null;
-        }
 
-        if (self::findParameterListOpener($phpcsFile, $attributePtr) === $opener) {
-            return $opener;
-        }
-
-        // In a call, the attributes start an argument, so they follow the `(` or a `,`.
-        $namePtr = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($opener - 1), null, true);
-        if ($namePtr === false || !isset(Collections::functionCallTokens()[$tokens[$namePtr]['code']])) {
-            return null;
-        }
-
-        $first = self::findFirstAttribute($phpcsFile, $attributePtr);
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($first - 1), null, true);
-
-        return $previous === $opener || ($previous !== false && $tokens[$previous]['code'] === T_COMMA)
-            ? $opener
-            : null;
+        return $tokens[$opener]['line'] === $tokens[$tokens[$opener]['parenthesis_closer']]['line'] ? $opener : null;
     }
 
     /**

@@ -10,8 +10,8 @@ use PHPCSUtils\Tokens\Collections;
 
 /**
  * Helper class for moving between tokens: a bracket's partner, the bracket a token is inside, the end of a `new`
- * expression, the argument list of `clone`, and the `...` of a first-class callable. It also tells a call's argument
- * list from parentheses that group an expression.
+ * expression, a closure or an arrow function, the argument list of `clone`, and the `...` of a first-class callable. It
+ * also tells a call's argument list from parentheses that group an expression.
  */
 class TokenHelper
 {
@@ -343,5 +343,80 @@ class TokenHelper
         $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
 
         return $next === false || in_array($tokens[$next]['code'], [T_CASE, T_DEFAULT, T_CLOSE_CURLY_BRACKET], true);
+    }
+
+    /**
+     * Find a closure's `function` or `fn` keyword, after any `static`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $ptr The position of the closure's first token.
+     * @return ?int The position of the keyword, or null if the token doesn't start a closure or arrow function.
+     */
+    public static function findClosureKeyword(File $phpcsFile, int $ptr): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        if ($tokens[$ptr]['code'] === T_STATIC) {
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($ptr + 1), null, true);
+            if ($next === false) {
+                return null;
+            }
+
+            $ptr = $next;
+        }
+
+        return in_array($tokens[$ptr]['code'], [T_CLOSURE, T_FN], true) ? $ptr : null;
+    }
+
+    /**
+     * Find a closure's last token: the closing brace of a closure's body, or the last token of an arrow function's.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $ptr The position of the closure's first token.
+     * @return ?int The position of its last token, or null if it isn't a closure, or isn't closed.
+     */
+    public static function findClosureEnd(File $phpcsFile, int $ptr): ?int
+    {
+        $keywordPtr = self::findClosureKeyword($phpcsFile, $ptr);
+        if ($keywordPtr === null) {
+            return null;
+        }
+
+        $tokens = $phpcsFile->getTokens();
+        if ($tokens[$keywordPtr]['code'] === T_FN) {
+            return self::findArrowFunctionEnd($phpcsFile, $keywordPtr);
+        }
+
+        $closer = $tokens[$keywordPtr]['scope_closer'] ?? null;
+
+        return is_int($closer) ? $closer : null;
+    }
+
+    /**
+     * Find the last token of an arrow function's body. PHP_CodeSniffer's scope closer for `fn` is sometimes that token,
+     * and sometimes the token that ends the body, such as a `;`, a `,`, or a bracket around the arrow function.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $fnPtr The position of `fn`.
+     * @return ?int The position of the body's last token, or null if it isn't known.
+     */
+    public static function findArrowFunctionEnd(File $phpcsFile, int $fnPtr): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $closer = $tokens[$fnPtr]['scope_closer'] ?? null;
+        if (!is_int($closer)) {
+            return null;
+        }
+
+        $code = $tokens[$closer]['code'];
+        $opener = $tokens[$closer]['parenthesis_opener'] ?? $tokens[$closer]['bracket_opener'] ?? null;
+        $isEnd = in_array($code, [T_SEMICOLON, T_COMMA, T_CLOSE_TAG, T_DOUBLE_ARROW, T_INLINE_ELSE], true)
+            || (is_int($opener) && $opener < $fnPtr);
+        if (!$isEnd) {
+            return $closer;
+        }
+
+        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($closer - 1), $fnPtr, true);
+
+        return $last === false ? null : $last;
     }
 }

@@ -136,46 +136,6 @@ class BlankLines
     }
 }
 
-// A closure's attribute, as a call's argument: inline in a single-line list, on its own line in a split one.
-$doubled = array_map(#[Pure] static fn(int $x): int => $x * 2, $items);
-usort($items, #[Pure] static function (int $a, int $b): int {
-    return $a <=> $b;
-});
-$split = array_map(
-    #[Pure]
-    static fn(int $x): int => $x,
-    $items,
-);
-$spaced = array_map(#[Pure]  static fn(int $x): int => $x, $items);
-$sameLine = array_map(
-    #[Pure] static fn(int $x): int => $x,
-    $items,
-);
-$misIndented = array_map(
-#[Pure]
-    static fn(int $x): int => $x,
-    $items,
-);
-
-// Elsewhere, PER says nothing about placement, so only the single space after the attribute is checked.
-$pure = #[Pure]  fn(int $x): int => $x;
-$plain = #[Pure]
-    function (): int {
-        return 1;
-    };
-
-$inline = #[Pure] fn(int $x): int => $x;
-$handlers = [
-    'save' => #[Pure] static fn(int $x): int => $x,
-];
-$twoSpaces = #[Pure]  fn(int $x): int => $x;
-$ownLine = #[Pure]
-    fn(int $x): int => $x;
-$inArray = [
-    #[Pure]
-    fn(int $x): int => $x,
-];
-
 // Nothing between the last attribute and its target: no blank line, and no comment (not fixable).
 #[Attribute]
 
@@ -202,21 +162,6 @@ final class TrailingComment
     {
     }
 }
-
-// A named argument's closure keeps its attribute inline, even in a split list, as section 4.7 requires one space after
-// the colon. The positional closure beside it has its attribute on the line before.
-foo(
-    #[Pure]
-    function () {
-        return 1;
-    },
-    callback: #[Pure] function () {
-        return 2;
-    },
-    other: #[Pure] fn() => 3,
-);
-
-foo(callback: #[Pure] fn() => 1);
 
 enum AttributesOnCases
 {
@@ -355,21 +300,10 @@ enum SameLineSpacingEnum
     case D;
 }
 
-$twoSpaces = #[Pure]  fn(int $x): int => $x;
-$inline = #[Pure] fn(int $x): int => $x;
-$ownLine = #[Pure]
-    fn(int $x): int => $x;
-$inArray = [
-    #[Pure]  fn(int $x): int => $x,
-];
-// End of the same-line cases.
-
 enum SpacingCheckedEnum
 {
     #[C]  case A;
 }
-
-$checked = #[Pure]  fn(int $x): int => $x;
 
 // === TWO OR MORE ATTRIBUTE BLOCKS ===
 
@@ -395,17 +329,9 @@ class MultipleBlockHooks
 // In a single-line list, blocks stay inline, each followed by a single space.
 function multipleBlocks(#[A] #[B] int $c, int $d = 1): void {}
 
-usort($items, #[A] #[B] fn($x) => $x);
-
 function oneBlock(#[A, B] int $c): void {}
 
 function blockSpacing(#[A]  #[B] int $c): void {}
-
-usort($items, #[A]   #[B] fn($x) => $x);
-
-// Code before the blocks, over two lines, so the target goes on a line of its own.
-$pure = #[A]
-    #[B] fn($x) => $x;
 
 // A readonly anonymous class: `readonly class` goes on the line after the attributes.
 $valid = new
@@ -550,51 +476,10 @@ class CommentBetweenBlocks
 
 // === TWO OR MORE BLOCKS: WHERE EVERYTHING IS ON ONE LINE ===
 
-// An arrow function all on the blocks' line, outside a call.
-$oneLine = #[A] #[B] static fn($x) => $x;
-$handlers = [
-    'save' => #[A] #[B] static fn($x) => $x,
-];
-$named = array_map(
-    callback: #[A] #[B] static fn($x) => $x,
-    array: $items,
-);
-
 interface ShortHooks
 {
     public string $a { #[A] #[B] get; }
 }
-
-// One block may always stay on the closure's line.
-$oneBlock = #[A] static function ($x) {
-    return $x;
-};
-$oneBlockWrapped = #[A] static fn($x)
-    => $x ** 3;
-
-// Two blocks over several lines, as a continuation, indented once.
-$continued = #[A]
-    #[B]
-    static fn($x) => $x;
-$continuedClosure = #[A]
-    #[B]
-    static function ($x) {
-        return $x;
-    };
-$ownParentheses = (#[A]
-    #[B]
-    static fn(int $value): int => $value * $value
-)(5) + 100;
-$parenthesised = (
-    #[A]
-    #[B]
-    static function ($x) {
-        return $x;
-    }
-);
-
-// Two blocks too close together on one line.
-$spaced = #[A]  #[B] static fn($x) => $x;
 
 // === TWO OR MORE BLOCKS: OVER SEVERAL LINES ===
 
@@ -616,40 +501,3 @@ class TwoBlocksOnHooks
     public int $c = 1; #[A] #[B]
     public int $d = 2;
 }
-
-// A `function` closure is always over several lines, and so is a wrapped arrow function.
-$closure = #[A] #[B] static function ($x) {
-    return $x;
-};
-$wrapped = #[A] #[B] static fn($x)
-    => $x;
-$inArray = [
-    'save' => #[A] #[B] static function ($x) {
-        return $x;
-    },
-];
-
-function returned(): Closure
-{
-    return #[A] #[B] static fn($x)
-        => $x;
-}
-
-// A continuation not indented once: not indented, lined up with the first block, and a closure's body moves too.
-$notIndented = #[A]
-#[B]
-static fn($x) => $x;
-$linedUp = #[A]
-           #[B]
-           static fn($x) => $x;
-$closureBody = #[A]
-    #[B]
-static function ($x) {
-    return $x;
-};
-
-// An argument that starts on a later line than the one before it ends splits the list, so a closure's attribute goes
-// on the line before it.
-usort($items,
-    #[Pure]
-    static fn(int $a, int $b): int => $a <=> $b);

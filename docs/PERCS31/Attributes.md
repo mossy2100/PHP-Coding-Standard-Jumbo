@@ -185,16 +185,19 @@ same indent, in a split list. A blank line between one parameter and the next on
 short hook, as in `get => 'a';`, or one with no body, fits on a line, so its attribute may be inline or on the line
 before.
 
-**Closures and arrow functions** aren't in 12.2's list. As a call's argument, the attribute follows the rule for a
-parameter:
+**Closures and arrow functions** are functions, so each attribute block goes on its own line, straight before the
+closure and indented the same, however short the closure is. An attribute can't have a line of its own while code comes
+before it on that line, so:
 
-- In a single-line argument list, inline, after a single space, as in
-  `array_map(#[Pure] static fn($x) => $x * 2, $items)`. A closure split over lines doesn't split the list, as [4.7](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls) says.
-- In a split list, on its own line before the closure, at the same indent.
-- After a named argument's `:`, always inline, as PHP doesn't allow the attribute before the name.
+- As an argument, or an element of a list array, the argument list or the array is split, and the attribute starts the
+  item's line. A closure with no attribute may still start on the call's line, as [4.7](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls) says.
+- After a named argument's `name:`, an operator such as `=`, or `return`, the attribute blocks and the closure go in
+  parentheses: each on a line of its own, indented once, with the closing parenthesis level with the line of the opening
+  one. This includes a parameter's default value, a constant's value and a property's.
+- After an associative array's `=>`, either the parentheses or a line break after the `=>`.
+- A closure already in parentheses of its own, as one called where it's written, needs no more.
 
-Anywhere else, such as in an assignment, PER says nothing, so the attribute may be on the closure's line, after a single
-space, or on the line before.
+The fix splits the list or adds the parentheses. See [Closures and Arrow Functions](JudgementCalls.md#closures-and-arrow-functions).
 
 **Anonymous classes** follow section 8 instead. The attributes start on the line after `new`, indented once, with
 `class` on the line after them at the same indent. A comment may come between `new` and the first attribute, but a blank
@@ -204,13 +207,10 @@ line may not.
 multi-line context". Where the blocks and their target are all on one line, it isn't one, so they may share it, each
 followed by a single space:
 
-- In a single-line parameter or argument list.
-- Before an arrow function outside a call that's all on the line, as in `$pure = #[A] #[B] static fn($x) => $x;`.
+- In a single-line parameter list.
 - Before a short hook, or one with no body, as in `#[A] #[B] get => 'a';`.
 
-A `function` closure's body is on lines of its own, so its blocks always go on lines of their own. When code comes
-before the blocks, as in `$pure = #[A]`, the blocks after the first, and the closure, continue the statement, so each
-starts a line indented once past it. See [Two Blocks on One Line](JudgementCalls.md#two-blocks-on-one-line).
+A closure's blocks always go on lines of their own. See [Two Blocks on One Line](JudgementCalls.md#two-blocks-on-one-line).
 
 ### What's Between an Attribute and Its Target
 
@@ -252,13 +252,22 @@ $handler = new
         public int $retries = 3;
     };
 
-$doubled = array_map(#[Pure] static fn($x) => $x * 2, $items);
-$tripled = #[Pure] #[Label] static fn($x) => $x * 3;
-$handler = #[Marker]
+$doubled = array_map(
+    #[Pure]
+    static fn($x) => $x * 2,
+    $items,
+);
+$tripled = (
+    #[Pure]
     #[Label]
+    static fn($x) => $x * 3
+);
+$items->each(callback: (
+    #[Marker]
     static function (int $x): int {
         return $x * 4;
-    };
+    }
+));
 ```
 
 **Bad:**
@@ -292,53 +301,31 @@ $handler = new #[Marker] class {
 #[Marker] #[Label]
 final class Audit {}
 
-$handler = #[Marker] #[Label] static function (int $x): int {
+$doubled = array_map(#[Pure] static fn($x) => $x * 2, $items);
+$tripled = #[Pure] #[Label] static fn($x) => $x * 3;
+$items->each(callback: #[Marker] static function (int $x): int {
     return $x * 4;
-};
+});
 ```
 
 **Codes:**
 
 - `SameLine`: an attribute on its target's line, where it must be on the line before.
-- `NotOnOwnLine`: an attribute after other code on its line, as in `public int $a = 1; #[Label]`.
+- `NotOnOwnLine`: an attribute after other code on its line, as in `public int $a = 1; #[Label]` or `$f = #[Pure]`.
 - `SameLineSpacing`: not a single space between an attribute and its target on the same line.
 - `ParameterSpacing`: not a single space between an attribute and its parameter.
 - `BlockSpacing`: not a single space between two blocks on one line.
-- `ClosureSpacing`: a closure's attribute that isn't inline, after a single space, in a single-line argument list.
-- `ClosureIndent`: a closure's attribute not at the closure's indent, in a split argument list.
+- `ClosureIndent`: a closure, or one of its attribute blocks, not indented the same as the first block, or a closure in
+  parentheses with its attributes not indented once.
 - `AnonClass`: an anonymous class's attributes not laid out as section 8 says.
 - `BlankLineBefore`: a blank line between a docblock and the attributes, or between two blocks.
 - `BlankLineAfter`: a blank line between the last attribute and its target.
 - `CommentBeforeTarget`: a comment between an attribute and its target.
 - `Joined`: several attributes in a block split over lines.
 - `BlocksOnOneLine`: two blocks on one line, where they and their target aren't all on it.
-- `ContinuationIndent`: a block after the first, or the closure, that continues a statement, not indented once past it.
-- `ClosureParentheses`: with `parenthesiseClosure` on, two or more blocks after code, before a closure that doesn't fit
-  on one line, not in parentheses.
 
 **Settings:**
 
-| Property              | Default | Description                                                                       |
-| --------------------- | ------- | --------------------------------------------------------------------------------- |
-| `parenthesiseClosure` | `false` | Put two or more blocks before a closure that doesn't fit on a line in parentheses |
-| `maxLineLength`       | `120`   | The line length `parenthesiseClosure` measures against                            |
-| `indent`              | `4`     | The number of spaces in one indent level                                          |
-
-> [!TIP]
-> With `parenthesiseClosure` on, as in [Jumbo](../Jumbo/Index.md#percs31), the parentheses keep the blocks lined up with each other and with the
-> closure:
->
-> ```php
-> $handler = (
->     #[Marker]
->     #[Label]
->     static function (int $x): int {
->         return $x * 4;
->     }
-> );
-> ```
-> 
-> This layout satisfies several conditions:
-> 1. PER is ambiguous about how attributes should be formatted for closures, but based off the rules for functions and anonymous classes, we can infer that each attribute block should be placed on its own line, preceding the closure.
-> 2. It avoids having the `=` operator at the end of the line. Normally when we break at an operator, the rule is to place the operator at the start of the next line (PER-CS 3.1 section 6.4).
-> 3. The parentheses allow the attribute blocks to be indented equally (i.e. aligned), which looks neater and matches all examples given in PER-CS 3.1.
+| Property | Default | Description                              |
+| -------- | ------- | ---------------------------------------- |
+| `indent` | `4`     | The number of spaces in one indent level |

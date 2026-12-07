@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Helpers;
 
 use PHP_CodeSniffer\Files\File;
+use PHP_CodeSniffer\Util\Tokens;
 
 /**
  * Helper class for collapsing a multi-line bracketed construct, such as an array or a control structure header, onto
@@ -17,7 +18,7 @@ use PHP_CodeSniffer\Files\File;
  * - A comment, which would be lost or would comment out the rest of the line.
  * - A heredoc, nowdoc, or multi-line string, whose line breaks are part of the value.
  * - A brace body, such as a closure, anonymous class or match expression, which is harder to read on one line.
- * - Two or more attribute blocks in a row, which must be on separate lines.
+ * - An attribute block on a closure or an arrow function, which goes on a line of its own.
  */
 class SingleLineHelper
 {
@@ -159,8 +160,8 @@ class SingleLineHelper
 
     /**
      * Check whether any token in a span stops it from being collapsed: a comment, a heredoc or nowdoc, a `{`, as of a
-     * closure or property hook, or a token with a line break in it, such as a multi-line string, whose line break is
-     * part of its value.
+     * closure or property hook, an attribute block on a closure or an arrow function, or a token with a line break in
+     * it, such as a multi-line string, whose line break is part of its value.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $start The position of the span's first token.
@@ -175,12 +176,37 @@ class SingleLineHelper
             if (
                 in_array($code, self::BLOCKERS, true)
                 || ($code !== T_WHITESPACE && str_contains($tokens[$i]['content'], "\n"))
+                || ($code === T_ATTRIBUTE && self::isOnClosure($phpcsFile, $i))
             ) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /**
+     * Check whether an attribute block is on a closure or an arrow function: it comes straight before one, or before
+     * the other blocks that do.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $attributePtr The position of the attribute block's opener.
+     * @return bool True if it is.
+     */
+    private static function isOnClosure(File $phpcsFile, int $attributePtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $next = $attributePtr;
+        while ($next !== false && $tokens[$next]['code'] === T_ATTRIBUTE) {
+            $closer = $tokens[$next]['attribute_closer'] ?? null;
+            if (!is_int($closer)) {
+                return false;
+            }
+
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+        }
+
+        return $next !== false && TokenHelper::findClosureKeyword($phpcsFile, $next) !== null;
     }
 
     /**

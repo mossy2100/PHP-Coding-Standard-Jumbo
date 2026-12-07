@@ -115,9 +115,6 @@ The complete [PERCS31](../PERCS31/Index.md) standard is included, which is built
   `use Foo\Bar as Baz;`, must be in PascalCase. PERCS31 doesn't check aliases, as PER has no rule for them.
 - `Jumbo.Files.DeclareStatement` has `requireStrictTypes` set to `true`, so every file must declare
   `strict_types=1`. PERCS31 doesn't require it, as PER doesn't.
-- `Jumbo.Attributes.AttributeLayout` puts two or more attribute blocks after code, before a closure that doesn't fit on
-  one line, in parentheses, each block and the closure on a line of its own (`parenthesiseClosure` set to `true`).
-  PERCS31 lets the blocks continue the statement, as PER does.
 
 ---
 

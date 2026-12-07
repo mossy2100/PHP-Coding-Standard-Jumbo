@@ -602,14 +602,6 @@
 
     <!-- ====== ATTRIBUTES (12) ====== -->
 
-    <!-- Two or more attribute blocks after code, before a closure that doesn't fit on one line, in parentheses, each
-         on a line of its own, where PERCS31 allows them to continue the statement -->
-    <rule ref="Jumbo.Attributes.AttributeLayout">
-        <properties>
-            <property name="parenthesiseClosure" value="true"/>
-        </properties>
-    </rule>
-
     <rule ref="SlevomatCodingStandard.Attributes.AttributesOrder">
         <properties>
             <property name="orderAlphabetically" value="true"/>
