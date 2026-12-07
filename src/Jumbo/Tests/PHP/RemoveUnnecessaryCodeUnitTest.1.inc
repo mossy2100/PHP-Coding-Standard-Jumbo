@@ -3,17 +3,17 @@
 // Nullsafe $this: allowed, then reported.
 $a = $that?->b;
 $a = $this->b?->c;
-$a = $this->b;
-$a = $this->b();
+$a = $this?->b;
+$a = $this?->b();
 
 // Binary strings: allowed, then reported.
 $a = 'b';
-$a = 'abc';
-$a = "abc";
-$a = <<<EOT
+$a = B'abc';
+$a = b"abc";
+$a = b<<<EOT
     abc
     EOT;
-$a = <<<'EOT'
+$a = b<<<'EOT'
     abc
     EOT;
 
@@ -36,13 +36,16 @@ switch ($a) {
 }
 
 // Braces: reported.
+{
     foo();
+}
 switch ($a) {
-    case 1:
+    case 1: {
         foo();
+    }
         break;
 }
-foo();
+{ foo(); }
 
 // Return: allowed.
 function one()
@@ -62,10 +65,12 @@ function two()
 function three()
 {
     foo();
+
+    return;
 }
 $a = function () {
     foo();
-    // Done.
+    return; // Done.
 };
 function four()
 {
@@ -139,16 +144,16 @@ try {
     log3($e);
 }
 
-// UnneededStringConversion: around a whole argument of echo, print or <?=, and with a comment after the cast, which
+// UnnecessaryStringConversion: around a whole argument of echo, print or <?=, and with a comment after the cast, which
 // stays.
-echo $x;
-echo $x, $y;
-print foo();
-echo /* Why. */ $x;
+echo (string) $x;
+echo $x->__toString(), (string) $y;
+print (string) foo();
+echo (string) /* Why. */ $x;
 
 // Allowed: a conversion in a concatenation, which Jumbo.Formatting.ExpressionFormat removes, and a comment in the
 // call.
 echo (string) $a . 'b';
 echo $x->/* Why. */__toString();
 ?>
-<?= $total ?>
+<?= (string) $total ?>

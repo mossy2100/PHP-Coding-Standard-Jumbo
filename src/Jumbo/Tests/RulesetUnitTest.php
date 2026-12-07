@@ -638,6 +638,28 @@ class RulesetUnitTest extends TestCase
     }
 
     /**
+     * Test that parentheses around a whole value are removed in Jumbo, and that the result settles with the layout
+     * sniffs: a value split over lines is joined or split again, and a `case` condition keeps its parentheses only
+     * while it's split. Parentheses beside an operator, or around a closure with attributes, are left alone.
+     */
+    public function testUnnecessaryParenthesesAreRemovedInJumbo(): void
+    {
+        $good = self::FIXTURES . '/UnnecessaryParenthesesGood.inc';
+        $file = $this->copyToTempFile(self::FIXTURES . '/UnnecessaryParenthesesBad.inc');
+
+        try {
+            $fixer = $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $this->assertStringNotContainsString('FAILED TO FIX', $fixer['output']);
+            $this->assertSame(file_get_contents($good), file_get_contents($file));
+        } finally {
+            unlink($file);
+        }
+
+        $result = $this->runTool('phpcs', ['--standard=Jumbo', '--report=emacs', $good]);
+        $this->assertSame(0, $result['exitCode'], $result['output']);
+    }
+
+    /**
      * Assert that phpcbf, with Jumbo, fixes a source to exactly the expected one without failing to finish, and that
      * phpcs then reports nothing for it.
      *

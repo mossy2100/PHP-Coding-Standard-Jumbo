@@ -629,7 +629,7 @@ marked with a `Jumbo:` comment in the source, so a diff against the original sho
 - **A block in a `case`, with statements after it:** its `}` isn't checked. PHP_CodeSniffer reads the block as the
   case's whole body, so the original wanted the `}` level with `case`, and its fix left the statements after it indented
   wrongly. PER doesn't forbid the braces, so PERCS31 allows them. Jumbo reports them, with
-  [`Jumbo.PHP.RemoveUselessCode`](../Jumbo/PHP.md#jumbophpremoveuselesscode).
+  [`Jumbo.PHP.RemoveUnnecessaryCode`](../Jumbo/PHP.md#jumbophpremoveunnecessarycode).
 
 A comment's indent isn't checked in PERCS31, as PER has no rule for it. Jumbo checks a comment's and a docblock's.
 

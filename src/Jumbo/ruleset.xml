@@ -323,9 +323,11 @@
 
     <!-- No code that does nothing: $this->, not $this?->; no b prefix on a string; no braces around a block on its
          own; no return; at the end of a function; no (string) or ->__toString() around an argument of echo, print or
-         <?=; and, not fixed, no type in a catch that an earlier catch already catches. Replaces
-         SlevomatCodingStandard.Exceptions.DeadCatch, which only finds one after Throwable. -->
-    <rule ref="Jumbo.PHP.RemoveUselessCode"/>
+         <?=; no parentheses around a whole value, as in $x = ($a + $b); or return ($a);; and, not fixed, no type in a
+         catch that an earlier catch already catches. Replaces SlevomatCodingStandard.Exceptions.DeadCatch, which only
+         finds one after Throwable, and SlevomatCodingStandard.ControlStructures.LanguageConstructWithParentheses,
+         which only checks parentheses after a keyword, and removes them from die(). -->
+    <rule ref="Jumbo.PHP.RemoveUnnecessaryCode"/>
 
     <!-- No extract(), which creates variables from an array's keys -->
     <rule ref="Generic.PHP.ForbiddenFunctions">
@@ -412,8 +414,6 @@
 
     <rule ref="SlevomatCodingStandard.ControlStructures.DisallowContinueWithoutIntegerOperandInSwitch"/>
 
-    <!-- Replaced by Jumbo.ControlStructures.LanguageConstructWithParentheses, which leaves exit() and die() alone -->
-    <rule ref="Jumbo.ControlStructures.LanguageConstructWithParentheses"/>
     <rule ref="SlevomatCodingStandard.ControlStructures.UselessIfConditionWithReturn"/>
     <rule ref="SlevomatCodingStandard.Exceptions.RequireNonCapturingCatch"/>
 

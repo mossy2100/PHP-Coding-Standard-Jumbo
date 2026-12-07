@@ -625,9 +625,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - `Universal.PHP.LowercasePHPTag`: `<?php` in lower case.
   - `Universal.PHP.RequireExitDieParentheses`: a warning for `exit` or `die` without parentheses.
   - `Universal.UseStatements.LowercaseFunctionConst`: `function` and `const` in lower case in a `use` statement.
-- **`Jumbo.ControlStructures.LanguageConstructWithParentheses`.** Replaces
-  `SlevomatCodingStandard.ControlStructures.LanguageConstructWithParentheses`, which removed the parentheses from
-  `die()`, against PER Coding Style 3.1. It still reports `echo('x')` and the like.
 - **A ternary split at `?` or `:` takes three lines (breaking).** `Jumbo.Operators.OperatorPlacement` requires a
   ternary that spans lines to take three, with `?` and `:` each starting a line, indented once, as `TernaryLayout`, as
   PER Coding Style 3.1 requires. Replaces
@@ -828,13 +825,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`while`, not `for` with only a condition, in Jumbo (breaking).** The new `Jumbo.ControlStructures.SimplifyForLoop`
   reports a `for` loop with only a condition, as `CanSimplify`, and `for (;;)`, as `Infinite`, and fixes them to
   `while ($a)` and `while (true)`. It replaces `Generic.CodeAnalysis.ForLoopShouldBeWhileLoop`, which only warned.
-- **Code that does nothing, in Jumbo (breaking).** The new `Jumbo.PHP.RemoveUselessCode` reports `$this?->`
-  (`NullsafeThis`), the `b` prefix on a string (`BinaryString`), braces around a block on its own (`UnneededBraces`),
-  `return;` at the end of a function (`UselessReturn`), and a `(string)` or `->__toString()` around an argument of
-  `echo`, `print` or `<?=` (`UnneededStringConversion`), all auto-fixable, unless a comment is in the way. It also
-  reports a type in a `catch` that an earlier `catch` already catches (`MaskedCatch`), not fixed: after `Throwable`,
-  the same class twice, or a subclass after one of PHP's own parent classes, alone or in a union. It replaces
-  `SlevomatCodingStandard.Exceptions.DeadCatch`, which only finds a `catch` after one for `Throwable`.
+- **Code that does nothing, in Jumbo (breaking).** The new `Jumbo.PHP.RemoveUnnecessaryCode` reports `$this?->`
+  (`NullsafeThis`), the `b` prefix on a string (`BinaryString`), braces around a block on its own
+  (`UnnecessaryBraces`), `return;` at the end of a function (`UnnecessaryReturn`), and a `(string)` or
+  `->__toString()` around an argument of `echo`, `print` or `<?=` (`UnnecessaryStringConversion`), all auto-fixable,
+  unless a comment is in the way. It also reports a type in a `catch` that an earlier `catch` already catches
+  (`MaskedCatch`), not fixed: after `Throwable`, the same class twice, or a subclass after one of PHP's own parent
+  classes, alone or in a union. It replaces `SlevomatCodingStandard.Exceptions.DeadCatch`, which only finds a `catch`
+  after one for `Throwable`.
+- **No parentheses around a whole value, in Jumbo (breaking).** `Jumbo.PHP.RemoveUnnecessaryCode` also reports grouping
+  parentheses that hold a whole value, as `UnnecessaryParentheses`, and removes them: `$x = ($a + $b);`,
+  `return ($a);`, `foo(($a + 1))`, `$list[($i + 1)]`, `if (($a > $b))`, and `echo('x')`, and those around an array
+  key, a `match` arm's condition, or a `foreach` subject. It goes by where the parentheses are, never by precedence, so
+  those beside an operator, as in `($a + $b) * $c`, are left alone. So are those around a closure with attributes,
+  those with `and`, `or`, or `xor` straight inside, a split `case` condition's, and those of `exit()` and `die()`. It
+  replaces `SlevomatCodingStandard.ControlStructures.LanguageConstructWithParentheses`, which only checked the
+  parentheses after a keyword, and removed them from `die()`, against PER Coding Style 3.1.
 - **Language constructs with a better form, in Jumbo (breaking).** The new `Jumbo.PHP.LanguageConstructs` reports
   `die` (`DieAlias`), `print` as a statement (`PrintStatement`), `isset()` calls joined by `&&`
   (`ConsecutiveIssets`) and `unset()` statements in a row (`ConsecutiveUnsets`), and fixes them to `exit`, `echo`, one
@@ -851,7 +857,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `str_starts_with()` and `str_ends_with()` (`ModernStringFunction`), `$a[array_key_first($a)]` for `array_first($a)`,
   when `php_version` is 8.5 or later (`ArrayFirstLast`), `strlen($a) === 0` for `$a === ''` (`StringLength`), and
   simpler calls: `array_push()` with one value (`ArrayPush`), `implode()` without a separator (`ImplodeSeparator`),
-  `sprintf()` and `printf()` of a plain string (`UselessSprintf` and `UselessPrintf`), `pow()` (`Pow`), and
+  `sprintf()` and `printf()` of a plain string (`UnnecessarySprintf` and `UnnecessaryPrintf`), `pow()` (`Pow`), and
   `call_user_func()` (`CallUserFunc`). It warns about `t` in an `fopen()` mode (`FopenTextMode`).
 - **No blank line after any doc comment, in Jumbo (breaking).** The new `Jumbo.WhiteSpace.DocBlockSpacing` replaces
   `PhpCollective.WhiteSpace.DocBlockSpacing`, and also reports a blank line between a doc comment and a property, a
@@ -943,8 +949,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `Jumbo.Attributes.DisallowMultipleAttributesPerLine` to the new code.
 - **`ExpressionFormat` leaves an expression alone while a closure's attributes aren't on lines of their own**, where it
   split before `=`, leaving a layout `AttributeLayout` then rejected.
-- **Parentheses around a closure with attributes are allowed after `return`, in Jumbo.**
-  `Jumbo.ControlStructures.LanguageConstructWithParentheses` no longer removes them, as `AttributeLayout` adds them.
 
 - **The sniff docs are reorganised.** Each standard now has a page for each group of sniffs, such as Arrays or Classes,
   in `docs/PERCS31/` and `docs/Jumbo/`, linked from its `Index.md`. Each sniff's entry gives the PER Coding Style

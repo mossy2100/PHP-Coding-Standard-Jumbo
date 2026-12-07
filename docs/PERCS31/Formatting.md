@@ -403,7 +403,7 @@ then laid out. A string expression is a chain of `.` operations, a string litera
 - A variable, with any property reads, nullsafe property reads, method calls, or array accesses, is interpolated:
   `'Age: ' . $user->age` becomes `"Age: $user->age"`. It gets braces where it needs them, as in `"{$d}km"`.
 - `(string)` and `->__toString()` are dropped in a concatenation, where the value is converted to a string anyway.
-  Around a whole argument of `echo`, `print`, or `<?=`, Jumbo reports them with [`Jumbo.PHP.RemoveUselessCode`](../Jumbo/PHP.md#jumbophpremoveuselesscode).
+  Around a whole argument of `echo`, `print`, or `<?=`, Jumbo reports them with [`Jumbo.PHP.RemoveUnnecessaryCode`](../Jumbo/PHP.md#jumbophpremoveunnecessarycode).
 - A decimal integer is merged as text. Anything else stays an operand of `.`: a call, a constant, a static property,
   arithmetic, a float, a ternary, and the like.
 - Grouping parentheses are dropped around a concatenation inside a concatenation, and around anything that becomes one

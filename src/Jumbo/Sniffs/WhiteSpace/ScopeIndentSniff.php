@@ -25,8 +25,8 @@
  *   `}` indented once more, and its fix never finished.
  * - The closing brace of a block in a `case` or `default` isn't checked when statements follow it in the same case.
  *   PHP_CodeSniffer reads the block as the case's whole body, so the original wanted the `}` level with `case`, and
- *   its fix left the statements after it indented wrongly. PER doesn't forbid the braces. Jumbo's RemoveUselessCode
- *   reports them as UnneededBraces.
+ *   its fix left the statements after it indented wrongly. PER doesn't forbid the braces. Jumbo's RemoveUnnecessaryCode
+ *   reports them as UnnecessaryBraces.
  *
  * Apart from the namespace and the import of PropertyHookHelper, every change from upstream is marked with a "Jumbo:"
  * comment, so a diff against the upstream file shows only these. To update the fork to a new PHP_CodeSniffer release,

@@ -804,8 +804,8 @@ if (strpos($name, ' ') !== false) {
 - `StringLength`: `strlen($a) === 0`, `!== 0`, or `> 0`. Fixed to `$a === ''` or `$a !== ''`.
 - `ArrayPush`: `array_push($a, $b);` with one value, as a statement. Fixed to `$a[] = $b;`.
 - `ImplodeSeparator`: `implode($pieces)`. Fixed to `implode('', $pieces)`.
-- `UselessSprintf`: `sprintf('text')`, with no `%`. Fixed to `'text'`.
-- `UselessPrintf`: `printf('text');`, with no `%`, as a statement. Fixed to `echo 'text';`.
+- `UnnecessarySprintf`: `sprintf('text')`, with no `%`. Fixed to `'text'`.
+- `UnnecessaryPrintf`: `printf('text');`, with no `%`, as a statement. Fixed to `echo 'text';`.
 - `Pow`: `pow($a, $b)`. Fixed to `$a ** $b`.
 - `CallUserFunc`: `call_user_func()` or `call_user_func_array()`. Fixed to a direct call, as in `$callback($a)`.
 - `FopenTextMode`: a warning for `t` in a literal `fopen()` mode. Not fixed.
@@ -891,15 +891,17 @@ if (isset($a) && isset($b)) {
 
 ---
 
-## Jumbo.PHP.RemoveUselessCode
+## Jumbo.PHP.RemoveUnnecessaryCode
 
 - **From:** Jumbo, new. The first four are PHP-CS-Fixer's `no_useless_nullsafe_operator`, and Laravel Pint's
-  `no_binary_string`, `no_unneeded_braces`, and `no_useless_return`.
+  `no_binary_string`, `no_unneeded_braces`, and `no_useless_return`. The parentheses check replaces
+  `SlevomatCodingStandard.ControlStructures.LanguageConstructWithParentheses`.
 - **Fixable:** mostly: all but `MaskedCatch`, unless a comment is in the code the fix would remove
 
 Requires code that does nothing to be removed. `$this` is never null, the `b` prefix has done nothing since PHP 6 was
 dropped, braces don't make a scope in PHP, a function returns at its end anyway, an earlier `catch` takes a masked type
-first, and `echo`, `print`, and `<?=` convert their arguments to strings.
+first, `echo`, `print`, and `<?=` convert their arguments to strings, and parentheses around a whole value group
+nothing.
 
 - **Braces:** a block that isn't a control structure's, function's, or class's, including one inside a `case` body,
   followed by more of it. Braces that wrap a whole `case` body are
@@ -917,6 +919,62 @@ first, and `echo`, `print`, and `<?=` convert their arguments to strings.
   `<?=`, as in `echo (string) $total;`. One in a concatenation is left to
   [`Jumbo.Formatting.ExpressionFormat`](../PERCS31/Formatting.md#jumboformattingexpressionformat), which drops it as
   part of rewriting the string.
+- **Parentheses:** grouping parentheses that hold a whole value, as in `$x = ($a + $b);`, `return ($a);`, or
+  `foo(($a + 1))`. See [Parentheses Around a Whole Value](#parentheses-around-a-whole-value).
+
+### Parentheses Around a Whole Value
+
+The check goes by where the parentheses are, never by precedence. They're reported when a value starts straight before
+them and ends straight after them:
+
+| Before the `(`                                              | Example                          |
+| ----------------------------------------------------------- | -------------------------------- |
+| An assignment operator: `=`, `+=`, `.=`, `??=`, and so on   | `$x = ($a + $b);`                |
+| `=>` of an array, a `match` arm, an arrow function, `yield` | `'k' => ($a + 1),`               |
+| `return`, `echo`, `print`, `yield`, `yield from`, `throw`   | `return ($a);`                   |
+| `include`, `include_once`, `require`, `require_once`        | `require_once('a.php');`         |
+| `break`, `continue`                                         | `break (2);`                     |
+| `<?=`                                                       | `<?= ($a) ?>`                    |
+| `,`                                                         | `foo($a, ($b + 1));`             |
+| `(` of a call, a control structure, or another group        | `if (($a > $b)) {`, `(($a))`     |
+| `[` of an array or an index                                 | `$list[($i + 1)]`                |
+| A named argument's name                                     | `foo(name: ($a + 1));`           |
+| `;` in a `for` header                                       | `for ($i = 0; ($i < 9); $i++) {` |
+| `case`, with the parentheses on one line                    | `case ($a + 1):`                 |
+
+The value ends at `;`, `,`, `)`, `]`, or `?>`, at a `case`'s `:`, or at the `}` after a `match` arm.
+
+An array key, a `match` arm's condition, and a `foreach` subject are whole values too:
+
+```php
+$sizes = [($small) => 1];
+$label = match (true) {
+    ($size > 1) => 'many',
+    default => 'one',
+};
+foreach (($items) as $item) {
+    run($item);
+}
+```
+
+These are left alone:
+
+- **Beside any other operator,** as in `($a + $b) * $c`, `!($a)`, or a ternary's parts, and before `->`, `::`, `(`, or
+  `[`, where they hold part of a value.
+- **Starting with an attribute block.** [`Jumbo.Attributes.AttributeLayout`](../PERCS31/Attributes.md#jumboattributesattributelayout) adds them to give a closure's attribute a
+  line of its own.
+- **With `and`, `or`, or `xor` straight inside.** They bind more loosely than `=`, so `$x = ($a and $b);` isn't
+  `$x = $a and $b;`. The same goes for a `yield` with a key, as in `$x = (yield $k => $v);`.
+- **A `case` condition split over lines,** which [`Jumbo.ControlStructures.SwitchDeclaration`](../PERCS31/ControlStructures.md#jumbocontrolstructuresswitchdeclaration) requires.
+- **`exit()` and `die()`,** which PER says SHOULD have them, as
+  [`Universal.PHP.RequireExitDieParentheses`](../PERCS31/PHP.md#universalphprequireexitdieparentheses) checks. The same goes for `clone()`.
+- **A key or a `match` arm's condition with a `yield` or an arrow function straight inside,** which would take the
+  `=>` after it as its own: `[(yield $a) => 1]` isn't `[yield $a => 1]`.
+- **A statement that's only `(...)`.**
+
+The fix removes both parentheses and the white space just inside them, line breaks included, and adds a space after a
+keyword, so `echo('x')` becomes `echo 'x'`. A comment just inside stays where it is. A value still split over lines is
+then laid out by [`Jumbo.Formatting.ExpressionFormat`](../PERCS31/Formatting.md#jumboformattingexpressionformat).
 
 **Good:**
 
@@ -928,6 +986,10 @@ try {
 } catch (Exception $e) {
     $this->fail($e);
 }
+
+$total = $price + $tax;
+$area = ($width + $margin) * $height;
+echo $total;
 ```
 
 **Bad:**
@@ -940,13 +1002,18 @@ try {
 } catch (JsonException $e) {
     $this->log($e);
 }
+
+$total = ($price + $tax);
+$next = $items[($index + 1)];
+echo($total);
 ```
 
 **Codes:**
 
 - `NullsafeThis`: `$this?->`. Fixed to `$this->`.
 - `BinaryString`: a `b` prefix on a string, as in `b'abc'`.
-- `UnneededBraces`: braces around a block on its own.
-- `UselessReturn`: `return;` at the end of a function.
+- `UnnecessaryBraces`: braces around a block on its own.
+- `UnnecessaryReturn`: `return;` at the end of a function.
 - `MaskedCatch`: a type in a `catch` that an earlier `catch` already catches. Not fixed.
-- `UnneededStringConversion`: a `(string)` or `->__toString()` around an argument of `echo`, `print`, or `<?=`.
+- `UnnecessaryStringConversion`: a `(string)` or `->__toString()` around an argument of `echo`, `print`, or `<?=`.
+- `UnnecessaryParentheses`: grouping parentheses that hold a whole value.

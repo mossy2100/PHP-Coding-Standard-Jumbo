@@ -24,9 +24,9 @@ use PHP_CodeSniffer\Util\Tokens;
  *   PHP 8.5, going by PHP_CodeSniffer's `php_version`, which must be set. StringLength: `strlen($a) === 0` to
  *   `$a === ''`. Only patterns whose fix is certain to keep the behaviour are reported.
  * - ArrayPush: `array_push($a, $b);` with one value, as a statement, to `$a[] = $b;`. ImplodeSeparator:
- *   `implode($pieces)` to `implode('', $pieces)`. UselessSprintf and UselessPrintf: `sprintf('text')` to `'text'`, and
- *   `printf('text');` to `echo 'text';`, for a literal with no `%`. Pow: `pow($a, $b)` to `$a ** $b`. CallUserFunc:
- *   `call_user_func()` and `call_user_func_array()` to a direct call.
+ *   `implode($pieces)` to `implode('', $pieces)`. UnnecessarySprintf and UnnecessaryPrintf: `sprintf('text')` to
+ *   `'text'`, and `printf('text');` to `echo 'text';`, for a literal with no `%`. Pow: `pow($a, $b)` to `$a ** $b`.
+ *   CallUserFunc: `call_user_func()` and `call_user_func_array()` to a direct call.
  * - FopenTextMode: a warning for `t` in a literal `fopen()` mode, Windows-only text mode. Not fixed.
  *
  * Only calls to PHP's global functions are checked: an unqualified name that a `use function` statement imports from
@@ -47,8 +47,8 @@ class FunctionCallsSniff implements Sniff
     public const string CODE_STRING_LENGTH = 'StringLength';
     public const string CODE_ARRAY_PUSH = 'ArrayPush';
     public const string CODE_IMPLODE_SEPARATOR = 'ImplodeSeparator';
-    public const string CODE_USELESS_SPRINTF = 'UselessSprintf';
-    public const string CODE_USELESS_PRINTF = 'UselessPrintf';
+    public const string CODE_UNNECESSARY_SPRINTF = 'UnnecessarySprintf';
+    public const string CODE_UNNECESSARY_PRINTF = 'UnnecessaryPrintf';
     public const string CODE_POW = 'Pow';
     public const string CODE_CALL_USER_FUNC = 'CallUserFunc';
     public const string CODE_FOPEN_TEXT_MODE = 'FopenTextMode';
@@ -490,9 +490,9 @@ class FunctionCallsSniff implements Sniff
     private function processArrayKey(File $phpcsFile, int $stackPtr, string $name, array $arguments): void
     {
         $tokens = $phpcsFile->getTokens();
-        $bracket = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        $bracket = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         $closer = FunctionCallHelper::closer($phpcsFile, $stackPtr);
-        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
+        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
         if (
             (FunctionCallHelper::minimumPhpVersion() ?? 0) < 80500 || count($arguments) !== 1 || $bracket === false
             || $after === false || $tokens[$bracket]['code'] !== T_OPEN_SQUARE_BRACKET
@@ -613,8 +613,8 @@ class FunctionCallsSniff implements Sniff
         }
 
         if ($name === 'sprintf') {
-            $error = 'sprintf() isn\'t needed for a string with no placeholders';
-            if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_USELESS_SPRINTF)) {
+            $error = 'sprintf() is unnecessary for a string with no placeholders';
+            if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_UNNECESSARY_SPRINTF)) {
                 self::replaceCall($phpcsFile, $stackPtr, $format['clean']);
             }
 
@@ -628,7 +628,7 @@ class FunctionCallsSniff implements Sniff
         }
 
         $error = 'Use echo, not printf(), for a string with no placeholders';
-        if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_USELESS_PRINTF)) {
+        if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_UNNECESSARY_PRINTF)) {
             self::replaceCall($phpcsFile, $stackPtr, "echo {$format['clean']}");
         }
     }
@@ -650,7 +650,7 @@ class FunctionCallsSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $next = $phpcsFile->findNext(
             Tokens::EMPTY_TOKENS,
-            (FunctionCallHelper::closer($phpcsFile, $stackPtr) + 1),
+            FunctionCallHelper::closer($phpcsFile, $stackPtr) + 1,
             null,
             true,
         );
@@ -796,8 +796,8 @@ class FunctionCallsSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $comparisons = [T_IS_IDENTICAL, T_IS_NOT_IDENTICAL, T_GREATER_THAN, T_LESS_THAN];
         $closer = FunctionCallHelper::closer($phpcsFile, $stackPtr);
-        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
-        $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
+        $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         if ($after !== false && in_array($tokens[$after]['code'], $comparisons, true)) {
             $other = self::operandAfter($phpcsFile, $after);
             $edge = $before;
@@ -814,7 +814,7 @@ class FunctionCallsSniff implements Sniff
             return null;
         }
 
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($result[1] + 1), null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $result[1] + 1, null, true);
         $isLooserBefore = $edge === false || in_array($tokens[$edge]['code'], self::LOOSER_BEFORE, true)
             || isset(Tokens::ASSIGNMENT_TOKENS[$tokens[$edge]['code']]);
         $isBounded = $isLooserBefore && $next !== false && in_array($tokens[$next]['code'], self::LOOSER_AFTER, true);
@@ -832,7 +832,7 @@ class FunctionCallsSniff implements Sniff
     private static function operandAfter(File $phpcsFile, int $operator): ?array
     {
         $tokens = $phpcsFile->getTokens();
-        $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($operator + 1), null, true);
+        $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $operator + 1, null, true);
         if ($start === false) {
             return null;
         }
@@ -850,7 +850,7 @@ class FunctionCallsSniff implements Sniff
             }
         }
 
-        return [$start, $end, trim($phpcsFile->getTokensAsString($start, ($end - $start + 1)))];
+        return [$start, $end, trim($phpcsFile->getTokensAsString($start, $end - $start + 1))];
     }
 
     /**
@@ -863,7 +863,7 @@ class FunctionCallsSniff implements Sniff
     private static function operandBefore(File $phpcsFile, int $operator): ?array
     {
         $tokens = $phpcsFile->getTokens();
-        $end = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($operator - 1), null, true);
+        $end = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $operator - 1, null, true);
         if ($end === false) {
             return null;
         }
@@ -884,7 +884,7 @@ class FunctionCallsSniff implements Sniff
             }
         }
 
-        return [$start, $end, trim($phpcsFile->getTokensAsString($start, ($end - $start + 1)))];
+        return [$start, $end, trim($phpcsFile->getTokensAsString($start, $end - $start + 1))];
     }
 
     /**
@@ -904,7 +904,7 @@ class FunctionCallsSniff implements Sniff
                 return null;
             }
 
-            $start = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($start + 1), null, true);
+            $start = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $start + 1, null, true);
         }
 
         if (FunctionCallHelper::globalFunctionName($phpcsFile, $start) !== 'strlen') {
@@ -935,7 +935,7 @@ class FunctionCallsSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $text = '';
-        for ($i = ($bracket - 1); $i >= 0; $i--) {
+        for ($i = $bracket - 1; $i >= 0; $i--) {
             if ($tokens[$i]['code'] === T_WHITESPACE) {
                 continue;
             }
@@ -945,7 +945,7 @@ class FunctionCallsSniff implements Sniff
             $text = "{$this->normalize($phpcsFile->getTokensAsString($from, ($i - $from + 1)))}{$text}";
             $i = $from;
             if ($text === $array) {
-                $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($from - 1), null, true);
+                $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $from - 1, null, true);
                 $chain = [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON, T_DOLLAR, T_NS_SEPARATOR];
 
                 return $previous !== false && in_array($tokens[$previous]['code'], $chain, true) ? null : $from;
@@ -1006,7 +1006,7 @@ class FunctionCallsSniff implements Sniff
      */
     private static function previousCode(File $phpcsFile, int $stackPtr): false|int
     {
-        return $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($stackPtr - 1), null, true);
+        return $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
     }
 
     /**
@@ -1033,7 +1033,7 @@ class FunctionCallsSniff implements Sniff
     {
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($start, $code);
-        for ($i = ($start + 1); $i <= $end; $i++) {
+        for ($i = $start + 1; $i <= $end; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
 
