@@ -3051,11 +3051,50 @@ $noOpFunction = fn() => null;
 
 It doesn't say when it's possible.
 
-**Decision:** It's possible unless the closure has a `void` or `never` return type, or returns by reference. So
-`function () {}` gets a warning, and `function (): void {}` passes.
+**Decision:** It's possible unless the closure has a `void` or `never` return type, returns by reference, has a
+variable by reference in its `use` list, or is in a constant expression. So `function () {}` gets a warning, and
+`function (): void {}` passes.
 
 **Why:** An arrow function always returns a value, so `fn(): void => null` is a fatal error. `function () {}` and
-`fn() => null` both return `null`, so replacing one with the other changes nothing.
+`fn() => null` both return `null`, so replacing one with the other changes nothing. The others do change something:
+
+- Binding a variable by reference creates it in the scope around the closure, even when the body is empty, and an arrow
+  function captures by value.
+- PHP 8.5 allows a closure in a constant expression, such as a constant's value, but not an arrow function.
+
+---
+
+### Parentheses Around a Converted Closure
+
+**Issue:** Section 7 says to replace the closure, but not what to do when it's an operand:
+
+```php
+$handler = $custom ?? function () {};
+$isClosure = function () {} instanceof Closure;
+```
+
+An arrow function's body runs to the end of the expression, so the second would become
+`fn() => null instanceof Closure`, a closure that returns `false`.
+
+**Decision:** A converted closure with an operator before or after it goes in parentheses:
+
+```php
+$handler = $custom ?? (fn() => null);
+$isClosure = (fn() => null) instanceof Closure;
+$either = $flag ? (fn($x) => null) : (fn($y) => null);
+```
+
+Anything beside the closure counts as an operator, unless it's one of the few things that can't be one:
+
+- **Before it:** an assignment, an opening bracket, a comma, a `=>`, `return`, `yield`, a named argument's `:`, or the
+  start of a statement.
+- **After it:** a `;`, a comma, or a closing bracket.
+
+So `$noop = fn() => null;` and `run(fn() => null)` get none.
+
+**Why:** Parentheses after the closure keep its meaning, and PHP requires them around an arrow function on the right of
+`|>`. Adding them on both sides, even where PHP doesn't need them, as around a ternary's branches, means nobody has to
+work out the precedence. Listing what isn't an operator, not the operators, covers one that PHP adds later.
 
 ---
 

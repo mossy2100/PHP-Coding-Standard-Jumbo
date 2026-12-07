@@ -1,5 +1,7 @@
 <?php
 
+// phpcs:set Jumbo.Functions.RequireArrowFunction checkEmptyOnly false
+
 // Valid: not only a return.
 $a = function ($x) {
     $y = $x * 2;
@@ -11,14 +13,6 @@ $a = function ($x) {
 $b = function (): void {
     return;
 };
-
-// Valid: an operator after the closure would join the arrow function's body.
-$c = function () {
-    return 1;
-} ?? null;
-$d = function () {
-    return 'a';
-} instanceof Closure;
 
 // Valid: an outer variable, which the closure doesn't see but an arrow function would capture. The closure nested in
 // the second is invalid, as its use list reads from the closure around it, and so would an arrow function.
@@ -37,7 +31,7 @@ $h = function () {
     return fn($y) => $y;
 };
 
-// Valid: a variable captured by reference, which the parent leaves alone.
+// Valid: a variable captured by reference, which an arrow function can't do.
 $i = function () use (&$total) {
     return $total;
 };
@@ -48,10 +42,41 @@ $k = fn () => $rate + 1;
 $l = static fn (int $x): int => $x + count($_GET);
 $m = fn () => $this->total;
 
-// Invalid: the closure ends the expression, in a ternary, an argument or an array.
-$n = $flag ? fn () => 1 : null;
+// Invalid: an argument, a named argument, an array's element or a match arm, which has no operator beside it.
 usort($list, fn ($p, $q) => $p <=> $q);
-$o = [fn () => 2];
+$o = [fn () => 2, 'key' => fn () => 3];
+run(callback: fn () => 4);
+$r = match ($v) {
+    1 => fn () => 5,
+    default => null,
+};
+
+// Invalid: after return, yield or an arrow function's =>, which aren't operators.
+function makers(): Generator
+{
+    yield fn () => 6;
+    yield 'key' => fn () => 7;
+
+    return fn () => 8;
+}
+$s = fn() => fn () => 9;
+
+// Invalid: an operator after the closure would join the arrow function's body, so it goes in parentheses.
+$c = (fn () => 1) ?? null;
+$d = (fn () => 'a') instanceof Closure;
+
+// Invalid: an operator before the closure, or a ternary's : after it, so it goes in parentheses too. PHP requires them
+// on the right of a pipe.
+$n = $flag ? (fn () => 1) : (fn () => 2);
+$t = $fallback ?? (fn () => 3);
+$u = 3 |> (fn ($v) => $v + 1);
+run($flag ? DEFAULT_HANDLER : (fn () => 4));
+
+// Invalid: static and the attributes go inside the parentheses.
+$w = (#[Pure] #[Fast] static fn () => 5) ?? null;
+
+// Invalid: already in parentheses, so it gets no more.
+$x = (fn () => 6)();
 
 // Invalid: a nested closure, which only reads its use list from this scope.
 $p = fn ($x) => fn ($y) => $x + $y;
@@ -98,3 +123,53 @@ const HANDLER = new Handler(callback: static function (): int {
 const OUTER = static function (): Closure {
     return static fn (): int => 8;
 };
+
+// phpcs:set Jumbo.Functions.RequireArrowFunction checkEmptyOnly true
+
+// Valid: with checkEmptyOnly on, the default, a closure that only returns isn't checked.
+$y = function ($x) {
+    return $x * 2;
+};
+
+// Invalid: an empty closure should be an arrow function, where that's possible.
+function arrowFunctions(): array
+{
+    return [
+        fn() => null,
+        fn(int $a, ...$b) => null,
+        fn() => null,
+        static fn() => null,
+        fn(): ?int => null,
+        #[Foo] fn() => null,
+        fn() => null,
+        fn(
+            int $a,
+        ): ?int => null,
+        function () /* Why. */ {},
+        function () use ($a, /* Why. */ $b) {},
+        function (/* Why. */ $a) {},
+        function /* Why. */ () {},
+        function () // Why.
+        {
+        },
+        // Not possible, or not empty.
+        function (): void {},
+        function (): never {},
+        function &() {},
+        function () use (&$a) {},
+        function () {
+            // Why.
+        },
+        fn() => null,
+    ];
+}
+
+// Invalid: an empty closure with an operator before or after it goes in parentheses.
+$z = (fn() => null) instanceof Closure;
+$aa = (static fn() => null) ?: 1;
+$ab = (#[Foo] fn() => null) ?? 1;
+$ac = $fallback ?? (fn() => null);
+$ad = $flag ? (fn($x) => null) : (fn($x) => null);
+
+// Valid: an empty closure in a constant expression.
+const NOOP = static function () {};

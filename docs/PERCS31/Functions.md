@@ -687,6 +687,84 @@ class Counter
 
 ---
 
+## Jumbo.Functions.RequireArrowFunction
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Functions.RequireArrowFunction`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **PER-CS:** [7 Closures](https://www.php-fig.org/per/coding-style/#7-closures): "If possible, empty-body closures SHOULD be replaced with arrow functions"
+- **Fixable:** yes, unless a comment is in a part the fix would remove
+
+Requires an arrow function in place of an empty closure, as in `fn() => null`. It's a warning, as section 7 says SHOULD.
+See [Empty Closures and Arrow Functions](JudgementCalls.md#empty-closures-and-arrow-functions).
+
+It isn't always possible, so these are left alone:
+
+- A closure with a `void` or `never` return type, as an arrow function always returns a value.
+- A closure that returns by reference.
+- A closure with a variable by reference in its `use` list. Binding one creates the variable in the scope around the
+  closure, even when the body is empty, and an arrow function captures by value.
+- A closure in a constant expression: a constant's value, a property's or parameter's default, an attribute's argument,
+  or a static variable's value. PHP allows a closure there, but not an arrow function.
+
+The fix drops a `use` list, as an empty body doesn't use it, so `function (int $a) use ($b) {}` becomes
+`fn(int $a) => null`. A closure with a comment before its body is reported but not fixed.
+
+A converted closure with an operator before or after it goes in parentheses, as in `$a ?? (fn() => null)`. Anything
+beside the closure counts as an operator, apart from an assignment, an opening bracket, a comma, a `=>`, `return`,
+`yield`, or a named argument's `:` before it, and a `;`, a comma, or a closing bracket after it. See
+[Parentheses Around a Converted Closure](JudgementCalls.md#parentheses-around-a-converted-closure).
+
+With `checkEmptyOnly` off, as in [Jumbo](../Jumbo/Index.md#percs31), a closure whose body is only a `return` must be an arrow function too. That's
+an error. The Slevomat sniff converts any such closure, which can change its meaning or break it:
+
+- An arrow function captures every outer variable it uses, so `function () { return $x; }`, which doesn't see an outer
+  `$x`, would start returning it.
+- A bare `return;` becomes `fn() =>`, which PHP rejects.
+
+So the subclass only converts one whose `return` has an expression, where every variable in the expression is a
+parameter, a `use` variable, `$this`, or a superglobal. A closure nested in the expression counts only its `use` list,
+and a variable variable or a nested arrow function is never treated as safe.
+
+**Good:**
+
+```php
+$noop = fn() => null;
+
+$handler = $custom ?? (fn() => null);
+
+// An arrow function can't be void.
+$run = function (): void {};
+```
+
+**Bad:**
+
+```php
+$noop = function () {};
+
+$handler = $custom ?? function () {};
+```
+
+**Bad**, with `checkEmptyOnly` off, as in Jumbo:
+
+```php
+$double = static function ($x) {
+    return $x * 2;
+};
+```
+
+**Codes:**
+
+- `EmptyClosure`: a warning for an empty closure that could be an arrow function.
+- `RequiredArrowFunction`: a closure that only returns, and could be an arrow function. Only with `checkEmptyOnly` off.
+
+**Settings:**
+
+| Property         | Default | Description                                            |
+| ---------------- | ------- | ------------------------------------------------------ |
+| `checkEmptyOnly` | `true`  | Only check an empty closure, not one that only returns |
+
+---
+
 ## Jumbo.Functions.RequireTrailingCommaInCall
 
 - **From:** Jumbo, a subclass of `SlevomatCodingStandard.Functions.RequireTrailingCommaInCall`, from

@@ -530,6 +530,10 @@
         </properties>
     </rule>
 
+    <!-- A warning for an empty closure that could be an arrow function, as in fn() => null (7). The sniff's check of a
+         closure that only returns stays off, as PER has no rule for it. -->
+    <rule ref="Jumbo.Functions.RequireArrowFunction"/>
+
     <!-- No line break after fn, and no blank line before a wrapped => (7.1) -->
     <rule ref="Jumbo.Functions.ArrowFunctionSpacing"/>
 

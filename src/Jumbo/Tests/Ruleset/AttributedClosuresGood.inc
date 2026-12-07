@@ -6,16 +6,16 @@ $fits = #[A] #[B] static fn($x) => $x;
 $closure = (
     #[A]
     #[B]
-    static function ($x) {
-        return $x;
+    static function ($x): void {
+        run($x);
     }
 );
 $handlers = [
     'save' => (
         #[A]
         #[B]
-        static function ($x) {
-            return $x;
+        static function ($x): void {
+            run($x);
         }
     ),
 ];

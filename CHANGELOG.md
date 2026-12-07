@@ -892,6 +892,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **`Jumbo.Functions.RequireArrowFunction` checks an empty closure (breaking).** The warning for an empty closure that
+  could be an arrow function moves there from `Jumbo.Formatting.EmptyBody`, so its code is now
+  `Jumbo.Functions.RequireArrowFunction.EmptyClosure`, and PERCS31 runs the sniff. Its check of a closure that only
+  returns is behind a new setting, `checkEmptyOnly`, which is on by default and off in Jumbo.
+- **A converted closure beside an operator goes in parentheses.** `$a ?? function () {}` becomes
+  `$a ?? (fn() => null)`, and a ternary's branches become `$c ? (fn() => 1) : (fn() => 2)`. A closure that only returns
+  wasn't reported before an operator, and now is.
 - **A line that can be split is a warning in Jumbo, not an error (breaking).**
   `Jumbo.Formatting.ExpressionFormat.TooLong`, `Jumbo.ControlStructures.HeaderLayout.ShouldBeMultiLine`, and
   `Jumbo.Functions.FunctionSignatureLayout.ShouldBeMultiLine` reported an expression, a header, or a signature over 120
@@ -1235,6 +1242,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **An empty closure converted where an arrow function breaks the code.** The fix turned one in a constant expression,
+  such as a constant's value, into an arrow function, which is a fatal error, and one before an operator, as in
+  `function () {} instanceof Closure`, into `fn() => null instanceof Closure`, which returns `false`. The first is now
+  left alone, and the second goes in parentheses. One with a variable by reference in its `use` list is left alone too,
+  as binding it creates the variable.
+- **A closure on the right of `|>`.** `Jumbo.Functions.RequireArrowFunction` made `$x |> function ($v) { return $v; }`
+  into `$x |> fn($v) => $v`, which is a fatal error. It now adds the parentheses PHP requires.
+- **A closure with an attribute.** `Jumbo.Functions.RequireArrowFunction` read any closure with an attribute, or after
+  one in the same expression, as an attribute's argument, and left it alone. It's now checked like any other.
 - **`Jumbo.PHP.EmbeddedPhp` with an `indent` other than 4.** `OpenTagIndent` let an opening tag be indented 4 spaces
   past the line before it whatever the `indent` property was. It now allows one indent.
 - **Code after a file's first opening tag, when the tag is indented by 1 to 3 spaces.** `Jumbo.WhiteSpace.ScopeIndent`

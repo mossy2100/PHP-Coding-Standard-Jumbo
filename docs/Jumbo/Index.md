@@ -69,6 +69,9 @@ The complete [PERCS31](../PERCS31/Index.md) standard is included, which is built
   that and code on the label's line, and turns off `StatementOnLabelLine`, which reports the second alone.
 - `Jumbo.Formatting.EmptyBody` requires every empty body as `{}`, as an error (`strict` set to `true`). PERCS31 only
   warns for a class or a function, where PER says SHOULD, and doesn't check a control structure, where PER says nothing.
+- `Jumbo.Functions.RequireArrowFunction` requires an arrow function for a closure whose body is only a `return` too,
+  where that keeps its meaning, as an error (`checkEmptyOnly` set to `false`). PERCS31 only warns about an empty
+  closure, as PER has no rule for the other.
 - `Jumbo.Formatting.ExpressionFormat` requires every expression on one line if it fits, otherwise split only before
   its loosest operators, and rewrites string expressions as the fewest strings, as errors (`strict` and
   `reflowStringExpressions` set to `true`). PERCS31 only warns about an expression written on one line that's too long,
@@ -134,7 +137,7 @@ PERCS31 sniff runs in Jumbo too. The pages follow the [PERCS31](../PERCS31/Index
 | [Control Structures](ControlStructures.md) | Shorter forms where they fit, such as `??=` and `?->`, and a header's layout                    |
 | [Files](Files.md)                          | No executable bit or merge conflict markers, and functions apart from classes                   |
 | [Formatting](Formatting.md)                | A statement that fits on one line is written on one                                             |
-| [Functions](Functions.md)                  | Arrow functions and static closures where they fit, signature layout, and length                |
+| [Functions](Functions.md)                  | Static closures where they fit, signature layout, and length                                    |
 | [Namespaces](Namespaces.md)                | One import per statement, sorted and used, and no fully qualified names in code                 |
 | [Naming Conventions](NamingConventions.md) | camelCase for variables, properties, functions, and methods, and ASCII names                    |
 | [Operators](Operators.md)                  | Combined assignment operators, `&&` and `\|\|` over `and` and `or`, and increment style         |

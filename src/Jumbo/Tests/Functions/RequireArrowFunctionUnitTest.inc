@@ -1,5 +1,7 @@
 <?php
 
+// phpcs:set Jumbo.Functions.RequireArrowFunction checkEmptyOnly false
+
 // Valid: not only a return.
 $a = function ($x) {
     $y = $x * 2;
@@ -11,14 +13,6 @@ $a = function ($x) {
 $b = function (): void {
     return;
 };
-
-// Valid: an operator after the closure would join the arrow function's body.
-$c = function () {
-    return 1;
-} ?? null;
-$d = function () {
-    return 'a';
-} instanceof Closure;
 
 // Valid: an outer variable, which the closure doesn't see but an arrow function would capture. The closure nested in
 // the second is invalid, as its use list reads from the closure around it, and so would an arrow function.
@@ -39,7 +33,7 @@ $h = function () {
     return fn($y) => $y;
 };
 
-// Valid: a variable captured by reference, which the parent leaves alone.
+// Valid: a variable captured by reference, which an arrow function can't do.
 $i = function () use (&$total) {
     return $total;
 };
@@ -58,16 +52,77 @@ $m = function () {
     return $this->total;
 };
 
-// Invalid: the closure ends the expression, in a ternary, an argument or an array.
-$n = $flag ? function () {
-    return 1;
-} : null;
+// Invalid: an argument, a named argument, an array's element or a match arm, which has no operator beside it.
 usort($list, function ($p, $q) {
     return $p <=> $q;
 });
 $o = [function () {
     return 2;
+}, 'key' => function () {
+    return 3;
 }];
+run(callback: function () {
+    return 4;
+});
+$r = match ($v) {
+    1 => function () {
+        return 5;
+    },
+    default => null,
+};
+
+// Invalid: after return, yield or an arrow function's =>, which aren't operators.
+function makers(): Generator
+{
+    yield function () {
+        return 6;
+    };
+    yield 'key' => function () {
+        return 7;
+    };
+
+    return function () {
+        return 8;
+    };
+}
+$s = fn() => function () {
+    return 9;
+};
+
+// Invalid: an operator after the closure would join the arrow function's body, so it goes in parentheses.
+$c = function () {
+    return 1;
+} ?? null;
+$d = function () {
+    return 'a';
+} instanceof Closure;
+
+// Invalid: an operator before the closure, or a ternary's : after it, so it goes in parentheses too. PHP requires them
+// on the right of a pipe.
+$n = $flag ? function () {
+    return 1;
+} : function () {
+    return 2;
+};
+$t = $fallback ?? function () {
+    return 3;
+};
+$u = 3 |> function ($v) {
+    return $v + 1;
+};
+run($flag ? DEFAULT_HANDLER : function () {
+    return 4;
+});
+
+// Invalid: static and the attributes go inside the parentheses.
+$w = #[Pure] #[Fast] static function () {
+    return 5;
+} ?? null;
+
+// Invalid: already in parentheses, so it gets no more.
+$x = (function () {
+    return 6;
+})();
 
 // Invalid: a nested closure, which only reads its use list from this scope.
 $p = function ($x) {
@@ -120,3 +175,55 @@ const OUTER = static function (): Closure {
         return 8;
     };
 };
+
+// phpcs:set Jumbo.Functions.RequireArrowFunction checkEmptyOnly true
+
+// Valid: with checkEmptyOnly on, the default, a closure that only returns isn't checked.
+$y = function ($x) {
+    return $x * 2;
+};
+
+// Invalid: an empty closure should be an arrow function, where that's possible.
+function arrowFunctions(): array
+{
+    return [
+        function () {},
+        function (int $a, ...$b) {},
+        function () use ($a) {},
+        static function () {},
+        function (): ?int {},
+        #[Foo] function () {},
+        function () {
+        },
+        function (
+            int $a,
+        ) use ($b): ?int {
+        },
+        function () /* Why. */ {},
+        function () use ($a, /* Why. */ $b) {},
+        function (/* Why. */ $a) {},
+        function /* Why. */ () {},
+        function () // Why.
+        {
+        },
+        // Not possible, or not empty.
+        function (): void {},
+        function (): never {},
+        function &() {},
+        function () use (&$a) {},
+        function () {
+            // Why.
+        },
+        fn() => null,
+    ];
+}
+
+// Invalid: an empty closure with an operator before or after it goes in parentheses.
+$z = function () {} instanceof Closure;
+$aa = static function () {} ?: 1;
+$ab = #[Foo] function () {} ?? 1;
+$ac = $fallback ?? function () {};
+$ad = $flag ? function ($x) {} : function ($x) {};
+
+// Valid: an empty closure in a constant expression.
+const NOOP = static function () {};

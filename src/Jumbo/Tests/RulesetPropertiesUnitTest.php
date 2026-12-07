@@ -717,6 +717,62 @@ class RulesetPropertiesUnitTest extends TestCase
         }
     }
 
+    /**
+     * Test that a closure that only returns passes in PERCS31, which only requires an arrow function for an empty
+     * closure, and is an error in Jumbo. Both replace an empty closure whose braces are on separate lines, which
+     * Jumbo.Formatting.EmptyBody reports too, and put one after an operator in parentheses.
+     */
+    public function testClosureThatOnlyReturnsMustBeAnArrowFunctionInJumboOnly(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace Vendor\Package;
+
+            $double = static function (int $a): int {
+                return $a * 2;
+            };
+            $nothing = static function () {
+            };
+            $either = $double ?? static function () {
+            };
+            $other = $double ?? static function (int $a): int {
+                return $a * 3;
+            };
+
+            PHP;
+        $perFile = $this->copyToTempFile(null, $source);
+        $jumboFile = $this->copyToTempFile(null, $source);
+
+        try {
+            $per = $this->runTool('phpcs', ['--standard=PERCS31', '-s', '--report=emacs', $perFile])['output'];
+            $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', '-s', '--report=emacs', $jumboFile])['output'];
+            $this->runTool('phpcbf', ['--standard=PERCS31', $perFile]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', $jumboFile]);
+            $perFixed = (string) file_get_contents($perFile);
+            $jumboFixed = (string) file_get_contents($jumboFile);
+        } finally {
+            unlink($perFile);
+            unlink($jumboFile);
+        }
+
+        $this->assertStringNotContainsString(':7:', $per);
+        $this->assertStringContainsString('warning - An empty closure should be replaced with an arrow function', $per);
+        $this->assertStringContainsString('error - An empty closure body must be written as {}', $per);
+        $this->assertStringContainsString(':7:18: error - Use arrow function.', $jumbo);
+        $this->assertStringContainsString("\$double = static function (int \$a): int {\n", $perFixed);
+        $this->assertStringContainsString("\$other = \$double ?? static function (int \$a): int {\n", $perFixed);
+        $this->assertStringContainsString("\$double = static fn(int \$a): int => \$a * 2;\n", $jumboFixed);
+        $this->assertStringContainsString("\$other = \$double ?? (static fn(int \$a): int => \$a * 3);\n", $jumboFixed);
+
+        foreach ([$perFixed, $jumboFixed] as $fixed) {
+            $this->assertStringContainsString("\$nothing = static fn() => null;\n", $fixed);
+            $this->assertStringContainsString("\$either = \$double ?? (static fn() => null);\n", $fixed);
+        }
+    }
+
     #endregion
 
     /**

@@ -176,11 +176,8 @@ Section 5 has no rule for a control structure's empty body, so it isn't checked.
 braces on separate lines pass. Turn `strict` on to report every empty body that isn't `{}` as an error, a control
 structure's included, as [Jumbo](../Jumbo/Index.md#percs31) does.
 
-Section 7 also says an empty closure SHOULD be replaced with an arrow function, "if possible", as in `fn() => null`. An
-empty closure that could be one gets a warning, whatever `strict` is. A closure with a `void` or `never` return type
-can't be one, as an arrow function always returns a value, and nor can one that returns by reference, so those are left
-alone. The fix replaces the closure, so `function (int $a) use ($b) {}` becomes `fn(int $a) => null`. The `use` list is
-dropped, as an empty body doesn't use it. A closure with a comment anywhere in it is reported but not fixed.
+Section 7 also says an empty closure SHOULD be replaced with an arrow function.
+[`Jumbo.Functions.RequireArrowFunction`](Functions.md#jumbofunctionsrequirearrowfunction) checks that.
 
 After a block comment, the fix puts `{}` after it, as in `function a() /* Why. */ {}`.
 
@@ -217,15 +214,12 @@ final class Point
 
 $noop = static function (): void {
 };
-
-$fallback = function () {};
 ```
 
 **Codes:**
 
 - `NotAbbreviated`: an empty body not written as `{}`. A warning for a class or function, and an error for a closure, an
   anonymous class, or anything with `strict` on.
-- `ClosureNotArrowFunction`: a warning for an empty closure that could be an arrow function.
 
 **Settings:**
 

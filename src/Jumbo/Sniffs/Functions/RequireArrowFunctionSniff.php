@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Functions;
 
+use Jumbo\Helpers\AttributeHelper;
+use Jumbo\Helpers\EmptyBodyHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
 use PHPCSUtils\Utils\Scopes;
@@ -11,36 +13,76 @@ use SlevomatCodingStandard\Helpers\ScopeHelper;
 use SlevomatCodingStandard\Sniffs\Functions\RequireArrowFunctionSniff as SlevomatSniff;
 
 /**
- * Requires an arrow function for a closure whose body is only a `return`, where that doesn't change what it does.
+ * Requires an arrow function for a closure with an empty body, or whose body is only a `return`, where that doesn't
+ * change what it does.
  *
- * The parent sniff converts any such closure, which can change its meaning or break it:
+ * PER Coding Style 3.1 section 7 says an empty closure SHOULD be replaced with an arrow function, "if possible", as in
+ * `fn() => null`. That's a warning, as EmptyClosure. It isn't possible for a closure with a `void` or `never` return
+ * type, as an arrow function always returns a value, so that one is left alone. So is a closure that returns by
+ * reference. The fix drops a `use` list, as an empty body doesn't use it.
  *
- * - An operator after the closure joins the arrow function's body, so `function () { return 1; } ?? null` becomes
- *   `fn() => 1 ?? null`, which returns `1 ?? null`.
+ * With checkEmptyOnly off, an extra rule, a closure whose body is only a `return` is an error too. The parent sniff
+ * converts any such closure, which can change its meaning or break it:
+ *
  * - An arrow function captures every outer variable it uses, so `function () { return $x; }`, which doesn't see an
  *   outer `$x`, would start returning it.
  * - A bare `return;` becomes `fn() =>`, which PHP rejects.
- * - A closure in a constant expression (PHP 8.5), such as a constant's value, becomes an arrow function, which PHP
- *   rejects there.
  *
- * So a closure is only converted when its `return` has an expression, nothing after the closure continues the
- * expression it's in, and every variable in the expression is a parameter, a `use` variable, `$this` or a superglobal.
- * One with a comment in a part the fix would remove is reported, but not fixed, so the comment isn't lost. One in a
- * constant expression isn't reported, as an arrow function isn't allowed there.
+ * So that closure is only converted when its `return` has an expression, and every variable in the expression is a
+ * parameter, a `use` variable, `$this` or a superglobal.
+ *
+ * Neither kind is converted, or reported, where an arrow function can't take its place:
+ *
+ * - In a constant expression (PHP 8.5), such as a constant's value, which allows a closure but not an arrow function.
+ * - With a variable by reference in its `use` list. Binding one creates the variable in the scope around the closure,
+ *   even when the body is empty, and an arrow function captures by value.
+ *
+ * An arrow function's body runs to the end of the expression, so an operator after the closure would join it:
+ * `function () { return 1; } ?? null` would become `fn() => 1 ?? null`, which returns `1 ?? null`. And PHP rejects an
+ * arrow function on the right of `|>` without parentheses. So a converted closure with an operator before or after it
+ * goes in parentheses, as in `(fn() => 1) ?? null`. Rather than list the operators, the sniff lists what isn't one,
+ * such as an assignment before the closure or a comma after it, so an operator PHP adds later is covered.
+ *
+ * A closure with a comment in a part the fix would remove is reported, but not fixed, so the comment isn't lost.
  */
 class RequireArrowFunctionSniff extends SlevomatSniff
 {
     /**
-     * The tokens that can follow a closure without joining an arrow function's body.
+     * The code for an empty closure. One that only returns has the parent's, RequiredArrowFunction.
      */
-    private const array SAFE_AFTER = [
+    public const string CODE_EMPTY_CLOSURE = 'EmptyClosure';
+
+    /**
+     * The tokens before a closure that aren't operators: an opening bracket, a comma, a `=>`, a `return` or `yield`, a
+     * named argument's colon, and those that end the statement before. An assignment isn't one either.
+     */
+    private const array NOT_OPERATORS_BEFORE = [
+        T_OPEN_PARENTHESIS,
+        T_OPEN_SQUARE_BRACKET,
+        T_OPEN_SHORT_ARRAY,
+        T_COMMA,
+        T_DOUBLE_ARROW,
+        T_MATCH_ARROW,
+        T_FN_ARROW,
+        T_RETURN,
+        T_YIELD,
+        T_COLON,
+        T_SEMICOLON,
+        T_OPEN_CURLY_BRACKET,
+        T_CLOSE_CURLY_BRACKET,
+        T_OPEN_TAG,
+    ];
+
+    /**
+     * The tokens after a closure that aren't operators: those that end the expression it's in.
+     */
+    private const array NOT_OPERATORS_AFTER = [
         T_SEMICOLON,
         T_COMMA,
         T_CLOSE_PARENTHESIS,
         T_CLOSE_SQUARE_BRACKET,
         T_CLOSE_SHORT_ARRAY,
         T_CLOSE_CURLY_BRACKET,
-        T_INLINE_ELSE,
         T_CLOSE_TAG,
     ];
 
@@ -71,6 +113,13 @@ class RequireArrowFunctionSniff extends SlevomatSniff
     ];
 
     /**
+     * Whether only an empty closure is checked, as PER Coding Style 3.1 says nothing about a closure that only returns.
+     *
+     * Turn it off to require an arrow function for that one too, an extra rule.
+     */
+    public bool $checkEmptyOnly = true;
+
+    /**
      * Processes this test, when one of its tokens is encountered.
      *
      * @param File $phpcsFile The file being scanned.
@@ -85,24 +134,34 @@ class RequireArrowFunctionSniff extends SlevomatSniff
         if (
             !is_int($opener) || !is_int($closer) || !is_int($parametersCloser)
             || self::isInConstantExpression($phpcsFile, $closurePointer)
+            || self::hasReferenceUse($phpcsFile, $parametersCloser, $opener)
         ) {
+            return;
+        }
+
+        if (EmptyBodyHelper::isEmpty($phpcsFile, $closurePointer)) {
+            self::processEmpty($phpcsFile, $closurePointer);
+
             return;
         }
 
         // A bare `return;` has nothing to put after `=>`.
         $return = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($opener + 1), $closer, true);
         $first = $return === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($return + 1), $closer, true);
-        if ($return === false || $tokens[$return]['code'] !== T_RETURN || $first === false) {
+        if ($this->checkEmptyOnly || $return === false || $tokens[$return]['code'] !== T_RETURN || $first === false) {
             return;
         }
 
         $semicolon = self::findReturnEnd($phpcsFile, $return, $closer);
-        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closer + 1), null, true);
         if (
             $tokens[$first]['code'] === T_SEMICOLON || $semicolon === null
-            || ($after !== false && !in_array($tokens[$after]['code'], self::SAFE_AFTER, true))
             || !self::usesOnlyItsOwnVariables($phpcsFile, $closurePointer, $first, $semicolon)
         ) {
+            return;
+        }
+
+        // The parent's allowNested setting, which it only checks before its own report.
+        if (!$this->allowNested && $phpcsFile->findNext([T_CLOSURE, T_FN], ($opener + 1), $closer) !== false) {
             return;
         }
 
@@ -110,14 +169,148 @@ class RequireArrowFunctionSniff extends SlevomatSniff
         $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($parametersCloser + 1), $first) !== false
             || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($semicolon + 1), $closer) !== false;
         if ($hasComment) {
-            if (!self::hasReferenceUse($phpcsFile, $parametersCloser, $opener)) {
-                $phpcsFile->addError('Use arrow function.', $closurePointer, self::CODE_REQUIRED_ARROW_FUNCTION);
-            }
+            $phpcsFile->addError('Use arrow function.', $closurePointer, self::CODE_REQUIRED_ARROW_FUNCTION);
 
             return;
         }
 
-        parent::process($phpcsFile, $closurePointer);
+        if (!self::needsParentheses($phpcsFile, $closurePointer)) {
+            parent::process($phpcsFile, $closurePointer);
+
+            return;
+        }
+
+        // Once it's in parentheses, the parent converts it on the fixer's next pass.
+        if ($phpcsFile->addFixableError('Use arrow function.', $closurePointer, self::CODE_REQUIRED_ARROW_FUNCTION)) {
+            self::addParentheses($phpcsFile, $closurePointer);
+        }
+    }
+
+    /**
+     * Report an empty closure that could be an arrow function, as section 7 says it SHOULD be, and fix it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $closurePointer The position of the `function` keyword.
+     */
+    private static function processEmpty(File $phpcsFile, int $closurePointer): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $opener = (int) $tokens[$closurePointer]['scope_opener'];
+        $parametersCloser = (int) $tokens[$closurePointer]['parenthesis_closer'];
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($closurePointer + 1), null, true);
+        $returnType = strtolower($phpcsFile->getMethodProperties($closurePointer)['return_type']);
+
+        // An arrow function always returns a value, so it can't be void or never. One that returns by reference is
+        // left alone.
+        if (
+            $next === false || $tokens[$next]['code'] === T_BITWISE_AND
+            || in_array($returnType, ['void', 'never'], true)
+        ) {
+            return;
+        }
+
+        // A comment anywhere before the body is left to a person, so the fix can't lose or misplace it.
+        $message = 'An empty closure should be replaced with an arrow function, as in fn() => null';
+        if ($phpcsFile->findNext(Tokens::COMMENT_TOKENS, ($closurePointer + 1), $opener) !== false) {
+            $phpcsFile->addWarning($message, $closurePointer, self::CODE_EMPTY_CLOSURE);
+
+            return;
+        }
+
+        if (!$phpcsFile->addFixableWarning($message, $closurePointer, self::CODE_EMPTY_CLOSURE)) {
+            return;
+        }
+
+        // The fix removes the use list, and puts `=> null` after the last token before the body.
+        $use = $phpcsFile->findNext(T_USE, ($parametersCloser + 1), $opener);
+        $useCloser = $use === false ? null : ($tokens[$use]['parenthesis_closer'] ?? null);
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, ($opener - 1), null, true);
+
+        $phpcsFile->fixer->beginChangeset();
+        $phpcsFile->fixer->replaceToken($closurePointer, 'fn');
+        if ($next === ($closurePointer + 2)) {
+            // `fn` has no space before its parenthesis.
+            $phpcsFile->fixer->replaceToken(($closurePointer + 1), '');
+        }
+
+        if (is_int($useCloser)) {
+            for ($i = ($parametersCloser + 1); $i <= $useCloser; $i++) {
+                $phpcsFile->fixer->replaceToken($i, '');
+            }
+        }
+
+        $last = $previous === $useCloser ? $parametersCloser : (int) $previous;
+        for ($i = ($last + 1); $i <= $tokens[$closurePointer]['scope_closer']; $i++) {
+            $phpcsFile->fixer->replaceToken($i, '');
+        }
+
+        $isParenthesised = self::needsParentheses($phpcsFile, $closurePointer);
+        $phpcsFile->fixer->addContent($last, $isParenthesised ? ' => null)' : ' => null');
+        if ($isParenthesised) {
+            $phpcsFile->fixer->addContentBefore(self::findStart($phpcsFile, $closurePointer), '(');
+        }
+
+        $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
+     * Check whether a closure has an operator before or after it, so the arrow function that replaces it goes in
+     * parentheses. Anything is an operator unless it's a token that can't be one.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $closurePointer The position of the `function` keyword.
+     * @return bool True if it has.
+     */
+    private static function needsParentheses(File $phpcsFile, int $closurePointer): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $start = self::findStart($phpcsFile, $closurePointer);
+        $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($start - 1), null, true);
+        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($tokens[$closurePointer]['scope_closer'] + 1), null, true);
+        $isOperatorBefore = $before !== false && !isset(Tokens::ASSIGNMENT_TOKENS[$tokens[$before]['code']])
+            && !in_array($tokens[$before]['code'], self::NOT_OPERATORS_BEFORE, true);
+
+        return $isOperatorBefore
+            || ($after !== false && !in_array($tokens[$after]['code'], self::NOT_OPERATORS_AFTER, true));
+    }
+
+    /**
+     * Put a closure in parentheses, with its `static` and its attributes.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $closurePointer The position of the `function` keyword.
+     */
+    private static function addParentheses(File $phpcsFile, int $closurePointer): void
+    {
+        $closer = (int) $phpcsFile->getTokens()[$closurePointer]['scope_closer'];
+        $phpcsFile->fixer->beginChangeset();
+        $phpcsFile->fixer->addContentBefore(self::findStart($phpcsFile, $closurePointer), '(');
+        $phpcsFile->fixer->addContent($closer, ')');
+        $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
+     * Find a closure's first token: its first attribute, its `static`, or its `function` keyword.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $closurePointer The position of the `function` keyword.
+     * @return int The position of the first token.
+     */
+    private static function findStart(File $phpcsFile, int $closurePointer): int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $start = $closurePointer;
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($start - 1), null, true);
+        if ($previous !== false && $tokens[$previous]['code'] === T_STATIC) {
+            $start = $previous;
+            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($start - 1), null, true);
+        }
+
+        if ($previous === false || $tokens[$previous]['code'] !== T_ATTRIBUTE_END) {
+            return $start;
+        }
+
+        return AttributeHelper::findFirstAttribute($phpcsFile, (int) $tokens[$previous]['attribute_opener']);
     }
 
     /**
@@ -223,6 +416,12 @@ class RequireArrowFunctionSniff extends SlevomatSniff
                 continue;
             }
 
+            // An attribute before the closure, or an earlier one's, isn't one the closure is in.
+            if ($code === T_ATTRIBUTE_END) {
+                $i = (int) $tokens[$i]['attribute_opener'];
+                continue;
+            }
+
             if ($code === T_ATTRIBUTE) {
                 return true;
             }
@@ -274,7 +473,7 @@ class RequireArrowFunctionSniff extends SlevomatSniff
     }
 
     /**
-     * Check whether a closure has a `use` list with a variable by reference, which the parent leaves alone.
+     * Check whether a closure has a `use` list with a variable by reference.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $parametersCloser The position of the closing parenthesis of its parameters.

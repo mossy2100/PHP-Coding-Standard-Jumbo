@@ -116,35 +116,3 @@ class StrictClass {}
 
 function strictFunction(): void {}
 // phpcs:set Jumbo.Formatting.EmptyBody strict false
-
-// An empty closure should be an arrow function, where that's possible.
-function arrowFunctions(): array
-{
-    return [
-        fn() => null,
-        fn(int $a, ...$b) => null,
-        fn() => null,
-        static fn() => null,
-        fn(): ?int => null,
-        #[Foo] fn() => null,
-        fn() => null,
-        fn(
-            int $a,
-        ): ?int => null,
-        function () /* Why. */ {},
-        function () use ($a, /* Why. */ $b) {},
-        function (/* Why. */ $a) {},
-        function /* Why. */ () {},
-        function () // Why.
-        {
-        },
-        // Not possible, or not empty.
-        function (): void {},
-        function (): never {},
-        function &() {},
-        function () {
-            // Why.
-        },
-        fn() => null,
-    ];
-}

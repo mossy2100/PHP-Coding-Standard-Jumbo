@@ -547,9 +547,13 @@
 
     <rule ref="SlevomatCodingStandard.Functions.StaticClosure"/>
 
-    <!-- An arrow function for a closure that only returns, through the Jumbo version of
-         SlevomatCodingStandard.Functions.RequireArrowFunction, which only converts one where that keeps its meaning -->
-    <rule ref="Jumbo.Functions.RequireArrowFunction"/>
+    <!-- An arrow function for a closure that only returns too, where that keeps its meaning. PERCS31 only checks an
+         empty closure, as PER has no rule for the other. -->
+    <rule ref="Jumbo.Functions.RequireArrowFunction">
+        <properties>
+            <property name="checkEmptyOnly" value="false"/>
+        </properties>
+    </rule>
 
     <!-- A warning for a closure over 10 lines of code, and an error over 20 -->
     <rule ref="Universal.FunctionDeclarations.NoLongClosures">
