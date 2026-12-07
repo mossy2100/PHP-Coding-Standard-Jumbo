@@ -20,8 +20,9 @@ class EmbeddedPhpUnitTest extends AbstractSniffTestCase
     protected function getErrorList(string $testFile = ''): array
     {
         return match ($testFile) {
-            // With the indent set to 2: code after markup on the opening tag's line indented 6.
-            'EmbeddedPhpUnitTest.8.inc' => [5 => 1],
+            // With the indent set to 2: code after markup on the opening tag's line indented 6, and an opening tag
+            // indented 4 past the line before it.
+            'EmbeddedPhpUnitTest.8.inc' => [5 => 1, 10 => 1],
             'EmbeddedPhpUnitTest.inc' => [
                 // A semicolon in a short echo tag.
                 20 => 1,

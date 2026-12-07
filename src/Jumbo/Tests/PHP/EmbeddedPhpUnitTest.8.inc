@@ -5,4 +5,10 @@
       echo 'a';
   ?></p>
 </div>
+<?php // And an opening tag may be indented no more than 2 past the line before it. ?>
+<div>
+    <?php
+    echo 'b';
+    ?>
+</div>
 <?php // phpcs:set Jumbo.PHP.EmbeddedPhp indent 4 ?>

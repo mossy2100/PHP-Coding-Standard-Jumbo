@@ -15,6 +15,7 @@
  *   `<?php echo $x; ?>` to `<?= $x ?>`.
  * - A blank line just inside the tags is allowed.
  * - Every statement directly in the block is checked for too much indent, not just the first.
+ * - An opening tag may be indented one indent past the line before it, by the `indent` property, not always 4 spaces.
  * - The code is at a whole number of indents, as Jumbo.WhiteSpace.ScopeIndent wants it, so the two agree on the code
  *   after a tag, or a line of markup, indented by 1 to 3 spaces.
  * - A closing tag on its own line must be level with the opening tag. Jumbo.WhiteSpace.ScopeIndent doesn't check it.
@@ -279,7 +280,8 @@ class EmbeddedPhpSniff implements Sniff
             }
 
             $expected  = $this->calculateLineIndent($phpcsFile, $first);
-            $expected += 4;
+            // Jumbo: one indent, not always 4 spaces.
+            $expected += $this->indent;
             $found     = ($tokens[$stackPtr]['column'] - 1);
             if ($found > $expected) {
                 $error = 'Opening PHP tag indent incorrect; expected no more than %s spaces but found %s';
