@@ -28,7 +28,7 @@ Use PERCS31 to follow PER Coding Style 3.1 exactly, or Jumbo to include the extr
 
 ### Why the name "Jumbo"?
 
-- Refers to a famous elephant, the elephant being PHP's spirit animal.
+It refers to a famous elephant, the elephant being PHP's spirit animal.
 
 ---
 
