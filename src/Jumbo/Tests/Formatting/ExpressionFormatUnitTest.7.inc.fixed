@@ -8,7 +8,7 @@ $sql = 'SELECT name, email, phone, address
     WHERE id = 1';
 
 // Invalid: too long, but split, not written as a heredoc, for the same reason.
-$text = "First line\nSecond "
-    . "line\nThird line here";
+$text = "First line\nSecond line\nThird"
+    . ' line here';
 // phpcs:set Jumbo.Formatting.ExpressionFormat maxLineLength 120
 // phpcs:set Jumbo.Formatting.ExpressionFormat reflowStringExpressions false

@@ -137,8 +137,8 @@ $e = foo(
 },
 );
 // phpcs:set Jumbo.Formatting.ExpressionFormat reflowStringExpressions true
-throw new Exception('The given value '
-    . 'is out of range for this '
+throw new Exception('The given value is'
+    . ' out of range for this '
     . 'operation.');
 // phpcs:set Jumbo.Formatting.ExpressionFormat reflowStringExpressions false
 // Pairs: a value that fits on its own line goes there, even with operators or as an array; a split key puts `=>` on a

@@ -93,7 +93,8 @@ class StringHelper
      * Lay the segments read out over as few lines as they fit on, filling each line.
      *
      * Each line breaks before the last `.` that fits on it. A string that doesn't fit on a line of its own is split
-     * before the last word or variable that fits, or, if there's none, after the last character that fits.
+     * after the last run of spaces, run of other characters, or variable that fits, or, if there's none, after the last
+     * character that fits.
      *
      * @param int $column The number of characters before the expression on its first line.
      * @param int $indent The indent of each new line.
@@ -160,8 +161,8 @@ class StringHelper
     /**
      * Find how many of a string's atoms go on the line, when it's too long to fit.
      *
-     * It breaks after the last space that fits, or, if there's none, after the last variable that fits, or, if there's
-     * none, after the last character that fits.
+     * The text is read as runs of spaces, runs of other characters, and variables. It breaks after the last of these
+     * that fits, or, if there's none, after the last character that fits.
      *
      * @param list<StringAtom> $atoms The atoms.
      * @param int $column The number of characters before the string.
@@ -171,8 +172,7 @@ class StringHelper
     private function splitPoint(array $atoms, int $column, int $maxLineLength): int
     {
         $lastFit = 0;
-        $lastSpaceFit = 0;
-        $lastVariableFit = 0;
+        $lastRunFit = 0;
         $count = count($atoms);
         for ($i = 1; $i < $count; $i++) {
             if (($column + mb_strlen($this->render(array_slice($atoms, 0, $i)))) > $maxLineLength) {
@@ -180,16 +180,17 @@ class StringHelper
             }
 
             $lastFit = $i;
-            if ($atoms[$i - 1]->isSpace() && !$atoms[$i]->isSpace()) {
-                $lastSpaceFit = $i;
-            }
-
-            if ($atoms[$i - 1]->kind === StringAtom::VARIABLE) {
-                $lastVariableFit = $i;
+            $before = $atoms[$i - 1];
+            $after = $atoms[$i];
+            if (
+                $before->kind === StringAtom::VARIABLE || $after->kind === StringAtom::VARIABLE
+                || $before->isSpace() !== $after->isSpace()
+            ) {
+                $lastRunFit = $i;
             }
         }
 
-        $fit = $lastSpaceFit > 0 ? $lastSpaceFit : ($lastVariableFit > 0 ? $lastVariableFit : $lastFit);
+        $fit = $lastRunFit > 0 ? $lastRunFit : $lastFit;
 
         return max(1, $fit);
     }
