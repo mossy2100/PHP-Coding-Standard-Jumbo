@@ -274,8 +274,8 @@ class OperatorPlacementSniff implements Sniff
         $error = match (true) {
             $fnPtr !== null => 'A line starting with operator "%s" in an arrow function must be indented once past the '
                 . 'line with its "fn"; expected %s spaces, found %s',
-            $isGroup => 'A line starting with operator "%s" in parentheses must be indented once past the line with '
-                . 'the opening parenthesis; expected %s spaces, found %s',
+            $isGroup => 'A line starting with operator "%s" in parentheses must be indented once past the line with the'
+                . ' opening parenthesis; expected %s spaces, found %s',
             default => 'A line starting with operator "%s" must be indented once past the line its expression starts '
                 . 'on; expected %s spaces, found %s',
         };

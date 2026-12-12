@@ -495,8 +495,8 @@ class DeclareStatementSniff implements Sniff
             $error = 'Duplicate strict_types declaration; the first is on line %s';
             $code = self::CODE_DUPLICATE_STRICT_TYPES;
         } else {
-            $error = 'Conflicting strict_types declaration; the first, on line %s, sets %s, and with both, strict '
-                . 'types are on';
+            $error = 'Conflicting strict_types declaration; the first, on line %s, sets %s, and with both, strict types'
+                . ' are on';
             $code = self::CODE_CONFLICTING_STRICT_TYPES;
             $data[] = $tokens[$firstValue]['content'];
         }

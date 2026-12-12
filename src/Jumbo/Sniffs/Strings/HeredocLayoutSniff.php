@@ -96,8 +96,8 @@ class HeredocLayoutSniff implements Sniff
 
         $kind = $tokens[$stackPtr]['code'] === T_START_NOWDOC ? 'nowdoc' : 'heredoc';
         $fix = $phpcsFile->addFixableError(
-            'A %s must be indented once past the line it starts on; expected %s spaces before its closing marker, '
-                . 'found %s',
+            'A %s must be indented once past the line it starts on; expected %s spaces before its closing marker, found'
+                . ' %s',
             $end,
             self::CODE_INDENT,
             [$kind, $expected, $found],

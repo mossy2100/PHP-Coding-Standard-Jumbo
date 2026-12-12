@@ -142,8 +142,8 @@ class SeeTagHelper
         $isFunction = self::isFunction($phpcsFile, $pointer, $name);
         $isGlobalConstant = !$hasParentheses && self::isConstant($phpcsFile, $pointer, $name);
         $selfError = 'A member of the same class is named with self:: in an @see; expected "%s", found "%s"';
-        $ambiguous = '"%s" in an @see could be a member of the class or a function or constant, so write self:: for '
-            . 'the member';
+        $ambiguous = '"%s" in an @see could be a member of the class or a function or constant, so write self:: for the'
+            . ' member';
         if ($isProperty) {
             return [['SeeSelf', $selfError, ["self::{$name}", $target], "self::{$name}"]];
         }

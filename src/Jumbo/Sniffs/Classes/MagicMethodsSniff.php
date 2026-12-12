@@ -104,8 +104,8 @@ class MagicMethodsSniff implements Sniff
         foreach ($methods as $name => $functionPtr) {
             $replacement = self::SUPERSEDED[strtolower($name)] ?? null;
             if ($replacement !== null) {
-                $warning = '%s() is superseded by %s(), which works with the data itself, not property names; '
-                    . 'implement that instead';
+                $warning = '%s() is superseded by %s(), which works with the data itself, not property names; implement'
+                    . ' that instead';
                 $phpcsFile->addWarning($warning, $functionPtr, self::CODE_SLEEP_WAKEUP, [$name, $replacement]);
             }
         }

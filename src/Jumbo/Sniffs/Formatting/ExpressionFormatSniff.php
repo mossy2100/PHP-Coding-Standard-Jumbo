@@ -306,8 +306,8 @@ class ExpressionFormatSniff implements Sniff
             return;
         }
 
-        $error = 'An expression too long for %s characters must be split outermost first: before its loosest '
-            . 'operators, with as many operands on each line as fit, then its calls and arrays.';
+        $error = 'An expression too long for %s characters must be split outermost first: before its loosest operators,'
+            . ' with as many operands on each line as fit, then its calls and arrays.';
         $code = $isTooLong ? self::CODE_TOO_LONG : self::CODE_INCORRECT_SPLIT;
         if ($breaks === []) {
             $error = 'An expression split across lines fits within %s characters, so it must be written on one line.';

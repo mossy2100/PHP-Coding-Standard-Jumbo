@@ -905,8 +905,8 @@ class DocBlockSniff implements Sniff
 
         foreach ($reflow['refill'] as $index) {
             $pointer = $lineStarts[$tokens[$opener]['line'] + 1 + $index];
-            $error = 'Docblock text broken before the line is full must be refilled, with as many words on each line '
-                . 'as fit within %s characters';
+            $error = 'Docblock text broken before the line is full must be refilled, with as many words on each line as'
+                . ' fit within %s characters';
             $isFix = $this->report($phpcsFile, $pointer, $error, self::CODE_REFILL, $data) || $isFix;
         }
 
