@@ -195,6 +195,27 @@ class RulesetUnitTest extends TestCase
     }
 
     /**
+     * Test that a tab in a string keeps its value when the sniffs that rewrite strings fix it together: it becomes an
+     * escape, never a space, though PHP_CodeSniffer replaces a tab with spaces in each token's content.
+     */
+    public function testTabInStringKeepsItsValue(): void
+    {
+        $source = "<?php\n\ndeclare(strict_types=1);\n\n\$a = \"Name:\t\$name\";\n\$b = 'Name:\t' . \$name;\n";
+        $expected = "<?php\n\ndeclare(strict_types=1);\n\n\$a = \"Name:\\t{\$name}\";\n\$b = \"Name:\\t{\$name}\";\n";
+        $file = $this->copyToTempFile(null, $source);
+
+        try {
+            $fixer = $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $fixed = (string) file_get_contents($file);
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertStringNotContainsString('FAILED TO FIX', $fixer['output']);
+        $this->assertSame($expected, $fixed);
+    }
+
+    /**
      * Test that a file containing only PHP is fixed to one opening tag and no closing tag, whatever tags it started
      * with, as PER Coding Style 3.1, section 2.2, says "The closing `?>` tag MUST be omitted from files containing only
      * PHP". Jumbo.Files.ClosingTag joins the blocks, and the sniffs for a file with markup leave it alone, where they

@@ -115,9 +115,10 @@ class InterpolatedVariablesSniff implements Sniff
         $first = $isHeredoc ? $stackPtr + 1 : $stackPtr;
         $last = $first - 1;
         $body = '';
+        // Each token's original content, as PHP_CodeSniffer replaces a tab with spaces.
         while (($tokens[$last + 1]['code'] ?? null) === $bodyCode) {
             $last++;
-            $body .= $tokens[$last]['content'];
+            $body .= $tokens[$last]['orig_content'] ?? $tokens[$last]['content'];
         }
 
         if ($last < $first) {
@@ -252,7 +253,7 @@ class InterpolatedVariablesSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $isHeredoc = $tokens[$stackPtr]['code'] === T_START_HEREDOC;
-        $closer = $isHeredoc ? $tokens[$last + 1]['content'] ?? '' : '';
+        $closer = $isHeredoc ? $tokens[$last + 1]['orig_content'] ?? $tokens[$last + 1]['content'] ?? '' : '';
         $prefix = '<?php ' . ($isHeredoc ? $tokens[$stackPtr]['content'] : '');
         $suffix = $isHeredoc ? "{$closer};" : '';
 
