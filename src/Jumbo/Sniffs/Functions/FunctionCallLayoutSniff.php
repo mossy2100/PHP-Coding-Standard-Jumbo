@@ -44,10 +44,10 @@ use PHP_CodeSniffer\Util\Tokens;
  *   Jumbo.Strings.HeredocLayout moves the body and the marker together.
  *
  * The parent also reports any blank line in a multi-line argument list (EmptyLine). Section 2.3 allows blank lines
- * "except where explicitly forbidden", and nothing forbids one between two arguments. So the PERCS31 ruleset excludes
+ * "except where explicitly forbidden", and nothing forbids one between two arguments. So the Jumbo ruleset excludes
  * EmptyLine, and this sniff reports only a blank line straight after the opening parenthesis (BlankLine), as the first
  * argument goes on the next line. One straight before the closing parenthesis has its own code,
- * BlankLineBeforeCloseBracket, which the PERCS31 ruleset excludes, as section 4.7 has no rule for it.
+ * BlankLineBeforeCloseBracket, which is an extra rule, as section 4.7 has no rule for it.
  *
  * It's named Layout, not Signature like its parent, as a function's signature is its declaration, not a call.
  */
@@ -185,7 +185,7 @@ class FunctionCallLayoutSniff extends Psr2Sniff
         }
 
         // Section 4.7 only puts the first argument on the line after the opening parenthesis, so a blank line before
-        // the closing one has its own code, which the PERCS31 ruleset excludes.
+        // the closing one has its own code, for an extra rule.
         FixerHelper::reportBlankLinesInList(
             $phpcsFile,
             $opener,

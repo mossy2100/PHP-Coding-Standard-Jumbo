@@ -77,7 +77,7 @@ use SlevomatCodingStandard\Helpers\PhpDocParserHelper;
  *   expression.
  * - Its `?T` fix deletes `static` from a return type, so `static|null` becomes `?`, which is a parse error.
  *
- * So this sniff makes both checks in every type, and the PERCS31 ruleset doesn't use Slevomat's
+ * So this sniff makes both checks in every type, and the Jumbo ruleset doesn't use Slevomat's
  * NullTypeHintNotOnLastPosition or RequiredShortNullable codes. Set nullPosition to `first`, or to an empty value to
  * leave `null` anywhere, and checkShortNullable to false to allow `T|null`.
  *

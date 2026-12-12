@@ -34,7 +34,7 @@ class OneLineBlock
     use A, B { A::smallTalk insteadof B; }
 }
 
-// phpcs:enable Jumbo.Classes.TraitUseLayout.BlankLine -- Blank lines in a conflict block, which PERCS31 allows.
+// phpcs:enable Jumbo.Classes.TraitUseLayout.BlankLine -- Blank lines in a conflict block, which PER allows.
 class BlankBlock
 {
     use A, B {

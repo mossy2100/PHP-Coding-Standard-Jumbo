@@ -39,7 +39,7 @@ use PHP_CodeSniffer\Util\Tokens;
  *   `case 0:`. The SpacingAfterCase fix removes a line break and its indent in one pass.
  * - Code on a label's line, after its colon, is reported as StatementOnLabelLine. A comment there is allowed. The
  *   original's BodyOnNextLine codes report that, and a blank line after the label too, which section 5.2 doesn't
- *   forbid. The PERCS31 ruleset excludes them, and Jumbo uses them in place of StatementOnLabelLine.
+ *   forbid. The Jumbo ruleset uses them in place of StatementOnLabelLine, as that blank line is an extra rule.
  * - Two codes are renamed. The original's WrongOpener, for a body wrapped in braces, is CaseBodyInBraces, and its
  *   message follows section 5.2's words. Its WrongOpenercase and WrongOpenerdefault, for a label that ends in `;` or
  *   `?>`, are MissingColon.
@@ -503,7 +503,8 @@ class SwitchDeclarationSniff implements Sniff
      * Report code on the line of a `case` or `default` label, after its colon. A comment there is allowed.
      *
      * The BodyOnNextLine codes report this, and a blank line after the label too, which section 5.2 doesn't forbid. So
-     * the PERCS31 ruleset excludes them, and this check has its own code.
+     * this check has its own code. The Jumbo ruleset uses those codes in its place, as that blank line is an extra
+     * rule.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $case The position of the `case` or `default` keyword.

@@ -1,0 +1,538 @@
+{
+    "01-0.inc": [
+        "7 Jumbo.Namespaces.OneImportPerStatement.CompoundNamespace",
+        "7 Jumbo.NamingConventions.ValidClassName.ImportAliasNotPascalCase",
+        "7 Jumbo.NamingConventions.ValidClassName.ImportAliasNotPascalCase",
+        "8 Jumbo.Namespaces.UnusedUses.UnusedUse",
+        "8 Jumbo.NamingConventions.ValidClassName.ImportAliasNotPascalCase",
+        "10 Jumbo.Namespaces.OneImportPerStatement.CompoundNamespace",
+        "12 Jumbo.Namespaces.OneImportPerStatement.CompoundNamespace",
+        "14 Jumbo.Commenting.RequireDocBlock.Missing",
+        "14 Squiz.Classes.ClassFileName.NoMatch",
+        "16 Jumbo.TypeHints.ReturnTypeHint.MissingTraversableTypeHintSpecification",
+        "16 Jumbo.Commenting.RequireDocBlock.Missing",
+        "27 SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "27 Jumbo.Commenting.RequireDocBlock.Missing",
+        "33 Jumbo.Commenting.RequireDocBlock.Missing",
+        "33 Squiz.Classes.ClassFileName.NoMatch",
+        "35 Jumbo.Classes.EnumCaseSpacing.IncorrectCountOfBlankLinesAfterEnumCase",
+        "38 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "02-2.5.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing",
+        "3 Jumbo.TypeHints.CompoundType.NotSorted",
+        "8 Jumbo.Commenting.RequireDocBlock.Missing",
+        "9 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
+        "9 Jumbo.TypeHints.CompoundType.ShouldBeSingleLine",
+        "9 Jumbo.TypeHints.CompoundType.NotSorted",
+        "10 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
+        "11 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
+        "12 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
+        "13 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
+        "18 Jumbo.Commenting.RequireDocBlock.Missing",
+        "18 Jumbo.TypeHints.CompoundType.NotSorted",
+        "23 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "23 Jumbo.Commenting.RequireDocBlock.Missing",
+        "24 Jumbo.TypeHints.CompoundType.ShouldBeSingleLine",
+        "24 Jumbo.TypeHints.CompoundType.NotSorted"
+    ],
+    "03-2.6.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing",
+        "8 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "8 SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "8 Jumbo.Commenting.RequireDocBlock.Missing",
+        "18 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine"
+    ],
+    "04-3.inc": [
+        "11 Jumbo.Namespaces.OneImportPerStatement.CompoundNamespace",
+        "11 Jumbo.NamingConventions.ValidClassName.ImportAliasNotPascalCase",
+        "11 Jumbo.NamingConventions.ValidClassName.ImportAliasNotPascalCase",
+        "12 Jumbo.Namespaces.UnusedUses.UnusedUse",
+        "12 Jumbo.NamingConventions.ValidClassName.ImportAliasNotPascalCase",
+        "13 Jumbo.Namespaces.UnusedUses.UnusedUse",
+        "13 Jumbo.NamingConventions.ValidClassName.ImportAliasNotPascalCase",
+        "14 Jumbo.Namespaces.UnusedUses.UnusedUse",
+        "16 Jumbo.Namespaces.OneImportPerStatement.CompoundNamespace",
+        "17 Jumbo.Namespaces.UnusedUses.UnusedUse",
+        "19 Jumbo.Namespaces.OneImportPerStatement.CompoundNamespace",
+        "20 Jumbo.Namespaces.UnusedUses.UnusedUse",
+        "25 Squiz.Classes.ClassFileName.NoMatch"
+    ],
+    "05-3.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.Namespaces.OneImportPerStatement.CompoundNamespace",
+        "4 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedName",
+        "5 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedName",
+        "6 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedName"
+    ],
+    "06-3.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.Namespaces.OneImportPerStatement.CompoundNamespace",
+        "5 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedName",
+        "6 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedName"
+    ],
+    "07-3.inc": [
+        "5 Jumbo.PHP.EmbeddedPhp.Indent"
+    ],
+    "08-3.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"
+    ],
+    "09-4.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"
+    ],
+    "10-4.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing",
+        "3 Squiz.Classes.ClassFileName.NoMatch",
+        "3 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace"
+    ],
+    "11-4.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"
+    ],
+    "12-4.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"
+    ],
+    "13-4.1.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "5 Jumbo.Namespaces.UnusedUses.UnusedUse",
+        "6 Jumbo.Namespaces.UnusedUses.UnusedUse",
+        "6 SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses.IncorrectlyOrderedUses",
+        "7 Jumbo.Namespaces.UnusedUses.UnusedUse",
+        "9 Jumbo.Commenting.RequireDocBlock.Missing",
+        "9 Squiz.Classes.ClassFileName.NoMatch",
+        "9 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedName",
+        "9 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedName"
+    ],
+    "14-4.1.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "5 Jumbo.Namespaces.UnusedUses.UnusedUse",
+        "6 Jumbo.Namespaces.UnusedUses.UnusedUse",
+        "6 SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses.IncorrectlyOrderedUses",
+        "7 Jumbo.Namespaces.UnusedUses.UnusedUse",
+        "9 Jumbo.Classes.RequireSingleLineClassHeader.ShouldBeSingleLine",
+        "9 Jumbo.Commenting.RequireDocBlock.Missing",
+        "9 Squiz.Classes.ClassFileName.NoMatch",
+        "10 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedName",
+        "11 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedName",
+        "12 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedName"
+    ],
+    "15-4.2.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "5 SlevomatCodingStandard.Namespaces.UseFromSameNamespace.UseFromSameNamespace",
+        "6 SlevomatCodingStandard.Namespaces.UseFromSameNamespace.UseFromSameNamespace",
+        "7 SlevomatCodingStandard.Namespaces.UseFromSameNamespace.UseFromSameNamespace",
+        "9 Jumbo.Commenting.RequireDocBlock.Missing",
+        "9 Squiz.Classes.ClassFileName.NoMatch"
+    ],
+    "16-4.2.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "5 SlevomatCodingStandard.Namespaces.UseFromSameNamespace.UseFromSameNamespace",
+        "7 Jumbo.Commenting.RequireDocBlock.Missing",
+        "7 Squiz.Classes.ClassFileName.NoMatch"
+    ],
+    "17-4.2.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "5 SlevomatCodingStandard.Namespaces.UseFromSameNamespace.UseFromSameNamespace",
+        "7 Jumbo.Commenting.RequireDocBlock.Missing",
+        "7 Squiz.Classes.ClassFileName.NoMatch",
+        "11 SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingAnyTypeHint",
+        "11 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "18-4.2.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing",
+        "3 Squiz.Classes.ClassFileName.NoMatch",
+        "11 Jumbo.NamingConventions.ValidFunctionName.TraitAliasNotCamelCase"
+    ],
+    "19-4.3.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "5 Jumbo.Commenting.RequireDocBlock.Missing",
+        "5 Squiz.Classes.ClassFileName.NoMatch",
+        "7 Jumbo.Classes.PropertySpacing.IncorrectCountOfBlankLinesAfterProperty",
+        "7 SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingAnyTypeHint",
+        "7 Jumbo.Commenting.RequireDocBlock.Missing",
+        "8 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "20-4.4.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "5 Jumbo.Commenting.RequireDocBlock.Missing",
+        "5 Squiz.Classes.ClassFileName.NoMatch",
+        "7 Jumbo.TypeHints.ParameterTypeHint.MissingAnyTypeHint",
+        "7 Jumbo.TypeHints.ParameterTypeHint.MissingAnyTypeHint",
+        "7 Jumbo.TypeHints.ParameterTypeHint.MissingAnyTypeHint",
+        "7 SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "7 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "21-4.4.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.TypeHints.ParameterTypeHint.MissingAnyTypeHint",
+        "3 Jumbo.TypeHints.ParameterTypeHint.MissingAnyTypeHint",
+        "3 Jumbo.TypeHints.ParameterTypeHint.MissingAnyTypeHint",
+        "3 SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "22-4.4.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing",
+        "3 Squiz.Classes.ClassFileName.NoMatch",
+        "5 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "23-4.4.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing",
+        "3 Squiz.Classes.ClassFileName.NoMatch",
+        "5 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "5 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "24-4.5.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "5 Jumbo.Commenting.RequireDocBlock.Missing",
+        "5 Squiz.Classes.ClassFileName.NoMatch",
+        "7 Jumbo.TypeHints.ParameterTypeHint.MissingAnyTypeHint",
+        "7 Jumbo.TypeHints.ParameterTypeHint.MissingAnyTypeHint",
+        "7 SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "7 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "25-4.5.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "5 Jumbo.Commenting.RequireDocBlock.Missing",
+        "5 Squiz.Classes.ClassFileName.NoMatch",
+        "7 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "7 Jumbo.TypeHints.ParameterTypeHint.MissingAnyTypeHint",
+        "7 Jumbo.TypeHints.ParameterTypeHint.MissingTraversableTypeHintSpecification",
+        "7 SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "7 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "26-4.5.inc": [
+        "7 Jumbo.Commenting.RequireDocBlock.Missing",
+        "7 Squiz.Classes.ClassFileName.NoMatch",
+        "9 Jumbo.TypeHints.ParameterTypeHint.MissingAnyTypeHint",
+        "9 Jumbo.Commenting.RequireDocBlock.Missing",
+        "14 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "14 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "27-4.5.inc": [
+        "7 Jumbo.Commenting.RequireDocBlock.Missing",
+        "7 Squiz.Classes.ClassFileName.NoMatch",
+        "9 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "28-4.5.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.TypeHints.ParameterTypeHint.MissingAnyTypeHint",
+        "3 SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "29-4.5.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.TypeHints.ParameterTypeHint.MissingAnyTypeHint",
+        "3 SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "30-4.6.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "5 Jumbo.Commenting.RequireDocBlock.Missing",
+        "5 Squiz.Classes.ClassFileName.NoMatch",
+        "7 Jumbo.Commenting.RequireDocBlock.Missing",
+        "9 Jumbo.Commenting.RequireDocBlock.Missing",
+        "11 Jumbo.Commenting.RequireDocBlock.Missing",
+        "13 Jumbo.Commenting.RequireDocBlock.Missing",
+        "15 Jumbo.TypeHints.ReturnTypeHint.MissingAnyTypeHint",
+        "15 Jumbo.Commenting.RequireDocBlock.Missing",
+        "17 SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "17 Jumbo.Commenting.RequireDocBlock.Missing",
+        "23 Jumbo.Commenting.RequireDocBlock.Missing",
+        "23 Squiz.Classes.ClassFileName.NoMatch"
+    ],
+    "31-4.7.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"
+    ],
+    "32-4.7.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine"
+    ],
+    "33-4.7.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "7 Jumbo.Formatting.ExpressionFormat.IncorrectSplit",
+        "7 Jumbo.Functions.RequireArrowFunction.RequiredArrowFunction",
+        "7 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
+        "8 Jumbo.Formatting.ExpressionFormat.IncorrectStringFormat"
+    ],
+    "34-4.7.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"
+    ],
+    "35-4.7.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine"
+    ],
+    "36-4.7.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "5 Squiz.Strings.DoubleQuoteUsage.NotRequired",
+        "6 Jumbo.PHP.LanguageConstructs.DieAlias"
+    ],
+    "37-4.7.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "4 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine"
+    ],
+    "38-4.9.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing",
+        "3 Squiz.Classes.ClassFileName.NoMatch",
+        "5 Jumbo.Commenting.RequireDocBlock.Missing",
+        "8 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
+        "14 Jumbo.Classes.PropertySpacing.IncorrectCountOfBlankLinesAfterProperty",
+        "14 Jumbo.Commenting.RequireDocBlock.Missing",
+        "22 Jumbo.Commenting.DocBlock.CommentBeforeDeclaration",
+        "23 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "39-4.9.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing",
+        "3 Squiz.Classes.ClassFileName.NoMatch",
+        "5 Jumbo.Commenting.RequireDocBlock.Missing",
+        "6 SlevomatCodingStandard.Classes.ModernClassNameReference.ClassNameReferencedViaMagicConstant",
+        "9 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "40-4.9.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing",
+        "3 Squiz.Classes.ClassFileName.NoMatch",
+        "5 Jumbo.Commenting.RequireDocBlock.Missing",
+        "5 SlevomatCodingStandard.Classes.ModernClassNameReference.ClassNameReferencedViaMagicConstant",
+        "7 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "41-4.9.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing",
+        "3 Squiz.Classes.ClassFileName.NoMatch",
+        "5 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "42-4.9.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing",
+        "3 Squiz.Classes.ClassFileName.NoMatch",
+        "5 Jumbo.Commenting.RequireDocBlock.Missing",
+        "9 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace"
+    ],
+    "43-4.10.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing",
+        "3 Squiz.Classes.ClassFileName.NoMatch",
+        "4 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "44-4.10.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing",
+        "3 Squiz.Classes.ClassFileName.NoMatch",
+        "5 Jumbo.Commenting.RequireDocBlock.Missing",
+        "7 Jumbo.Commenting.RequireDocBlock.Missing",
+        "9 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "45-5.1.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Generic.CodeAnalysis.EmptyStatement.DetectedIf",
+        "5 Generic.CodeAnalysis.EmptyStatement.DetectedElseif",
+        "7 Generic.CodeAnalysis.EmptyStatement.DetectedElse"
+    ],
+    "46-5.1.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.ControlStructures.HeaderLayout.ShouldBeSingleLine",
+        "3 Generic.CodeAnalysis.EmptyStatement.DetectedIf",
+        "4 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine",
+        "8 Jumbo.ControlStructures.HeaderLayout.ShouldBeSingleLine",
+        "8 Generic.CodeAnalysis.EmptyStatement.DetectedElseif",
+        "9 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine"
+    ],
+    "47-5.2.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"
+    ],
+    "48-5.2.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.ControlStructures.HeaderLayout.ShouldBeSingleLine",
+        "3 Generic.CodeAnalysis.EmptyStatement.DetectedSwitch",
+        "4 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine"
+    ],
+    "49-5.2.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "4 Jumbo.Formatting.RequireSingleLineStatement.ShouldBeSingleLine"
+    ],
+    "50-5.2.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"
+    ],
+    "51-5.3.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Generic.CodeAnalysis.EmptyStatement.DetectedWhile"
+    ],
+    "52-5.3.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.ControlStructures.HeaderLayout.ShouldBeSingleLine",
+        "3 Generic.CodeAnalysis.EmptyStatement.DetectedWhile",
+        "4 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine"
+    ],
+    "53-5.3.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Generic.CodeAnalysis.EmptyStatement.DetectedDo"
+    ],
+    "54-5.3.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Generic.CodeAnalysis.EmptyStatement.DetectedDo",
+        "5 Jumbo.ControlStructures.HeaderLayout.ShouldBeSingleLine",
+        "6 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine"
+    ],
+    "55-5.4.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Generic.CodeAnalysis.EmptyStatement.DetectedFor"
+    ],
+    "56-5.4.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.ControlStructures.HeaderLayout.ShouldBeSingleLine",
+        "3 Generic.CodeAnalysis.EmptyStatement.DetectedFor"
+    ],
+    "57-5.5.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Generic.CodeAnalysis.EmptyStatement.DetectedForeach"
+    ],
+    "58-5.6.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Generic.CodeAnalysis.EmptyStatement.DetectedTry",
+        "5 SlevomatCodingStandard.Exceptions.RequireNonCapturingCatch.NonCapturingCatchRequired",
+        "7 SlevomatCodingStandard.Exceptions.RequireNonCapturingCatch.NonCapturingCatchRequired",
+        "7 Jumbo.TypeHints.CompoundType.NotSorted",
+        "9 Generic.CodeAnalysis.EmptyStatement.DetectedFinally"
+    ],
+    "59-6.1.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "4 Jumbo.Operators.IncrementStyle.PreIncrement"
+    ],
+    "60-6.1.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"
+    ],
+    "61-6.2.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"
+    ],
+    "62-6.3.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"
+    ],
+    "63-6.3.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"
+    ],
+    "64-6.4.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine",
+        "7 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine",
+        "10 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine",
+        "13 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine"
+    ],
+    "65-7.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "3 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
+        "7 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "7 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
+        "11 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic"
+    ],
+    "66-7.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "3 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic"
+    ],
+    "67-7.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic"
+    ],
+    "68-7.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.NamingConventions.ValidVariableName.NotCamelCase",
+        "3 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "3 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "3 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
+        "11 Jumbo.NamingConventions.ValidVariableName.NotCamelCase",
+        "11 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "11 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "11 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
+        "19 Jumbo.NamingConventions.ValidVariableName.NotCamelCase",
+        "19 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "19 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
+        "31 Jumbo.NamingConventions.ValidVariableName.NotCamelCase",
+        "31 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "31 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "31 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
+        "39 Jumbo.NamingConventions.ValidVariableName.NotCamelCase",
+        "39 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "39 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "39 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic"
+    ],
+    "69-7.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "5 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "5 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic"
+    ],
+    "70-7.1.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
+        "5 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine",
+        "5 Jumbo.Formatting.RequireSingleLineStatement.ShouldBeSingleLine",
+        "5 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
+        "8 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine",
+        "8 Jumbo.Formatting.RequireSingleLineStatement.ShouldBeSingleLine",
+        "8 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "8 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
+        "14 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic"
+    ],
+    "71-8.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"
+    ],
+    "72-8.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "5 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
+        "5 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
+        "11 Jumbo.Classes.RequireSingleLineClassHeader.ShouldBeSingleLine",
+        "11 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
+        "12 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
+        "13 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
+        "14 SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace"
+    ],
+    "74-9.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing",
+        "3 Squiz.Classes.ClassFileName.NoMatch",
+        "5 Jumbo.Classes.EnumCaseSpacing.IncorrectCountOfBlankLinesAfterEnumCase",
+        "6 Jumbo.Classes.EnumCaseSpacing.IncorrectCountOfBlankLinesAfterEnumCase",
+        "7 Jumbo.Classes.EnumCaseSpacing.IncorrectCountOfBlankLinesAfterEnumCase",
+        "10 Jumbo.Commenting.RequireDocBlock.Missing",
+        "10 SlevomatCodingStandard.TypeHints.ClassConstantTypeHint.MissingNativeTypeHint"
+    ],
+    "75-10.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"
+    ],
+    "76-10.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "77-10.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
+        "3 Jumbo.Commenting.RequireDocBlock.Missing"
+    ],
+    "78-11.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"
+    ],
+    "79-11.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "5 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine",
+        "9 SlevomatCodingStandard.Arrays.DisallowPartiallyKeyed.DisallowedPartiallyKeyed"
+    ],
+    "80-12.4.inc": [
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
+        "3 SlevomatCodingStandard.Attributes.AttributesOrder.IncorrectOrder",
+        "5 Jumbo.Commenting.RequireDocBlock.Missing",
+        "5 Squiz.Classes.ClassFileName.NoMatch",
+        "8 Jumbo.Commenting.RequireDocBlock.Missing",
+        "10 Jumbo.Commenting.RequireDocBlock.Missing",
+        "27 SlevomatCodingStandard.Attributes.AttributesOrder.IncorrectOrder",
+        "33 Jumbo.Commenting.RequireDocBlock.Missing"
+    ]
+}

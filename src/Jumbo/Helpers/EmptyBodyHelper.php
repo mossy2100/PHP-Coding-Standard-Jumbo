@@ -14,8 +14,8 @@ use PHP_CodeSniffer\Files\File;
  * must follow the same rules as a closure. Several inherited sniffs require the braces on separate lines, so the
  * extended versions of them skip a body that this helper says is already on one line.
  *
- * Section 5 has no rule for a control structure's empty body, so PERCS31 doesn't check one. The Jumbo standard requires
- * `{}`.
+ * Section 5 has no rule for a control structure's empty body. Requiring `{}` there is an extra rule of the Jumbo
+ * standard.
  */
 class EmptyBodyHelper
 {

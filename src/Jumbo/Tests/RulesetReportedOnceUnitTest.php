@@ -2,19 +2,34 @@
 
 declare(strict_types=1);
 
-namespace PERCS31\Tests;
+namespace Jumbo\Tests;
 
-use Jumbo\Tests\RunsToolsTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests that a problem two sniffs in the full PERCS31 ruleset can see is reported once, and fixed once.
+ * Tests that a problem two sniffs in the full Jumbo ruleset can see is reported once, and fixed once.
  */
 #[CoversNothing]
 class RulesetReportedOnceUnitTest extends TestCase
 {
     use RunsToolsTrait;
+
+    /**
+     * Sniffs that have nothing to do with these tests, whose reports a short snippet can't avoid.
+     */
+    private const string EXCLUDE_UNRELATED
+        = '--exclude=Jumbo.Commenting.RequireDocBlock,PSR1.Files.SideEffects,Squiz.Classes.ClassFileName';
+
+    /**
+     * The phpcs arguments for every check.
+     */
+    private const array CHECK_ARGS = ['-s', '--standard=Jumbo', '--report=emacs', self::EXCLUDE_UNRELATED];
+
+    /**
+     * The phpcbf arguments for every fix.
+     */
+    private const array FIX_ARGS = ['--standard=Jumbo', self::EXCLUDE_UNRELATED];
 
     #region Reported once tests.
 
@@ -27,6 +42,8 @@ class RulesetReportedOnceUnitTest extends TestCase
         $source = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             $a = (double) $x;
             $b = (integer) $x;
             $c = (boolean) $x;
@@ -36,8 +53,8 @@ class RulesetReportedOnceUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $result = $this->runTool('phpcs', [...self::CHECK_ARGS, $file]);
+            $this->runTool('phpcbf', [...self::FIX_ARGS, $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
@@ -48,6 +65,8 @@ class RulesetReportedOnceUnitTest extends TestCase
         $expected = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             $a = (float) $x;
             $b = (int) $x;
             $c = (bool) $x;
@@ -55,7 +74,7 @@ class RulesetReportedOnceUnitTest extends TestCase
 
             PHP;
 
-        $reported = ['3 LongName', '4 LongName', '5 LongName', '6 LongName'];
+        $reported = ['5 LongName', '6 LongName', '7 LongName', '8 LongName'];
 
         $this->assertSame($reported, $reports, $result['output']);
         $this->assertStringContainsString(
@@ -74,6 +93,8 @@ class RulesetReportedOnceUnitTest extends TestCase
         $source = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             IF ($a) {
                 run();
             } ELSE {
@@ -88,8 +109,8 @@ class RulesetReportedOnceUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $result = $this->runTool('phpcs', [...self::CHECK_ARGS, $file]);
+            $this->runTool('phpcbf', [...self::FIX_ARGS, $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
@@ -98,7 +119,7 @@ class RulesetReportedOnceUnitTest extends TestCase
         preg_match_all('/:(\d+):\d+: error - .*\(([\w.]+)\)$/m', $result['output'], $matches, PREG_SET_ORDER);
         $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
         $code = 'Jumbo.PHP.LowerCaseKeyword.Found';
-        $expected = ["3 {$code}", "5 {$code}", "9 {$code}", "11 {$code}", "11 {$code}"];
+        $expected = ["5 {$code}", "7 {$code}", "11 {$code}", "13 {$code}", "13 {$code}"];
 
         $this->assertSame($expected, $reports, $result['output']);
         $this->assertSame(strtolower($source), $fixed);
@@ -108,12 +129,15 @@ class RulesetReportedOnceUnitTest extends TestCase
      * Test that the spacing of a function's declaration, and of an anonymous class's argument list, is reported once.
      *
      * Squiz.Functions.FunctionDeclaration and PSR12.Classes.AnonClassDeclaration, which PSR-12 includes, reported each
-     * a second time.
+     * a second time. DuplicateSpaces reports the run of spaces after `function` too. The second class's arguments are
+     * too long for one line, so its header stays split.
      */
     public function testDeclarationAndAnonClassArgumentSpacingIsReportedOnce(): void
     {
         $source = <<<'PHP'
             <?php
+
+            declare(strict_types=1);
 
             function  a (): void
             {
@@ -124,8 +148,8 @@ class RulesetReportedOnceUnitTest extends TestCase
                 public int $d = 1;
             };
 
-            $e = new class ($c,
-              $f, $g) {
+            $e = new class ($theFirstArgumentWithALongNameThatFillsTheLine,
+              $theSecondArgumentWithALongNameThatFillsTheLine, $theThirdArgumentWithALongNameThatFillsTheLine) {
                 public int $d = 1;
             };
 
@@ -133,9 +157,9 @@ class RulesetReportedOnceUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
-            $after = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
+            $result = $this->runTool('phpcs', [...self::CHECK_ARGS, $file]);
+            $this->runTool('phpcbf', [...self::FIX_ARGS, $file]);
+            $after = $this->runTool('phpcs', [...self::CHECK_ARGS, $file]);
         } finally {
             unlink($file);
         }
@@ -143,14 +167,15 @@ class RulesetReportedOnceUnitTest extends TestCase
         preg_match_all('/:(\d+):\d+: error - .*\.(\w+)\)$/m', $result['output'], $matches, PREG_SET_ORDER);
         $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
         $expected = [
-            '3 SpaceAfterFunction',
-            '3 SpaceBeforeOpenParen',
-            '8 SpaceAfterOpenBracket',
-            '8 SpaceBeforeCloseBracket',
-            '12 ContentAfterOpenBracket',
-            '13 Indent',
-            '13 MultipleArguments',
-            '13 CloseBracketLine',
+            '5 SpaceAfterFunction',
+            '5 DuplicateSpaces',
+            '5 SpaceBeforeOpenParen',
+            '10 SpaceAfterOpenBracket',
+            '10 SpaceBeforeCloseBracket',
+            '14 ContentAfterOpenBracket',
+            '15 Indent',
+            '15 MultipleArguments',
+            '15 CloseBracketLine',
         ];
 
         $this->assertSame($expected, $reports, $result['output']);
@@ -164,12 +189,15 @@ class RulesetReportedOnceUnitTest extends TestCase
      * after a class's or a promoted parameter's modifier, between a type and a property, a trait's conflict statements
      * on one line, the space after a trait's use, a closing brace after code, or indented wrongly, a type written as a
      * keyword, and code on the opening tag's line. The space between a promoted parameter's type and its name is
-     * reported twice, as a property's and as a parameter's, and the two fixes agree.
+     * reported twice, as a property's and as a parameter's, and the two fixes agree. DuplicateSpaces reports each run
+     * of spaces too.
      */
     public function testProblemsOnceReportedTwiceAreReportedOnce(): void
     {
         $class = <<<'PHP'
             <?php
+
+            declare(strict_types=1);
 
             namespace Vendor\Package;
 
@@ -182,7 +210,7 @@ class RulesetReportedOnceUnitTest extends TestCase
                     Second::e as f; }
                 use  Third;
 
-                public array  $items = [];
+                public int  $items = 1;
 
                 public function __construct(private int  $count, public  readonly int $size)
                 {
@@ -200,45 +228,51 @@ class RulesetReportedOnceUnitTest extends TestCase
         $declare = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
             declare(ticks=1) {
                 run();
               }
 
             PHP;
-        $sources = [$class, "<?php echo 1;\n", $declare];
+        $sources = [$class, "<?php declare(strict_types=1);\n\necho 1;\n", $declare];
         $files = array_map(fn(string $source): string => $this->copyToTempFile(null, $source), $sources);
         $reports = [];
         $remaining = '';
 
         try {
             foreach ($files as $file) {
-                $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
+                $result = $this->runTool('phpcs', [...self::CHECK_ARGS, $file]);
                 preg_match_all('/:(\d+):\d+: error - .*\(([\w.]+)\)$/m', $result['output'], $matches, PREG_SET_ORDER);
                 $reports[] = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
             }
 
-            $this->runTool('phpcbf', ['--standard=PERCS31', ...$files]);
-            $remaining = $this->runTool('phpcs', ['--standard=PERCS31', '--report=emacs', ...$files])['output'];
+            $this->runTool('phpcbf', [...self::FIX_ARGS, ...$files]);
+            $remaining = $this->runTool('phpcs', [...self::CHECK_ARGS, ...$files])['output'];
         } finally {
             array_map(unlink(...), $files);
         }
 
         $expected = [
             [
-                '5 Squiz.WhiteSpace.ScopeKeywordSpacing.Incorrect',
-                '8 Jumbo.Formatting.DisallowMultipleStatements.SameLine',
-                '11 Jumbo.Classes.TraitUseLayout.CloseBraceNotOnOwnLine',
-                '12 Jumbo.WhiteSpace.LanguageConstructSpacing.IncorrectSingle',
-                '14 SlevomatCodingStandard.Classes.PropertyDeclaration.MultipleSpacesBetweenTypeHintAndProperty',
-                '16 Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterHint',
+                '7 Squiz.WhiteSpace.ScopeKeywordSpacing.Incorrect',
+                '7 Jumbo.WhiteSpace.DuplicateSpaces.DuplicateSpaces',
+                '10 Jumbo.Formatting.DisallowMultipleStatements.SameLine',
+                '13 Jumbo.Classes.TraitUseLayout.CloseBraceNotOnOwnLine',
+                '14 Jumbo.WhiteSpace.LanguageConstructSpacing.IncorrectSingle',
+                '14 Jumbo.WhiteSpace.DuplicateSpaces.DuplicateSpaces',
                 '16 SlevomatCodingStandard.Classes.PropertyDeclaration.MultipleSpacesBetweenTypeHintAndProperty',
-                '16 Squiz.WhiteSpace.ScopeKeywordSpacing.Incorrect',
-                '19 Jumbo.WhiteSpace.ScopeIndent.IncorrectExact',
-                '21 Jumbo.PHP.LowerCaseKeyword.Found',
-                '26 Jumbo.Classes.ClassDeclaration.CloseBraceAfterBody',
+                '16 Jumbo.WhiteSpace.DuplicateSpaces.DuplicateSpaces',
+                '18 Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterHint',
+                '18 SlevomatCodingStandard.Classes.PropertyDeclaration.MultipleSpacesBetweenTypeHintAndProperty',
+                '18 Jumbo.WhiteSpace.DuplicateSpaces.DuplicateSpaces',
+                '18 Squiz.WhiteSpace.ScopeKeywordSpacing.Incorrect',
+                '18 Jumbo.WhiteSpace.DuplicateSpaces.DuplicateSpaces',
+                '21 Jumbo.WhiteSpace.ScopeIndent.IncorrectExact',
+                '23 Jumbo.PHP.LowerCaseKeyword.Found',
+                '28 Jumbo.Classes.ClassDeclaration.CloseBraceAfterBody',
             ],
             ['1 PSR12.Files.OpenTag.NotAlone'],
-            ['5 Jumbo.WhiteSpace.ScopeIndent.IncorrectExact'],
+            ['6 Jumbo.WhiteSpace.ScopeIndent.IncorrectExact'],
         ];
 
         $this->assertSame($expected, $reports);
@@ -254,6 +288,8 @@ class RulesetReportedOnceUnitTest extends TestCase
         $source = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             switch ($a) {
                 CASE 1:
                     run();
@@ -266,8 +302,8 @@ class RulesetReportedOnceUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $result = $this->runTool('phpcs', [...self::CHECK_ARGS, $file]);
+            $this->runTool('phpcbf', [...self::FIX_ARGS, $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
@@ -277,7 +313,7 @@ class RulesetReportedOnceUnitTest extends TestCase
         $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
         $code = 'Jumbo.PHP.LowerCaseKeyword.Found';
 
-        $this->assertSame(["4 {$code}", "7 {$code}"], $reports, $result['output']);
+        $this->assertSame(["6 {$code}", "9 {$code}"], $reports, $result['output']);
         $this->assertSame(strtolower($source), $fixed);
     }
 
@@ -299,8 +335,8 @@ class RulesetReportedOnceUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $result = $this->runTool('phpcs', [...self::CHECK_ARGS, $file]);
+            $this->runTool('phpcbf', [...self::FIX_ARGS, $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
@@ -319,9 +355,11 @@ class RulesetReportedOnceUnitTest extends TestCase
         $source = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             switch ($a) {
                 case 1:
-                    $b = foo() ?? throw new \Exception();
+                    $b = foo() ?? throw new Exception();
                     break;
                 case 2: break;
                 case 3:
@@ -336,9 +374,11 @@ class RulesetReportedOnceUnitTest extends TestCase
         $expected = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             switch ($a) {
                 case 1:
-                    $b = foo() ?? throw new \Exception();
+                    $b = foo() ?? throw new Exception();
                     break;
                 case 2:
                     break;
@@ -356,8 +396,8 @@ class RulesetReportedOnceUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $result = $this->runTool('phpcs', [...self::CHECK_ARGS, $file]);
+            $this->runTool('phpcbf', [...self::FIX_ARGS, $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
@@ -368,9 +408,9 @@ class RulesetReportedOnceUnitTest extends TestCase
 
         $this->assertSame(
             [
-                '7 Jumbo.ControlStructures.SwitchDeclaration.StatementOnLabelLine',
-                '9 Jumbo.Formatting.DisallowMultipleStatements.SameLine',
-                '13 Jumbo.Formatting.AfterClosingBrace.StatementAfter',
+                '9 Jumbo.ControlStructures.SwitchDeclaration.BodyOnNextLineCase',
+                '11 Jumbo.Formatting.DisallowMultipleStatements.SameLine',
+                '15 Jumbo.Formatting.AfterClosingBrace.StatementAfter',
             ],
             $reports,
             $result['output'],
@@ -380,17 +420,19 @@ class RulesetReportedOnceUnitTest extends TestCase
 
     /**
      * Test that the closing line of a multi-line case condition is reported once, whether it's indented too far or too
-     * little, and fixed to line up with the case.
+     * little, and fixed to line up with the case. The condition is too long for one line, so it stays split.
      */
     public function testCaseConditionCloserIsReportedOnceAndFixed(): void
     {
         $tooFarSource = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             switch (true) {
                 case (
-                    $a === 10
-                    && $b === 20
+                    $theFirstValueWithALongNameThatFillsMoreThanHalfOfTheLine === 10
+                    && $theSecondValueWithALongNameThatFillsMoreThanHalfOfTheLine === 20
                     ):
                     break;
             }
@@ -399,10 +441,12 @@ class RulesetReportedOnceUnitTest extends TestCase
         $tooLittleSource = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             switch (true) {
                 case (
-                    $a === 10
-                    && $b === 20
+                    $theFirstValueWithALongNameThatFillsMoreThanHalfOfTheLine === 10
+                    && $theSecondValueWithALongNameThatFillsMoreThanHalfOfTheLine === 20
               ):
                     break;
             }
@@ -411,10 +455,12 @@ class RulesetReportedOnceUnitTest extends TestCase
         $expected = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             switch (true) {
                 case (
-                    $a === 10
-                    && $b === 20
+                    $theFirstValueWithALongNameThatFillsMoreThanHalfOfTheLine === 10
+                    && $theSecondValueWithALongNameThatFillsMoreThanHalfOfTheLine === 20
                 ):
                     break;
             }
@@ -422,12 +468,12 @@ class RulesetReportedOnceUnitTest extends TestCase
             PHP;
         $file = $this->copyToTempFile(null, $tooFarSource);
         $little = $this->copyToTempFile(null, $tooLittleSource);
-        $args = ['-s', '--standard=PERCS31', '--report=emacs'];
+        $args = self::CHECK_ARGS;
 
         try {
             $tooFar = $this->runTool('phpcs', [...$args, $file]);
             $tooLittle = $this->runTool('phpcs', [...$args, $little]);
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file, $little]);
+            $this->runTool('phpcbf', [...self::FIX_ARGS, $file, $little]);
             $fixed = (string) file_get_contents($file);
             $fixedLittle = (string) file_get_contents($little);
         } finally {
@@ -445,11 +491,15 @@ class RulesetReportedOnceUnitTest extends TestCase
     /**
      * Test that a comma starting a line in a call's arguments is reported once, including after a heredoc's closing
      * marker, as is the spacing around a comma in an array inside the call, and that the fix corrects each one.
+     *
+     * DuplicateSpaces reports the run of spaces after a comma too.
      */
     public function testCommaSpacingInCallIsReportedOnceAndFixed(): void
     {
         $source = <<<'PHP'
             <?php
+
+            declare(strict_types=1);
 
             foo(
                 <<<'EOT'
@@ -467,6 +517,8 @@ class RulesetReportedOnceUnitTest extends TestCase
         $fixedSource = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             foo(
                 <<<'EOT'
                     x
@@ -481,8 +533,8 @@ class RulesetReportedOnceUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $result = $this->runTool('phpcs', [...self::CHECK_ARGS, $file]);
+            $this->runTool('phpcbf', [...self::FIX_ARGS, $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
@@ -491,11 +543,12 @@ class RulesetReportedOnceUnitTest extends TestCase
         preg_match_all('/:(\d+):\d+: error - .*\.(\w+)\)$/m', $result['output'], $matches, PREG_SET_ORDER);
         $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
         $expected = [
-            '7 SpaceBeforeInFunctionCall',
             '9 SpaceBeforeInFunctionCall',
-            '10 SpaceBeforeInFunctionCall',
-            '11 NoSpaceAfterInFunctionCall',
-            '12 TooMuchSpaceAfterInFunctionCall',
+            '11 SpaceBeforeInFunctionCall',
+            '12 SpaceBeforeInFunctionCall',
+            '13 NoSpaceAfterInFunctionCall',
+            '14 TooMuchSpaceAfterInFunctionCall',
+            '14 DuplicateSpaces',
         ];
 
         $this->assertSame($expected, $reports, $result['output']);
@@ -504,46 +557,52 @@ class RulesetReportedOnceUnitTest extends TestCase
 
     /**
      * Test that a blank line after a call's opening parenthesis is reported once, as one after a declaration's is, and
-     * that the fix removes it. The parent's FirstArgumentPosition reported the first argument too.
+     * that the fix removes it. The parent's FirstArgumentPosition reported the first argument too. The calls are too
+     * long for one line, so they stay split. PhpCollective.WhiteSpace.EmptyLines reports the second of two blank lines
+     * too, as it does anywhere, and the fixes agree.
      */
     public function testBlankLineAfterCallOpenerIsReportedOnceAndFixed(): void
     {
         $source = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             foo(
 
-                $a,
-                $b,
+                $theFirstArgumentWithAVeryLongNameThatFillsMoreThanHalfOfTheLine,
+                $theSecondArgumentWithAVeryLongNameThatFillsMoreThanHalfOfTheLine,
             );
 
             $c = new Foo(
 
 
-                $a,
-                $b,
+                $theFirstArgumentWithAVeryLongNameThatFillsMoreThanHalfOfTheLine,
+                $theSecondArgumentWithAVeryLongNameThatFillsMoreThanHalfOfTheLine,
             );
 
             PHP;
         $fixedSource = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             foo(
-                $a,
-                $b,
+                $theFirstArgumentWithAVeryLongNameThatFillsMoreThanHalfOfTheLine,
+                $theSecondArgumentWithAVeryLongNameThatFillsMoreThanHalfOfTheLine,
             );
 
             $c = new Foo(
-                $a,
-                $b,
+                $theFirstArgumentWithAVeryLongNameThatFillsMoreThanHalfOfTheLine,
+                $theSecondArgumentWithAVeryLongNameThatFillsMoreThanHalfOfTheLine,
             );
 
             PHP;
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $result = $this->runTool('phpcs', [...self::CHECK_ARGS, $file]);
+            $this->runTool('phpcbf', [...self::FIX_ARGS, $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
@@ -552,7 +611,9 @@ class RulesetReportedOnceUnitTest extends TestCase
         preg_match_all('/:(\d+):\d+: error - .*\.(\w+)\)$/m', $result['output'], $matches, PREG_SET_ORDER);
         $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
 
-        $this->assertSame(['4 BlankLine', '10 BlankLine', '11 BlankLine'], $reports, $result['output']);
+        $expected = ['6 BlankLine', '12 BlankLine', '13 BlankLine', '13 EmptyLines'];
+
+        $this->assertSame($expected, $reports, $result['output']);
         $this->assertSame($fixedSource, $fixed);
     }
 

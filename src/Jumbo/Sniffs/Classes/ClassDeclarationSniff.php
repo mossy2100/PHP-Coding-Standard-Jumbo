@@ -22,8 +22,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * Section 4.1 says a split list of interfaces has "only one interface per line". The parent's check for that
  * (InterfaceSameLine, and ExtendsInterfaceSameLine for an interface's `extends`) also reports an interface after a
  * blank line, with the same message. Section 2.3 allows blank lines "except where explicitly forbidden", and nothing
- * forbids one between two interfaces. The parent's check can't be run without that, so the PERCS31 ruleset excludes
- * both codes, and this sniff reports an interface that shares a line with the one before it (InterfaceNotOnOwnLine).
+ * forbids one between two interfaces. The parent's check can't be run without that, so the Jumbo ruleset excludes both
+ * codes, and this sniff reports an interface that shares a line with the one before it (InterfaceNotOnOwnLine).
  *
  * Section 4.1 also says the opening brace MUST NOT be followed by a blank line, so one is reported, as
  * BlankLineAfterOpenBrace. This replaces PSR12.Classes.OpeningBraceSpace, which also reports an anonymous class.

@@ -5,24 +5,17 @@ declare(strict_types=1);
 namespace Jumbo\Tests;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests comparing the full PERCS31 and Jumbo rulesets: the rules each one has that the other doesn't, and where they
- * agree.
+ * Tests, with the full Jumbo ruleset, the extra rules Jumbo adds to PER's and the settings its ruleset turns on.
  *
  * Split from RulesetUnitTest, by region, as one class was too long. These run phpcs and phpcbf as a user would.
  */
 #[CoversNothing]
-class RulesetComparisonUnitTest extends TestCase
+class RulesetExtraRulesUnitTest extends TestCase
 {
     use RunsToolsTrait;
-
-    /**
-     * The fixture directory.
-     */
-    private const string FIXTURES = __DIR__ . '/Ruleset';
 
     /**
      * The option that turns off Squiz.Classes.ClassFileName, as a temporary file's name never matches the class in it,
@@ -31,57 +24,42 @@ class RulesetComparisonUnitTest extends TestCase
     private const string EXCLUDE_CLASS_FILE_NAME_AND_DOCBLOCK
         = '--exclude=Squiz.Classes.ClassFileName,Jumbo.Commenting.RequireDocBlock';
 
-    #region Tests comparing PERCS31 and Jumbo.
+    #region Tests of the extra rules.
 
     /**
-     * Test that code following the Jumbo standard also follows PERCS31, which Jumbo builds on.
+     * Test that code following PER Coding Style, but not the extra rules, fails Jumbo.
      */
-    public function testGoodFixturePassesPercs31(): void
-    {
-        $result = $this->runTool('phpcs', ['--standard=PERCS31', '--report=json', self::FIXTURES . '/Good.inc']);
-
-        $this->assertSame(0, $result['exitCode'], $result['output']);
-    }
-
-    /**
-     * Test that code following PER Coding Style, but not the extra rules, passes PERCS31 and fails Jumbo.
-     */
-    public function testExtraRulesFixturePassesPercs31Only(): void
+    public function testExtraRulesFixtureFailsJumbo(): void
     {
         $fixture = dirname(__DIR__, 2) . '/Jumbo/Tests/Ruleset/ExtraRules.inc';
-        $percs31 = $this->runTool('phpcs', ['--standard=PERCS31', '--report=json', $fixture]);
         $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', '--report=json', $fixture]);
 
-        $this->assertSame(0, $percs31['exitCode'], $percs31['output']);
         $this->assertNotSame(0, $jumbo['exitCode']);
     }
 
     /**
-     * Test that PERCS31 allows more than one space around an operator, as PER does, and Jumbo doesn't.
+     * Test that Jumbo reports more than one space around an operator, which PER allows.
      */
-    public function testOperatorSpacingAllowsSeveralSpacesInPercs31Only(): void
+    public function testOperatorSpacingRequiresExactlyOneSpace(): void
     {
         $file = $this->copyToTempFile(null, "<?php\n\n\$total = \$price  +  \$tax;\n\$valid = \$a  &&  \$b;\n");
         $args = ['-s', '--sniffs=Jumbo.Operators.OperatorSpacing', '--report=emacs', $file];
 
         try {
-            $percs31 = $this->runTool('phpcs', ['--standard=PERCS31', ...$args]);
             $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', ...$args]);
         } finally {
             unlink($file);
         }
 
-        $this->assertSame(0, $percs31['exitCode'], $percs31['output']);
         $this->assertSame(4, substr_count($jumbo['output'], 'Jumbo.Operators.OperatorSpacing.Spacing'));
     }
 
     /**
-     * Test that PERCS31 only reports whitespace after a reference `&` and a spread `...`, as PER leaves the other unary
-     * operators undefined, and Jumbo reports it after `+`, `-`, `!`, `~` and `@` too. A spread is reported by
-     * Generic.WhiteSpace.SpreadOperatorSpacingAfter. A variadic parameter's `...` is reported once, and a first-class
-     * callable's isn't a spread.
+     * Test that Jumbo reports whitespace after a reference `&` and a spread `...`, and after `+`, `-`, `!`, `~` and
+     * `@`, which PER leaves undefined. A spread is reported by Generic.WhiteSpace.SpreadOperatorSpacingAfter. A
+     * variadic parameter's `...` is reported once, and a first-class callable's isn't a spread.
      */
-    public function testUnaryOperatorSpacingChecksOnlyReferenceAndSpreadInPercs31(): void
+    public function testUnaryOperatorSpacingIsCheckedAfterEveryUnaryOperator(): void
     {
         $source = <<<'TEXT'
             <?php
@@ -103,7 +81,6 @@ class RulesetComparisonUnitTest extends TestCase
         $args = ['-s', "--sniffs={$sniffs}", '--report=emacs', $file];
 
         try {
-            $percs31 = $this->runTool('phpcs', ['--standard=PERCS31', ...$args]);
             $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', ...$args]);
         } finally {
             unlink($file);
@@ -113,23 +90,17 @@ class RulesetComparisonUnitTest extends TestCase
 
         $spreadCode = 'Generic.WhiteSpace.SpreadOperatorSpacingAfter.TooMuchSpace';
 
-        $this->assertSame(1, substr_count($percs31['output'], $code), $percs31['output']);
-        $this->assertSame(2, substr_count($percs31['output'], $spreadCode), $percs31['output']);
-        $this->assertStringContainsString(':3:', $percs31['output']);
-        $this->assertStringContainsString(':9:', $percs31['output']);
-        $this->assertStringContainsString(':10:', $percs31['output']);
-        $this->assertStringNotContainsString('SpacingAfterVariadic', $percs31['output']);
         $this->assertSame(6, substr_count($jumbo['output'], $code), $jumbo['output']);
         $this->assertSame(2, substr_count($jumbo['output'], $spreadCode), $jumbo['output']);
         $this->assertStringNotContainsString('SpacingAfterVariadic', $jumbo['output']);
     }
 
     /**
-     * Test that a foreach or match header split over lines takes the split layout in Jumbo, with a foreach's `as`
-     * starting a line, and that PERCS31 leaves both alone, as PER has no rule for either. An array that starts the
-     * header goes on a line of its own, and phpcbf gets there without the array sniff moving it back.
+     * Test that a foreach or match header split over lines takes the split layout, with a foreach's `as` starting a
+     * line, as PER has no rule for either. An array that starts the header goes on a line of its own, and phpcbf gets
+     * there without the array sniff moving it back.
      */
-    public function testSplitForeachAndMatchHeadersTakeTheSplitLayoutInJumboOnly(): void
+    public function testSplitForeachAndMatchHeadersTakeTheSplitLayout(): void
     {
         $item = "'" . str_repeat('alpha ', 9) . "alpha'";
         $source = <<<TEXT
@@ -183,7 +154,6 @@ class RulesetComparisonUnitTest extends TestCase
         $ignored = '--exclude=PSR1.Files.SideEffects';
 
         try {
-            $percs31 = $this->runTool('phpcs', ['--standard=PERCS31', $ignored, '--report=emacs', $file]);
             $this->runTool('phpcbf', ['--standard=Jumbo', $ignored, $file]);
             $fixed = (string) file_get_contents($file);
             $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', $ignored, '--report=emacs', $file]);
@@ -191,17 +161,15 @@ class RulesetComparisonUnitTest extends TestCase
             unlink($file);
         }
 
-        $this->assertSame(0, $percs31['exitCode'], $percs31['output']);
         $this->assertSame($expected, $fixed);
         $this->assertSame(0, $jumbo['exitCode'], $jumbo['output']);
     }
 
     /**
      * Test that Jumbo allows no blank line at the start of a function's, method's or closure's body, or at either end
-     * of a block declare, a property's hook list or a hook's body, and that PERCS31 allows them all, as PER has no rule
-     * for any of them.
+     * of a block declare, a property's hook list or a hook's body, as PER has no rule for any of them.
      */
-    public function testBlankLinesAtTheEndsOfABlockAreReportedInJumboOnly(): void
+    public function testBlankLinesAtTheEndsOfABlockAreReported(): void
     {
         $header = "<?php\n\ndeclare(strict_types=1);\n\nnamespace Vendor\\Package;\n\n";
         $source = <<<TEXT
@@ -257,7 +225,6 @@ class RulesetComparisonUnitTest extends TestCase
         $ignored = '--exclude=PSR1.Files.SideEffects,Jumbo.Functions.RequireArrowFunction';
 
         try {
-            $percs31 = $this->runTool('phpcs', ['--standard=PERCS31', $ignored, '--report=emacs', $file, $declareFile]);
             $jumbo = $this->runTool('phpcs', ['-s', '--standard=Jumbo', $ignored, '--report=emacs', $file]);
             $this->runTool('phpcbf', ['--standard=Jumbo', $ignored, $file, $declareFile]);
             $fixed = (string) file_get_contents($file);
@@ -267,7 +234,6 @@ class RulesetComparisonUnitTest extends TestCase
             unlink($declareFile);
         }
 
-        $this->assertSame(0, $percs31['exitCode'], $percs31['output']);
         $this->assertSame(2, substr_count($jumbo['output'], 'FunctionOpeningBraceSpace.SpacingAfter'));
         $this->assertSame(2, substr_count($jumbo['output'], 'BlockBlankLines.AfterOpeningBrace'), $jumbo['output']);
         $this->assertSame(2, substr_count($jumbo['output'], 'BlockBlankLines.BeforeClosingBrace'), $jumbo['output']);
@@ -276,10 +242,10 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
-     * Test that Jumbo allows no more than one blank line in a row, between statements and between a list's items, and
-     * PERCS31 any number. A blank line in a nowdoc or a block comment is part of it, so it's left alone.
+     * Test that Jumbo allows no more than one blank line in a row, between statements and between a list's items, as
+     * PER sets no limit. A blank line in a nowdoc or a block comment is part of it, so it's left alone.
      */
-    public function testConsecutiveBlankLinesAreReportedInJumboOnly(): void
+    public function testConsecutiveBlankLinesAreReported(): void
     {
         $header = "<?php\n\ndeclare(strict_types=1);\n\nnamespace Vendor\\Package;\n\n";
         $kept = "\$text = <<<'EOT'\n    one\n\n\n    two\n    EOT;\n\n/*\n * One.\n\n\n * Two.\n */\n";
@@ -289,7 +255,6 @@ class RulesetComparisonUnitTest extends TestCase
         $ignored = '--exclude=PSR1.Files.SideEffects';
 
         try {
-            $percs31 = $this->runTool('phpcs', ['--standard=PERCS31', $ignored, '--report=emacs', $file]);
             $jumbo = $this->runTool('phpcs', ['-s', '--standard=Jumbo', $ignored, '--report=emacs', $file]);
             $this->runTool('phpcbf', ['--standard=Jumbo', $ignored, $file]);
             $fixed = (string) file_get_contents($file);
@@ -299,22 +264,20 @@ class RulesetComparisonUnitTest extends TestCase
 
         $reported = substr_count($jumbo['output'], 'PhpCollective.WhiteSpace.EmptyLines');
 
-        $this->assertSame(0, $percs31['exitCode'], $percs31['output']);
         $this->assertSame(3, $reported, $jumbo['output']);
         $this->assertSame("{$header}{$kept}\n" . sprintf($call, "\n"), $fixed);
     }
 
     /**
-     * Test that a closing tag at the end of a file mixing PHP and HTML is an error in Jumbo only, as PER only requires
-     * omitting it from a file containing only PHP: Jumbo sets checkFilesWithMarkup on Jumbo.Files.ClosingTag.
+     * Test that a closing tag at the end of a file mixing PHP and HTML is an error, though PER only requires omitting
+     * it from a file containing only PHP: Jumbo sets checkFilesWithMarkup on Jumbo.Files.ClosingTag.
      */
-    public function testClosingTagInMixedFileIsAnErrorInJumboOnly(): void
+    public function testClosingTagInMixedFileIsAnError(): void
     {
         $file = $this->copyToTempFile(null, "<?php\n\n\$a = 1;\n\n?>\n<p>Hi</p>\n<?php\n\n\$b = 2;\n\n?>\n");
         $args = ['-s', '--sniffs=Jumbo.Files.ClosingTag', '--report=emacs', $file];
 
         try {
-            $percs31 = $this->runTool('phpcs', ['--standard=PERCS31', ...$args]);
             $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', ...$args]);
             $this->runTool('phpcbf', ['--standard=Jumbo', '--sniffs=Jumbo.Files.ClosingTag', $file]);
             $fixed = (string) file_get_contents($file);
@@ -322,7 +285,6 @@ class RulesetComparisonUnitTest extends TestCase
             unlink($file);
         }
 
-        $this->assertSame(0, $percs31['exitCode'], $percs31['output']);
         $this->assertMatchesRegularExpression(
             '/:11:\d+: error - .*Jumbo\.Files\.ClosingTag\.EndsFileWithMarkup/',
             $jumbo['output'],
@@ -332,65 +294,86 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
-     * Test that every closing tag in a file containing only PHP is reported once in each standard, by
-     * Jumbo.Files.ClosingTag, which replaces PSR2.Files.ClosingTag and Zend.Files.ClosingTag: the one that ends the
-     * file, and one followed by another opening tag, which neither of those reported. phpcbf joins the blocks.
+     * Test that every closing tag in a file containing only PHP is reported once, by Jumbo.Files.ClosingTag, which
+     * replaces PSR2.Files.ClosingTag and Zend.Files.ClosingTag: the one that ends the file, and one followed by another
+     * opening tag, which neither of those reported. phpcbf joins the blocks.
      */
     public function testClosingTagsInPhpOnlyFileAreReportedOnce(): void
     {
         $source = "<?php\n\ndeclare(strict_types=1);\n\n\$a = 1;\n?>\n<?php\n\$b = 2;\n\n?>\n";
 
-        foreach (['PERCS31', 'Jumbo'] as $standard) {
+        $file = $this->copyToTempFile(null, $source);
+
+        try {
+            $output = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file])['output'];
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $fixed = (string) file_get_contents($file);
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertSame(2, substr_count($output, 'Jumbo.Files.ClosingTag.NotAllowed'), $output);
+        $this->assertSame(2, substr_count($output, 'ClosingTag'), $output);
+        $this->assertSame("<?php\n\ndeclare(strict_types=1);\n\n\$a = 1;\n\$b = 2;\n", $fixed);
+    }
+
+    /**
+     * Test that a closing tag at the end of a file is an error where the only output is white space outside its PHP
+     * tags, before the first opening tag or after the last closing tag. That white space makes the file one with
+     * markup, so PER's "The closing `?>` tag MUST be omitted from files containing only PHP" doesn't apply.
+     */
+    public function testClosingTagAtEndOfFileWithWhiteSpaceOutsideItsTagsIsAnError(): void
+    {
+        $sources = [
+            'before the first opening tag' => "\n<?php\n\n\$a = 1;\n?>\n",
+            'after the last closing tag' => "<?php\n\n\$a = 1;\n\n?>\n\n",
+        ];
+        foreach ($sources as $name => $source) {
             $file = $this->copyToTempFile(null, $source);
 
             try {
-                $output = $this->runTool('phpcs', ['-s', "--standard={$standard}", '--report=emacs', $file])['output'];
-                $this->runTool('phpcbf', ["--standard={$standard}", $file]);
-                $fixed = (string) file_get_contents($file);
+                $args = ['-s', '--standard=Jumbo', '--sniffs=Jumbo.Files.ClosingTag', '--report=emacs', $file];
+                $output = $this->runTool('phpcs', $args)['output'];
             } finally {
                 unlink($file);
             }
 
-            $this->assertSame(2, substr_count($output, 'Jumbo.Files.ClosingTag.NotAllowed'), $output);
-            $this->assertSame(2, substr_count($output, 'ClosingTag'), $output);
-            $this->assertSame("<?php\n\ndeclare(strict_types=1);\n\n\$a = 1;\n\$b = 2;\n", $fixed);
+            $this->assertSame(1, substr_count($output, ' error - '), $name);
+            $this->assertMatchesRegularExpression('/:5:1: error - .*ClosingTag\.EndsFileWithMarkup/', $output, $name);
         }
     }
 
     /**
-     * Test that neither standard reports a closing tag with white space before the next opening tag, as that white
-     * space is output, which makes the file one with markup. Both then want its declaration on the first line.
+     * Test that Jumbo doesn't report a closing tag with white space before the next opening tag, as that white space is
+     * output, which makes the file one with markup. Jumbo then wants its declaration on the first line.
      */
     public function testClosingTagBeforeWhiteSpaceAndAnotherBlockIsAllowed(): void
     {
         $source = "<?php\n\ndeclare(strict_types=1);\n\necho \$a ?>\n\n<?php echo \$b;\n";
 
-        foreach (['PERCS31', 'Jumbo'] as $standard) {
-            $file = $this->copyToTempFile(null, $source);
+        $file = $this->copyToTempFile(null, $source);
 
-            try {
-                $output = $this->runTool('phpcs', ['-s', "--standard={$standard}", '--report=emacs', $file])['output'];
-            } finally {
-                unlink($file);
-            }
-
-            $this->assertStringNotContainsString('ClosingTag', $output);
-            $this->assertStringContainsString('Jumbo.Files.FileHeader.StrictTypesNotOnFirstLine', $output);
+        try {
+            $output = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file])['output'];
+        } finally {
+            unlink($file);
         }
+
+        $this->assertStringNotContainsString('ClosingTag', $output);
+        $this->assertStringContainsString('Jumbo.Files.FileHeader.StrictTypesNotOnFirstLine', $output);
     }
 
     /**
-     * Test that a control structure's empty body with the braces on separate lines passes in PERCS31, and is an error
-     * in Jumbo, whose fix writes it as `{}`.
+     * Test that a control structure's empty body with the braces on separate lines is an error, which the fix writes as
+     * `{}`.
      */
-    public function testEmptyControlStructureBodyMustBeAbbreviatedInJumbo(): void
+    public function testEmptyControlStructureBodyMustBeAbbreviated(): void
     {
         $header = "<?php\n\ndeclare(strict_types=1);\n\nnamespace Vendor\\Package;\n\n";
         $file = $this->copyToTempFile(null, "{$header}while (next(\$items)) {\n}\n");
         $sniff = '--sniffs=Jumbo.Formatting.EmptyBody';
 
         try {
-            $per = $this->runTool('phpcs', ['--standard=PERCS31', $sniff, '-s', '--report=emacs', $file])['output'];
             $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', $sniff, '-s', '--report=emacs', $file])['output'];
             $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
             $fixed = (string) file_get_contents($file);
@@ -398,16 +381,14 @@ class RulesetComparisonUnitTest extends TestCase
             unlink($file);
         }
 
-        $this->assertStringNotContainsString('EmptyBody', $per);
         $this->assertStringContainsString('error - An empty while body must be written as {}', $jumbo);
         $this->assertSame("{$header}while (next(\$items)) {}\n", $fixed);
     }
 
     /**
-     * Test that a blank line after an anonymous class's opening brace passes in PERCS31, which gives it the closure
-     * rules, and is an error in Jumbo. One after a named class's brace is an error in both.
+     * Test that a blank line after an anonymous class's opening brace is an error, though PER doesn't forbid one.
      */
-    public function testBlankLineAfterAnonClassBraceIsReportedInJumboOnly(): void
+    public function testBlankLineAfterAnonClassBraceIsReported(): void
     {
         $header = "<?php\n\ndeclare(strict_types=1);\n\nnamespace Vendor\\Package;\n\n";
         $anon = "\$a = new class {\n\n    public int \$b = 1;\n};\n";
@@ -415,29 +396,25 @@ class RulesetComparisonUnitTest extends TestCase
         $file = $this->copyToTempFile(null, "{$header}{$anon}\n{$named}");
 
         try {
-            $per = $this->runTool('phpcs', ['--standard=PERCS31', '-s', '--report=emacs', $file])['output'];
             $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', '-s', '--report=emacs', $file])['output'];
         } finally {
             unlink($file);
         }
 
-        $this->assertStringNotContainsString(':7:', $per);
-        $this->assertStringContainsString(':13:1: error', $per);
         $this->assertStringContainsString(':8:1: error', $jumbo);
     }
 
     /**
-     * Test that a blank line before a split control structure header's closing parenthesis passes in PERCS31, and is an
-     * error in Jumbo, whose fix removes it.
+     * Test that a blank line before a split control structure header's closing parenthesis is an error, which the fix
+     * removes, though PER doesn't forbid one.
      */
-    public function testBlankLineBeforeCloseParenthesisIsReportedInJumboOnly(): void
+    public function testBlankLineBeforeCloseParenthesisIsReported(): void
     {
         $source = "<?php\n\nwhile (\n    next(\$items)\n\n) {\n    run();\n}\n";
         $file = $this->copyToTempFile(null, $source);
         $sniff = '--sniffs=Jumbo.ControlStructures.ControlStructureSpacing';
 
         try {
-            $per = $this->runTool('phpcs', ['--standard=PERCS31', $sniff, '-s', '--report=emacs', $file])['output'];
             $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', $sniff, '-s', '--report=emacs', $file])['output'];
             $this->runTool('phpcbf', ['--standard=Jumbo', $sniff, $file]);
             $fixed = (string) file_get_contents($file);
@@ -445,38 +422,34 @@ class RulesetComparisonUnitTest extends TestCase
             unlink($file);
         }
 
-        $this->assertStringNotContainsString('ControlStructureSpacing', $per);
         $this->assertStringContainsString('ControlStructureSpacing.BlankLineBeforeCloseParenthesis', $jumbo);
         $this->assertSame("<?php\n\nwhile (\n    next(\$items)\n) {\n    run();\n}\n", $fixed);
     }
 
     /**
-     * Test that a comment indented too far after a statement passes in PERCS31, which has no rule for a comment's
-     * indent, and is an error in Jumbo.
+     * Test that a comment indented too far after a statement is an error, as PER has no rule for a comment's indent.
      */
-    public function testOverIndentedCommentIsReportedInJumboOnly(): void
+    public function testOverIndentedCommentIsReported(): void
     {
         $source = "<?php\n\nfunction total(): int\n{\n    \$a = 1;\n        // Too far.\n    return \$a;\n}\n";
         $file = $this->copyToTempFile(null, $source);
         $sniff = '--sniffs=Jumbo.WhiteSpace.ConsistentIndent';
 
         try {
-            $per = $this->runTool('phpcs', ['--standard=PERCS31', $sniff, '-s', '--report=emacs', $file])['output'];
             $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', $sniff, '-s', '--report=emacs', $file])['output'];
         } finally {
             unlink($file);
         }
 
-        $this->assertStringNotContainsString('ConsistentIndent', $per);
         $this->assertStringContainsString('Jumbo.WhiteSpace.ConsistentIndent.Comment', $jumbo);
     }
 
     /**
-     * Test that a docblock indented wrongly passes in PERCS31, which has no rule for a comment's indent, and is an
-     * error in Jumbo: one indented too little or first in a body from Jumbo.WhiteSpace.ScopeIndent, and one indented
-     * too far after a statement from Jumbo.WhiteSpace.ConsistentIndent. phpcbf moves every line of each.
+     * Test that a docblock indented wrongly is an error, as PER has no rule for a comment's indent: one indented too
+     * little or first in a body from Jumbo.WhiteSpace.ScopeIndent, and one indented too far after a statement from
+     * Jumbo.WhiteSpace.ConsistentIndent. phpcbf moves every line of each.
      */
-    public function testDocBlockIndentIsCheckedInJumboOnly(): void
+    public function testDocBlockIndentIsChecked(): void
     {
         $source = <<<'PHP'
             <?php
@@ -511,7 +484,6 @@ class RulesetComparisonUnitTest extends TestCase
         $args = ['-s', '--report=emacs', '--exclude=Squiz.Classes.ClassFileName', $file];
 
         try {
-            $per = $this->runTool('phpcs', ['--standard=PERCS31', ...$args]);
             $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', ...$args])['output'];
             $this->runTool('phpcbf', ['--standard=Jumbo', '--exclude=Squiz.Classes.ClassFileName', $file]);
             $fixed = (string) file_get_contents($file);
@@ -520,7 +492,6 @@ class RulesetComparisonUnitTest extends TestCase
             unlink($file);
         }
 
-        $this->assertSame(0, $per['exitCode'], $per['output']);
         $this->assertMatchesRegularExpression('/:12:\d+: error - .*ScopeIndent\.IncorrectExact/', $jumbo);
         $this->assertMatchesRegularExpression('/:17:\d+: error - .*ConsistentIndent\.Comment/', $jumbo);
         $this->assertMatchesRegularExpression('/:22:\d+: error - .*ScopeIndent\.Incorrect\)/', $jumbo);
@@ -531,12 +502,11 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
-     * Test the blank lines around trait use statements in Jumbo: none between two, exactly one after the last, each
-     * reported once, and fixed. PERCS31 allows one between two, and several after the last. A comment at the end of the
-     * last use statement's line, before the class's closing brace, passes and is kept, which
-     * SlevomatCodingStandard.Classes.TraitUseSpacing's fix deleted.
+     * Test the blank lines around trait use statements: none between two, exactly one after the last, each reported
+     * once, and fixed. A comment at the end of the last use statement's line, before the class's closing brace, passes
+     * and is kept, which SlevomatCodingStandard.Classes.TraitUseSpacing's fix deleted.
      */
-    public function testBlankLinesAroundTraitUseAreExactInJumbo(): void
+    public function testBlankLinesAroundTraitUseAreExact(): void
     {
         $header = "<?php\n\ndeclare(strict_types=1);\n\nnamespace Vendor\\Package;\n\n";
         $source = "{$header}class Between\n{\n    use First;\n\n    use Second;\n\n\n    public int \$a = 1;\n}\n";
@@ -571,10 +541,10 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
-     * Test that a global const statement with two constants, or two spaces after const, is reported and fixed in Jumbo,
-     * and passes in PERCS31, as section 4 is about classes. A class's constants are reported in both.
+     * Test that a global const statement with two constants, or two spaces after const, is reported and fixed, though
+     * PER's section 4 is about classes.
      */
-    public function testGlobalConstantsPerStatementInJumboOnly(): void
+    public function testGlobalConstantsAreOnePerStatement(): void
     {
         $source
             = "<?php\n\ndeclare(strict_types=1);\n\nnamespace Vendor\\Package;\n\nconst A = 1, B = 2;\nconst  C = 3;\n";
@@ -582,7 +552,6 @@ class RulesetComparisonUnitTest extends TestCase
         $args = ['-s', '--sniffs=Jumbo.Classes.ConstantDeclaration', '--report=emacs'];
 
         try {
-            $percs31 = $this->runTool('phpcs', ['--standard=PERCS31', ...$args, $file]);
             $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', ...$args, $file]);
             $this->runTool('phpcbf', ['--standard=Jumbo', '--sniffs=Jumbo.Classes.ConstantDeclaration', $file]);
             $fixed = (string) file_get_contents($file);
@@ -590,17 +559,16 @@ class RulesetComparisonUnitTest extends TestCase
             unlink($file);
         }
 
-        $this->assertSame(0, $percs31['exitCode'], $percs31['output']);
         $this->assertStringContainsString('ConstantDeclaration.DisallowedMultiConstantDefinition', $jumbo['output']);
         $this->assertStringContainsString('ConstantDeclaration.SpaceAfterConst', $jumbo['output']);
         $this->assertStringContainsString("const A = 1;\nconst B = 2;\nconst C = 3;\n", $fixed);
     }
 
     /**
-     * Test that a blank line after a case label is reported in Jumbo only, as PER doesn't forbid one, that a statement
-     * on the label's line is reported once in both standards, and that a comment there isn't reported in either.
+     * Test that a blank line after a case label is reported, though PER doesn't forbid one, that a statement on the
+     * label's line is reported once, and that a comment there isn't reported.
      */
-    public function testBlankLineAfterLabelIsReportedInJumboOnly(): void
+    public function testBlankLineAfterLabelIsReported(): void
     {
         $blank = $this->copyToTempFile(null, "<?php\n\nswitch (\$a) {\n    case 1:\n\n        break;\n}\n");
         $comment = $this->copyToTempFile(null, "<?php\n\nswitch (\$a) {\n    case 1: // Why.\n        break;\n}\n");
@@ -608,11 +576,8 @@ class RulesetComparisonUnitTest extends TestCase
         $sniff = '--sniffs=Jumbo.ControlStructures.SwitchDeclaration';
 
         try {
-            $perBlank = $this->runTool('phpcs', ['--standard=PERCS31', $sniff, '-s', $blank])['output'];
             $jumboBlank = $this->runTool('phpcs', ['--standard=Jumbo', $sniff, '-s', $blank])['output'];
-            $perComment = $this->runTool('phpcs', ['--standard=PERCS31', $sniff, '-s', $comment])['output'];
             $jumboComment = $this->runTool('phpcs', ['--standard=Jumbo', $sniff, '-s', $comment])['output'];
-            $perStatement = $this->runTool('phpcs', ['--standard=PERCS31', $sniff, '-s', $statement])['output'];
             $jumboStatement = $this->runTool('phpcs', ['--standard=Jumbo', $sniff, '-s', $statement])['output'];
         } finally {
             unlink($blank);
@@ -620,19 +585,15 @@ class RulesetComparisonUnitTest extends TestCase
             unlink($statement);
         }
 
-        $this->assertStringNotContainsString('SwitchDeclaration', $perBlank);
         $this->assertStringContainsString('SwitchDeclaration.BodyOnNextLineCase', $jumboBlank);
-        $this->assertStringNotContainsString('SwitchDeclaration', $perComment);
         $this->assertStringNotContainsString('SwitchDeclaration', $jumboComment);
-        $this->assertSame(1, substr_count($perStatement, 'SwitchDeclaration.'), $perStatement);
-        $this->assertStringContainsString('SwitchDeclaration.StatementOnLabelLine', $perStatement);
         $this->assertSame(1, substr_count($jumboStatement, 'SwitchDeclaration.'), $jumboStatement);
         $this->assertStringContainsString('SwitchDeclaration.BodyOnNextLineCase', $jumboStatement);
     }
 
     /**
-     * Test that a statement after a block declare in the header is one spacing error in both standards, as section 3
-     * wants a blank line, and that one after any other control structure is an error in both too.
+     * Test that a statement after a block declare in the header is one spacing error, as section 3 wants a blank line,
+     * and that one after any other control structure is an error too.
      */
     public function testStatementAfterClosingBrace(): void
     {
@@ -642,16 +603,13 @@ class RulesetComparisonUnitTest extends TestCase
             $file = $this->copyToTempFile(null, $source);
 
             try {
-                $perCs = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
                 $jumbo = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
             } finally {
                 unlink($file);
             }
 
             $isBlock = $source === $block;
-            $this->assertSame($isBlock, str_contains($perCs['output'], 'SpacingAfterDeclareBlock'), $perCs['output']);
             $this->assertSame($isBlock, str_contains($jumbo['output'], 'SpacingAfterDeclareBlock'), $jumbo['output']);
-            $this->assertSame(!$isBlock, str_contains($perCs['output'], 'StatementAfter'), $perCs['output']);
             $this->assertSame(!$isBlock, str_contains($jumbo['output'], 'StatementAfter'), $jumbo['output']);
         }
     }
@@ -681,130 +639,118 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
-     * Test that a match arm split before its value is brought onto one line if it fits, in Jumbo. PERCS31 leaves it
-     * split, and adds the trailing comma a split list of conditions needs.
+     * Test that a match arm split before its value is brought onto one line if it fits.
      */
-    public function testWrappedMatchArmIsJoinedInJumboOnly(): void
+    public function testWrappedMatchArmIsJoined(): void
     {
         $header = "<?php\n\ndeclare(strict_types=1);\n\nnamespace A;\n\n\$a = match (\$x) {\n";
         $footer = "    default => 9,\n};\n";
-        $expectations = ['Jumbo' => "    1, 2 => 3,\n", 'PERCS31' => "    1,\n    2,\n    => 3,\n"];
-        foreach ($expectations as $standard => $expected) {
-            $file = $this->copyToTempFile(null, "{$header}    1,\n    2\n    => 3,\n{$footer}");
+        $expected = "    1, 2 => 3,\n";
+        $file = $this->copyToTempFile(null, "{$header}    1,\n    2\n    => 3,\n{$footer}");
 
-            try {
-                $fixer = $this->runTool('phpcbf', ["--standard={$standard}", $file]);
-                $fixed = (string) file_get_contents($file);
-            } finally {
-                unlink($file);
-            }
-
-            $this->assertStringNotContainsString('FAILED TO FIX', $fixer['output']);
-            $this->assertSame("{$header}{$expected}{$footer}", $fixed);
+        try {
+            $fixer = $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $fixed = (string) file_get_contents($file);
+        } finally {
+            unlink($file);
         }
+
+        $this->assertStringNotContainsString('FAILED TO FIX', $fixer['output']);
+        $this->assertSame("{$header}{$expected}{$footer}", $fixed);
     }
 
     /**
-     * Test that commas between a match arm's conditions are spaced as in section 5.2's example, in both standards.
+     * Test that commas between a match arm's conditions are spaced as in section 5.2's example.
      */
     public function testMatchConditionCommaSpacing(): void
     {
         $header = "<?php\n\ndeclare(strict_types=1);\n\nnamespace A;\n\n\$a = match (\$x) {\n";
         $footer = "    default => 9,\n};\n";
         $arms = "    1,2 => 3,\n    4 , 5 => 6,\n";
-        foreach (['PERCS31', 'Jumbo'] as $standard) {
-            $file = $this->copyToTempFile(null, "{$header}{$arms}{$footer}");
+        $file = $this->copyToTempFile(null, "{$header}{$arms}{$footer}");
 
-            try {
-                $result = $this->runTool('phpcs', ['-s', "--standard={$standard}", '--report=emacs', $file]);
-                $fixer = $this->runTool('phpcbf', ["--standard={$standard}", $file]);
-                $fixed = (string) file_get_contents($file);
-            } finally {
-                unlink($file);
-            }
-
-            $pattern = '/:(\\d+):\\d+: error - .*Universal\\.WhiteSpace\\.CommaSpacing\\.(\\w+)\\)/';
-            preg_match_all($pattern, $result['output'], $matches, PREG_SET_ORDER);
-            $found = array_map(static fn(array $match): string => "{$match[1]}:{$match[2]}", $matches);
-            $this->assertSame(['8:NoSpaceAfter', '9:SpaceBefore'], $found, $result['output']);
-            $this->assertStringNotContainsString('FAILED TO FIX', $fixer['output']);
-            $this->assertSame("{$header}    1, 2 => 3,\n    4, 5 => 6,\n{$footer}", $fixed);
+        try {
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
+            $fixer = $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $fixed = (string) file_get_contents($file);
+        } finally {
+            unlink($file);
         }
+
+        $pattern = '/:(\\d+):\\d+: error - .*Universal\\.WhiteSpace\\.CommaSpacing\\.(\\w+)\\)/';
+        preg_match_all($pattern, $result['output'], $matches, PREG_SET_ORDER);
+        $found = array_map(static fn(array $match): string => "{$match[1]}:{$match[2]}", $matches);
+        $this->assertSame(['8:NoSpaceAfter', '9:SpaceBefore'], $found, $result['output']);
+        $this->assertStringNotContainsString('FAILED TO FIX', $fixer['output']);
+        $this->assertSame("{$header}    1, 2 => 3,\n    4, 5 => 6,\n{$footer}", $fixed);
     }
 
     /**
-     * Test that `final` must come before a constant's visibility in both standards, and that the fix reorders them.
+     * Test that `final` must come before a constant's visibility, and that the fix reorders them.
      */
-    public function testConstantModifierOrderIsFixedInBothStandards(): void
+    public function testConstantModifierOrderIsFixed(): void
     {
         $header = "<?php\n\ndeclare(strict_types=1);\n\nnamespace A;\n\nclass B\n{\n";
         $footer = "}\n";
         $code = "    public final const int C = 1;\n";
         $expected = "    final public const int C = 1;\n";
-        foreach (['Jumbo', 'PERCS31'] as $standard) {
-            $file = $this->copyToTempFile(null, "{$header}{$code}{$footer}");
+        $file = $this->copyToTempFile(null, "{$header}{$code}{$footer}");
 
-            try {
-                $result = $this->runTool('phpcs', ['-s', "--standard={$standard}", '--report=emacs', $file]);
-                $fixer = $this->runTool('phpcbf', ["--standard={$standard}", $file]);
-                $fixed = (string) file_get_contents($file);
-            } finally {
-                unlink($file);
-            }
-
-            $errorCode = 'Universal.Constants.ModifierKeywordOrder.Incorrect';
-            $this->assertStringContainsString($errorCode, $result['output']);
-            $this->assertStringNotContainsString('FAILED TO FIX', $fixer['output']);
-            $this->assertSame("{$header}{$expected}{$footer}", $fixed);
+        try {
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
+            $fixer = $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $fixed = (string) file_get_contents($file);
+        } finally {
+            unlink($file);
         }
+
+        $errorCode = 'Universal.Constants.ModifierKeywordOrder.Incorrect';
+        $this->assertStringContainsString($errorCode, $result['output']);
+        $this->assertStringNotContainsString('FAILED TO FIX', $fixer['output']);
+        $this->assertSame("{$header}{$expected}{$footer}", $fixed);
     }
 
     /**
-     * Test that a default value's `=` can be aligned in PERCS31, which only requires a space, and not in Jumbo.
+     * Test that a default value's `=` can't be aligned, as Jumbo requires exactly one space each side, where PER only
+     * requires a space.
      */
     public function testDefaultParameterSpacing(): void
     {
         $fixture = dirname(__DIR__, 2) . '/Jumbo/Tests/Ruleset/DefaultParameterSpacing.inc';
         $expected = [
-            'PERCS31' => ['7:NoSpaceBefore', '7:NoSpaceAfter'],
-            'Jumbo' => [
-                '7:SpaceBeforeEquals',
-                '7:SpaceAfterEquals',
-                '13:SpaceBeforeEquals',
-                '14:SpaceAfterEquals',
-                '19:SpaceBeforeEquals',
-            ],
+            '7:SpaceBeforeEquals',
+            '7:SpaceAfterEquals',
+            '13:SpaceBeforeEquals',
+            '14:SpaceAfterEquals',
+            '19:SpaceBeforeEquals',
         ];
-        foreach ($expected as $standard => $codes) {
-            $result = $this->runTool('phpcs', ['-s', "--standard={$standard}", '--report=emacs', $fixture]);
+        $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $fixture]);
 
-            $pattern = '/:(\\d+):\\d+: error - .*\\.(NoSpace(?:Before|After)|Space(?:Before|After)Equals)\\)/';
-            preg_match_all($pattern, $result['output'], $matches, PREG_SET_ORDER);
-            $found = array_map(static fn(array $match): string => "{$match[1]}:{$match[2]}", $matches);
-            $this->assertSame($codes, $found, $result['output']);
-        }
+        $pattern = '/:(\\d+):\\d+: error - .*\\.(NoSpace(?:Before|After)|Space(?:Before|After)Equals)\\)/';
+        preg_match_all($pattern, $result['output'], $matches, PREG_SET_ORDER);
+        $found = array_map(static fn(array $match): string => "{$match[1]}:{$match[2]}", $matches);
+        $this->assertSame($expected, $found, $result['output']);
     }
 
     /**
-     * Test that a hook's own opening brace is moved to one space after its name, in both standards.
+     * Test that a hook's own opening brace is moved to one space after its name.
      */
     public function testHookBraceSpacingIsFixed(): void
     {
         $header = "<?php\n\ndeclare(strict_types=1);\n\nnamespace A;\n\nfinal class B\n{\n    public int \$c {\n";
         $body = "            return 1;\n        }\n    }\n}\n";
-        foreach (['Jumbo' => "        get {\n", 'PERCS31' => "        get {\n"] as $standard => $expected) {
-            $file = $this->copyToTempFile(null, "{$header}        get\n        {\n{$body}");
+        $expected = "        get {\n";
+        $file = $this->copyToTempFile(null, "{$header}        get\n        {\n{$body}");
 
-            try {
-                $fixer = $this->runTool('phpcbf', ["--standard={$standard}", $file]);
-                $fixed = (string) file_get_contents($file);
-            } finally {
-                unlink($file);
-            }
-
-            $this->assertStringNotContainsString('FAILED TO FIX', $fixer['output']);
-            $this->assertSame("{$header}{$expected}{$body}", $fixed);
+        try {
+            $fixer = $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $fixed = (string) file_get_contents($file);
+        } finally {
+            unlink($file);
         }
+
+        $this->assertStringNotContainsString('FAILED TO FIX', $fixer['output']);
+        $this->assertSame("{$header}{$expected}{$body}", $fixed);
     }
 
     /**
@@ -835,52 +781,47 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
-     * Test that both standards allow a blank line between two parameters or two `use` variables, as section 2.3 does,
-     * and report one after an attribute or after an opening parenthesis. One before a closing parenthesis is reported
-     * in Jumbo only, as PER doesn't forbid it. The parent's EmptyLine, which reports them all, is excluded in the
-     * ruleset.
+     * Test that a blank line between two parameters or two `use` variables is allowed, as section 2.3 does, and that
+     * one after an attribute or after an opening parenthesis is reported. One before a closing parenthesis is reported
+     * too, though PER doesn't forbid it. The parent's EmptyLine, which reports them all, is excluded in the ruleset.
      */
     public function testBlankLinesInDeclaration(): void
     {
         $fixture = dirname(__DIR__, 2) . '/Jumbo/Tests/Ruleset/BlankLinesInDeclaration.inc';
         $sniff = '--sniffs=Jumbo.Functions.MultiLineFunctionDeclaration';
-        foreach (['PERCS31', 'Jumbo'] as $standard) {
-            $result = $this->runTool('phpcs', ['-s', "--standard={$standard}", $sniff, '--report=emacs', $fixture]);
+        $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', $sniff, '--report=emacs', $fixture]);
 
-            preg_match_all('/:(\\d+):\\d+: error - .*\\.BlankLine\\)/', $result['output'], $matches);
-            preg_match_all('/:(\\d+):\\d+: error - .*\\.BlankLineBeforeCloseBracket\\)/', $result['output'], $atEnd);
-            $this->assertSame(['20', '47'], $matches[1], $result['output']);
-            $this->assertSame($standard === 'Jumbo' ? ['41'] : [], $atEnd[1], $result['output']);
-            $this->assertStringNotContainsString('EmptyLine', $result['output']);
-        }
+        preg_match_all('/:(\\d+):\\d+: error - .*\\.BlankLine\\)/', $result['output'], $matches);
+        preg_match_all('/:(\\d+):\\d+: error - .*\\.BlankLineBeforeCloseBracket\\)/', $result['output'], $atEnd);
+        $this->assertSame(['20', '47'], $matches[1], $result['output']);
+        $this->assertSame(['41'], $atEnd[1], $result['output']);
+        $this->assertStringNotContainsString('EmptyLine', $result['output']);
     }
 
     /**
-     * Test that both standards allow a blank line between two of a call's arguments, as section 2.3 does, and report
-     * one after its opening parenthesis, as BlankLine. One before its closing parenthesis is reported in Jumbo only, as
-     * PER doesn't forbid it. The parent's EmptyLine, which reports them all, is excluded in the ruleset.
+     * Test that a blank line between two of a call's arguments is allowed, as section 2.3 does, and that one after its
+     * opening parenthesis is reported, as BlankLine. One before its closing parenthesis is reported too, though PER
+     * doesn't forbid it. The parent's EmptyLine, which reports them all, is excluded in the ruleset.
      */
     public function testBlankLinesInCall(): void
     {
         $fixture = dirname(__DIR__, 2) . '/Jumbo/Tests/Ruleset/BlankLinesInCall.inc';
         $sniff = '--sniffs=Jumbo.Functions.FunctionCallLayout';
-        foreach (['PERCS31', 'Jumbo'] as $standard) {
-            $result = $this->runTool('phpcs', ['-s', "--standard={$standard}", $sniff, '--report=emacs', $fixture]);
+        $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', $sniff, '--report=emacs', $fixture]);
 
-            preg_match_all('/:(\\d+):\\d+: error - .*\\.BlankLine\\)/', $result['output'], $matches);
-            preg_match_all('/:(\\d+):\\d+: error - .*\\.BlankLineBeforeCloseBracket\\)/', $result['output'], $atEnd);
-            $this->assertSame(['25'], $matches[1], $result['output']);
-            $this->assertSame($standard === 'Jumbo' ? ['15'] : [], $atEnd[1], $result['output']);
-            $this->assertStringNotContainsString('EmptyLine', $result['output']);
-        }
+        preg_match_all('/:(\\d+):\\d+: error - .*\\.BlankLine\\)/', $result['output'], $matches);
+        preg_match_all('/:(\\d+):\\d+: error - .*\\.BlankLineBeforeCloseBracket\\)/', $result['output'], $atEnd);
+        $this->assertSame(['25'], $matches[1], $result['output']);
+        $this->assertSame(['15'], $atEnd[1], $result['output']);
+        $this->assertStringNotContainsString('EmptyLine', $result['output']);
     }
 
     /**
-     * Test that a line over 120 characters that can be split is a warning in Jumbo, not an error, for an expression, a
-     * control structure's header and a function's signature, as PER Coding Style 3.1, section 2.3, says "There MUST NOT
-     * be a hard limit on line length". PERCS31 only warns about the line's length. phpcbf still splits each one.
+     * Test that a line over 120 characters that can be split is a warning, not an error, for an expression, a control
+     * structure's header and a function's signature, as PER Coding Style 3.1, section 2.3, says "There MUST NOT be a
+     * hard limit on line length". phpcbf still splits each one.
      */
-    public function testLineThatCanBeSplitIsAWarningInJumbo(): void
+    public function testLineThatCanBeSplitIsAWarning(): void
     {
         $name = '$' . str_repeat('a', 110);
         $source = <<<TEXT
@@ -902,7 +843,6 @@ class RulesetComparisonUnitTest extends TestCase
 
         try {
             $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', ...$args])['output'];
-            $percs31 = $this->runTool('phpcs', ['--standard=PERCS31', ...$args])['output'];
             $this->runTool('phpcbf', ['--standard=Jumbo', self::EXCLUDE_CLASS_FILE_NAME_AND_DOCBLOCK, $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
@@ -916,15 +856,13 @@ class RulesetComparisonUnitTest extends TestCase
             $jumbo,
         );
         $this->assertStringNotContainsString(' error - ', $jumbo);
-        $this->assertStringNotContainsString(' error - ', $percs31);
-        $this->assertSame(3, substr_count($percs31, 'LineLength.MaxExceeded'), $percs31);
         $this->assertLessThanOrEqual(120, max(array_map(strlen(...), explode("\n", $fixed))), $fixed);
     }
 
     /**
      * Test that Jumbo hides an UPPER_CASE enum constant's warning by default, and shows it at severity 4.
      */
-    public function testEnumConstantCaseWarningNeedsWarningSeverity4InJumbo(): void
+    public function testEnumConstantCaseWarningNeedsWarningSeverity4(): void
     {
         $fixture = __DIR__ . '/NamingConventions/ValidConstantNameUnitTest.1.inc';
         $args = ['-s', '--standard=Jumbo', '--sniffs=Jumbo.NamingConventions.ValidConstantName', $fixture];
@@ -941,7 +879,7 @@ class RulesetComparisonUnitTest extends TestCase
     /**
      * Test that Jumbo shows an acronym's warning by default, still as a warning.
      */
-    public function testAcronymWarningIsShownInJumbo(): void
+    public function testAcronymWarningIsShown(): void
     {
         $file = $this->copyToTempFile(null, "<?php\n\n\$userID = 1;\n");
 
@@ -958,11 +896,10 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
-     * Test the naming rules, in both standards: an acronym is a warning unless the name is excluded, and a name with no
-     * lower-case letter isn't in PascalCase.
+     * Test the naming rules: an acronym is a warning unless the name is excluded, and a name with no lower-case letter
+     * isn't in PascalCase.
      */
-    #[DataProvider('standardProvider')]
-    public function testNamingRules(string $standard): void
+    public function testNamingRules(): void
     {
         $source = <<<'PHP'
             <?php
@@ -992,7 +929,7 @@ class RulesetComparisonUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $args = ['-s', "--standard={$standard}", '--warning-severity=4', '--report=emacs', $file];
+            $args = ['-s', '--standard=Jumbo', '--warning-severity=4', '--report=emacs', $file];
             $result = $this->runTool('phpcs', $args);
         } finally {
             unlink($file);
@@ -1017,10 +954,10 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
-     * Test that global constants must be in UPPER_CASE in Jumbo only, and that an acronym is only reported in a name
-     * with a lower-case letter.
+     * Test that global constants must be in UPPER_CASE, and that an acronym is only reported in a name with a
+     * lower-case letter.
      */
-    public function testGlobalConstantCaseIsCheckedInJumboOnly(): void
+    public function testGlobalConstantCaseIsChecked(): void
     {
         $source = <<<'TEXT'
             <?php
@@ -1037,36 +974,32 @@ class RulesetComparisonUnitTest extends TestCase
 
             TEXT;
         $file = $this->copyToTempFile(null, $source);
-        $reports = [];
 
         try {
-            foreach (['PERCS31', 'Jumbo'] as $standard) {
-                $args = ['-s', "--standard={$standard}", '--report=emacs', $file];
-                $output = $this->runTool('phpcs', $args)['output'];
-                $pattern = '/:(\\d+):\\d+: \\w+ - .*\\.(GlobalConstantNotUpperCase|AcronymNotLikeWord)\\)$/m';
-                preg_match_all($pattern, $output, $matches, PREG_SET_ORDER);
-                $reports[$standard] = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
-            }
+            $args = ['-s', '--standard=Jumbo', '--report=emacs', $file];
+            $output = $this->runTool('phpcs', $args)['output'];
         } finally {
             unlink($file);
         }
 
-        $jumbo = [
+        $pattern = '/:(\\d+):\\d+: \\w+ - .*\\.(GlobalConstantNotUpperCase|AcronymNotLikeWord)\\)$/m';
+        preg_match_all($pattern, $output, $matches, PREG_SET_ORDER);
+        $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
+        $expected = [
             '3 GlobalConstantNotUpperCase',
             '5 GlobalConstantNotUpperCase',
             '9 GlobalConstantNotUpperCase',
             '9 AcronymNotLikeWord',
             '11 GlobalConstantNotUpperCase',
         ];
-        $this->assertSame(['9 AcronymNotLikeWord'], $reports['PERCS31']);
-        $this->assertEqualsCanonicalizing($jumbo, $reports['Jumbo']);
+        $this->assertEqualsCanonicalizing($expected, $reports);
     }
 
     /**
-     * Test that an underscore that separates nothing is an error on a class constant in both standards, and on a global
-     * constant and a constant from define() in Jumbo only, which checks global constants.
+     * Test that an underscore that separates nothing is an error on a class constant, and on a global constant and a
+     * constant from define(), as Jumbo checks global constants.
      */
-    public function testStrayUnderscoresOnGlobalConstantsAreCheckedInJumboOnly(): void
+    public function testStrayUnderscoresOnGlobalConstantsAreChecked(): void
     {
         $source = <<<'TEXT'
             <?php
@@ -1084,49 +1017,42 @@ class RulesetComparisonUnitTest extends TestCase
             TEXT;
         $file = $this->copyToTempFile(null, $source);
         $sniff = '--sniffs=Jumbo.NamingConventions.ValidConstantName';
-        $reports = [];
 
         try {
-            foreach (['PERCS31', 'Jumbo'] as $standard) {
-                $args = ["--standard={$standard}", $sniff, '-s', '--report=emacs', $file];
-                $output = $this->runTool('phpcs', $args)['output'];
-                $pattern = '/:(\\d+):\\d+: error - .*\\.(?:Leading|Double|Trailing)Underscore\\)$/m';
-                preg_match_all($pattern, $output, $matches);
-                $reports[$standard] = $matches[1];
-            }
+            $args = ['--standard=Jumbo', $sniff, '-s', '--report=emacs', $file];
+            $output = $this->runTool('phpcs', $args)['output'];
         } finally {
             unlink($file);
         }
 
-        $this->assertSame(['9'], $reports['PERCS31']);
-        $this->assertSame(['3', '5', '9'], $reports['Jumbo']);
+        $pattern = '/:(\\d+):\\d+: error - .*\\.(?:Leading|Double|Trailing)Underscore\\)$/m';
+        preg_match_all($pattern, $output, $matches);
+
+        $this->assertSame(['3', '5', '9'], $matches[1]);
     }
 
     /**
-     * Test that a leading underscore on a global constant passes in PERCS31, as PER's rule is about visibility, and is
-     * an error in Jumbo.
+     * Test that a leading underscore on a global constant is an error, though PER's rule is about visibility.
      */
-    public function testGlobalConstantUnderscoreIsCheckedInJumboOnly(): void
+    public function testGlobalConstantUnderscoreIsAnError(): void
     {
         $file = $this->copyToTempFile(null, "<?php\n\nconst _HIDDEN = 1;\n");
         $sniff = '--sniffs=Jumbo.NamingConventions.ValidConstantName';
 
         try {
-            $per = $this->runTool('phpcs', ['--standard=PERCS31', $sniff, '-s', '--report=emacs', $file])['output'];
             $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', $sniff, '-s', '--report=emacs', $file])['output'];
         } finally {
             unlink($file);
         }
 
-        $this->assertStringNotContainsString('ValidConstantName', $per);
         $this->assertStringContainsString('Jumbo.NamingConventions.ValidConstantName.LeadingUnderscore', $jumbo);
     }
 
     /**
      * Test that an import's alias must be in PascalCase, and a function import's alias and a trait method's alias in
-     * camelCase, in Jumbo only.
+     * camelCase.
      */
-    public function testAliasCaseIsCheckedInJumboOnly(): void
+    public function testAliasCaseIsChecked(): void
     {
         $source = <<<'PHP'
             <?php
@@ -1151,7 +1077,6 @@ class RulesetComparisonUnitTest extends TestCase
         $sniffs = '--sniffs=Jumbo.NamingConventions.ValidClassName,Jumbo.NamingConventions.ValidFunctionName';
 
         try {
-            $per = $this->runTool('phpcs', ['--standard=PERCS31', $sniffs, '-s', '--report=emacs', $file])['output'];
             $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', $sniffs, '-s', '--report=emacs', $file])['output'];
         } finally {
             unlink($file);
@@ -1160,19 +1085,17 @@ class RulesetComparisonUnitTest extends TestCase
         preg_match_all('/:(\d+):\d+: error - .*\.(\w+)\)$/m', $jumbo, $matches, PREG_SET_ORDER);
         $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
 
-        $this->assertStringNotContainsString('Alias', $per);
         $expected = ['3 ImportAliasNotPascalCase', '4 FunctionAliasNotCamelCase', '14 TraitAliasNotCamelCase'];
         $this->assertSame($expected, $reports, $jumbo);
     }
 
     /**
-     * Test that two or more attribute blocks go on separate lines in both standards, with the target on the next line,
-     * except in a single-line parameter list, where they stay inline, and that phpcbf gives the same result in each.
+     * Test that two or more attribute blocks go on separate lines, with the target on the next line, except in a
+     * single-line parameter list, where they stay inline.
      *
      * A closure's blocks are never inline: an argument list is split, and after other code they go in parentheses.
      */
-    #[DataProvider('standardProvider')]
-    public function testSeparateAttributeBlocksAreSplit(string $standard): void
+    public function testSeparateAttributeBlocksAreSplit(): void
     {
         $source = <<<'PHP'
             <?php
@@ -1225,7 +1148,7 @@ class RulesetComparisonUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $this->runTool('phpcbf', ["--standard={$standard}", $file]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
             $this->assertSame($expected, file_get_contents($file));
         } finally {
             unlink($file);
@@ -1233,11 +1156,10 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
-     * Test that a leading underscore on a property is an error in both standards, as LeadingUnderscore, not the warning
-     * from PSR-2's sniff, which Jumbo.NamingConventions.ValidPropertyName replaces.
+     * Test that a leading underscore on a property is an error, as LeadingUnderscore, not the warning from PSR-2's
+     * sniff, which Jumbo.NamingConventions.ValidPropertyName replaces.
      */
-    #[DataProvider('standardProvider')]
-    public function testPropertyUnderscoreIsAnError(string $standard): void
+    public function testPropertyUnderscoreIsAnError(): void
     {
         $source = <<<'TEXT'
             <?php
@@ -1253,7 +1175,7 @@ class RulesetComparisonUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $args = ['-s', "--standard={$standard}", '--report=emacs', $file];
+            $args = ['-s', '--standard=Jumbo', '--report=emacs', $file];
             $output = $this->runTool('phpcs', $args)['output'];
         } finally {
             unlink($file);
@@ -1264,10 +1186,10 @@ class RulesetComparisonUnitTest extends TestCase
     }
 
     /**
-     * Test that a property's name must be in camelCase where it's declared, in Jumbo only, and that a double leading
-     * underscore is an error in both standards.
+     * Test that a property's name must be in camelCase where it's declared, and that a double leading underscore is an
+     * error.
      */
-    public function testPropertyCaseIsCheckedInJumboOnly(): void
+    public function testPropertyCaseIsChecked(): void
     {
         $source = <<<'PHP'
             <?php
@@ -1286,31 +1208,61 @@ class RulesetComparisonUnitTest extends TestCase
             PHP;
         $file = $this->copyToTempFile(null, $source);
         $sniffs = '--sniffs=Jumbo.NamingConventions.ValidPropertyName,Jumbo.NamingConventions.ValidVariableName';
-        $reports = [];
 
         try {
-            foreach (['PERCS31', 'Jumbo'] as $standard) {
-                $args = ["--standard={$standard}", $sniffs, '-s', '--report=emacs', $file];
-                $output = $this->runTool('phpcs', $args)['output'];
-                preg_match_all('/:(\d+):\d+: error - .*\.(\w+)\)$/m', $output, $matches, PREG_SET_ORDER);
-                $reports[$standard] = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
-            }
+            $args = ['--standard=Jumbo', $sniffs, '-s', '--report=emacs', $file];
+            $output = $this->runTool('phpcs', $args)['output'];
         } finally {
             unlink($file);
         }
 
-        $this->assertSame(['6 LeadingUnderscore'], $reports['PERCS31']);
-        $this->assertSame(['5 NotCamelCase', '6 LeadingUnderscore', '8 NotCamelCase'], $reports['Jumbo']);
+        preg_match_all('/:(\d+):\d+: error - .*\.(\w+)\)$/m', $output, $matches, PREG_SET_ORDER);
+        $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
+
+        $this->assertSame(['5 NotCamelCase', '6 LeadingUnderscore', '8 NotCamelCase'], $reports);
     }
 
     /**
-     * The two standards.
-     *
-     * @return array<string, array{string}>
+     * Test that the comment rules report a comment's indent and spacing.
      */
-    public static function standardProvider(): array
+    public function testCommentsAreChecked(): void
     {
-        return ['PERCS31' => ['PERCS31'], 'Jumbo' => ['Jumbo']];
+        $source = <<<'TEXT'
+            <?php
+
+            declare(strict_types=1);
+
+            function foo(): int
+            {
+            // At column 1.
+                /*
+              Too little.
+                */
+                $a = 1;// No space.
+                //No space.
+
+                return $a;
+            }
+
+            TEXT;
+        $file = $this->copyToTempFile(null, $source);
+
+        try {
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
+        } finally {
+            unlink($file);
+        }
+
+        $expected = [
+            ':7:' => 'Jumbo.WhiteSpace.ScopeIndent',
+            ':9:' => 'Jumbo.Commenting.BlockComment.ContentIndent',
+            ':11:' => 'Jumbo.Commenting.TrailingComment.NoSpaceBefore',
+            ':12:' => 'Squiz.Commenting.InlineComment.NoSpaceBefore',
+        ];
+        foreach ($expected as $line => $code) {
+            $pattern = "/{$line}\\d+: error - .*" . preg_quote($code, '/') . '/';
+            $this->assertMatchesRegularExpression($pattern, $result['output']);
+        }
     }
 
     #endregion

@@ -645,23 +645,21 @@ class RulesetPropertiesUnitTest extends TestCase
     }
 
     /**
-     * Test that T|null written for ?T is an error in Jumbo, where it's a warning in PERCS31, from the type Jumbo's
-     * ruleset sets on the ShortNullable code of Jumbo.TypeHints.CompoundType.
+     * Test that T|null written for ?T is an error, from the type the ruleset sets on the ShortNullable code of
+     * Jumbo.TypeHints.CompoundType, which is a warning by default.
      */
-    public function testShortNullableIsAnErrorInJumbo(): void
+    public function testShortNullableIsAnError(): void
     {
         $file = $this->copyToTempFile(null, "<?php\n\nfunction run(int|null \$a): void {}\n");
         $args = ['-s', '--sniffs=Jumbo.TypeHints.CompoundType', '--report=emacs', $file];
 
         try {
             $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', ...$args]);
-            $percs31 = $this->runTool('phpcs', ['--standard=PERCS31', ...$args]);
         } finally {
             unlink($file);
         }
 
         $this->assertMatchesRegularExpression('/ error - .*CompoundType\.ShortNullable/', $jumbo['output']);
-        $this->assertMatchesRegularExpression('/ warning - .*CompoundType\.ShortNullable/', $percs31['output']);
     }
 
     /**
@@ -718,11 +716,12 @@ class RulesetPropertiesUnitTest extends TestCase
     }
 
     /**
-     * Test that a closure that only returns passes in PERCS31, which only requires an arrow function for an empty
-     * closure, and is an error in Jumbo. Both replace an empty closure whose braces are on separate lines, which
-     * Jumbo.Formatting.EmptyBody reports too, and put one after an operator in parentheses.
+     * Test that a closure that only returns must be an arrow function, from the checkEmptyOnly property of
+     * Jumbo.Functions.RequireArrowFunction, set to false. By default only an empty closure must be one. An empty
+     * closure whose braces are on separate lines, which Jumbo.Formatting.EmptyBody reports too, is replaced, and an
+     * arrow function after an operator is put in parentheses.
      */
-    public function testClosureThatOnlyReturnsMustBeAnArrowFunctionInJumboOnly(): void
+    public function testClosureThatOnlyReturnsMustBeAnArrowFunction(): void
     {
         $source = <<<'PHP'
             <?php
@@ -743,34 +742,26 @@ class RulesetPropertiesUnitTest extends TestCase
             };
 
             PHP;
-        $perFile = $this->copyToTempFile(null, $source);
-        $jumboFile = $this->copyToTempFile(null, $source);
+        $file = $this->copyToTempFile(null, $source);
 
         try {
-            $per = $this->runTool('phpcs', ['--standard=PERCS31', '-s', '--report=emacs', $perFile])['output'];
-            $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', '-s', '--report=emacs', $jumboFile])['output'];
-            $this->runTool('phpcbf', ['--standard=PERCS31', $perFile]);
-            $this->runTool('phpcbf', ['--standard=Jumbo', $jumboFile]);
-            $perFixed = (string) file_get_contents($perFile);
-            $jumboFixed = (string) file_get_contents($jumboFile);
+            $result = $this->runTool('phpcs', ['--standard=Jumbo', '-s', '--report=emacs', $file])['output'];
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $fixed = (string) file_get_contents($file);
         } finally {
-            unlink($perFile);
-            unlink($jumboFile);
+            unlink($file);
         }
 
-        $this->assertStringNotContainsString(':7:', $per);
-        $this->assertStringContainsString('warning - An empty closure should be replaced with an arrow function', $per);
-        $this->assertStringContainsString('error - An empty closure body must be written as {}', $per);
-        $this->assertStringContainsString(':7:18: error - Use arrow function.', $jumbo);
-        $this->assertStringContainsString("\$double = static function (int \$a): int {\n", $perFixed);
-        $this->assertStringContainsString("\$other = \$double ?? static function (int \$a): int {\n", $perFixed);
-        $this->assertStringContainsString("\$double = static fn(int \$a): int => \$a * 2;\n", $jumboFixed);
-        $this->assertStringContainsString("\$other = \$double ?? (static fn(int \$a): int => \$a * 3);\n", $jumboFixed);
-
-        foreach ([$perFixed, $jumboFixed] as $fixed) {
-            $this->assertStringContainsString("\$nothing = static fn() => null;\n", $fixed);
-            $this->assertStringContainsString("\$either = \$double ?? (static fn() => null);\n", $fixed);
-        }
+        $this->assertStringContainsString(':7:18: error - Use arrow function.', $result);
+        $this->assertStringContainsString(
+            'warning - An empty closure should be replaced with an arrow function',
+            $result,
+        );
+        $this->assertStringContainsString('error - An empty closure body must be written as {}', $result);
+        $this->assertStringContainsString("\$double = static fn(int \$a): int => \$a * 2;\n", $fixed);
+        $this->assertStringContainsString("\$other = \$double ?? (static fn(int \$a): int => \$a * 3);\n", $fixed);
+        $this->assertStringContainsString("\$nothing = static fn() => null;\n", $fixed);
+        $this->assertStringContainsString("\$either = \$double ?? (static fn() => null);\n", $fixed);
     }
 
     #endregion

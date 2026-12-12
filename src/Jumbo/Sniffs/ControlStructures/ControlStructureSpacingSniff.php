@@ -40,8 +40,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * Sections 5.1 to 5.4 say the closing parenthesis and opening brace of a split header MUST be "placed together on their
  * own line". So a `)` on the last expression's line is reported, as CloseParenthesisNotOnOwnLine. A blank line before
  * the `)` isn't forbidden, as section 2.3 allows one wherever nothing forbids it, so it's reported separately, as
- * BlankLineBeforeCloseParenthesis, which PERCS31 excludes and Jumbo turns on. The parent's CloseParenthesisLine reports
- * both, so PERCS31 excludes it.
+ * BlankLineBeforeCloseParenthesis, which is an extra rule. The parent's CloseParenthesisLine reports both, so the Jumbo
+ * ruleset excludes it.
  */
 class ControlStructureSpacingSniff extends Psr12Sniff
 {

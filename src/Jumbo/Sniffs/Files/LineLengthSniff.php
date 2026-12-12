@@ -21,8 +21,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * own is still skipped. A comment with an unbreakable word, such as a URL, can take a `phpcs:ignore`.
  *
  * PER Coding Style 3.1, section 2.3, says the soft limit on line length MUST be 120 characters, there MUST NOT be a
- * hard limit, and lines SHOULD NOT be longer than 80 characters. So PERCS31 turns MaxExceeded, the parent's error over
- * absoluteLineLimit, into a warning, and gives TooLong, its warning over lineLimit (80), a severity of 4.
+ * hard limit, and lines SHOULD NOT be longer than 80 characters. So the Jumbo ruleset turns MaxExceeded, the parent's
+ * error over absoluteLineLimit, into a warning, and gives TooLong, its warning over lineLimit (80), a severity of 4.
  */
 class LineLengthSniff extends GenericSniff
 {

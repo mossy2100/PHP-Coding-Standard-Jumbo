@@ -10,7 +10,7 @@ use PHP_CodeSniffer\Tests\Standards\AbstractSniffTestCase;
  * Unit tests for Jumbo.Files.ClosingTag sniff.
  *
  * Each case is a file of its own, as the sniff judges a whole file. The checkFilesWithMarkup property is tested in
- * RulesetComparisonUnitTest, as the sniff has finished with a file before it reads a `phpcs:set` comment in it.
+ * RulesetExtraRulesUnitTest, as the sniff has finished with a file before it reads a `phpcs:set` comment in it.
  */
 class ClosingTagUnitTest extends AbstractSniffTestCase
 {

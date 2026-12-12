@@ -19,7 +19,7 @@ use PHP_CodeSniffer\Standards\Generic\Sniffs\Classes\OpeningBraceSameLineSniff a
  * or enum, and it has no property to add to those. So this extends it, and registers an anonymous class instead.
  *
  * The parent also requires the brace on the declaration's line, as BraceOnNewLine. Section 8 allows the next line, and
- * requires it after a wrapped list of interfaces, so the PERCS31 ruleset excludes that code.
+ * requires it after a wrapped list of interfaces, so the Jumbo ruleset excludes that code.
  *
  * It also requires a space between an anonymous class's arguments and `extends` or `implements`, as in
  * `new class ($a) extends Foo`, which is how section 8's example writes it. PSR12.Classes.AnonClassDeclaration reports

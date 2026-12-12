@@ -3,13 +3,13 @@
 
 # Except the CRLF fixtures, which must keep their CRLFs.
 /src/Jumbo/Tests/PHP/DisallowInvisibleCharactersUnitTest.3.inc -text
-/src/PERCS31/Tests/Files/LineEndingsUnitTest.2.inc -text
-/src/PERCS31/Tests/Files/LineEndingsUnitTest.2.inc.fixed -text
-/src/PERCS31/Tests/Files/LineEndingsUnitTest.3.inc -text
-/src/PERCS31/Tests/Files/LineEndingsUnitTest.4.inc -text
-/src/PERCS31/Tests/Files/LineEndingsUnitTest.5.inc -text
-/src/PERCS31/Tests/Formatting/ExpressionFormatUnitTest.7.inc -text
-/src/PERCS31/Tests/Formatting/ExpressionFormatUnitTest.7.inc.fixed -text
+/src/Jumbo/Tests/Files/LineEndingsUnitTest.2.inc -text
+/src/Jumbo/Tests/Files/LineEndingsUnitTest.2.inc.fixed -text
+/src/Jumbo/Tests/Files/LineEndingsUnitTest.3.inc -text
+/src/Jumbo/Tests/Files/LineEndingsUnitTest.4.inc -text
+/src/Jumbo/Tests/Files/LineEndingsUnitTest.5.inc -text
+/src/Jumbo/Tests/Formatting/ExpressionFormatUnitTest.7.inc -text
+/src/Jumbo/Tests/Formatting/ExpressionFormatUnitTest.7.inc.fixed -text
 
 # Leave development files out of the archives Composer downloads for a release.
 /.gitattributes      export-ignore
@@ -19,5 +19,4 @@
 /phpstan.neon        export-ignore
 /phpunit.xml.dist    export-ignore
 /scripts             export-ignore
-/src/Jumbo/Tests export-ignore
-/src/PERCS31/Tests export-ignore
+/src/Jumbo/Tests     export-ignore

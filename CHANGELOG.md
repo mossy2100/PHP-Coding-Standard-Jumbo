@@ -10,8 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
-- **A docblock's indent is checked in Jumbo (breaking).** `Jumbo.WhiteSpace.ScopeIndent` now reports a docblock indented
-  too little, or wrongly on a body's first line, as it does a comment (`ignoreIndentationTokens` set to an empty list).
+- **A docblock's indent is checked (breaking).** `Jumbo.WhiteSpace.ScopeIndent` now reports a docblock indented too
+  little, or wrongly on a body's first line, as it does a comment (`ignoreIndentationTokens` set to an empty list).
   `Jumbo.WhiteSpace.ConsistentIndent` already reported one indented too far after a statement, as `Comment`, and now
   fixes it. Both fixes move every line of the docblock. A comment or docblock indented at the top level, such as a
   docblock before a class, is reported too.
@@ -20,18 +20,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   fatal error. It skips such a method, whose name `Jumbo.PHP.BuiltInNameCase` fixes, and checks everything else as
   before. Its codes now start with `Jumbo.TypeHints.ReturnTypeHint`, apart from a missing `void` on a function or
   method, which the parent reports as `SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint`.
-- **Long docblock lines wrapped, and broken text refilled, in Jumbo (breaking).** `Jumbo.Commenting.DocBlock` has three
-  new codes, all fixable:
+- **Long docblock lines wrapped, and broken text refilled (breaking).** `Jumbo.Commenting.DocBlock` has three new codes,
+  all fixable:
   - `TooLongForOneLine`, a warning: a docblock on one line too long for `maxLineLength` goes over three lines.
   - `TagLineTooLong`, a warning: a tag's description too long for its line is wrapped onto the next lines, not indented
     further. Only tags whose layout is known are wrapped, such as `@param`, `@return`, and `@see`.
   - `Refill`: where a line ends in a lower-case letter or `,`, and the next is `*`, one space, and a letter, in either
     case, as many words move up as fit, in the summary, the description, and tags' descriptions. Code blocks are left
     alone.
-- **An `@throws` for each exception a function throws, in Jumbo (breaking).**
-  `Squiz.Commenting.FunctionCommentThrowTag`'s `Missing` code reports a function that throws an exception with `throw
-  new`, or rethrows one it catches, with no `@throws` tag for it. Its `WrongNumber` code isn't used, so an exception
-  passed up from a call can be documented too. Not auto-fixable.
+- **An `@throws` for each exception a function throws (breaking).** `Squiz.Commenting.FunctionCommentThrowTag`'s
+  `Missing` code reports a function that throws an exception with `throw new`, or rethrows one it catches, with no
+  `@throws` tag for it. Its `WrongNumber` code isn't used, so an exception passed up from a call can be documented too.
+  Not auto-fixable.
 - **One `indent` setting for the whole standard.** Every sniff that measures an indent now has an `indent` property,
   default 4, so setting it on the standard, as in `<rule ref="Jumbo">` with `<property name="indent" value="2"/>`,
   changes the indent throughout. Thirteen sniffs used a fixed indent of 4: `HeredocLayout`, `OperatorPlacement`,
@@ -47,94 +47,90 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   however short it is. `Jumbo.Attributes.AttributeLayout` reports one after other code on its line, as in
   `array_map(#[Pure] fn($x) => $x * 2, $items)` or `$f = #[Pure] fn($x) => $x;`, as `NotOnOwnLine`. The fix splits an
   argument list or a list array. After anything else, such as a named argument's `name:`, `=`, `return`, or a pair's
-  `=>`, it puts the blocks and the closure in parentheses, as in `$f = (`, `#[Pure]`, `fn($x) => $x`, `);`. In PERCS31,
-  a line break after a pair's `=>` is also accepted. See [Closures and Arrow Functions](docs/PERCS31/JudgementCalls.md#closures-and-arrow-functions).
-- **A named argument's closure doesn't start on the call's line, in Jumbo (breaking).**
-  `Jumbo.Formatting.ExpressionFormat` now reads a closure after `name:`, and one with attributes, so a call such as
-  `$items->each(callback: function ($item) {` is split one argument per line, as a call with a positional closure is.
+  `=>`, it puts the blocks and the closure in parentheses, as in `$f = (`, `#[Pure]`, `fn($x) => $x`, `);`. See
+  [Closures and Arrow Functions](docs/PERCS31/JudgementCalls.md#closures-and-arrow-functions).
+- **A named argument's closure doesn't start on the call's line (breaking).** `Jumbo.Formatting.ExpressionFormat` now
+  reads a closure after `name:`, and one with attributes, so a call such as `$items->each(callback: function ($item) {`
+  is split one argument per line, as a call with a positional closure is.
 - **Tested on PHP 8.4, 8.5, and 8.6.** Both standards now pass their tests on each, and check PHP 8.6's partial
   function application, as in `foo(1, ?)`.
-- **No backtick operator, in Jumbo (breaking).** `Generic.PHP.BacktickOperator` reports the backtick operator, as in
-  `` `ls -la` ``, which PHP 8.5 deprecates. Call `shell_exec()` instead. Not auto-fixable.
-- **Where an assignment is, in Jumbo (breaking).** The new `Jumbo.PHP.AssignmentPlacement` warns about an assignment
-  in a condition (`InCondition`) or a `while` condition (`InWhileCondition`), and reports one after `return`, `echo`,
+- **No backtick operator (breaking).** `Generic.PHP.BacktickOperator` reports the backtick operator, as in `` `ls -la`
+  ``, which PHP 8.5 deprecates. Call `shell_exec()` instead. Not auto-fixable.
+- **Where an assignment is (breaking).** The new `Jumbo.PHP.AssignmentPlacement` warns about an assignment in a
+  condition (`InCondition`) or a `while` condition (`InWhileCondition`), and reports one after `return`, `echo`,
   `print`, `throw` or `yield` (`InStatement`), or inside any other expression, as in `$a = $b = foo();`
   (`InExpression`). Each can be turned off, with `checkInCondition`, `checkInWhileCondition`, `checkInStatement` and
   `checkInExpression`. An assignment to a plain variable that's the whole condition, or its leftmost operand, of an
-  `if`, `switch` or `match` is moved to a statement before it, so is one to a plain variable after a keyword that
-  starts its statement, as in `return $total = 5;`, and a chain that's a whole statement is split, where every target
-  but the first is a plain variable. It replaces `Generic.CodeAnalysis.AssignmentInCondition` and
+  `if`, `switch` or `match` is moved to a statement before it, so is one to a plain variable after a keyword that starts
+  its statement, as in `return $total = 5;`, and a chain that's a whole statement is split, where every target but the
+  first is a plain variable. It replaces `Generic.CodeAnalysis.AssignmentInCondition` and
   `Squiz.PHP.DisallowMultipleAssignments`, which have no fix, and both reported an assignment in an `if` condition.
   Change any reference to them, or to their codes, to the new sniff and codes.
-- **One import per `use` statement is fixed, in Jumbo.** The new `Jumbo.Namespaces.OneImportPerStatement` splits a
-  compound namespace (`CompoundNamespace`) or a list (`MultipleImports`) into one `use` statement per import, unless a
-  comment is in it. It replaces `SlevomatCodingStandard.Namespaces.DisallowGroupUse` and `MultipleUsesPerLine`, which
-  have no fix. Change any reference to them to the new sniff.
-- **A docblock on every declaration, in Jumbo (breaking).** The new `Jumbo.Commenting.RequireDocBlock` requires a
-  docblock on every class, interface, trait, enum, property, constant, method and function (`Missing`). A method or
-  property that overrides one in the same file, or has `#[Override]`, gets an `@inheritDoc` docblock, auto-fixed.
-  Enum cases, promoted properties, constants after the first in a run, closures, arrow functions, anonymous classes
-  and property hooks are exempt.
-- **Docblock layout and text, in Jumbo (breaking).** The new `Jumbo.Commenting.DocBlock` puts a declaration's docblock
-  over several lines (`MultiLine`) and one tag before a statement on one (`OneLine`), checks a docblock's markers
+- **One import per `use` statement is fixed.** The new `Jumbo.Namespaces.OneImportPerStatement` splits a compound
+  namespace (`CompoundNamespace`) or a list (`MultipleImports`) into one `use` statement per import, unless a comment is
+  in it. It replaces `SlevomatCodingStandard.Namespaces.DisallowGroupUse` and `MultipleUsesPerLine`, which have no fix.
+  Change any reference to them to the new sniff.
+- **A docblock on every declaration (breaking).** The new `Jumbo.Commenting.RequireDocBlock` requires a docblock on
+  every class, interface, trait, enum, property, constant, method and function (`Missing`). A method or property that
+  overrides one in the same file, or has `#[Override]`, gets an `@inheritDoc` docblock, auto-fixed. Enum cases, promoted
+  properties, constants after the first in a run, closures, arrow functions, anonymous classes and property hooks are
+  exempt.
+- **Docblock layout and text (breaking).** The new `Jumbo.Commenting.DocBlock` puts a declaration's docblock over
+  several lines (`MultiLine`) and one tag before a statement on one (`OneLine`), checks a docblock's markers
   (`ContentBeforeClose`, `ContentAfterClose`, `BlankLineAtStart`, `OneLineStars`) and the space after each star
   (`StarSpacing`), makes a docblock with no tag in a function's body a block comment (`TextOnlyInBody`) and a comment
   straight before a declaration a docblock (`CommentBeforeDeclaration`), merges a second docblock into the first
   (`Multiple`), and checks the blank line before the tags (`SpacingBeforeTags`). It reports a missing summary
   (`MissingSummary`) and a summary that doesn't start with a capital, end with a full stop and a blank line, or that
   holds an inline tag (`SummaryFormat`, fixed only with a blank line after its full stop), fixes a property's docblock
-  that starts with `@var` (`VarBeforeSummary`), and makes code examples fenced blocks (`CodeBlock`, `UntaggedFence`).
-  It replaces
-  `SlevomatCodingStandard.Commenting.RequireOneLineDocComment` and `RequireOneDocComment`,
+  that starts with `@var` (`VarBeforeSummary`), and makes code examples fenced blocks (`CodeBlock`, `UntaggedFence`). It
+  replaces `SlevomatCodingStandard.Commenting.RequireOneLineDocComment` and `RequireOneDocComment`,
   `Generic.Commenting.DocComment.SpacingBeforeTags` and `Squiz.Commenting.DocCommentAlignment.SpaceAfterStar`.
-- **The order of a function's tags, in Jumbo (breaking).** The new `Jumbo.Commenting.PhpDocTagOrder` takes over the
-  order checks from `Jumbo.Commenting.PhpDocTags` (`ParamOrder`, `ParamsNotTogether`, `ReturnNotAfterParams` and
-  `ThrowsNotAfterReturn`, now `Jumbo.Commenting.PhpDocTagOrder.*`), and fixes them. It adds the `@template` group
-  first (`TemplateNotFirst`), keeps the `@return` and `@throws` groups together (`ReturnNotTogether`,
-  `ThrowsNotTogether`) and the block whole (`BlockNotTogether`), with no blank line inside a group
-  (`BlankLineInGroup`) and one around the block (`BlankLineAroundBlock`). A line among the tags that isn't blank, a
-  tag or a continuation is reported (`StrayText`).
-- **Each parameter's tags together, in Jumbo (breaking).** `Jumbo.Commenting.PhpDocTagOrder` now puts `@param-out`,
+- **The order of a function's tags (breaking).** The new `Jumbo.Commenting.PhpDocTagOrder` takes over the order checks
+  from `Jumbo.Commenting.PhpDocTags` (`ParamOrder`, `ParamsNotTogether`, `ReturnNotAfterParams` and
+  `ThrowsNotAfterReturn`, now `Jumbo.Commenting.PhpDocTagOrder.*`), and fixes them. It adds the `@template` group first
+  (`TemplateNotFirst`), keeps the `@return` and `@throws` groups together (`ReturnNotTogether`, `ThrowsNotTogether`) and
+  the block whole (`BlockNotTogether`), with no blank line inside a group (`BlankLineInGroup`) and one around the block
+  (`BlankLineAroundBlock`). A line among the tags that isn't blank, a tag or a continuation is reported (`StrayText`).
+- **Each parameter's tags together (breaking).** `Jumbo.Commenting.PhpDocTagOrder` now puts `@param-out`,
   `@param-closure-this`, `@param-immediately-invoked-callable` and `@param-later-invoked-callable`, with their
   `phpstan-` and `psalm-` forms, in the `@param` group. Each parameter's tags go together, in the order of the
   parameters (`ParamOrder`), with its `@param` first (`ParamTagOrder`), so a parameter whose redundant `@param` is
   removed keeps its place. `Jumbo.Commenting.PhpDocTags.UnknownParam` now reports a name that matches no parameter in
   any of these tags, and while a docblock has one, its tags aren't moved.
-- **`@see` and `@link` targets, in Jumbo (breaking).** `Jumbo.Commenting.PhpDocTags` now keeps a web page's URL in an
-  `@link` and anything else in an `@see` (`SeeUrl`, `LinkNotUrl`), shortens a fully qualified name in an `@see`,
-  importing it (`SeeQualifiedName`), names a member of the same class with `self::` (`SeeSelf`), adds `()` after a
-  method, function or hook (`SeeParentheses`), and makes an `@see` or `@link` straight after the description inline
-  (`SeeAfterDescription`). The same rules apply to `{@see ...}` and `{@link ...}`. All are auto-fixable where the
-  target is clear.
-- **More docblock tag checks, in Jumbo (breaking).** `Jumbo.Commenting.PhpDocTags` now reports a tag in the docblock
-  of something it can't describe, such as a `@param` on a property (`VarMisplaced`, `ParamMisplaced`,
-  `ThrowsMisplaced` and `ClassTagMisplaced`), a docblock holding only `{@inheritDoc}`, fixed to the `@inheritDoc` tag
-  (`InheritDocAlone`), and `{@inheritDoc}` among the tags (`InheritDocInTags`). An element with a `#[\Deprecated]`
-  attribute gets a `@deprecated` tag, built from the attribute (`MissingDeprecated`), and an `@example` that points to
-  neither a file nor a URL is a warning (`ExampleTarget`).
-- **To-do notes, in Jumbo (breaking).** The new `Jumbo.Commenting.Todo` requires `@todo` and `@fixme`, in lower case,
-  with a note after them, in any comment. `TODO:`, `FIXME -` and `@TODO` are fixed (`Format`), a marker with no note is
-  reported (`MissingNote`), and one in a docblock's summary or description moves to the start of its tags
-  (`NotInTags`).
-- **Lined-up comments after code, in Jumbo.** The new `Jumbo.WhiteSpace.DuplicateSpaces` replaces
-  `SlevomatCodingStandard.Whitespaces.DuplicateSpaces`, adding an `ignoreSpacesBeforeComment` property, on in Jumbo.
-  The spaces that line up comments after lines of different lengths are no longer reported.
-- **Region markers, in Jumbo (breaking).** The new `Jumbo.Commenting.Region` checks `#region` and `#endregion`
-  comments. `// region`, `#Region` and `# region` become `#region` (`Marker`). Every `#region` needs an `#endregion`
-  (`Unmatched`). Both go directly in the file, a namespace, or a named class, interface, trait or enum, never in a
-  function, closure, hook, anonymous class or array (`Placement`). Exactly one blank line comes before and after each,
-  except next to a brace (`BlankLines`). The form and the blank lines are auto-fixable.
-- **Long multi-line strings as heredocs and nowdocs, in Jumbo (breaking).** With `reflowStringExpressions`,
+- **`@see` and `@link` targets (breaking).** `Jumbo.Commenting.PhpDocTags` now keeps a web page's URL in an `@link` and
+  anything else in an `@see` (`SeeUrl`, `LinkNotUrl`), shortens a fully qualified name in an `@see`, importing it
+  (`SeeQualifiedName`), names a member of the same class with `self::` (`SeeSelf`), adds `()` after a method, function
+  or hook (`SeeParentheses`), and makes an `@see` or `@link` straight after the description inline
+  (`SeeAfterDescription`). The same rules apply to `{@see ...}` and `{@link ...}`. All are auto-fixable where the target
+  is clear.
+- **More docblock tag checks (breaking).** `Jumbo.Commenting.PhpDocTags` now reports a tag in the docblock of something
+  it can't describe, such as a `@param` on a property (`VarMisplaced`, `ParamMisplaced`, `ThrowsMisplaced` and
+  `ClassTagMisplaced`), a docblock holding only `{@inheritDoc}`, fixed to the `@inheritDoc` tag (`InheritDocAlone`), and
+  `{@inheritDoc}` among the tags (`InheritDocInTags`). An element with a `#[\Deprecated]` attribute gets a `@deprecated`
+  tag, built from the attribute (`MissingDeprecated`), and an `@example` that points to neither a file nor a URL is a
+  warning (`ExampleTarget`).
+- **To-do notes (breaking).** The new `Jumbo.Commenting.Todo` requires `@todo` and `@fixme`, in lower case, with a note
+  after them, in any comment. `TODO:`, `FIXME -` and `@TODO` are fixed (`Format`), a marker with no note is reported
+  (`MissingNote`), and one in a docblock's summary or description moves to the start of its tags (`NotInTags`).
+- **Lined-up comments after code.** The new `Jumbo.WhiteSpace.DuplicateSpaces` replaces
+  `SlevomatCodingStandard.Whitespaces.DuplicateSpaces`, adding an `ignoreSpacesBeforeComment` property, on in Jumbo. The
+  spaces that line up comments after lines of different lengths are no longer reported.
+- **Region markers (breaking).** The new `Jumbo.Commenting.Region` checks `#region` and `#endregion` comments. `//
+  region`, `#Region` and `# region` become `#region` (`Marker`). Every `#region` needs an `#endregion` (`Unmatched`).
+  Both go directly in the file, a namespace, or a named class, interface, trait or enum, never in a function, closure,
+  hook, anonymous class or array (`Placement`). Exactly one blank line comes before and after each, except next to a
+  brace (`BlankLines`). The form and the blank lines are auto-fixable.
+- **Long multi-line strings as heredocs and nowdocs (breaking).** With `reflowStringExpressions`,
   `Jumbo.Formatting.ExpressionFormat` writes a string with two or more line breaks that doesn't fit on its line as a
   heredoc, or a nowdoc if it would be single-quoted, as php-cs-fixer's `multiline_string_to_heredoc` does, without
-  changing its value. That includes a string literal written over several lines. The marker is `JSON`, `XML` or
-  `HTML` where the content is certainly that, and `TEXT` otherwise. It isn't done where a line of the heredoc would be
-  too long, in a function's parameters, or in a file whose line breaks aren't `\n`. Reported as `UseHeredoc`.
-  Auto-fixable.
-- **Joining a split compound type, in Jumbo (breaking).** `Jumbo.TypeHints.CompoundType` has a new `joinSplitTypes`
-  property, on in Jumbo, with `maxLineLength`: a type split across lines that fits on one, as in `public Customer` then
-  `|Guest $buyer;`, is joined, reported as `ShouldBeSingleLine`, and so is a doc type, onto its tag's line, including
-  a generic or array shape split after a comma, as in `@param array<int,` then `string> $map`.
+  changing its value. That includes a string literal written over several lines. The marker is `JSON`, `XML` or `HTML`
+  where the content is certainly that, and `TEXT` otherwise. It isn't done where a line of the heredoc would be too
+  long, in a function's parameters, or in a file whose line breaks aren't `\n`. Reported as `UseHeredoc`. Auto-fixable.
+- **Joining a split compound type (breaking).** `Jumbo.TypeHints.CompoundType` has a new `joinSplitTypes` property, on
+  in Jumbo, with `maxLineLength`: a type split across lines that fits on one, as in `public Customer` then `|Guest
+  $buyer;`, is joined, reported as `ShouldBeSingleLine`, and so is a doc type, onto its tag's line, including a generic
+  or array shape split after a comma, as in `@param array<int,` then `string> $map`.
   `Jumbo.Formatting.RequireSingleLineStatement`, which joined a native type before, now leaves it to that sniff.
   Auto-fixable.
 - **A blank line inside the file docblock (breaking).** `Jumbo.Files.FileHeader` now reports a line inside the file
@@ -149,33 +145,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **A blank line before an arrow function's wrapped `=>` (breaking).** `Jumbo.Functions.ArrowFunctionSpacing` now
   reports one, as `BlankLineBeforeArrow`, as PER Coding Style 3.1 puts a wrapped `=>` on the second line.
   Auto-fixable.
-- **No blank line at the start or end of a block, in Jumbo (breaking).** Jumbo now reports a blank line straight after
-  the opening brace of a function, method or closure, with `Squiz.WhiteSpace.FunctionOpeningBraceSpace`. The new
-  `Jumbo.WhiteSpace.BlockBlankLines` reports one straight after the opening brace, or straight before the closing
-  brace, of a block `declare`, a property's hook list and a hook's body, as `AfterOpeningBrace` and
-  `BeforeClosingBrace`. All are auto-fixable. PERCS31 is unchanged, as PER Coding Style 3.1 has no rule for any of
-  them.
-- **No more than one blank line in a row, in Jumbo (breaking).** Jumbo now includes
-  `PhpCollective.WhiteSpace.EmptyLines`, which reports a second blank line in a row anywhere in PHP code, as
-  `EmptyLines`. A blank line inside a heredoc, a nowdoc or a block comment is left alone, as is HTML outside the PHP
-  tags. Auto-fixable. PERCS31 is unchanged, as PER Coding Style 3.1 allows any number.
+- **No blank line at the start or end of a block (breaking).** Jumbo now reports a blank line straight after the opening
+  brace of a function, method or closure, with `Squiz.WhiteSpace.FunctionOpeningBraceSpace`. The new
+  `Jumbo.WhiteSpace.BlockBlankLines` reports one straight after the opening brace, or straight before the closing brace,
+  of a block `declare`, a property's hook list and a hook's body, as `AfterOpeningBrace` and `BeforeClosingBrace`. All
+  are auto-fixable.
+- **No more than one blank line in a row (breaking).** Jumbo now includes `PhpCollective.WhiteSpace.EmptyLines`, which
+  reports a second blank line in a row anywhere in PHP code, as `EmptyLines`. A blank line inside a heredoc, a nowdoc or
+  a block comment is left alone, as is HTML outside the PHP tags. Auto-fixable.
 - **A `match` arm's conditions split over lines (breaking).** PER Coding Style 3.1's trailing comma rule is now applied
   to an arm's conditions as written. When they're split over lines, `Jumbo.Formatting.TrailingComma` requires a comma
   after the last, before the `=>`, as `Missing`, and `Jumbo.ControlStructures.MatchArmPlacement` requires each
   condition to start a line, as `ConditionNotOnOwnLine`. So `1,` then `2 => 'a',` is fixed to `1,` then `2, => 'a',`. A
   split list passed before, with or without the comma. Both are auto-fixable. The list is split when it doesn't start
   and end on the same line, which includes one with a condition that spans lines, such as an array.
-- **A wrapped `match` arm in Jumbo (breaking).** When an arm's conditions are split over lines,
+- **A wrapped `match` arm (breaking).** When an arm's conditions are split over lines,
   `Jumbo.ControlStructures.MatchArmWrapIndent` now requires each condition level with the first, as `ConditionIndent`,
   and the `=>` on the next line, indented once, as `ArrowNotOnOwnLine`. Later conditions had to be indented once, and
   the `=>` could follow the last one. Auto-fixable.
-- **A split `foreach` or `match` header in Jumbo (breaking).** A `foreach` or `match` header that spans lines now takes
-  the layout the other control structures have: the first expression on the line after `(`, and `) {` on a line of
-  their own. A `foreach`'s `as` starts a line too, level with the expression, with the loop's variables after it. So
-  `foreach (array_filter($items, function ($item) {` is reported, as are `match ($this->lookup([` and `foreach ([`.
-  Auto-fixable, unless a comment sits before a line break after `as`. It's `splitForeachAndMatch`, a new property on
+- **A split `foreach` or `match` header (breaking).** A `foreach` or `match` header that spans lines now takes the
+  layout the other control structures have: the first expression on the line after `(`, and `) {` on a line of their
+  own. A `foreach`'s `as` starts a line too, level with the expression, with the loop's variables after it. So `foreach
+  (array_filter($items, function ($item) {` is reported, as are `match ($this->lookup([` and `foreach ([`. Auto-fixable,
+  unless a comment sits before a line break after `as`. It's `splitForeachAndMatch`, a new property on
   `Jumbo.ControlStructures.ControlStructureSpacing` and `Jumbo.Arrays.MultiLineArrayLayout`, off by default, as PER
-  Coding Style 3.1 has no rule for either. PERCS31 is unchanged. A header that fits on one line is still joined.
+  Coding Style 3.1 has no rule for either, and on in Jumbo. A header that fits on one line is still joined.
 - **A reference `&` and a spread `...` (breaking).** `Jumbo.Operators.UnaryOperatorSpacing` disallows whitespace
   after a reference `&`, and `Generic.WhiteSpace.SpreadOperatorSpacingAfter` after a spread `...`, wherever each is
   used. PER Coding Style 3.1 states both rules for a parameter, and each is read as the rule for
@@ -184,10 +178,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
     by reference and a by-reference hook. So `$x = & $a` and `$x =& $a` are both fixed to `$x = &$a`, where the second
     was fixed to `$x = & $a`.
   - A spread `...`: a variadic parameter, a call's arguments, as in `foo(... $args)`, and an array, as in `[... $a]`.
-    PERCS31 only checked a parameter's before. A first-class callable's `...`, as in `foo(...)`, isn't a spread, and is
+    Only a parameter's was checked before. A first-class callable's `...`, as in `foo(...)`, isn't a spread, and is
     never checked.
 
-  The PERCS31 sniff is `Jumbo.Operators.UnaryOperatorSpacing`, moved and extended, with a property for each operator:
+  The sniff is `Jumbo.Operators.UnaryOperatorSpacing`, moved and extended, with a property for each operator:
   `checkReferenceOperator`, on by default, and `checkPlusOperator`, `checkNegationOperator`, `checkNotOperator`,
   `checkBitwiseNotOperator` and `checkErrorControlOperator`, which Jumbo turns on. The two replace these, so a
   `phpcs:ignore` or an `<exclude>` that names one needs the new code,
@@ -274,14 +268,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   for keywords and for a property's type, and it's read as covering a constant too. Auto-fixable.
 - **A line indented 1 to 3 spaces too far (breaking).** `Jumbo.WhiteSpace.ConsistentIndent` now reports a statement
   indented 5, 6 or 7 spaces in a body indented 4, and the like. Only a whole extra level was reported. Auto-fixable.
-- **A comment indented too far, in Jumbo (breaking).** `Jumbo.WhiteSpace.ConsistentIndent` has a new `checkComments`
-  property, which Jumbo turns on. A comment indented further than its scope after a statement is reported as `Comment`.
+- **A comment indented too far (breaking).** `Jumbo.WhiteSpace.ConsistentIndent` has a new `checkComments` property,
+  which Jumbo turns on. A comment indented further than its scope after a statement is reported as `Comment`.
   Auto-fixable for a comment on one line.
-- **Comment rules in Jumbo (breaking).** A `//` comment must have one space after the slashes, as in `// Text`, reported
-  by `Squiz.Commenting.InlineComment`. A `//` or `#` comment after code must have one space before it, reported by the
-  new `Jumbo.Commenting.TrailingComment`. The new `Jumbo.Commenting.BlockComment` checks a block comment: each line
-  indented at least as far as its `/*`, a `*/` on its own line under the `/*`, and one space inside the markers of a
-  comment on one line, as in `/* text */`. A docblock isn't checked. All are auto-fixable.
+- **Comment rules (breaking).** A `//` comment must have one space after the slashes, as in `// Text`, reported by
+  `Squiz.Commenting.InlineComment`. A `//` or `#` comment after code must have one space before it, reported by the new
+  `Jumbo.Commenting.TrailingComment`. The new `Jumbo.Commenting.BlockComment` checks a block comment: each line indented
+  at least as far as its `/*`, a `*/` on its own line under the `/*`, and one space inside the markers of a comment on
+  one line, as in `/* text */`. A docblock isn't checked. All are auto-fixable.
 - **Several traits in a `use` statement with a block (breaking).** `use A, B { ... }` in a class is now reported, as PER
   Coding Style 3.1 gives each trait its own `use` statement. `SlevomatCodingStandard.Classes.TraitUseDeclaration` makes
   the check, so `PSR12.Traits.UseDeclaration.MultipleImport` is now
@@ -300,16 +294,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `Jumbo.Functions.DisallowTrailingCommaInCall` replaces `SlevomatCodingStandard.Functions.DisallowTrailingCommaInCall`,
   so a `phpcs:ignore` for the Slevomat code needs updating. `Jumbo.Formatting.TrailingComma` applies the same rule to an
   anonymous class's arguments, `clone()`, `exit()` and `die()`. Auto-fixable.
-- **An empty control structure body as `{}`.** PERCS31 now allows `catch (Exception $e) {}`, `while (next($a)) {}` and
-  the like, which were errors, as PER Coding Style 3.1 has no rule for a control structure's empty body, and writes
-  every other empty body as `{}`. The braces on separate lines still pass. The new
-  `Jumbo.ControlStructures.BodyOnNextLine` replaces `Squiz.ControlStructures.ControlSignature.NewlineAfterOpenBrace`,
-  so a `phpcs:ignore` for that code needs updating.
-- **`{}` for an empty control structure body, in Jumbo (breaking).** An empty `catch`, `while`, `if` or other body with
-  the braces on separate lines is now an error in Jumbo, from `Jumbo.Formatting.EmptyBody`, and so is an empty class
-  or function body that isn't `{}`, which was a warning. The sniff's new `strict` property, which Jumbo turns on, does
-  that. PERCS31 doesn't check a control structure's empty body, as PER Coding Style 3.1 has no rule for it.
-  Auto-fixable.
+- **An empty control structure body as `{}`.** `catch (Exception $e) {}`, `while (next($a)) {}` and the like now pass,
+  where they were errors. The new `Jumbo.ControlStructures.BodyOnNextLine` replaces
+  `Squiz.ControlStructures.ControlSignature.NewlineAfterOpenBrace`, so a `phpcs:ignore` for that code needs updating.
+- **`{}` for an empty control structure body (breaking).** An empty `catch`, `while`, `if` or other body with the braces
+  on separate lines is now an error, from `Jumbo.Formatting.EmptyBody`, and so is an empty class or function body that
+  isn't `{}`, which was a warning. The sniff's new `strict` property, which Jumbo turns on, does that. Auto-fixable.
 - **A property hook's name in lower case (breaking).** `GET => 1;` and `Set(int $value) => $value;` are now reported, as
   PER Coding Style 3.1 requires keywords in lower case, and calls a hook's name "the hook keyword". The new
   `Jumbo.PHP.LowerCaseKeyword` replaces `Generic.PHP.LowerCaseKeyword`, and checks it too, so a `phpcs:ignore` for
@@ -317,11 +307,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`Jumbo.Classes.AnonClassLayout` (breaking).** Requires one space before an anonymous class's opening brace when
   it's on the declaration's line, and nothing after the brace on its line, as PER Coding Style 3.1's examples show.
   `new class extends Foo{` and `new class { public int $a;` passed. Auto-fixable.
-- **At least one space around an array's or a `yield`'s `=>` (breaking).** `Jumbo.WhiteSpace.ArrowSpacing` now
-  checks both in PERCS31, as PER Coding Style 3.1's array example has a space each side. The new property
-  `allowSeveralSpaces` lets arrows still be lined up. Jumbo still requires exactly one. Auto-fixable.
-- **`Universal.Constants.UppercaseMagicConstants` in Jumbo (breaking).** A magic constant must be in upper case, as in
-  `__DIR__`. PHP ignores their case, and PERCS31 doesn't check it. Auto-fixable.
+- **`Universal.Constants.UppercaseMagicConstants` (breaking).** A magic constant must be in upper case, as in `__DIR__`.
+  PHP ignores their case. Auto-fixable.
 - **At most one blank line between hooks (breaking).** `Jumbo.Classes.PropertyHooks` now reports two or more blank
   lines between the hooks of a list over several lines, as `TooManyBlankLinesBetweenHooks`, as PER Coding Style 3.1
   allows no blank line or one. Auto-fixable, unless a comment is between the hooks.
@@ -340,30 +327,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **A backed enum's type in lower case (breaking).** `Jumbo.PHP.LowerCaseType` now reports `enum Suit: STRING`, as
   `BackingTypeFound`, as PER Coding Style 3.1 requires types in lower case, and `Generic.PHP.LowerCaseType` doesn't
   check a backing type. Auto-fixable.
-- **`null` last in a union (breaking).** `Jumbo.TypeHints.CompoundType` reports it as `NullNotLast`. `null` must be
-  the last type in a union everywhere a type can appear, as PER Coding Style 3.1 requires: a type with an intersection,
-  such as `null|(A&B)`, a typed constant, and a `set` hook's parameter are now checked, and `null|int` is an error, not
-  just the `?T` warning. A warning recommends `?T` in a typed constant or a `set` hook's parameter, an error in Jumbo.
-  Auto-fixable, except a split type.
-- **Single-line rules for statements and class headers (breaking).** In the Jumbo standard, new
-  `Jumbo.Formatting.RequireSingleLineStatement` and `Jumbo.Classes.RequireSingleLineClassHeader` require code split
-  across lines to be on one line, if it fits. With a
+- **`null` last in a union (breaking).** `Jumbo.TypeHints.CompoundType` reports it as `NullNotLast`. `null` must be the
+  last type in a union everywhere a type can appear, as PER Coding Style 3.1 requires: a type with an intersection, such
+  as `null|(A&B)`, a typed constant, and a `set` hook's parameter are now checked, and `null|int` is an error, not just
+  the `?T` warning. `?T` is now required in a typed constant or a `set` hook's parameter too, as an error. Auto-fixable,
+  except a split type.
+- **Single-line rules for statements and class headers (breaking).** New `Jumbo.Formatting.RequireSingleLineStatement`
+  and `Jumbo.Classes.RequireSingleLineClassHeader` require code split across lines to be on one line, if it fits. With a
   closure, `match` or anonymous class body, or a call or array too long for one line, the lines around it are joined. A
-  chain of two or more methods is left alone, and so is a comment or a heredoc. Auto-fixable. PERCS31 doesn't check
-  this, as PER allows the splits.
+  chain of two or more methods is left alone, and so is a comment or a heredoc. Auto-fixable.
 - **`Jumbo.WhiteSpace.LanguageConstructSpacing` (breaking).** A language construct such as `new`, `return`, `echo`
   or `throw` must be followed by a single space, so no line break, as every example in PER Coding Style 3.1 shows. `new`
   before an anonymous class's attributes on the next line, and a `yield` with no value, are left out. Auto-fixable.
-- **`Jumbo.PHP.EmbeddedPhp` (breaking).** In the Jumbo standard, a multi-line PHP block in a file with markup must have
-  nothing after `<?php` on its line, and nothing before `?>` on its line, with `?>` level with the line `<?php` is on.
-  The code is level with that line, or one level past it if markup comes before `<?php`. A short echo tag must be on one
-  line. A tag on one line is exempt. Auto-fixable, except a short echo tag. PERCS31 doesn't check this.
+- **`Jumbo.PHP.EmbeddedPhp` (breaking).** A multi-line PHP block in a file with markup must have nothing after `<?php`
+  on its line, and nothing before `?>` on its line, with `?>` level with the line `<?php` is on. The code is level with
+  that line, or one level past it if markup comes before `<?php`. A short echo tag must be on one line. A tag on one
+  line is exempt. Auto-fixable, except a short echo tag.
 - **`Jumbo.WhiteSpace.ConsistentIndent` (breaking).** Reports a line indented further than its scope after a complete
   statement, as PER Coding Style 3.1 requires an indent of 4 spaces per level. It extends php-collective's
   `ConsistentIndent`, adding the pipe operator and the other binary operators to the lines it treats as continuation
   lines. `php-collective/code-sniffer` is now a dependency. It also checks dead code in a `switch`, indented exactly.
   Auto-fixable.
-- **`Squiz.PHP.NonExecutableCode` in Jumbo.** A warning for code that can never run, such as code after a `return`.
+- **`Squiz.PHP.NonExecutableCode`.** A warning for code that can never run, such as code after a `return`.
 - **`Universal.ControlStructures.DisallowAlternativeSyntax` (breaking).** The alternative syntax for a control
   structure, such as `if ($a): ... endif;`, is now reported directly, as PER Coding Style 3.1 says a structure's body
   MUST be in braces. It was only reported as a spacing error before. Auto-fixable, including in a file that mixes PHP
@@ -402,10 +387,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   and one after, in any list: an array, including one nested in a multi-line array, a short list, a compound namespace,
   `match` conditions, `clone()` arguments, and others such as `echo 1, 2;`. Uses the general codes of
   `Universal.WhiteSpace.CommaSpacing`. Auto-fixable.
-- **No space inside a single-line array's brackets (breaking).** In PERCS31, as in Jumbo, as section 11 shows. Uses
-  `SlevomatCodingStandard.Arrays.SingleLineArrayWhitespace`, now in PERCS31. A space or line break inside an empty
-  array, as in `[ ]`, is reported by `Squiz.Arrays.ArrayDeclaration.SpaceInEmptyArray`, which moves from Jumbo to
-  PERCS31. Auto-fixable.
 - **A one-line ternary is no longer read as spanning lines.** `Jumbo.Operators.OperatorPlacement` reported and split
   one after `+=`, `.=`, `echo`, `print` or `yield`, as a statement, or in a `match` arm.
 - **A multi-line array can go in a `foreach` header.** `foreach ([` ... `] as $x) {` was reported, and `phpcbf` rewrote
@@ -430,16 +411,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `Jumbo.Attributes.AttributeLayout` requires a single space, as PER Coding Style 3.1 does for a parameter in a
   single-line list. An enum case is treated as a constant, and a hook with a body in braces, as in `get {`, as a method,
   so the attribute on either must be on the line before. Auto-fixable.
-- **A default value's `=` can be aligned in PERCS31.** It's a binary operator, so PER Coding Style 3.1 only requires at
-  least one space. `Jumbo.Operators.OperatorSpacing` now checks it, with the new property `checkDefaultValues`, in
-  place of `Squiz.Functions.FunctionDeclarationArgumentSpacing`. The Jumbo standard still requires exactly one space.
+- **A default value's `=` is checked by `Jumbo.Operators.OperatorSpacing`.** Its new property `checkDefaultValues`, on
+  in Jumbo, takes over from `Squiz.Functions.FunctionDeclarationArgumentSpacing`. Exactly one space each side is still
+  required.
 - **A hook's own `{` must be one space after its name (breaking).** `get{`, `get  {` and `{` on the next line are errors
   in `Jumbo.Classes.PropertyHooks`, as PER Coding Style 3.1's examples show `get {`. Auto-fixable, unless a comment is
   in the way.
 - **A multi-line `case` condition must start on the next line and be indented (breaking).**
   `Jumbo.ControlStructures.SwitchDeclaration` reports `case ($a`, and a line not indented past the `case`, as PER
   Coding Style 3.1, section 5.2, requires. Auto-fixable, unless a comment is in the way.
-- **One blank line is allowed between parameters in PERCS31.** PER Coding Style 3.1, section 12.4's example has one, so
+- **One blank line is allowed between parameters.** PER Coding Style 3.1, section 12.4's example has one, so
   `Jumbo.Functions.MultiLineFunctionDeclaration` reports any other blank line in a parameter or closure `use` list as
   `BlankLine`, not every one, as `EmptyLine` did. A blank line between call arguments is still reported, as 4.7's
   examples have none.
@@ -465,17 +446,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   now reported, and phpcbf makes it one PHP block: each `?>` becomes a line break, with a `;` where one is needed, and
   `<?=` becomes `echo`. In the Jumbo standard, a file with markup must not end in a `?>` either
   (`checkFilesWithMarkup`, code `EndsFileWithMarkup`), which `Zend.Files.ClosingTag` checked before.
-- **White space outside PHP tags is markup (breaking).** A file with white space before its first opening tag, between
-  a `?>` and a later opening tag, or after its last `?>`, is now a file with markup, as PHP outputs that white space. So
+- **White space outside PHP tags is markup (breaking).** A file with white space before its first opening tag, between a
+  `?>` and a later opening tag, or after its last `?>`, is now a file with markup, as PHP outputs that white space. So
   it may keep its closing tags, and it declares strict types on its first line, as `<?php declare(strict_types=1) ?>`.
-  In PERCS31, a `?>` with a blank line after it at the end of a file is no longer reported. Jumbo still reports it, as
-  `EndsFileWithMarkup`. A file with a blank line before `<?php` and no declaration is now fixed, where phpcbf failed.
+  Jumbo still reports a `?>` with a blank line after it at the end of a file, as `EndsFileWithMarkup`. A file with a
+  blank line before `<?php` and no declaration is now fixed, where phpcbf failed.
 - **`Jumbo.Arrays.ElementComma` (breaking).** In a multi-line array or destructuring list, the comma after an element
-  must be on the element's last line, keyed or not, in the Jumbo standard. It replaces Squiz `ArrayDeclaration`'s
-  `NoComma`, which only checked a keyed element, and reported a heredoc element written `EOT,`, as PHP 7.3 and later
-  allow. Auto-fixable.
-- **`SlevomatCodingStandard.Arrays.TrailingArrayComma` in PERCS31.** Requires the trailing comma after a multi-line
-  array's last element, keyed or not, as PER Coding Style 3.1 requires, including after a heredoc. It replaces Squiz
+  must be on the element's last line, keyed or not. It replaces Squiz `ArrayDeclaration`'s `NoComma`, which only checked
+  a keyed element, and reported a heredoc element written `EOT,`, as PHP 7.3 and later allow. Auto-fixable.
+- **`SlevomatCodingStandard.Arrays.TrailingArrayComma`.** Requires the trailing comma after a multi-line array's last
+  element, keyed or not, as PER Coding Style 3.1 requires, including after a heredoc. It replaces Squiz
   `ArrayDeclaration`'s `NoCommaAfterLast` and `NoComma`, between which the trailing comma was checked before.
 - **`Jumbo.TypeHints.CompoundType` (breaking).** As PER Coding Style 3.1 requires, a compound type split across
   lines has one type per line, or for a DNF type, one union segment per line with its intersections kept together.
@@ -528,8 +508,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   requires. Auto-fixable, except a comment after the closing brace, or a comment in the way. It also reports a space in
   a by-reference hook, `& get`, as for a by-reference parameter.
 - **No blank line between declare statements, including a block `declare` (breaking).** As PER Coding Style 3.1
-  requires, `declare(strict_types=1);` then a blank line then `declare(ticks=1) {` is now an error, in PERCS31 and
-  Jumbo. Auto-fixable. Jumbo no longer wants a blank line after `strict_types` when another declare statement follows.
+  requires, `declare(strict_types=1);` then a blank line then `declare(ticks=1) {` is now an error. Auto-fixable. Jumbo
+  no longer wants a blank line after `strict_types` when another declare statement follows.
 - **`<?php declare(strict_types=1) ?>` above markup is allowed.** As PER Coding Style 3.1 says, a file with markup
   outside PHP tags declares strict types on its first line, between its own tags, with or without the `;`.
   `Jumbo.Files.FileHeader` and `Jumbo.TypeHints.DeclareStrictTypes` replace `PSR12.Files.FileHeader` and
@@ -546,21 +526,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `Jumbo.Functions.MultiLineFunctionDeclaration` now reports other blank lines in the list itself, as `BlankLine`, in
   place of the parent's `EmptyLine`, which reported them all. Update any `phpcs:ignore` comments or `<exclude>` rules
   that name `EmptyLine`.
-- **`Jumbo.NamingConventions.UpperCaseConstantName`.** Replaces `Generic.NamingConventions.UpperCaseConstantName`,
-  which required an enum constant in UPPER_CASE. As PER Coding Style 3.1 allows, an enum constant can now be in
-  PascalCase, and an UPPER_CASE one gets a warning, as PascalCase is recommended. Jumbo hides that warning, at a
-  severity of 4, as UPPER_CASE is its house style. Any other class constant still must be in UPPER_CASE. PERCS31 no
-  longer checks a global constant, from `const` or `define()`, as PER doesn't require UPPER_CASE for it. Jumbo still
-  does, by setting `checkGlobalConstants`, and now requires it of an alias of a constant too. A global `const` is
-  reported with the `GlobalConstantNotUpperCase` code, as a `define()` constant is, not as a class constant.
+- **`Jumbo.NamingConventions.UpperCaseConstantName`.** Replaces `Generic.NamingConventions.UpperCaseConstantName`, which
+  required an enum constant in UPPER_CASE. As PER Coding Style 3.1 allows, an enum constant can now be in PascalCase,
+  and an UPPER_CASE one gets a warning, as PascalCase is recommended. Jumbo hides that warning, at a severity of 4, as
+  it prefers UPPER_CASE. Any other class constant still must be in UPPER_CASE. A global constant, from `const` or
+  `define()`, must still be in UPPER_CASE too, through the new `checkGlobalConstants` property, which Jumbo turns on,
+  and so must an alias of a constant now. A global `const` is reported with the `GlobalConstantNotUpperCase` code, as a
+  `define()` constant is, not as a class constant.
 - **A warning for a line over 80 characters (breaking).** PER Coding Style 3.1 says lines SHOULD NOT be longer than 80.
   A line over 80 now gets a `Generic.Files.LineLength.TooLong` warning with a severity of 4. It's hidden by default; run
   `phpcs --warning-severity=4` to see it. A line over 120 characters is still a warning, but its code is now
   `Generic.Files.LineLength.MaxExceeded`, so update any `phpcs:ignore` comments or `<exclude>` rules that name
   `TooLong`. The soft limit is now the sniff's `absoluteLineLimit` property (see [Changing the Line Length](README.md#changing-the-line-length)).
-- **The PERCS31 ruleset.** A second ruleset in the package, for [PER Coding Style 3.1](https://www.php-fig.org/per/coding-style/) and nothing more, built on PSR-12.
-  Use `<rule ref="PERCS31"/>` to follow PER Coding Style without the extra rules. The Jumbo ruleset is PERCS31 plus
-  extra rules. Every custom sniff is `Jumbo.*`, whichever ruleset runs it. See [PERCS31](docs/PERCS31/Index.md).
 - **`Jumbo.Operators.OperatorSpacing` (breaking).** Replaces `PSR12.Operators.OperatorSpacing` and
   `Squiz.WhiteSpace.OperatorSpacing`. It requires at least one space around a binary operator, and adds the pipe
   operator `|>`. The Jumbo standard requires exactly one, as before, and now also around `&&`, `||`, `and`, `or`, `xor`
@@ -670,23 +647,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   class body. `Jumbo.Classes.PropertyHooks` reports it as `TooComplex`. Not auto-fixable.
 - **`Jumbo.TypeHints.ParameterTypeHint`.** Replaces the Slevomat sniff of the same name, which misread a hook on a
   promoted constructor parameter. It skips a function with one, and checks everything else as before.
-- **Function signature layout, in Jumbo (breaking).** The new `Jumbo.Functions.FunctionSignatureLayout` puts the
-  signature of a function, method, closure or arrow function on one line if it fits (`ShouldBeSingleLine`), and splits
-  one that doesn't, one parameter per line with a trailing comma (`ShouldBeMultiLine`). A closure with parameters and a
-  `use` list splits only the wider list if every line then fits. It replaces
+- **Function signature layout (breaking).** The new `Jumbo.Functions.FunctionSignatureLayout` puts the signature of a
+  function, method, closure or arrow function on one line if it fits (`ShouldBeSingleLine`), and splits one that
+  doesn't, one parameter per line with a trailing comma (`ShouldBeMultiLine`). A closure with parameters and a `use`
+  list splits only the wider list if every line then fits. It replaces
   `SlevomatCodingStandard.Classes.RequireSingleLineMethodSignature` and `RequireMultiLineMethodSignature`, which checked
   only methods, and broke a signature with a promoted property's hook or a comment. Change any reference to them, or to
   their codes, to the new sniff and codes. Auto-fixable, unless a comment or a hook is in the way.
 - **`Universal.Constants.ModifierKeywordOrder` (breaking).** `final` must come before the visibility on a constant, as
-  in `final public const A`, the order PER Coding Style 3.1, section 4.6, sets for modifier keywords. Auto-fixable, in
-  PERCS31 and Jumbo.
-- **`Jumbo.Formatting.ExpressionFormat` (breaking).** Lays out each expression: split only before its loosest
-  operators, outside any grouping parentheses, with as many operands on each line as fit. An operand too long for a
-  line of its own is split the same way. It covers every binary operator, including `.`. In PERCS31, it warns about an
-  expression written on one line that's too long, as `TooLong`, and leaves any split someone wrote alone, as PER Coding
-  Style 3.1 allows a split before any operator. Jumbo sets `strict`, and reports as errors: a split expression that
-  fits, as `ShouldBeSingleLine`, and any other wrong layout, as `IncorrectSplit`, so `($a` then `&& $b)` then `|| ($c`
-  then `&& $d)` becomes `($a && $b)` then `|| ($c && $d)`. Auto-fixable.
+  in `final public const A`, the order PER Coding Style 3.1, section 4.6, sets for modifier keywords. Auto-fixable.
+- **`Jumbo.Formatting.ExpressionFormat` (breaking).** Lays out each expression: split only before its loosest operators,
+  outside any grouping parentheses, with as many operands on each line as fit. An operand too long for a line of its own
+  is split the same way. It covers every binary operator, including `.`. By default, it warns about an expression
+  written on one line that's too long, as `TooLong`, and leaves any split someone wrote alone, as PER Coding Style 3.1
+  allows a split before any operator. Jumbo sets `strict`, and reports as errors: a split expression that fits, as
+  `ShouldBeSingleLine`, and any other wrong layout, as `IncorrectSplit`, so `($a` then `&& $b)` then `|| ($c` then `&&
+  $d)` becomes `($a && $b)` then `|| ($c && $d)`. Auto-fixable.
 - **Calls and arrays over the line length (breaking).** `Jumbo.Formatting.ExpressionFormat` now splits a call or an
   array written on one line that's too long, as part of the expression it's in, outermost first: the expression's
   operators, then its calls and arrays. A call is chopped down, one argument per line with a trailing comma, if that
@@ -705,25 +681,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   line of its own goes there, after a break before `=`, and otherwise stays after `=` and is split there. A chain with
   two or more `->` or `?->` that doesn't fit puts each arrow on a line of its own, property accesses included, with `::`
   kept on the line before. A line break before a call's opening bracket, as after `new`, is joined, and an `echo` with
-  several values is laid out like a call's arguments. Reported as `TooLong`, a warning in PERCS31 and an error in Jumbo.
-  With `strict`, as in Jumbo, a call or array split over lines is checked too: joined if it fits, and laid out again if
-  split any other way. Auto-fixable.
-- **String expressions, in Jumbo (breaking).** `Jumbo.Formatting.ExpressionFormat` has a new
-  `reflowStringExpressions` property, on in Jumbo. It rewrites a chain of `.` operations as the fewest strings it can
-  be, interpolating variables, property reads and method calls, so `'Hello, ' . $name . '!'` becomes `"Hello, $name!"`.
-  It drops `(string)` and `->__toString()` in a concatenation, and grouping parentheses around what becomes one
-  string. A string too long for its line is split, after the last space that fits where it can, and a piece that's
-  just a variable is written without quotes. Reported as `IncorrectStringFormat`. Auto-fixable.
+  several values is laid out like a call's arguments. Reported as `TooLong`. With `strict`, as in Jumbo, a call or array
+  split over lines is checked too: joined if it fits, and laid out again if split any other way. Auto-fixable.
+- **String expressions (breaking).** `Jumbo.Formatting.ExpressionFormat` has a new `reflowStringExpressions` property,
+  on in Jumbo. It rewrites a chain of `.` operations as the fewest strings it can be, interpolating variables, property
+  reads and method calls, so `'Hello, ' . $name . '!'` becomes `"Hello, $name!"`. It drops `(string)` and
+  `->__toString()` in a concatenation, and grouping parentheses around what becomes one string. A string too long for
+  its line is split, after the last space that fits where it can, and a piece that's just a variable is written without
+  quotes. Reported as `IncorrectStringFormat`. Auto-fixable.
 - **`Jumbo.Strings.InterpolatedVariables` (breaking).** Checks variables interpolated in double-quoted strings and
   heredocs. Requires braces around each one, so `"Hi $name"` becomes `"Hi {$name}"`, and `"$row[id]"` becomes
   `"{$row['id']}"` (`MissingBraces`). Removes the quotes around a string that's just one variable where it's converted
   to a string anyway, as an operand of `.`, after `.=`, or in `echo`, `print` or `<?=`, so `'Hi ' . "{$name}"` becomes
   `'Hi ' . $name` (`UnnecessaryQuotes`). Fixes `${name}`, which PHP 8.2 deprecated, to `{$name}` (`DollarBraces`),
   replacing `SlevomatCodingStandard.Strings.DisallowVariableParsing`, which has no fix. Each check can be turned off,
-  with `requireBraces`, `removeUnnecessaryQuotes` or `disallowDollarBraces`. Auto-fixable. PERCS31 is unchanged, as
-  PER Coding Style 3.1 has no rule for it.
-- **More extra rules in Jumbo (breaking).** Jumbo now includes 12 more sniffs from PHP_CodeSniffer, Slevomat and
-  PHPCSExtra:
+  with `requireBraces`, `removeUnnecessaryQuotes` or `disallowDollarBraces`. Auto-fixable.
+- **More extra rules (breaking).** Jumbo now includes 12 more sniffs from PHP_CodeSniffer, Slevomat and PHPCSExtra:
   - `Generic.Metrics.NestingLevel`: blocks nested no more than 5 deep.
   - `Generic.WhiteSpace.ArbitraryParenthesesSpacing`: no space inside grouping parentheses. Auto-fixable.
   - `SlevomatCodingStandard.Classes.ClassLength`: a class of no more than 1000 lines of code.
@@ -739,28 +712,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - `Squiz.Operators.ValidLogicalOperators`: `&&` and `||`, not `and` and `or`.
   - `Squiz.WhiteSpace.SemicolonSpacing`: no white space before a semicolon. Auto-fixable.
   - `Universal.CodeAnalysis.StaticInFinalClass`: `self`, not `static`, in a final class. Auto-fixable.
-- **Docblock tag names, in Jumbo (breaking).** The new `Jumbo.Commenting.PhpDocTags` reports a known tag name
-  in the wrong case, such as `@Return` or `@inheritdoc`, as `Casing`, and an alias, such as `@returns`, `@inheritDocs`,
-  `@type` or `@link`, as `Alias`. It also reports an inline tag that isn't written `{@name description}`, such as
-  `@{see Foo}` or `{ @see Foo }`, as `InlineFormat`. Both block and inline tags are checked. All are auto-fixable.
-  PERCS31 is unchanged, as PER Coding Style 3.1 has no rule for docblocks.
-- **`@param` and `@return` tags, in Jumbo (breaking).** `Jumbo.Commenting.PhpDocTags` now also checks a function's
-  `@param` and `@return` tags: a name that matches no parameter (`UnknownParam`) or repeats one (`DuplicateParam`), a
-  type that doesn't match the native type, allowing PHPStan's more specific types (`ParamTypeMismatch` and
-  `ReturnTypeMismatch`), and a missing type (`MissingType`), none of them fixed. Exactly one space between a tag's
-  parts (`Spacing`), and `$this` or `self` in a `@return` written as `this`, `@this`, `$self` or `@self`
-  (`SelfReference`), are fixed.
-- **`@var` tags, in Jumbo (breaking).** `Jumbo.Commenting.PhpDocTags` now also checks every `@var`: a property's or
-  constant's type that doesn't match its native type (`VarTypeMismatch`, not fixed), a missing type, one space between
-  the parts, and around a one-line doc comment's text (`Spacing`), a redundant variable name on a property or constant
-  (`VarName`), an inline `@var` with its name first (`VarNameOrder`), and one in a `/* */` comment
-  (`VarInBlockComment`), all but the type fixed. It replaces `PhpCollective.Commenting.InlineDocBlock` in Jumbo.
-- **Four more extra rules in Jumbo (breaking).** Jumbo now includes:
+- **Docblock tag names (breaking).** The new `Jumbo.Commenting.PhpDocTags` reports a known tag name in the wrong case,
+  such as `@Return` or `@inheritdoc`, as `Casing`, and an alias, such as `@returns`, `@inheritDocs`, `@type` or `@link`,
+  as `Alias`. It also reports an inline tag that isn't written `{@name description}`, such as `@{see Foo}` or `{ @see
+  Foo }`, as `InlineFormat`. Both block and inline tags are checked. All are auto-fixable.
+- **`@param` and `@return` tags (breaking).** `Jumbo.Commenting.PhpDocTags` now also checks a function's `@param` and
+  `@return` tags: a name that matches no parameter (`UnknownParam`) or repeats one (`DuplicateParam`), a type that
+  doesn't match the native type, allowing PHPStan's more specific types (`ParamTypeMismatch` and `ReturnTypeMismatch`),
+  and a missing type (`MissingType`), none of them fixed. Exactly one space between a tag's parts (`Spacing`), and
+  `$this` or `self` in a `@return` written as `this`, `@this`, `$self` or `@self` (`SelfReference`), are fixed.
+- **`@var` tags (breaking).** `Jumbo.Commenting.PhpDocTags` now also checks every `@var`: a property's or constant's
+  type that doesn't match its native type (`VarTypeMismatch`, not fixed), a missing type, one space between the parts,
+  and around a one-line doc comment's text (`Spacing`), a redundant variable name on a property or constant (`VarName`),
+  an inline `@var` with its name first (`VarNameOrder`), and one in a `/* */` comment (`VarInBlockComment`), all but the
+  type fixed. It replaces `PhpCollective.Commenting.InlineDocBlock`.
+- **Four more extra rules (breaking).** Jumbo now includes:
   - `Generic.PHP.DeprecatedFunctions`: no call to a native function that PHP marks deprecated.
   - `Generic.PHP.DisallowRequestSuperglobal`: no `$_REQUEST`.
   - `Generic.PHP.DiscourageGoto`: a warning for `goto`.
   - `Generic.WhiteSpace.HereNowdocIdentifierSpacing`: no space in `<<< END`. Auto-fixable.
-- **Two more Squiz rules in Jumbo (breaking).** Jumbo now includes:
+- **Two more Squiz rules (breaking).** Jumbo now includes:
   - `Squiz.Commenting.DocCommentAlignment`: a docblock's stars lined up, with one space after each. Auto-fixable.
   - `Squiz.PHP.Eval`: a warning for `eval()`.
 - **Compound types: doc comments, sorting, and repeated and redundant types (breaking).**
@@ -771,107 +742,103 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   as `DuplicateType`, fixed by removing it, and one another member covers, such as `true` beside `bool`, as
   `RedundantType`. Jumbo turns on `sortTypes` and `checkRedundantTypes`. The `NullNotLast` code is renamed
   `NullPosition`.
-- **`Jumbo.PHP.CanonicalTypes` (breaking).** A new sniff for the canonical spelling of a type, wherever it's written:
-  a cast, every native type declaration, and every type in a doc comment, including inside generics. `boolean`,
-  `integer`, `double` and `binary` are reported as `LongName`, and fixed to `bool`, `int`, `float` and `string`. PHP's
-  own types in another case, such as `INT` or `Mixed`, are reported as `NotLowerCase`, and lowered. Both are new for
-  doc types in PERCS31, and long names are new in declarations. There, `integer $x` names a class, so a long name is
-  reported but not fixed, and one that's imported, or qualified as in `\integer`, isn't reported. It replaces
-  `Jumbo.PHP.LowerCaseType` and `Jumbo.PHP.TypeCast` (see Removed).
-- **Invisible characters, in Jumbo (breaking).** The new `Jumbo.PHP.DisallowInvisibleCharacters` reports any
-  invisible or non-printable character except a space, a line feed and a carriage return, which
-  `Jumbo.Files.LineEndings` checks, such as a tab, a no-break or zero-width space, or a bidirectional control, as
-  `InvisibleCharacter`. In a string it's fixed to an escape, such as `\u{00A0}`, and in
-  code or a comment to a space, or removed if it has no width. In a name or inline HTML it's reported only. Set
-  `allowTabs` to allow a tab outside a string.
-- **Short echo tags, in Jumbo (breaking).** `Jumbo.PHP.EmbeddedPhp` now reports a semicolon before a short echo tag's
-  `?>`, as `ShortEchoSemicolon`, and a tag on one line that only echoes, as `ShortEchoTag`, so `<?php echo $x; ?>`
-  becomes `<?= $x ?>`. Both are auto-fixable.
-- **ASCII names, in Jumbo (breaking).** The new `Jumbo.NamingConventions.RequireAsciiNames` reports a declared name
-  with a non-ASCII character, such as a look-alike letter, as `NonAscii`, with a message naming its kind, as in
-  `Function name "prixCafé" must be in ASCII`. It covers namespaces, class-likes, enum cases, functions, methods,
-  properties, parameters, variables, constants, `define()` names, import and trait method aliases, and goto labels. A
-  variable is reported once in its scope. Not fixable.
-- **Alias case, in Jumbo (breaking).** New settings, on in Jumbo and off in PERCS31: `ValidClassName`'s
-  `checkImportAlias` reports an import's alias not in PascalCase, as `ImportAliasNotPascalCase`, and
-  `ValidFunctionName`'s `checkFunctionAlias` and `checkTraitAlias` report a function import's alias or a trait method's
-  alias not in camelCase, as `FunctionAliasNotCamelCase` and `TraitAliasNotCamelCase`. Not fixable.
-- **`$i++`, not `++$i` or `$i += 1`, in Jumbo (breaking).** The new `Jumbo.Operators.IncrementStyle` reports a
-  standalone increment or decrement written before its variable, as `PreIncrement`, as a statement or a `for` loop's
-  step. Auto-fixable. It also reports adding or subtracting 1, as in `$i += 1` or `$i = $i - 1`, as
-  `IncrementAssignment`, fixed when standalone and `$i` is certainly a number, and an increment used for its value, as
-  in `$items[$i++] = $value;`, as `NotStandalone`, moved to a statement of its own where that's safe. They replace
+- **`Jumbo.PHP.CanonicalTypes` (breaking).** A new sniff for the canonical spelling of a type, wherever it's written: a
+  cast, every native type declaration, and every type in a doc comment, including inside generics. `boolean`, `integer`,
+  `double` and `binary` are reported as `LongName`, and fixed to `bool`, `int`, `float` and `string`. PHP's own types in
+  another case, such as `INT` or `Mixed`, are reported as `NotLowerCase`, and lowered. Both are new for doc types, and
+  long names are new in declarations. There, `integer $x` names a class, so a long name is reported but not fixed, and
+  one that's imported, or qualified as in `\integer`, isn't reported. It replaces `Jumbo.PHP.LowerCaseType` and
+  `Jumbo.PHP.TypeCast` (see Removed).
+- **Invisible characters (breaking).** The new `Jumbo.PHP.DisallowInvisibleCharacters` reports any invisible or
+  non-printable character except a space, a line feed and a carriage return, which `Jumbo.Files.LineEndings` checks,
+  such as a tab, a no-break or zero-width space, or a bidirectional control, as `InvisibleCharacter`. In a string it's
+  fixed to an escape, such as `\u{00A0}`, and in code or a comment to a space, or removed if it has no width. In a name
+  or inline HTML it's reported only. Set `allowTabs` to allow a tab outside a string.
+- **Short echo tags (breaking).** `Jumbo.PHP.EmbeddedPhp` now reports a semicolon before a short echo tag's `?>`, as
+  `ShortEchoSemicolon`, and a tag on one line that only echoes, as `ShortEchoTag`, so `<?php echo $x; ?>` becomes `<?=
+  $x ?>`. Both are auto-fixable.
+- **ASCII names (breaking).** The new `Jumbo.NamingConventions.RequireAsciiNames` reports a declared name with a
+  non-ASCII character, such as a look-alike letter, as `NonAscii`, with a message naming its kind, as in `Function name
+  "prixCafé" must be in ASCII`. It covers namespaces, class-likes, enum cases, functions, methods, properties,
+  parameters, variables, constants, `define()` names, import and trait method aliases, and goto labels. A variable is
+  reported once in its scope. Not fixable.
+- **Alias case (breaking).** New settings, on in Jumbo: `ValidClassName`'s `checkImportAlias` reports an import's alias
+  not in PascalCase, as `ImportAliasNotPascalCase`, and `ValidFunctionName`'s `checkFunctionAlias` and `checkTraitAlias`
+  report a function import's alias or a trait method's alias not in camelCase, as `FunctionAliasNotCamelCase` and
+  `TraitAliasNotCamelCase`. Not fixable.
+- **`$i++`, not `++$i` or `$i += 1` (breaking).** The new `Jumbo.Operators.IncrementStyle` reports a standalone
+  increment or decrement written before its variable, as `PreIncrement`, as a statement or a `for` loop's step.
+  Auto-fixable. It also reports adding or subtracting 1, as in `$i += 1` or `$i = $i - 1`, as `IncrementAssignment`,
+  fixed when standalone and `$i` is certainly a number, and an increment used for its value, as in `$items[$i++] =
+  $value;`, as `NotStandalone`, moved to a statement of its own where that's safe. They replace
   `Squiz.Operators.IncrementDecrementUsage` and
   `SlevomatCodingStandard.Operators.RequireOnlyStandaloneIncrementAndDecrementOperators`, which have no fix.
-- **Integer literals, in Jumbo (breaking).** The new `Jumbo.PHP.IntegerLiteral` reports a prefix not in lower case, or
-  hex digits not in upper case, as `LiteralCase`, so `0xff` becomes `0xFF`, and, when `php_version` is 8.1 or later, a
-  legacy octal literal, as `OctalPrefix`, so `0755` becomes `0o755`. Both are auto-fixable.
-- **Tag order, in Jumbo.** `Jumbo.Commenting.PhpDocTags` now checks where a doc comment's tags are, in place of
+- **Integer literals (breaking).** The new `Jumbo.PHP.IntegerLiteral` reports a prefix not in lower case, or hex digits
+  not in upper case, as `LiteralCase`, so `0xff` becomes `0xFF`, and, when `php_version` is 8.1 or later, a legacy octal
+  literal, as `OctalPrefix`, so `0755` becomes `0o755`. Both are auto-fixable.
+- **Tag order.** `Jumbo.Commenting.PhpDocTags` now checks where a doc comment's tags are, in place of
   `Generic.Commenting.DocComment`'s `ParamNotFirst`, `ParamGroup` and `TagsNotGrouped`. No tag has to be in any place,
-  so `@see`, `@todo` and the rest can go anywhere, except that the `@param` tags must be together
-  (`ParamsNotTogether`) and in the order of the parameters (`ParamOrder`), then `@return` (`ReturnNotAfterParams`),
-  then `@throws` (`ThrowsNotAfterReturn`). None is fixed.
-- **Member modifiers, in Jumbo (breaking).** The new `Jumbo.Classes.MemberModifiers` reports `protected` where
-  nothing else can see the member, in a final class that extends no class and uses no trait, or an enum that uses no
-  trait (`ProtectedToPrivate`), and a private method that doesn't use `$this` (`StaticPrivateMethod`), and fixes them
-  to `private`, and to `static` with its calls changed to `self::`. It warns about `final` in a final class
+  so `@see`, `@todo` and the rest can go anywhere, except that the `@param` tags must be together (`ParamsNotTogether`)
+  and in the order of the parameters (`ParamOrder`), then `@return` (`ReturnNotAfterParams`), then `@throws`
+  (`ThrowsNotAfterReturn`). None is fixed.
+- **Member modifiers (breaking).** The new `Jumbo.Classes.MemberModifiers` reports `protected` where nothing else can
+  see the member, in a final class that extends no class and uses no trait, or an enum that uses no trait
+  (`ProtectedToPrivate`), and a private method that doesn't use `$this` (`StaticPrivateMethod`), and fixes them to
+  `private`, and to `static` with its calls changed to `self::`. It warns about `final` in a final class
   (`UnnecessaryFinal`), and removes it, replacing `Generic.CodeAnalysis.UnnecessaryFinalModifier`, which has no fix.
-- **Magic methods, in Jumbo (breaking).** The new `Jumbo.Classes.MagicMethods` reports a class with `__toString()` and
-  no other parent or interface that doesn't say `implements \Stringable` (`MissingStringable`), and fixes it, and warns
-  about `__sleep()` and `__wakeup()` (`SleepWakeup`).
-- **Built-in names in their own case, in Jumbo (breaking).** The new `Jumbo.PHP.BuiltInNameCase` reports a built-in
-  class, interface or enum not in its own case, as in `new \datetime()`, as `ClassNameCase`, and a magic method, as in
+- **Magic methods (breaking).** The new `Jumbo.Classes.MagicMethods` reports a class with `__toString()` and no other
+  parent or interface that doesn't say `implements \Stringable` (`MissingStringable`), and fixes it, and warns about
+  `__sleep()` and `__wakeup()` (`SleepWakeup`).
+- **Built-in names in their own case (breaking).** The new `Jumbo.PHP.BuiltInNameCase` reports a built-in class,
+  interface or enum not in its own case, as in `new \datetime()`, as `ClassNameCase`, and a magic method, as in
   `__tostring()`, as `MagicMethodCase`, where it's declared or called. Both are auto-fixable.
-- **`while`, not `for` with only a condition, in Jumbo (breaking).** The new `Jumbo.ControlStructures.SimplifyForLoop`
-  reports a `for` loop with only a condition, as `CanSimplify`, and `for (;;)`, as `Infinite`, and fixes them to
-  `while ($a)` and `while (true)`. It replaces `Generic.CodeAnalysis.ForLoopShouldBeWhileLoop`, which only warned.
-- **Code that does nothing, in Jumbo (breaking).** The new `Jumbo.PHP.RemoveUnnecessaryCode` reports `$this?->`
-  (`NullsafeThis`), the `b` prefix on a string (`BinaryString`), braces around a block on its own
-  (`UnnecessaryBraces`), `return;` at the end of a function (`UnnecessaryReturn`), and a `(string)` or
-  `->__toString()` around an argument of `echo`, `print` or `<?=` (`UnnecessaryStringConversion`), all auto-fixable,
-  unless a comment is in the way.
-- **No masked catch, in Jumbo (breaking).** The new `Jumbo.ControlStructures.MaskedCatch` reports a type in a `catch`
-  that an earlier `catch` already catches, as `MaskedType`, not fixed: after `Throwable`, the same class twice, or a
-  subclass after one of PHP's own parent classes, alone or in a union. It replaces
-  `SlevomatCodingStandard.Exceptions.DeadCatch`, which only finds a `catch` after one for `Throwable`.
-- **No parentheses around a whole value, in Jumbo (breaking).** `Jumbo.PHP.RemoveUnnecessaryCode` also reports grouping
-  parentheses that hold a whole value, as `UnnecessaryParentheses`, and removes them: `$x = ($a + $b);`,
-  `return ($a);`, `foo(($a + 1))`, `$list[($i + 1)]`, `if (($a > $b))`, and `echo('x')`, and those around an array
-  key, a `match` arm's condition, or a `foreach` subject. It goes by where the parentheses are, never by precedence, so
-  those beside an operator, as in `($a + $b) * $c`, are left alone. So are those around a closure with attributes,
-  those with `and`, `or`, or `xor` straight inside, a split `case` condition's, and those of `exit()` and `die()`. It
-  replaces `SlevomatCodingStandard.ControlStructures.LanguageConstructWithParentheses`, which only checked the
-  parentheses after a keyword, and removed them from `die()`, against PER Coding Style 3.1.
-- **Language constructs with a better form, in Jumbo (breaking).** The new `Jumbo.PHP.LanguageConstructs` reports
-  `die` (`DieAlias`), `print` as a statement (`PrintStatement`), `isset()` calls joined by `&&`
-  (`ConsecutiveIssets`) and `unset()` statements in a row (`ConsecutiveUnsets`), and fixes them to `exit`, `echo`, one
-  `isset()` and one `unset()`.
-- **PHPUnit's dedicated assertions, in Jumbo (breaking).** The new `Jumbo.PhpUnit.RequireDedicatedAssertions` reports
+- **`while`, not `for` with only a condition (breaking).** The new `Jumbo.ControlStructures.SimplifyForLoop` reports a
+  `for` loop with only a condition, as `CanSimplify`, and `for (;;)`, as `Infinite`, and fixes them to `while ($a)` and
+  `while (true)`. It replaces `Generic.CodeAnalysis.ForLoopShouldBeWhileLoop`, which only warned.
+- **Code that does nothing (breaking).** The new `Jumbo.PHP.RemoveUnnecessaryCode` reports `$this?->` (`NullsafeThis`),
+  the `b` prefix on a string (`BinaryString`), braces around a block on its own (`UnnecessaryBraces`), `return;` at the
+  end of a function (`UnnecessaryReturn`), and a `(string)` or `->__toString()` around an argument of `echo`, `print` or
+  `<?=` (`UnnecessaryStringConversion`), all auto-fixable, unless a comment is in the way.
+- **No masked catch (breaking).** The new `Jumbo.ControlStructures.MaskedCatch` reports a type in a `catch` that an
+  earlier `catch` already catches, as `MaskedType`, not fixed: after `Throwable`, the same class twice, or a subclass
+  after one of PHP's own parent classes, alone or in a union. It replaces `SlevomatCodingStandard.Exceptions.DeadCatch`,
+  which only finds a `catch` after one for `Throwable`.
+- **No parentheses around a whole value (breaking).** `Jumbo.PHP.RemoveUnnecessaryCode` also reports grouping
+  parentheses that hold a whole value, as `UnnecessaryParentheses`, and removes them: `$x = ($a + $b);`, `return ($a);`,
+  `foo(($a + 1))`, `$list[($i + 1)]`, `if (($a > $b))`, and `echo('x')`, and those around an array key, a `match` arm's
+  condition, or a `foreach` subject. It goes by where the parentheses are, never by precedence, so those beside an
+  operator, as in `($a + $b) * $c`, are left alone. So are those around a closure with attributes, those with `and`,
+  `or`, or `xor` straight inside, a split `case` condition's, and those of `exit()` and `die()`. It replaces
+  `SlevomatCodingStandard.ControlStructures.LanguageConstructWithParentheses`, which only checked the parentheses after
+  a keyword, and removed them from `die()`, against PER Coding Style 3.1.
+- **Language constructs with a better form (breaking).** The new `Jumbo.PHP.LanguageConstructs` reports `die`
+  (`DieAlias`), `print` as a statement (`PrintStatement`), `isset()` calls joined by `&&` (`ConsecutiveIssets`) and
+  `unset()` statements in a row (`ConsecutiveUnsets`), and fixes them to `exit`, `echo`, one `isset()` and one
+  `unset()`.
+- **PHPUnit's dedicated assertions (breaking).** The new `Jumbo.PhpUnit.RequireDedicatedAssertions` reports
   `assertSame()` with `null`, `true` or `false`, as `InvalidAssert`, and `assertTrue()` or `assertFalse()` of a check
   with its own assertion, such as `is_int()` for `assertIsInt()` or `array_key_exists()` for `assertArrayHasKey()`, as
   `DedicatedAssertion`. Both are fixed. It checks any class that extends `PHPUnit\Framework\TestCase`.
-- **Function calls with a better form, in Jumbo (breaking).** The new `Jumbo.PHP.FunctionCalls` reports, each with its
-  own code, and fixes where the fix keeps what the code does: `intval()` and the like, for a cast (`CastFunction`),
-  `settype()` as a statement (`SetType`), a function's alias, such as `sizeof()` (`FunctionAlias`), `ini_set()` for a
-  setting with its own function, such as
-  `set_time_limit()` (`DedicatedIniFunction`), `strpos()` and similar comparisons for `str_contains()`,
-  `str_starts_with()` and `str_ends_with()` (`ModernStringFunction`), `$a[array_key_first($a)]` for `array_first($a)`,
-  when `php_version` is 8.5 or later (`ArrayFirstLast`), `strlen($a) === 0` for `$a === ''` (`StringLength`), and
-  simpler calls: `array_push()` with one value (`ArrayPush`), `implode()` without a separator (`ImplodeSeparator`),
-  `sprintf()` and `printf()` of a plain string (`UnnecessarySprintf` and `UnnecessaryPrintf`), `pow()` (`Pow`), and
-  `call_user_func()` (`CallUserFunc`). It warns about `t` in an `fopen()` mode (`FopenTextMode`).
-- **No blank line after any doc comment, in Jumbo (breaking).** The new `Jumbo.WhiteSpace.DocBlockSpacing` replaces
+- **Function calls with a better form (breaking).** The new `Jumbo.PHP.FunctionCalls` reports, each with its own code,
+  and fixes where the fix keeps what the code does: `intval()` and the like, for a cast (`CastFunction`), `settype()` as
+  a statement (`SetType`), a function's alias, such as `sizeof()` (`FunctionAlias`), `ini_set()` for a setting with its
+  own function, such as `set_time_limit()` (`DedicatedIniFunction`), `strpos()` and similar comparisons for
+  `str_contains()`, `str_starts_with()` and `str_ends_with()` (`ModernStringFunction`), `$a[array_key_first($a)]` for
+  `array_first($a)`, when `php_version` is 8.5 or later (`ArrayFirstLast`), `strlen($a) === 0` for `$a === ''`
+  (`StringLength`), and simpler calls: `array_push()` with one value (`ArrayPush`), `implode()` without a separator
+  (`ImplodeSeparator`), `sprintf()` and `printf()` of a plain string (`UnnecessarySprintf` and `UnnecessaryPrintf`),
+  `pow()` (`Pow`), and `call_user_func()` (`CallUserFunc`). It warns about `t` in an `fopen()` mode (`FopenTextMode`).
+- **No blank line after any doc comment (breaking).** The new `Jumbo.WhiteSpace.DocBlockSpacing` replaces
   `PhpCollective.WhiteSpace.DocBlockSpacing`, and also reports a blank line between a doc comment and a property, a
   constant, an enum or an enum case, as `InvalidSpacing`. Auto-fixable.
-- **PHPUnit test classes, in Jumbo (breaking).** The new `Jumbo.PhpUnit.TestClass` reports a PHPUnit annotation,
-  which PHPUnit 12 ignores, and fixes it to its attribute, or `@test` to a `test` prefix on the method's name, as
-  `Annotation` and `TestAnnotation`. It also reports `setUp()`, `tearDown()`, `setUpBeforeClass()` and
-  `tearDownAfterClass()` declared `public`, as `HookVisibility`, and fixes them to `protected`. Only a class that
-  extends `PHPUnit\Framework\TestCase` is checked.
-- **`#` comments, in Jumbo (breaking).** The new `Jumbo.Commenting.DisallowHashComments` reports a `#` comment as
-  `HashComment`, and fixes it to `//`. `#region` and `#endregion` are allowed; set its `exceptions` property to change
-  the list. PERCS31 is unchanged, as PER Coding Style 3.1 has no rule for comments.
-- **37 more extra rules in Jumbo (breaking).** Jumbo now includes:
+- **PHPUnit test classes (breaking).** The new `Jumbo.PhpUnit.TestClass` reports a PHPUnit annotation, which PHPUnit 12
+  ignores, and fixes it to its attribute, or `@test` to a `test` prefix on the method's name, as `Annotation` and
+  `TestAnnotation`. It also reports `setUp()`, `tearDown()`, `setUpBeforeClass()` and `tearDownAfterClass()` declared
+  `public`, as `HookVisibility`, and fixes them to `protected`. Only a class that extends `PHPUnit\Framework\TestCase`
+  is checked.
+- **`#` comments (breaking).** The new `Jumbo.Commenting.DisallowHashComments` reports a `#` comment as `HashComment`,
+  and fixes it to `//`. `#region` and `#endregion` are allowed; set its `exceptions` property to change the list.
+- **37 more extra rules (breaking).** Jumbo now includes:
   - Bugs and dead code: `Generic.Classes.DuplicateClassName` (a warning),
     `Generic.CodeAnalysis.UnconditionalIfStatement` (a warning), `Generic.CodeAnalysis.UselessOverridingMethod` (a
     warning), `Generic.VersionControl.GitMergeConflict`,
@@ -902,13 +869,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - **`Jumbo.Functions.RequireArrowFunction` checks an empty closure (breaking).** The warning for an empty closure that
   could be an arrow function moves there from `Jumbo.Formatting.EmptyBody`, so its code is now
-  `Jumbo.Functions.RequireArrowFunction.EmptyClosure`, and PERCS31 runs the sniff. Its check of a closure that only
-  returns is behind a new setting, `checkEmptyOnly`, which is on by default and off in Jumbo.
+  `Jumbo.Functions.RequireArrowFunction.EmptyClosure`. Its check of a closure that only returns is behind a new setting,
+  `checkEmptyOnly`, which is on by default and off in Jumbo.
 - **A converted closure beside an operator goes in parentheses.** `$a ?? function () {}` becomes
   `$a ?? (fn() => null)`, and a ternary's branches become `$c ? (fn() => 1) : (fn() => 2)`. A closure that only returns
   wasn't reported before an operator, and now is.
-- **A line that can be split is a warning in Jumbo, not an error (breaking).**
-  `Jumbo.Formatting.ExpressionFormat.TooLong`, `Jumbo.ControlStructures.HeaderLayout.ShouldBeMultiLine`, and
+- **A line that can be split is a warning, not an error (breaking).** `Jumbo.Formatting.ExpressionFormat.TooLong`,
+  `Jumbo.ControlStructures.HeaderLayout.ShouldBeMultiLine`, and
   `Jumbo.Functions.FunctionSignatureLayout.ShouldBeMultiLine` reported an expression, a header, or a signature over 120
   characters as an error, though PER says "There MUST NOT be a hard limit on line length". Each is now a warning, and
   `phpcbf` still splits the line.
@@ -922,10 +889,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `DisabledStrictTypes`, in place of `DeclareStrictTypesMissing` and `DeclareStrictTypesDisabled`. Change any
   `phpcs:ignore` comments or `<exclude>` rules that name the old sniff.
 - **One `strict_types` declaration in a file (breaking).** PHP accepts several in the declare statements that start a
-  file, and turns strict types on if any sets 1. In PERCS31 and Jumbo, `Jumbo.Files.DeclareStatement` now reports any
-  after the first: as `DuplicateStrictTypes`, with the first's value, or as `ConflictingStrictTypes`, with a different
-  one. The fix removes it, and for a conflict, sets the first to 1. From a statement with other directives, only the
-  directive is removed. Auto-fixable, unless a comment is inside its parentheses.
+  file, and turns strict types on if any sets 1. `Jumbo.Files.DeclareStatement` now reports any after the first: as
+  `DuplicateStrictTypes`, with the first's value, or as `ConflictingStrictTypes`, with a different one. The fix removes
+  it, and for a conflict, sets the first to 1. From a statement with other directives, only the directive is removed.
+  Auto-fixable, unless a comment is inside its parentheses.
 - **Moving `strict_types` to the first line keeps the rest of its statement.** In a file with markup,
   `Jumbo.Files.FileHeader`'s fix for `StrictTypesNotOnFirstLine` moved the whole statement, so
   `declare(ticks=1,strict_types=1);` took its `ticks` directive above any other. Only `strict_types` moves now, and
@@ -936,10 +903,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`DocBlock`'s `lineLength` is renamed `maxLineLength` (breaking).** Change any ruleset that sets it.
 - **Jumbo's ruleset no longer has the `lineLength` and `lineLengthPlusOne` XML entities**, or sets a line length on each
   sniff, as every default is 120.
-
-- **No white space before a semicolon, in PERCS31 too (breaking).** `Squiz.WhiteSpace.SemicolonSpacing` moves from
-  Jumbo to PERCS31, as no PER example has a space before a semicolon. So `$total = 0 ;` and `use Greeter ;` are
-  reported, and fixed. It also reports the space before the semicolon that ends an arrow function.
 
 - **The space after `global` is checked.** `Jumbo.WhiteSpace.LanguageConstructSpacing` requires a single space after
   it, with no line break, as after `return` or `echo`.
@@ -976,35 +939,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `NoSpaceBefore`.
 - **`Jumbo.Commenting.DisallowHashComments` matches region markers in any case.** `#Region` and `# region` are no
   longer turned into `//` comments, as `Jumbo.Commenting.Region` fixes them to `#region`.
-- **Class names in docblocks are imported, in Jumbo (breaking).**
-  `SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly` now has `searchAnnotations` on, so a fully qualified name
-  in a docblock, as in `@throws \App\Errors\NotFound`, is reported, and fixed to the short name with a `use` import.
-- **More than one space after `//`, in Jumbo.** `Squiz.Commenting.InlineComment.SpacingBefore` is no longer included,
-  so `//   - recount the items.`, for an indented list, passes.
+- **Class names in docblocks are imported (breaking).** `SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly` now
+  has `searchAnnotations` on, so a fully qualified name in a docblock, as in `@throws \App\Errors\NotFound`, is
+  reported, and fixed to the short name with a `use` import.
+- **More than one space after `//`.** `Squiz.Commenting.InlineComment.SpacingBefore` is no longer included, so `//   -
+  recount the items.`, for an indented list, passes.
 - **`Jumbo.NamingConventions.UpperCaseConstantName` merged into `ValidConstantName` (breaking).**
   `Jumbo.NamingConventions.ValidConstantName` now makes both checks: the case, with the old sniff's codes
   (`EnumConstantNotPascalCase` and `EnumConstantInvalidCase`, and `GlobalConstantNotUpperCase`) and its
   `checkGlobalConstants` property, and the underscores.
   Change any reference to `Jumbo.NamingConventions.UpperCaseConstantName`, in a ruleset or a `phpcs:ignore`, to
   `Jumbo.NamingConventions.ValidConstantName`.
-- **`key => value` pairs, in Jumbo (breaking).** `Jumbo.Formatting.ExpressionFormat` now lays out an array element or
-  a `match` arm with one condition as one expression, with the key and the value each on one line first: a value that
-  fits on a line of its own goes there, starting with `=>`. Otherwise `key =>` stays on the first line and the value is
-  split there, at its operators, as a call or array, or as a string. A key too long for its line is split, with `=>`
-  on a line of its own. A pair that fits on one line is joined, and a line break after `=>` is moved before it. A
-  `match` arm with several conditions is laid out the same way, its conditions one per line with a trailing comma when
-  too long for their line, so Jumbo excludes `Jumbo.ControlStructures.MatchArmWrapIndent`'s `ShouldBeSingleLine` and
-  `ArrowNotOnOwnLine`.
-- **Redundant doc tags, in Jumbo (breaking).** Jumbo now reports a `@param`, `@return` or `@var` that only repeats the
-  native type, with no description, and removes it: the `UselessAnnotation` codes of
-  `Jumbo.TypeHints.ParameterTypeHint`, `SlevomatCodingStandard.TypeHints.PropertyTypeHint` and
-  `SlevomatCodingStandard.TypeHints.ReturnTypeHint`, and the `UselessVarAnnotation` code of
-  `SlevomatCodingStandard.TypeHints.ClassConstantTypeHint`. A tag with a description, or a more specific type such as
-  `list<int>`, is kept.
-- **One-line doc comments, in Jumbo (breaking).** `SlevomatCodingStandard.Commenting.RequireOneLineDocComment` replaces
-  `SlevomatCodingStandard.Commenting.RequireOneLinePropertyDocComment`, so a doc comment with one tag and no
-  description goes on one line for every declaration and inline `@var`, not only for a property. Auto-fixable. A
-  `phpcs:ignore` for the old sniff's code needs the new one.
+- **`key => value` pairs (breaking).** `Jumbo.Formatting.ExpressionFormat` now lays out an array element or a `match`
+  arm with one condition as one expression, with the key and the value each on one line first: a value that fits on a
+  line of its own goes there, starting with `=>`. Otherwise `key =>` stays on the first line and the value is split
+  there, at its operators, as a call or array, or as a string. A key too long for its line is split, with `=>` on a line
+  of its own. A pair that fits on one line is joined, and a line break after `=>` is moved before it. A `match` arm with
+  several conditions is laid out the same way, its conditions one per line with a trailing comma when too long for their
+  line, so Jumbo excludes `Jumbo.ControlStructures.MatchArmWrapIndent`'s `ShouldBeSingleLine` and `ArrowNotOnOwnLine`.
+- **Redundant doc tags (breaking).** Jumbo now reports a `@param`, `@return` or `@var` that only repeats the native
+  type, with no description, and removes it: the `UselessAnnotation` codes of `Jumbo.TypeHints.ParameterTypeHint`,
+  `SlevomatCodingStandard.TypeHints.PropertyTypeHint` and `SlevomatCodingStandard.TypeHints.ReturnTypeHint`, and the
+  `UselessVarAnnotation` code of `SlevomatCodingStandard.TypeHints.ClassConstantTypeHint`. A tag with a description, or
+  a more specific type such as `list<int>`, is kept.
+- **One-line doc comments (breaking).** `SlevomatCodingStandard.Commenting.RequireOneLineDocComment` replaces
+  `SlevomatCodingStandard.Commenting.RequireOneLinePropertyDocComment`, so a doc comment with one tag and no description
+  goes on one line for every declaration and inline `@var`, not only for a property. Auto-fixable. A `phpcs:ignore` for
+  the old sniff's code needs the new one.
 - **`Jumbo.TypeHints.DeclareStrictTypes` no longer extends Slevomat's sniff (breaking).** It accepts `strict_types=1` in
   any declare statement at the top of the file, in any case, as in `declare(ticks=1);` then `declare(strict_types=1);`,
   and checks a template with only `<?=` tags. Its fix adds `declare(strict_types=1);` as a statement of its own, before
@@ -1013,42 +974,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   as `Jumbo.Files.FileHeader` and `Jumbo.Files.DeclareStatement` report the same problems. `strict_types=0` is now
   reported as `DeclareStrictTypesDisabled`.
 
-- **One constant per statement, for class constants only, in PERCS31 (breaking).** `const A = 1, B = 2;` at file
-  scope now passes in PERCS31, as section 4.3 is about classes. Jumbo still reports it. The check moves from
+- **One constant per statement, checked by `Jumbo.Classes.ConstantDeclaration` (breaking).** The check moves from
   `SlevomatCodingStandard.Classes.DisallowMultiConstantDefinition` in the ruleset into
   `Jumbo.Classes.ConstantDeclaration`, which calls it, so its code is now
-  `Jumbo.Classes.ConstantDeclaration.DisallowedMultiConstantDefinition`. A new property, `checkGlobalConstants`,
-  checks a global `const` too, for one constant per statement and one space after `const`. Jumbo turns it on, so
-  `const  A = 1;` at file scope is now reported in Jumbo. Auto-fixable, as before.
+  `Jumbo.Classes.ConstantDeclaration.DisallowedMultiConstantDefinition`. Its new property `checkGlobalConstants`, which
+  Jumbo turns on, checks a global `const` too, for one constant per statement and one space after `const`, so `const  A
+  = 1;` at file scope is now reported. Auto-fixable, as before.
 - **One space after an enum case's `case` keyword (breaking).** `case  Hearts`, and `case` then a line break, are now
   reported by `Jumbo.Classes.ConstantDeclaration`, as `SpaceAfterCase`. Auto-fixable.
-- **PERCS31 allows a blank line wherever PER Coding Style 3.1 doesn't forbid one.** Section 2.3 allows blank lines
-  "except where explicitly forbidden", so PERCS31 no longer reports these. Jumbo still reports each one.
+- **New codes for some blank lines.** Each of these is still reported, now as follows.
   - A blank line before the closing parenthesis of a parameter list, a closure's `use` list or an argument list. It has
     a new code, `BlankLineBeforeCloseBracket`, in `Jumbo.Functions.MultiLineFunctionDeclaration` and
-    `Jumbo.Functions.FunctionCallLayout`, which PERCS31 excludes and Jumbo turns on. One after the opening
-    parenthesis is still `BlankLine`, in both.
-  - A blank line in a trait's conflict block, the `{ ... }` after `use A, B`. `Jumbo.Classes.TraitUseLayout` now
-    reports a statement on the opening brace's line, as `StatementOnOpenBraceLine`, and a closing brace on a
-    statement's line, as `CloseBraceNotOnOwnLine`, and a blank line as `BlankLine`, which PERCS31 excludes and Jumbo
-    turns on. They replace `PSR12.Traits.UseDeclaration`'s `SpaceAfterOpeningBrace` and `SpaceBeforeClosingBrace`, so a
-    `phpcs:ignore` for those codes needs updating.
+    `Jumbo.Functions.FunctionCallLayout`. One after the opening parenthesis is still `BlankLine`, in both.
+  - A blank line in a trait's conflict block, the `{ ... }` after `use A, B`. `Jumbo.Classes.TraitUseLayout` now reports
+    a statement on the opening brace's line, as `StatementOnOpenBraceLine`, and a closing brace on a statement's line,
+    as `CloseBraceNotOnOwnLine`, and a blank line as `BlankLine`. They replace `PSR12.Traits.UseDeclaration`'s
+    `SpaceAfterOpeningBrace` and `SpaceBeforeClosingBrace`, so a `phpcs:ignore` for those codes needs updating.
   - A blank line after an anonymous class's opening brace, as section 8 gives it the closure rules.
     `Jumbo.Classes.ClassDeclaration` now reports a blank line after a named class's opening brace, as
     `BlankLineAfterOpenBrace`, and replaces `PSR12.Classes.OpeningBraceSpace`, so a `phpcs:ignore` for that code needs
     updating.
-  - A blank line before the closing parenthesis of a split control structure header, as in `if (`, a condition, a
-    blank line and `) {`. `Jumbo.ControlStructures.ControlStructureSpacing` reports it as
-    `BlankLineBeforeCloseParenthesis`, which PERCS31 excludes and Jumbo turns on, and a `)` on the last condition's
-    line as `CloseParenthesisNotOnOwnLine`. They replace the parent's `CloseParenthesisLine`, so a `phpcs:ignore` for
-    that code needs updating.
-  - A blank line after a `case` or `default` label. Code on a label's line is now reported as
-    `Jumbo.ControlStructures.SwitchDeclaration.StatementOnLabelLine` in PERCS31. Jumbo keeps `BodyOnNextLineCase` and
-    `BodyOnNextLineDefault`, which report both.
-  - A blank line between two trait `use` statements, and more than one after the last. Jumbo reports the first as
-    `Jumbo.Classes.TraitUseLayout.BlankLineBetweenUses`, which PERCS31 excludes, and the second with
-    `PhpCollective.WhiteSpace.EmptyLines`. They replace `SlevomatCodingStandard.Classes.TraitUseSpacing`, whose fix
-    deleted a comment at the end of the last `use` statement's line, so a `phpcs:ignore` that names it needs updating.
+  - A blank line before the closing parenthesis of a split control structure header, as in `if (`, a condition, a blank
+    line and `) {`. `Jumbo.ControlStructures.ControlStructureSpacing` reports it as `BlankLineBeforeCloseParenthesis`,
+    and a `)` on the last condition's line as `CloseParenthesisNotOnOwnLine`. They replace the parent's
+    `CloseParenthesisLine`, so a `phpcs:ignore` for that code needs updating.
+  - A blank line between two trait `use` statements, and more than one after the last. The first is reported as
+    `Jumbo.Classes.TraitUseLayout.BlankLineBetweenUses`, and the second by `PhpCollective.WhiteSpace.EmptyLines`. They
+    replace `SlevomatCodingStandard.Classes.TraitUseSpacing`, whose fix deleted a comment at the end of the last `use`
+    statement's line, so a `phpcs:ignore` that names it needs updating.
 - **A blank line between two items of a list (breaking).** PER Coding Style 3.1 allows blank lines "except where
   explicitly forbidden", so one between two items is now allowed in every list. These passed already in parameters,
   arrays and `match` arms. They now pass in a call's or an attribute's arguments, a closure's `use`
@@ -1058,33 +1011,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - `Jumbo.Functions.FunctionCallLayout.EmptyLine` is now `BlankLine`.
   - `Jumbo.Classes.ClassDeclaration.InterfaceSameLine` and `ExtendsInterfaceSameLine` are now
     `InterfaceNotOnOwnLine`, which no longer reports an interface after a blank line.
-- **Aligned `match` arms.** `Jumbo.WhiteSpace.ArrowSpacing` now requires at least one space each side of a `match`
-  arm's `=>`, not exactly one, so arms can be lined up, as an array's and a `yield`'s already could. PER Coding Style
-  3.1 shows too few arrows to rule that out, and allows several spaces around an operator for readability. Jumbo still
-  requires exactly one.
 - **A nested arrow function's `=>` (breaking).** `Jumbo.Operators.OperatorPlacement` now wants a wrapped `=>` indented
   once past the line with its own `fn`, so a nested arrow function's `=>` goes one level deeper than the outer one's. It
   had to be level with the outer `=>`. Auto-fixable.
-- **A comment's indent isn't checked in PERCS31.** PER Coding Style 3.1 has no rule for it, so
-  `Jumbo.WhiteSpace.ScopeIndent` now ignores comments and docblocks, as PSR-12 does. Jumbo still checks a comment on
-  its own line, but no longer a docblock's indent.
 - **A wrapped operator in grouping parentheses lines up with the group's first line (breaking).** In `$a && (` with `$b`
   and `|| $c` on the lines after it, `Jumbo.Operators.OperatorPlacement` wanted `|| $c` indented once past `$b`. Every
   line in grouping parentheses is now indented once past the line with the `(`, so `|| $c` lines up with `$b`, in a
-  condition or any other expression. Auto-fixable, in PERCS31 and Jumbo.
-- **A multi-catch's types may be split across lines (breaking).** `catch (` then `A` then `|B $e` then `) {` now passes
-  in PERCS31, as PER Coding Style 3.1 lets a union type be split before `|`. It was reported twice, with no fix.
-  `Jumbo.TypeHints.CompoundType` now checks the `|`, and `PhpCollective.WhiteSpace.CatchTypeSeparatorSpacing` is
-  no longer used, so `catch (A | B $e)` is reported as `Jumbo.TypeHints.CompoundType.SpaceAroundOperator`. A `|`
-  at the end of a line is now fixed.
-- **A leading underscore on a global constant is only reported in Jumbo.** PERCS31 no longer reports `const _FOO = 1;`
-  outside a class, as PER Coding Style 3.1's rule is about showing visibility, which a global constant doesn't have.
-  `Jumbo.NamingConventions.ValidConstantName` has a new `checkGlobalConstants` property, which Jumbo turns on.
+  condition or any other expression. Auto-fixable.
+- **A multi-catch's types may be split across lines (breaking).** `catch (` then `A` then `|B $e` then `) {` now passes,
+  as PER Coding Style 3.1 lets a union type be split before `|`. It was reported twice, with no fix.
+  `Jumbo.TypeHints.CompoundType` now checks the `|`, and `PhpCollective.WhiteSpace.CatchTypeSeparatorSpacing` is no
+  longer used, so `catch (A | B $e)` is reported as `Jumbo.TypeHints.CompoundType.SpaceAroundOperator`. A `|` at the end
+  of a line is now fixed.
+- **`checkGlobalConstants` on `Jumbo.NamingConventions.ValidConstantName`.** A new property, which Jumbo turns on, for
+  the checks of a global constant, such as a leading underscore in `const _FOO = 1;`.
 - **`Jumbo.PHP.TypeCast` (breaking).** PER Coding Style 3.1 requires the short form of a type keyword, and PHP 8.5
-  deprecates `(double)` and `(binary)` just as it does `(boolean)` and `(integer)`. Both standards now report all four
-  with this sniff's `InvalidCastUsed` code. It replaces `PSR12.Keywords.ShortFormTypeKeywords` in PERCS31, and
-  `SlevomatCodingStandard.PHP.TypeCast`, which it extends, in Jumbo, so update any `phpcs:ignore` comments or
-  `<exclude>` rules that name them. Auto-fixable.
+  deprecates `(double)` and `(binary)` just as it does `(boolean)` and `(integer)`. Jumbo now reports all four with this
+  sniff's `InvalidCastUsed` code. It replaces `PSR12.Keywords.ShortFormTypeKeywords` and
+  `SlevomatCodingStandard.PHP.TypeCast`, which it extends, so update any `phpcs:ignore` comments or `<exclude>` rules
+  that name them. Auto-fixable.
 - **A `(binary)` cast is fixed to `(string)`, not deleted.** `SlevomatCodingStandard.PHP.TypeCast`'s fix removed it, as
   that sniff says it has no effect. It's an alias of `(string)`, so `(binary) 5` is `'5'`, and removing it could change
   what the code does.
@@ -1096,11 +1041,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   heredoc's closing marker, and the spacing around a comma in an array or a `match` inside a call's parentheses, as in
   `foo([1,2])`. Auto-fixable.
 - **Renamed the standard from `OceanMoon` to the Jumbo Coding Standard, and the package from `oceanmoon/coding-standard`
-  to `mossy2100/phpcs-jumbo` (breaking).** The vendor name matches the author's GitHub and Packagist name. Use
-  `<rule ref="Jumbo"/>` in `phpcs.xml`. Sniff codes and class namespaces change to match, e.g.
+  to `mossy2100/phpcs-jumbo` (breaking).** The vendor name matches the author's GitHub and Packagist name. Use `<rule
+  ref="Jumbo"/>` in `phpcs.xml`. Sniff codes and class namespaces change to match, e.g.
   `OceanMoon.WhiteSpace.ScopeIndent` is now `Jumbo.WhiteSpace.ScopeIndent`, and `OceanMoon\Sniffs\...` is now
-  `Jumbo\Sniffs\...`, or `Jumbo\Sniffs\...` for a sniff only Jumbo uses. Update any `phpcs:ignore` comments or
-  `<exclude>` rules that name them.
+  `Jumbo\Sniffs\...`. Update any `phpcs:ignore` comments or `<exclude>` rules that name them.
 - **`Jumbo.Classes.ClassInstantiationParentheses` is now a warning, and safer.** Renamed from
   `OceanMoon.Classes.ClassInstantiationNoBrackets`. As PER Coding Style 3.1 says SHOULD, `(new Foo())->bar()` is now a
   warning, not an error, fixed to `new Foo()->bar()`. It now covers `::` as well as `->` and `?->`, and only reports
@@ -1166,10 +1110,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`Squiz.Commenting.InlineComment.TabBefore`, from Jumbo.** PHP_CodeSniffer turns tabs into spaces before the sniffs
   run, so the code only ever reported a tab after `//` with `--tab-width=0`. `Jumbo.PHP.DisallowInvisibleCharacters` and
   `Generic.WhiteSpace.DisallowTabIndent` report that tab either way.
-- **`SlevomatCodingStandard.Classes.EmptyLinesAroundClassBraces`, in Jumbo.** `Jumbo.Classes.ClassDeclaration`
-  reports the same blank lines inside a class's braces, `Jumbo.WhiteSpace.BlockBlankLines` now reports one after an
-  anonymous class's opening brace, and `PSR12.Classes.AnonClassDeclaration` already reported one before its closing
-  brace. Update any `phpcs:ignore` comments or `<exclude>` rules that name it.
+- **`SlevomatCodingStandard.Classes.EmptyLinesAroundClassBraces`.** `Jumbo.Classes.ClassDeclaration` reports the same
+  blank lines inside a class's braces, `Jumbo.WhiteSpace.BlockBlankLines` now reports one after an anonymous class's
+  opening brace, and `PSR12.Classes.AnonClassDeclaration` already reported one before its closing brace. Update any
+  `phpcs:ignore` comments or `<exclude>` rules that name it.
 
 - **`SlevomatCodingStandard.Commenting.DeprecatedAnnotationDeclaration`, from Jumbo.** A `@deprecated` tag no longer
   needs a description.
@@ -1203,10 +1147,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   from any ruleset that sets it.
 - **`SlevomatCodingStandard.Variables.UselessVariable` from Jumbo.** A variable that's assigned and then returned on the
   next line is no longer reported.
-- **`SlevomatCodingStandard.Arrays.MultiLineArrayEndBracketPlacement` from PERCS31.** It only looks at a nested array
-  that starts on its parent's first line, and `Jumbo.Arrays.MultiLineArrayLayout` and
-  `Squiz.Arrays.ArrayDeclaration.IndexNoNewline` now put every multi-line array's first value on a new line, so it had
-  nothing left to report.
+- **`SlevomatCodingStandard.Arrays.MultiLineArrayEndBracketPlacement`.** It only looks at a nested array that starts on
+  its parent's first line, and `Jumbo.Arrays.MultiLineArrayLayout` and `Squiz.Arrays.ArrayDeclaration.IndexNoNewline`
+  now put every multi-line array's first value on a new line, so it had nothing left to report.
 - **Four duplicate messages.** Each of these was reported twice. The second report is gone, so a `phpcs:ignore` for it
   can be removed:
   - `Jumbo.Classes.PropertyHooks.CommentAfterCloser`, as `Jumbo.Formatting.AfterClosingBrace` reports a comment
@@ -1217,7 +1160,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
     isn't on a new line.
   - `SlevomatCodingStandard.Classes.PropertyDeclaration.WhitespaceAfterNullabilitySymbol`, as
     `Jumbo.Functions.NullableTypeDeclaration` reports a space after a nullable type's `?`.
-- **Four Slevomat checks that PERCS31 already covers.** `SlevomatCodingStandard.Classes.TraitUseDeclaration`,
+- **Four Slevomat checks that PSR-12's sniffs already cover.** `SlevomatCodingStandard.Classes.TraitUseDeclaration`,
   `SlevomatCodingStandard.Namespaces.NamespaceSpacing`,
   `SlevomatCodingStandard.Namespaces.UseDoesNotStartWithBackslash`, and the before-first check of
   `SlevomatCodingStandard.Classes.TraitUseSpacing`. The same cases are reported by PSR-12's
@@ -1238,10 +1181,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`SlevomatCodingStandard.Functions.RequireArrowFunction` from Jumbo.** Its fix rewrote a closure in a constant
   expression, such as `const A = static function () { return 1; };`, as an arrow function, which PHP 8.5 doesn't allow
   there, so the result was a fatal error. A simple closure is no longer required to be an arrow function.
-- **`Universal.Operators.ConcatPosition` and `PSR12.ControlStructures.BooleanOperatorPlacement`, from PERCS31.**
-  `Jumbo.Operators.OperatorPlacement` now reports a `.`, and an `&&` or `||` in a condition, at the end of a line, as
-  it does every other operator, as `AtEndOfLine`. The PSR12 sniff's fix also split at every `&&` and `||` in a
-  condition, however deeply nested.
+- **`Universal.Operators.ConcatPosition` and `PSR12.ControlStructures.BooleanOperatorPlacement`.**
+  `Jumbo.Operators.OperatorPlacement` now reports a `.`, and an `&&` or `||` in a condition, at the end of a line, as it
+  does every other operator, as `AtEndOfLine`. The PSR12 sniff's fix also split at every `&&` and `||` in a condition,
+  however deeply nested.
 - **`SlevomatCodingStandard.ControlStructures.RequireSingleLineCondition` and `RequireMultiLineCondition`, from Jumbo.**
   `Jumbo.ControlStructures.HeaderLayout` joins and splits every control structure's header, and
   `Jumbo.Formatting.ExpressionFormat` splits a condition that's still too long. The Slevomat sniffs put each part of a
@@ -1265,44 +1208,43 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   rounded a tag's indent up to a whole level for every opening tag but the file's first, so code level with a first tag
   indented by one space passed, and the same code in a later block was reported. It now rounds for the first tag too, in
   both standards.
-- **Code after an opening tag indented by 1 to 3 spaces, in Jumbo.** `Jumbo.PHP.EmbeddedPhp` wanted it level with the
-  tag, `Jumbo.WhiteSpace.ScopeIndent` wanted it indented by 4, and phpcbf failed. `EmbeddedPhp` now puts the code at a
-  whole number of indents: the tag's indent rounded up, or with markup before the tag, the next whole indent past the
-  line's indent. So both give 4 after a tag, or a line of markup, indented by 1 to 3 spaces.
+- **Code after an opening tag indented by 1 to 3 spaces.** `Jumbo.PHP.EmbeddedPhp` wanted it level with the tag,
+  `Jumbo.WhiteSpace.ScopeIndent` wanted it indented by 4, and phpcbf failed. `EmbeddedPhp` now puts the code at a whole
+  number of indents: the tag's indent rounded up, or with markup before the tag, the next whole indent past the line's
+  indent. So both give 4 after a tag, or a line of markup, indented by 1 to 3 spaces.
 - **`assertSame(null, $a)` was only reported for a `$this->` call.** `Jumbo.PhpUnit.RequireDedicatedAssertions` now
   reports `InvalidAssert` for `self::` and `static::` calls too, as `DedicatedAssertion` already did. The value must be
   the whole first argument, where `assertSame(null ?? $a, $b)` was fixed to code PHP rejects. A call with a comment
   before its second argument is reported but not fixed. The sniff no longer extends
   `PhpCollective.Testing.AssertPrimitives`.
-- **A concatenation with a `match` over several lines was reported, and couldn't be fixed, in Jumbo.** For
-  `$a . '...' . match ($type) {`, with an arm on each line, `Jumbo.Formatting.ExpressionFormat` reported
-  `IncorrectStringFormat`, though nothing could be joined. Its fix wrote the `match` on one line, other sniffs split it
-  again, and `phpcbf` failed to finish. The same went for a closure or an anonymous class. A string expression with such
-  an operand is now left alone.
-- **Two blank lines after a header block broke the file, or couldn't be fixed, in Jumbo.** The fixes of
-  `Jumbo.Files.FileHeader` and `PhpCollective.WhiteSpace.EmptyLines` together removed every line break. After the
-  opening tag, that left `<?phpdeclare(strict_types=1);`, which PHP prints as text. After any other block, the two went
-  round until `phpcbf` failed, so a file's only import, when unused, was never removed either. `FileHeader` now removes
-  the blank lines after the first itself, in one pass.
-- **In a file with markup, every import was reported as unused, and deleted, in Jumbo.** With
-  `<?php declare(strict_types=1) ?>` on the first line, as PER requires for a file with markup, and the imports in the
-  next PHP block, `Jumbo.Namespaces.UnusedUses` reported each import, though it was used, and `phpcbf` removed it. The
-  Slevomat sniff it extends loses track of an import after a second `<?php` tag with no `namespace` before it. Such a
-  file is now skipped, so an unused import isn't reported there.
-- **An anonymous class with attributes was reported, and couldn't be fixed, in Jumbo.** For `$a = new`, then
-  `#[Attribute]` and `class {` on the next two lines, as PER requires, `Jumbo.Formatting.RequireSingleLineStatement`
-  reported `ShouldBeSingleLine`. Its fix joined the lines, `Jumbo.Attributes.AttributeLayout` split them again, and
-  `phpcbf` failed to finish, for a wrongly laid out one too. The lines from `new` to `class` are now left to
-  `AttributeLayout`, and only the lines before `new` are joined.
+- **A concatenation with a `match` over several lines was reported, and couldn't be fixed.** For `$a . '...' . match
+  ($type) {`, with an arm on each line, `Jumbo.Formatting.ExpressionFormat` reported `IncorrectStringFormat`, though
+  nothing could be joined. Its fix wrote the `match` on one line, other sniffs split it again, and `phpcbf` failed to
+  finish. The same went for a closure or an anonymous class. A string expression with such an operand is now left alone.
+- **Two blank lines after a header block broke the file, or couldn't be fixed.** The fixes of `Jumbo.Files.FileHeader`
+  and `PhpCollective.WhiteSpace.EmptyLines` together removed every line break. After the opening tag, that left
+  `<?phpdeclare(strict_types=1);`, which PHP prints as text. After any other block, the two went round until `phpcbf`
+  failed, so a file's only import, when unused, was never removed either. `FileHeader` now removes the blank lines after
+  the first itself, in one pass.
+- **In a file with markup, every import was reported as unused, and deleted.** With `<?php declare(strict_types=1) ?>`
+  on the first line, as PER requires for a file with markup, and the imports in the next PHP block,
+  `Jumbo.Namespaces.UnusedUses` reported each import, though it was used, and `phpcbf` removed it. The Slevomat sniff it
+  extends loses track of an import after a second `<?php` tag with no `namespace` before it. Such a file is now skipped,
+  so an unused import isn't reported there.
+- **An anonymous class with attributes was reported, and couldn't be fixed.** For `$a = new`, then `#[Attribute]` and
+  `class {` on the next two lines, as PER requires, `Jumbo.Formatting.RequireSingleLineStatement` reported
+  `ShouldBeSingleLine`. Its fix joined the lines, `Jumbo.Attributes.AttributeLayout` split them again, and `phpcbf`
+  failed to finish, for a wrongly laid out one too. The lines from `new` to `class` are now left to `AttributeLayout`,
+  and only the lines before `new` are joined.
 - **An attribute with a split argument list crashed `phpcs`.** For an attribute on a class, interface, trait, or enum,
   with its arguments over several lines and one of them too long for its line, `Jumbo.Formatting.ExpressionFormat` read
   on past the attribute to the end of the file, and `phpcs` reported `Internal.Exception`. An expression inside an
   attribute now ends at its comma, or at the attribute's `]`. In Jumbo, a string too long for its line is now split
   there, as it is in a call.
-- **A blank line after a comment on the opening brace's line passed, in Jumbo.** After `get { // Why.`, or the same on
-  a hook list or a block `declare`, `Jumbo.WhiteSpace.BlockBlankLines` didn't report a blank line, though it reported
-  one straight after the brace. It now takes a comment that ends the brace's line as part of that line. The fix removes
-  the blank line, and keeps the comment.
+- **A blank line after a comment on the opening brace's line passed.** After `get { // Why.`, or the same on a hook list
+  or a block `declare`, `Jumbo.WhiteSpace.BlockBlankLines` didn't report a blank line, though it reported one straight
+  after the brace. It now takes a comment that ends the brace's line as part of that line. The fix removes the blank
+  line, and keeps the comment.
 - **A comment after `case` gave a badly laid out fix.** For `case // Why.` with the condition on the next line,
   `Jumbo.ControlStructures.SwitchDeclaration` added parentheses after the comment, and `Jumbo.WhiteSpace.ScopeIndent`
   indented the body twice. `MultiLineConditionParentheses` now has no fix when a comment is between `case` and the
@@ -1318,12 +1260,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   one. The line break is still reported, as `SpacingAfterCase` or `SpaceBeforeColonCase`, and fixed to `case 0:`. The
   sniff has a new `maxLineLength` setting, default 120, for the fit.
 - **A blank line after a call's `(` was reported twice.** `Jumbo.Functions.FunctionCallLayout` reported it as
-  `BlankLine`, and the first argument after it as `FirstArgumentPosition`. PERCS31 and Jumbo now exclude
-  `FirstArgumentPosition`, so it's reported once, as a blank line after a declaration's `(` is.
+  `BlankLine`, and the first argument after it as `FirstArgumentPosition`. Jumbo now excludes `FirstArgumentPosition`,
+  so it's reported once, as a blank line after a declaration's `(` is.
 - **`Jumbo.Formatting.ExpressionFormat` broke before `=` when the value still didn't fit.** `$a = '...';` with a string
   too long for any line was reported as `TooLong`, and the fix moved `= '...';` to the next line, which was still too
-  long. It's now left as written in PERCS31, with only `Jumbo.Files.LineLength` reporting it, as `return '...';`
-  already was. Jumbo still splits the string.
+  long. The fix no longer moves it, and Jumbo splits the string instead.
 - **The header after `<?php declare(strict_types=1) ?>` wasn't checked (breaking).** In a file with markup that starts
   with the first-line declaration, the rest of the header is in the next PHP block, and `Jumbo.Files.FileHeader` only
   checked it for imports after code. It now checks that block's order and blank lines as a PHP file's, so a `declare`
@@ -1362,17 +1303,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`ConsistentIndent` no longer reports a line starting with `)` after a closure's `}`**, as in a closure in
   parentheses as an array value.
 
-- **A partly keyed array was reported twice, in Jumbo.** `SlevomatCodingStandard.Arrays.DisallowPartiallyKeyed`
-  and `Squiz.Arrays.ArrayDeclaration`'s `KeySpecified` or `NoKeySpecified` both reported a multi-line array that
-  mixes keyed and unkeyed values. The Squiz codes are excluded again, as in PERCS31, as they only check a multi-line
-  array.
-- **A space after `array` in `array ()` was reported twice.** `Squiz.Arrays.ArrayDeclaration.SpaceAfterKeyword`
-  reported the same `array` keyword as `Generic.Arrays.DisallowLongArraySyntax`, which reports every long array. The
-  Squiz code is now excluded, in PERCS31 and so in Jumbo.
-- **Sorting a multi-catch with no variable broke it, in Jumbo.** `Jumbo.TypeHints.CompoundType` took the catch's
-  closing parenthesis for part of its types, so with `sortTypes` on, `catch (B|A) {` became `catch (A)|B {`, which PHP
-  rejects. phpcbf could then crash in `Jumbo.Formatting.ExpressionFormat`, as when Slevomat's
-  `RequireNonCapturingCatch` had removed the variable first. The types now end at the parenthesis.
+- **A partly keyed array was reported twice.** `SlevomatCodingStandard.Arrays.DisallowPartiallyKeyed` and
+  `Squiz.Arrays.ArrayDeclaration`'s `KeySpecified` or `NoKeySpecified` both reported a multi-line array that mixes keyed
+  and unkeyed values. The Squiz codes are excluded again, as they only check a multi-line array.
+- **A space after `array` in `array ()` was reported twice.** `Squiz.Arrays.ArrayDeclaration.SpaceAfterKeyword` reported
+  the same `array` keyword as `Generic.Arrays.DisallowLongArraySyntax`, which reports every long array. The Squiz code
+  is now excluded.
+- **Sorting a multi-catch with no variable broke it.** `Jumbo.TypeHints.CompoundType` took the catch's closing
+  parenthesis for part of its types, so with `sortTypes` on, `catch (B|A) {` became `catch (A)|B {`, which PHP rejects.
+  phpcbf could then crash in `Jumbo.Formatting.ExpressionFormat`, as when Slevomat's `RequireNonCapturingCatch` had
+  removed the variable first. The types now end at the parenthesis.
 - **A line break between a `catch`'s type and its variable passed.** `Jumbo.ControlStructures.CatchVariableSpacing`
   now reports it, as it reports two spaces, and fixes it to one space. A split multi-catch keeps its line breaks before
   each `|`, with the variable on the last type's line.
@@ -1397,7 +1337,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `Jumbo.Operators.OperatorSpacing` and `Jumbo.Formatting.ExpressionFormat` fixed `$a |> f(...)` to `$a | > f(...)`,
   which PHP 8.5 rejects. On PHP 8.4, OperatorSpacing now leaves the two alone, and ExpressionFormat skips an expression
   with one. The pipe operator is still only checked when PHP_CodeSniffer runs on PHP 8.5.
-- **A nullsafe fix made a closure, which PHP rejects, in Jumbo.**
+- **A nullsafe fix made a closure, which PHP rejects.**
   `SlevomatCodingStandard.ControlStructures.RequireNullSafeObjectOperator` fixed `$a !== null ? $a->b(...) : null` to
   `$a?->b(...)`, and the same with a partial function application, `$a->b(?)`. It's replaced by
   `Jumbo.ControlStructures.RequireNullSafeObjectOperator`, which skips a method call that makes a closure. Update any
@@ -1407,28 +1347,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   fix the file. A docblock directly before `const`, past any attributes, is now the constant's. So is one before a
   variable, and a docblock with only a tool's annotations, such as PHPStan's or Psalm's, now goes with the line after
   it, as a comment does. The fix no longer puts a blank line between such a docblock and its statement.
-- **A closure in a constant expression became an arrow function, which PHP rejects, in Jumbo.** PHP 8.5 allows a
-  closure in a constant's value, a property's or parameter's default, an attribute's argument, or a static variable's
-  value, but not an arrow function. `Jumbo.Functions.RequireArrowFunction` now leaves a closure there alone.
-- **An import used only as a typed constant's type was removed, in Jumbo.** `Jumbo.Namespaces.UnusedUses` reported the
-  `use` for `Handler` in `public const ?Handler NONE = null;` as unused, and its fix broke the constant. Fixed in
+- **A closure in a constant expression became an arrow function, which PHP rejects.** PHP 8.5 allows a closure in a
+  constant's value, a property's or parameter's default, an attribute's argument, or a static variable's value, but not
+  an arrow function. `Jumbo.Functions.RequireArrowFunction` now leaves a closure there alone.
+- **An import used only as a typed constant's type was removed.** `Jumbo.Namespaces.UnusedUses` reported the `use` for
+  `Handler` in `public const ?Handler NONE = null;` as unused, and its fix broke the constant. Fixed in
   `slevomat/coding-standard` 8.32.0, which is now the minimum version.
-- **A line break before a closure, `match` or anonymous class wasn't joined, in Jumbo.**
+- **A line break before a closure, `match` or anonymous class wasn't joined.**
   `Jumbo.Formatting.RequireSingleLineStatement` left `return` then `function () {` on the next line as it was, though
   `return function () {` fits. The body's head now joins the line before it, unless the head is split itself, as a
   signature can be, which its own sniff joins first.
-- **A closure converted to an arrow function changed its meaning, in Jumbo.**
+- **A closure converted to an arrow function changed its meaning.**
   `SlevomatCodingStandard.Functions.RequireArrowFunction` converted any closure that only returns, so `function () {
   return 1; } ?? null` became `fn() => 1 ?? null`, a closure using an outer variable it didn't see started capturing it,
   and a bare `return;` became `fn() =>`, which PHP rejects. It's replaced by `Jumbo.Functions.RequireArrowFunction`,
   which only converts a closure where that keeps its meaning, and reports one with a comment the fix would remove
   without fixing it.
-- **Strings split because of what followed them, in Jumbo.** `Jumbo.Formatting.ExpressionFormat` counted everything
-  after a string or expression on its line as text it had to fit, so on a long line it split a short array key, or a
-  string with a comment after it, and phpcbf then failed to fix the file. Now only its own text, and punctuation
-  straight after it such as `,` or `;`, count.
-- **An empty PHP tag on one line, in Jumbo.** `Jumbo.PHP.EmbeddedPhp` now reports `<?php ?>` on one line in a
-  file with markup, as `Empty`, as it already did for an empty block over several lines. Auto-fixable, by removing it.
+- **Strings split because of what followed them.** `Jumbo.Formatting.ExpressionFormat` counted everything after a string
+  or expression on its line as text it had to fit, so on a long line it split a short array key, or a string with a
+  comment after it, and phpcbf then failed to fix the file. Now only its own text, and punctuation straight after it
+  such as `,` or `;`, count.
+- **An empty PHP tag on one line.** `Jumbo.PHP.EmbeddedPhp` now reports `<?php ?>` on one line in a file with markup, as
+  `Empty`, as it already did for an empty block over several lines. Auto-fixable, by removing it.
 - **A comment in `<?php declare(strict_types=1) ?>`.** `Jumbo.Files.FileHeader` reported
   `<?php /* Why. */ declare(strict_types=1) ?>` on the first line of a file with markup as not on the first line.
 - **`strict_types` after another declare statement, in a file with markup (breaking).** `Jumbo.Files.FileHeader` only
@@ -1458,10 +1398,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   every switch gets every check, and a fall-through into a case that starts with a block is handled too. Two of the
   original's codes are renamed for clarity: `WrongOpener`, for a body wrapped in braces, is now `CaseBodyInBraces`, and
   `WrongOpenercase` and `WrongOpenerdefault`, for a label that ends in `;` instead of `:`, are now `MissingColon`.
-- **Problems reported twice in PERCS31.** The space after `function` and before a declaration's `(`, and the layout
-  of an anonymous class's argument list, each got a second message, from `Squiz.Functions.FunctionDeclaration` and
-  `PSR12.Classes.AnonClassDeclaration`. Those codes are now excluded, as PERCS31's own sniffs report the same problems.
-  So are these, each of which another sniff reports. Update any `phpcs:ignore` comments or `<exclude>` rules that name
+- **Problems reported twice.** The space after `function` and before a declaration's `(`, and the layout of an anonymous
+  class's argument list, each got a second message, from `Squiz.Functions.FunctionDeclaration` and
+  `PSR12.Classes.AnonClassDeclaration`. Those codes are now excluded, as Jumbo's own sniffs report the same problems. So
+  are these, each of which another sniff reports. Update any `phpcs:ignore` comments or `<exclude>` rules that name
   them:
   - The space after a modifier: `SlevomatCodingStandard.Classes.PropertyDeclaration`'s `MultipleSpacesBeforeTypeHint`,
     `NoSpaceBeforeNullabilitySymbol` and `MultipleSpacesBeforeNullabilitySymbol`,
@@ -1543,10 +1483,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `string $name = 'a'` then `. 'b',` was reported whichever way the second line was indented, and `phpcbf` failed on
   it. It's now indented once past its parameter, as any wrapped operator is. A parameter's own indent is still
   checked, with the code `Jumbo.Functions.MultiLineFunctionDeclaration.ParameterIndent`, which replaces `Indent`.
-- **`require (...)` and `include (...)` aren't read as calls (breaking).** `Jumbo.Functions.FunctionCallLayout`
-  reported the space in `include ($a ? 'x' : 'y') . '.php';`, and the fix removed it. They're language constructs, and
-  PER has no rule for them, so PERCS31 no longer checks them. Jumbo still requires `require $file;`, with no
-  parentheses and one space, through its own sniffs.
+- **`require (...)` and `include (...)` aren't read as calls (breaking).** `Jumbo.Functions.FunctionCallLayout` reported
+  the space in `include ($a ? 'x' : 'y') . '.php';`, and the fix removed it. They're language constructs, and Jumbo
+  still requires `require $file;`, with no parentheses and one space, through its own sniffs.
 - **A call on one line beside a split chain is left alone.** `Jumbo.Formatting.MethodChaining` took every `->` in a
   statement as one chain, so in `$a->isValid()` then `&& $b` then `->check()`, it reported `->isValid()` as the first
   method of a split chain, and the fix moved it. A chain now ends at an operator, a comma or an enclosing bracket.
@@ -1662,9 +1601,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   from the tag, so one indented too little is reported too.
 - **A `set` hook's parameter type.** `set(int|string $value)` and `set(A&B $value)` were reported as missing the spaces
   that PER Coding Style 3.1 forbids, and `phpcbf` added them. They now pass, and `set(int | string $value)` is reported
-  and fixed by `Jumbo.TypeHints.CompoundType`. A split type there is checked as it is elsewhere.
-  `set(?int $value)` no longer stops the file being checked, in either standard, and `set(? int $value)` is reported and
-  fixed. This adds `Jumbo.Functions.NullableTypeDeclaration`, in place of PSR-12's sniff, and in Jumbo,
+  and fixed by `Jumbo.TypeHints.CompoundType`. A split type there is checked as it is elsewhere. `set(?int $value)` no
+  longer stops the file being checked, and `set(? int $value)` is reported and fixed. This adds
+  `Jumbo.Functions.NullableTypeDeclaration`, in place of PSR-12's sniff, and
   `Jumbo.ControlStructures.RequireShortTernaryOperator`, in place of Slevomat's, so update any `phpcs:ignore` comments
   or `<exclude>` rules that name the old codes.
 - **`SlevomatCodingStandard.Classes.DisallowMultiConstantDefinition` replaces our fork (breaking).** Slevomat 8.31.3

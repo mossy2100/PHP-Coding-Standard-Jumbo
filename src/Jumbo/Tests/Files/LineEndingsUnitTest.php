@@ -50,7 +50,7 @@ class LineEndingsUnitTest extends AbstractSniffTestCase
      */
     protected function getWarningList(string $testFile = ''): array
     {
-        // PHP_CodeSniffer's own warning that the file has mixed line endings, which the PERCS31 ruleset turns off.
+        // PHP_CodeSniffer's own warning that the file has mixed line endings, which the Jumbo ruleset turns off.
         return in_array($testFile, ['LineEndingsUnitTest.2.inc', 'LineEndingsUnitTest.5.inc'], true) ? [1 => 1] : [];
     }
 }

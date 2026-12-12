@@ -15,8 +15,8 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  *
  * PER Coding Style 3.1 only rules these blank lines out for a class (4.1) and a control structure (5), and the end of a
  * function's body (4.4, 7). It has no rule for a block declare or a property hook, and section 8 gives an anonymous
- * class the closure rules, which have none for these lines, so PERCS31 allows them, as section 2.3 allows a blank line
- * wherever nothing forbids one. This is an extra rule, so that every block in braces starts and ends the same way. A
+ * class the closure rules, which have none for these lines, and section 2.3 allows a blank line wherever nothing
+ * forbids one. So this is an extra rule, so that every block in braces starts and ends the same way. A
  * blank line between two statements, or between two hooks, isn't reported. A comment that ends the opening brace's line
  * is part of that line, so a blank line after it is reported. PSR12.Classes.AnonClassDeclaration already reports a
  * blank line before an anonymous class's closing brace, as CloseBraceAfterBody.

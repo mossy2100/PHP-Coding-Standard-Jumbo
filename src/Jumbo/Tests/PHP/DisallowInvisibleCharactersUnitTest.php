@@ -41,7 +41,7 @@ class DisallowInvisibleCharactersUnitTest extends AbstractSniffTestCase
      */
     protected function getWarningList(string $testFile = ''): array
     {
-        // PHP_CodeSniffer's own warning that the file has mixed line endings, which the PERCS31 ruleset turns off.
+        // PHP_CodeSniffer's own warning that the file has mixed line endings, which the Jumbo ruleset turns off.
         return $testFile === 'DisallowInvisibleCharactersUnitTest.3.inc' ? [1 => 1] : [];
     }
 }

@@ -18,7 +18,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * 4.5, has a rule for it: "When using the reference operator `&` before an argument, there MUST NOT be a space after
  * it."
  *
- * PERCS31 reads that as the rule for the operator, wherever it's used: a parameter, a closure's `use` list, an
+ * Jumbo reads that as the rule for the operator, wherever it's used: a parameter, a closure's `use` list, an
  * assignment, a `foreach`, an array, a function that returns by reference and a by-reference hook, e.g. `&get`.
  *
  * Section 6 leaves the other five undefined, so they're off unless a standard turns them on, as Jumbo does.

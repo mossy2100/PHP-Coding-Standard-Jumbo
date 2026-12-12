@@ -1147,8 +1147,8 @@ class ExpressionFormatSniff implements Sniff
      * Check whether a call that doesn't fit on its line hugs its argument, rather than being chopped down.
      *
      * PER Coding Style 3.1, section 4.7, says "a single argument being split across multiple lines (as might be the
-     * case with a closure or array) does not constitute splitting the argument list itself". PERCS31 only allows it for
-     * a call's only argument, when that's too long even on a line of its own, and is one of these:
+     * case with a closure or array) does not constitute splitting the argument list itself". Jumbo only allows it for a
+     * call's only argument, when that's too long even on a line of its own, and is one of these:
      *
      * - An array, a call, or a `match`.
      * - An operator expression, ternary or chain, wrapped as it would be anywhere else.

@@ -9,8 +9,8 @@ use PHP_CodeSniffer\Tests\Standards\AbstractSniffTestCase;
 /**
  * Unit tests for Jumbo.Classes.AnonClassLayout sniff.
  *
- * The fixture turns off the parent's BraceOnNewLine code on its first line, as the PERCS31 ruleset excludes it, and
- * unit tests ignore a ruleset's excludes.
+ * The fixture turns off the parent's BraceOnNewLine code on its first line, as the Jumbo ruleset excludes it, and unit
+ * tests ignore a ruleset's excludes.
  */
 class AnonClassLayoutUnitTest extends AbstractSniffTestCase
 {

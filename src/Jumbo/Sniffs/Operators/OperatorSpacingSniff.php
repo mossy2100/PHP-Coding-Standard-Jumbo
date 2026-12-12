@@ -25,9 +25,9 @@ use PHPCSUtils\Utils\Parentheses;
  * 8.5, so this sniff registers it when it's defined. On PHP 8.4, which reads `|>` as `|` and `>`, it leaves the two
  * alone, so a fix doesn't split the operator.
  *
- * The PERCS31 ruleset excludes the parent's `SpacingBefore` and `SpacingAfter` codes, and their `Amp` versions, which
- * report more than one space, so only a missing space is reported. A standard that wants exactly one space, as Jumbo
- * does, turns them back on.
+ * The parent's `SpacingBefore` and `SpacingAfter` codes, and their `Amp` versions, report more than one space, where
+ * PER only requires at least one. Exactly one space is an extra rule, which the Jumbo ruleset keeps by using those
+ * codes. Without them, only a missing space is reported.
  *
  * The `|` in a multi-catch, e.g. `catch (A|B $e)`, is a union type, not an operator, so it's skipped. Section 2.5 says
  * the union symbol MUST NOT have a space either side, which Jumbo.TypeHints.CompoundType checks.
@@ -48,9 +48,9 @@ use PHPCSUtils\Utils\Parentheses;
  * missing space before it. This sniff skips one that OperatorHelper::isUnary() finds is unary.
  *
  * The parent skips a parameter's default value, as Squiz.Functions.FunctionDeclarationArgumentSpacing requires exactly
- * one space there. Its `=` is a binary operator, so section 6.2 applies: the PERCS31 ruleset excludes that sniff's
- * codes, and this sniff checks it, unless checkDefaultValues is off. A standard that wants exactly one space, as Jumbo
- * does, turns those codes back on and this property off.
+ * one space there. Its `=` is a binary operator, so section 6.2 applies, and this sniff checks it, unless
+ * checkDefaultValues is off. The Jumbo ruleset, which wants exactly one space there too, an extra rule, turns the
+ * property off and leaves the default value to that sniff.
  *
  * A short ternary must be written `?:`, with nothing between the `?` and `:`. Section 6.3 says it follows the rules for
  * other binary operators, and its examples write it as one. A space, line break, or comment between them, as in

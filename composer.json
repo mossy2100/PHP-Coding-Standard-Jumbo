@@ -1,6 +1,6 @@
 {
     "name": "mossy2100/phpcs-jumbo",
-    "description": "The Jumbo Coding Standard for PHP_CodeSniffer: a PERCS31 ruleset for PER Coding Style 3.1, and a Jumbo ruleset that adds lowerCamelCase naming and modern PHP 8.4+ rules.",
+    "description": "The Jumbo Coding Standard for PHP_CodeSniffer: PER Coding Style 3.1, plus extra rules for lowerCamelCase naming and modern PHP 8.4+ code.",
     "type": "phpcodesniffer-standard",
     "license": "MIT",
     "keywords": [

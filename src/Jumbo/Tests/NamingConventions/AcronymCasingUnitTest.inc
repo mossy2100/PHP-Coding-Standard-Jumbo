@@ -186,15 +186,15 @@ use Foo\One as OneID, Foo\Two as URLPath;
 
 // === EXCLUSIONS ===
 
-// phpcs:set Jumbo.NamingConventions.AcronymCasing excludedNames PERCS31,LegacyID,$otherID
-namespace Jumbo\Sniffs\Arrays;
+// phpcs:set Jumbo.NamingConventions.AcronymCasing excludedNames PSR12,LegacyID,$otherID
+namespace PSR12\Sniffs\Arrays;
 
 function LegacyID(): void {}
 
 $otherID = 1;
 
 // A part of a namespace that isn't excluded, and a name that only nearly matches.
-namespace PERCS31\HTTP;
+namespace PSR12\HTTP;
 
 function OtherLegacyID(): void {}
 

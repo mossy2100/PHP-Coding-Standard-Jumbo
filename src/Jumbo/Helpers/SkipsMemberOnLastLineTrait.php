@@ -12,7 +12,7 @@ use SlevomatCodingStandard\Helpers\TokenHelper;
  *
  * AbstractPropertyConstantAndEnumCaseSpacing assumes there's a line after every member. So `public int $a = 1; }` on a
  * file's last line is a PHP fatal error, not a PHP_CodeSniffer error, and it loses the report for every file in the
- * run. PERCS31 reports that closing brace anyway, and phpcbf fixes it. Only the token is skipped, as `final`,
+ * run. Jumbo reports that closing brace anyway, and phpcbf fixes it. Only the token is skipped, as `final`,
  * `readonly` and `abstract` are property modifiers too, so a class with one whose closing brace is on the last line
  * looks like such a member.
  *

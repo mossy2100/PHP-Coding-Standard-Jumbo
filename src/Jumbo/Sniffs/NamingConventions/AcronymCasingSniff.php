@@ -33,7 +33,7 @@ use PHPCSUtils\Utils\TextStrings;
  * - A class where it's used, such as `new HTTPClient()`, for the same reason.
  *
  * Set excludedNames to allow whole names, as a comma-separated list. Each part of a namespace is checked as a name of
- * its own, so excluding `PERCS31` allows `Jumbo\Sniffs`.
+ * its own, so excluding `PSR12` allows `PSR12\Sniffs`.
  *
  * The warning isn't fixable, as references to the name elsewhere wouldn't change.
  */
@@ -45,7 +45,7 @@ class AcronymCasingSniff implements Sniff
     public const string CODE_ACRONYM_NOT_LIKE_WORD = 'AcronymNotLikeWord';
 
     /**
-     * Names to allow, as a comma-separated list, e.g. `PERCS31,legacyID`. Matching is case-sensitive, and a variable's
+     * Names to allow, as a comma-separated list, e.g. `PSR12,legacyID`. Matching is case-sensitive, and a variable's
      * `$` is optional. It's null if a `phpcs:set` comment clears it.
      */
     public ?string $excludedNames = '';

@@ -8,11 +8,8 @@
     failOnWarning="true"
 >
     <testsuites>
-        <testsuite name="Sniff Tests">
+        <testsuite name="Jumbo Tests">
             <directory suffix="UnitTest.php">src/Jumbo/Tests</directory>
-        </testsuite>
-        <testsuite name="PERCS31 Ruleset Tests">
-            <directory suffix="UnitTest.php">src/PERCS31/Tests</directory>
         </testsuite>
     </testsuites>
 </phpunit>

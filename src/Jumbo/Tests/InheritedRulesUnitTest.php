@@ -2,16 +2,15 @@
 
 declare(strict_types=1);
 
-namespace PERCS31\Tests;
+namespace Jumbo\Tests;
 
-use Jumbo\Tests\RunsToolsTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests that each inherited sniff the PERCS31 ruleset references reports a violation, with the type the ruleset gives
- * it.
+ * Tests that each sniff from another standard that the Jumbo ruleset references for a PER rule reports a violation,
+ * with the type the ruleset gives it.
  *
  * The per-sniff tests only cover the custom sniffs, and the spec examples only show that valid code passes. So without
  * these, nothing fails if an inherited sniff, one of its properties or its type is removed from the ruleset. Each row
@@ -355,7 +354,7 @@ class InheritedRulesUnitTest extends TestCase
         }
 
         $sources = array_map(static fn(array $rule): string => $rule[0], self::RULES);
-        self::$reports = $this->collectReports('PERCS31', $sources);
+        self::$reports = $this->collectReports('Jumbo', $sources);
 
         return self::$reports;
     }

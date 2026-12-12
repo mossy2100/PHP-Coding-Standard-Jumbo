@@ -2,20 +2,29 @@
 
 declare(strict_types=1);
 
-namespace PERCS31\Tests;
+namespace Jumbo\Tests;
 
-use Jumbo\Tests\RunsToolsTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests of phpcbf with the full PERCS31 ruleset: that the sniffs' fixes work together, giving valid code, without two
+ * Tests of phpcbf with the full Jumbo ruleset: that the sniffs' fixes work together, giving valid code, without two
  * fixers undoing each other's changes or looping.
  */
 #[CoversNothing]
 class RulesetFixerUnitTest extends TestCase
 {
     use RunsToolsTrait;
+
+    /**
+     * The extra rules that every class snippet here would break, and have nothing to do with these tests.
+     */
+    private const string EXCLUDE_CLASS_RULES = '--exclude=Jumbo.Commenting.RequireDocBlock,Squiz.Classes.ClassFileName';
+
+    /**
+     * The extra rule that wants a docblock on every function, which a short snippet doesn't have.
+     */
+    private const string EXCLUDE_DOC_BLOCK = '--exclude=Jumbo.Commenting.RequireDocBlock';
 
     #region Fixer tests.
 
@@ -28,6 +37,8 @@ class RulesetFixerUnitTest extends TestCase
         $source = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             class Example
             {
                 public string $name { get => 'a'; set => trim($value); }
@@ -37,7 +48,7 @@ class RulesetFixerUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $this->runTool('phpcbf', ['--standard=PERCS31', '--exclude=PSR1.Classes.ClassDeclaration', $file]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', '--exclude=PSR1.Classes.ClassDeclaration', $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
@@ -45,6 +56,8 @@ class RulesetFixerUnitTest extends TestCase
 
         $expected = <<<'PHP'
             <?php
+
+            declare(strict_types=1);
 
             class Example
             {
@@ -67,6 +80,8 @@ class RulesetFixerUnitTest extends TestCase
         $source = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             class Example
             {
                 public function __construct(
@@ -82,8 +97,8 @@ class RulesetFixerUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $fixer = $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
+            $fixer = $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
         } finally {
             unlink($file);
         }
@@ -102,6 +117,8 @@ class RulesetFixerUnitTest extends TestCase
         $source = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             class Example
             {
                 public function __construct(
@@ -113,9 +130,9 @@ class RulesetFixerUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
             $fixed = (string) file_get_contents($file);
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
         } finally {
             unlink($file);
         }
@@ -128,12 +145,15 @@ class RulesetFixerUnitTest extends TestCase
      * Test that a reference `&` has no space after it, wherever it's used, and that every spacing of a reference
      * assignment is fixed to `$x = &$a`. Jumbo.Operators.OperatorSpacing adds the spaces the `=` needs, and
      * Jumbo.Operators.UnaryOperatorSpacing removes the space after the `&`. A parameter's `&` is reported once, and one
-     * with a comment after it isn't fixed. The other unary operators aren't checked.
+     * with a comment after it isn't fixed. A space after another unary operator, such as `!`, is removed too, which is
+     * an extra rule.
      */
     public function testReferenceOperatorHasNoSpaceAfterIt(): void
     {
         $source = <<<'PHP'
             <?php
+
+            declare(strict_types=1);
 
             $b = & $a;
             $c =& $a;
@@ -144,8 +164,8 @@ class RulesetFixerUnitTest extends TestCase
             foreach ($a as & $item) {
                 $item++;
             }
-            $h = [& $b, 'c' => & $c];
-            $i = function & (int & $j) use (& $b): int {
+            $h = [& $b, & $c];
+            $i = static function & (int & $j) use (& $b): int {
                 return $b;
             };
             $k = $b & $c;
@@ -155,8 +175,8 @@ class RulesetFixerUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
@@ -164,6 +184,8 @@ class RulesetFixerUnitTest extends TestCase
 
         $expected = <<<'PHP'
             <?php
+
+            declare(strict_types=1);
 
             $b = &$a;
             $c = &$a;
@@ -174,44 +196,48 @@ class RulesetFixerUnitTest extends TestCase
             foreach ($a as &$item) {
                 $item++;
             }
-            $h = [&$b, 'c' => &$c];
-            $i = function &(int &$j) use (&$b): int {
+            $h = [&$b, &$c];
+            $i = static function &(int &$j) use (&$b): int {
                 return $b;
             };
             $k = $b & $c;
-            $l = ! $b;
+            $l = !$b;
 
             PHP;
 
         $reported = substr_count($result['output'], 'UnaryOperatorSpacing.WhitespaceAfter');
 
-        $this->assertSame(10, $reported, $result['output']);
+        $this->assertSame(11, $reported, $result['output']);
         $this->assertStringNotContainsString('SpacingAfterReference', $result['output']);
         $this->assertSame($expected, $fixed);
     }
 
     /**
      * Test that an object operator at the end of a line is moved to the start of the next, with no blank line left
-     * behind. PEAR.WhiteSpace.ObjectOperatorIndent's fix, which PERCS31 once used, left one after this sniff's.
+     * behind. PEAR.WhiteSpace.ObjectOperatorIndent's fix, which Jumbo once used, left one after this sniff's. The
+     * chains are too long for one line, so they stay split.
      */
     public function testObjectOperatorAtEndOfLineIsMovedToNextLine(): void
     {
         $source = <<<'PHP'
             <?php
 
-            $someInstance->
-                create()
-                ->prepare();
+            declare(strict_types=1);
 
-            $user = $repository->
-                find($id);
+            $someInstanceWithALongNameThatFillsTheLine->
+                createSomethingWithALongNameThatFillsTheLine($theFirstArgument)
+                ->prepareSomethingWithALongNameThatFillsTheLine($theSecondArgument);
+
+            $user = $theRepositoryWithALongNameThatFillsTheLine->
+                findTheUsersWithALongNameThatFillsTheLine($theFirstArgument)
+                ->firstOfTheUsersWithALongNameThatFillsTheLine($theSecondArgument);
 
             PHP;
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
@@ -220,12 +246,15 @@ class RulesetFixerUnitTest extends TestCase
         $expected = <<<'PHP'
             <?php
 
-            $someInstance
-                ->create()
-                ->prepare();
+            declare(strict_types=1);
 
-            $user = $repository
-                ->find($id);
+            $someInstanceWithALongNameThatFillsTheLine
+                ->createSomethingWithALongNameThatFillsTheLine($theFirstArgument)
+                ->prepareSomethingWithALongNameThatFillsTheLine($theSecondArgument);
+
+            $user = $theRepositoryWithALongNameThatFillsTheLine
+                ->findTheUsersWithALongNameThatFillsTheLine($theFirstArgument)
+                ->firstOfTheUsersWithALongNameThatFillsTheLine($theSecondArgument);
 
             PHP;
 
@@ -243,6 +272,8 @@ class RulesetFixerUnitTest extends TestCase
     {
         $source = <<<'PHP'
             <?php
+
+            declare(strict_types=1);
 
             namespace Vendor\Package;
 
@@ -263,15 +294,16 @@ class RulesetFixerUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $args = ['-s', '--standard=Jumbo', '--report=emacs', self::EXCLUDE_CLASS_RULES, $file];
+            $result = $this->runTool('phpcs', $args);
+            $this->runTool('phpcbf', ['--standard=Jumbo', self::EXCLUDE_CLASS_RULES, $file]);
             $fixed = (string) file_get_contents($file);
-            $after = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
+            $after = $this->runTool('phpcs', $args);
         } finally {
             unlink($file);
         }
 
-        $this->assertSame(2, substr_count($result['output'], 'warning - A union of one type and null'));
+        $this->assertSame(2, substr_count($result['output'], 'error - A union of one type and null'));
         $this->assertSame(1, substr_count($result['output'], 'Jumbo.TypeHints.CompoundType.NullPosition'));
         $this->assertStringNotContainsString('SlevomatCodingStandard.TypeHints.DNFTypeHintFormat', $result['output']);
         $this->assertSame(str_replace(['static|null', 'null|static'], '?static', $source), $fixed);
@@ -281,45 +313,52 @@ class RulesetFixerUnitTest extends TestCase
     /**
      * Test that a default value wrapped at an operator is indented once past its parameter, as section 6.4 says, in a
      * method, a closure and an arrow function. The inherited Indent check wanted it level with the parameter, so no
-     * layout passed, and phpcbf failed. A parameter indented wrongly is still reported.
+     * layout passed, and phpcbf failed. A parameter indented wrongly is still reported. Each default value is too long
+     * for one line, so it stays wrapped.
      */
     public function testWrappedDefaultValueIsIndentedOncePastItsParameter(): void
     {
         $source = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             namespace Vendor\Package;
 
             class Flags
             {
                 public function set(
-                    string $name = 'a'
-                        . 'b',
-                    int $mode = self::READ
-                        | self::WRITE,
-                    int $size = PHP_INT_SIZE === 8
-                        ? 1
-                        : 2,
+                    string $name = self::THE_FIRST_PART_OF_A_LONG_NAME . self::THE_SECOND_PART_OF_A_LONG_NAME
+                        . self::THE_THIRD_PART_OF_A_LONG_NAME,
+                    int $mode = self::THE_FIRST_FLAG_WITH_A_LONG_NAME | self::THE_SECOND_FLAG_WITH_A_LONG_NAME
+                        | self::THE_THIRD_FLAG_WITH_A_LONG_NAME,
+                    int $size = PHP_INT_SIZE === self::THE_SIZE_OF_AN_INTEGER_ON_A_SIXTY_FOUR_BIT_PLATFORM_IN_BYTES
+                        ? self::THE_FIRST_FLAG_WITH_A_LONG_NAME
+                        : self::THE_SECOND_FLAG_WITH_A_LONG_NAME,
                 ): void {
-                    $closure = function (
-                        string $name = 'a'
-                            . 'b',
+                    $closure = static function (
+                        string $name = self::THE_FIRST_PART_OF_A_LONG_NAME . self::THE_SECOND_PART_OF_A_LONG_NAME
+                            . self::THE_THIRD_PART_OF_A_LONG_NAME,
                     ) {
+                        run($name);
+
                         return $name;
                     };
-                    $arrow = fn(
-                        int $mode = 1
-                            + 2,
+                    $arrow = static fn(
+                        int $mode = self::THE_FIRST_FLAG_WITH_A_LONG_NAME + self::THE_SECOND_FLAG_WITH_A_LONG_NAME
+                            + self::THE_THIRD_FLAG_WITH_A_LONG_NAME,
                     ): int => $mode;
                 }
             }
 
             PHP;
-        $level = str_replace("\n            . 'b'", "\n        . 'b'", $source);
+        $level = str_replace("\n            . self::THE_THIRD_PART", "\n        . self::THE_THIRD_PART", $source);
         $file = $this->copyToTempFile(null, $source);
         $levelFile = $this->copyToTempFile(null, $level);
         $wrongIndent = <<<'PHP'
             <?php
+
+            declare(strict_types=1);
 
             function a(
                     int $b,
@@ -330,10 +369,11 @@ class RulesetFixerUnitTest extends TestCase
         $indented = $this->copyToTempFile(null, $wrongIndent);
 
         try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
-            $fixer = $this->runTool('phpcbf', ['--standard=PERCS31', $levelFile]);
+            $args = ['-s', '--standard=Jumbo', '--report=emacs', self::EXCLUDE_CLASS_RULES];
+            $result = $this->runTool('phpcs', [...$args, $file]);
+            $fixer = $this->runTool('phpcbf', ['--standard=Jumbo', self::EXCLUDE_CLASS_RULES, $levelFile]);
             $fixed = (string) file_get_contents($levelFile);
-            $wrong = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $indented]);
+            $wrong = $this->runTool('phpcs', [...$args, $indented]);
         } finally {
             unlink($file);
             unlink($levelFile);
@@ -357,6 +397,8 @@ class RulesetFixerUnitTest extends TestCase
         $source = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             $a = strlen(
                 ...
             );
@@ -369,6 +411,8 @@ class RulesetFixerUnitTest extends TestCase
         $expected = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             $a = strlen(...);
             $b = strlen(
                 // Why.
@@ -378,8 +422,8 @@ class RulesetFixerUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
@@ -401,6 +445,8 @@ class RulesetFixerUnitTest extends TestCase
         $source = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             $a = new #[A] readonly class {
                 public int $b;
             };
@@ -409,15 +455,17 @@ class RulesetFixerUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
             $fixed = (string) file_get_contents($file);
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
         } finally {
             unlink($file);
         }
 
         $expected = <<<'PHP'
             <?php
+
+            declare(strict_types=1);
 
             $a = new
                 #[A]
@@ -433,17 +481,23 @@ class RulesetFixerUnitTest extends TestCase
     /**
      * Test that a closure's `use` on the line after its parameter list's closing parenthesis is joined to that line.
      *
-     * The two inherited fixes for it undid each other until phpcbf failed.
+     * The two inherited fixes for it undid each other until phpcbf failed. The parameters are too long for one line, so
+     * the list stays split.
      */
     public function testClosureUseOnItsOwnLineIsJoined(): void
     {
         $source = <<<'PHP'
             <?php
 
-            $a = function (
-                $b,
+            declare(strict_types=1);
+
+            $a = static function (
+                string $theFirstParameterWithALongNameThatFillsTheLine,
+                string $theSecondParameterWithALongNameThatFillsTheLine,
             )
             use ($c) {
+                run($c);
+
                 return 1;
             };
 
@@ -451,9 +505,14 @@ class RulesetFixerUnitTest extends TestCase
         $expected = <<<'PHP'
             <?php
 
-            $a = function (
-                $b,
+            declare(strict_types=1);
+
+            $a = static function (
+                string $theFirstParameterWithALongNameThatFillsTheLine,
+                string $theSecondParameterWithALongNameThatFillsTheLine,
             ) use ($c) {
+                run($c);
+
                 return 1;
             };
 
@@ -461,7 +520,7 @@ class RulesetFixerUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $fixer = $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $fixer = $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
@@ -474,17 +533,19 @@ class RulesetFixerUnitTest extends TestCase
     /**
      * Test that a multi-line array may start a split condition, on the line after the opening parenthesis, and that one
      * on the parenthesis's line is moved there. The array sniff's fix and the control structure sniff's undid each
-     * other until phpcbf failed.
+     * other until phpcbf failed. The array is too long for one line, so it stays split.
      */
     public function testArrayStartingSplitConditionGoesOnNextLine(): void
     {
         $valid = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             if (
                 [
-                    $first,
-                    $second,
+                    $theFirstValueWithALongNameThatFillsMoreThanHalfOfTheLine,
+                    $theSecondValueWithALongNameThatFillsMoreThanHalfOfTheLine,
                 ] === $expected
             ) {
                 run();
@@ -492,8 +553,8 @@ class RulesetFixerUnitTest extends TestCase
 
             while (
                 [
-                    $first,
-                    $second,
+                    $theFirstValueWithALongNameThatFillsMoreThanHalfOfTheLine,
+                    $theSecondValueWithALongNameThatFillsMoreThanHalfOfTheLine,
                 ] === $expected
             ) {
                 run();
@@ -503,10 +564,12 @@ class RulesetFixerUnitTest extends TestCase
         $expected = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             if (
                 [
-                    $first,
-                    $second,
+                    $theFirstValueWithALongNameThatFillsMoreThanHalfOfTheLine,
+                    $theSecondValueWithALongNameThatFillsMoreThanHalfOfTheLine,
                 ] === $expected
             ) {
                 run();
@@ -516,9 +579,11 @@ class RulesetFixerUnitTest extends TestCase
         $joined = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             if ([
-                $first,
-                $second,
+                $theFirstValueWithALongNameThatFillsMoreThanHalfOfTheLine,
+                $theSecondValueWithALongNameThatFillsMoreThanHalfOfTheLine,
             ] === $expected) {
                 run();
             }
@@ -528,8 +593,8 @@ class RulesetFixerUnitTest extends TestCase
         $joinedFile = $this->copyToTempFile(null, $joined);
 
         try {
-            $result = $this->runTool('phpcs', ['--standard=PERCS31', $validFile]);
-            $fixer = $this->runTool('phpcbf', ['--standard=PERCS31', $joinedFile]);
+            $result = $this->runTool('phpcs', ['--standard=Jumbo', $validFile]);
+            $fixer = $this->runTool('phpcbf', ['--standard=Jumbo', $joinedFile]);
             $fixed = (string) file_get_contents($joinedFile);
         } finally {
             unlink($validFile);
@@ -549,15 +614,16 @@ class RulesetFixerUnitTest extends TestCase
         $expected = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
             declare(ticks=1) {
                 echo 1;
             }
 
             PHP;
-        $file = $this->copyToTempFile(null, "<?php\n\ndeclare(ticks=1) { echo 1; }\n");
+        $file = $this->copyToTempFile(null, "<?php\n\ndeclare(strict_types=1);\ndeclare(ticks=1) { echo 1; }\n");
 
         try {
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
@@ -575,15 +641,16 @@ class RulesetFixerUnitTest extends TestCase
         $expected = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
             declare(ticks=1) {
                 echo 1;
             }
 
             PHP;
-        $file = $this->copyToTempFile(null, "<?php\n\ndeclare(ticks=1) {echo 1;}\n");
+        $file = $this->copyToTempFile(null, "<?php\n\ndeclare(strict_types=1);\ndeclare(ticks=1) {echo 1;}\n");
 
         try {
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
@@ -601,6 +668,8 @@ class RulesetFixerUnitTest extends TestCase
         $source = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             $a =
             <<<'EOT'
                 Hello
@@ -615,6 +684,8 @@ class RulesetFixerUnitTest extends TestCase
         $expected = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             $a = <<<'EOT'
                 Hello
                 EOT;
@@ -627,9 +698,9 @@ class RulesetFixerUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
             $fixed = (string) file_get_contents($file);
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
         } finally {
             unlink($file);
         }
@@ -648,6 +719,8 @@ class RulesetFixerUnitTest extends TestCase
         $source = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             do
                 $i++;
             while ($i < 10);
@@ -658,8 +731,8 @@ class RulesetFixerUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
@@ -667,6 +740,8 @@ class RulesetFixerUnitTest extends TestCase
 
         $expected = <<<'PHP'
             <?php
+
+            declare(strict_types=1);
 
             do {
                 $i++;
@@ -712,9 +787,11 @@ class RulesetFixerUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
         $single = $this->copyToTempFile(null, "<?php\n\n    \$a = 1;\n");
 
+        $exclude = '--exclude=Jumbo.Files.DeclareStatement,Jumbo.Formatting.ExpressionFormat';
+
         try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
-            $fixer = $this->runTool('phpcbf', ['--standard=PERCS31', $file, $single]);
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $exclude, $file]);
+            $fixer = $this->runTool('phpcbf', ['--standard=Jumbo', $exclude, $file, $single]);
             $fixed = (string) file_get_contents($file);
             $fixedSingle = (string) file_get_contents($single);
         } finally {
@@ -729,13 +806,16 @@ class RulesetFixerUnitTest extends TestCase
     }
 
     /**
-     * Test that phpcbf leaves a block in a case alone when statements follow it. ScopeIndent moved its closing brace
-     * level with the case, and ConsistentIndent then moved the statement after it, leaving both indented wrongly.
+     * Test that the indent sniffs leave a block in a case alone when statements follow it. ScopeIndent moved its
+     * closing brace level with the case, and ConsistentIndent then moved the statement after it, leaving both indented
+     * wrongly. Jumbo.PHP.RemoveUnnecessaryCode, which removes the block's braces, is left out.
      */
     public function testPhpcbfLeavesBlockInCaseAlone(): void
     {
         $source = <<<'PHP'
             <?php
+
+            declare(strict_types=1);
 
             switch ($a) {
                 case 1:
@@ -750,14 +830,15 @@ class RulesetFixerUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $exclude = '--exclude=Jumbo.PHP.RemoveUnnecessaryCode';
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', $exclude, '--report=emacs', $file]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', $exclude, $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
         }
 
-        $this->assertStringNotContainsString('ScopeIndent', $result['output']);
+        $this->assertSame(0, $result['exitCode'], $result['output']);
         $this->assertSame($source, $fixed);
     }
 
@@ -771,12 +852,14 @@ class RulesetFixerUnitTest extends TestCase
         $source = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             function a(string $name): void
             {
               foo(
                 $name,
                 <<<EOT
-                    Hello $name
+                    Hello {$name}
                     EOT,
               );
             }
@@ -785,12 +868,14 @@ class RulesetFixerUnitTest extends TestCase
         $expected = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             function a(string $name): void
             {
                 foo(
                     $name,
                     <<<EOT
-                        Hello $name
+                        Hello {$name}
                         EOT,
                 );
             }
@@ -799,9 +884,10 @@ class RulesetFixerUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $fixer = $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $fixer = $this->runTool('phpcbf', ['--standard=Jumbo', self::EXCLUDE_DOC_BLOCK, $file]);
             $fixed = (string) file_get_contents($file);
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
+            $args = ['-s', '--standard=Jumbo', '--report=emacs', self::EXCLUDE_DOC_BLOCK, $file];
+            $result = $this->runTool('phpcs', $args);
         } finally {
             unlink($file);
         }
@@ -818,12 +904,12 @@ class RulesetFixerUnitTest extends TestCase
      */
     public function testCrlfInStringAfterLfFirstLineIsEscaped(): void
     {
-        $source = "<?php\n\n\$a = 'x\r\ny';\n\$b = <<<'EOT'\n    x\r\n    EOT;\n";
+        $source = "<?php\n\ndeclare(strict_types=1);\n\n\$a = 'x\r\ny';\n\$b = <<<'EOT'\n    x\r\n    EOT;\n";
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
             $fixed = (string) file_get_contents($file);
         } finally {
             unlink($file);
@@ -833,25 +919,84 @@ class RulesetFixerUnitTest extends TestCase
         $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]} {$match[3]}", $matches);
         $code = 'Jumbo.Files.LineEndings.InvalidEOLChar';
 
-        $this->assertSame(["3 error {$code}", "6 error {$code}"], $reports, $result['output']);
-        $this->assertSame("<?php\n\n\$a = \"x\\r\ny\";\n\$b = <<<'EOT'\n    x\n    EOT;\n", $fixed);
+        $expected = "<?php\n\ndeclare(strict_types=1);\n\n\$a = \"x\\r\ny\";\n\$b = <<<'EOT'\n    x\n    EOT;\n";
+
+        $this->assertSame(["5 error {$code}", "8 error {$code}"], $reports, $result['output']);
+        $this->assertSame($expected, $fixed);
     }
 
     #endregion
 
     /**
+     * Test that a closure's attribute blocks in an array are fixed onto lines of their own, straight before the
+     * closure: a list array is split, and after a pair's `=>` the blocks and the closure go in parentheses, which
+     * replace a line break after the `=>`.
+     */
+    public function testAttributedClosuresInArraysAreLaidOut(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            $handlers = [
+                'save' => #[Pure] static fn(int $x): int => $x,
+                'load' =>
+                    #[Pure]
+                    static fn(int $x): int => $x,
+            ];
+            $callbacks = [#[Pure] static fn(int $x): int => $x];
+
+            PHP;
+        $file = $this->copyToTempFile(null, $source);
+
+        try {
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $fixed = (string) file_get_contents($file);
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
+        } finally {
+            unlink($file);
+        }
+
+        $expected = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            $handlers = [
+                'save' => (
+                    #[Pure]
+                    static fn(int $x): int => $x
+                ),
+                'load' => (
+                    #[Pure]
+                    static fn(int $x): int => $x
+                ),
+            ];
+            $callbacks = [
+                #[Pure]
+                static fn(int $x): int => $x,
+            ];
+
+            PHP;
+        $this->assertSame($expected, $fixed);
+        $this->assertSame(0, $result['exitCode'], $result['output']);
+    }
+
+    /**
      * Test that a closure's attribute blocks are fixed onto lines of their own, straight before the closure: an
-     * argument list or a list array is split, and after other code, as a named argument's name, an assignment, a pair's
-     * `=>` or `return`, the blocks and the closure go in parentheses. A line break after a pair's `=>` is left as it
-     * is.
+     * argument list is split, and after other code, as a named argument's name, an assignment or `return`, the blocks
+     * and the closure go in parentheses. A named argument's list is split too, as the parentheses are split over lines.
      */
     public function testAttributedClosuresAreLaidOut(): void
     {
         $source = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
             $doubled = array_map(#[Pure] static fn(int $x): int => $x * 2, $items);
-            usort($items, #[A] #[B] static function ($a, $b): int {
+            usort($items, #[A] #[B] static function ($a, $b) use (&$calls): int {
                 return $a <=> $b;
             });
             $items->each(callback: #[Pure] static function ($item): void {
@@ -861,13 +1006,6 @@ class RulesetFixerUnitTest extends TestCase
             $notIndented = #[A]
             #[B]
             static fn($x) => $x;
-            $handlers = [
-                'save' => #[Pure] static fn(int $x): int => $x,
-                'load' =>
-                    #[Pure]
-                    static fn(int $x): int => $x,
-            ];
-            $callbacks = [#[Pure] static fn(int $x): int => $x];
             $called = (#[Pure] static fn(int $x): int => $x * $x)(5) + 100;
             $make = static function (): Closure {
                 run(1);
@@ -878,15 +1016,17 @@ class RulesetFixerUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
             $fixed = (string) file_get_contents($file);
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
         } finally {
             unlink($file);
         }
 
         $expected = <<<'PHP'
             <?php
+
+            declare(strict_types=1);
 
             $doubled = array_map(
                 #[Pure]
@@ -897,16 +1037,18 @@ class RulesetFixerUnitTest extends TestCase
                 $items,
                 #[A]
                 #[B]
-                static function ($a, $b): int {
+                static function ($a, $b) use (&$calls): int {
                     return $a <=> $b;
                 },
             );
-            $items->each(callback: (
-                #[Pure]
-                static function ($item): void {
-                    run($item);
-                }
-            ));
+            $items->each(
+                callback: (
+                    #[Pure]
+                    static function ($item): void {
+                        run($item);
+                    }
+                ),
+            );
             $oneLine = (
                 #[A]
                 #[B]
@@ -917,19 +1059,6 @@ class RulesetFixerUnitTest extends TestCase
                 #[B]
                 static fn($x) => $x
             );
-            $handlers = [
-                'save' => (
-                    #[Pure]
-                    static fn(int $x): int => $x
-                ),
-                'load' =>
-                    #[Pure]
-                    static fn(int $x): int => $x,
-            ];
-            $callbacks = [
-                #[Pure]
-                static fn(int $x): int => $x,
-            ];
             $called = (
                 #[Pure]
                 static fn(int $x): int => $x * $x
@@ -955,6 +1084,13 @@ class RulesetFixerUnitTest extends TestCase
         $source = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
+            /**
+             * Reduce.
+             *
+             * @param list<int> $items
+             */
             function reduce(array $items, Closure $callback = #[Pure] static function (int $carry, int $item): int {
                 return $carry + $item;
             }): int {
@@ -965,9 +1101,9 @@ class RulesetFixerUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
 
         try {
-            $this->runTool('phpcbf', ['--standard=PERCS31', $file]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
             $fixed = (string) file_get_contents($file);
-            $result = $this->runTool('phpcs', ['-s', '--standard=PERCS31', '--report=emacs', $file]);
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
         } finally {
             unlink($file);
         }
@@ -975,6 +1111,13 @@ class RulesetFixerUnitTest extends TestCase
         $expected = <<<'PHP'
             <?php
 
+            declare(strict_types=1);
+
+            /**
+             * Reduce.
+             *
+             * @param list<int> $items
+             */
             function reduce(
                 array $items,
                 Closure $callback = (

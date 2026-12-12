@@ -2,16 +2,15 @@
 
 declare(strict_types=1);
 
-namespace PERCS31\Tests;
+namespace Jumbo\Tests;
 
-use Jumbo\Tests\RunsToolsTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests that the PERCS31 standard passes the code examples in the PER Coding Style 3.1 spec, and reports only the ones
- * that break it.
+ * Tests the Jumbo standard against the code examples in the PER Coding Style 3.1 spec: its PER rules report only the
+ * examples that break the spec, and every other message comes from an extra rule.
  *
  * Each file in SpecExamples is one `php` block from the spec (tag 3.1.0), numbered in order and named after its
  * section, with `<?php` added where the block has none, and invisible trailing whitespace removed. The attribute
@@ -20,9 +19,12 @@ use PHPUnit\Framework\TestCase;
  * class, and 38 declares a property twice. PSR-1's checks for a namespace and side effects are excluded, as the
  * examples are fragments.
  *
- * An example is expected to pass unless it's marked "not allowed" in the spec, or breaks one of the spec's own rules,
- * as the rule text beats an example. Messages below the default warning severity, such as a line over 80 characters,
- * aren't shown.
+ * A PER rule is expected to report nothing in an example unless it's marked "not allowed" in the spec, or breaks one of
+ * the spec's own rules, as the rule text beats an example. Those messages are in EXPECTED_PER. The examples follow PER,
+ * not Jumbo's extra rules, so the extra rules report most of them, for a missing declare(strict_types=1), say. Those
+ * messages are recorded for each example in SpecExamples/ExtraRules.json, which shows where Jumbo asks for more than
+ * the spec's own examples give. A message in neither list fails the test: it's a PER rule misread, or a new extra rule
+ * to record. Messages below the default warning severity, such as a line over 80 characters, aren't shown.
  */
 #[CoversNothing]
 class SpecExamplesUnitTest extends TestCase
@@ -35,11 +37,11 @@ class SpecExamplesUnitTest extends TestCase
     private const string FIXTURES = __DIR__ . '/SpecExamples';
 
     /**
-     * The messages expected for each example that has any, as "line source".
+     * The messages expected from a PER rule for each example that has any, as "line source".
      *
      * @var array<string, list<string>>
      */
-    private const array EXPECTED = [
+    private const array EXPECTED_PER = [
         // somethingWithReflection has no trailing comma (2.6), and returns object|null, not ?object (2.5). veryComplex
         // has no trailing comma, and its ) and { on different lines (4.5).
         '02-2.5.inc' => [
@@ -75,6 +77,13 @@ class SpecExamplesUnitTest extends TestCase
     ];
 
     /**
+     * The messages recorded for each example from Jumbo's extra rules, once read.
+     *
+     * @var ?array<string, list<string>>
+     */
+    private static ?array $extraRuleMessages = null;
+
+    /**
      * Provides each spec example's file name.
      *
      * @return iterable<string, array{string}>
@@ -88,7 +97,8 @@ class SpecExamplesUnitTest extends TestCase
     }
 
     /**
-     * Test that a spec example gets exactly the messages expected for it.
+     * Test that a spec example gets exactly the messages expected for it: the ones recorded for the extra rules, and
+     * the ones expected from a PER rule.
      *
      * @param string $name The example's file name.
      */
@@ -104,7 +114,7 @@ class SpecExamplesUnitTest extends TestCase
         $result = $this->runTool(
             'phpcs',
             [
-                '--standard=PERCS31',
+                '--standard=Jumbo',
                 '--exclude=PSR1.Classes.ClassDeclaration,PSR1.Files.SideEffects',
                 '--extensions=inc',
                 '--no-cache',
@@ -113,7 +123,55 @@ class SpecExamplesUnitTest extends TestCase
             ],
         );
 
-        $this->assertSame(self::EXPECTED[$name] ?? [], $this->messages($result['output']));
+        // What's left once the extra rules' messages are taken out must be the PER rules' messages.
+        $perMessages = $this->messages($result['output']);
+        $notReported = [];
+        foreach ($this->extraRuleMessages()[$name] ?? [] as $message) {
+            $index = array_search($message, $perMessages, true);
+            if ($index === false) {
+                $notReported[] = $message;
+
+                continue;
+            }
+
+            unset($perMessages[$index]);
+        }
+
+        $this->assertSame([], $notReported, 'A message recorded for an extra rule is no longer reported.');
+        $this->assertSame(
+            self::EXPECTED_PER[$name] ?? [],
+            array_values($perMessages),
+            'A message is neither expected from a PER rule nor recorded for an extra rule.',
+        );
+    }
+
+    /**
+     * Read the messages recorded for each example from Jumbo's extra rules, as "line source".
+     *
+     * @return array<string, list<string>> The messages for each example's file name.
+     */
+    private function extraRuleMessages(): array
+    {
+        if (self::$extraRuleMessages !== null) {
+            return self::$extraRuleMessages;
+        }
+
+        $recorded = json_decode((string) file_get_contents(self::FIXTURES . '/ExtraRules.json'), true);
+        $this->assertIsArray($recorded);
+        $messages = [];
+        foreach ($recorded as $name => $lines) {
+            $this->assertIsString($name);
+            $this->assertIsArray($lines);
+            $messages[$name] = [];
+            foreach ($lines as $line) {
+                $this->assertIsString($line);
+                $messages[$name][] = $line;
+            }
+        }
+
+        self::$extraRuleMessages = $messages;
+
+        return $messages;
     }
 
     /**

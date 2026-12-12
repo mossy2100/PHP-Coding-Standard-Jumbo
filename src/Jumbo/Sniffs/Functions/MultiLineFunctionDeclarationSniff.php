@@ -26,7 +26,7 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * The parent also reports any blank line in a multi-line parameter or `use` list (EmptyLine). PER Coding Style 3.1,
  * section 2.3, allows blank lines "except where explicitly forbidden", and section 12.4's example has one between two
- * parameters. The parent's check can't be run on its own, so the PERCS31 ruleset excludes EmptyLine, and this sniff
+ * parameters. The parent's check can't be run on its own, so the Jumbo ruleset excludes EmptyLine, and this sniff
  * reports blank lines itself (BlankLine). One between two parameters, or two `use` variables, is allowed. One straight
  * after a list's opening parenthesis, or straight before its closing one, is reported, as the first item goes on the
  * next line, and the closing parenthesis on the line after the last. So is one after an attribute, as section 12.2
@@ -34,9 +34,9 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * The parent also wants every line of a multi-line parameter or `use` list at the same indent (Indent), so it reports a
  * default value wrapped at an operator, as in `string $e = 'a'` then `. 'b',`, which section 6.4 indents once more.
- * That check can't skip one kind of line, so the PERCS31 ruleset excludes Indent, and this sniff checks the indent
- * itself (ParameterIndent), only of a line that starts a parameter, a `use` variable or their attributes, and of each
- * closing parenthesis. A continuation line is left to the sniffs for section 6.4.
+ * That check can't skip one kind of line, so the Jumbo ruleset excludes Indent, and this sniff checks the indent itself
+ * (ParameterIndent), only of a line that starts a parameter, a `use` variable or their attributes, and of each closing
+ * parenthesis. A continuation line is left to the sniffs for section 6.4.
  *
  * The parent reads a parameter list split only by an attribute, as in `function a(#[A]` then `$b)`, as a single-line
  * declaration, so nothing reported it. This sniff reads any list whose parentheses are on different lines as
@@ -351,7 +351,7 @@ class MultiLineFunctionDeclarationSniff extends SquizSniff
             ];
 
             // The text only puts the first item on the line after the opening parenthesis, so a blank line before
-            // the closing one has its own code, which the PERCS31 ruleset excludes.
+            // the closing one has its own code, for an extra rule.
             FixerHelper::reportBlankLinesInList(
                 $phpcsFile,
                 $opener,

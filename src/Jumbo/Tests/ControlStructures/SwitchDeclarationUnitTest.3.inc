@@ -2,7 +2,7 @@
 
 // The parent's BodyOnNextLine codes report code on a label's line, and a blank line straight after a label.
 // A comment on a label's line is allowed.
-// The PERCS31 ruleset excludes these codes, and Jumbo uses them.
+// The Jumbo ruleset uses these codes, as that blank line is an extra rule.
 
 switch ($a) {
     case 1:

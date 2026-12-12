@@ -20,7 +20,7 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * Otherwise:
  * - A line starting with the `=>`, or with the value after the `=>`, is indented one level past the arm's first line.
- * - If the conditions are split over lines, one per line as PERCS31 requires, each is level with the first. The `=>`
+ * - If the conditions are split over lines, one per line as Jumbo requires, each is level with the first. The `=>`
  *   then starts the next line, indented once, so adding a condition changes one line:
  *
  *       $first,

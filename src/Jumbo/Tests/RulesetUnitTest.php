@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests of the full Jumbo and PERCS31 rulesets, and of sniff properties that can only be set in a ruleset.
+ * Tests of the full Jumbo ruleset, and of sniff properties that can only be set in a ruleset.
  *
  * The per-sniff tests run each sniff alone. These run phpcs and phpcbf as a user would, so they catch conflicts between
  * sniffs, such as two fixers undoing each other's changes.
@@ -433,137 +433,6 @@ class RulesetUnitTest extends TestCase
         $this->assertFixedTo($expected, $source);
     }
 
-    #endregion
-
-    #region PERCS31 rules in Jumbo tests.
-
-    /**
-     * Test that a control structure with no body needs braces in Jumbo too, an `else` included, and that the `while`
-     * of a `do` loop isn't taken for one.
-     */
-    public function testStructureWithNoBodyNeedsBraces(): void
-    {
-        $source = <<<'TEXT'
-            <?php
-
-            declare(strict_types=1);
-
-            while (next($items));
-
-            do {
-                run();
-            } while ($a);
-
-            if ($a) {
-                run();
-            } else;
-
-            TEXT;
-        $file = $this->copyToTempFile(null, $source);
-
-        try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
-            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
-            $fixed = (string) file_get_contents($file);
-        } finally {
-            unlink($file);
-        }
-
-        $this->assertSame(2, substr_count($result['output'], 'ControlStructureEmptyStatement'), $result['output']);
-        $this->assertStringContainsString("} else {}\n", $fixed);
-        $this->assertMatchesRegularExpression('/while \(next\(\$items\)\) \{\s*\}\n\ndo \{/', $fixed);
-        $this->assertStringContainsString("} while (\$a);\n", $fixed);
-    }
-
-    /**
-     * Test that Jumbo's comment rules report a comment's indent and spacing, which PERCS31 doesn't check.
-     */
-    public function testCommentsAreCheckedInJumbo(): void
-    {
-        $source = <<<'TEXT'
-            <?php
-
-            declare(strict_types=1);
-
-            function foo(): int
-            {
-            // At column 1.
-                /*
-              Too little.
-                */
-                $a = 1;// No space.
-                //No space.
-
-                return $a;
-            }
-
-            TEXT;
-        $file = $this->copyToTempFile(null, $source);
-
-        try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
-        } finally {
-            unlink($file);
-        }
-
-        $expected = [
-            ':7:' => 'Jumbo.WhiteSpace.ScopeIndent',
-            ':9:' => 'Jumbo.Commenting.BlockComment.ContentIndent',
-            ':11:' => 'Jumbo.Commenting.TrailingComment.NoSpaceBefore',
-            ':12:' => 'Squiz.Commenting.InlineComment.NoSpaceBefore',
-        ];
-        foreach ($expected as $line => $code) {
-            $pattern = "/{$line}\\d+: error - .*" . preg_quote($code, '/') . '/';
-            $this->assertMatchesRegularExpression($pattern, $result['output']);
-        }
-    }
-
-    /**
-     * Test that a space or line break inside an empty array's brackets is reported once in Jumbo too.
-     */
-    public function testSpaceInEmptyArrayIsReportedOnce(): void
-    {
-        $source = <<<'TEXT'
-            <?php
-
-            declare(strict_types=1);
-
-            echo count([ ]), count([   ]), count(foo([ ]));
-            echo count([
-            ]);
-
-            TEXT;
-        $file = $this->copyToTempFile(null, $source);
-
-        try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
-        } finally {
-            unlink($file);
-        }
-
-        $this->assertSame(4, substr_count($result['output'], 'SpaceInEmptyArray'), $result['output']);
-    }
-
-    /**
-     * Test that a line over 120 characters is a warning, not an error, in Jumbo too, and that the warning over 80
-     * characters is hidden by default, and shown at severity 4, for a comment too, however long its last word.
-     */
-    public function testLineLengthLimitsAreWarnings(): void
-    {
-        $fixture = __DIR__ . '/../../PERCS31/Tests/Ruleset/LineLength.inc';
-        $args = ['-s', '--standard=Jumbo', '--sniffs=Jumbo.Files.LineLength', '--report=emacs', $fixture];
-        $default = $this->runTool('phpcs', $args);
-        $severity4 = $this->runTool('phpcs', ['--warning-severity=4', ...$args]);
-
-        $this->assertMatchesRegularExpression('/:16:\d+: warning - .*LineLength\.MaxExceeded/', $default['output']);
-        $this->assertStringNotContainsString(' error - ', $default['output']);
-        $this->assertStringNotContainsString('LineLength.TooLong', $default['output']);
-        foreach ([9, 10, 11, 12] as $line) {
-            $pattern = "/:{$line}:\\d+: warning - .*LineLength\\.TooLong/";
-            $this->assertMatchesRegularExpression($pattern, $severity4['output']);
-        }
-    }
-
     /**
      * Test that an anonymous class's attributes keep the lines PER Coding Style 3.1, section 8, gives them: "they MUST
      * be placed starting on the next line after the `new` keyword, indented once", and the rest "MUST start on a new
@@ -613,14 +482,12 @@ class RulesetUnitTest extends TestCase
         $this->assertFixedTo($expected, $source);
     }
 
-    #endregion
-
     /**
-     * Test that a closure's attribute blocks are fixed onto lines of their own in Jumbo: an argument list or a list
-     * array is split, a named argument's list too, and after other code the blocks and the closure go in parentheses,
-     * which a line break after a pair's `=>` or parentheses after `return` don't undo.
+     * Test that a closure's attribute blocks are fixed onto lines of their own: an argument list or a list array is
+     * split, a named argument's list too, and after other code the blocks and the closure go in parentheses, which a
+     * line break after a pair's `=>` or parentheses after `return` don't undo.
      */
-    public function testAttributedClosuresAreLaidOutInJumbo(): void
+    public function testAttributedClosuresAreLaidOut(): void
     {
         $good = self::FIXTURES . '/AttributedClosuresGood.inc';
         $file = $this->copyToTempFile(self::FIXTURES . '/AttributedClosuresBad.inc');
@@ -638,11 +505,11 @@ class RulesetUnitTest extends TestCase
     }
 
     /**
-     * Test that parentheses around a whole value are removed in Jumbo, and that the result settles with the layout
-     * sniffs: a value split over lines is joined or split again, and a `case` condition keeps its parentheses only
-     * while it's split. Parentheses beside an operator, or around a closure with attributes, are left alone.
+     * Test that parentheses around a whole value are removed, and that the result settles with the layout sniffs: a
+     * value split over lines is joined or split again, and a `case` condition keeps its parentheses only while it's
+     * split. Parentheses beside an operator, or around a closure with attributes, are left alone.
      */
-    public function testUnnecessaryParenthesesAreRemovedInJumbo(): void
+    public function testUnnecessaryParenthesesAreRemoved(): void
     {
         $good = self::FIXTURES . '/UnnecessaryParenthesesGood.inc';
         $file = $this->copyToTempFile(self::FIXTURES . '/UnnecessaryParenthesesBad.inc');
@@ -658,6 +525,8 @@ class RulesetUnitTest extends TestCase
         $result = $this->runTool('phpcs', ['--standard=Jumbo', '--report=emacs', $good]);
         $this->assertSame(0, $result['exitCode'], $result['output']);
     }
+
+    #endregion
 
     /**
      * Assert that phpcbf, with Jumbo, fixes a source to exactly the expected one without failing to finish, and that

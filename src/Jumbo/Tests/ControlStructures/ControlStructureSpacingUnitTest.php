@@ -53,8 +53,8 @@ class ControlStructureSpacingUnitTest extends AbstractSniffTestCase
             100 => 1,
             // A split header's ) on the last expression's line.
             108 => 1,
-            // A blank line before a split header's ) in an if, a while, a for, a switch and a do while. PERCS31
-            // excludes this code, and Jumbo turns it on.
+            // A blank line before a split header's ) in an if, a while, a for, a switch and a do while, which is an
+            // extra rule.
             116 => 1,
             123 => 1,
             132 => 1,

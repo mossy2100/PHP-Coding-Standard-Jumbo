@@ -16,8 +16,8 @@ use PHPUnit\Framework\TestCase;
  * from the ruleset, or a new release of its standard renames its code. Each row is a small file that breaks one rule.
  * phpcs runs once, over all of them.
  *
- * A rule the ruleset sets a property or an exclude on is tested in RulesetPropertiesUnitTest, and one that changes what
- * PERCS31 reports in RulesetComparisonUnitTest.
+ * A rule the ruleset sets a property or an exclude on is tested in RulesetPropertiesUnitTest, and one that adds to what
+ * a PER rule's sniff reports in RulesetExtraRulesUnitTest.
  */
 #[CoversNothing]
 class ExtraRulesUnitTest extends TestCase

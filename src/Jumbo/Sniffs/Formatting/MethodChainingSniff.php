@@ -30,7 +30,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * branch, or follows a wrapped operator, that's a continuation line, and the chain's lines are indented once past it,
  * as section 6.4 indents any line that continues another.
  *
- * This replaces PEAR.WhiteSpace.ObjectOperatorIndent, which PERCS31 used for the indent. That sniff has no property for
+ * This replaces PEAR.WhiteSpace.ObjectOperatorIndent, which Jumbo used for the indent. That sniff has no property for
  * any of these, and its checks are in one method, so a subclass would have nothing of it left to call:
  * - It takes every `->` in a statement as one chain, so it measures the indent from the line the statement starts on.
  *   It reported a chain in a ternary's branch that was indented past its object, and its fix lined the two up.

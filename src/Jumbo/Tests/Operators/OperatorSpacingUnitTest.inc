@@ -1,6 +1,6 @@
 <?php
 // phpcs:set Jumbo.Operators.OperatorSpacing ignoreNewlines true
-// The sniff runs alone here, with every code. The PERCS31 ruleset excludes the codes for more than one space.
+// The sniff runs alone here, with every code.
 
 // === VALID ===
 

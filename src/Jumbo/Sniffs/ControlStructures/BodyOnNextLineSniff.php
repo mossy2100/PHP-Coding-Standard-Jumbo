@@ -19,7 +19,7 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * This replaces the NewlineAfterOpenBrace check of Squiz.ControlStructures.ControlSignature, which reports `{}`. That
  * check is in the middle of the Squiz sniff's process(), with no property to change it, so a subclass can't skip it for
- * one case, and the PERCS31 ruleset excludes its code. The check here is copied from PHP_CodeSniffer 4.0.4, with its
+ * one case, and the Jumbo ruleset excludes its code. The check here is copied from PHP_CodeSniffer 4.0.4, with its
  * message and code, and changes one thing: an empty body isn't reported. After a PHP_CodeSniffer upgrade, compare it
  * with the original.
  */

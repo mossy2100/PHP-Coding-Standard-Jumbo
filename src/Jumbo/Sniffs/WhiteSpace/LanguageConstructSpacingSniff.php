@@ -21,7 +21,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * The parent also wants a space after a `yield` with no value before `)`, `]` or `,`, so its fix writes `(yield )`.
  * This sniff skips those, and leaves everything else to the parent.
  *
- * It also checks `global`, which the parent doesn't register, and which nothing else in PERCS31 checks the space after.
+ * It also checks `global`, which the parent doesn't register, and which nothing else in Jumbo checks the space after.
  */
 class LanguageConstructSpacingSniff extends GenericSniff
 {

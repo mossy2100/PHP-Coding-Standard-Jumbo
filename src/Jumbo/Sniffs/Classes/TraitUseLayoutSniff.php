@@ -27,9 +27,9 @@ use PHPCSUtils\Utils\UseStatements;
  * Section 4.2's example puts each statement of a conflict block on a line of its own, between the braces. So a
  * statement on the opening brace's line is reported, as StatementOnOpenBraceLine, and a closing brace on a statement's
  * line, as CloseBraceNotOnOwnLine. A blank line in the block isn't forbidden, as section 2.3 allows one wherever
- * nothing forbids it, and an example can't set a ban on one. So it's reported separately, as BlankLine, which PERCS31
- * excludes and Jumbo turns on. These replace PSR12.Traits.UseDeclaration's SpaceAfterOpeningBrace and
- * SpaceBeforeClosingBrace codes, which report a blank line along with a statement on a brace's line.
+ * nothing forbids it, and an example can't set a ban on one. So it's reported separately, as BlankLine, which is an
+ * extra rule. These replace PSR12.Traits.UseDeclaration's SpaceAfterOpeningBrace and SpaceBeforeClosingBrace codes,
+ * which report a blank line along with a statement on a brace's line.
  *
  * Section 4.2 also says the class's last trait `use` MUST have a blank line after it when more follows in the class,
  * and when nothing follows, the class's closing brace goes on the next line. So a last `use` with something on the next
@@ -40,8 +40,8 @@ use PHPCSUtils\Utils\UseStatements;
  * which Jumbo.Classes.ClassDeclaration then removes, until phpcbf fails.
  *
  * A blank line between two trait `use` statements isn't forbidden either, so it's reported as BlankLineBetweenUses,
- * which PERCS31 excludes and Jumbo turns on. A comment between them may stay, with no blank line around it. This
- * replaces SlevomatCodingStandard.Classes.TraitUseSpacing in Jumbo, whose fix deletes a comment at the end of the last
+ * which is an extra rule. A comment between them may stay, with no blank line around it. This replaces
+ * SlevomatCodingStandard.Classes.TraitUseSpacing in Jumbo, whose fix deletes a comment at the end of the last
  * `use` statement's line.
  */
 class TraitUseLayoutSniff implements Sniff

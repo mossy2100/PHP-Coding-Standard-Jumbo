@@ -21,7 +21,7 @@ use PHP_CodeSniffer\Standards\Squiz\Sniffs\WhiteSpace\ObjectOperatorSpacingSniff
  * split, with each `->` starting a line.
  *
  * Squiz.WhiteSpace.ObjectOperatorSpacing checks all three. Its ignoreNewlines property allows a line break on either
- * side of any of them, and PERCS31 needs one before `->` and `?->`, but never around `::`. No property sets that per
+ * side of any of them, and Jumbo needs one before `->` and `?->`, but never around `::`. No property sets that per
  * token, so this subclass turns ignoreNewlines on by default, and off for `::`. A line break after `->` or `?->` is
  * reported by Jumbo.Formatting.MethodChaining, as OperatorAtEndOfLine.
  */
