@@ -666,7 +666,7 @@ class StringHelper
     }
 
     /**
-     * Read a token as text, if it's a string literal or a decimal integer.
+     * Read a token as text, if it's a string literal.
      *
      * @param int $ptr The position of the token.
      * @return list<StringAtom>|null The atoms, an empty list if it isn't text, or null if it can't be rewritten.
@@ -679,15 +679,6 @@ class StringHelper
         $last = self::findLiteralEnd($this->phpcsFile, $ptr);
         // Its original content, as PHP_CodeSniffer replaces a tab at the start of a line with spaces.
         $content = $this->phpcsFile->getTokensAsString($ptr, $last - $ptr + 1, true);
-        $atoms = [];
-        if ($token['code'] === T_LNUMBER && preg_match('/^(0|[1-9][0-9]*)$/', $content) === 1) {
-            foreach (str_split($content) as $digit) {
-                $atoms[] = new StringAtom(StringAtom::TEXT, $digit, $digit);
-            }
-
-            return $atoms;
-        }
-
         if ($token['code'] === T_CONSTANT_ENCAPSED_STRING && $content[0] === "'") {
             $atoms = self::readSingleQuoted(substr($content, 1, -1), $ptr);
         } elseif ($token['code'] === T_CONSTANT_ENCAPSED_STRING && $content[0] === '"') {
