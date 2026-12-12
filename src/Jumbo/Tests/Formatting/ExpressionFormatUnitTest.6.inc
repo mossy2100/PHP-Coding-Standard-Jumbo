@@ -2,7 +2,7 @@
 
 // phpcs:set Jumbo.Formatting.ExpressionFormat reflowStringExpressions true
 // phpcs:set Jumbo.Formatting.ExpressionFormat maxLineLength 40
-// Valid: fits on its line, or only one line break, or a line written over lines that starts with a tab.
+// Valid: fits on its line. Invalid: written over lines, but not a heredoc, so it's written on one line.
 $short = "a\nb\nc";
 $two = 'short
 string';
@@ -21,6 +21,8 @@ $sql = 'SELECT name
 $cat = 'First part of it' . "\n" . 'second part' . "\n" . 'third';
 // A name straight after the string is kept apart from the closing marker.
 $glued = "First line of it\nsecond\nthird"and $x;
+// An escaped tab at the start of a line stays an escape.
+$tabbed = "First line of it\n\tsecond line\nthird";
 
 // Invalid: too long, but split, not written as a heredoc: in a function's parameters, or where a line of the
 // heredoc would be too long too.

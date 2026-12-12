@@ -2,7 +2,7 @@
 
 // phpcs:set Jumbo.Formatting.ExpressionFormat reflowStringExpressions true
 // phpcs:set Jumbo.Formatting.ExpressionFormat maxLineLength 40
-// Valid: a string written over lines is left alone, as a heredoc's line breaks would be \r\n.
+// Invalid: written over lines, so it's written on one line, as a heredoc's line breaks would be \r\n.
 $sql = 'SELECT name, email, phone, address
     FROM users
     WHERE id = 1';

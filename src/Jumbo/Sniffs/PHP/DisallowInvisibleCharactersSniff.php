@@ -43,17 +43,6 @@ class DisallowInvisibleCharactersSniff implements Sniff
     public const string CODE_INVISIBLE_CHARACTER = 'InvisibleCharacter';
 
     /**
-     * The characters checked: control, format and separator characters, except a line feed, a carriage return and a
-     * space.
-     */
-    private const string PATTERN = '/(?![\r\n ])[\p{Cc}\p{Cf}\p{Z}]/u';
-
-    /**
-     * The control characters checked, for text that isn't valid UTF-8.
-     */
-    private const string BYTE_PATTERN = '/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F]/';
-
-    /**
      * The names of the control characters most often found, which have no Unicode name, only an alias.
      *
      * @var array<int, string>
@@ -143,9 +132,9 @@ class DisallowInvisibleCharactersSniff implements Sniff
      */
     private static function findCharacters(string $content): array
     {
-        $count = preg_match_all(self::PATTERN, $content, $matches, PREG_OFFSET_CAPTURE);
+        $count = preg_match_all(StringLiteralHelper::INVISIBLE_PATTERN, $content, $matches, PREG_OFFSET_CAPTURE);
         if ($count === false) {
-            preg_match_all(self::BYTE_PATTERN, $content, $matches, PREG_OFFSET_CAPTURE);
+            preg_match_all(StringLiteralHelper::INVISIBLE_BYTE_PATTERN, $content, $matches, PREG_OFFSET_CAPTURE);
         }
 
         $characters = [];

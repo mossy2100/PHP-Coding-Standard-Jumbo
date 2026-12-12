@@ -15,11 +15,23 @@ use PHP_CodeSniffer\Files\File;
 class StringLiteralHelper
 {
     /**
+     * The invisible characters: control, format and separator characters, except a line feed, a carriage return and a
+     * space.
+     */
+    public const string INVISIBLE_PATTERN = '/(?![\r\n ])[\p{Cc}\p{Cf}\p{Z}]/u';
+
+    /**
+     * The invisible control characters, for text that isn't valid UTF-8.
+     */
+    public const string INVISIBLE_BYTE_PATTERN = '/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F]/';
+
+    /**
      * The escapes for control characters that have a letter.
      *
      * @var array<string, string>
      */
-    private const array LETTER_ESCAPES = ["\t" => '\t', "\r" => '\r', "\v" => '\v', "\f" => '\f', "\e" => '\e'];
+    private const array LETTER_ESCAPES
+        = ["\t" => '\t', "\n" => '\n', "\r" => '\r', "\v" => '\v', "\f" => '\f', "\e" => '\e'];
 
     /**
      * Find the first and last tokens of the string literal a token is part of: a quoted string, which PHP_CodeSniffer
@@ -103,6 +115,24 @@ class StringLiteralHelper
         }
 
         return $text;
+    }
+
+    /**
+     * Get the escape for a character a string shouldn't hold as it is: a line break, or an invisible character, which
+     * is any whitespace but a space, and any other control, format or separator character.
+     *
+     * @param string $character The character.
+     * @param string $next The byte after it, as `\0` before an octal digit would read it.
+     * @return ?string The escape, or null if the character can be written as it is.
+     */
+    public static function findEscape(string $character, string $next): ?string
+    {
+        $match = preg_match(self::INVISIBLE_PATTERN, $character);
+        if ($match === false) {
+            $match = preg_match(self::INVISIBLE_BYTE_PATTERN, $character);
+        }
+
+        return $match === 1 || $character === "\n" || $character === "\r" ? self::escapeFor($character, $next) : null;
     }
 
     /**

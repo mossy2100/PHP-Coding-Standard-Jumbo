@@ -899,8 +899,8 @@ class RulesetFixerUnitTest extends TestCase
 
     /**
      * Test that a CRLF in a string, after an LF first line, is an error, with no warning that the file has mixed line
-     * endings, and that phpcbf escapes its CR, so the value doesn't change. A CRLF before a nowdoc's closing marker
-     * isn't part of the value, so it becomes LF. Generic.Files.LineEndings only looked at the first line.
+     * endings, and that phpcbf escapes its CR and LF, so the value doesn't change. A CRLF before a nowdoc's closing
+     * marker isn't part of the value, so it becomes LF. Generic.Files.LineEndings only looked at the first line.
      */
     public function testCrlfInStringAfterLfFirstLineIsEscaped(): void
     {
@@ -919,9 +919,10 @@ class RulesetFixerUnitTest extends TestCase
         $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]} {$match[3]}", $matches);
         $code = 'Jumbo.Files.LineEndings.InvalidEOLChar';
 
-        $expected = "<?php\n\ndeclare(strict_types=1);\n\n\$a = \"x\\r\ny\";\n\$b = <<<'EOT'\n    x\n    EOT;\n";
+        $expected = "<?php\n\ndeclare(strict_types=1);\n\n\$a = \"x\\r\\ny\";\n\$b = <<<'EOT'\n    x\n    EOT;\n";
+        $stringCode = 'Jumbo.Formatting.ExpressionFormat.IncorrectStringFormat';
 
-        $this->assertSame(["5 error {$code}", "8 error {$code}"], $reports, $result['output']);
+        $this->assertSame(["5 error {$code}", "5 error {$stringCode}", "8 error {$code}"], $reports, $result['output']);
         $this->assertSame($expected, $fixed);
     }
 

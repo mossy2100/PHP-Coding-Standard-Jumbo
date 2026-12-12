@@ -744,9 +744,10 @@ class ExpressionFormatSniff implements Sniff
     }
 
     /**
-     * Check a string literal written over several lines, which is the whole of its expression: it's written as a
-     * heredoc or nowdoc if it has two or more line breaks and doesn't fit on its line with them written as `\n`, and
-     * left as it is otherwise.
+     * Check a string literal written over several lines. If it's the whole of its expression, it's written as a heredoc
+     * or nowdoc if it has two or more line breaks and doesn't fit on its line with them written as `\n`.
+     *
+     * Otherwise it's written on one line, with its line breaks as escapes, so the expression around it can be laid out.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $first The position of its first token.
@@ -754,24 +755,27 @@ class ExpressionFormatSniff implements Sniff
      */
     private function processMultiLineLiteral(File $phpcsFile, int $first, int $last): void
     {
-        $region = ExpressionHelper::findExpression($phpcsFile, $first);
         $node = ExpressionParser::parse($phpcsFile, $first, $last);
         $helper = new StringHelper($phpcsFile);
-        if (
-            $region === null || $region[0] !== $first || $region[1] !== $last || $node === null || !$helper->read($node)
-        ) {
+        if ($node === null || !$helper->read($node)) {
             return;
         }
 
-        $code = $helper->layoutHeredoc(
-            $phpcsFile->getTokens()[$first]['column'] - 1,
-            LayoutHelper::lineIndent($phpcsFile, $first) + $this->indent,
-            LayoutHelper::attachedLength($phpcsFile, $last),
-            $this->maxLineLength,
+        $region = ExpressionHelper::findExpression($phpcsFile, $first);
+        $code = $region !== null && $region[0] === $first && $region[1] === $last
+            ? $helper->layoutHeredoc(
+                $phpcsFile->getTokens()[$first]['column'] - 1,
+                LayoutHelper::lineIndent($phpcsFile, $first) + $this->indent,
+                LayoutHelper::attachedLength($phpcsFile, $last),
+                $this->maxLineLength,
+            )
+            : null;
+        $this->reportString(
+            $phpcsFile,
+            $first,
+            $last,
+            str_replace("\n", $phpcsFile->eolChar, $code ?? $helper->flat()),
         );
-        if ($code !== null) {
-            $this->reportString($phpcsFile, $first, $last, str_replace("\n", $phpcsFile->eolChar, $code));
-        }
     }
 
     /**

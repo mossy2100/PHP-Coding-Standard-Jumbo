@@ -88,5 +88,8 @@ $result = 'a' . 'b' . new class {
     public int $a = 1;
 };
 
+// Invalid: an octal or hex escape before a digit from the next string is written in full.
+$a = "\0005";
+$a = "\x041";
 // phpcs:set Jumbo.Formatting.ExpressionFormat reflowStringExpressions false
 // phpcs:set Jumbo.Formatting.ExpressionFormat strict false

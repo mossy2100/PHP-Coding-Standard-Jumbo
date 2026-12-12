@@ -198,21 +198,40 @@ class StringHelper
     /**
      * Write a string's atoms as one string literal.
      *
-     * A string that's exactly one literal as it's written keeps its quotes, as Squiz.Strings.DoubleQuoteUsage decides
-     * those. Any other is single-quoted if it can be.
-     *
      * @param list<StringAtom> $atoms The atoms.
      * @return string The code.
      */
     public function render(array $atoms): string
     {
+        return $this->isSingleQuoted($atoms, false) ? self::renderSingle($atoms) : self::renderDouble($atoms);
+    }
+
+    /**
+     * Check whether a string's atoms are written single-quoted, or as a nowdoc rather than a heredoc.
+     *
+     * Only if every atom can be single-quoted: not an escape, and not a line break, unless it's a nowdoc. Then a string
+     * that's exactly one literal as it's written keeps its quotes, as Squiz.Strings.DoubleQuoteUsage decides those, and
+     * any other is single-quoted.
+     *
+     * @param list<StringAtom> $atoms The atoms.
+     * @param bool $isHeredoc Whether they're written as a heredoc or nowdoc.
+     * @return bool True if they are.
+     */
+    private function isSingleQuoted(array $atoms, bool $isHeredoc): bool
+    {
+        $canBeSingle = array_all(
+            $atoms,
+            static fn(StringAtom $atom): bool => $atom->single !== null && ($isHeredoc || $atom->single !== "\n"),
+        );
+        if (!$canBeSingle) {
+            return false;
+        }
+
         $sources = array_unique(array_map(static fn(StringAtom $atom): int => $atom->source, $atoms));
         $source = count($sources) === 1 ? reset($sources) : -1;
-        $isSingle = $source >= 0 && ($this->atomCounts[$source] ?? 0) === count($atoms)
-            ? $this->phpcsFile->getTokens()[$source]['content'][0] === "'"
-            : array_all($atoms, static fn(StringAtom $atom): bool => $atom->single !== null);
 
-        return $isSingle ? self::renderSingle($atoms) : self::renderDouble($atoms);
+        return $source < 0 || ($this->atomCounts[$source] ?? 0) !== count($atoms)
+            || $this->phpcsFile->getTokens()[$source]['content'][0] === "'";
     }
 
     /**
@@ -268,6 +287,14 @@ class StringHelper
                 $atom->kind === StringAtom::TEXT && $text === '$' && preg_match('/^[A-Za-z_\x80-\xff{]/', $next) === 1
             ) {
                 $text = '\\$';
+            }
+
+            // An octal or hex escape before a digit it would take in, from a string merged after it, is written in
+            // full, as in `\0005` for `"\0" . "5"`.
+            if (preg_match('/^\\\\([0-7]{1,2})$/', $text, $match) === 1 && preg_match('/^[0-7]/', $next) === 1) {
+                $text = '\\' . str_pad($match[1], 3, '0', STR_PAD_LEFT);
+            } elseif (preg_match('/^\\\\x([0-9A-Fa-f])$/', $text, $match) === 1 && ctype_xdigit($next[0] ?? '')) {
+                $text = "\\x0{$match[1]}";
             }
 
             $previous = substr($code, -1);
@@ -396,12 +423,11 @@ class StringHelper
      *
      * @param list<StringAtom> $atoms The atoms.
      * @param int $indent The indent of the body and the closing marker.
-     * @return ?string The code, or null if it has fewer than two line breaks, or a line that starts with a tab, which
-     * can't be indented with spaces.
+     * @return ?string The code, or null if it has fewer than two line breaks.
      */
     public function heredoc(array $atoms, int $indent): ?string
     {
-        $isNowdoc = str_starts_with($this->render($atoms), "'");
+        $isNowdoc = $this->isSingleQuoted($atoms, true);
         $body = $isNowdoc
             ? implode(
                 '',
@@ -413,8 +439,7 @@ class StringHelper
             )
             : self::renderDoubleBody($atoms, true);
         $lines = explode("\n", $body);
-        $hasTab = array_any($lines, static fn(string $line): bool => str_starts_with($line, "\t"));
-        if (count($lines) < 3 || $hasTab) {
+        if (count($lines) < 3) {
             return null;
         }
 
@@ -718,7 +743,7 @@ class StringHelper
             }
 
             $char = self::character($content, $i);
-            $atoms[] = new StringAtom(StringAtom::TEXT, $char, self::escapeDouble($char), $source);
+            $atoms[] = self::characterAtom($char, $char, self::escapeDouble($char), $source);
             $i += strlen($char) - 1;
         }
 
@@ -735,13 +760,25 @@ class StringHelper
     private static function readDoubleQuoted(string $content, int $source): array
     {
         $atoms = [];
-        $pattern = '/\G(?:\\\\[0-7]{1,3}|\\\\x[0-9A-Fa-f]{1,2}|\\\\u\{[0-9A-Fa-f]+\}|\\\\[\s\S]|[\x00-\x7f]|[\xc0-\xff]'
-            . '[\x80-\xbf]*)/';
+        $pattern = '/\G(?:\\\\[0-7]{1,3}|\\\\x[0-9A-Fa-f]{1,2}|\\\\u\{[0-9A-Fa-f]+\}|\\\\?(?:[\x00-\x7f]|[\xc0-\xff][\x'
+            . '80-\xbf]*))/';
         $offset = 0;
         $length = strlen($content);
         while ($offset < $length && preg_match($pattern, $content, $match, 0, $offset) === 1) {
             $text = $match[0];
             $offset += strlen($text);
+
+            // A backslash before a character that isn't an escape is written as it is.
+            $char = $text[0] === '\\' ? substr($text, 1) : $text;
+            if ($char !== '' && StringLiteralHelper::findEscape($char, '0') !== null) {
+                if ($text !== $char) {
+                    $atoms[] = new StringAtom(StringAtom::TEXT, '\\', '\\\\', $source);
+                }
+
+                $atoms[] = self::characterAtom($char, $char, $char, $source);
+                continue;
+            }
+
             $single = match ($text) {
                 '\\\\' => '\\\\',
                 '\\"' => '"',
@@ -753,6 +790,27 @@ class StringHelper
         }
 
         return $atoms;
+    }
+
+    /**
+     * Make the atom for a character, which is an escape in a double-quoted string if it's one that a string shouldn't
+     * hold as it is. A line break can still be written as it is in a nowdoc.
+     *
+     * @param string $char The character.
+     * @param ?string $single How it's written in a single-quoted string, or null if it can't be.
+     * @param string $double How it's written in a double-quoted string.
+     * @param int $source The position of the literal.
+     * @return StringAtom The atom.
+     */
+    private static function characterAtom(string $char, ?string $single, string $double, int $source): StringAtom
+    {
+        // The character after it can change when strings are merged, so a NUL is never written as `\0`.
+        $escape = StringLiteralHelper::findEscape($char, '0');
+        if ($escape === null) {
+            return new StringAtom(StringAtom::TEXT, $single, $double, $source);
+        }
+
+        return new StringAtom(StringAtom::TEXT, $char === "\n" ? "\n" : null, $escape, $source);
     }
 
     /**
