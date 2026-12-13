@@ -2,7 +2,8 @@
 
 // phpcs:set Jumbo.Formatting.ExpressionFormat reflowStringExpressions true
 // phpcs:set Jumbo.Formatting.ExpressionFormat maxLineLength 40
-// Valid: fits on its line. Invalid: written over lines, but not a heredoc, so it's written on one line.
+// Valid: fits on its line. Invalid: written over lines, but not a heredoc, so it's written on one line, with its
+// line breaks as `\n`, and a tab as it is, as Jumbo.PHP.DisallowInvisibleCharacters escapes that.
 $short = "a\nb\nc";
 $two = 'short
 string';
@@ -28,5 +29,9 @@ $tabbed = "First line of it\n\tsecond line\nthird";
 // heredoc would be too long too.
 function f(string $s = "Default value of it\nb\nc"): void {}
 $long = "a\nb\nThis line is far too long for a heredoc body";
+
+// Valid: a carriage return is left to Jumbo.Files.LineEndings, so the string isn't rewritten until it's fixed.
+$cr = 'First line of itsecond line
+third' . $x;
 // phpcs:set Jumbo.Formatting.ExpressionFormat maxLineLength 120
 // phpcs:set Jumbo.Formatting.ExpressionFormat reflowStringExpressions false

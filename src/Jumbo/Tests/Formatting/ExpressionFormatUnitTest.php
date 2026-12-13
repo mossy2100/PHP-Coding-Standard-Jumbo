@@ -76,12 +76,15 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
 
         if ($testFile === 'ExpressionFormatUnitTest.6.inc') {
             // Strings written over lines, heredocs and nowdocs, at a line length of 40, then strings split instead.
-            return [7 => 1, 9 => 1, 15 => 1, 16 => 1, 17 => 1, 18 => 1, 21 => 1, 23 => 1, 25 => 1, 29 => 1, 30 => 1];
+            return [8 => 1, 10 => 1, 16 => 1, 17 => 1, 18 => 1, 19 => 1, 22 => 1, 24 => 1, 26 => 1, 30 => 1, 31 => 1]
+                // A string with a carriage return is left as it is, and PHP_CodeSniffer warns that the file has mixed
+                // line endings.
+                + [1 => 1];
         }
 
         if ($testFile === 'ExpressionFormatUnitTest.7.inc') {
-            // A file with CRLF line breaks: strings written on one line and split, not written as heredocs.
-            return [6 => 1, 11 => 1];
+            // A file with CRLF line breaks: a string split, not written as a heredoc.
+            return [11 => 1];
         }
 
         if ($testFile === 'ExpressionFormatUnitTest.4.inc') {

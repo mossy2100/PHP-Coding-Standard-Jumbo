@@ -705,6 +705,12 @@ class StringHelper
         $last = self::findLiteralEnd($this->phpcsFile, $ptr);
         // Its original content, as PHP_CodeSniffer replaces a tab at the start of a line with spaces.
         $content = $this->phpcsFile->getTokensAsString($ptr, $last - $ptr + 1, true);
+
+        // A carriage return is left to Jumbo.Files.LineEndings, which fixes it as a line ending or escapes it.
+        if (str_contains($content, "\r")) {
+            return null;
+        }
+
         if ($token['code'] === T_CONSTANT_ENCAPSED_STRING && $content[0] === "'") {
             $atoms = self::readSingleQuoted(substr($content, 1, -1), $ptr);
         } elseif ($token['code'] === T_CONSTANT_ENCAPSED_STRING && $content[0] === '"') {
@@ -768,14 +774,15 @@ class StringHelper
             $text = $match[0];
             $offset += strlen($text);
 
-            // A backslash before a character that isn't an escape is written as it is.
-            $char = $text[0] === '\\' ? substr($text, 1) : $text;
-            if ($char !== '' && StringLiteralHelper::findEscape($char, '0') !== null) {
-                if ($text !== $char) {
-                    $atoms[] = new StringAtom(StringAtom::TEXT, '\\', '\\\\', $source);
-                }
+            // A backslash before a line break isn't an escape, so it's a backslash of its own, as the line break is
+            // written as `\n`.
+            if ($text === "\\\n") {
+                $atoms[] = new StringAtom(StringAtom::TEXT, '\\', '\\\\', $source);
+                $text = "\n";
+            }
 
-                $atoms[] = self::characterAtom($char, $char, $char, $source);
+            if ($text === "\n") {
+                $atoms[] = self::characterAtom("\n", "\n", "\n", $source);
                 continue;
             }
 
@@ -793,8 +800,9 @@ class StringHelper
     }
 
     /**
-     * Make the atom for a character, which is an escape in a double-quoted string if it's one that a string shouldn't
-     * hold as it is. A line break can still be written as it is in a nowdoc.
+     * Make the atom for a character. A line break is written as `\n` in a double-quoted string, and as it is in a
+     * nowdoc. Any other character is written as it is: an invisible one is left to
+     * Jumbo.PHP.DisallowInvisibleCharacters, and a string with a carriage return isn't read at all.
      *
      * @param string $char The character.
      * @param ?string $single How it's written in a single-quoted string, or null if it can't be.
@@ -804,13 +812,9 @@ class StringHelper
      */
     private static function characterAtom(string $char, ?string $single, string $double, int $source): StringAtom
     {
-        // The character after it can change when strings are merged, so a NUL is never written as `\0`.
-        $escape = StringLiteralHelper::findEscape($char, '0');
-        if ($escape === null) {
-            return new StringAtom(StringAtom::TEXT, $single, $double, $source);
-        }
-
-        return new StringAtom(StringAtom::TEXT, $char === "\n" ? "\n" : null, $escape, $source);
+        return $char === "\n"
+            ? new StringAtom(StringAtom::TEXT, "\n", '\n', $source)
+            : new StringAtom(StringAtom::TEXT, $single, $double, $source);
     }
 
     /**
