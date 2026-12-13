@@ -7,31 +7,95 @@ namespace Jumbo\Helpers;
 use PHP_CodeSniffer\Files\File;
 
 /**
- * Helper class for rewriting a string literal's characters as escapes, without changing its value.
+ * Helper class for rewriting characters in a string literal without changing its value, shared by
+ * Jumbo.Files.LineEndings, for carriage returns, and Jumbo.PHP.DisallowInvisibleCharacters, for invisible characters.
  *
- * A single-quoted string or a nowdoc can't hold an escape, so it becomes a double-quoted string or a heredoc when one
- * is needed, with its other characters escaped to keep their meaning.
+ * A literal is read as parts of three kinds, and a character found in one is rewritten by the kind:
+ * - VALUE: text in the string's value. The character becomes an escape. A single-quoted string or a nowdoc can't hold
+ *   an escape, so it becomes a double-quoted string or a heredoc, with its other characters escaped to keep their
+ *   meaning.
+ * - CODE: the quotes or markers, a heredoc's indent, which PHP strips from each line of its value, and the whitespace,
+ *   comments and punctuation of an interpolated expression. The character is fixed as code, by the caller.
+ * - NAME: any other token of an interpolated variable or expression, such as a variable, a property or a number. The
+ *   character is part of the name, so it's left as it is.
+ *
+ * A quoted string inside an interpolated expression, as in `"{$a['key']}"`, is a literal of its own, and is read the
+ * same way.
  */
 class StringLiteralHelper
 {
     /**
+     * A part of a literal that's text in its value.
+     */
+    public const int VALUE = 0;
+
+    /**
+     * A part of a literal that's code: its quotes or markers, a heredoc's indent, or whitespace, a comment or
+     * punctuation in an interpolated expression.
+     */
+    public const int CODE = 1;
+
+    /**
+     * A part of a literal that's a name in an interpolated variable or expression.
+     */
+    public const int NAME = 2;
+
+    /**
+     * A heredoc's indent on one line, which is code. It's reported as CODE.
+     */
+    private const int INDENT = 3;
+
+    /**
+     * A quoted string inside an interpolated expression, which is a literal of its own.
+     */
+    private const int NESTED = 4;
+
+    /**
+     * A single-quoted string, which can't hold an escape.
+     */
+    private const string SINGLE = 'single';
+
+    /**
+     * A double-quoted string, with or without interpolation.
+     */
+    private const string DOUBLE = 'double';
+
+    /**
+     * A nowdoc, which can't hold an escape.
+     */
+    private const string NOWDOC = 'nowdoc';
+
+    /**
+     * A heredoc.
+     */
+    private const string HEREDOC = 'heredoc';
+
+    /**
+     * The tokens in an interpolated expression that are code, where a character can be fixed without changing what's
+     * interpolated.
+     *
+     * @var list<int>
+     */
+    private const array CODE_TOKENS
+        = [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT, T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES];
+
+    /**
      * The invisible characters: control, format and separator characters, except a line feed, a carriage return and a
      * space.
      */
-    public const string INVISIBLE_PATTERN = '/(?![\r\n ])[\p{Cc}\p{Cf}\p{Z}]/u';
+    private const string INVISIBLE_PATTERN = '/(?![\r\n ])[\p{Cc}\p{Cf}\p{Z}]/u';
 
     /**
      * The invisible control characters, for text that isn't valid UTF-8.
      */
-    public const string INVISIBLE_BYTE_PATTERN = '/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F]/';
+    private const string INVISIBLE_BYTE_PATTERN = '/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F]/';
 
     /**
      * The escapes for control characters that have a letter.
      *
      * @var array<string, string>
      */
-    private const array LETTER_ESCAPES
-        = ["\t" => '\t', "\n" => '\n', "\r" => '\r', "\v" => '\v', "\f" => '\f', "\e" => '\e'];
+    private const array LETTER_ESCAPES = ["\t" => '\t', "\r" => '\r', "\v" => '\v', "\f" => '\f', "\e" => '\e'];
 
     /**
      * Find the first and last tokens of the string literal a token is part of: a quoted string, which PHP_CodeSniffer
@@ -66,48 +130,318 @@ class StringLiteralHelper
     }
 
     /**
-     * Rewrite the carriage returns in a string literal. Each one in its value becomes a `\r` escape, and any other, as
-     * in the line break after a heredoc's opening marker or inside an interpolated expression, becomes a line feed, or
-     * is removed before one. A single-quoted string becomes double-quoted, and a nowdoc a heredoc, if its value has
-     * one.
+     * Find the invisible characters in text: control characters (`Cc`) except a line feed or a carriage return, such as
+     * a tab or NUL; format characters (`Cf`), such as a zero-width space or a bidirectional control; and separators
+     * (`Zs`, `Zl`, `Zp`) except a space, such as a no-break space. In text that isn't valid UTF-8, only the control
+     * characters are found.
      *
-     * @param string $code The literal's code.
-     * @return ?string The rewritten code, or null if it can't be rewritten, as for a string nested in an interpolated
-     * string's expression.
+     * @param string $text The text.
+     * @return array<int, string> Each character, by its byte offset.
      */
-    public static function rewriteCarriageReturns(string $code): ?string
+    public static function findInvisible(string $text): array
     {
-        $tokens = token_get_all("<?php {$code};");
-        array_shift($tokens);
-        array_pop($tokens);
-        $texts = array_map(static fn(array|string $token): string => is_array($token) ? $token[1] : $token, $tokens);
-        if (implode('', $texts) !== $code || $tokens === []) {
-            return null;
-        }
-
-        if (count($tokens) === 1 && is_array($tokens[0]) && $tokens[0][0] === T_CONSTANT_ENCAPSED_STRING) {
-            return self::rewriteQuoted($code);
-        }
-
-        return self::rewriteParts($tokens);
+        return self::findMatches($text, self::INVISIBLE_PATTERN)
+            ?? self::findMatches($text, self::INVISIBLE_BYTE_PATTERN) ?? [];
     }
 
     /**
-     * Rewrite characters as escapes.
+     * Find the characters a pattern matches in text.
      *
      * @param string $text The text.
-     * @param list<int> $offsets The byte offsets of the characters to rewrite.
-     * @param bool $checkBackslashes Whether a backslash before a character may be written as one, so it needs escaping
-     * too: in a double-quoted string or a heredoc, `\` then a tab is a backslash and a tab.
+     * @param string $pattern The pattern, which matches one character.
+     * @return ?array<int, string> Each character, by its byte offset, or null if the pattern fails, as a UTF-8 pattern
+     * does on text that isn't valid UTF-8.
+     */
+    public static function findMatches(string $text, string $pattern): ?array
+    {
+        if (preg_match_all($pattern, $text, $matches, PREG_OFFSET_CAPTURE) === false) {
+            return null;
+        }
+
+        $characters = [];
+        foreach ($matches[0] as [$character, $offset]) {
+            $characters[$offset] = $character;
+        }
+
+        return $characters;
+    }
+
+    /**
+     * Rewrite characters in a string literal without changing its value: each one in its value as an escape, and each
+     * one in its code by a fix the caller gives. One in a name is left as it is.
+     *
+     * A single-quoted string becomes double-quoted, and a nowdoc a heredoc, only if a character is found in its value.
+     * A line break in a heredoc's value that becomes an escape takes the next line's indent with it, as there's no
+     * longer a line for PHP to strip it from.
+     *
+     * @param string $code The literal's code.
+     * @param callable(string): array<int, string> $find Finds the characters to rewrite in a part: each one, by its
+     * byte offset.
+     * @param callable(string, int): string $fixCode Fixes the characters found in a part that's code, given its text
+     * and the column it starts at.
+     * @param int $column The column the literal starts at.
+     * @return ?array{string, array<int, int>} The rewritten code, and the kind of part each character found is in
+     * (VALUE, CODE or NAME), by its byte offset in the code. Or null if the literal can't be read, as for a string with
+     * interpolation inside an interpolated expression.
+     */
+    public static function rewriteLiteral(string $code, callable $find, callable $fixCode, int $column = 1): ?array
+    {
+        $literal = self::readParts($code);
+        if ($literal === null) {
+            return null;
+        }
+
+        [$type, $parts] = $literal;
+        $canEscape = $type === self::DOUBLE || $type === self::HEREDOC;
+        $convert = !$canEscape
+            && array_any($parts, static fn(array $part): bool => $part[0] === self::VALUE && $find($part[1]) !== []);
+
+        $rewritten = '';
+        $kinds = [];
+        $offset = 0;
+        $last = count($parts) - 1;
+        $hasEscapedLineBreak = false;
+        foreach ($parts as $index => [$kind, $text]) {
+            $partColumn = self::nextColumn($column, $rewritten);
+            $partOffset = $offset;
+            $offset += strlen($text);
+            if ($kind === self::NESTED) {
+                $nested = self::rewriteLiteral($text, $find, $fixCode, $partColumn);
+                if ($nested === null) {
+                    return null;
+                }
+
+                [$piece, $nestedKinds] = $nested;
+                foreach ($nestedKinds as $at => $nestedKind) {
+                    $kinds[$partOffset + $at] = $nestedKind;
+                }
+            } else {
+                $found = $find($text);
+                foreach (array_keys($found) as $at) {
+                    $kinds[$partOffset + $at] = $kind === self::INDENT ? self::CODE : $kind;
+                }
+
+                if ($convert && ($index === 0 || $index === $last)) {
+                    $text = self::convertMarker($text, $type, $index === 0);
+                }
+
+                $piece = match (true) {
+                    $kind === self::VALUE && ($canEscape || $convert)
+                        => self::escapeValue($convert ? self::convertValue($text, $type) : $text, $find),
+                    $kind === self::INDENT && $hasEscapedLineBreak => '',
+                    $kind === self::NAME || $kind === self::VALUE || $found === [] => $text,
+                    default => $fixCode($text, $partColumn),
+                };
+            }
+
+            $hasEscapedLineBreak = $kind === self::VALUE && self::endsLine($text) && !self::endsLine($piece);
+            $rewritten .= $piece;
+        }
+
+        return [$rewritten, $kinds];
+    }
+
+    /**
+     * Read a string literal's parts.
+     *
+     * @param string $code The literal's code.
+     * @return ?array{string, list<array{int, string}>} The kind of literal, and its parts, each as its kind and text.
+     * Or null if it can't be read.
+     */
+    private static function readParts(string $code): ?array
+    {
+        $tokens = array_map(self::token(...), token_get_all("<?php {$code};"));
+        $tokens = array_slice($tokens, 1, -1);
+        if ($tokens === [] || implode('', array_column($tokens, 1)) !== $code) {
+            return null;
+        }
+
+        // A quoted string with no interpolation is one token: its quotes, with any `b` prefix, around its value.
+        if (count($tokens) === 1 && $tokens[0][0] === T_CONSTANT_ENCAPSED_STRING) {
+            $quote = strspn($code, 'bB');
+            $parts = [[self::CODE, substr($code, 0, $quote + 1)], [self::VALUE, substr($code, $quote + 1, -1)]];
+
+            return [$code[$quote] === "'" ? self::SINGLE : self::DOUBLE, [...$parts, [self::CODE, substr($code, -1)]]];
+        }
+
+        $opening = array_shift($tokens);
+        $closing = array_pop($tokens);
+        if ($closing === null) {
+            return null;
+        }
+
+        [$openId, $openText] = $opening;
+        $closeText = $closing[1];
+        if ($openId === T_START_HEREDOC) {
+            $type = str_contains($openText, "'") ? self::NOWDOC : self::HEREDOC;
+        } elseif (str_ends_with($openText, '"')) {
+            $type = self::DOUBLE;
+        } else {
+            return null;
+        }
+
+        // A heredoc's closing marker is indented, and PHP strips that indent from each line of its value. The line
+        // break before the marker isn't part of the value.
+        $isHeredoc = $type !== self::DOUBLE;
+        $indent = $isHeredoc ? substr($closeText, 0, strspn($closeText, " \t")) : '';
+        $boundary = '';
+        $lastIndex = count($tokens) - 1;
+        if ($isHeredoc && $lastIndex >= 0 && $tokens[$lastIndex][0] === T_ENCAPSED_AND_WHITESPACE) {
+            $text = $tokens[$lastIndex][1];
+            $boundary = preg_match('/(?:\r\n|\n|\r)\z/', $text, $match) === 1 ? $match[0] : '';
+            $tokens[$lastIndex][1] = substr($text, 0, strlen($text) - strlen($boundary));
+        }
+
+        $parts = [[self::CODE, $openText]];
+        $depth = 0;
+        foreach ($tokens as [$id, $text]) {
+            if ($depth === 0 && $id === T_ENCAPSED_AND_WHITESPACE) {
+                $atLineStart = self::endsLine($parts[count($parts) - 1][1]);
+                $parts = [...$parts, ...self::splitIndents($text, strlen($indent), $atLineStart)];
+                continue;
+            }
+
+            // A string with interpolation inside an interpolated expression can't be read.
+            $isNested = $id === T_ENCAPSED_AND_WHITESPACE || $id === T_START_HEREDOC || str_ends_with($text, '"');
+            if ($depth > 0 && $isNested && $id !== T_CONSTANT_ENCAPSED_STRING) {
+                return null;
+            }
+
+            $parts[] = [self::kindOf($id), $text];
+            $depth += match (true) {
+                $id === T_CURLY_OPEN, $id === T_DOLLAR_OPEN_CURLY_BRACES, $text === '{' => 1,
+                $text === '}' => -1,
+                default => 0,
+            };
+        }
+
+        if ($boundary !== '') {
+            $parts[] = [self::CODE, $boundary];
+        }
+
+        if ($indent !== '') {
+            $parts[] = [self::INDENT, $indent];
+        }
+
+        $parts[] = [self::CODE, substr($closeText, strlen($indent))];
+
+        return [$type, $parts];
+    }
+
+    /**
+     * Get the kind of part a token in an interpolated variable or expression is.
+     *
+     * @param ?int $id The token's ID, or null for a character.
+     * @return int The kind: NESTED for a quoted string, CODE for whitespace, a comment or punctuation, and NAME for any
+     * other token, such as a variable, a property or a number.
+     */
+    private static function kindOf(?int $id): int
+    {
+        return match (true) {
+            $id === T_CONSTANT_ENCAPSED_STRING => self::NESTED,
+            $id === null || in_array($id, self::CODE_TOKENS, true) => self::CODE,
+            default => self::NAME,
+        };
+    }
+
+    /**
+     * Split text in a heredoc's value into the indent PHP strips from the start of each line, and the value.
+     *
+     * @param string $text The text.
+     * @param int $indentLength The length of the closing marker's indent.
+     * @param bool $atLineStart Whether the text starts a line.
+     * @return list<array{int, string}> The parts, each as its kind and text.
+     */
+    private static function splitIndents(string $text, int $indentLength, bool $atLineStart): array
+    {
+        if ($indentLength === 0) {
+            return [[self::VALUE, $text]];
+        }
+
+        $parts = [];
+        $value = '';
+        $length = strlen($text);
+        for ($i = 0; $i < $length; $i++) {
+            // A line may be indented less than the marker if it's blank.
+            $indent = $atLineStart ? min($indentLength, strspn($text, " \t", $i)) : 0;
+            if ($indent > 0) {
+                if ($value !== '') {
+                    $parts[] = [self::VALUE, $value];
+                    $value = '';
+                }
+
+                $parts[] = [self::INDENT, substr($text, $i, $indent)];
+                $i += $indent;
+                if ($i === $length) {
+                    break;
+                }
+            }
+
+            $value .= $text[$i];
+            $atLineStart = self::endsLine($value) && !($text[$i] === "\r" && ($text[$i + 1] ?? '') === "\n");
+        }
+
+        if ($value !== '') {
+            $parts[] = [self::VALUE, $value];
+        }
+
+        return $parts;
+    }
+
+    /**
+     * Rewrite a single-quoted string's or a nowdoc's opening or closing as a double-quoted string's or a heredoc's.
+     *
+     * @param string $text The opening or closing.
+     * @param string $type The kind of literal.
+     * @param bool $isOpening Whether it's the opening.
+     * @return string The rewritten text.
+     */
+    private static function convertMarker(string $text, string $type, bool $isOpening): string
+    {
+        if ($type === self::SINGLE) {
+            return substr($text, 0, -1) . '"';
+        }
+
+        return $isOpening ? str_replace("'", '', $text) : $text;
+    }
+
+    /**
+     * Rewrite text in a single-quoted string's or a nowdoc's value as it's written in a double-quoted string's or a
+     * heredoc's: each backslash and `$` is escaped, and in a single-quoted string, each `"`.
+     *
+     * @param string $text The text.
+     * @param string $type The kind of literal.
+     * @return string The rewritten text.
+     */
+    private static function convertValue(string $text, string $type): string
+    {
+        if ($type === self::NOWDOC) {
+            return strtr($text, ['\\' => '\\\\', '$' => '\$']);
+        }
+
+        $value = (string) preg_replace('/\\\\([\\\\\'])/', '$1', $text);
+
+        return strtr($value, ['\\' => '\\\\', '"' => '\"', '$' => '\$']);
+    }
+
+    /**
+     * Rewrite the characters found in text in a double-quoted string's or a heredoc's value as escapes.
+     *
+     * @param string $text The text.
+     * @param callable(string): array<int, string> $find Finds the characters.
      * @return string The text with escapes.
      */
-    public static function escapeCharacters(string $text, array $offsets, bool $checkBackslashes): string
+    private static function escapeValue(string $text, callable $find): string
     {
+        $offsets = array_keys($find($text));
         rsort($offsets);
         foreach ($offsets as $offset) {
             $character = (string) mb_substr(substr($text, $offset), 0, 1);
             $escape = self::escapeFor($character, $text[$offset + strlen($character)] ?? '');
-            if ($checkBackslashes && (strspn(strrev(substr($text, 0, $offset)), '\\') % 2) === 1) {
+
+            // A backslash before the character is written as it is, so it's escaped too, as `\` and a tab is a
+            // backslash and a tab, but `\` and `\t` would be a tab.
+            if ((strspn(strrev(substr($text, 0, $offset)), '\\') % 2) === 1) {
                 $escape = "\\{$escape}";
             }
 
@@ -118,31 +452,13 @@ class StringLiteralHelper
     }
 
     /**
-     * Get the escape for a character a string shouldn't hold as it is: a line break, or an invisible character, which
-     * is any whitespace but a space, and any other control, format or separator character.
-     *
-     * @param string $character The character.
-     * @param string $next The byte after it, as `\0` before an octal digit would read it.
-     * @return ?string The escape, or null if the character can be written as it is.
-     */
-    public static function findEscape(string $character, string $next): ?string
-    {
-        $match = preg_match(self::INVISIBLE_PATTERN, $character);
-        if ($match === false) {
-            $match = preg_match(self::INVISIBLE_BYTE_PATTERN, $character);
-        }
-
-        return $match === 1 || $character === "\n" || $character === "\r" ? self::escapeFor($character, $next) : null;
-    }
-
-    /**
      * Get the escape for a character in a double-quoted string.
      *
      * @param string $character The character.
      * @param string $next The byte after it, as `\0` before an octal digit would read it.
      * @return string The escape.
      */
-    public static function escapeFor(string $character, string $next): string
+    private static function escapeFor(string $character, string $next): string
     {
         if (isset(self::LETTER_ESCAPES[$character])) {
             return self::LETTER_ESCAPES[$character];
@@ -160,122 +476,38 @@ class StringLiteralHelper
     }
 
     /**
-     * Rewrite the carriage returns in a quoted string with no interpolation.
+     * Get the column that text written after other text starts at.
      *
-     * @param string $code The string's code.
-     * @return string The rewritten code.
+     * @param int $column The column the other text starts at.
+     * @param string $text The other text.
+     * @return int The column.
      */
-    private static function rewriteQuoted(string $code): string
+    private static function nextColumn(int $column, string $text): int
     {
-        $prefixLength = strspn($code, 'bB');
-        $prefix = substr($code, 0, $prefixLength);
-        $body = substr($code, $prefixLength + 1, -1);
-        if (!str_contains($body, "\r")) {
-            return $code;
-        }
+        $lineStart = max((int) strrpos("\n{$text}", "\n"), (int) strrpos("\r{$text}", "\r"));
 
-        if ($code[$prefixLength] === '"') {
-            return "{$prefix}\"" . self::escapeCarriageReturns($body) . '"';
-        }
-
-        // A single-quoted string's value, written as a double-quoted string's.
-        $value = (string) preg_replace('/\\\\([\\\\\'])/', '$1', $body);
-        $body = strtr($value, ['\\' => '\\\\', '"' => '\"', '$' => '\$']);
-
-        return "{$prefix}\"" . self::escapeCarriageReturns($body) . '"';
+        return $lineStart > 0 ? mb_strlen(substr($text, $lineStart)) + 1 : $column + mb_strlen($text);
     }
 
     /**
-     * Rewrite the carriage returns in a double-quoted string with interpolation, a heredoc or a nowdoc, from its
-     * tokens.
+     * Check whether text ends with a line break.
      *
-     * @param list<array{int, string, int}|string> $tokens PHP's tokens for the literal.
-     * @return ?string The rewritten code, or null if it can't be rewritten.
+     * @param string $text The text.
+     * @return bool True if it does.
      */
-    private static function rewriteParts(array $tokens): ?string
+    private static function endsLine(string $text): bool
     {
-        $first = $tokens[0];
-        $isHeredoc = is_array($first) && $first[0] === T_START_HEREDOC;
-        $isNowdoc = $isHeredoc && str_contains($first[1], "'");
-
-        // The line break before a heredoc's closing marker isn't part of its value.
-        $last = count($tokens) - 1;
-        $boundary = '';
-        $beforeEnd = $tokens[$last - 1] ?? null;
-        if ($isHeredoc && is_array($beforeEnd) && $beforeEnd[0] === T_ENCAPSED_AND_WHITESPACE) {
-            preg_match('/(\r\n|\n|\r)$/', $beforeEnd[1], $match);
-            $boundary = $match[1] ?? '';
-            $tokens[$last - 1] = [T_ENCAPSED_AND_WHITESPACE, substr($beforeEnd[1], 0, -strlen($boundary)), 0];
-        }
-
-        $valueHasCarriageReturn = false;
-        foreach ($tokens as $token) {
-            $valueHasCarriageReturn = $valueHasCarriageReturn
-                || (is_array($token) && $token[0] === T_ENCAPSED_AND_WHITESPACE && str_contains($token[1], "\r"));
-        }
-
-        $convert = $isNowdoc && $valueHasCarriageReturn;
-        $code = '';
-        $depth = 0;
-        foreach ($tokens as $index => $token) {
-            [$id, $text] = is_array($token) ? [$token[0], $token[1]] : [null, $token];
-
-            // A string inside an interpolated expression is a value again, and one with interpolation can't be read.
-            $isNested = $depth > 0 && ($text === '"' || $id === T_START_HEREDOC || $id === T_ENCAPSED_AND_WHITESPACE);
-            if ($isNested) {
-                return null;
-            }
-
-            $isEdge = $index === 0 || $index === $last;
-            $isValue = !$isEdge && $depth === 0 && $id === T_ENCAPSED_AND_WHITESPACE;
-            $code .= match (true) {
-                $isEdge => self::fixLineBreaks($convert && $index === 0 ? str_replace("'", '', $text) : $text),
-                $isValue && $isNowdoc && !$convert => $text,
-                $isValue && $convert => self::escapeCarriageReturns(strtr($text, ['\\' => '\\\\', '$' => '\$'])),
-                $isValue => self::escapeCarriageReturns($text),
-                $id === T_CONSTANT_ENCAPSED_STRING => self::rewriteQuoted($text),
-                default => self::fixLineBreaks($text),
-            };
-
-            if ($boundary !== '' && $index === ($last - 1)) {
-                $code .= "\n";
-            }
-
-            $depth += match (true) {
-                $isEdge => 0,
-                $id === T_CURLY_OPEN, $id === T_DOLLAR_OPEN_CURLY_BRACES, $text === '{' => 1,
-                $text === '}' => -1,
-                default => 0,
-            };
-        }
-
-        return $code;
+        return str_ends_with($text, "\n") || str_ends_with($text, "\r");
     }
 
     /**
-     * Rewrite each carriage return in a value as a `\r` escape. A CRLF keeps its line feed, so the line break stays.
+     * Get a token from token_get_all() as its ID and text.
      *
-     * @param string $text The value's text, as written in a double-quoted string or a heredoc.
-     * @return string The rewritten text.
+     * @param array{int, string, int}|string $token The token.
+     * @return array{?int, string} Its ID, or null for a character, and its text.
      */
-    private static function escapeCarriageReturns(string $text): string
+    private static function token(array|string $token): array
     {
-        $offsets = [];
-        for ($offset = strpos($text, "\r"); $offset !== false; $offset = strpos($text, "\r", $offset + 1)) {
-            $offsets[] = $offset;
-        }
-
-        return self::escapeCharacters($text, $offsets, true);
-    }
-
-    /**
-     * Rewrite the carriage returns in code: a CRLF becomes a line feed, and so does a carriage return alone.
-     *
-     * @param string $text The code.
-     * @return string The rewritten code.
-     */
-    private static function fixLineBreaks(string $text): string
-    {
-        return (string) preg_replace('/\r\n?/', "\n", $text);
+        return is_array($token) ? [$token[0], $token[1]] : [null, $token];
     }
 }

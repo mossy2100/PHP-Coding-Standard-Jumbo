@@ -216,6 +216,48 @@ class RulesetUnitTest extends TestCase
     }
 
     /**
+     * Test that an invisible character in strings that are merged is escaped, with the `$`, `\` or line break beside it
+     * escaped too. Jumbo.Formatting.ExpressionFormat merges them, writing only a line break as an escape, and
+     * Jumbo.PHP.DisallowInvisibleCharacters escapes the rest on the next pass.
+     */
+    public function testInvisibleCharacterInMergedStringIsEscaped(): void
+    {
+        // A nowdoc can't hold a tab that's visible, so each one is written as <TAB>.
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            $a = 'Cost: $5<TAB>each ' . $name;
+            $b = 'C:\dir<TAB>' . $name;
+            $c = 'two
+            lines<TAB>' . $name;
+
+            PHP;
+        $expected = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            $a = "Cost: \$5\teach {$name}";
+            $b = "C:\\dir\t{$name}";
+            $c = "two\nlines\t{$name}";
+
+            PHP;
+        $file = $this->copyToTempFile(null, str_replace('<TAB>', "\t", $source));
+
+        try {
+            $fixer = $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $fixed = (string) file_get_contents($file);
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertStringNotContainsString('FAILED TO FIX', $fixer['output']);
+        $this->assertSame($expected, $fixed);
+    }
+
+    /**
      * Test that a file containing only PHP is fixed to one opening tag and no closing tag, whatever tags it started
      * with, as PER Coding Style 3.1, section 2.2, says "The closing `?>` tag MUST be omitted from files containing only
      * PHP". Jumbo.Files.ClosingTag joins the blocks, and the sniffs for a file with markup leave it alone, where they

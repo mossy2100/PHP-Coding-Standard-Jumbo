@@ -7,7 +7,7 @@ $b = "an escaped \t tab";
 // === INVALID ===
 $c = "tab\there";
 $d = "nbsp\u{00A0}here";
-$e = 'cost $5​';
+$e = "cost \$5\u{200B}";
 $f = "zero\u{200B}width";
 $g = "$h  after a variable";
 $i = "a\\\tb";
@@ -23,5 +23,24 @@ $n = <<<TXT
     TXT;
 $o = "nul\x001";
 $p‮q = 1;
+// A single-quoted string with a `\`, `"` or `$`, or over lines, becomes double-quoted, with them escaped.
+$q = "C:\\dir\t\"x\" \$y";
+$r = "two
+lines\t";
+// So does a nowdoc, which becomes a heredoc.
+$s = <<<TXT
+    cost \$5 \\ \tx
+    TXT;
+// A heredoc's indent is code, the closing marker's included, so a tab there becomes spaces, but one after it is in
+// the value.
+    $t = <<<TXT
+        first
+        \tsecond
+        TXT;
+// In an interpolated expression, whitespace is code and a quoted string is a value, but a string with interpolation
+// can't be read, so it's reported only.
+$u = "{$a[  0]}";
+$v = "{$a["k\t"]}";
+$w = "{$a["$b	"]}";
 ?>
 <p>html </p>

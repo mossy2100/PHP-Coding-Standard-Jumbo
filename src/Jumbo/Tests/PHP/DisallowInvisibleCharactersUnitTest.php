@@ -19,9 +19,9 @@ class DisallowInvisibleCharactersUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(string $testFile = ''): array
     {
-        // With allowTabs, only the tab in a string.
+        // With allowTabs, only the tabs in a string's value, not in a heredoc's indent.
         if ($testFile === 'DisallowInvisibleCharactersUnitTest.2.inc') {
-            return [6 => 1];
+            return [6 => 1, 10 => 1];
         }
 
         // A carriage return, which Jumbo.Files.LineEndings checks.
@@ -29,8 +29,13 @@ class DisallowInvisibleCharactersUnitTest extends AbstractSniffTestCase
             return [];
         }
 
-        // Strings, code, comments, a nowdoc, a heredoc, a name and inline HTML: one character each.
-        return array_fill_keys([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 22, 24, 25, 27], 1);
+        // Strings, code, comments, a nowdoc, a heredoc, a name and inline HTML: one character each. Then strings that
+        // become double-quoted, a nowdoc that becomes a heredoc, a heredoc indented with tabs, and interpolated
+        // expressions.
+        return array_fill_keys(
+            [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 22, 24, 25, 27, 29, 32, 36, 42, 43, 44, 46],
+            1,
+        ) + [37 => 2, 38 => 3, 39 => 2];
     }
 
     /**

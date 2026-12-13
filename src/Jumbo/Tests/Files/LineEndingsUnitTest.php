@@ -22,9 +22,10 @@ class LineEndingsUnitTest extends AbstractSniffTestCase
         // A CRLF after an LF first line: after code, at the end of a comment and of two docblock lines, in a single-
         // and a double-quoted string, before a heredoc's and a nowdoc's closing marker, and in markup outside the PHP
         // tags. Then a CR in the middle of a heredoc, a nowdoc, and a single-quoted string, alone in a string, after
-        // a backslash, in an interpolated expression and a string inside one, and alone in code.
+        // a backslash, in an interpolated expression and a string inside one, alone in code, and alone in an indented
+        // heredoc.
         if ($testFile === 'LineEndingsUnitTest.2.inc') {
-            return array_fill_keys([4, 5, 6, 7, 10, 12, 15, 18, 21, 29, 33, 36, 38, 39, 43, 45, 48, 49], 1);
+            return array_fill_keys([4, 5, 6, 7, 10, 12, 15, 18, 21, 29, 33, 36, 38, 39, 43, 45, 48, 49, 53], 1);
         }
 
         // Every line ends in CRLF, or in CR, so the parent reports the file once, on line 1.

@@ -49,3 +49,8 @@ $m = "{$a["x\ry"]}";
 $n = 1;
 $o =
 2;
+
+// A CR alone in a heredoc's value is a line break, so when it's escaped, the next line's indent goes with it.
+$p = <<<EOT
+    one\rtwo
+    EOT;

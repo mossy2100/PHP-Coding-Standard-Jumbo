@@ -47,3 +47,8 @@ $m = "{$a['xy']}";
 // A CR alone in code is a line break, which ends a comment.
 // Note.$n = 1;
 $o =2;
+
+// A CR alone in a heredoc's value is a line break, so when it's escaped, the next line's indent goes with it.
+$p = <<<EOT
+    one    two
+    EOT;

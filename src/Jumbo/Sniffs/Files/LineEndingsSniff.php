@@ -154,7 +154,13 @@ class LineEndingsSniff implements Sniff
             return;
         }
 
-        $rewritten = StringLiteralHelper::rewriteCarriageReturns($code);
+        // A CR in the literal's value becomes `\r`. One in its code is a line break, so a CRLF loses its CR, and a CR
+        // alone becomes a line feed.
+        $rewritten = StringLiteralHelper::rewriteLiteral(
+            $code,
+            static fn(string $text): array => StringLiteralHelper::findMatches($text, '/\r/') ?? [],
+            static fn(string $text): string => (string) preg_replace('/\r\n?/', "\n", $text),
+        )[0] ?? null;
         $fix = false;
         for ($i = $start; $i <= $end; $i++) {
             if (str_contains(self::content($phpcsFile, $i), "\r")) {

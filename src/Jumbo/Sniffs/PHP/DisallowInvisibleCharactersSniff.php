@@ -22,18 +22,22 @@ use PHP_CodeSniffer\Util\Tokens;
  * every one, as PHP reads it as a line break.
  *
  * The fix depends on where the character is:
- * - In a double-quoted string or a heredoc, it's rewritten as an escape (`\t`, `\v`, `\f`, `\e`, `\0`, `\x1F`
- *   or `\u{00A0}`), which keeps the value and makes the character visible. One inside or straight after an
- *   interpolated variable isn't fixed, as the escape could change what's interpolated.
- * - A single-quoted string on one line, or a nowdoc, can't hold an escape, so it becomes a double-quoted string or a
- *   heredoc, if it has no `$` or `\` that would then mean something. Otherwise it's reported only.
+ * - In a string's value, it's rewritten as an escape (`\t`, `\v`, `\f`, `\e`, `\0`, `\x1F` or `\u{00A0}`), which keeps
+ *   the value and makes the character visible. A single-quoted string becomes double-quoted, and a nowdoc a heredoc,
+ *   with its `\`, `$` and `"` escaped to keep their meaning.
  * - In code or a comment, it becomes a space, or is removed if it has no width (a format character). A tab becomes
- *   spaces to the next tab stop, as Generic.WhiteSpace.DisallowTabIndent's fix does.
+ *   spaces to the next tab stop, as Generic.WhiteSpace.DisallowTabIndent's fix does. In a string, that's a heredoc's
+ *   indent, which PHP strips from each line of its value, and the whitespace in an interpolated expression.
  * - In a name, such as a variable's, or in inline HTML, it's reported only, as a fix would change the name or the
- *   output.
+ *   output. So is one interpolated in a string, as in `"$name<U+00A0>"`, where PHP reads it as part of the name.
+ * - In a string with another string inside an interpolated expression, as in `"{$a["$b"]}"`, it's reported only, as
+ *   the string can't be read.
  *
- * Set allowTabs to allow a tab outside a string, for a project that indents with tabs. A tab in a string is always
- * reported, as it's invisible content in the value.
+ * The string helper, StringLiteralHelper, is shared with Jumbo.Files.LineEndings, which escapes a carriage return in a
+ * string's value the same way.
+ *
+ * Set allowTabs to allow a tab outside a string's value, for a project that indents with tabs. A tab in a string's
+ * value is always reported, as it's invisible content in the value.
  */
 class DisallowInvisibleCharactersSniff implements Sniff
 {
@@ -71,7 +75,7 @@ class DisallowInvisibleCharactersSniff implements Sniff
     ];
 
     /**
-     * Whether a tab is allowed outside a string.
+     * Whether a tab is allowed outside a string's value.
      */
     public bool $allowTabs = false;
 
@@ -93,8 +97,8 @@ class DisallowInvisibleCharactersSniff implements Sniff
             T_COMMENT,
             T_CONSTANT_ENCAPSED_STRING,
             T_DOUBLE_QUOTED_STRING,
-            T_HEREDOC,
-            T_NOWDOC,
+            T_START_HEREDOC,
+            T_START_NOWDOC,
             T_STRING,
             T_VARIABLE,
             T_NAME_QUALIFIED,
@@ -109,12 +113,19 @@ class DisallowInvisibleCharactersSniff implements Sniff
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the current token in the stack.
+     * @return ?int The position to skip to, which is after a string literal, as it's checked as a whole.
      */
-    public function process(File $phpcsFile, int $stackPtr): void
+    public function process(File $phpcsFile, int $stackPtr): ?int
     {
-        $token = $phpcsFile->getTokens()[$stackPtr];
-        $content = $token['orig_content'] ?? $token['content'];
-        $characters = self::findCharacters($content);
+        $literal = StringLiteralHelper::findLiteral($phpcsFile, $stackPtr);
+        if ($literal !== null) {
+            $this->processLiteral($phpcsFile, $literal[0], $literal[1]);
+
+            return $literal[1] + 1;
+        }
+
+        $content = self::content($phpcsFile, $stackPtr);
+        $characters = StringLiteralHelper::findInvisible($content);
         if ($stackPtr === 0 && str_starts_with($content, "\u{FEFF}")) {
             unset($characters[0]);
         }
@@ -122,31 +133,12 @@ class DisallowInvisibleCharactersSniff implements Sniff
         if ($characters !== []) {
             $this->processToken($phpcsFile, $stackPtr, $content, $characters);
         }
+
+        return null;
     }
 
     /**
-     * Find the characters checked in a token's content.
-     *
-     * @param string $content The content.
-     * @return array<int, string> Each character, by its byte offset.
-     */
-    private static function findCharacters(string $content): array
-    {
-        $count = preg_match_all(StringLiteralHelper::INVISIBLE_PATTERN, $content, $matches, PREG_OFFSET_CAPTURE);
-        if ($count === false) {
-            preg_match_all(StringLiteralHelper::INVISIBLE_BYTE_PATTERN, $content, $matches, PREG_OFFSET_CAPTURE);
-        }
-
-        $characters = [];
-        foreach ($matches[0] as [$character, $offset]) {
-            $characters[$offset] = $character;
-        }
-
-        return $characters;
-    }
-
-    /**
-     * Report the characters in a token, and fix those that can be.
+     * Report the characters in a token outside a string literal, and fix them in code or a comment.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the token.
@@ -156,65 +148,118 @@ class DisallowInvisibleCharactersSniff implements Sniff
     private function processToken(File $phpcsFile, int $stackPtr, string $content, array $characters): void
     {
         $code = $phpcsFile->getTokens()[$stackPtr]['code'];
-        $isText = $code === T_WHITESPACE || $code === T_COMMENT || in_array($code, self::COMMENT_TOKENS, true)
+        $isCode = $code === T_WHITESPACE || $code === T_COMMENT || in_array($code, self::COMMENT_TOKENS, true)
             || isset(Tokens::PHPCS_ANNOTATION_TOKENS[$code]);
-        if ($isText && $this->allowTabs) {
-            $characters = array_filter($characters, static fn(string $character): bool => $character !== "\t");
-        }
-
-        [$fixed, $fixable] = match (true) {
-            $isText => [$this->fixText($phpcsFile, $stackPtr, $content), array_keys($characters)],
-            in_array($code, [T_CONSTANT_ENCAPSED_STRING, T_DOUBLE_QUOTED_STRING, T_HEREDOC], true)
-                => self::fixString($phpcsFile, $stackPtr, $content, $characters),
-            $code === T_NOWDOC => self::fixNowdoc($phpcsFile, $stackPtr, $content, $characters),
-            default => [$content, []],
-        };
-
         $fix = false;
-        foreach ($characters as $offset => $character) {
-            $error = 'Invisible character %s found';
-            $data = [self::describe($character)];
-            if (in_array($offset, $fixable, true)) {
-                $fix = $phpcsFile->addFixableError($error, $stackPtr, self::CODE_INVISIBLE_CHARACTER, $data) || $fix;
-            } else {
-                $phpcsFile->addError($error, $stackPtr, self::CODE_INVISIBLE_CHARACTER, $data);
+        foreach ($characters as $character) {
+            if (!$isCode || !$this->allowTabs || $character !== "\t") {
+                $fix = self::report($phpcsFile, $stackPtr, $character, $isCode) || $fix;
             }
         }
 
-        if (!$fix) {
+        if ($fix) {
+            $column = $phpcsFile->getTokens()[$stackPtr]['column'];
+            $phpcsFile->fixer->replaceToken($stackPtr, $this->fixCode($content, $column, self::tabWidth($phpcsFile)));
+        }
+    }
+
+    /**
+     * Report the characters in a string literal, and fix them all, if it can be rewritten.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of the literal's first token.
+     * @param int $end The position of its last token.
+     */
+    private function processLiteral(File $phpcsFile, int $start, int $end): void
+    {
+        // Each character found, as the token it's in, and its byte offset in the literal's code.
+        $found = [];
+        $code = '';
+        for ($i = $start; $i <= $end; $i++) {
+            $content = self::content($phpcsFile, $i);
+            foreach (StringLiteralHelper::findInvisible($content) as $offset => $character) {
+                $found[] = [$i, strlen($code) + $offset, $character];
+            }
+
+            $code .= $content;
+        }
+
+        if ($found === []) {
+            return;
+        }
+
+        $rewritten = StringLiteralHelper::rewriteLiteral(
+            $code,
+            StringLiteralHelper::findInvisible(...),
+            fn(string $text, int $column): string => $this->fixCode($text, $column, self::tabWidth($phpcsFile)),
+            $phpcsFile->getTokens()[$start]['column'],
+        );
+        $kinds = $rewritten[1] ?? [];
+        $fix = false;
+        foreach ($found as [$ptr, $offset, $character]) {
+            $kind = $kinds[$offset] ?? null;
+            if ($this->allowTabs && $character === "\t" && $kind === StringLiteralHelper::CODE) {
+                continue;
+            }
+
+            $canFix = $kind === StringLiteralHelper::VALUE || $kind === StringLiteralHelper::CODE;
+            $fix = self::report($phpcsFile, $ptr, $character, $canFix) || $fix;
+        }
+
+        if (!$fix || $rewritten === null) {
             return;
         }
 
         $phpcsFile->fixer->beginChangeset();
-        $phpcsFile->fixer->replaceToken($stackPtr, $fixed);
-        if ($code === T_NOWDOC) {
-            self::openAsHeredoc($phpcsFile, $stackPtr);
+        $phpcsFile->fixer->replaceToken($start, $rewritten[0]);
+        for ($i = $start + 1; $i <= $end; $i++) {
+            $phpcsFile->fixer->replaceToken($i, '');
         }
 
         $phpcsFile->fixer->endChangeset();
     }
 
     /**
-     * Fix code or a comment: each character becomes a space, or is removed if it has no width. A tab becomes spaces to
-     * the next tab stop.
+     * Report a character.
      *
      * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the token.
-     * @param string $content The token's content.
-     * @return string The fixed content.
+     * @param int $stackPtr The position of the token it's in.
+     * @param string $character The character.
+     * @param bool $canFix Whether it can be fixed.
+     * @return bool True if it's to be fixed now.
      */
-    private function fixText(File $phpcsFile, int $stackPtr, string $content): string
+    private static function report(File $phpcsFile, int $stackPtr, string $character, bool $canFix): bool
     {
-        $tabWidth = $phpcsFile->config->tabWidth > 0 ? $phpcsFile->config->tabWidth : 4;
-        $column = $phpcsFile->getTokens()[$stackPtr]['column'];
+        $error = 'Invisible character %s found';
+        $data = [self::describe($character)];
+        if ($canFix) {
+            return $phpcsFile->addFixableError($error, $stackPtr, self::CODE_INVISIBLE_CHARACTER, $data);
+        }
+
+        $phpcsFile->addError($error, $stackPtr, self::CODE_INVISIBLE_CHARACTER, $data);
+
+        return false;
+    }
+
+    /**
+     * Fix code or a comment: each character becomes a space, or is removed if it has no width. A tab becomes spaces to
+     * the next tab stop, unless tabs are allowed.
+     *
+     * @param string $text The code.
+     * @param int $column The column it starts at.
+     * @param int $tabWidth The tab width.
+     * @return string The fixed code.
+     */
+    private function fixCode(string $text, int $column, int $tabWidth): string
+    {
         $fixed = '';
-        $chars = preg_split('//u', $content, -1, PREG_SPLIT_NO_EMPTY);
-        $chars = is_array($chars) ? $chars : str_split($content);
+        $chars = preg_split('//u', $text, -1, PREG_SPLIT_NO_EMPTY);
+        $chars = is_array($chars) ? $chars : str_split($text);
         foreach ($chars as $char) {
             $replacement = $char;
             if ($char === "\t" && !$this->allowTabs) {
                 $replacement = str_repeat(' ', $tabWidth - (($column - 1) % $tabWidth));
-            } elseif ($char !== "\t" && self::findCharacters($char) !== []) {
+            } elseif ($char !== "\t" && StringLiteralHelper::findInvisible($char) !== []) {
                 $replacement = preg_match('/\p{Cf}/u', $char) === 1 ? '' : ' ';
             }
 
@@ -226,126 +271,28 @@ class DisallowInvisibleCharactersSniff implements Sniff
     }
 
     /**
-     * Fix a string or a heredoc line: each character becomes an escape. A single-quoted string becomes double-quoted,
-     * if it can.
+     * Get the tab width: PHP_CodeSniffer's, if one is set, or 4.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @return int The tab width.
+     */
+    private static function tabWidth(File $phpcsFile): int
+    {
+        return $phpcsFile->config->tabWidth > 0 ? $phpcsFile->config->tabWidth : 4;
+    }
+
+    /**
+     * Get a token's original content, as PHP_CodeSniffer replaces a tab with spaces when a tab width is set.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the token.
-     * @param string $content The token's content.
-     * @param array<int, string> $characters Each character found, by its byte offset.
-     * @return array{string, list<int>} The fixed content, and the offsets of the characters fixed.
+     * @return string The content.
      */
-    private static function fixString(File $phpcsFile, int $stackPtr, string $content, array $characters): array
+    private static function content(File $phpcsFile, int $stackPtr): string
     {
-        $tokens = $phpcsFile->getTokens();
-        $code = $tokens[$stackPtr]['code'];
-        $prefix = strspn($content, 'bB');
-        $first = $content[$prefix] ?? '';
-        if ($code === T_CONSTANT_ENCAPSED_STRING && self::isSingleQuoted($phpcsFile, $stackPtr)) {
-            $isWhole = $first === "'" && strlen($content) > ($prefix + 1) && str_ends_with($content, "'");
-            $body = substr($content, $prefix + 1, -1);
-            if (!$isWhole || str_contains($body, '$') || str_contains($body, '\\')) {
-                return [$content, []];
-            }
+        $token = $phpcsFile->getTokens()[$stackPtr];
 
-            $body = str_replace('"', '\"', $body);
-            $escaped = StringLiteralHelper::escapeCharacters($body, array_keys(self::findCharacters($body)), false);
-
-            return [substr($content, 0, $prefix) . "\"{$escaped}\"", array_keys($characters)];
-        }
-
-        $isInterpolated = $code !== T_CONSTANT_ENCAPSED_STRING;
-        $fixable = [];
-        foreach (array_keys($characters) as $offset) {
-            if (!$isInterpolated || !self::isInInterpolation(substr($content, 0, $offset), $characters[$offset])) {
-                $fixable[] = $offset;
-            }
-        }
-
-        return [StringLiteralHelper::escapeCharacters($content, $fixable, true), $fixable];
-    }
-
-    /**
-     * Fix a nowdoc line, by making the nowdoc a heredoc, if it has no `$` or `\` that would then mean something.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the line.
-     * @param string $content The line.
-     * @param array<int, string> $characters Each character found, by its byte offset.
-     * @return array{string, list<int>} The fixed content, and the offsets of the characters fixed.
-     */
-    private static function fixNowdoc(File $phpcsFile, int $stackPtr, string $content, array $characters): array
-    {
-        $tokens = $phpcsFile->getTokens();
-        $start = $phpcsFile->findPrevious(T_START_NOWDOC, $stackPtr);
-        $end = $phpcsFile->findNext(T_END_NOWDOC, $stackPtr);
-        if ($start === false || $end === false) {
-            return [$content, []];
-        }
-
-        for ($i = $start + 1; $i < $end; $i++) {
-            if (str_contains($tokens[$i]['content'], '$') || str_contains($tokens[$i]['content'], '\\')) {
-                return [$content, []];
-            }
-        }
-
-        return [
-            StringLiteralHelper::escapeCharacters($content, array_keys($characters), false),
-            array_keys($characters),
-        ];
-    }
-
-    /**
-     * Rewrite a nowdoc's opening as a heredoc's, so its lines can hold escapes.
-     *
-     * @param File $phpcsFile The file being fixed.
-     * @param int $stackPtr The position of a line in the nowdoc.
-     */
-    private static function openAsHeredoc(File $phpcsFile, int $stackPtr): void
-    {
-        $start = $phpcsFile->findPrevious(T_START_NOWDOC, $stackPtr);
-        if ($start !== false) {
-            $content = $phpcsFile->getTokens()[$start]['content'];
-            $phpcsFile->fixer->replaceToken($start, str_replace("'", '', $content));
-        }
-    }
-
-    /**
-     * Check whether a T_CONSTANT_ENCAPSED_STRING token is part of a single-quoted string, by its first line.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the token.
-     * @return bool True if it is.
-     */
-    private static function isSingleQuoted(File $phpcsFile, int $stackPtr): bool
-    {
-        $tokens = $phpcsFile->getTokens();
-        $first = $stackPtr;
-        while ($first > 0 && $tokens[$first - 1]['code'] === T_CONSTANT_ENCAPSED_STRING) {
-            $first--;
-        }
-
-        $content = $tokens[$first]['content'];
-
-        return ($content[strspn($content, 'bB')] ?? '') === "'";
-    }
-
-    /**
-     * Check whether a character in an interpolated string is inside an interpolation, or straight after a variable's
-     * name, which a non-ASCII character would be part of.
-     *
-     * @param string $before The string's text before the character.
-     * @param string $character The character.
-     * @return bool True if it is.
-     */
-    private static function isInInterpolation(string $before, string $character): bool
-    {
-        $unescaped = preg_replace('/\\\\./s', '', $before) ?? $before;
-        if (preg_match('/(\{\$|\$\{)[^}]*$/', $unescaped) === 1) {
-            return true;
-        }
-
-        return strlen($character) > 1 && preg_match('/\$[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*$/', $unescaped) === 1;
+        return $token['orig_content'] ?? $token['content'];
     }
 
     /**
