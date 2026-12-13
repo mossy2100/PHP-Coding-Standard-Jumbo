@@ -8,6 +8,7 @@ use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\SingleLineHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
+use PHPCSUtils\Utils\PassedParameters;
 
 /**
  * Requires a control structure's header on one line if it fits, and split over lines if it doesn't.
@@ -20,6 +21,10 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  *   indented once, and the `)` starts the next line, level with the keyword's line, as PER Coding Style 3.1, section 5,
  *   shows. A `for` header's expressions go on a line each, and so do a multi-catch's types, each after the first
  *   starting with its `|`, which has no space around it when joined.
+ * - A `foreach` or `match` header whose first expression starts with an array that doesn't fit on a line of its own
+ *   hugs the array instead: the array is split, one value per line, and the header stays on its first and last lines,
+ *   as in `foreach ([` ... `] as $value) {`. Section 11 says a split array's `[` MUST NOT be on its own line. See
+ *   LayoutHelper::findHuggedArray().
  *
  * The condition itself is left as it is. Jumbo.Formatting.ExpressionFormat splits it further, if it's still too long
  * on its own line, and Jumbo.ControlStructures.ControlStructureSpacing checks the rest of the split layout, such as a
@@ -125,6 +130,12 @@ class HeaderLayoutSniff implements Sniff
         $innerBreak = $phpcsFile->eolChar . str_repeat(' ', $indent + $this->indent);
         $last = $phpcsFile->findPrevious(T_WHITESPACE, $closePtr - 1, $openPtr, true);
 
+        $array = LayoutHelper::findHuggedArray($phpcsFile, $stackPtr, $this->maxLineLength, $this->indent);
+        if ($array !== null) {
+            self::splitArray($phpcsFile, $array, $innerBreak, $phpcsFile->eolChar . str_repeat(' ', $indent));
+            return;
+        }
+
         $phpcsFile->fixer->beginChangeset();
         self::setGap($phpcsFile, $openPtr, $first, $innerBreak);
 
@@ -152,6 +163,37 @@ class HeaderLayoutSniff implements Sniff
             self::setGap($phpcsFile, $last, $closePtr, $phpcsFile->eolChar . str_repeat(' ', $indent));
         }
 
+        $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
+     * Split an array a header hugs: each value on a line of its own, indented once past the keyword's line, with a
+     * trailing comma, and the `]` on the next line, level with the keyword's line.
+     *
+     * @param File $phpcsFile The file being fixed.
+     * @param int $array The position of the array's opening bracket.
+     * @param string $innerBreak The line break and indent before each value.
+     * @param string $outerBreak The line break and indent before the `]`.
+     */
+    private static function splitArray(File $phpcsFile, int $array, string $innerBreak, string $outerBreak): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $closer = $tokens[$array]['bracket_closer'];
+        $last = (int) $phpcsFile->findPrevious(T_WHITESPACE, $closer - 1, $array, true);
+
+        $phpcsFile->fixer->beginChangeset();
+        foreach (PassedParameters::getParameters($phpcsFile, $array) as $item) {
+            if (!is_int($item['start'])) {
+                continue;
+            }
+
+            $start = (int) $phpcsFile->findNext(T_WHITESPACE, $item['start'], $closer, true);
+            $before = (int) $phpcsFile->findPrevious(T_WHITESPACE, $start - 1, $array, true);
+            self::setGap($phpcsFile, $before, $start, $innerBreak);
+        }
+
+        $comma = $tokens[$last]['code'] === T_COMMA ? '' : ',';
+        self::setGap($phpcsFile, $last, $closer, "{$comma}{$outerBreak}");
         $phpcsFile->fixer->endChangeset();
     }
 

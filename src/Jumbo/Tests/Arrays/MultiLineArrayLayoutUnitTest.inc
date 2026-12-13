@@ -140,14 +140,6 @@ $assigned =
         1,
     ];
 
-// A foreach has no rule that puts its expression on the line after the parenthesis.
-foreach (
-    [
-        1,
-    ] as $value
-) {
-}
-
 // After a comment (not fixable).
 $commented = // Why.
     [

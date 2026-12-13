@@ -20,7 +20,7 @@ class HeaderLayoutUnitTest extends AbstractSniffTestCase
     protected function getErrorList(string $testFile = ''): array
     {
         // HeaderLayoutUnitTest.1.inc is a live-coding case with an unclosed header, which must produce no
-        // errors. HeaderLayoutUnitTest.2.inc only has a header that's too long, which is a warning.
+        // errors. HeaderLayoutUnitTest.2.inc and .3.inc only have headers that are too long, which is a warning.
         if ($testFile !== 'HeaderLayoutUnitTest.inc') {
             return [];
         }
@@ -61,6 +61,12 @@ class HeaderLayoutUnitTest extends AbstractSniffTestCase
         if ($testFile === 'HeaderLayoutUnitTest.2.inc') {
             // With the indent set to 2: a header too long for 40 characters, split with its condition indented 2.
             return [8 => 1];
+        }
+
+        if ($testFile === 'HeaderLayoutUnitTest.3.inc') {
+            // At 40 characters: a foreach and a match that hug their arrays, one whose array starts a longer
+            // expression, and one whose array fits on a line of its own.
+            return [5 => 1, 9 => 1, 14 => 1, 19 => 1];
         }
 
         if ($testFile !== 'HeaderLayoutUnitTest.inc') {

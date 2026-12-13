@@ -1,7 +1,5 @@
 <?php // phpcs:disable Jumbo.ControlStructures.ControlStructureSpacing.CloseParenthesisLine
 
-// phpcs:set Jumbo.ControlStructures.ControlStructureSpacing splitForeachAndMatch true
-
 // === VALID ===
 
 foreach ($items as $key => $item) {
@@ -17,6 +15,7 @@ foreach (
     run();
 }
 
+// An array that fits on a line of its own, split over lines, is the array's own layout.
 foreach (
     [
         'alpha',
@@ -83,7 +82,7 @@ foreach (
     run();
 }
 
-// An array on the ( line.
+// An array that fits on a line of its own, on the ( line.
 foreach ([
     'alpha',
     'beta',
@@ -117,5 +116,3 @@ $result = match ($this->lookup([
     1 => 'one',
     default => 'other',
 };
-
-// phpcs:set Jumbo.ControlStructures.ControlStructureSpacing splitForeachAndMatch false

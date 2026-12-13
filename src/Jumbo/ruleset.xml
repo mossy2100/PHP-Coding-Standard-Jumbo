@@ -743,14 +743,12 @@
          parenthesis, as BlankLineBeforeCloseParenthesis, where 5.1 to 5.4 only put the ) and the { together on their
          own line (2.3); and a foreach or match header split over lines takes the layout the other control structures
          do, the first expression on the line after (, and ) { on a line of their own, with a foreach's as starting a
-         line too, which PER has no rule for (splitForeachAndMatch). -->
+         line too, which PER has no rule for. An array too long for a line of its own that starts the header is hugged
+         instead, as in foreach ([, as 11 forbids a split array's [ on its own line. -->
     <rule ref="Jumbo.ControlStructures.ControlStructureSpacing">
         <!-- Replaced by the sniff's own CloseParenthesisNotOnOwnLine check, as the parent's code also reports a blank
              line before a split header's closing parenthesis -->
         <exclude name="Jumbo.ControlStructures.ControlStructureSpacing.CloseParenthesisLine"/>
-        <properties>
-            <property name="splitForeachAndMatch" value="true"/>
-        </properties>
     </rule>
 
     <!-- One space between a catch's type and its variable, as the example in 5.6 shows -->
@@ -1075,16 +1073,11 @@
     </rule>
 
     <!-- A multi-line array's [ not on a line of its own, except as an element of a multi-line array, an argument, a
-         match arm's condition, the first condition of a split if, elseif, while, switch, or for, or a destructuring
-         assignment. One value per line, the first on the next line, in a multi-line array whose values don't all have
-         keys. One whose values all have keys is checked by Squiz.Arrays.ArrayDeclaration, above (11). Extra rule: an
-         array that starts a split foreach or match header may start a line, as that header's first expression goes on
-         the line after its ( (splitForeachAndMatch). See Jumbo.ControlStructures.ControlStructureSpacing, above. -->
-    <rule ref="Jumbo.Arrays.MultiLineArrayLayout">
-        <properties>
-            <property name="splitForeachAndMatch" value="true"/>
-        </properties>
-    </rule>
+         match arm's condition, the first condition of a split control structure, or a destructuring assignment. One
+         value per line, the first on the next line, in a multi-line array whose values don't all have keys. One whose
+         values all have keys is checked by Squiz.Arrays.ArrayDeclaration, above (11). An array that starts a foreach
+         or match header is left to Jumbo.ControlStructures.ControlStructureSpacing, above. -->
+    <rule ref="Jumbo.Arrays.MultiLineArrayLayout"/>
 
     <!-- No blank line after a multi-line array's opening bracket, or before its closing bracket (11) -->
     <rule ref="Jumbo.Arrays.ArrayBracketSpacing"/>

@@ -42,6 +42,47 @@ class LayoutHelper
     }
 
     /**
+     * Find the array a `foreach` or `match` header hugs: one that starts the header's first expression, and is split
+     * over lines because it doesn't fit on a line of its own, as in `foreach ([` ... `] as $value) {`.
+     *
+     * PER Coding Style 3.1 gives `foreach` and `match` no rule for a split header, and section 11 says a split array's
+     * opening bracket MUST NOT be placed on its own line. So such an array stays on the `(` line, and the rest of the
+     * header follows its `]`, as a split array argument does in an argument list (section 4.7). An array that fits on a
+     * line of its own, indented once past the keyword's line, goes there instead, in the split layout the other control
+     * structures have.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $keyword The position of the `foreach` or `match`.
+     * @param int $maxLineLength The maximum line length.
+     * @param int $indent The number of spaces in one indent.
+     * @return ?int The position of the array's opening bracket, or null if the header doesn't hug one.
+     */
+    public static function findHuggedArray(File $phpcsFile, int $keyword, int $maxLineLength, int $indent): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $opener = $tokens[$keyword]['parenthesis_opener'] ?? null;
+        $closer = $tokens[$keyword]['parenthesis_closer'] ?? null;
+        if (!in_array($tokens[$keyword]['code'], [T_FOREACH, T_MATCH], true) || !is_int($opener) || !is_int($closer)) {
+            return null;
+        }
+
+        $first = $phpcsFile->findNext(T_WHITESPACE, $opener + 1, $closer, true);
+        if ($first === false || $tokens[$first]['code'] !== T_OPEN_SHORT_ARRAY) {
+            return null;
+        }
+
+        // The array on one line, wherever it is now. It can't be, if it holds a comment, a heredoc or a closure.
+        $collapsed = SingleLineHelper::collapse($phpcsFile, $first, $tokens[$first]['bracket_closer'], PHP_INT_MAX, 0);
+        if ($collapsed === null) {
+            return $first;
+        }
+
+        $width = self::lineIndent($phpcsFile, $keyword) + $indent + mb_strlen($collapsed);
+
+        return $width > $maxLineLength ? $first : null;
+    }
+
+    /**
      * Get the length of the code straight after a span on its line, up to the first whitespace or comment: the
      * punctuation that can't move to another line without the span, such as the `,` after an array value or the `);`
      * after a call's last argument.

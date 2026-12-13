@@ -19,47 +19,62 @@ class ControlStructureSpacingUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(string $testFile = ''): array
     {
-        // With splitForeachAndMatch on.
+        // A split foreach or match header.
         if ($testFile === 'ControlStructureSpacingUnitTest.2.inc') {
             return [
                 // A foreach's expression on the ( line, with `as` and ) on the expression's last line.
-                71 => 1,
-                73 => 3,
+                70 => 1,
+                72 => 3,
                 // `as` on the expression's last line.
-                81 => 1,
-                // An array on the ( line.
-                87 => 1,
-                90 => 3,
+                80 => 1,
+                // An array that fits on a line of its own, on the ( line.
+                86 => 1,
+                89 => 3,
                 // `as` indented twice, and its variables split over lines.
-                97 => 2,
+                96 => 2,
                 // A comment before the break after `as` (not fixable).
-                106 => 1,
+                105 => 1,
                 // A match's subject on the ( line.
+                112 => 1,
+                115 => 2,
+            ];
+        }
+
+        // A foreach or match header that hugs an array, at a line length of 40.
+        if ($testFile === 'ControlStructureSpacingUnitTest.3.inc') {
+            return [
+                // A hugged array's [ on the line after (.
+                51 => 1,
+                56 => 1,
+                62 => 1,
+                67 => 1,
+                // A hugged header not ended on the array's last line, the last after a comment (not fixable).
+                78 => 1,
+                88 => 1,
+                97 => 1,
+                107 => 1,
+                // A space inside a hugged header's parentheses.
                 113 => 1,
-                116 => 2,
+                117 => 1,
+                121 => 1,
+                125 => 1,
             ];
         }
 
         return [
-            // A space after the ( and before the ) of a multi-line foreach.
-            66 => 1,
-            74 => 1,
             // The parent's checks: spaces in a single-line foreach, and the first expression on the ( line.
-            80 => 2,
-            84 => 1,
-            90 => 1,
-            // A space after the ( and before the ) of a multi-line match.
-            98 => 1,
-            100 => 1,
+            18 => 2,
+            22 => 1,
+            28 => 1,
             // A split header's ) on the last expression's line.
-            108 => 1,
+            38 => 1,
             // A blank line before a split header's ) in an if, a while, a for, a switch and a do while, which is an
             // extra rule.
-            116 => 1,
-            123 => 1,
-            132 => 1,
-            139 => 1,
-            149 => 1,
+            46 => 1,
+            53 => 1,
+            62 => 1,
+            69 => 1,
+            79 => 1,
         ];
     }
 

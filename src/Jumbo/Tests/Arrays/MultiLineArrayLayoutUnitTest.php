@@ -24,10 +24,10 @@ class MultiLineArrayLayoutUnitTest extends AbstractSniffTestCase
             return [7 => 1];
         }
 
-        // splitForeachAndMatch: an array that starts a split foreach or match header may start a line with it on,
-        // and not with it off. An array after `=` is reported either way.
+        // An array that starts a foreach or match header is left to Jumbo.ControlStructures.ControlStructureSpacing.
+        // One after `=` is still reported.
         if ($testFile === 'MultiLineArrayLayoutUnitTest.3.inc') {
-            return [27 => 1, 36 => 1, 46 => 1];
+            return [26 => 1];
         }
 
         // A value wrapped after its =>: indented too far, too little, and in a long array.
@@ -66,10 +66,8 @@ class MultiLineArrayLayoutUnitTest extends AbstractSniffTestCase
             134 => 1,
             // After =.
             139 => 1,
-            // In a foreach's parentheses.
-            145 => 1,
             // After a comment (not fixable).
-            153 => 1,
+            145 => 1,
         ];
     }
 

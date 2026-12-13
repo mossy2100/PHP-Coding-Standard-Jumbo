@@ -1,8 +1,7 @@
 <?php
 
-// phpcs:set Jumbo.Arrays.MultiLineArrayLayout splitForeachAndMatch true
-
-// With the property on, an array that starts a split foreach or match header may start a line.
+// An array that starts a split foreach or match header may start a line, as the header's first expression goes on the
+// line after its (. Whether it does, or is hugged, is Jumbo.ControlStructures.ControlStructureSpacing's to decide.
 foreach (
     [
         'alpha',
@@ -27,23 +26,3 @@ $array = [
         'alpha',
         'beta',
     ];
-
-// phpcs:set Jumbo.Arrays.MultiLineArrayLayout splitForeachAndMatch false
-
-// With it off, the same headers are reported.
-foreach ([
-        'alpha',
-        'beta',
-    ]
-    as $item
-) {
-    run();
-}
-
-$result = match ([
-        'alpha',
-        'beta',
-    ]
-) {
-    default => 'other',
-};

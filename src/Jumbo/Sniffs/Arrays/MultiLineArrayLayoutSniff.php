@@ -29,9 +29,8 @@ use PHPCSUtils\Utils\PassedParameters;
  *
  * So is a destructuring assignment that starts a statement, which isn't an array declaration.
  *
- * A `foreach` and a `match` have no split rule in PER, so `foreach ([` and `match ([` are required. A standard that
- * gives them one, as Jumbo does with Jumbo.ControlStructures.ControlStructureSpacing's splitForeachAndMatch, turns the
- * property of the same name on here, so an array that starts either header may start a line too.
+ * An array that starts a `foreach` or `match` header is left to Jumbo.ControlStructures.ControlStructureSpacing, which
+ * puts it on the line after the `(` if it fits there, and hugs it, as in `foreach ([`, if it doesn't.
  *
  * The fix moves the `[` up to the end of the previous line, e.g. `return [`, and Generic.Arrays.ArrayIndent then
  * re-indents the elements. After a comment, it's left to a person.
@@ -69,22 +68,17 @@ class MultiLineArrayLayoutSniff implements Sniff
 
     /**
      * The control structures whose first condition goes on the line after the opening parenthesis, when the parentheses
-     * are split (sections 5.1 to 5.4). A `foreach` and a `match` have no such rule.
+     * are split: those in sections 5.1 to 5.4, and a `foreach` and a `match`, whose split layout is
+     * Jumbo.ControlStructures.ControlStructureSpacing's, as PER Coding Style 3.1 gives them none.
      *
      * @var list<int|string>
      */
-    private const array SPLIT_CONDITION_OWNERS = [T_IF, T_ELSEIF, T_WHILE, T_SWITCH, T_FOR];
+    private const array SPLIT_CONDITION_OWNERS = [T_IF, T_ELSEIF, T_WHILE, T_SWITCH, T_FOR, T_FOREACH, T_MATCH];
 
     /**
      * The number of spaces in one indent.
      */
     public int $indent = 4;
-
-    /**
-     * Whether a `foreach` and a `match` have the split rule too, so an array that starts either header may start a
-     * line. PER Coding Style 3.1 gives them none, so it's off by default.
-     */
-    public bool $splitForeachAndMatch = false;
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -105,7 +99,7 @@ class MultiLineArrayLayoutSniff implements Sniff
     public function process(File $phpcsFile, int $stackPtr): void
     {
         if ($phpcsFile->getTokens()[$stackPtr]['code'] === T_OPEN_SHORT_ARRAY) {
-            $this->checkOpeningBracket($phpcsFile, $stackPtr);
+            self::checkOpeningBracket($phpcsFile, $stackPtr);
         }
 
         self::checkValues($phpcsFile, $stackPtr);
@@ -119,7 +113,7 @@ class MultiLineArrayLayoutSniff implements Sniff
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the array's `[`.
      */
-    private function checkOpeningBracket(File $phpcsFile, int $stackPtr): void
+    private static function checkOpeningBracket(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
         $closer = $tokens[$stackPtr]['bracket_closer'] ?? null;
@@ -137,7 +131,7 @@ class MultiLineArrayLayoutSniff implements Sniff
         $code = $tokens[$previous]['code'];
         $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         $startsStatement = $before === false || in_array($tokens[$before]['code'], self::STATEMENT_ENDS, true);
-        if ($startsStatement || $this->isListItem($phpcsFile, $stackPtr)) {
+        if ($startsStatement || self::isListItem($phpcsFile, $stackPtr)) {
             return;
         }
 
@@ -159,7 +153,7 @@ class MultiLineArrayLayoutSniff implements Sniff
      * @param int $opener The position of the array's `[`.
      * @return bool True if the array follows the list's opening bracket, or a comma in it.
      */
-    private function isListItem(File $phpcsFile, int $opener): bool
+    private static function isListItem(File $phpcsFile, int $opener): bool
     {
         $tokens = $phpcsFile->getTokens();
         $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true);
@@ -186,7 +180,7 @@ class MultiLineArrayLayoutSniff implements Sniff
         $owner = $tokens[$container]['parenthesis_owner'] ?? null;
         if (
             $previous === $container && is_int($owner)
-            && in_array($tokens[$owner]['code'], $this->getSplitConditionOwners(), true)
+            && in_array($tokens[$owner]['code'], self::SPLIT_CONDITION_OWNERS, true)
         ) {
             return true;
         }
@@ -194,18 +188,6 @@ class MultiLineArrayLayoutSniff implements Sniff
         // Parentheses hold an argument list when they follow something that takes arguments, such as a function's
         // name. The parentheses of a `foreach` or a `match` don't.
         return TokenHelper::isArgumentListOpener($phpcsFile, $container);
-    }
-
-    /**
-     * Get the control structures whose first condition goes on the line after the opening parenthesis.
-     *
-     * @return list<int|string> Their token codes, with `foreach` and `match` if splitForeachAndMatch is on.
-     */
-    private function getSplitConditionOwners(): array
-    {
-        return $this->splitForeachAndMatch
-            ? [...self::SPLIT_CONDITION_OWNERS, T_FOREACH, T_MATCH]
-            : self::SPLIT_CONDITION_OWNERS;
     }
 
     /**

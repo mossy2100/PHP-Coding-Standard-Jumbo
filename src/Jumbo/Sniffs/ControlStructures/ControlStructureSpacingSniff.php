@@ -5,27 +5,19 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\ControlStructures;
 
 use Jumbo\Helpers\FixerHelper;
+use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Standards\PSR12\Sniffs\ControlStructures\ControlStructureSpacingSniff as Psr12Sniff;
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Checks the layout of a control structure's parentheses, without PSR-12's rules for a multi-line `foreach` or
- * `match`.
+ * Checks the layout of a control structure's parentheses, with PSR-12's split layout for every control structure.
  *
  * PER Coding Style 3.1 gives `if`, `switch`, `while`, `do while`, and `for` a rule for an expression split inside the
- * parentheses, but section 5.5 gives `foreach` none, and section 5.2 gives `match` none. The parent applies it anyway,
- * wanting the first expression on the line after `(`, so it rejects an array in the header, and a call with one
- * argument split over lines, as in `match ($this->lookup([`. Moving an array down then breaks section 11, which forbids
- * `[` on a line of its own. So there was no way to split one.
- *
- * For a multi-line `foreach` or `match`, this sniff only checks what section 5 requires of every control structure: no
- * space after the `(` or before the `)`. Everything else is left to the parent.
- *
- * A standard that wants one layout for every split header, as Jumbo does, turns splitForeachAndMatch on. A multi-line
- * `foreach` or `match` then gets the parent's rule too: the first expression on the line after `(`, and `)` on a line
- * of its own. A `foreach`'s `as` also starts a line, level with the expression, with its variables after it:
+ * parentheses: the first expression on the line after `(`, and `)` on a line of its own. Section 5.5 gives `foreach`
+ * none, and section 5.2 gives `match` none, so this is an extra rule for those two, and gives every split header the
+ * same layout. A `foreach`'s `as` also starts a line, level with the expression, with its variables after it:
  *
  *     foreach (
  *         array_filter($items, function ($item) {
@@ -34,8 +26,17 @@ use PHP_CodeSniffer\Util\Tokens;
  *         as $key => $item
  *     ) {
  *
- * Jumbo.Arrays.MultiLineArrayLayout has a property of the same name, which lets an array that starts such a header
- * start a line.
+ * The exception is a `foreach` or `match` whose first expression starts with an array that doesn't fit on a line of
+ * its own. Section 11 says a split array's `[` MUST NOT be placed on its own line, so the header hugs the array: the
+ * `[` stays on the `(` line, as ArrayNotHugged, and the rest of the header follows the `]` on its line, as
+ * HuggedArrayNotEnded. See LayoutHelper::findHuggedArray().
+ *
+ *     foreach ([
+ *         $alpha,
+ *         $beta,
+ *     ] as $value) {
+ *
+ * Jumbo.Arrays.MultiLineArrayLayout leaves the `[` that starts a `foreach` or `match` header to this sniff.
  *
  * Sections 5.1 to 5.4 say the closing parenthesis and opening brace of a split header MUST be "placed together on their
  * own line". So a `)` on the last expression's line is reported, as CloseParenthesisNotOnOwnLine. A blank line before
@@ -55,12 +56,13 @@ class ControlStructureSpacingSniff extends Psr12Sniff
     public const string CODE_VARIABLES_NOT_ON_AS_LINE = 'VariablesNotOnAsLine';
     public const string CODE_CLOSE_PARENTHESIS_NOT_ON_OWN_LINE = 'CloseParenthesisNotOnOwnLine';
     public const string CODE_BLANK_LINE_BEFORE_CLOSE_PARENTHESIS = 'BlankLineBeforeCloseParenthesis';
+    public const string CODE_ARRAY_NOT_HUGGED = 'ArrayNotHugged';
+    public const string CODE_HUGGED_ARRAY_NOT_ENDED = 'HuggedArrayNotEnded';
 
     /**
-     * Whether a multi-line `foreach` or `match` takes the split layout the other control structures do, with a
-     * `foreach`'s `as` starting a line. PER Coding Style 3.1 has no rule for either, so it's off by default.
+     * Maximum line length, which decides whether an array that starts a `foreach` or `match` header is hugged.
      */
-    public bool $splitForeachAndMatch = false;
+    public int $maxLineLength = 120;
 
     /**
      * Processes a control structure.
@@ -74,29 +76,92 @@ class ControlStructureSpacingSniff extends Psr12Sniff
         $opener = $tokens[$stackPtr]['parenthesis_opener'] ?? null;
         $closer = $tokens[$stackPtr]['parenthesis_closer'] ?? null;
 
-        if (
-            !in_array($tokens[$stackPtr]['code'], [T_FOREACH, T_MATCH], true) || !is_int($opener) || !is_int($closer)
-            || $tokens[$opener]['line'] === $tokens[$closer]['line']
-        ) {
+        if (!is_int($opener) || !is_int($closer) || $tokens[$opener]['line'] === $tokens[$closer]['line']) {
             $this->processSplitLayout($phpcsFile, $stackPtr);
             return;
         }
 
-        if ($this->splitForeachAndMatch) {
-            $this->processSplitLayout($phpcsFile, $stackPtr);
-            if ($tokens[$stackPtr]['code'] === T_FOREACH) {
-                $this->checkAs($phpcsFile, $stackPtr, $opener, $closer);
+        $array = LayoutHelper::findHuggedArray($phpcsFile, $stackPtr, $this->maxLineLength, $this->indent);
+        if ($array !== null) {
+            self::processHuggedArray($phpcsFile, $stackPtr, $array);
+            return;
+        }
+
+        $this->processSplitLayout($phpcsFile, $stackPtr);
+        if ($tokens[$stackPtr]['code'] === T_FOREACH) {
+            $this->checkAs($phpcsFile, $stackPtr, $opener, $closer);
+        }
+    }
+
+    /**
+     * Check a split `foreach` or `match` header that hugs an array: the `[` straight after the `(`, and the rest of the
+     * header on the `]`'s line, with no space before the `)`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the `foreach` or `match`.
+     * @param int $array The position of the array's opening bracket.
+     */
+    private static function processHuggedArray(File $phpcsFile, int $stackPtr, int $array): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $opener = (int) $tokens[$stackPtr]['parenthesis_opener'];
+        $closer = (int) $tokens[$stackPtr]['parenthesis_closer'];
+        $data = [strtolower($tokens[$stackPtr]['content'])];
+
+        if ($tokens[$array]['line'] !== $tokens[$opener]['line']) {
+            $error = 'In a split %s header, an array too long for a line of its own must start on the "(" line';
+            if ($phpcsFile->addFixableError($error, $array, self::CODE_ARRAY_NOT_HUGGED, $data)) {
+                FixerHelper::replaceBetween($phpcsFile, $opener, $array, '');
             }
-
-            return;
-        }
-
-        $next = $tokens[$opener + 2]['code'] ?? null;
-        if ($next !== T_COMMENT) {
+        } else {
             self::checkSpace($phpcsFile, $stackPtr, $opener + 1, 'after the opening', self::CODE_SPACE_AFTER_OPEN);
         }
 
         self::checkSpace($phpcsFile, $stackPtr, $closer - 1, 'before the closing', self::CODE_SPACE_BEFORE_CLOSE);
+        self::checkHuggedArrayEnd($phpcsFile, $stackPtr, (int) $tokens[$array]['bracket_closer'], $closer);
+    }
+
+    /**
+     * Report a line break in a hugged array's header after its `]`, as in `]` then `as $value` or `) {` on the next
+     * lines, and fix the first by joining the lines. One inside a nested list, such as a destructuring list after `as`,
+     * is the list's own.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the `foreach` or `match`.
+     * @param int $arrayCloser The position of the array's closing bracket.
+     * @param int $closer The position of the header's `)`.
+     */
+    private static function checkHuggedArrayEnd(File $phpcsFile, int $stackPtr, int $arrayCloser, int $closer): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $previous = $arrayCloser;
+        for ($i = $arrayCloser + 1; $i <= $closer; $i++) {
+            if ($tokens[$i]['code'] === T_WHITESPACE) {
+                continue;
+            }
+
+            if ($tokens[$i]['line'] > $tokens[$previous]['line']) {
+                break;
+            }
+
+            // A nested list is passed over whole, so its own line breaks don't count.
+            $previous = TokenHelper::findCloser($tokens[$i]) ?? $i;
+            $i = $previous;
+        }
+
+        if ($i > $closer) {
+            return;
+        }
+
+        // A comment's line break can't be joined.
+        $error = 'A split %s header that hugs an array must end on the array\'s last line, as in "%s"';
+        $isFixable = !isset(Tokens::COMMENT_TOKENS[$tokens[$previous]['code']]);
+        $isForeach = $tokens[$stackPtr]['code'] === T_FOREACH;
+        $data = [strtolower($tokens[$stackPtr]['content']), $isForeach ? '] as $value) {' : ']) {'];
+        $code = self::CODE_HUGGED_ARRAY_NOT_ENDED;
+        if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $i, $code, $data)) {
+            FixerHelper::replaceBetween($phpcsFile, $previous, $i, $i === $closer ? '' : ' ');
+        }
     }
 
     /**

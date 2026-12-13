@@ -96,11 +96,11 @@ class RulesetExtraRulesUnitTest extends TestCase
     }
 
     /**
-     * Test that a foreach or match header split over lines takes the split layout, with a foreach's `as` starting a
-     * line, as PER has no rule for either. An array that starts the header goes on a line of its own, and phpcbf gets
-     * there without the array sniff moving it back.
+     * Test that a foreach or match header split over lines takes the split layout, as PER has no rule for either, but
+     * hugs an array that starts it and doesn't fit on a line of its own, as PER forbids a split array's `[` on a line
+     * of its own. phpcbf gets there without the array sniff and the header sniffs undoing each other's fixes.
      */
-    public function testSplitForeachAndMatchHeadersTakeTheSplitLayout(): void
+    public function testSplitForeachAndMatchHeadersTakeTheSplitLayoutOrHugAnArray(): void
     {
         $item = "'" . str_repeat('alpha ', 9) . "alpha'";
         $source = <<<TEXT
@@ -108,12 +108,23 @@ class RulesetExtraRulesUnitTest extends TestCase
 
             declare(strict_types=1);
 
-            foreach ([
-                {$item},
-                {$item},
-            ] as \$key => \$item) {
+            foreach (
+                [
+                    {$item},
+                    {$item},
+                ]
+                as \$key => \$item
+            ) {
                 run();
             }
+
+            \$result = match ([
+                {$item},
+                {$item},
+            ]) {
+                1 => 'one',
+                default => 'other',
+            };
 
             \$result = match (\$this->lookup([
                 {$item},
@@ -129,15 +140,20 @@ class RulesetExtraRulesUnitTest extends TestCase
 
             declare(strict_types=1);
 
-            foreach (
-                [
-                    {$item},
-                    {$item},
-                ]
-                as \$key => \$item
-            ) {
+            foreach ([
+                {$item},
+                {$item},
+            ] as \$key => \$item) {
                 run();
             }
+
+            \$result = match ([
+                {$item},
+                {$item},
+            ]) {
+                1 => 'one',
+                default => 'other',
+            };
 
             \$result = match (
                 \$this->lookup([
