@@ -39,11 +39,6 @@ class ExtraRulesUnitTest extends TestCase
         ],
         'true with a leading backslash'
             => ["<?php\n\n\$a = \\true;\n", 'Universal.PHP.NoFQNTrueFalseNull.Found', 'error'],
-        'two spaces before a return type' => [
-            "<?php\n\nfunction foo():  void {}\n",
-            'SlevomatCodingStandard.TypeHints.ReturnTypeHintSpacing.MultipleSpacesBetweenColonAndTypeHint',
-            'error',
-        ],
         'a null default on a type that isn\'t nullable' => [
             "<?php\n\nfunction foo(int \$a = null): void {}\n",
             'SlevomatCodingStandard.TypeHints.NullableTypeForNullDefaultValue.NullabilityTypeMissing',

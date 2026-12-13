@@ -349,7 +349,6 @@
          as the parent reads the variables in the hook as parameters. A @param, @return or @var that only repeats the
          native type, with no description, is removed -->
     <rule ref="Jumbo.TypeHints.ParameterTypeHint"/>
-    <rule ref="SlevomatCodingStandard.TypeHints.ReturnTypeHintSpacing"/>
     <rule ref="SlevomatCodingStandard.TypeHints.NullableTypeForNullDefaultValue"/>
     <rule ref="SlevomatCodingStandard.TypeHints.PropertyTypeHint"/>
     <!-- The Jumbo version of ReturnTypeHint, which waits while a constructor's or destructor's name is miscased, as the
