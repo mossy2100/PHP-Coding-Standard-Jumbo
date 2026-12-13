@@ -436,6 +436,10 @@
         </properties>
     </rule>
 
+    <!-- A file named after the class, interface, trait or enum it declares, as PSR-1 requires an autoloading PSR, and
+         PSR-4 a file name that matches the class name (2.1). The namespace isn't checked against the directory. -->
+    <rule ref="Squiz.Classes.ClassFileName"/>
+
     <!-- === Extra rules === -->
 
     <!-- A multi-line PHP block in a file with markup: its tags on their own lines, level with its code, and no multi-line
@@ -471,9 +475,6 @@
     </rule>
     <rule ref="SlevomatCodingStandard.Namespaces.UseFromSameNamespace"/>
     <rule ref="SlevomatCodingStandard.Namespaces.UselessAlias"/>
-
-    <!-- A file named after the class, interface, trait or enum it declares, so the autoloader can find it -->
-    <rule ref="Squiz.Classes.ClassFileName"/>
 
     <!-- ====== CLASSES, PROPERTIES AND CONSTANTS (4) ====== -->
 
