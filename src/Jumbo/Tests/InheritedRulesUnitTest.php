@@ -204,11 +204,6 @@ class InheritedRulesUnitTest extends TestCase
             'SlevomatCodingStandard.Attributes.RequireAttributeAfterDocComment.AttributeBeforeDocComment',
             'error',
         ],
-        'a default value on a parameter before a required one' => [
-            "<?php\n\nfunction foo(int \$a = 0, int \$b): void {}\n",
-            'SlevomatCodingStandard.Functions.UselessParameterDefaultValue.UselessParameterDefaultValue',
-            'error',
-        ],
         // The sniffs below come in through PSR-12, and aren't named in the ruleset.
         'a control structure with no braces'
             => ["<?php\n\nif (\$a) run();\n", 'Generic.ControlStructures.InlineControlStructure.NotAllowed', 'error'],

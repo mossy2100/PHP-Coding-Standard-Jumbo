@@ -54,8 +54,8 @@
         <exclude name="Squiz.ControlStructures.ForEachLoopDeclaration"/>
         <!-- Replaced by a Jumbo version that also covers a set hook's parameter (4.5) -->
         <exclude name="PSR12.Functions.NullableTypeDeclaration"/>
-        <!-- Replaced by SlevomatCodingStandard.Functions.UselessParameterDefaultValue, which reports the same default
-             before a required parameter, and a ?type's null default too, with a fix (4.5) -->
+        <!-- Replaced by Jumbo.Functions.DefaultValuesLast, which also reports a null default on a type that allows
+             null, such as ?string or int|null (4.5) -->
         <exclude name="PEAR.Functions.ValidDefaultValue"/>
         <!-- Replaced by Jumbo.PHP.CanonicalTypes, which also checks a set hook's parameter type, an enum's type and
              doc types (2.5) -->
@@ -655,9 +655,9 @@
     <!-- A first-class callable written as (...), with no white space or line break inside (4.8) -->
     <rule ref="Universal.WhiteSpace.FirstClassCallableSpacing"/>
 
-    <!-- Parameters with default values at the end of the list: a default before a required parameter is removed, as
-         PHP can never use it (4.5) -->
-    <rule ref="SlevomatCodingStandard.Functions.UselessParameterDefaultValue"/>
+    <!-- Parameters with default values at the end of the list, as PHP can never use a default before a required
+         parameter. Not fixable, as whether to remove the default or move the parameter is the author's call (4.5) -->
+    <rule ref="Jumbo.Functions.DefaultValuesLast"/>
 
     <!-- === Extra rules === -->
 
