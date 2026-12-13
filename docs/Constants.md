@@ -1,10 +1,11 @@
-# PERCS31: Constants
+# Constants
 
-The sniffs that check how a constant is written: `::class`, and the order of a class constant's modifiers. A class
-constant's declaration, one per statement and its spacing, is checked by [`Jumbo.Classes.ConstantDeclaration`](Classes.md#jumboclassesconstantdeclaration), and its
-visibility by [`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility). [Jumbo](../Jumbo/Constants.md) adds more.
+The sniffs that check how a constant is written: `::class`, the order of a class constant's modifiers, and the case of
+a magic constant. A class constant's declaration, one per statement and its spacing, is checked by
+[`Jumbo.Classes.ConstantDeclaration`](Classes.md#jumboclassesconstantdeclaration), and its visibility by
+[`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility).
 
-Back to [PERCS31](Index.md).
+Back to [Jumbo](Index.md).
 
 ---
 
@@ -63,3 +64,30 @@ public final const int LIMIT = 10;
 | Property | Default              | Description                                                 |
 | -------- | -------------------- | ----------------------------------------------------------- |
 | `order`  | `'final visibility'` | The order to require, or `'visibility final'` for the other |
+
+---
+
+## Universal.Constants.UppercaseMagicConstants
+
+- **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes
+
+Requires a magic constant in upper case, as in `__DIR__`, not `__dir__`. PHP ignores their case. PER's rule that
+keywords are in lower case isn't read as covering them. See [Magic Constants](JudgementCalls.md#magic-constants).
+
+**Good:**
+
+```php
+$config = __DIR__ . '/config.php';
+```
+
+**Bad:**
+
+```php
+$config = __dir__ . '/config.php';
+```
+
+**Codes:**
+
+- `Lowercase` and `Mixedcase`: a magic constant not in upper case.

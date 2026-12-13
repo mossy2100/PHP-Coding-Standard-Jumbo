@@ -1,9 +1,13 @@
-# PERCS31: Files
+# Files
 
 The sniffs that check a file as a whole: its encoding, line endings, line length, PHP tags, and header, for [Section 2](https://www.php-fig.org/per/coding-style/#2-general)
-and [Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements) of PER Coding Style 3.1. [Jumbo](../Jumbo/Files.md) adds more.
+and [Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements) of PER Coding Style 3.1, and, as extra rules, its permissions, merge conflict
+markers, and functions declared beside a class.
 
-Back to [PERCS31](Index.md).
+To change the line length, which several sniffs use, see
+[Changing the Line Length](../README.md#changing-the-line-length).
+
+Back to [Jumbo](Index.md).
 
 ---
 
@@ -117,10 +121,94 @@ No examples, as a byte order mark is invisible.
 
 ---
 
+## Generic.Files.ExecutableFile
+
+- **From:** PHP_CodeSniffer, Generic standard
+- **Extra rule:** catches a permission left over from a copy or a checkout, as a PHP file that isn't a script is never
+  run on its own. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** no
+
+Disallows a PHP file with its executable permission set. A class or template file is never run on its own, so the
+permission is usually left over from a copy or a checkout.
+
+**Codes:**
+
+- `Executable`: a file with its executable permission set.
+
+> [!TIP]
+> A script that's meant to be run, as in `bin/`, can be excluded in your `phpcs.xml`:
+>
+> ```xml
+> <rule ref="Generic.Files.ExecutableFile">
+>     <exclude-pattern>bin/*</exclude-pattern>
+> </rule>
+> ```
+
+---
+
+## Generic.VersionControl.GitMergeConflict
+
+- **From:** PHP_CodeSniffer, Generic standard
+- **Extra rule:** catches a merge left unfinished. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** no
+
+Disallows a merge conflict marker left in a file. In code, a marker is a parse error, but in a comment, heredoc,
+nowdoc, or inline HTML, PHP accepts it, so it could go unnoticed.
+
+**Bad:**
+
+```php
+/*
+<<<<<<< HEAD
+The old summary.
+=======
+The new summary.
+>>>>>>> main
+ */
+```
+
+**Codes:**
+
+- `OpenerFound`: a `<<<<<<<` marker.
+- `DelimiterFound`: a `=======` marker.
+- `CloserFound`: a `>>>>>>>` marker.
+
+---
+
+## Universal.Files.SeparateFunctionsFromOO
+
+- **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
+- **Extra rule:** catches a likely bug, a function that isn't loaded when it's called. PER Coding Style 3.1 doesn't
+  cover it.
+- **Fixable:** no
+
+Disallows functions declared in the same file as a class, interface, trait, or enum. A class's file is loaded by the
+autoloader, but only when the class is first used, so a function beside it may not exist when it's called. A file of
+functions can be loaded by Composer's `files` autoloading instead.
+
+**Good:** `final class Thing {}` in `Thing.php`, and `function helper(): void {}` in `functions.php`.
+
+**Bad:**
+
+```php
+// Thing.php
+function helper(): void {}
+
+final class Thing {}
+```
+
+**Codes:**
+
+- `Mixed`: a file with both functions and an OO structure.
+
+---
+
 ## Jumbo.Files.ClosingTag
 
 - **From:** Jumbo, new. It replaces `PSR2.Files.ClosingTag`, which only checks a file's last closing tag.
 - **PER-CS:** [2.2 Files](https://www.php-fig.org/per/coding-style/#22-files): "The closing `?>` tag MUST be omitted from files containing only PHP"
+- **Extra rule:** no `?>` at the end of a file with markup either, which PER allows (`checkFilesWithMarkup` set to
+  `true`); a personal preference.
 - **Fixable:** yes
 
 Disallows every `?>` in a file containing only PHP. Anything after a `?>`, even a line break, is output, which can break
@@ -130,6 +218,9 @@ A file contains only PHP when nothing is outside its PHP tags, apart from a sheb
 is markup, as PHP outputs it: before the first opening tag, between two blocks, or after the last `?>`. So a file with
 any is one with markup, and may keep its closing tags. The line break straight after a `?>` is part of the tag, so a
 file that ends with `?>` and a line break contains only PHP.
+
+With `checkFilesWithMarkup`, a file with markup may not end with a `?>` either. A file that ends in markup has no `?>`
+at its end, so it passes.
 
 A `?>` straight before another opening tag is reported too, as in a file that's only `<?= $a ?>` lines. PHP reads `?>`
 as a `;`, and takes one line break after it as part of the tag, so nothing is output between the two blocks. The fix
@@ -162,12 +253,9 @@ echo $body;
 
 **Settings:**
 
-| Property               | Default | Description                                      |
-| ---------------------- | ------- | ------------------------------------------------ |
-| `checkFilesWithMarkup` | `false` | Also report a `?>` that ends a file with markup  |
-
-> [!TIP]
-> Jumbo turns `checkFilesWithMarkup` on.
+| Property               | Default                   | Description                                     |
+| ---------------------- | ------------------------- | ----------------------------------------------- |
+| `checkFilesWithMarkup` | `false` (`true` in Jumbo) | Also report a `?>` that ends a file with markup |
 
 ---
 
@@ -176,6 +264,8 @@ echo $body;
 - **From:** Jumbo, based on `PSR12.Files.DeclareStatement`, from PHP_CodeSniffer 4.0.4
 - **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements): "Declare statements MUST NOT contain any spaces
   inside the parentheses", and "Block declare statements are allowed and MUST be formatted as below"
+- **Extra rule:** `declare(strict_types=1)` in every file (`requireStrictTypes` set to `true`), so PHP doesn't
+  silently coerce scalar types. PER Coding Style 3.1 doesn't require it.
 - **Fixable:** yes
 
 Checks the format of a declare statement: no spaces inside the parentheses or before the `;`, a lower-case directive,
@@ -192,7 +282,7 @@ look in the wrong place. This sniff checks each directive in turn, with any valu
   fix removes whatever is between them, and adds one space.
 - **A block declare's `}`.** There's no check that it's on a new line, as [`Jumbo.WhiteSpace.ScopeClosingBrace`](WhiteSpace.md#jumbowhitespacescopeclosingbrace) makes
   it, and with both fixes the result had a blank line before the brace. Its alignment is only checked when it's first on
-  its line, as the PSR-12 fix could delete the `;` before it. PERCS31 excludes that code too, `CloseBracketNotAligned`,
+  its line, as the PSR-12 fix could delete the `;` before it. Jumbo excludes that code too, `CloseBracketNotAligned`,
   as [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) reports the same brace.
 - **The `:` of the alternative syntax**, as in `declare(ticks=1):`, is skipped. The PSR-12 sniff reads it as a
   misplaced `;`.
@@ -210,8 +300,8 @@ The `strict_types` directive is checked in the declare statements that start a f
   - Only the directive is removed from a statement with others, so a second `declare(strict_types=1,ticks=1);` becomes
     `declare(ticks=1);`. A PHP block left empty is removed too.
   - One with a comment inside its parentheses isn't fixed.
-- **`requireStrictTypes`** makes `declare(strict_types=1)` required in every file. PER doesn't require it, so it's off
-  in PERCS31, where a file may have no declaration, or `strict_types=0`. Jumbo turns it on.
+- **`requireStrictTypes`**, on in Jumbo, makes `declare(strict_types=1)` required in every file. PER doesn't require
+  it, so with the setting off, a file may have no declaration, or `strict_types=0`.
   - `strict_types=0` is reported as `DisabledStrictTypes`, and set to 1.
   - No declaration is reported as `MissingStrictTypes`. The fix adds `declare(strict_types=1);` as a statement of its
     own, before any other declare statements, never as a directive in one, which in a block `declare` is a fatal
@@ -253,7 +343,7 @@ declare(strict_types=1,ticks=1);
 - `ExtraSpaceFoundAfterBracket`: not one space between a block declare's `)` and `{`.
 - `CodeFoundAfterCurlyBracket`: code after a block declare's `{` on its line.
 - `CloseTagOnNewLine`: a `?>` that ends a declare statement on a line of its own.
-- `CloseBracketNotAligned`: a block declare's `}` not level with `declare`. Excluded in PERCS31.
+- `CloseBracketNotAligned`: a block declare's `}` not level with `declare`. Excluded in Jumbo.
 - `DuplicateStrictTypes`: a `strict_types` declaration after the file's first, with the same value.
 - `ConflictingStrictTypes`: one after the file's first, with a different value.
 - `MissingStrictTypes`: no `strict_types` declaration, with `requireStrictTypes`.
@@ -261,9 +351,9 @@ declare(strict_types=1,ticks=1);
 
 **Settings:**
 
-| Property             | Default | Description                                  |
-| -------------------- | ------- | -------------------------------------------- |
-| `requireStrictTypes` | `false` | Require `declare(strict_types=1)` in a file  |
+| Property             | Default                   | Description                                 |
+| -------------------- | ------------------------- | ------------------------------------------- |
+| `requireStrictTypes` | `false` (`true` in Jumbo) | Require `declare(strict_types=1)` in a file |
 
 ---
 
@@ -441,7 +531,7 @@ once, on line 1, and every line ending is converted, strings included.
   becomes double-quoted, and a nowdoc a heredoc, re-escaped as needed.
 - **Markup outside the PHP tags:** reported only. The output may need CRLF, as CSV, iCalendar, or an email does.
 
-PERCS31 turns off PHP_CodeSniffer's `Internal.LineEndings.Mixed`, as each CR is reported instead. A CRLF after code or a
+Jumbo turns off PHP_CodeSniffer's `Internal.LineEndings.Mixed`, as each CR is reported instead. A CRLF after code or a
 comment also gets `Squiz.WhiteSpace.SuperfluousWhitespace.EndLine`, as that sniff sees the CR as trailing white space.
 
 **Good:**
@@ -486,7 +576,7 @@ warnings with a severity of at least 5 by default, so it's hidden, and doesn't a
 vendor/bin/phpcs --warning-severity=4
 ```
 
-The sniff has one warning limit and one error limit, so 80 is its `lineLimit`, and 120 its `maxLineLength`, and PERCS31
+The sniff has one warning limit and one error limit, so 80 is its `lineLimit`, and 120 its `maxLineLength`, and Jumbo
 turns that limit's error into a warning.
 
 **Comments.** A comment line is checked like code. The Generic sniff skips a line holding only a comment whose last word
@@ -522,7 +612,7 @@ The Generic sniff's `absoluteLineLimit` is set from `maxLineLength`, so setting 
 > PHP_CodeSniffer passes it to every sniff in the standard that checks or wraps long lines:
 >
 > ```xml
-> <rule ref="PERCS31">
+> <rule ref="Jumbo">
 >     <properties>
 >         <property name="maxLineLength" value="100"/>
 >     </properties>

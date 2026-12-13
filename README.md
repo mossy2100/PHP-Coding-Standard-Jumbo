@@ -1,6 +1,6 @@
-# PERCS31 and Jumbo Coding Standards for PHP
+# Jumbo Coding Standard for PHP
 
-Two PHP_CodeSniffer coding standards for PHP 8.4, developed by Shaun Moss.
+A PHP_CodeSniffer coding standard for PHP 8.4, developed by Shaun Moss.
 
 **[License](LICENSE)** | **[Changelog](CHANGELOG.md)**
 
@@ -10,17 +10,14 @@ Two PHP_CodeSniffer coding standards for PHP 8.4, developed by Shaun Moss.
 
 ## Description
 
-Two rulesets are provided, each usable as a PHP_CodeSniffer standard:
-
-- **PERCS31**: [PER Coding Style 3.1](https://www.php-fig.org/per/coding-style/), and nothing more, built on PSR-12. No complete PHP_CodeSniffer standard for PER
-  Coding Style existed. See [PERCS31](docs/PERCS31/Index.md).
-- **Jumbo**: PERCS31 plus extra rules to improve consistency and support modern PHP 8.4+ code. See [Jumbo](docs/Jumbo/Index.md).
-
-Use PERCS31 to follow PER Coding Style 3.1 exactly, or Jumbo to include the extra rules. [Usage](#usage) shows how to set either.
+Jumbo follows [PER Coding Style 3.1](https://www.php-fig.org/per/coding-style/), built on PSR-12, and adds extra rules
+to improve consistency and support modern PHP 8.4+ code. Code that passes Jumbo, and code its fixers produce, conforms
+to PER Coding Style 3.1. Each sniff's entry in the docs says whether it checks a PER rule or an extra rule. See
+[Jumbo](docs/Index.md).
 
 ### Key features of Jumbo
 
-- Follows PER Coding Style 3.1, through PERCS31.
+- Follows PER Coding Style 3.1.
 - Enforces `camelCase` naming for variables, parameters, properties, functions, and methods.
 - Enforces consistent array formatting: single-line if it fits, otherwise one element per line with a trailing comma. No
   alignment of arrows or assignments, to keep diffs small.
@@ -102,15 +99,13 @@ Memory use grows with the number of files checked, as some sniffs' helpers cache
 few hundred files can pass PHP's default limit of 128M. The `<ini>` line above raises it for phpcs only. For a larger
 project, raise it further, or pass `-d memory_limit=1G` to `php` when running phpcs.
 
-To follow PER Coding Style 3.1 without the extra rules, use `<rule ref="PERCS31"/>` instead.
-
 The default maximum line length is 120, and the default indent is 4 spaces. To change them, see [Changing the Line Length](#changing-the-line-length) and [Changing the Indent](#changing-the-indent).
 
 ---
 
 ## Customising
 
-PERCS31 and Jumbo are ordinary PHP_CodeSniffer rulesets, so your `phpcs.xml` can change any part of them. Each sniff's
+Jumbo is an ordinary PHP_CodeSniffer ruleset, so your `phpcs.xml` can change any part of it. Each sniff's
 page lists its codes and settings. Run `vendor/bin/phpcs -s` to see the code behind each message.
 
 To turn off a sniff, or one of its codes:
@@ -162,9 +157,7 @@ PHP_CodeSniffer passes this value to every sniff in the standard that has one. F
 </rule>
 ```
 
-To override the setting with PERCS31, use `<rule ref="PERCS31">`.
-
-See [`Jumbo.Files.LineLength`](docs/PERCS31/Files.md#jumbofileslinelength) for how the limit is reported, and the recommended limit of 80.
+See [`Jumbo.Files.LineLength`](docs/Files.md#jumbofileslinelength) for how the limit is reported, and the recommended limit of 80.
 
 ### Changing the Indent
 
@@ -180,27 +173,25 @@ every sniff in the standard that has one. For example, for an indent of 2 spaces
 </rule>
 ```
 
-To override the setting with PERCS31, use `<rule ref="PERCS31">`.
-
 ---
 
 ## Included Sniffs
 
-Each standard has an index page, linking to a page for each group of sniffs, such as Arrays or Classes. Each group's
-page describes every sniff in it, inherited and custom, with examples, its codes and settings, and the reason for it.
+The [index page](docs/Index.md) links to a page for each group of sniffs, such as Arrays or Classes. Each group's page
+describes every sniff in it, inherited and custom, with examples, its codes and settings, whether it checks a PER rule
+or an extra rule, and the reason for it. The index also covers how Jumbo uses PSR-12, and what it doesn't check.
 
-- [PERCS31](docs/PERCS31/Index.md): the sniffs for PER Coding Style 3.1, how PERCS31 uses PSR-12, and what it doesn't check.
-- [Jumbo](docs/Jumbo/Index.md): the sniffs Jumbo adds, and what it changes in PERCS31.
-- [PER-CS 3.1 Judgement Calls](docs/PERCS31/JudgementCalls.md): how PERCS31 reads the points PER Coding Style 3.1 leaves unclear, contradicts, or leaves
-  out, and why.
+[PER-CS 3.1 Judgement Calls](docs/JudgementCalls.md) explains how Jumbo reads the points PER Coding Style 3.1 leaves
+unclear, contradicts, or leaves out, and why.
 
 ---
 
 ## Variable and Property Names
 
-In Jumbo, variables, parameters, and properties must use `$camelCase`, with no leading underscore. PERCS31 only checks a
-property's leading underscore, as PER Coding Style has no rule for the rest. See
-[`Jumbo.NamingConventions.ValidVariableName`](docs/Jumbo/NamingConventions.md#jumbonamingconventionsvalidvariablename) for which sniff checks each kind of name, and why Jumbo uses camelCase.
+Variables, parameters, and properties must use `$camelCase`, with no leading underscore. PER Coding Style only has a
+rule for a property's leading underscore; the rest are extra rules. See
+[`Jumbo.NamingConventions.ValidVariableName`](docs/NamingConventions.md#jumbonamingconventionsvalidvariablename) for
+which sniff checks each kind of name, and why Jumbo uses camelCase.
 
 ---
 
@@ -217,11 +208,11 @@ Opinion on Yoda conditions is divided:
 - Laravel doesn't use them, and [Laravel Pint](https://laravel.com/docs/pint) rewrites them to the usual order.
 - Slevomat, which this standard borrows from, disallows them with `DisallowYodaComparison` (not included here).
 
-So neither standard checks operand order. Write comparisons in whichever order reads best to you.
+So Jumbo doesn't check operand order. Write comparisons in whichever order reads best to you.
 
 Jumbo includes `Jumbo.PHP.AssignmentPlacement`, which flags assignments in `if`, `elseif`, `while`, `for`, `switch`,
 `case`, and `match` conditions. That solves the problem Yoda conditions were meant to solve, without dictating operand
-order. PERCS31 doesn't include it, as PER has no such rule. IDEs such as PhpStorm, and VS Code with Intelephense, flag
+order. It's an extra rule, as PER has no such rule. IDEs such as PhpStorm, and VS Code with Intelephense, flag
 these assignments too.
 
 ---

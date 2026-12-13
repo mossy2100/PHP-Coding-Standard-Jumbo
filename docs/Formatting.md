@@ -1,10 +1,11 @@
-# PERCS31: Formatting
+# Formatting
 
 The sniffs that lay out statements and expressions over lines: one statement per line, what follows a closing brace,
-empty bodies, trailing commas, method chains, and how a long expression is split. They cover rules from [Section 2.3](https://www.php-fig.org/per/coding-style/#23-lines),
-[Section 2.6](https://www.php-fig.org/per/coding-style/#26-trailing-commas), [Section 4](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods), and [Section 6](https://www.php-fig.org/per/coding-style/#6-operators) of PER Coding Style 3.1. [Jumbo](../Jumbo/Formatting.md) adds more.
+empty bodies, trailing commas, method chains, how a long expression is split, and joining a split statement that fits.
+They cover rules from [Section 2.3](https://www.php-fig.org/per/coding-style/#23-lines),
+[Section 2.6](https://www.php-fig.org/per/coding-style/#26-trailing-commas), [Section 4](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods), and [Section 6](https://www.php-fig.org/per/coding-style/#6-operators) of PER Coding Style 3.1, and add extra rules.
 
-Back to [PERCS31](Index.md).
+Back to [Jumbo](Index.md).
 
 ---
 
@@ -54,7 +55,7 @@ $total = (int)  $value;
   statement, as in `class Foo {};`. A comment isn't moved, as where it should go is a person's call.
 
 Disallows a statement after any closing brace on its line, and a comment after the closing brace of a class, method,
-function, or property hook. PERCS31 reads section 4's rule as two:
+function, or property hook. Section 4's rule is read as two:
 
 - **No statement after any closing brace,** as in `} run();` after an `if`, as section 2.3 allows one statement per
   line.
@@ -165,16 +166,18 @@ $c = 1; if ($d) {
 - **From:** Jumbo, new
 - **PER-CS:** [4. Classes, Properties, and Methods](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods) and [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): an empty body "SHOULD be abbreviated as
   `{}`", [7. Closures](https://www.php-fig.org/per/coding-style/#7-closures): an empty closure body "MUST be abbreviated as `{}`", and [8. Anonymous Classes](https://www.php-fig.org/per/coding-style/#8-anonymous-classes)
+- **Extra rule:** every empty body as `{}`, as an error, a control structure's included, which section 5 has no rule
+  for (`strict` set to `true`); a personal preference.
 - **Fixable:** yes, apart from a body after a `//` or `#` comment, as `{}` can't go on the comment's line
 
-Requires an empty body to be written as `{}` on the declaration's line, after a single space. It's a warning for a
-class, interface, trait, enum, function, or method, as sections 4 and 4.4 say SHOULD, including a constructor that only
-promotes properties. It's an error for a closure or anonymous class, as section 7 says MUST, and section 8 applies the
-closure rules to an anonymous class. A body with a comment in it isn't empty. No inherited sniff checks any of these.
+Requires an empty body to be written as `{}` on the declaration's line, after a single space. Without `strict`, it's a
+warning for a class, interface, trait, enum, function, or method, as sections 4 and 4.4 say SHOULD, including a
+constructor that only promotes properties. It's an error for a closure or anonymous class, as section 7 says MUST, and
+section 8 applies the closure rules to an anonymous class. A body with a comment in it isn't empty. No inherited sniff
+checks any of these.
 
-Section 5 has no rule for a control structure's empty body, so it isn't checked. Both `catch (Exception $e) {}` and
-braces on separate lines pass. Turn `strict` on to report every empty body that isn't `{}` as an error, a control
-structure's included, as [Jumbo](../Jumbo/Index.md#percs31) does.
+Section 5 has no rule for a control structure's empty body, so without `strict` it isn't checked. With `strict`, every
+empty body that isn't `{}` is an error, a control structure's included, so `catch (Exception $e) {}` is required.
 
 Section 7 also says an empty closure SHOULD be replaced with an arrow function.
 [`Jumbo.Functions.RequireArrowFunction`](Functions.md#jumbofunctionsrequirearrowfunction) checks that.
@@ -223,9 +226,9 @@ $noop = static function (): void {
 
 **Settings:**
 
-| Property | Default | Description                                                                         |
-| -------- | ------- | ----------------------------------------------------------------------------------- |
-| `strict` | `false` | Report every empty body that isn't `{}` as an error, a control structure's included |
+| Property | Default                   | Description                                                                 |
+| -------- | ------------------------- | --------------------------------------------------------------------------- |
+| `strict` | `false` (`true` in Jumbo) | Report every empty body that isn't `{}` as an error, control structures too |
 
 ---
 
@@ -235,6 +238,9 @@ $noop = static function (): void {
 - **PER-CS:** [2.3 Lines](https://www.php-fig.org/per/coding-style/#23-lines): "Lines SHOULD NOT be longer than 80 characters; lines longer than that SHOULD be split into
   multiple subsequent lines", [6.4 Operators' Placement](https://www.php-fig.org/per/coding-style/#64-operators-placement): "A statement that includes an operator MAY be split across
   multiple lines", and [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls)
+- **Extra rule:** every expression on one line if it fits, otherwise split only before its loosest operators, and
+  string expressions written as the fewest strings, as errors (`strict` and `reflowStringExpressions` set to `true`); a
+  personal preference.
 - **Fixable:** yes. Without `reflowStringExpressions`, only the white space around its operators and inside its grouping
   parentheses changes.
 
@@ -245,7 +251,7 @@ Lays out an expression over lines, split only before its loosest operators. It w
   warnings, as the line length is soft.
 - **`strict`:** the one layout below is required: on one line if it fits, otherwise split only before its loosest
   operators. Without it, an expression can be split anywhere, even inside a group while the operators around the group
-  stay on one line. [Jumbo](../Jumbo/Index.md#percs31) turns it on, and makes the reports errors, apart from `TooLong`.
+  stay on one line. Jumbo turns it on, and makes the reports errors, apart from `TooLong`, as the line length is soft.
 
 Splitting before the loosest operators first is a judgement call that never gives a layout PER forbids.
 
@@ -283,7 +289,7 @@ first, only if still too long:
   starts on the call's line and is split by its own rules, its new lines indented once, and the closing bracket follows
   its last line. A hugged call splits its own arguments the same way. Section 4.7 says "A single argument being split
   across multiple lines (as might be the case with a closure or array) does not constitute splitting the argument list
-  itself". Hugging an argument among others, or a closure, makes the call harder to read, so PERCS31 hugs only these.
+  itself". Hugging an argument among others, or a closure, makes the call harder to read, so only these are hugged.
 - **Otherwise chopped down,** including any call with two or more arguments, and a closure, arrow function, or anonymous
   class, which is never hugged. An array's values always go one per line.
 
@@ -377,7 +383,8 @@ before it. If no such layout fits, every `=>` breaks, and the body is split in i
 
 ### What's Left Alone
 
-These are left alone. In Jumbo, [`Jumbo.Formatting.RequireSingleLineStatement`](../Jumbo/Formatting.md#jumboformattingrequiresinglelinestatement) still checks the first.
+These are left alone. The first is still checked by
+[`Jumbo.Formatting.RequireSingleLineStatement`](#jumboformattingrequiresinglelinestatement).
 
 - An expression with a comment, a heredoc or nowdoc, a multi-line string, or a line break inside an operand it doesn't
   read, such as `$a` then `->b` on the next line.
@@ -389,8 +396,8 @@ These are left alone. In Jumbo, [`Jumbo.Formatting.RequireSingleLineStatement`](
 - An expression with a closure whose attribute blocks aren't on lines of their own yet, which [`AttributeLayout`](Attributes.md#jumboattributesattributelayout) lays out
   first. Once they are, the blocks, the closure, the parentheses around them, and a named argument's name before them
   are laid out as one closure, whose own lines are never split or joined.
-- An expression with a closure or arrow function whose signature, on one line, is too long for it. In Jumbo,
-  [`Jumbo.Functions.FunctionSignatureLayout`](../Jumbo/Functions.md#jumbofunctionsfunctionsignaturelayout) splits the
+- An expression with a closure or arrow function whose signature, on one line, is too long for it.
+  [`Jumbo.Functions.FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout) splits the
   signature where it is, and the expression is laid out once it's split.
 
 ### String Expressions
@@ -403,26 +410,34 @@ then laid out. A string expression is a chain of `.` operations, a string litera
 - A variable, with any property reads, nullsafe property reads, method calls, or array accesses, is interpolated:
   `'Age: ' . $user->age` becomes `"Age: $user->age"`. It gets braces where it needs them, as in `"{$d}km"`.
 - `(string)` and `->__toString()` are dropped in a concatenation, where the value is converted to a string anyway.
-  Around a whole argument of `echo`, `print`, or `<?=`, Jumbo reports them with [`Jumbo.PHP.RemoveUnnecessaryCode`](../Jumbo/PHP.md#jumbophpremoveunnecessarycode).
-- A decimal integer is merged as text. Anything else stays an operand of `.`: a call, a constant, a static property,
-  arithmetic, a float, a ternary, and the like.
+  Around a whole argument of `echo`, `print`, or `<?=`, they're reported by
+  [`Jumbo.PHP.RemoveUnnecessaryCode`](PHP.md#jumbophpremoveunnecessarycode).
+- Anything else stays an operand of `.`: a number, a call, a constant, a static property, arithmetic, a ternary, and
+  the like. A number isn't merged as text, as the text PHP converts it to can differ from how it's written.
 - Grouping parentheses are dropped around a concatenation inside a concatenation, and around anything that becomes one
   string, as in `(' ' . $type->name)`.
-- Text from a single-quoted string is escaped when it goes into a double-quoted one, including every `$`.
+- Text from a single-quoted string is escaped when it goes into a double-quoted one, including every `$`. An octal or
+  hex escape before a digit from the next string is written in full, so it keeps its value: `"\0" . "5"` becomes
+  `"\0005"`.
+- A line break is written as `\n`, so the string is double-quoted. A string written over several lines is written on
+  one line, unless it becomes a heredoc or nowdoc. Any other invisible character, such as a tab, is written as it is,
+  and [`Jumbo.PHP.DisallowInvisibleCharacters`](PHP.md#jumbophpdisallowinvisiblecharacters) escapes it.
 - A string that's exactly one literal as written keeps its quotes, for `Squiz.Strings.DoubleQuoteUsage` to decide. Any
   other is single-quoted if it can be.
-- Braces already around a variable are kept. [`Jumbo.Strings.InterpolatedVariables`](../Jumbo/Strings.md#jumbostringsinterpolatedvariables) adds the rest, in Jumbo.
+- Braces already around a variable are kept. [`Jumbo.Strings.InterpolatedVariables`](Strings.md#jumbostringsinterpolatedvariables) adds the rest.
 
 If the result doesn't fit, each line breaks before the last `.` that fits on it. A string too long for a line of its own
-is split after the last space that fits, or, if there's none, after the last variable, or, if there's none, after the
-last character. The new lines start with `.`, indented as above. A piece that's just a variable is written without
+is read as runs of spaces, runs of other characters, and variables, and split after the last of these that fits with
+its closing quote, or, if there's none, after the last character that fits. So a split can come before or after a word
+or a variable. The new lines start with `.`, indented as above. A piece that's just a variable is written without
 quotes, as in `. $user->name`, as the `.` converts it to a string anyway.
 
 A string expression is laid out like this where an expression on one line can be split, as above, where it starts its
 own line, and where it's a whole ternary branch whose `?` or `:` starts a line. One that this sniff puts on its own
 line, after a split before an outer operator, is laid out from there too. Anywhere else, it's only rewritten, and only
 if the result fits on its line. A string with a comment, a heredoc or nowdoc, or `${` is left alone, as is one in
-`declare()`, and one with a line break inside it, unless it's written as a heredoc or nowdoc.
+`declare()`, and one with a carriage return, until [`Jumbo.Files.LineEndings`](Files.md#jumbofileslineendings) has
+fixed it.
 
 ### Heredocs and Nowdocs
 
@@ -440,13 +455,12 @@ with `{` or `[` and is valid JSON, `XML` if it starts with `<?xml` and parses, a
 heredoc early. A name straight after the string, as in `"..."and $b`, gets a space after the closing marker. Whether a
 heredoc should be a nowdoc is left to `Generic.Strings.UnnecessaryHeredoc`.
 
-A string isn't written as a heredoc, but split as above, or left alone if it's written over several lines:
+A string isn't written as a heredoc, but written on one line and split as above:
 
 - Where a line of the heredoc would be too long, including its first line with the code before it, and its last line
   with the code after it.
 - In a function's parameters, as PHP_CodeSniffer loses track of the function's body after a heredoc there.
 - In a file whose line breaks aren't `\n`, as a heredoc's line breaks are the file's, so its value would change.
-- Where a line starts with a tab, as PHP rejects a body indented with both tabs and spaces.
 
 **Good:**
 
@@ -475,13 +489,14 @@ $labels = [
 ];
 ```
 
-**Bad**, in PERCS31, an expression on one line that's too long:
+**Bad**, an expression on one line that's too long:
 
 ```php
 $isMatch = ($bestValue < 1.0 && $prefixedValue > $bestValue) || ($prefixedValue >= 1.0 && $prefixedValue < $bestValue && $prefixedValue !== $previousValue);
 ```
 
-**Bad**, with `strict` and `reflowStringExpressions` on, as in Jumbo:
+**Bad**, expressions that fit on one line, or aren't split before their loosest operators, and a string expression
+that isn't the fewest strings:
 
 ```php
 $isMatch = ($bestValue < 1.0
@@ -511,12 +526,12 @@ $labels = [
 
 **Settings:**
 
-| Property                  | Default | Description                                                 |
-| ------------------------- | ------- | ----------------------------------------------------------- |
-| `maxLineLength`           | `120`   | The longest line an expression may make                     |
-| `reflowStringExpressions` | `false` | Rewrite and lay out string expressions                      |
-| `strict`                  | `false` | Require the one layout, not only a split of what's too long |
-| `indent`                  | `4`     | The number of spaces in one indent level                    |
+| Property                  | Default                   | Description                                                 |
+| ------------------------- | ------------------------- | ----------------------------------------------------------- |
+| `maxLineLength`           | `120`                     | The longest line an expression may make                     |
+| `reflowStringExpressions` | `false` (`true` in Jumbo) | Rewrite and lay out string expressions                      |
+| `strict`                  | `false` (`true` in Jumbo) | Require the one layout, not only a split of what's too long |
+| `indent`                  | `4`                       | The number of spaces in one indent level                    |
 
 > [!TIP]
 > To change the line length, set `maxLineLength` on the whole standard, as [`Jumbo.Files.LineLength`](Files.md#jumbofileslinelength) shows, so every
@@ -672,3 +687,100 @@ $second = new class (
 
 - `Missing`: no trailing comma after the last item of a list split over lines.
 - `Disallowed`: a trailing comma after the last item of a list on one line.
+
+---
+
+## Jumbo.Formatting.RequireSingleLineStatement
+
+- **From:** Jumbo, new
+- **Extra rule:** a personal preference, as PER lets a statement be split at an operator.
+- **Fixable:** yes
+
+Requires a statement or `case` label split over lines to be joined, if the whole line fits.
+
+It's the catch-all for line breaks no other sniff lays out, such as a break after `return`, `throw`, or `yield`, in a
+`global` or `static` list, or in a `case` label. It only reports a line break that another sniff doesn't, so those keep
+their own messages:
+
+- [`Jumbo.Formatting.ExpressionFormat`](#jumboformattingexpressionformat) lays out an
+  expression it reads: at its operators, an assignment, a ternary's `?` or `:`, grouping parentheses, a call's or
+  array's brackets, a chain, or an `echo` list.
+- [`Jumbo.TypeHints.CompoundType`](TypeHints.md#jumbotypehintscompoundtype) joins a split type.
+- `Generic.WhiteSpace.IncrementDecrementSpacing` reports a break beside `++` or `--`.
+- [`FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout),
+  [`RequireSingleLineClassHeader`](Classes.md#jumboclassesrequiresinglelineclassheader), and
+  [`HeaderLayout`](ControlStructures.md#jumbocontrolstructuresheaderlayout) join a signature, a class header, and a
+  control structure's header.
+
+A statement with a closure, `match`, or anonymous class body, or a call or array too long for one line, can't be joined
+whole. So the lines around it are joined instead, and it moves left to match:
+
+```php
+return
+    function () {
+        $total = 1;
+        return $total;
+    };
+
+// Becomes:
+return function () {
+    $total = 1;
+    return $total;
+};
+```
+
+A ternary's `?`, `?:`, or `:` that starts a line keeps it, as the ternary still spans lines, and
+[PER-CS section 6.4](https://www.php-fig.org/per/coding-style/#64-operators-placement) says: "When doing so, the
+operator MUST be placed at the beginning of the new line; ternaries MUST occupy 3 lines, never 2." So this is left
+alone:
+
+```php
+$a = $b
+    ? function () {
+        $total = 1;
+        return $total;
+    }
+    : null;
+```
+
+These are skipped:
+
+- A chain of two or more methods, each on its own line, which `ExpressionFormat` lays out. A single wrapped `->` is
+  joined.
+- An import or a function declaration, which have their own rules.
+- A heredoc or nowdoc, and any part of a statement with a comment or a multi-line string.
+- The lines from `new` to the `class` of an anonymous class with attributes, which
+  [`Jumbo.Attributes.AttributeLayout`](Attributes.md#jumboattributesattributelayout) lays out.
+  [PER-CS section 8](https://www.php-fig.org/per/coding-style/#8-anonymous-classes) says: "If an anonymous class has
+  attributes, they MUST be placed starting on the next line after the `new` keyword, indented once".
+- The lines of a closure's or an arrow function's attributes, which the same sniff lays out, as
+  [section 12.2](https://www.php-fig.org/per/coding-style/#122-placement) puts a function's attributes "on their own
+  line".
+
+**Good:**
+
+```php
+return $total;
+
+throw new RuntimeException("No order with the ID {$id} was found.");
+```
+
+**Bad:**
+
+```php
+return
+    $total;
+
+throw
+    new RuntimeException("No order with the ID {$id} was found.");
+```
+
+**Codes:**
+
+- `ShouldBeSingleLine`: a split statement that fits on one line.
+
+**Settings:**
+
+| Property        | Default | Description                                  |
+| --------------- | ------- | -------------------------------------------- |
+| `maxLineLength` | `120`   | The longest line a joined statement may make |

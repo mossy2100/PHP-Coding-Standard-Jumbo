@@ -10,6 +10,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.Functions.DefaultValuesLast` (breaking).** Reports each default value before a required parameter, as
+  `NotAtEnd`, as PER Coding Style 3.1 puts parameters with default values at the end of the list (4.5). It replaces
+  `PEAR.Functions.ValidDefaultValue`, and also reports a `null` default on a type that allows null, such as `?string`,
+  `int|null`, or `mixed`, which PHP warns about too. A `null` default that makes a type nullable, as in `string $name =
+  null`, is left to `SlevomatCodingStandard.TypeHints.NullableTypeForNullDefaultValue`. Not auto-fixable, as whether to
+  remove the default or reorder the parameters is the author's call.
 - **A docblock's indent is checked (breaking).** `Jumbo.WhiteSpace.ScopeIndent` now reports a docblock indented too
   little, or wrongly on a body's first line, as it does a comment (`ignoreIndentationTokens` set to an empty list).
   `Jumbo.WhiteSpace.ConsistentIndent` already reported one indented too far after a statement, as `Comment`, and now
@@ -48,7 +54,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `array_map(#[Pure] fn($x) => $x * 2, $items)` or `$f = #[Pure] fn($x) => $x;`, as `NotOnOwnLine`. The fix splits an
   argument list or a list array. After anything else, such as a named argument's `name:`, `=`, `return`, or a pair's
   `=>`, it puts the blocks and the closure in parentheses, as in `$f = (`, `#[Pure]`, `fn($x) => $x`, `);`. See
-  [Closures and Arrow Functions](docs/PERCS31/JudgementCalls.md#closures-and-arrow-functions).
+  [Closures and Arrow Functions](docs/JudgementCalls.md#closures-and-arrow-functions).
 - **A named argument's closure doesn't start on the call's line (breaking).** `Jumbo.Formatting.ExpressionFormat` now
   reads a closure after `name:`, and one with attributes, so a call such as `$items->each(callback: function ($item) {`
   is split one argument per line, as a call with a positional closure is.
@@ -166,10 +172,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **A split `foreach` or `match` header (breaking).** A `foreach` or `match` header that spans lines now takes the
   layout the other control structures have: the first expression on the line after `(`, and `) {` on a line of their
   own. A `foreach`'s `as` starts a line too, level with the expression, with the loop's variables after it. So `foreach
-  (array_filter($items, function ($item) {` is reported, as are `match ($this->lookup([` and `foreach ([`. Auto-fixable,
-  unless a comment sits before a line break after `as`. It's `splitForeachAndMatch`, a new property on
-  `Jumbo.ControlStructures.ControlStructureSpacing` and `Jumbo.Arrays.MultiLineArrayLayout`, off by default, as PER
-  Coding Style 3.1 has no rule for either, and on in Jumbo. A header that fits on one line is still joined.
+  (array_filter($items, function ($item) {` is reported, as is `match ($this->lookup([`. An array that starts the
+  header goes on the line after `(` if it fits there; if it doesn't, the header hugs it, as in `foreach ([` ... `] as
+  $value) {`, as PER Coding Style 3.1 forbids a split array's `[` on a line of its own. Reported by
+  `Jumbo.ControlStructures.ControlStructureSpacing` as `ArrayNotHugged` and `HuggedArrayNotEnded`, and split that way
+  by `Jumbo.ControlStructures.HeaderLayout`. Auto-fixable, unless a comment sits before a line break after `as` or
+  after the hugged `]`. A header that fits on one line is still joined.
 - **A reference `&` and a spread `...` (breaking).** `Jumbo.Operators.UnaryOperatorSpacing` disallows whitespace
   after a reference `&`, and `Generic.WhiteSpace.SpreadOperatorSpacingAfter` after a spread `...`, wherever each is
   used. PER Coding Style 3.1 states both rules for a parameter, and each is read as the rule for
@@ -687,8 +695,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   on in Jumbo. It rewrites a chain of `.` operations as the fewest strings it can be, interpolating variables, property
   reads and method calls, so `'Hello, ' . $name . '!'` becomes `"Hello, $name!"`. It drops `(string)` and
   `->__toString()` in a concatenation, and grouping parentheses around what becomes one string. A string too long for
-  its line is split, after the last space that fits where it can, and a piece that's just a variable is written without
-  quotes. Reported as `IncorrectStringFormat`. Auto-fixable.
+  its line is split after the last run of spaces, run of other characters, or variable that fits, and a piece that's
+  just a variable is written without quotes. A line break is written as `\n`, so a string written over several lines
+  goes on one line, unless it becomes a heredoc. Any other invisible character is left to
+  `Jumbo.PHP.DisallowInvisibleCharacters`, and a string with a carriage return to `Jumbo.Files.LineEndings`. Reported as
+  `IncorrectStringFormat`. Auto-fixable.
 - **`Jumbo.Strings.InterpolatedVariables` (breaking).** Checks variables interpolated in double-quoted strings and
   heredocs. Requires braces around each one, so `"Hi $name"` becomes `"Hi {$name}"`, and `"$row[id]"` becomes
   `"{$row['id']}"` (`MissingBraces`). Removes the quotes around a string that's just one variable where it's converted
@@ -751,9 +762,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `Jumbo.PHP.TypeCast` (see Removed).
 - **Invisible characters (breaking).** The new `Jumbo.PHP.DisallowInvisibleCharacters` reports any invisible or
   non-printable character except a space, a line feed and a carriage return, which `Jumbo.Files.LineEndings` checks,
-  such as a tab, a no-break or zero-width space, or a bidirectional control, as `InvisibleCharacter`. In a string it's
-  fixed to an escape, such as `\u{00A0}`, and in code or a comment to a space, or removed if it has no width. In a name
-  or inline HTML it's reported only. Set `allowTabs` to allow a tab outside a string.
+  such as a tab, a no-break or zero-width space, or a bidirectional control, as `InvisibleCharacter`. In a string's
+  value it's fixed to an escape, such as `\u{00A0}`, and a single-quoted string becomes double-quoted, or a nowdoc a
+  heredoc, to hold it. In code or a comment, a heredoc's indent included, it's fixed to a space, or removed if it has no
+  width. In a name or inline HTML it's reported only. Set `allowTabs` to allow a tab outside a string's value.
 - **Short echo tags (breaking).** `Jumbo.PHP.EmbeddedPhp` now reports a semicolon before a short echo tag's `?>`, as
   `ShortEchoSemicolon`, and a tag on one line that only echoes, as `ShortEchoTag`, so `<?php echo $x; ?>` becomes `<?=
   $x ?>`. Both are auto-fixable.
@@ -914,12 +926,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`ExpressionFormat` leaves an expression alone while a closure's attributes aren't on lines of their own**, where it
   split before `=`, leaving a layout `AttributeLayout` then rejected.
 
-- **The sniff docs are reorganised.** Each standard now has a page for each group of sniffs, such as Arrays or Classes,
-  in `docs/PERCS31/` and `docs/Jumbo/`, linked from its `Index.md`. Each sniff's entry gives the PER Coding Style
-  section it applies, whether it's fixable, good and bad examples checked with `phpcs`, its codes, and its settings. A
-  custom sniff's entry says whether it's new, a subclass, or a fork. Jumbo's pages list only what it adds to PERCS31.
-  `docs/PERCS31_Custom_Sniffs.md`, `PERCS31_Inherited_Sniffs.md`, `Jumbo_Custom_Sniffs.md`, `Jumbo_Inherited_Sniffs.md`,
-  `LineLength.md`, and `VariableAndPropertyNames.md` are gone. Their content is on the new pages, and in the README's
+- **The sniff docs are reorganised.** Each group of sniffs, such as Arrays or Classes, now has a page in `docs/`,
+  linked from `docs/Index.md`. Each sniff's entry gives the PER Coding Style section it applies, or says why it's an
+  extra rule, whether it's fixable, good and bad examples checked with `phpcs`, its codes, and its settings. A custom
+  sniff's entry says whether it's new, a subclass, or a fork. `docs/CustomSniffs.md` and `docs/InheritedSniffs.md` are
+  gone. Their content is on the new pages, and in the README's
   [Changing the Line Length](README.md#changing-the-line-length).
 
 - **`Jumbo.NamingConventions.ValidPropertyName` checks less (breaking).** A property's visibility and `var` moved to
@@ -1114,6 +1125,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   blank lines inside a class's braces, `Jumbo.WhiteSpace.BlockBlankLines` now reports one after an anonymous class's
   opening brace, and `PSR12.Classes.AnonClassDeclaration` already reported one before its closing brace. Update any
   `phpcs:ignore` comments or `<exclude>` rules that name it.
+- **`PEAR.Functions.ValidDefaultValue`, from Jumbo.** Replaced by `Jumbo.Functions.DefaultValuesLast`. Update any
+  `phpcs:ignore` comments or `<exclude>` rules that name it.
+- **`SlevomatCodingStandard.TypeHints.ReturnTypeHintSpacing`.** `PSR12.Functions.ReturnTypeDeclaration` reports the
+  same spaces around a return type's `:`, and `Jumbo.Functions.NullableTypeDeclaration` a space after its `?`. Update
+  any `phpcs:ignore` comments or `<exclude>` rules that name it.
 
 - **`SlevomatCodingStandard.Commenting.DeprecatedAnnotationDeclaration`, from Jumbo.** A `@deprecated` tag no longer
   needs a description.

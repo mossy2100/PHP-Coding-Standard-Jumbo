@@ -1,9 +1,13 @@
-# PERCS31: Arrays
+# Arrays
 
 The sniffs that check arrays, for [Section 11](https://www.php-fig.org/per/coding-style/#11-arrays) of PER Coding Style 3.1, and for an array's trailing comma, [Section 2.6](https://www.php-fig.org/per/coding-style/#26-trailing-commas).
-[Jumbo](../Jumbo/Arrays.md) adds more.
+Also the extra rules Jumbo adds for arrays, such as no duplicate keys, and keys on all of an array's values or none.
 
-Back to [PERCS31](Index.md).
+Back to [Jumbo](Index.md).
+
+> [!NOTE]
+> Jumbo joins an array split over lines that would fit on one, with `Jumbo.Formatting.ExpressionFormat`. So the
+> examples here are on one line where they fit, apart from those that show a multi-line array's layout.
 
 ---
 
@@ -86,7 +90,8 @@ $values = array(1, 2, 3);
   on a single line, then the last item MUST NOT have a trailing comma"
 - **Fixable:** yes
 
-A large sniff with many checks. PERCS31 keeps the three that are PER rules, and excludes the rest.
+A large sniff with many checks. Jumbo keeps the three that are PER rules, and excludes the rest, which aren't PER rules
+or are made by other sniffs.
 
 **Good:**
 
@@ -204,6 +209,125 @@ $values = [
 
 ---
 
+## Universal.Arrays.DuplicateArrayKey
+
+- **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
+- **Extra rule:** catches a likely bug. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** no
+
+Disallows a key used twice in one array. PHP keeps the last value without a warning, so the first is lost. The sniff
+works out what a key really is, so `1`, `'1'`, and `true` count as the same key.
+
+**Good:**
+
+```php
+$config = ['host' => 'localhost', 'port' => 3306];
+```
+
+**Bad:**
+
+```php
+$config = ['host' => 'localhost', 'port' => 3306, 'host' => 'db.example.com'];
+```
+
+**Codes:**
+
+- `Found`: a key already used in the array.
+- `FoundForPHPlt80` and `FoundForPHPgte80`: a key that's a duplicate in only some PHP versions, as PHP 8.0 changed how
+  some keys are read. These only show when the PHP versions you support span 8.0.
+
+---
+
+## SlevomatCodingStandard.Arrays.ArrayAccess
+
+- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes
+
+Disallows white space before the `[` of an array access, after a variable or between two accesses.
+
+**Good:**
+
+```php
+$first = $values[0];
+$cell = $grid[0][1];
+```
+
+**Bad:**
+
+```php
+$first = $values [0];
+$cell = $grid[0] [1];
+```
+
+**Codes:**
+
+- `NoSpaceBeforeBrackets`: white space between a variable and `[`.
+- `NoSpaceBetweenBrackets`: white space between `]` and the next `[`.
+
+---
+
+## SlevomatCodingStandard.Arrays.DisallowImplicitArrayCreation
+
+- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** catches a likely bug, a misspelt variable name. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** no
+
+Disallows creating an array by assigning to an element of a variable that doesn't exist yet, as in `$items[] = 'a';`.
+PHP creates the array without complaint, so a misspelt variable name goes unnoticed. A parameter, a closure's `use`
+variable, and a superglobal such as `$_GET` don't need creating.
+
+**Good:**
+
+```php
+$items = [];
+$items[] = 'first';
+```
+
+**Bad:**
+
+```php
+function collect(): array
+{
+    $items[] = 'first';
+
+    return $items;
+}
+```
+
+**Codes:**
+
+- `ImplicitArrayCreationUsed`: an element assigned to a variable not yet created in its scope.
+
+---
+
+## SlevomatCodingStandard.Arrays.DisallowPartiallyKeyed
+
+- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a personal preference. PER Coding Style 3.1 allows a mix, as its own example in section 11 has one.
+- **Fixable:** no
+
+Requires every value in an array to have a key, or none of them.
+
+**Good:**
+
+```php
+$list = ['first', 'second'];
+$map = ['first' => 1, 'second' => 2];
+```
+
+**Bad:**
+
+```php
+$values = ['first', 'key' => 'second'];
+```
+
+**Codes:**
+
+- `DisallowedPartiallyKeyed`: an array with keys on some values but not others.
+
+---
+
 ## Jumbo.Arrays.ArrayBracketSpacing
 
 - **From:** Jumbo, a subclass of `PhpCollective.Arrays.ArrayBracketSpacing`, from [php-collective/code-sniffer](https://github.com/php-collective/code-sniffer)
@@ -267,8 +391,9 @@ are allowed:
 - The first condition of a split `if`, `elseif`, `while`, `switch`, or `for`, as sections 5.1 to 5.4 put it on the line
   after the `(`.
 - A destructuring assignment, such as `[$a, $b] = pair();`, split over lines.
-
-A `foreach` and a `match` have no split rule in PER, so `foreach ([` and `match ([` are required.
+- The first expression of a split `foreach` or `match` header, which is left to
+  [`Jumbo.ControlStructures.ControlStructureSpacing`](ControlStructures.md#jumbocontrolstructurescontrolstructurespacing).
+  It goes on the line after the `(` if it fits there, and the header hugs it, as in `foreach ([`, if it doesn't.
 
 **Each value starts a line,** the first included. This covers an array with one value, and one that mixes keyed and
 unkeyed values, which the Squiz check missed. An attribute is part of its value, so a closure's attribute starts the
@@ -332,10 +457,45 @@ $labels = [
 
 **Settings:**
 
-| Property               | Default | Description                                                               |
-| ---------------------- | ------- | ------------------------------------------------------------------------- |
-| `splitForeachAndMatch` | `false` | Let an array that starts a split `foreach` or `match` header start a line |
-| `indent`               | `4`     | The number of spaces in one indent level                                  |
+| Property | Default | Description                              |
+| -------- | ------- | ---------------------------------------- |
+| `indent` | `4`     | The number of spaces in one indent level |
 
-Jumbo turns `splitForeachAndMatch` on, as it gives a split `foreach` or `match` header the same layout as the other
-control structures.
+---
+
+## Jumbo.Arrays.ElementComma
+
+- **From:** Jumbo, new
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes, unless a comment is between the element and its comma
+
+Requires the comma after an element of a multi-line array or destructuring list to be on the element's last line, not
+at the start of the next. A heredoc's or nowdoc's closing marker counts as the element's last line, as in `EOT,`.
+
+It replaces `Squiz.Arrays.ArrayDeclaration`'s `NoComma`, which Jumbo excludes. That check only looks at a keyed
+element, and expects the comma on the line after a heredoc's closing marker, as before PHP 7.3. So it reports `EOT,`,
+and its fix puts the comma on a line of its own.
+
+**Good:**
+
+```php
+$messages = [
+    'greeting' => <<<EOT
+        Hello, {$name}.
+        EOT,
+    'farewell' => 'Goodbye, and thank you for using the application. Please come back again soon, we miss you.',
+];
+```
+
+**Bad:**
+
+```php
+$messages = [
+    'greeting' => 'Hello, and welcome to the application. We hope you enjoy your stay here with us.'
+    , 'farewell' => 'Goodbye, and thank you for using the application. Please come back again soon.',
+];
+```
+
+**Codes:**
+
+- `NotOnElementLine`: a comma on a later line than its element ends on.

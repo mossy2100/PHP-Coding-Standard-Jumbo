@@ -1,7 +1,7 @@
-# Jumbo: Code Analysis
+# Code Analysis
 
-The sniffs Jumbo adds that look for likely mistakes, dead code, and code that's too complex, rather than for layout.
-PERCS31 has none, as PER Coding Style is about how code looks. It covers the sniffs in the CodeAnalysis, Metrics, and
+The sniffs that look for likely mistakes, dead code, and code that's too complex, rather than for layout. All are extra
+rules, as PER Coding Style is about how code looks. The page covers the sniffs in the CodeAnalysis, Metrics, and
 Variables folders.
 
 Back to [Jumbo](Index.md).
@@ -11,6 +11,7 @@ Back to [Jumbo](Index.md).
 ## Generic.CodeAnalysis.EmptyStatement
 
 - **From:** PHP_CodeSniffer, Generic standard
+- **Extra rule:** catches unfinished code. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** no
 
 Disallows a control structure with an empty body, such as `if ($a) {}`. It's usually unfinished code, or a condition
@@ -46,6 +47,7 @@ if ($ready) {
 ## Generic.CodeAnalysis.UnconditionalIfStatement
 
 - **From:** PHP_CodeSniffer, Generic standard
+- **Extra rule:** catches debug code left behind. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** no
 
 A warning for an `if` or `elseif` whose condition is only `true` or `false`. It's usually debug code left behind.
@@ -67,6 +69,7 @@ if (true) {
 ## Generic.CodeAnalysis.UselessOverridingMethod
 
 - **From:** PHP_CodeSniffer, Generic standard
+- **Extra rule:** finds dead code. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** no
 
 A warning for a method that only calls the parent method of the same name, with the same arguments, so it could be
@@ -114,6 +117,7 @@ final class Admin extends User
 ## Generic.Metrics.NestingLevel
 
 - **From:** PHP_CodeSniffer, Generic standard
+- **Extra rule:** deep nesting is hard to follow. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** no
 
 A warning for a function with blocks nested more than 5 deep, and an error for more than 10. Deep nesting is hard to
@@ -136,6 +140,7 @@ follow, and an early `return` or a smaller function usually flattens it.
 ## Universal.CodeAnalysis.ConstructorDestructorReturn
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
+- **Extra rule:** PHP 8.5 deprecates it. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** no
 
 A warning for returning a value from a constructor or destructor. PHP ignores the value when it's called by `new`, and
@@ -160,6 +165,7 @@ public function __construct()
 ## Universal.CodeAnalysis.ForeachUniqueAssignment
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
+- **Extra rule:** catches a likely bug. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes
 
 Disallows the same variable as a `foreach` loop's key and value, as in `foreach ($items as $k => $k)`. The value
@@ -174,6 +180,7 @@ overwrites the key, so it's always a mistake.
 ## Universal.CodeAnalysis.NoDoubleNegative
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
+- **Extra rule:** a double negative is easy to misread. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes, apart from beside `instanceof`
 
 Disallows a double negative. `!!$x` is fixed to `(bool) $x`, which says what it does, and `!!!$x` to `!$x`.
@@ -200,6 +207,7 @@ $isSet = !!$value;
 ## Universal.CodeAnalysis.NoEchoSprintf
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes
 
 Requires `printf()` in place of `echo sprintf()`, and `vprintf()` in place of `echo vsprintf()`.
@@ -225,6 +233,7 @@ echo sprintf('%d items', $count);
 ## Universal.CodeAnalysis.StaticInFinalClass
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes
 
 Requires `self` in place of `static` in a final class, where they mean the same: in `static::`, `new static`, and
@@ -265,6 +274,7 @@ final class Thing
 ## SlevomatCodingStandard.Variables.DisallowVariableVariable
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** tools can't follow a variable variable. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** no
 
 Disallows a variable variable, as in `$$name`. Its name is only known when the code runs, so tools can't follow it, and
@@ -291,6 +301,7 @@ $value = $$name;
 ## SlevomatCodingStandard.Variables.DuplicateAssignmentToVariable
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** catches a likely typo. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** no
 
 Disallows assigning to the same variable twice in one statement, as in `$total = $total = 1;`. It's usually a typo for

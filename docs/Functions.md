@@ -1,10 +1,11 @@
-# PERCS31: Functions and Methods
+# Functions and Methods
 
 The sniffs that check functions, methods, closures, and arrow functions, both where they're declared and where they're
 called, for [Section 4.4](https://www.php-fig.org/per/coding-style/#44-methods-and-functions) to [Section 4.8](https://www.php-fig.org/per/coding-style/#48-function-callable-references) and [Section 7](https://www.php-fig.org/per/coding-style/#7-closures) of PER Coding Style 3.1. A method's visibility is checked by
-[`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility), and an empty body by [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody). [Jumbo](../Jumbo/Functions.md) adds more.
+[`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility), and an empty body by [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody). Some sniffs here add extra rules,
+which PER has no rule for, on a function's length and layout, and on some calls.
 
-Back to [PERCS31](Index.md).
+Back to [Jumbo](Index.md).
 
 ---
 
@@ -101,59 +102,36 @@ function wave():string {}
 
 ---
 
-## PEAR.Functions.ValidDefaultValue
-
-- **From:** PHP_CodeSniffer, PEAR standard
-- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters): "Method and function parameters with default values MUST go at the end
-  of the argument list"
-- **Fixable:** no
-
-Requires the parameters with default values to come after the ones without. PHP treats a default before a required
-parameter as required anyway, and warns.
-
-**Good:**
-
-```php
-function greet(string $name, string $greeting = 'Hello') {}
-```
-
-**Bad:**
-
-```php
-function greet(string $greeting = 'Hello', string $name) {}
-```
-
-**Codes:**
-
-- `NotAtEnd`: a parameter with a default value before one without.
-
----
-
 ## Squiz.Functions.FunctionDeclarationArgumentSpacing
 
 - **From:** PHP_CodeSniffer, Squiz standard
 - **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters): "there MUST NOT be a space before each comma", "There MUST NOT be a
   space after the opening parenthesis, and there MUST NOT be a space before the closing parenthesis"
+- **Extra rule:** exactly one space each side of a default value's `=`, which section 4.5 has no rule for; a personal
+  preference.
 - **Fixable:** yes
 
-Checks the spacing in a parameter list: none just inside the parentheses or before a comma, and one between a
-parameter's type and its name.
+Checks the spacing in a parameter list: none just inside the parentheses or before a comma, one between a parameter's
+type and its name, and one each side of a default value's `=`.
 
-PERCS31 excludes its codes for the spacing after a visibility, a set-visibility, or `readonly`, which
-`Squiz.WhiteSpace.ScopeKeywordSpacing` checks everywhere, after `&` and `...`, which the operator sniffs check, and
-around a default value's `=`. Section 4.5 has no rule for that `=`, so PERCS31 allows any spacing, and [Jumbo](../Jumbo/Index.md#percs31) requires
-one space each side.
+Its codes for the spacing after a visibility, a set-visibility, or `readonly` are excluded, as
+`Squiz.WhiteSpace.ScopeKeywordSpacing` checks it everywhere, and so are its codes for the spacing after `&` and `...`,
+which the operator sniffs check.
 
 **Good:**
 
 ```php
 function greet(string $name, int ...$times): void {}
+
+function wave(string $name = 'you'): void {}
 ```
 
 **Bad:**
 
 ```php
 function greet( string  $name , int ...$times ): void {}
+
+function wave(string $name='you'): void {}
 ```
 
 **Codes:**
@@ -162,6 +140,7 @@ function greet( string  $name , int ...$times ): void {}
 - `SpacingBetween`: a space in an empty parameter list.
 - `SpaceBeforeComma`: a space before a comma.
 - `SpacingAfterHint`: not one space between a parameter's type and its name.
+- `SpaceBeforeEquals` and `SpaceAfterEquals`: not one space each side of a default value's `=`.
 
 ---
 
@@ -194,13 +173,13 @@ $double = fn ($x)=>$x * 2;
 
 **Settings:**
 
-| Property                  | Default | PERCS31 | Description                                 |
-| ------------------------- | ------- | ------- | ------------------------------------------- |
-| `spacesCountAfterKeyword` | `1`     | `0`     | The number of spaces after `fn`             |
-| `spacesCountBeforeArrow`  | `1`     |         | The number of spaces before `=>`            |
-| `spacesCountAfterArrow`   | `1`     |         | The number of spaces after `=>`             |
-| `allowMultiLine`          | `false` | `true`  | Allow a line break before or after `=>`     |
-| `disallowReturnTypeHint`  | `false` |         | Disallow a return type on an arrow function |
+| Property                  | Default                   | Description                                 |
+| ------------------------- | ------------------------- | ------------------------------------------- |
+| `spacesCountAfterKeyword` | `1` (`0` in Jumbo)        | The number of spaces after `fn`             |
+| `spacesCountBeforeArrow`  | `1`                       | The number of spaces before `=>`            |
+| `spacesCountAfterArrow`   | `1`                       | The number of spaces after `=>`             |
+| `allowMultiLine`          | `false` (`true` in Jumbo) | Allow a line break before or after `=>`     |
+| `disallowReturnTypeHint`  | `false`                   | Disallow a return type on an arrow function |
 
 ---
 
@@ -235,9 +214,9 @@ $add = function () use ($a, $b,) {
 
 **Settings:**
 
-| Property         | Default | PERCS31 | Description                   |
-| ---------------- | ------- | ------- | ----------------------------- |
-| `onlySingleLine` | `false` | `true`  | Check a list on one line only |
+| Property         | Default                   | Description                   |
+| ---------------- | ------------------------- | ----------------------------- |
+| `onlySingleLine` | `false` (`true` in Jumbo) | Check a list on one line only |
 
 ---
 
@@ -269,9 +248,9 @@ function add(int $a, int $b,) {}
 
 **Settings:**
 
-| Property         | Default | PERCS31 | Description                   |
-| ---------------- | ------- | ------- | ----------------------------- |
-| `onlySingleLine` | `false` | `true`  | Check a list on one line only |
+| Property         | Default                   | Description                   |
+| ---------------- | ------------------------- | ----------------------------- |
+| `onlySingleLine` | `false` (`true` in Jumbo) | Check a list on one line only |
 
 ---
 
@@ -375,6 +354,145 @@ function add(
 
 ---
 
+## Universal.FunctionDeclarations.NoLongClosures
+
+- **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
+- **Extra rule:** a long closure is clearer as a named function or method, which can be tested and reused. The limits
+  are a personal preference. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** no
+
+A warning for a closure over 10 lines of code, and an error over 20. Blank lines and comments aren't counted. A longer
+closure is clearer as a named function or method, which can be tested and reused.
+
+**Codes:**
+
+- `ExceedsRecommended`: a warning for a closure over `recommendedLines`.
+- `ExceedsMaximum`: an error for a closure over `maxLines`.
+
+**Settings:**
+
+| Property             | Default             | Description                           |
+| -------------------- | ------------------- | ------------------------------------- |
+| `recommendedLines`   | `5` (`10` in Jumbo) | The most lines before a warning       |
+| `maxLines`           | `8` (`20` in Jumbo) | The most lines before an error        |
+| `ignoreCommentLines` | `true`              | Don't count lines with only a comment |
+| `ignoreEmptyLines`   | `true`              | Don't count blank lines               |
+
+---
+
+## Modernize.FunctionCalls.Dirname
+
+- **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Modernize standard
+- **Extra rule:** uses what PHP added for the job, `__DIR__` (5.3) and `dirname()`'s `levels` argument (7.0), which say
+  the same thing in one call. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** yes, unless a comment is in the way
+
+Requires `__DIR__` in place of `dirname(__FILE__)`, and `dirname()`'s `levels` argument in place of nested calls.
+
+**Good:**
+
+```php
+$dir = __DIR__;
+$root = dirname(__DIR__, 2);
+```
+
+**Bad:**
+
+```php
+$dir = dirname(__FILE__);
+$root = dirname(dirname(__DIR__));
+```
+
+**Codes:**
+
+- `FileConstant`: `dirname(__FILE__)`.
+- `Nested`: a `dirname()` call inside another.
+
+---
+
+## SlevomatCodingStandard.Functions.FunctionLength
+
+- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a long function is usually doing several jobs, and is clearer split into smaller ones. The limit is a
+  personal preference. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** no
+
+Limits a function or method to 100 lines of code, not counting comments and blank lines. A longer one is usually doing
+several jobs.
+
+**Codes:**
+
+- `FunctionLength`: a function over the limit.
+
+**Settings:**
+
+| Property            | Default               | Description                                |
+| ------------------- | --------------------- | ------------------------------------------ |
+| `maxLinesLength`    | `20` (`100` in Jumbo) | The most lines of code a function may have |
+| `includeComments`   | `false`               | Count lines with only a comment            |
+| `includeWhitespace` | `false`               | Count blank lines                          |
+
+> [!TIP]
+> Like the class limit, 100 is a ceiling, not a target. Lower it if your functions stay short.
+
+---
+
+## SlevomatCodingStandard.Functions.StaticClosure
+
+- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** stops a closure keeping its object alive by accident. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** yes
+
+Requires `static` on a closure or arrow function that doesn't use `$this`. A closure that isn't static keeps the object
+it was made in alive, and can see it.
+
+**Good:**
+
+```php
+$names = array_map(static fn(User $user) => $user->name, $users);
+```
+
+**Bad:**
+
+```php
+$names = array_map(fn(User $user) => $user->name, $users);
+```
+
+**Codes:**
+
+- `ClosureNotStatic`: a closure that doesn't use `$this`, and isn't static.
+
+---
+
+## SlevomatCodingStandard.Functions.StrictCall
+
+- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** catches a likely bug. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** no, as turning on strict comparison can change the result
+
+Requires the strict argument, set to `true`, in a call to `in_array()`, `array_search()`, `array_keys()`, or
+`base64_decode()`. Without it, `in_array('1e1', ['10'])` is `true`.
+
+**Good:**
+
+```php
+$found = in_array($value, $values, true);
+```
+
+**Bad:**
+
+```php
+$found = in_array($value, $values);
+$found = in_array($value, $values, false);
+```
+
+**Codes:**
+
+- `StrictParameterMissing`: no strict argument.
+- `NonStrictComparison`: the strict argument set to `false`.
+
+---
+
 ## Jumbo.Functions.ArrowFunctionSpacing
 
 - **From:** Jumbo, new
@@ -413,6 +531,49 @@ $triple = fn
 
 - `LineBreakAfterFn`: a line break after `fn`.
 - `BlankLineBeforeArrow`: a blank line before a wrapped `=>`.
+
+---
+
+## Jumbo.Functions.DefaultValuesLast
+
+- **From:** Jumbo, new
+- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters): "Method and function parameters with default values MUST go at the end
+  of the argument list"
+- **Fixable:** no
+
+Requires parameters with default values to come after the required ones, in a function, method, closure, or arrow
+function. A default before a required parameter can never be used, as the parameter can't be left out, and PHP warns
+that it's treated as required. Each such default is reported, `null` included. A variadic parameter isn't required, so
+a default may come before one.
+
+It isn't fixable, as only the author knows which was meant: remove the default, or make the parameters after it
+optional too. Moving the parameter would change the order every caller passes the arguments in.
+
+A `null` default on a type that doesn't allow null, as in `string $name = null`, is left to
+[`SlevomatCodingStandard.TypeHints.NullableTypeForNullDefaultValue`](TypeHints.md#slevomatcodingstandardtypehintsnullabletypefornulldefaultvalue), which makes the type nullable. Once it's
+`?string $name = null`, it's reported here.
+
+This replaces PSR-12's `PEAR.Functions.ValidDefaultValue`, which skips every typed `null` default.
+
+**Good:**
+
+```php
+function greet(string $name, string $greeting = 'Hello'): string {}
+
+function tag(string $label = 'none', string ...$names): string {}
+```
+
+**Bad:**
+
+```php
+function greet(string $greeting = 'Hello', string $name): string {}
+
+function find(int|null $id = null, string $name): string {}
+```
+
+**Codes:**
+
+- `NotAtEnd`: a default value before a required parameter.
 
 ---
 
@@ -472,6 +633,8 @@ $total = sum($first, $second,);
   opening parenthesis", no space just inside the parentheses, and "Argument lists MAY be split across multiple lines,
   where each subsequent line is indented once. When doing so, the first item in the list MUST be on the next line, and
   there MUST be only one argument per line"
+- **Extra rule:** no blank line straight before the `)` of a split list (`BlankLineBeforeCloseBracket`), so no list
+  starts or ends with one; a personal preference.
 - **Fixable:** yes, apart from a space before the `(` with a comment in it
 
 Checks a call's argument list: no space before the `(` or just inside the parentheses, and when it's split, the first
@@ -494,10 +657,10 @@ gaps in the PSR-2 sniff:
   the list. The PSR-2 sniff found the argument's end at the closure's `}`, not the comma after it, so it read the call
   as one line. Section 4.7 only exempts "A single argument being split across multiple lines".
 - **A blank line in a split list.** The PSR-2 sniff reported every one, as `EmptyLine`. Section 2.3 allows blank lines
-  "except where explicitly forbidden", and nothing forbids one between two arguments. So PERCS31 excludes `EmptyLine`,
-  and this sniff reports only a blank line straight after the `(`, as the first argument goes on the next line. One
-  straight before the `)` has its own code, which PERCS31 excludes, and [Jumbo](../Jumbo/Index.md#percs31) turns on. A comment that ends the
-  `(` line, as in `foo( // Why.`, is part of that line, so a blank line after it is reported too.
+  "except where explicitly forbidden", and nothing forbids one between two arguments. So `EmptyLine` is excluded, and
+  this sniff reports only a blank line straight after the `(`, as the first argument goes on the next line, and one
+  straight before the `)`, as an extra rule. See [Blank Lines in a List](JudgementCalls.md#blank-lines-in-a-list). A
+  comment that ends the `(` line, as in `foo( // Why.`, is part of that line, so a blank line after it is reported too.
 - **A heredoc or nowdoc argument's closing marker** is left alone by the indent fix. The PSR-2 fix moved the marker with
   the `<<<` line, but not the body, and a body indented less than its marker is a parse error.
   [`Jumbo.Strings.HeredocLayout`](Strings.md#jumbostringsheredoclayout) moves them together.
@@ -537,12 +700,12 @@ $total = sum(
 - `SpaceBeforeOpenBracket`: a space before the `(`.
 - `SpaceAfterOpenBracket` and `SpaceBeforeCloseBracket`: a space just inside the parentheses.
 - `ContentAfterOpenBracket`: the first argument of a split list on the line with the `(`. The parent's
-  `FirstArgumentPosition` is excluded in PERCS31, as `BlankLine` reports the same blank line after the `(`.
+  `FirstArgumentPosition` is excluded, as `BlankLine` reports the same blank line after the `(`.
 - `MultipleArguments`: more than one argument on a line, in a split list.
 - `Indent`: a line of a split list not indented once.
 - `CloseBracketLine`: the `)` of a split list not on its own line.
 - `BlankLine`: a blank line straight after the `(`.
-- `BlankLineBeforeCloseBracket`: a blank line straight before the `)`. Excluded in PERCS31.
+- `BlankLineBeforeCloseBracket`: a blank line straight before the `)`.
 
 **Settings:**
 
@@ -558,6 +721,8 @@ $total = sum(
 - **PER-CS:** [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "The opening brace MUST go on its own line",
   [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters): when split, "the first item in the list MUST be on the next line, and there MUST
   be only one argument per line", and [7. Closures](https://www.php-fig.org/per/coding-style/#7-closures)
+- **Extra rule:** no blank line straight before the `)` of a split parameter list or `use` list
+  (`BlankLineBeforeCloseBracket`), so no list starts or ends with one; a personal preference.
 - **Fixable:** yes
 
 Checks the layout of a function, method, closure, or arrow function declaration: the spacing around `function` and
@@ -567,13 +732,13 @@ these:
 - **An empty body written as `{}`** on one line, as in `function reset(): void {}`, is allowed, as sections 4.4 and 7
   ask for it. [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody) checks it.
 - **Blank lines in a split list.** The Squiz sniff reported every one. Section 2.3 allows blank lines, and section
-  12.4's example has one between two parameters. So PERCS31 excludes its `EmptyLine` code, and this sniff reports only a
-  blank line straight after the `(`, or after a parameter's attributes, which section 12.2 forbids. One straight before
-  the `)` has its own code, which PERCS31 excludes, and [Jumbo](../Jumbo/Index.md#percs31) turns on. A comment that ends the `(` line is
-  part of that line, so a blank line after it is reported too.
+  12.4's example has one between two parameters. So its `EmptyLine` code is excluded, and this sniff reports only a
+  blank line straight after the `(`, or after a parameter's attributes, which section 12.2 forbids, and one straight
+  before the `)`, as an extra rule. See [Blank Lines in a List](JudgementCalls.md#blank-lines-in-a-list). A comment that
+  ends the `(` line is part of that line, so a blank line after it is reported too.
 - **A default value wrapped at an operator,** as in `string $name = 'a'` then `. 'b',`, continues its parameter, so
-  section 6.4 indents it once more. The Squiz sniff wanted every line of the list at the same indent. So PERCS31
-  excludes its `Indent` code, and this sniff checks only a line that starts a parameter, a `use` variable, or their
+  section 6.4 indents it once more. The Squiz sniff wanted every line of the list at the same indent. So its `Indent`
+  code is excluded, and this sniff checks only a line that starts a parameter, a `use` variable, or their
   attributes, and each closing parenthesis. A continuation line is left to [`Jumbo.Operators.OperatorPlacement`](Operators.md#jumbooperatorsoperatorplacement).
 - **A list split only by an attribute,** as in `function a(#[Sensitive]` then `$password)`, is split, so the first
   parameter goes on the line after `(`. The Squiz sniff read it as one line.
@@ -638,7 +803,7 @@ $add = function (int $a)
 - `CloseBracketLine`: the `)` of a split list not on its own line.
 - `ParameterIndent`: a line that starts a parameter, or a closing parenthesis, not indented as it should be.
 - `BlankLine`: a blank line straight after the `(`, or after a parameter's attributes.
-- `BlankLineBeforeCloseBracket`: a blank line straight before the `)`. Excluded in PERCS31.
+- `BlankLineBeforeCloseBracket`: a blank line straight before the `)`.
 
 **Settings:**
 
@@ -692,6 +857,8 @@ class Counter
 - **From:** Jumbo, a subclass of `SlevomatCodingStandard.Functions.RequireArrowFunction`, from
   [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
 - **PER-CS:** [7 Closures](https://www.php-fig.org/per/coding-style/#7-closures): "If possible, empty-body closures SHOULD be replaced with arrow functions"
+- **Extra rule:** an arrow function for a closure whose body is only a `return` too, where that keeps its meaning, as
+  an error (`checkEmptyOnly` set to `false`); a personal preference.
 - **Fixable:** yes, unless a comment is in a part the fix would remove
 
 Requires an arrow function in place of an empty closure, as in `fn() => null`. It's a warning, as section 7 says SHOULD.
@@ -714,8 +881,8 @@ beside the closure counts as an operator, apart from an assignment, an opening b
 `yield`, or a named argument's `:` before it, and a `;`, a comma, or a closing bracket after it. See
 [Parentheses Around a Converted Closure](JudgementCalls.md#parentheses-around-a-converted-closure).
 
-With `checkEmptyOnly` off, as in [Jumbo](../Jumbo/Index.md#percs31), a closure whose body is only a `return` must be an arrow function too. That's
-an error. The Slevomat sniff converts any such closure, which can change its meaning or break it:
+With `checkEmptyOnly` off, as Jumbo sets it, a closure whose body is only a `return` must be an arrow function too.
+That's an error. The Slevomat sniff converts any such closure, which can change its meaning or break it:
 
 - An arrow function captures every outer variable it uses, so `function () { return $x; }`, which doesn't see an outer
   `$x`, would start returning it.
@@ -742,11 +909,7 @@ $run = function (): void {};
 $noop = function () {};
 
 $handler = $custom ?? function () {};
-```
 
-**Bad**, with `checkEmptyOnly` off, as in Jumbo:
-
-```php
 $double = static function ($x) {
     return $x * 2;
 };
@@ -759,9 +922,9 @@ $double = static function ($x) {
 
 **Settings:**
 
-| Property         | Default | Description                                            |
-| ---------------- | ------- | ------------------------------------------------------ |
-| `checkEmptyOnly` | `true`  | Only check an empty closure, not one that only returns |
+| Property         | Default                   | Description                                            |
+| ---------------- | ------------------------- | ------------------------------------------------------ |
+| `checkEmptyOnly` | `true` (`false` in Jumbo) | Only check an empty closure, not one that only returns |
 
 ---
 
@@ -801,3 +964,96 @@ $largest = max(
 **Codes:**
 
 - `MissingTrailingComma`: no trailing comma after the last argument of a split call.
+
+---
+
+## Jumbo.Functions.FunctionSignatureLayout
+
+- **From:** Jumbo, new
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1. Its [4.5](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters) says
+  "Argument lists MAY be split across multiple lines".
+- **Fixable:** yes, unless a comment or a property hook is in the way
+
+Requires a function's, method's, closure's, or arrow function's signature to be on one line if it fits, and split if it
+doesn't, so each signature has one right layout.
+
+A signature runs from the start of its line to the end of its return type, or of its `use` list or `)` if there's none.
+Its line must also hold a closure's ` {`, or the `;` of a method with no body. A function's or method's `{` isn't
+counted, as it goes on the next line when the signature is on one line. Nor is an arrow function's `=>` and body, which
+[`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat) lays out.
+
+- **Joining:** a split signature that fits on one line is joined. A function's or method's `{` stays where it is, for
+  [`MultiLineFunctionDeclaration`](#jumbofunctionsmultilinefunctiondeclaration) to move to the
+  next line. One with a comment, a heredoc or nowdoc, a multi-line string, or a promoted property's hook is left as it
+  is.
+- **Splitting:** a signature too long for its line is split, each parameter on its own line, indented once, with a
+  trailing comma. Then comes `)` with the rest of the signature, and a function's or method's `{` after it.
+- **A closure with parameters and a `use` list** splits the wider list, with more characters between its parentheses,
+  if every line then fits. Otherwise it splits the other list, if every line then fits, and otherwise both. On a tie,
+  the parameters are wider.
+- **Not fixed:** a signature on one line with a comment or a property hook in it is reported, but not split. One with
+  nothing to split, such as `function veryLongName(): void`, is left to
+  [`Jumbo.Files.LineLength`](Files.md#jumbofileslinelength).
+
+A split signature too long for one line is left as it is, for
+[`Jumbo.Functions.MultiLineFunctionDeclaration`](#jumbofunctionsmultilinefunctiondeclaration) to
+check its layout. A property hook's parameter list is
+[`Jumbo.Classes.PropertyHooks`](Classes.md#jumboclassespropertyhooks)'.
+
+**Good:**
+
+```php
+function total(int $price, int $quantity): int
+{
+    return $price * $quantity;
+}
+
+function describeShipment(
+    string $origin,
+    string $destination,
+    DateTimeImmutable $departure,
+    DateTimeImmutable $arrival,
+): string {
+    return "{$origin} to {$destination}";
+}
+
+$format = static function (
+    string $messageTemplate,
+    array $replacementValues,
+    bool $escapeHtml,
+) use ($locale, $fallbackLocale) {
+    return translate($messageTemplate, $replacementValues, $escapeHtml, $locale, $fallbackLocale);
+};
+```
+
+**Bad:**
+
+```php
+function total(
+    int $price,
+    int $quantity,
+): int {
+    return $price * $quantity;
+}
+
+function describeShipment(string $origin, string $destination, DateTimeImmutable $departure, DateTimeImmutable $arrival): string
+{
+    return "{$origin} to {$destination}";
+}
+
+$format = static function (string $messageTemplate, array $replacementValues, bool $escapeHtml) use ($locale, $fallbackLocale) {
+    return translate($messageTemplate, $replacementValues, $escapeHtml, $locale, $fallbackLocale);
+};
+```
+
+**Codes:**
+
+- `ShouldBeSingleLine`: a split signature that fits on one line.
+- `ShouldBeMultiLine`: a warning for a signature on one line that's too long, as the line length is a soft limit.
+
+**Settings:**
+
+| Property        | Default | Description                           |
+| --------------- | ------- | ------------------------------------- |
+| `maxLineLength` | `120`   | The longest line a signature may make |
+| `indent`        | `4`     | The number of spaces in one indent    |

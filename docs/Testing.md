@@ -1,8 +1,8 @@
-# Jumbo: Testing
+# Testing
 
-The PHPUnit sniffs Jumbo adds. PERCS31 has none, as PER Coding Style has no rules for tests. Both only check a test
-class: one that extends `PHPUnit\Framework\TestCase`, resolved through the file's `use` statements. A class that extends
-a project's own base test class isn't checked.
+The PHPUnit sniffs, both extra rules, as PER Coding Style has no rules for tests. Both only check a test class: one that
+extends `PHPUnit\Framework\TestCase`, resolved through the file's `use` statements. A class that extends a project's
+own base test class isn't checked.
 
 Back to [Jumbo](Index.md).
 
@@ -12,6 +12,7 @@ Back to [Jumbo](Index.md).
 
 - **From:** Jumbo, new, after `PhpCollective.Testing.AssertPrimitives`, from
   [PhpCollective](https://github.com/php-collective/code-sniffer), and PHP-CS-Fixer's `php_unit_dedicate_assert`
+- **Extra rule:** a dedicated assertion fails with a clearer message. PER Coding Style 3.1 doesn't cover tests.
 - **Fixable:** yes, apart from an `assertSame()` with a comment before its second argument
 
 Requires PHPUnit's dedicated assertions. A dedicated assertion fails with a clearer message: "Failed asserting that
@@ -73,6 +74,8 @@ final class CounterTest extends TestCase
 ## Jumbo.PhpUnit.TestClass
 
 - **From:** Jumbo, new. The attribute fix is PHP-CS-Fixer's `php_unit_attributes`.
+- **Extra rule:** catches a likely bug, as PHPUnit 12 ignores annotations. Protected hooks are a personal preference,
+  matching how PHPUnit's `TestCase` declares them. PER Coding Style 3.1 doesn't cover tests.
 - **Fixable:** mostly: all but an annotation with no attribute where it is, or whose value can't be read
 
 Checks a test class's declarations. An annotation PHPUnit ignores is a bug waiting to be found, and no inherited sniff

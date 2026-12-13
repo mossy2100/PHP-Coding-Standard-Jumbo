@@ -1,11 +1,11 @@
-# PERCS31: Attributes
+# Attributes
 
 The sniffs that check attributes, for [Section 12](https://www.php-fig.org/per/coding-style/#12-attributes) of PER Coding Style 3.1, and for an attribute block's trailing comma,
-[Section 2.6](https://www.php-fig.org/per/coding-style/#26-trailing-commas). [Jumbo](../Jumbo/Attributes.md) adds more.
+[Section 2.6](https://www.php-fig.org/per/coding-style/#26-trailing-commas). One more, which PER has no rule for, sorts the attribute blocks.
 
 The spec calls `#[...]` an **attribute block**. One block can hold several attributes, as in `#[A, B]`.
 
-Back to [PERCS31](Index.md).
+Back to [Jumbo](Index.md).
 
 ---
 
@@ -83,7 +83,7 @@ final class Session {}
   trailing comma"
 - **Fixable:** yes
 
-Disallows a trailing comma in an attribute block. A block's list of attributes is never split over lines in PERCS31, as
+Disallows a trailing comma in an attribute block. A block's list of attributes is never split over lines, as
 [12.3](https://www.php-fig.org/per/coding-style/#123-compound-attributes) puts split attributes in separate blocks. So a trailing comma is never allowed, even after one attribute whose
 arguments are split over lines.
 
@@ -155,6 +155,63 @@ final class Session {}
 
 ---
 
+## SlevomatCodingStandard.Attributes.AttributesOrder
+
+- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes
+
+Requires attribute blocks in alphabetical order of their first attribute's name, so a reader finds them in the same
+order everywhere. The attributes inside one block, as in `#[Marker, Label]`, aren't sorted.
+
+**Good:**
+
+```php
+#[Entity]
+#[Label]
+#[Marker]
+final class Session {}
+```
+
+**Bad:**
+
+```php
+#[Label]
+#[Marker]
+#[Entity]
+final class Session {}
+```
+
+**Codes:**
+
+- `IncorrectOrder`: attribute blocks out of order.
+
+**Settings:**
+
+| Property              | Default                   | Description                                                     |
+| --------------------- | ------------------------- | --------------------------------------------------------------- |
+| `orderAlphabetically` | `false` (`true` in Jumbo) | Sort the blocks alphabetically, by their first attribute's name |
+| `order`               | `[]`                      | A fixed order, as a list of names                               |
+
+Set one of the two, not both. In `order`, a name ending in `*` matches every name that starts with the rest, and a name
+not in the list goes last.
+
+> [!TIP]
+> To put `#[Override]` first and leave the rest alone, turn `orderAlphabetically` off, and set `order`:
+>
+> ```xml
+> <rule ref="SlevomatCodingStandard.Attributes.AttributesOrder">
+>     <properties>
+>         <property name="orderAlphabetically" value="false"/>
+>         <property name="order" type="array">
+>             <element value="Override"/>
+>         </property>
+>     </properties>
+> </rule>
+> ```
+
+---
+
 ## Jumbo.Attributes.AttributeLayout
 
 - **From:** Jumbo, new
@@ -167,7 +224,7 @@ Checks where each attribute block goes, that separate blocks are on separate lin
 holds one attribute.
 
 `SlevomatCodingStandard.Attributes.AttributeAndTargetSpacing`, `DisallowAttributesJoining`, and
-`DisallowMultipleAttributesPerLine` cover some of this, so PERCS31 doesn't use them. The first can only allow or
+`DisallowMultipleAttributesPerLine` cover some of this, so Jumbo doesn't use them. The first can only allow or
 disallow an attribute on its target's line everywhere, and its fix for a blank line deletes a comment between the
 attribute and its target. The second disallows several attributes in one block, which 12.3 allows, and its fix leaves a
 block written over lines in a poor layout. The third reports two blocks in a single-line list, which 12.2 allows, and

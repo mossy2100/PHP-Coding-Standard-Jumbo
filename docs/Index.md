@@ -1,17 +1,23 @@
-# PERCS31 Coding Standard
+# Jumbo Coding Standard
 
-A PHP_CodeSniffer standard for [PER Coding Style 3.1](https://www.php-fig.org/per/coding-style/), and nothing more. It's built on PSR-12, which PER Coding Style
-extends, and so includes [PSR-1](https://www.php-fig.org/psr/psr-1/), which PER Coding Style requires.
+A PHP_CodeSniffer standard for PHP 8.4 and later: [PER Coding Style 3.1](https://www.php-fig.org/per/coding-style/),
+plus extra rules reflecting my preferences and habits developed coding PHP for over 20 years. These add consistent
+naming, modern PHP, and stricter choices where PER allows more than one layout.
 
-No complete PHP_CodeSniffer standard for PER Coding Style exists at the time of development. PSR-12's sniffs get some
-PER rules wrong, such as rejecting an empty body written as `{}`, and don't yet support PHP 8.4 and 8.5 features such as
-property hooks and the pipe operator. This standard fixes both, using sniffs from PHP_CodeSniffer, Slevomat, PHPCSExtra,
-and php-collective where they fit, and custom sniffs where nothing did.
+Jumbo is PER compliant: code it accepts, and code its fixers produce, conforms to PER Coding Style 3.1. It doesn't
+accept every layout PER allows. Each sniff's entry says which rules are PER's, with a **PER-CS** bullet quoting the
+rule, and which are extra rules, with an **Extra rule** bullet saying why.
+
+It's built on PSR-12, which PER Coding Style extends, and so includes [PSR-1](https://www.php-fig.org/psr/psr-1/),
+which PER Coding Style requires. No complete PHP_CodeSniffer standard for PER Coding Style exists at the time of
+development. PSR-12's sniffs get some PER rules wrong, such as rejecting an empty body written as `{}`, and don't yet
+support PHP 8.4 and 8.5 features such as property hooks and the pipe operator. Jumbo fixes both, using sniffs from
+PHP_CodeSniffer, Slevomat, PHPCSExtra, and php-collective where they fit, and custom sniffs where nothing did.
 
 > [!IMPORTANT]
 > The PER-CS 3.1 specification is untidy at best. There are many ambiguities, inconsistencies, apparent omissions, and
-> outright errors. Where the spec is unclear, contradicts itself, or says nothing, [PER-CS 3.1 Judgement Calls](JudgementCalls.md) gives the
-> reading this coding standard takes, and why.
+> outright errors. Where the spec is unclear, contradicts itself, or says nothing,
+> [PER-CS 3.1 Judgement Calls](JudgementCalls.md) gives the reading this coding standard takes, and why.
 
 **Contents:**
 
@@ -25,8 +31,8 @@ and php-collective where they fit, and custom sniffs where nothing did.
 
 ## Usage
 
-PERCS31 is installed with the `mossy2100/phpcs-jumbo` package, and registered with PHP_CodeSniffer the same way. See
-[Installation](../../README.md#installation). Then reference it in your `phpcs.xml`:
+Jumbo is installed with the `mossy2100/phpcs-jumbo` package, and registered with PHP_CodeSniffer the same way. See
+[Installation](../README.md#installation). Then reference it in your `phpcs.xml`:
 
 ```xml
 <?xml version="1.0"?>
@@ -34,12 +40,16 @@ PERCS31 is installed with the `mossy2100/phpcs-jumbo` package, and registered wi
     <file>src</file>
     <file>tests</file>
 
-    <rule ref="PERCS31"/>
+    <rule ref="Jumbo"/>
 </ruleset>
 ```
 
+The line length is 120, and the indent 4 spaces. To change them, see
+[Changing the Line Length](../README.md#changing-the-line-length) and
+[Changing the Indent](../README.md#changing-the-indent).
+
 To turn off a sniff or one of its checks, change a sniff's settings, or report something as a warning instead of an
-error, see [Customising](../../README.md#customising).
+error, see [Customising](../README.md#customising).
 
 ---
 
@@ -54,34 +64,37 @@ construct instead: `PSR12.Traits.UseDeclaration` in Classes, `PSR2.Methods.Funct
 1. **Inherited sniffs** first, from the most fundamental standards: PSR-1, PSR-2, PSR-12, Generic, and PEAR, then Squiz,
    PHPCSExtra, Slevomat, and php-collective.
 2. **Custom sniffs** after them, each saying whether it's new, or a subclass or fork of an inherited sniff. Their codes
-   start with `Jumbo.`, as the package keeps every custom sniff in the Jumbo standard, and each ruleset chooses which
-   ones it runs.
+   start with `Jumbo.`.
 
-Each sniff links to the section of PER Coding Style 3.1 it applies, with examples, and its error codes and settings.
+Each sniff links to the section of PER Coding Style 3.1 it applies, or says why it's an extra rule, with examples, and
+its error codes and settings.
 
-| Page                                       | Covers                                                                                        |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| [Arrays](Arrays.md)                        | Short array syntax, and a multi-line array's layout, indent, and trailing comma               |
-| [Attributes](Attributes.md)                | An attribute's brackets, parentheses, and placement                                           |
-| [Classes](Classes.md)                      | Classes, interfaces, traits, and enums: declarations, members, properties, and property hooks |
-| [Constants](Constants.md)                  | `::class` in lower case, and the order of a constant's modifiers                              |
-| [Control Structures](ControlStructures.md) | `if`, `switch`, `match`, loops, and `try`: braces, spacing, and split conditions              |
-| [Files](Files.md)                          | Encoding, line endings, line length, closing tags, the file header, and `declare`             |
-| [Formatting](Formatting.md)                | One statement per line, empty bodies, closing braces, trailing commas, and long expressions   |
-| [Functions](Functions.md)                  | Declarations, method names, parameters, calls, closures, and arrow functions                  |
-| [Namespaces](Namespaces.md)                | `namespace` and import `use` statements                                                       |
-| [Naming Conventions](NamingConventions.md) | Class, constant, and enum case names, and acronyms                                            |
-| [Operators](Operators.md)                  | Spacing around operators, and where a split expression's operators go                         |
-| [PHP](PHP.md)                              | Keywords and types in lower case, canonical type names, PHP tags, `exit()`, and `clone()`     |
-| [Strings](Strings.md)                      | Heredoc and nowdoc                                                                            |
-| [Type Hints](TypeHints.md)                 | Union, intersection, and DNF types                                                            |
-| [White Space](WhiteSpace.md)               | Indentation, and the spacing around commas, `=>`, `->`, `::`, `;`, and language constructs    |
+| Page                                       | Covers                                                                                                    |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| [Arrays](Arrays.md)                        | Short array syntax, a multi-line array's layout and trailing comma, and keys                              |
+| [Attributes](Attributes.md)                | An attribute's brackets, parentheses, placement, and order                                                |
+| [Classes](Classes.md)                      | Declarations, members, properties, property hooks, single-line headers, and class length                  |
+| [Code Analysis](CodeAnalysis.md)           | Empty statements, useless code, variable variables, and deep nesting                                      |
+| [Commenting](Commenting.md)                | When a docblock is required, its structure and tags, and the style of other comments                      |
+| [Constants](Constants.md)                  | `::class` in lower case, the order of a constant's modifiers, and magic constants in upper case           |
+| [Control Structures](ControlStructures.md) | `if`, `switch`, `match`, loops, and `try`: braces, spacing, split conditions, and shorter forms           |
+| [Files](Files.md)                          | Encoding, line endings, line length, closing tags, the file header, `declare`, and what a file holds      |
+| [Formatting](Formatting.md)                | One statement per line, empty bodies, closing braces, trailing commas, and expression layout              |
+| [Functions](Functions.md)                  | Declarations, method names, parameters, calls, closures, arrow functions, signature layout, and length    |
+| [Namespaces](Namespaces.md)                | `namespace` and import `use` statements: one import per statement, sorted and used                        |
+| [Naming Conventions](NamingConventions.md) | Class, constant, enum case, variable, property, function, and method names, acronyms, and ASCII names     |
+| [Operators](Operators.md)                  | Spacing around operators, where a split expression's operators go, and simpler forms                      |
+| [PHP](PHP.md)                              | Keywords and types, PHP tags, `exit()`, `clone()`, forbidden and deprecated functions, and built-in names |
+| [Strings](Strings.md)                      | Heredoc and nowdoc, quotes, and how variables are interpolated                                            |
+| [Testing](Testing.md)                      | PHPUnit test classes, and dedicated assertions                                                            |
+| [Type Hints](TypeHints.md)                 | Union, intersection, and DNF types, and type hints for parameters, properties, and return values          |
+| [White Space](WhiteSpace.md)               | Indentation, blank lines, and the spacing around commas, `=>`, `->`, `::`, `;`, and language constructs   |
 
 ---
 
 ## PSR-12
 
-The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included. These PSR-12 sniffs are replaced by PERCS31 versions:
+The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included. These PSR-12 sniffs are replaced by Jumbo's versions:
 
 - **Generic.Formatting.DisallowMultipleStatements**, by [`Jumbo.Formatting.DisallowMultipleStatements`](Formatting.md#jumboformattingdisallowmultiplestatements), which allows
   `{ get; set; }` on an abstract or interface property.
@@ -112,11 +125,12 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
   import, not only the first, wherever the statement is.
 - **PSR12.Functions.NullableTypeDeclaration**, by [`Jumbo.Functions.NullableTypeDeclaration`](Functions.md#jumbofunctionsnullabletypedeclaration), which also checks a `set`
   hook's parameter.
+- **PEAR.Functions.ValidDefaultValue**, by [`Jumbo.Functions.DefaultValuesLast`](Functions.md#jumbofunctionsdefaultvalueslast), which also reports a `null` default
+  on a type that allows null, such as `?string` or `int|null`, before a required parameter.
 - **PSR12.Operators.OperatorSpacing**, by [`Jumbo.Operators.OperatorSpacing`](Operators.md#jumbooperatorsoperatorspacing), which also covers the pipe operator `|>`.
 - **PSR12.Traits.UseDeclaration** is kept, but some of its codes are replaced or excluded:
   - `NoBlankLineAfterUse` is replaced by [`Jumbo.Classes.TraitUseLayout`](Classes.md#jumboclassestraituselayout), as it takes a comment at the end of the last
-    `use` statement's line for something after it. A blank line between two `use` statements, and more than one after
-    the last, are allowed, as section 4.2 forbids neither.
+    `use` statement's line for something after it.
   - `BlankLineAfterLastUse` is excluded, as [`Jumbo.Classes.ClassDeclaration`](Classes.md#jumboclassesclassdeclaration) reports the same blank line before the
     class's closing brace.
   - `MultipleImport` is replaced by `SlevomatCodingStandard.Classes.TraitUseDeclaration`, which also reports several
@@ -158,9 +172,10 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
 - **PSR12.Keywords.ShortFormTypeKeywords**, by [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes), which also reports `(double)` and `(binary)`,
   and long names in declarations and doc types.
 
-`Squiz.Functions.FunctionDeclarationArgumentSpacing`'s `SpaceBeforeEquals` and `SpaceAfterEquals` are excluded, as a
-default value's `=` is a binary operator, which section 6.2 allows more than one space around.
-[`Jumbo.Operators.OperatorSpacing`](Operators.md#jumbooperatorsoperatorspacing) checks it instead.
+`Squiz.Functions.FunctionDeclarationArgumentSpacing`'s `SpaceBeforeEquals` and `SpaceAfterEquals` require exactly one
+space around a default value's `=`. That's an extra rule, as the `=` is a binary operator, which section 6.2 allows
+more than one space around. [`Jumbo.Operators.OperatorSpacing`](Operators.md#jumbooperatorsoperatorspacing) leaves it
+to them (`checkDefaultValues` set to `false`).
 
 Its `SpacingAfterVisibility`, `SpacingAfterSetVisibility`, and `SpacingAfterReadonly` are excluded, as
 `Squiz.WhiteSpace.ScopeKeywordSpacing` reports the same space after a promoted parameter's modifier.
@@ -173,24 +188,21 @@ parameter's included.
 
 ## Not Checked
 
-- **Whitespace after a unary `+`, `-`, `!`, `~`, or `@`.** The spec leaves these operators undefined, as
-  [Operators Not Listed](JudgementCalls.md#operators-not-listed) explains. Each has a property on [`Jumbo.Operators.UnaryOperatorSpacing`](Operators.md#jumbooperatorsunaryoperatorspacing) to check it, as the
-  [Jumbo standard](../Jumbo/Index.md) does.
+These PER rules can't be checked by a sniff, or are read as not applying. See
+[PER-CS 3.1 Judgement Calls](JudgementCalls.md) for the reasons.
+
 - **Whether a fall-through comment is clear.** Any comment just before the next `case` or `default` passes, as the spec
   doesn't set any wording.
 - **Avoiding abbreviations.** Whether a name could avoid an abbreviation can't be judged by a sniff.
 - **Short open tags, with `short_open_tag` off.** PHP then reads `<?` as text, so it's only reported as a possible short
   tag, with a warning. With the setting on, it's an error.
 - **Autoloading.** Whether a class's namespace matches its file's path depends on the project's autoload roots, which a
-  standard doesn't know. One class per file, in a namespace, is checked.
+  standard doesn't know. One class per file, in a namespace, in a file named after it, is checked.
 - **Consistent property names.** Which naming convention a scope uses can't be judged by a sniff.
 - **A comment after an anonymous class's, closure's, `match`'s, or control structure's closing brace.** The spec says
   "Any closing brace MUST NOT be followed by any comment or statement on the same line", but each of these is part of a
   larger expression or statement, so a comment is allowed there. A statement is reported after any closing brace. See
   ["Any Closing Brace"](JudgementCalls.md#any-closing-brace).
-- **The case of a magic constant.** The spec says "All PHP reserved keywords and types MUST be in lower case", and PHP's
-  reserved keywords include the magic constants, such as `__DIR__`. They're conventionally upper case, so their case
-  isn't checked. See [Magic Constants](JudgementCalls.md#magic-constants).
 - **The pipe operator `|>` on PHP 8.4.** It's only checked when PHP_CodeSniffer runs on PHP 8.5. On PHP 8.4, where `|>`
   is a parse error, PHP_CodeSniffer reads it as `|` and `>`. `Jumbo.Operators.OperatorSpacing` leaves the two alone, and
   `Jumbo.Formatting.ExpressionFormat` skips an expression with one, so a fix doesn't split the operator.

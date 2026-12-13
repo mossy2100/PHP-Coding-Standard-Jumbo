@@ -1,7 +1,7 @@
-# Jumbo: Commenting
+# Commenting
 
-The comment and docblock sniffs Jumbo adds. PERCS31 has none, as PER Coding Style 3.1 has no rule for comments or
-docblocks. Several of the Jumbo sniffs are their own sniff, so a project that doesn't want them, such as
+The comment and docblock sniffs. All are extra rules, as PER Coding Style 3.1 has no rule for comments or docblocks.
+Several of the Jumbo sniffs are their own sniff, so a project that doesn't want them, such as
 `Jumbo.Commenting.RequireDocBlock` or `Jumbo.Commenting.Region`, can turn them off without losing the rest.
 
 Back to [Jumbo](Index.md).
@@ -11,6 +11,7 @@ Back to [Jumbo](Index.md).
 ## Generic.Commenting.DocComment
 
 - **From:** PHP_CodeSniffer, Generic standard
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes
 
 Checks the blank lines in a docblock: one between the summary and the description, no more than one after each group of
@@ -70,6 +71,7 @@ function format(string $label): string {}
 ## Squiz.Commenting.DocCommentAlignment
 
 - **From:** PHP_CodeSniffer, Squiz standard
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes
 
 Requires a docblock's stars to line up under the first `*` of the `/**`, with a space after each star that has text
@@ -107,6 +109,7 @@ function format(string $label): string {}
 ## Squiz.Commenting.EmptyCatchComment
 
 - **From:** PHP_CodeSniffer, Squiz standard
+- **Extra rule:** an ignored exception should say why. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** no
 
 Requires a comment in an empty `catch` block, saying why the exception is ignored. It takes the place of
@@ -141,6 +144,7 @@ try {
 ## Squiz.Commenting.FunctionCommentThrowTag
 
 - **From:** PHP_CodeSniffer, Squiz standard
+- **Extra rule:** documents what a caller must handle. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** no
 
 Requires an `@throws` tag for each exception a function throws itself, with `throw new` in its own body, or by
@@ -200,6 +204,7 @@ function readCount(int $count): int
 ## Squiz.Commenting.InlineComment
 
 - **From:** PHP_CodeSniffer, Squiz standard
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes
 
 Requires a space after `//`, as in `// Text`. Jumbo only uses one of its codes, so `//Text` is reported. More than one
@@ -231,6 +236,7 @@ $speed = 0;
 ## SlevomatCodingStandard.Commenting.EmptyComment
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes
 
 Disallows an empty comment, of any kind. An empty `//` line between two paragraphs of `//` lines is allowed.
@@ -260,6 +266,7 @@ $day = 86400;
 ## PhpCollective.Commenting.DocBlockReturnSelf
 
 - **From:** [PhpCollective](https://github.com/php-collective/code-sniffer)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes
 
 Requires `@return $this`, not `@return self` or the class's name, where every `return` in the method is
@@ -321,6 +328,7 @@ final class User
 ## PhpCollective.Commenting.DocBlockStructure
 
 - **From:** [PhpCollective](https://github.com/php-collective/code-sniffer)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes
 
 Requires `/**` and `*/`, not `/***` or `**/`, and moves text on the `/**` line of a docblock over several lines to the
@@ -355,6 +363,7 @@ function format(string $label): string {}
 ## PhpCollective.Commenting.DocBlockTagIterable
 
 - **From:** [PhpCollective](https://github.com/php-collective/code-sniffer)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes
 
 Requires one space after each comma in a generic doc type, and none inside the brackets, as in `array<string, int>`.
@@ -392,6 +401,7 @@ function total(): int
 ## Jumbo.Commenting.BlockComment
 
 - **From:** Jumbo, new
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes
 
 Checks the layout of a block comment, `/* ... */`. A docblock, `/** ... */`, isn't checked.
@@ -406,7 +416,7 @@ Checks the layout of a block comment, `/* ... */`. A docblock, `/** ... */`, isn
 - A comment with a `*` starting each line is allowed, and its `*/` may be one column to the right, under the stars.
 
 Where the `/*` itself goes is checked by
-[`Jumbo.WhiteSpace.ScopeIndent`](../PERCS31/WhiteSpace.md#jumbowhitespacescopeindent), as for a statement.
+[`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent), as for a statement.
 
 ### A Comment on One Line
 
@@ -447,6 +457,7 @@ if ($ready) {
 ## Jumbo.Commenting.DisallowHashComments
 
 - **From:** Jumbo, new
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes
 
 Requires `//` for a single-line comment, not `#`, apart from `#region` and `#endregion`, which editors fold code on.
@@ -500,6 +511,7 @@ $day = 86400;
 
 - **From:** Jumbo, new. The comment and summary checks are adapted from PHP-CS-Fixer's `phpdoc_to_comment`,
   `comment_to_phpdoc`, and `phpdoc_summary`.
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** mostly: all but `ContentAfterClose`, `MissingSummary`, and `UntaggedFence`, and a `Multiple`,
   `SummaryFormat`, or `VarBeforeSummary` whose fix isn't clear
 
@@ -709,6 +721,7 @@ final class Indenter
 ## Jumbo.Commenting.PhpDocTagOrder
 
 - **From:** Jumbo, new
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** mostly: everything but `StrayText`
 
 Checks the order of a function's `@template`, `@param`, `@return`, and `@throws` tags, which together make up its block
@@ -791,6 +804,7 @@ function matching(array $items): array {}
   PHP-CS-Fixer's `phpdoc_no_alias_tag` and `general_phpdoc_tag_rename`, and the inline format, spacing, and
   self-reference checks are adapted from its `phpdoc_inline_tag_normalizer`, `phpdoc_single_line_var_spacing`, and
   `phpdoc_return_self_reference`.
+- **Extra rule:** catches documentation that doesn't match the code. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** partly: the names, inline tags, `{@inheritDoc}` alone, spacing, self-references, missing types, identical
   repeats, `@deprecated`, and the `@see` and `@link` codes but an unclear target
 
@@ -992,6 +1006,7 @@ final class Basket
 ## Jumbo.Commenting.Region
 
 - **From:** Jumbo, new
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** mostly: the form and the blank lines
 
 Checks `#region` and `#endregion` comments, which mark code that editors can fold. It's a sniff of its own, so a project
@@ -1011,7 +1026,7 @@ then a space or the end of the line. After `//`, it's the same words in lower ca
 - **Blank lines:** none comes between a marker and an opening brace straight before it or a closing brace straight after
   it, and none after a marker that ends the file.
 - **The indent** of a marker is checked by
-  [`Jumbo.WhiteSpace.ConsistentIndent`](../PERCS31/WhiteSpace.md#jumbowhitespaceconsistentindent), with
+  [`Jumbo.WhiteSpace.ConsistentIndent`](WhiteSpace.md#jumbowhitespaceconsistentindent), with
   `checkComments` on in Jumbo.
 
 **Good:**
@@ -1058,6 +1073,7 @@ final class Basket
 ## Jumbo.Commenting.RequireDocBlock
 
 - **From:** Jumbo, new
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** partly: an override's `@inheritDoc`
 
 Requires a docblock on every class, interface, trait, enum, property, constant, method, and function. Constants include
@@ -1120,6 +1136,7 @@ final class Child extends Base
 ## Jumbo.Commenting.Todo
 
 - **From:** Jumbo, new
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** mostly: the form, and a marker in the summary or description where the note's end is clear
 
 Requires a note of work still to do to be written `@todo`, and a note of something broken `@fixme`, in lower case, then
@@ -1183,6 +1200,7 @@ function format(string $label): string {}
 ## Jumbo.Commenting.TrailingComment
 
 - **From:** Jumbo, new
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes
 
 Requires a space between code and a `//` or `#` comment after it on the same line. More than one space is allowed, so

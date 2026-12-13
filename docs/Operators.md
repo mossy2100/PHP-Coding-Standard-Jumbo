@@ -1,13 +1,73 @@
-# PERCS31: Operators
+# Operators
 
-The sniffs for the space around operators, and for where an operator goes when a statement wraps. The space after a cast
+The sniffs for the space around operators, for where an operator goes when a statement wraps, and for which operators to
+use: `&&` and `||` in place of `and` and `or`, combined assignments, parentheses in a mix of boolean operators, and the
+form of an increment. The space after a cast
 is on the [Formatting](Formatting.md#genericformattingspaceaftercast) page, the space around a compound type's `|` and `&` on the [Type Hints](TypeHints.md) page, and the space around
 `=>` on the [White Space](WhiteSpace.md) page.
 
-[Section 6](https://www.php-fig.org/per/coding-style/#6-operators) says "All operators not described here are left undefined." See [Operators Not Listed](JudgementCalls.md#operators-not-listed) for how PERCS31 reads
-that.
+[Section 6](https://www.php-fig.org/per/coding-style/#6-operators) says "All operators not described here are left undefined." See [Operators Not Listed](JudgementCalls.md#operators-not-listed) for how that's
+read.
 
-Back to [PERCS31](Index.md).
+Back to [Jumbo](Index.md).
+
+---
+
+## Squiz.Operators.ValidLogicalOperators
+
+- **From:** PHP_CodeSniffer, Squiz standard
+- **Extra rule:** catches a likely bug, as `and` and `or` bind more loosely than `=`. PER Coding Style 3.1 doesn't
+  cover it.
+- **Fixable:** no, as the fix would change the precedence
+
+Requires `&&` and `||` in place of `and` and `or`, which bind more loosely than `=`. So `$ok = $a and $b;` assigns `$a`
+to `$ok`, then throws the result of the `and` away.
+
+**Good:**
+
+```php
+$ok = $isValid && $isSaved;
+```
+
+**Bad:**
+
+```php
+$ok = $isValid and $isSaved;
+```
+
+**Codes:**
+
+- `NotAllowed`: `and` or `or`.
+
+---
+
+## SlevomatCodingStandard.Operators.RequireCombinedAssignmentOperator
+
+- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes, apart from an array element whose operand isn't a number
+
+Requires a combined assignment operator, such as `+=` or `.=`, in place of repeating the variable, as in
+`$total = $total + $tax`. An array element is treated with care, as it may be a string offset: one whose operand is a
+string isn't reported, and one whose operand isn't a number is reported but not fixed.
+
+**Good:**
+
+```php
+$total += $tax;
+$message .= '!';
+```
+
+**Bad:**
+
+```php
+$total = $total + $tax;
+$message = $message . '!';
+```
+
+**Codes:**
+
+- `RequiredCombinedAssignmentOperator`: an assignment that could use a combined operator.
 
 ---
 
@@ -17,6 +77,8 @@ Back to [PERCS31](Index.md).
 - **PER-CS:** [6.4 Operator's Placement](https://www.php-fig.org/per/coding-style/#64-operators-placement): "A statement that includes an operator MAY be split across multiple lines, where
   each subsequent line is indented once. When doing so, the operator MUST be placed at the beginning of the new line;
   ternaries MUST occupy 3 lines, never 2." [7.1](https://www.php-fig.org/per/coding-style/#71-short-closures) says the same of an arrow function's `=>`.
+- **Extra rule:** a wrapped line in a control structure's condition indented exactly as needed, not at least once
+  (`requireExactConditionIndent` set to `true`); a personal preference.
 - **Fixable:** yes, unless a comment follows an operator at the end of a line, or is next to a full ternary's `?` or `:`
 
 Requires a binary operator to start the next line when a statement wraps at it, not end this one, and that line to be
@@ -52,10 +114,10 @@ indent:
 - **An arrow function's `=>`:** exactly once past the line its own `fn` starts on, in grouping parentheses or not. So a
   nested arrow function's wrapped `=>` is indented once more than the one before it, at each level. The same goes for an
   operator wrapped in its body.
-- **A control structure's condition:** at least once past the line with the `(`, as sections 5.1 to 5.4 say "at least
-  once". With `requireExactConditionIndent` on, a line starting with a boolean operator is indented exactly once, and a
-  line starting with any other operator exactly once past its operand's line. An expression nested in the condition,
-  such as a call's argument, follows the rule above.
+- **A control structure's condition:** a line starting with a boolean operator exactly once past the line with the `(`,
+  and a line starting with any other operator exactly once past its operand's line (`requireExactConditionIndent`).
+  With the setting off, at least once past the line with the `(`, as sections 5.1 to 5.4 say "at least once". An
+  expression nested in the condition, such as a call's argument, follows the rule above.
 - **A multi-line `case` condition:** not checked here. See [`Jumbo.ControlStructures.SwitchDeclaration`](ControlStructures.md#jumbocontrolstructuresswitchdeclaration).
 
 ### What's Left to Other Sniffs
@@ -163,10 +225,10 @@ $this->expectOutputString(
 
 **Settings:**
 
-| Property                      | Default | Description                                                |
-| ----------------------------- | ------- | ---------------------------------------------------------- |
-| `requireExactConditionIndent` | `false` | Require the exact indent in a condition, not at least once |
-| `indent`                      | `4`     | The number of spaces in one indent level                   |
+| Property                      | Default                   | Description                                           |
+| ----------------------------- | ------------------------- | ----------------------------------------------------- |
+| `requireExactConditionIndent` | `false` (`true` in Jumbo) | Require the exact condition indent, not at least once |
+| `indent`                      | `4`                       | The number of spaces in one indent level              |
 
 ---
 
@@ -175,13 +237,16 @@ $this->expectOutputString(
 - **From:** Jumbo, a subclass of `Squiz.WhiteSpace.OperatorSpacing`, from PHP_CodeSniffer
 - **PER-CS:** [6.2 Binary Operators](https://www.php-fig.org/per/coding-style/#62-binary-operators): all binary operators MUST be preceded and followed by at least one space. Section 6
   allows more, for readability.
+- **Extra rule:** exactly one space, not at least one, including before an assignment, so nothing is lined up
+  (`SpacingBefore`, `SpacingAfter`, `SpacingBeforeAmp`, and `SpacingAfterAmp`); a personal preference.
 - **Fixable:** yes, unless a comment is between a short ternary's `?` and `:`
 
-Requires at least one space around binary operators, including `&&`, `||`, `and`, `or`, `xor`, `.`, and the pipe
-operator `|>`. It replaces `PSR12.Operators.OperatorSpacing`, which doesn't know `|>`.
+Requires exactly one space around binary operators, including `&&`, `||`, `and`, `or`, `xor`, `.`, and the pipe
+operator `|>`. A line break counts as the space (`ignoreNewlines`). It replaces `PSR12.Operators.OperatorSpacing`,
+which doesn't know `|>`.
 
-The Squiz sniff requires exactly one space. The ruleset excludes its codes for more than one space, so only a missing
-space is reported. A standard that wants exactly one space turns them back on, as Jumbo does.
+The Squiz sniff requires exactly one space too. Section 6.2 only requires at least one, so the codes for more than one
+space are Jumbo's extra rule.
 
 ### Where It Differs From the Parent
 
@@ -196,10 +261,9 @@ space is reported. A standard that wants exactly one space turns them back on, a
   [6.2 Binary Operators](JudgementCalls.md#62-binary-operators).
 - **`=>`:** not checked, as section 6.2 doesn't list it. Each use of `=>` has its own sniff, such as
   [`Jumbo.WhiteSpace.ArrowSpacing`](WhiteSpace.md#jumbowhitespacearrowspacing) for a `match` arm's and an array's.
-- **A default value's `=`** is a binary operator too, so `int $a    = 1` passes and `int $a=1` is reported.
-  `Squiz.Functions.FunctionDeclarationArgumentSpacing` wants exactly one space, so the ruleset excludes its
-  `SpaceBeforeEquals` and `SpaceAfterEquals` codes, and this sniff checks the `=` instead. Set `checkDefaultValues` to
-  `false` to leave it to that sniff, as Jumbo does.
+- **A default value's `=`** is a binary operator too, which this sniff checks with `checkDefaultValues` on. Jumbo
+  turns it off and leaves the `=` to `Squiz.Functions.FunctionDeclarationArgumentSpacing`'s `SpaceBeforeEquals` and
+  `SpaceAfterEquals`, which also require exactly one space, so `int $a = 1` passes and `int $a=1` is reported.
 - **Not operators,** so skipped here and by `Jumbo.Operators.OperatorPlacement`:
   - the `|` in a multi-catch, as in `catch (A|B $e)`, which is a union type with no space either side, checked by
     [`Jumbo.TypeHints.CompoundType`](TypeHints.md#jumbotypehintscompoundtype)
@@ -233,15 +297,15 @@ $name = $given ? : $default;
 - `NoSpaceBefore` and `NoSpaceAfter`: no space before or after an operator.
 - `NoSpaceBeforeAmp` and `NoSpaceAfterAmp`: no space before or after a bitwise `&`.
 - `SplitShortTernary`: something between a short ternary's `?` and `:`.
-- `SpacingBefore`, `SpacingAfter`, `SpacingBeforeAmp`, and `SpacingAfterAmp`: more than one space. Excluded in PERCS31.
+- `SpacingBefore`, `SpacingAfter`, `SpacingBeforeAmp`, and `SpacingAfterAmp`: more than one space.
 
 **Settings:**
 
-| Property                         | Default | Description                                                  |
-| -------------------------------- | ------- | ------------------------------------------------------------ |
-| `checkDefaultValues`             | `true`  | Check the `=` of a parameter's default value                 |
-| `ignoreNewlines`                 | `false` | Allow a line break as the space around an operator           |
-| `ignoreSpacingBeforeAssignments` | `true`  | Allow more than one space before `=`, to line assignments up |
+| Property                         | Default                   | Description                                         |
+| -------------------------------- | ------------------------- | --------------------------------------------------- |
+| `checkDefaultValues`             | `true` (`false` in Jumbo) | Check the `=` of a parameter's default value        |
+| `ignoreNewlines`                 | `false` (`true` in Jumbo) | Allow a line break as the space around an operator  |
+| `ignoreSpacingBeforeAssignments` | `true` (`false` in Jumbo) | Allow more than one space before `=`, for alignment |
 
 ---
 
@@ -250,6 +314,8 @@ $name = $given ? : $default;
 - **From:** Jumbo, new
 - **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters): "When using the reference operator `&` before an argument, there MUST
   NOT be a space after it."
+- **Extra rule:** no whitespace after a prefix unary `+`, `-`, `!`, `~`, or `@` either, which section 6 leaves
+  undefined (the five settings for them set to `true`); a personal preference.
 - **Fixable:** yes, unless a comment is between the operator and its operand
 
 Disallows whitespace, including a line break, after a reference `&`. It can also check a prefix unary `+`, `-`, `!`,
@@ -313,11 +379,120 @@ function & find(array & $items, string $key): mixed
 
 **Settings:**
 
-| Property                    | Default | Description                                 |
-| --------------------------- | ------- | ------------------------------------------- |
-| `checkReferenceOperator`    | `true`  | Check the reference operator, as in `&$a`   |
-| `checkPlusOperator`         | `false` | Check the unary plus operator, as in `+$a`  |
-| `checkNegationOperator`     | `false` | Check the negation operator, as in `-$a`    |
-| `checkNotOperator`          | `false` | Check the logical not operator, as in `!$a` |
-| `checkBitwiseNotOperator`   | `false` | Check the bitwise not operator, as in `~$a` |
-| `checkErrorControlOperator` | `false` | Check the error control operator, `@`       |
+| Property                    | Default                   | Description                                 |
+| --------------------------- | ------------------------- | ------------------------------------------- |
+| `checkReferenceOperator`    | `true`                    | Check the reference operator, as in `&$a`   |
+| `checkPlusOperator`         | `false` (`true` in Jumbo) | Check the unary plus operator, as in `+$a`  |
+| `checkNegationOperator`     | `false` (`true` in Jumbo) | Check the negation operator, as in `-$a`    |
+| `checkNotOperator`          | `false` (`true` in Jumbo) | Check the logical not operator, as in `!$a` |
+| `checkBitwiseNotOperator`   | `false` (`true` in Jumbo) | Check the bitwise not operator, as in `~$a` |
+| `checkErrorControlOperator` | `false` (`true` in Jumbo) | Check the error control operator, `@`       |
+
+---
+
+## Jumbo.Operators.BooleanOperatorPrecedence
+
+- **From:** Jumbo, a fork of `Generic.CodeAnalysis.RequireExplicitBooleanOperatorPrecedence`, from PHP_CodeSniffer,
+  with the same message and code
+- **Extra rule:** makes plain that `&&` binds tighter than `||`. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** partly
+
+Requires parentheses where different boolean operators are mixed in an expression, as in `($a && $b) || $c`. `&&` binds
+tighter than `||`, but a reader shouldn't have to remember that. The Generic sniff has no fix.
+
+A mix of `&&` and `||` is fixed by wrapping each `&&` group in parentheses, which is how PHP already reads it. That's
+done only when every token in the expression binds tighter than `&&`, such as a variable, a call, a comparison, or `!`,
+with anything in brackets taken as one operand. These are reported but not fixed:
+
+- An assignment after the operators, as in `$a || $b && $c = 1`, which takes everything after the `=` as its value.
+- A mix with `and`, `or`, or `xor`, which
+  [`Squiz.Operators.ValidLogicalOperators`](#squizoperatorsvalidlogicaloperators) reports anyway.
+- A token that might bind more loosely, such as `fn`, `match`, or a closure.
+- Operators either side of a looser one, as in `$a && $b ?? $c || $d`, which are separate expressions.
+
+**Good:**
+
+```php
+if (($user !== null && $user->isActive()) || $isAdmin) {
+    grant();
+}
+```
+
+**Bad:**
+
+```php
+if ($user !== null && $user->isActive() || $isAdmin) {
+    grant();
+}
+```
+
+**Codes:**
+
+- `MissingParentheses`: different boolean operators mixed without parentheses.
+
+---
+
+## Jumbo.Operators.IncrementStyle
+
+- **From:** Jumbo, new. `PreIncrement` is Laravel Pint's `increment_style`, with the post form.
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** partly: `PreIncrement` always, and the others where it's safe
+
+Requires an increment or decrement to be a statement of its own, after its variable, and in place of adding or
+subtracting 1. One form reads the same everywhere, and an increment hidden in an expression is easy to miss.
+
+It replaces `SlevomatCodingStandard.Operators.RequireOnlyStandaloneIncrementAndDecrementOperators` and
+`Squiz.Operators.IncrementDecrementUsage`'s `Found` code, which report the same, but have no fix. Squiz's `NotAllowed`
+and `NoBrackets` codes are left out, as `NotStandalone` reports those lines.
+
+### After the Variable
+
+`$i++;`, not `++$i;`, where it's standalone: a statement of its own, or a `for` loop's step, where its value isn't used,
+so the two forms do the same. One whose value is used, as in `$x = ++$i`, is left alone.
+
+### In Place of Adding or Subtracting 1
+
+`$i++;`, not `$i += 1;` or `$i = $i + 1;`, and `$i--;`, not `$i -= 1;` or `$i = $i - 1;`. It's only fixed when
+standalone and the variable is certainly a number, as `++` does nothing to `null` or a `bool`, where `+= 1` gives `1`
+or `2`, and it increments the letters of a string. A variable is certainly a number when:
+
+- It's a parameter typed `int` or `float`, or every write to it in the function is a number: a numeric literal, or
+  arithmetic on it and numeric literals.
+- Nothing else may write to it: not `&`, `global`, `static`, `foreach`, `list()`, a call that may take it by reference,
+  or `extract()`, `eval()`, `include`, or a variable variable in the function.
+- For a decrement, it's also defined, as `--` does nothing to `null`: a typed parameter, or a first use that assigns it
+  a number, directly in the function's body.
+
+### A Statement of Its Own
+
+An increment or decrement used for its value, as in `$items[$i++] = $value;`, is reported. A `for` loop's step with
+several, as in `$i++, $j--`, counts as standalone, which Slevomat's didn't, as their values aren't used.
+
+The fix moves a prefix increment to a statement before, and a postfix one to a statement after, so
+`$items[$i++] = $value;` becomes `$items[$i] = $value;` and `$i++;`. That's only done for a plain variable in a
+function, named once in the statement, which is a whole statement on its own line, not `return`, `throw`, or a control
+structure's header. Nothing in it may skip the increment, as `&&`, `??`, `?:`, `?->`, or `match` can, or reach the
+variable another way, as a closure, `compact()`, or a variable variable can. And the function can't make the variable a
+reference or a global.
+
+**Good:**
+
+```php
+for ($i = 0; $i < 10; $i++) {
+    $count--;
+}
+```
+
+**Bad:**
+
+```php
+for ($i = 0; $i < 10; ++$i) {
+    --$count;
+}
+```
+
+**Codes:**
+
+- `PreIncrement`: a standalone `++$i` or `--$i`.
+- `IncrementAssignment`: adding or subtracting 1 in place of an increment or decrement.
+- `NotStandalone`: an increment or decrement used for its value.

@@ -1,12 +1,12 @@
 # PER-CS 3.1 Judgement Calls
 
 [PER Coding Style 3.1](https://www.php-fig.org/per/coding-style/) and [PSR-1](https://www.php-fig.org/psr/psr-1/) leave some points unclear, contradict themselves in places, and say nothing about others.
-A coding standard still has to do something in each case. This page lists the calls the [PERCS31](Index.md) standard makes, and why.
+A coding standard still has to do something in each case. This page lists the calls the [Jumbo](Index.md) standard makes for the PER rules, and why.
 
 Each item has three parts:
 
 - **Issue:** the ambiguity, contradiction, or omission in the spec, quoting the text in question.
-- **Decision:** what PERCS31 does about it, with examples.
+- **Decision:** what Jumbo does about it, with examples. Where Jumbo checks more, as an extra rule, the item says so.
 - **Why:** the reasoning.
 
 Quotes are from the spec, and each links to its section. The general principles come first, as they settle most of the
@@ -36,7 +36,7 @@ statement of the rule, so it's treated as one.
 
 **Issue:** Some rules can be read more than one way.
 
-**Decision:** PERCS31 chooses the reading that best fits the spec's examples, its rules for similar constructs, and
+**Decision:** Jumbo chooses the reading that best fits the spec's examples, its rules for similar constructs, and
 PHP_CodeSniffer's reading of the same PSR-12 wording where there is one. It allows something only when nothing in the
 spec or established practice points either way.
 
@@ -119,8 +119,8 @@ The traits are named `A`, `B`, and `C`. This contradicts PSR-1, which says:
 [Section 2.1](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard) reads StudlyCaps as PascalCase, and [section 4](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods) says the term "class" "refers to all classes, interfaces,
 traits, and enums". A name with no lower-case letter is UPPER_CASE, not PascalCase. See [PascalCase (PSR-1)](#pascalcase-psr-1).
 
-The example only uses the traits, so PERCS31 reports nothing in it. A trait declared with one of these names is
-reported.
+The example only uses the traits, so Jumbo reports nothing in it for the names. A trait declared with one of these
+names is reported.
 
 The overview's example and section 3's also give classes single-letter aliases, as in `ClassA as A` and `ClassD as D`.
 An alias isn't a declared class name, so PSR-1's rule doesn't cover it, and it isn't checked.
@@ -245,7 +245,8 @@ code PER allows.
 
 **Decision:** A PSR-12 sniff that rejects something PER allows is replaced, configured or excluded.
 
-**Why:** PERCS31 implements PER 3.1. A PSR-12 report on code PER allows is a false positive.
+**Why:** Jumbo implements PER 3.1. A PSR-12 report on code PER allows is a false positive, unless Jumbo keeps it as an
+extra rule, which the sniff's entry says.
 
 ---
 
@@ -261,8 +262,8 @@ rule, in [Section 2.3](https://www.php-fig.org/per/coding-style/#23-lines):
 or where it puts one thing "on the next line" after another. An example that happens to have no blank line never forbids
 one.
 
-**Why:** "Except where explicitly forbidden" leaves no room for an implied ban. Where PERCS31 allows a blank line that's
-rarely wanted, [Jumbo](../Jumbo/Index.md) reports it, as an extra rule.
+**Why:** "Except where explicitly forbidden" leaves no room for an implied ban. Where PER allows a blank line that's
+rarely wanted, Jumbo reports it, as an extra rule.
 
 ---
 
@@ -275,7 +276,7 @@ property's name. It has no general rule for spacing, as it has for blank lines.
 **Decision:** Where every example writes a construct with the same spacing, that spacing is required, as with one space
 between a keyword and the name after it, or after a language construct such as `new`, `return`, `echo`, or `throw`, with
 no line break. This is different from a blank line, which is allowed wherever the text doesn't explicitly forbid one
-(see [Blank Lines](#blank-lines)). So PERCS31 infers a spacing rule from the examples, but never a ban on a blank line.
+(see [Blank Lines](#blank-lines)). So Jumbo infers a spacing rule from the examples, but never a ban on a blank line.
 
 **Why:** Nothing in the spec permits irregular spacing, as it permits blank lines, and nobody means to write
 `case Hearts`. These patterns are obvious, and a standard that left them unchecked would miss plain slips.
@@ -310,7 +311,7 @@ structure's condition or an array's one value.
 
 **Decision:** The exemption covers argument lists only: a call's, an attribute's, an anonymous class's, and those of
 `clone()`, `exit()`, and `die()`. Anywhere else, a list or condition that spans lines is split, wherever the line breaks
-fall. PERCS31 allows any one argument to span lines this way, though its fix for a call over the line length hugs only
+fall. PER allows any one argument to span lines this way, though its fix for a call over the line length hugs only
 some (see [A Call Over the Line Length](#a-call-over-the-line-length)).
 
 ```php
@@ -325,14 +326,14 @@ it. See [A Split Array Default Value](#a-split-array-default-value), [A Conditio
 
 ---
 
-### What Goes in PERCS31
+### What Jumbo Checks
 
 **Issue:** The spec doesn't cover every formatting question, such as which line a comma goes on.
 
-**Decision:** PERCS31 contains only the rules the spec requires, read as described on this page. Anything else is left
-unchecked. Extra rules go in [Jumbo](../Jumbo/Index.md).
+**Decision:** Jumbo checks every rule the spec requires, read as described on this page. Anything else it checks is an
+extra rule, and each sniff's entry says which of its checks are which.
 
-**Why:** PERCS31 is meant to be the spec as written, so a project can adopt it without taking on anyone's preferences.
+**Why:** A reader can then tell the spec's requirements from the standard's preferences.
 
 ---
 
@@ -578,7 +579,7 @@ The 120-character rule is a MUST that only requires a soft limit. The 80-charact
 
 **Why:** A soft limit is a warning by definition. The 80-character SHOULD is kept, but out of sight unless asked for.
 Section 2.3 makes no exception for comments; a line that can't be shortened can take a `phpcs:ignore`.
-See [Changing the Line Length](../../README.md#changing-the-line-length) to change the limit.
+See [Changing the Line Length](../README.md#changing-the-line-length) to change the limit.
 
 ---
 
@@ -656,9 +657,13 @@ or with markup before the tag on its line, the next whole level past that line's
 
 **Issue:** The spec doesn't say how a comment is indented.
 
-**Decision:** A comment's indent isn't checked, whatever kind of comment it is.
+**Decision:** No PER rule is read as covering a comment's indent, whatever kind of comment it is.
 
-**Why:** PER has no rule for a comment's indent, or for its layout, so PERCS31 has no check for either.
+**Why:** PER has no rule for a comment's indent, or for its layout.
+
+Jumbo checks both, as extra rules: [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) and
+[`Jumbo.WhiteSpace.ConsistentIndent`](WhiteSpace.md#jumbowhitespaceconsistentindent) the indent, and the
+[Commenting](Commenting.md) sniffs the layout.
 
 ---
 
@@ -1342,7 +1347,7 @@ The `declare` statements are one block of the file header, and a block "MUST NOT
 **Issue:** [Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements) says "Block declare statements are allowed and MUST be formatted as below. Note position of braces
 and spacing". The example has no blank line after its `{` or before its `}`, but the text doesn't forbid one.
 
-**Decision:** Both are allowed. [Jumbo](../Jumbo/Index.md) reports them, as an extra rule.
+**Decision:** Both are allowed. [Jumbo](Index.md) reports them, as an extra rule.
 
 **Why:** Nothing explicitly forbids them (see [Blank Lines](#blank-lines)). [Section 5](https://www.php-fig.org/per/coding-style/#5-control-structures) forbids them at the start and end of a control
 structure's body, but it names its control structures, and `declare` isn't one of them. Section 3 only asks for the
@@ -1570,7 +1575,7 @@ class Foo
 }
 ```
 
-[Jumbo](../Jumbo/Index.md) allows none between two `use` statements, and exactly one after the last, as extra rules.
+[Jumbo](Index.md) allows none between two `use` statements, and exactly one after the last, as extra rules.
 
 **Why:** "MUST have a blank line" sets a minimum, not a count. Nothing forbids a blank line between two `use`
 statements, so it's allowed (see [Blank Lines](#blank-lines)).
@@ -1584,7 +1589,7 @@ indentation, spacing, and new lines". Its example has no blank line in the `{ ..
 one.
 
 **Decision:** Each statement goes on a line of its own between the braces, as the example shows. Blank lines in the
-block are allowed. [Jumbo](../Jumbo/Index.md) allows none, as an extra rule.
+block are allowed. [Jumbo](Index.md) allows none, as an extra rule.
 
 **Why:** Nothing explicitly forbids them, and an example never sets a ban on a blank line. See [Blank Lines](#blank-lines).
 
@@ -1671,7 +1676,7 @@ treats properties as constants and methods are already treated.
 section 4, which is about classes, and doesn't say whether it covers a global `const`.
 
 **Decision:** It covers a constant in a class, an interface, a trait, an enum, or an anonymous class. A global `const`
-with several constants passes. [Jumbo](../Jumbo/Index.md) reports it too, as an extra rule, and requires one space after a global `const`. A
+with several constants passes. [Jumbo](Index.md) reports it too, as an extra rule, and requires one space after a global `const`. A
 `define()` call can only declare one constant.
 
 ```php
@@ -1745,7 +1750,7 @@ the body would also delete the comment.
 [Section 7](https://www.php-fig.org/per/coding-style/#7-closures) says the same of a closure. Neither says anything about the line after the opening brace.
 
 **Decision:** A blank line straight before the closing brace is reported. Blank lines straight after the opening brace
-are allowed. [Jumbo](../Jumbo/Index.md) reports those too, as an extra rule.
+are allowed. [Jumbo](Index.md) reports those too, as an extra rule.
 
 ```php
 function foo(): void
@@ -1838,7 +1843,7 @@ allowed. A split parameter list's rule only puts "the closing parenthesis and op
 line", and the rule for a call says nothing about its `)`. The same goes for a split control structure header, which
 uses the same words.
 
-[Jumbo](../Jumbo/Index.md) is stricter, as extra rules: no multi-line list starts or ends with a blank line, and no more than one comes
+[Jumbo](Index.md) is stricter, as extra rules: no multi-line list starts or ends with a blank line, and no more than one comes
 between two items.
 
 **Why:** Only a blank line that's explicitly forbidden is ruled out, and an example that doesn't happen to have one
@@ -2265,8 +2270,8 @@ argument to be hugged, but one split over lines among others is hard to follow, 
 the call's line. So the fix hugs only a lone argument that isn't a closure, and chops down the rest, which the spec
 always allows.
 
-PERCS31 leaves a call already split another way alone, such as a hugged closure. [Jumbo](../Jumbo/Index.md) reports it, as an extra rule, and
-lays it out as above.
+PER allows a call already split another way, such as a hugged closure. Jumbo reports it, as an extra rule, and lays it
+out as above.
 
 ---
 
@@ -2370,7 +2375,7 @@ deliberate exception to [Keywords](#keywords): this MAY sets a limit, so going p
 **Issue:** [Section 4.9](https://www.php-fig.org/per/coding-style/#49-property-hooks) says a hook list's "closing brace MUST be on its own line". It doesn't say whether a blank line
 may follow the opening brace or come before the closing one, of the hook list or of a hook's body.
 
-**Decision:** All four are allowed. [Jumbo](../Jumbo/Index.md) reports them, as an extra rule.
+**Decision:** All four are allowed. [Jumbo](Index.md) reports them, as an extra rule.
 
 **Why:** A brace after a blank line is still on its own line, and nothing else in the section rules one out. See
 [Blank Lines](#blank-lines).
@@ -2426,7 +2431,7 @@ forms: an empty body, with braces and nothing between them, and no body at all, 
 **Decision:**
 
 - **No body:** the structure MUST have braces, so `while (next($items));` and `else;` are errors.
-- **An empty body:** it isn't checked. `{}` on the same line and the braces on separate lines both pass. [Jumbo](../Jumbo/Index.md) requires
+- **An empty body:** it isn't checked. `{}` on the same line and the braces on separate lines both pass. [Jumbo](Index.md) requires
   `{}`, as an extra rule.
 
 So these are right:
@@ -2696,7 +2701,7 @@ of the body doesn't wrap it, so the text doesn't forbid it.
 
 **Issue:** [Section 5.2](https://www.php-fig.org/per/coding-style/#52-switch-case-match) doesn't forbid a blank line straight after a `case` or `default` label.
 
-**Decision:** It's allowed. [Jumbo](../Jumbo/Index.md) reports it, as an extra rule.
+**Decision:** It's allowed. [Jumbo](Index.md) reports it, as an extra rule.
 
 **Why:** Section 5.2 only sets what's on the label's own line, and nothing else explicitly forbids it (see [Blank Lines](#blank-lines)).
 Section 5's rule, "The body MUST be on the next line after the opening brace", needs a brace, and a label has none.
@@ -3217,7 +3222,7 @@ brace "MUST NOT be preceded by a blank line". [Section 8](https://www.php-fig.or
 classes.
 
 **Decision:** An anonymous class follows the closure rules. A blank line after its opening brace is allowed, and one
-before its closing brace is reported, as for a closure. See [A Blank Line at the Start of a Body](#a-blank-line-at-the-start-of-a-body). [Jumbo](../Jumbo/Index.md) reports both, as
+before its closing brace is reported, as for a closure. See [A Blank Line at the Start of a Body](#a-blank-line-at-the-start-of-a-body). [Jumbo](Index.md) reports both, as
 an extra rule.
 
 **Why:** Section 8 names closures explicitly, and section 4's definition of a class leaves anonymous classes out.
@@ -3360,9 +3365,10 @@ condition, as "the first condition MUST be on the next line".
 - An element of a multi-line array, as in the example.
 - An argument in an argument list. Both `foo([` and the first form below are allowed.
 - A condition of a `match` arm.
-- The first condition of a split `if`, `elseif`, `while`, `switch`, or `for`, as in the second form below. `foreach ([`
-  and `match ([` are required, as neither has a split rule. Jumbo gives both the split rule, as an extra, so there an
-  array that starts either header goes on the line after the `(` too.
+- The first condition of a split `if`, `elseif`, `while`, `switch`, or `for`, as in the second form below. Neither
+  `foreach` nor `match` has a split rule, but Jumbo gives both one, as an extra, so an array that starts either header
+  goes on the line after the `(` too, if it fits there. If it doesn't, the header hugs it, as in `foreach ([`, as
+  nothing in PER asks for the `[` on a line of its own.
 - A destructuring assignment.
 
 ```php
@@ -3520,7 +3526,7 @@ $named = [
 ];
 ```
 
-[Jumbo](../Jumbo/Index.md) allows only the parentheses there, as its layout for a pair never has a line break after the `=>`.
+[Jumbo](Index.md) allows only the parentheses there, as its layout for a pair never has a line break after the `=>`.
 
 The same goes for a closure in a constant expression, such as a parameter's default value:
 
@@ -3686,6 +3692,5 @@ doesn't move an attribute any further from its target.
 
 ## See Also
 
-- [PERCS31](Index.md): the standard that applies these calls, with a page for each group of [sniffs](Index.md#sniffs).
-- [Jumbo](../Jumbo/Index.md): PERCS31 plus extra rules.
+- [Jumbo](Index.md): the standard that applies these calls, with a page for each group of [sniffs](Index.md#sniffs).
 - [PER Coding Style 3.1](https://www.php-fig.org/per/coding-style/)
