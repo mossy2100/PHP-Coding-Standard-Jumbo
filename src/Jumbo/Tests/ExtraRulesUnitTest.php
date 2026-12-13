@@ -287,11 +287,6 @@ class ExtraRulesUnitTest extends TestCase
             'SlevomatCodingStandard.Functions.StrictCall.StrictParameterMissing',
             'error',
         ],
-        'a default value on a parameter before a required one' => [
-            "<?php\n\nfunction foo(int \$a = 0, int \$b): void {}\n",
-            'SlevomatCodingStandard.Functions.UselessParameterDefaultValue.UselessParameterDefaultValue',
-            'error',
-        ],
         'a direct call to __invoke()' => [
             "<?php\n\n\$a = \$b->__invoke(1);\n",
             'SlevomatCodingStandard.PHP.DisallowDirectMagicInvokeCall.DisallowDirectMagicInvokeCall',

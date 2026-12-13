@@ -204,6 +204,11 @@ class InheritedRulesUnitTest extends TestCase
             'SlevomatCodingStandard.Attributes.RequireAttributeAfterDocComment.AttributeBeforeDocComment',
             'error',
         ],
+        'a default value on a parameter before a required one' => [
+            "<?php\n\nfunction foo(int \$a = 0, int \$b): void {}\n",
+            'SlevomatCodingStandard.Functions.UselessParameterDefaultValue.UselessParameterDefaultValue',
+            'error',
+        ],
         // The sniffs below come in through PSR-12, and aren't named in the ruleset.
         'a control structure with no braces'
             => ["<?php\n\nif (\$a) run();\n", 'Generic.ControlStructures.InlineControlStructure.NotAllowed', 'error'],
@@ -228,8 +233,6 @@ class InheritedRulesUnitTest extends TestCase
             'Generic.WhiteSpace.SpreadOperatorSpacingAfter.TooMuchSpace',
             'error',
         ],
-        'a parameter with a default value before one without'
-            => ["<?php\n\nfunction a(\$b = 1, \$c): void {}\n", 'PEAR.Functions.ValidDefaultValue.NotAtEnd', 'error'],
         'else if as two words' => [
             "<?php\n\nif (\$a) {\n    run();\n} else if (\$b) {\n    stop();\n}\n",
             'PSR2.ControlStructures.ElseIfDeclaration.NotAllowed',

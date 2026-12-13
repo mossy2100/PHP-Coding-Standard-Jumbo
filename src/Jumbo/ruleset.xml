@@ -54,6 +54,9 @@
         <exclude name="Squiz.ControlStructures.ForEachLoopDeclaration"/>
         <!-- Replaced by a Jumbo version that also covers a set hook's parameter (4.5) -->
         <exclude name="PSR12.Functions.NullableTypeDeclaration"/>
+        <!-- Replaced by SlevomatCodingStandard.Functions.UselessParameterDefaultValue, which reports the same default
+             before a required parameter, and a ?type's null default too, with a fix (4.5) -->
+        <exclude name="PEAR.Functions.ValidDefaultValue"/>
         <!-- Replaced by Jumbo.PHP.CanonicalTypes, which also checks a set hook's parameter type, an enum's type and
              doc types (2.5) -->
         <exclude name="Generic.PHP.LowerCaseType"/>
@@ -652,6 +655,10 @@
     <!-- A first-class callable written as (...), with no white space or line break inside (4.8) -->
     <rule ref="Universal.WhiteSpace.FirstClassCallableSpacing"/>
 
+    <!-- Parameters with default values at the end of the list: a default before a required parameter is removed, as
+         PHP can never use it (4.5) -->
+    <rule ref="SlevomatCodingStandard.Functions.UselessParameterDefaultValue"/>
+
     <!-- === Extra rules === -->
 
     <!-- A function, method, closure or arrow function signature on one line if it fits, and split if it doesn't. PER
@@ -667,7 +674,6 @@
     <!-- A call that fits is joined by Jumbo.Formatting.ExpressionFormat, in place of
          SlevomatCodingStandard.Functions.RequireSingleLineCall -->
     <rule ref="SlevomatCodingStandard.Functions.StrictCall"/>
-    <rule ref="SlevomatCodingStandard.Functions.UselessParameterDefaultValue"/>
     <rule ref="SlevomatCodingStandard.PHP.DisallowDirectMagicInvokeCall"/>
 
     <!-- A warning for blocks nested more than 5 deep in a function, and an error for more than 10 -->
