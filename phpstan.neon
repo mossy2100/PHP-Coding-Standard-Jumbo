@@ -3,6 +3,7 @@ parameters:
     phpVersion: 80400
     paths:
         - src
+        - scripts/review
     excludePaths:
         - src/Jumbo/Sniffs/WhiteSpace/ScopeIndentSniff.php
         - src/Jumbo/Sniffs/PHP/EmbeddedPhpSniff.php

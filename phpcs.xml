@@ -8,6 +8,7 @@
 
     <!-- Paths to check -->
     <file>src</file>
+    <file>scripts/review</file>
 
     <!-- Use the Jumbo coding standard -->
     <rule ref="Jumbo"/>
