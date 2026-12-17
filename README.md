@@ -64,8 +64,12 @@ The code is checked with:
 composer require --dev mossy2100/phpcs-jumbo
 ```
 
-The standard is automatically registered with PHP_CodeSniffer via the `dealerdirect/phpcodesniffer-composer-installer`
-plugin.
+Composer asks whether to allow the `dealerdirect/phpcodesniffer-composer-installer` plugin. Answer yes, as it registers
+Jumbo with PHP_CodeSniffer. Where Composer can't ask, such as in CI, allow the plugin first:
+
+```bash
+composer config allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+```
 
 ---
 
