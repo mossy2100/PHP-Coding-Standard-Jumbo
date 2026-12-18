@@ -12,7 +12,7 @@ use InvalidArgumentException;
 class ReportReader
 {
     /**
-     * The pattern of a finding's id, such as `PER 4.5-1` or `Classes.MemberVisibility-2`.
+     * The pattern of a finding's id, such as `T2 PER 4.5-1` or `T5 Classes.MemberVisibility-2`.
      */
     public const string ID_PATTERN = '[A-Za-z0-9][\w. ]*-\d+';
 

@@ -39,7 +39,7 @@ class Verifier
             throw new InvalidArgumentException("There's no work folder at {$workDir}.");
         }
         if (preg_match('/^' . ReportReader::ID_PATTERN . '$/', $id) !== 1) {
-            throw new InvalidArgumentException("'{$id}' isn't a finding id, such as 'Classes.MemberVisibility-2'.");
+            throw new InvalidArgumentException("'{$id}' isn't a finding id, such as 'T5 Classes.MemberVisibility-2'.");
         }
         if (!in_array($tool, ToolRunner::TOOLS, true)) {
             throw new InvalidArgumentException("The tool must be phpcs or phpcbf, not '{$tool}'.");
