@@ -1111,7 +1111,8 @@ such as `die` and `print`, are [`Jumbo.PHP.LanguageConstructs`](#jumbophplanguag
 - **`pow()`:** an operand that isn't simple gets parentheses, as `**` binds tighter than nearly everything: `pow(-2, 2)`
   becomes `(-2) ** 2`. `pow($a, $b) ** $c` keeps its order, as `($a ** $b) ** $c`.
 - **`call_user_func()`:** a string callable becomes a call to that function, fully qualified in a namespace, an array of
-  a variable and a method name becomes `$object->method()`, and a variable becomes `$callable()`.
+  `$this` and a method name becomes `$this->method()`, and a variable becomes `$callable()`. An array of any other
+  variable is called as it is, as in `[$class, 'method']()`, as the variable may hold a class's name.
   `call_user_func_array()` unpacks its array. A call where an argument assigns to the callable's variable is left alone.
 - **`fopen()`:** `t` is Windows-only text mode, which translates line endings there. Removing it changes what the code
   does on Windows, so it isn't fixed. `b` is PHP's default everywhere, so it isn't checked.

@@ -692,7 +692,8 @@ class FunctionCallsSniff implements Sniff
     }
 
     /**
-     * Work out how to call a callable directly: a function's name, `$object->method` or a variable.
+     * Work out how to call a callable directly: a function's name, `$this->method`, an array of a variable and a
+     * method's name, or a variable.
      *
      * @param File $phpcsFile The file being scanned.
      * @param array{start: int, end: int, clean: string} $callable The callable argument.
@@ -723,7 +724,8 @@ class FunctionCallsSniff implements Sniff
             return null;
         }
 
-        return "{$match[1]}->{$match[3]}";
+        // A variable may hold a class's name, and the array calls a static method then too.
+        return $match[1] === '$this' ? "\$this->{$match[3]}" : "[{$match[1]}, '{$match[3]}']";
     }
 
     /**

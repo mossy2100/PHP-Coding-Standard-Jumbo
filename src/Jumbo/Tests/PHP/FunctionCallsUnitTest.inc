@@ -63,3 +63,6 @@ $a = strval($number)[0];
 $b = intval($size) ** 2;
 $c = 2 ** intval($size);
 $d = strval($x + 1)->foo;
+// A variable may hold a class's name, so only $this is certain to be an object.
+$date = call_user_func([$class, 'createFromFormat'], 'Y', '2026');
+$date = call_user_func([$this, 'createFromFormat'], 'Y', '2026');

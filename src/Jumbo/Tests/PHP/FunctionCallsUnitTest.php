@@ -91,6 +91,9 @@ class FunctionCallsUnitTest extends AbstractSniffTestCase
             63 => 1,
             64 => 1,
             65 => 1,
+            // call_user_func() with a class's name and $this.
+            67 => 1,
+            68 => 1,
         ];
     }
 

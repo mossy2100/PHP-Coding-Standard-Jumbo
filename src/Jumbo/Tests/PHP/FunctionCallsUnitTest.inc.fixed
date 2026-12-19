@@ -35,7 +35,7 @@ $n = $p ** 2;
 $o = (-2) ** 2;
 $q = ($p ** 2) ** 2;
 foo($a);
-$obj->bar($a, $b);
+[$obj, 'bar']($a, $b);
 $callback($a);
 $callback(...$args);
 call_user_func($foo, $foo = 'bar');
@@ -63,3 +63,6 @@ $a = ((string) $number)[0];
 $b = ((int) $size) ** 2;
 $c = 2 ** (int) $size;
 $d = ((string) ($x + 1))->foo;
+// A variable may hold a class's name, so only $this is certain to be an object.
+$date = [$class, 'createFromFormat']('Y', '2026');
+$date = $this->createFromFormat('Y', '2026');

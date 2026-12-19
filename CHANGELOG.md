@@ -1275,6 +1275,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **The fix for `call_user_func([$class, 'create'])` broke a static call.** `Jumbo.PHP.FunctionCalls` wrote
+  `$class->create()`, which fails if `$class` holds a class's name. Only `$this` gets a `->` now. Any other variable
+  becomes `[$class, 'create']()`, which works for both.
 - **The fix for `strval($number)[0]` cast the wrong value.** `Jumbo.PHP.FunctionCalls` wrote `(string) $number[0]`,
   and `(int) $size ** 2` for `intval($size) ** 2`. A cast before a `[`, `->`, `::`, `(`, `**`, or `instanceof` is now
   put in parentheses.
