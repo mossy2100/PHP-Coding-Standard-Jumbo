@@ -139,6 +139,10 @@ A ternary split at its `?` or `:` takes three lines, with `?` and `:` each start
   doesn't split it, so it's left alone, as other binary operators are.
 - The `?` of a nullable type in a `set` hook's parameter, which PHP_CodeSniffer reads as a ternary's, is skipped.
 
+A split ternary that fits on one line is also reported by
+[`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat) as `ShouldBeSingleLine`, which
+joins it instead. Both reports stand, as PER allows either form, and `phpcbf` ends on one line.
+
 `SlevomatCodingStandard.ControlStructures.DisallowTrailingMultiLineTernaryOperator` only reports a `?` at the end of a
 line, so it isn't used. No inherited sniff reports a ternary on two lines, a trailing `:`, or the wrong indent. See
 [When a Ternary Is Split](JudgementCalls.md#when-a-ternary-is-split).

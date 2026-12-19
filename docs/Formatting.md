@@ -554,6 +554,10 @@ Checks a method chain split over lines:
 - Each `->` or `?->` starts its line, as PER's example shows.
 - Each of those lines is indented once past the line the chain starts on.
 
+A split chain that fits on one line is also reported by
+[`Jumbo.Formatting.ExpressionFormat`](#jumboformattingexpressionformat) as `ShouldBeSingleLine`, which joins it instead.
+Both reports stand, as PER allows either form, and `phpcbf` ends on one line.
+
 A chain is one expression, so it ends at an operator, a comma, or an enclosing bracket. In `$a->isValid()` then `&& $b`
 then `->check()`, the first call is on one line, and isn't part of the chain that's split. The indent is measured from
 the line with the chain's object. When the chain is a ternary's branch, or follows a wrapped operator, that's a
