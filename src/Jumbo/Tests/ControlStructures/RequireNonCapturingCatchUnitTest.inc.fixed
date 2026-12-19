@@ -118,3 +118,12 @@ function readInDoWhile()
         }
     } while (!isset($e));
 }
+
+function evaluates($code)
+{
+    try {
+        run();
+    } catch (RuntimeException $e) {
+        eval($code);
+    }
+}

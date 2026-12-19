@@ -927,7 +927,7 @@ $label = match ($code) {
 Requires a `catch` with no variable where the variable isn't used, as PHP 8.0 allows.
 
 The Slevomat sniff only looks for the variable's name, so it dropped `$e` from a `catch` whose body includes a template
-that reads `$e`. The subclass skips a `catch` whose function or file has an `include` or `require`, a call to
+that reads `$e`. The subclass skips a `catch` whose function or file has an `include`, a `require`, `eval()`, a call to
 `compact()`, `get_defined_vars()`, or `extract()`, or a variable variable, as in `$$name`. It skips one in a loop that
 reads the variable anywhere too, as that may be the value the `catch` set on the pass before.
 

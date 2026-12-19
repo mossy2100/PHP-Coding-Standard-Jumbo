@@ -1567,8 +1567,9 @@ overridden.
   `protected(set)`, is checked.
 - **A private method whose body never uses `$this` becomes `static`,** and its `$this->name()` calls in the class
   become `self::name()`. It's left alone if it calls a method of the class that isn't static, or one the sniff can't
-  see, or uses `parent::`, a closure that isn't static, or `get_class()` with no argument. A method that calls one made
-  static qualifies on `phpcbf`'s next pass. A magic method is never made static, and a trait's methods aren't checked.
+  see, or uses `parent::`, a closure that isn't static, `get_class()` with no argument, or `include`, `require`, or
+  `eval()`, whose code can use `$this`. A method that calls one made static qualifies on `phpcbf`'s next pass. A magic
+  method is never made static, and a trait's methods aren't checked.
 - **`final` on a member of a final class** gets a warning, as it has no effect. That includes `final` in a trait alias.
   The `final` is removed.
 

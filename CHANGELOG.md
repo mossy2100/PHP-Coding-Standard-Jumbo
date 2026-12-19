@@ -1271,6 +1271,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **Fixes that broke code reading variables by name.** `Jumbo.Functions.RequireArrowFunction` no longer converts a
+  closure whose expression calls `compact()`, `extract()`, `get_defined_vars()`, `eval()`, `include`, or `require`,
+  which an arrow function can't see the `use` variables through. `Jumbo.NamingConventions.ValidVariableName` no longer
+  renames a variable in a function that calls `\compact()`, `\extract()`, or `\get_defined_vars()` fully qualified.
+  `Jumbo.Classes.MemberModifiers` no longer makes a private method static when it has an `include`, a `require`, or
+  `eval()`, whose code can use `$this`.
 - **`?->` fixes that changed what code does.** `Jumbo.ControlStructures.RequireNullSafeObjectOperator` fixed
   `$a !== null ? $a->name : 'none'` to `$a?->name ?? 'none'`, which gives `'none'` where `$a->name` is `null`, and
   `$c->find() !== null ? $c->find()->id : null` to `$c->find()?->id`, which calls `find()` once, not twice. It now

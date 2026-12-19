@@ -227,3 +227,17 @@ $ad = $flag ? function ($x) {} : function ($x) {};
 
 // Valid: an empty closure in a constant expression.
 const NOOP = static function () {};
+
+// Valid: an expression that reads variables by name, which an arrow function doesn't capture.
+$ae = static function () use ($a): array {
+    return compact('a');
+};
+$af = static function () use ($a): array {
+    return \get_defined_vars();
+};
+$ag = static function () use ($a): mixed {
+    return eval('return $a;');
+};
+$ah = static function () use ($a): mixed {
+    return include __DIR__ . '/a.php';
+};

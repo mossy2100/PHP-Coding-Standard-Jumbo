@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\Classes;
 
 use Jumbo\Helpers\FunctionCallHelper;
+use Jumbo\Helpers\VariableScopeHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -23,8 +24,9 @@ use SlevomatCodingStandard\Helpers\UseStatementHelper;
  * - StaticPrivateMethod: a private method whose body never uses `$this` is made static, and its `$this->name()` calls
  *   in the class become `self::name()`. From php-cs-fixer's `static_private_method`. The method is left alone if it
  *   calls a method of the class that isn't static, or one the sniff can't see, uses `parent::`, a closure that isn't
- *   static, or `get_class()` with no argument. A method that calls another that's made static qualifies on the next
- *   phpcbf pass. A magic method is never made static, and a trait's methods aren't checked.
+ *   static, `get_class()` with no argument, or `include`, `require`, or `eval()`, whose code can use `$this`. A method
+ *   that calls another that's made static qualifies on the next phpcbf pass. A magic method is never made static, and a
+ *   trait's methods aren't checked.
  * - UnnecessaryFinal: a warning for `final` on a method, constant or property of a final class, or in its trait
  *   aliases, where it has no effect, as nothing can extend the class. The fix removes it. A trait alias that's only
  *   `as final;` is reported but not fixed, as `as` needs something after it. It replaces
@@ -201,7 +203,7 @@ class MemberModifiersSniff implements Sniff
                 && ($previous === false || $tokens[$previous]['code'] !== T_STATIC);
             if (
                 $code === T_PARENT || $isBoundClosure || ($code === T_VARIABLE && $content === '$this')
-                || ($isString && str_contains($content, '$this'))
+                || VariableScopeHelper::runsCode($phpcsFile, $i) || ($isString && str_contains($content, '$this'))
                 || (FunctionCallHelper::globalFunctionName($phpcsFile, $i) === 'get_class'
                     && FunctionCallHelper::arguments($phpcsFile, $i) === [])
             ) {

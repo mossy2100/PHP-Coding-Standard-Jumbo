@@ -165,3 +165,17 @@ class Ten
 {
     final public function k(): void {}
 }
+
+// Not static: a private method that runs code which can use $this.
+class Eleven
+{
+    private function render(string $file): void
+    {
+        include $file;
+    }
+
+    private function run(string $code): void
+    {
+        eval($code);
+    }
+}

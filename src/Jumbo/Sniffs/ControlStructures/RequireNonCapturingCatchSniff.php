@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\ControlStructures;
 
+use Jumbo\Helpers\VariableScopeHelper;
 use PHP_CodeSniffer\Files\File;
 use SlevomatCodingStandard\Helpers\ScopeHelper;
 use SlevomatCodingStandard\Helpers\TokenHelper as SlevomatTokenHelper;
@@ -17,7 +18,7 @@ use SlevomatCodingStandard\Sniffs\Exceptions\RequireNonCapturingCatchSniff as Sl
  * The parent only looks for the variable's name, in the `catch`, a `finally`, and the code after the `try`. So it
  * dropped `$e` from a `catch` whose body includes a template that reads `$e`. This sniff skips a `catch` whose function
  * or file has, in the same scope:
- * - An `include` or `require`, as the included file can read any variable.
+ * - An `include`, a `require`, or `eval()`, as the code it runs can read any variable.
  * - A call to `compact()`, `get_defined_vars()`, or `extract()`, which read or write variables by name.
  * - A variable variable, as in `$$name` or `${'e'}`.
  *
@@ -26,20 +27,6 @@ use SlevomatCodingStandard\Sniffs\Exceptions\RequireNonCapturingCatchSniff as Sl
  */
 class RequireNonCapturingCatchSniff extends SlevomatSniff
 {
-    /**
-     * Functions that read or write variables by name.
-     *
-     * @var list<string>
-     */
-    private const array BY_NAME_FUNCTIONS = ['compact', 'get_defined_vars', 'extract'];
-
-    /**
-     * Tokens that include another file.
-     *
-     * @var list<int|string>
-     */
-    private const array INCLUDE_TOKENS = [T_INCLUDE, T_INCLUDE_ONCE, T_REQUIRE, T_REQUIRE_ONCE];
-
     /**
      * Loop keywords.
      *
@@ -70,8 +57,8 @@ class RequireNonCapturingCatchSniff extends SlevomatSniff
     }
 
     /**
-     * Check whether the function or file around a `catch` has, in the same scope, an `include`, a call that reads or
-     * writes variables by name, or a variable variable.
+     * Check whether the function or file around a `catch` has, in the same scope, code that can reach a variable by its
+     * name: an `include` or `eval()`, a call that reads or writes variables by name, or a variable variable.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $catchPointer The position of the `catch` keyword.
@@ -79,15 +66,12 @@ class RequireNonCapturingCatchSniff extends SlevomatSniff
      */
     private static function hasIndirectAccess(File $phpcsFile, int $catchPointer): bool
     {
-        $tokens = $phpcsFile->getTokens();
         [$start, $end] = self::findScope($phpcsFile, $catchPointer);
         for ($i = $start + 1; $i < $end; $i++) {
-            $code = $tokens[$i]['code'];
-            $isByNameCall = in_array($code, [T_STRING, T_NAME_FULLY_QUALIFIED], true)
-                && in_array(strtolower(ltrim($tokens[$i]['content'], '\\')), self::BY_NAME_FUNCTIONS, true)
-                && self::isFunctionCall($phpcsFile, $i);
-            $isIndirect = in_array($code, self::INCLUDE_TOKENS, true) || $code === T_DOLLAR || $isByNameCall;
-            if ($isIndirect && ScopeHelper::isInSameScope($phpcsFile, $catchPointer, $i)) {
+            if (
+                VariableScopeHelper::readsByName($phpcsFile, $i)
+                && ScopeHelper::isInSameScope($phpcsFile, $catchPointer, $i)
+            ) {
                 return true;
             }
         }
@@ -146,24 +130,6 @@ class RequireNonCapturingCatchSniff extends SlevomatSniff
         }
 
         return [-1, $phpcsFile->numTokens];
-    }
-
-    /**
-     * Check whether a name is called as a function, not as a method, or declared.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the name.
-     * @return bool True if it is.
-     */
-    private static function isFunctionCall(File $phpcsFile, int $stackPtr): bool
-    {
-        $tokens = $phpcsFile->getTokens();
-        $next = SlevomatTokenHelper::findNextEffective($phpcsFile, $stackPtr + 1);
-        $before = SlevomatTokenHelper::findPreviousEffective($phpcsFile, $stackPtr - 1);
-        $notCalls = [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON, T_FUNCTION, T_NEW];
-
-        return $next !== null && $tokens[$next]['code'] === T_OPEN_PARENTHESIS
-            && ($before === null || !in_array($tokens[$before]['code'], $notCalls, true));
     }
 
     /**

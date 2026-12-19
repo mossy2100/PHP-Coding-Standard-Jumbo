@@ -503,7 +503,7 @@ the variable in strings, heredocs, and `@var` tags. It's done only when:
 - It isn't a parameter, as a caller may pass it by name, nor a closure's `use` variable, a property, a global, or a
   `static` variable, and it isn't at file scope, where other files can see it.
 - The function doesn't use `compact()`, `extract()`, `get_defined_vars()`, `eval()`, a variable variable, `include`, or
-  `require`, any of which can reach a variable by its name.
+  `require`, any of which can reach a variable by its name. A call counts however it's written, as in `\compact()`.
 - No closure, arrow function, function, or class inside the function uses the name.
 - The new name isn't already used in the function.
 

@@ -144,3 +144,26 @@ class Hooks
     {
     }
 }
+
+// Not renamed: a function that reaches a variable by name, however the call is written.
+function fullyQualified(): array
+{
+    $page_title = 'Home';
+
+    return \compact('page_title');
+}
+
+function fullyQualifiedExtract(array $data): string
+{
+    $page_title = 'Home';
+    \extract($data);
+
+    return $page_title;
+}
+
+function fullyQualifiedDefinedVars(): array
+{
+    $page_title = 'Home';
+
+    return \get_defined_vars();
+}

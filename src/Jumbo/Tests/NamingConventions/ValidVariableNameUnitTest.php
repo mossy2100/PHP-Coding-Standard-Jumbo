@@ -60,6 +60,11 @@ class ValidVariableNameUnitTest extends AbstractSniffTestCase
             138 => 2,
             139 => 1,
             143 => 1,
+            // Not renamed: a function that calls \compact(), \extract(), or \get_defined_vars().
+            151 => 1,
+            158 => 1,
+            161 => 1,
+            166 => 1,
         ];
     }
 

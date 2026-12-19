@@ -6,6 +6,7 @@ namespace Jumbo\Sniffs\NamingConventions;
 
 use Jumbo\Helpers\NamingHelper;
 use Jumbo\Helpers\PropertyHookHelper;
+use Jumbo\Helpers\VariableScopeHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\AbstractVariableSniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -49,17 +50,6 @@ class ValidVariableNameSniff extends AbstractVariableSniff
     public const string CODE_NOT_CAMEL_CASE = 'NotCamelCase';
     public const string CODE_STRING_NOT_CAMEL_CASE = 'StringNotCamelCase';
     public const string CODE_UNDERSCORE = 'Underscore';
-
-    /**
-     * The functions that can reach a variable by its name.
-     */
-    private const array NAME_FUNCTIONS = ['compact', 'extract', 'get_defined_vars'];
-
-    /**
-     * The tokens that can reach a variable by its name, other than those functions.
-     */
-    private const array NAME_TOKENS = Tokens::INCLUDE_TOKENS
-        + [T_EVAL => T_EVAL, T_DOLLAR => T_DOLLAR, T_DOLLAR_OPEN_CURLY_BRACES => T_DOLLAR_OPEN_CURLY_BRACES];
 
     /**
      * The constructs with their own variables, inside a function.
@@ -250,9 +240,7 @@ class ValidVariableNameSniff extends AbstractVariableSniff
                 $nested[] = [$i, $end];
             }
 
-            $isNameCall
-                = $code === T_STRING && in_array(strtolower((string) $token['content']), self::NAME_FUNCTIONS, true);
-            if (isset(self::NAME_TOKENS[$code]) || $isNameCall) {
+            if (VariableScopeHelper::readsByName($phpcsFile, $i)) {
                 return null;
             }
 

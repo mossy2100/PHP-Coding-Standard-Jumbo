@@ -6,6 +6,7 @@ namespace Jumbo\Sniffs\Functions;
 
 use Jumbo\Helpers\AttributeHelper;
 use Jumbo\Helpers\EmptyBodyHelper;
+use Jumbo\Helpers\VariableScopeHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
 use PHPCSUtils\Utils\Scopes;
@@ -336,8 +337,9 @@ class RequireArrowFunctionSniff extends SlevomatSniff
     /**
      * Check whether every variable in a closure's `return` expression is one the closure has of its own: a parameter, a
      * `use` variable, `$this` or a superglobal. A closure nested in the expression has its own scope, so only its
-     * `use` variables count. A variable variable, or a nested arrow function, which captures from the scope around it,
-     * isn't checked, so it never counts as safe.
+     * `use` variables count. Code that reaches a variable by its name, such as `compact()`, `eval()`, `include`, or a
+     * variable variable, or a nested arrow function, which captures from the scope around it, isn't checked, so it
+     * never counts as safe.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $closurePointer The position of the `function` keyword.
@@ -359,7 +361,7 @@ class RequireArrowFunctionSniff extends SlevomatSniff
 
         for ($i = $start; $i < $end; $i++) {
             $code = $tokens[$i]['code'];
-            if (in_array($code, [T_DOLLAR, T_FN], true)) {
+            if ($code === T_FN || VariableScopeHelper::readsByName($phpcsFile, $i)) {
                 return false;
             }
 
