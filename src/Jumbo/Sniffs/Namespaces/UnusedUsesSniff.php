@@ -8,12 +8,14 @@ use Jumbo\Helpers\PropertyHookHelper;
 use Jumbo\Helpers\UnfixableMessageHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
+use PHPCSUtils\Utils\TextStrings;
+use PhpToken;
 use SlevomatCodingStandard\Helpers\UseStatementHelper;
 use SlevomatCodingStandard\Sniffs\Namespaces\UnusedUsesSniff as SlevomatSniff;
 
 /**
  * Reports unused use statements, skipping a file whose `function` or `const` keyword isn't in lower case, and one with
- * an import in a later PHP block, and counting a name in a `set` hook's parameter type as a use.
+ * an import in a later PHP block, and counting a name in a `set` hook's parameter type or in a string as a use.
  *
  * SlevomatCodingStandard.Namespaces.UnusedUses reads the type of a use statement with a case-sensitive check, so
  * `use Function Vendor\helper;` is treated as a class import. As no class named `helper` is used, the sniff reports the
@@ -34,6 +36,10 @@ use SlevomatCodingStandard\Sniffs\Namespaces\UnusedUsesSniff as SlevomatSniff;
  * there, as in `set(Stringable|string $value)`, for a constant, and reports its import as unused, and phpcbf deletes
  * it. This sniff ignores the parent's report on an import that a hook's parameter type names.
  *
+ * The parent also only looks for class names in a string, so an imported constant or function used only in a string's
+ * embedded expression, as in `"{$row[COLUMN_NAME]}"`, is reported as unused, and deleted. This sniff ignores the
+ * parent's report on an import whose short name is in such an expression.
+ *
  * Everything else is left to the parent. Each check can be removed once Slevomat fixes it.
  */
 class UnusedUsesSniff extends SlevomatSniff
@@ -51,17 +57,50 @@ class UnusedUsesSniff extends SlevomatSniff
         }
 
         $process = fn(File $file): null => parent::process($file, $openTagPointer);
-        UnfixableMessageHelper::processIgnoring($phpcsFile, $process, self::findHookTypeImports($phpcsFile));
+        UnfixableMessageHelper::processIgnoring($phpcsFile, $process, self::findUsedImports($phpcsFile));
     }
 
     /**
-     * Find the class imports named in a `set` hook's parameter type, as in `set(string|Stringable $value)`, which the
-     * parent doesn't see, as PHP_CodeSniffer reads the `|` there as an operator.
+     * Find the imports the parent doesn't see used: a class named in a `set` hook's parameter type, and a name used
+     * only inside a string's embedded expression.
      *
      * @param File $phpcsFile The file being scanned.
      * @return list<array{source: string, line: int}> The parent's code, and the line of each import, to ignore.
      */
-    private static function findHookTypeImports(File $phpcsFile): array
+    private static function findUsedImports(File $phpcsFile): array
+    {
+        $hookNames = self::findHookTypeNames($phpcsFile);
+        $stringNames = self::findStringNames($phpcsFile);
+        if ($hookNames === [] && $stringNames === []) {
+            return [];
+        }
+
+        $lowerStringNames = array_change_key_case($stringNames);
+        $tokens = $phpcsFile->getTokens();
+        $imports = [];
+        foreach (UseStatementHelper::getFileUseStatements($phpcsFile) as $useStatements) {
+            foreach ($useStatements as $useStatement) {
+                $name = $useStatement->getNameAsReferencedInFile();
+                $lower = strtolower($name);
+                $inString = $useStatement->isConstant() ? isset($stringNames[$name]) : isset($lowerStringNames[$lower]);
+                if ($inString || ($useStatement->isClass() && isset($hookNames[$lower]))) {
+                    $line = $tokens[$useStatement->getPointer()]['line'];
+                    $imports[] = ['source' => 'Jumbo.Namespaces.UnusedUses.' . self::CODE_UNUSED_USE, 'line' => $line];
+                }
+            }
+        }
+
+        return $imports;
+    }
+
+    /**
+     * Find the names in a `set` hook's parameter type, as in `set(string|Stringable $value)`, which the parent doesn't
+     * see, as PHP_CodeSniffer reads the `|` there as an operator.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @return array<string, true> Each name's first part, in lower case.
+     */
+    private static function findHookTypeNames(File $phpcsFile): array
     {
         if (PropertyHookHelper::findHookScopes($phpcsFile) === []) {
             return [];
@@ -76,17 +115,62 @@ class UnusedUsesSniff extends SlevomatSniff
             }
         }
 
-        $imports = [];
-        foreach (UseStatementHelper::getFileUseStatements($phpcsFile) as $useStatements) {
-            foreach ($useStatements as $useStatement) {
-                if ($useStatement->isClass() && isset($names[strtolower($useStatement->getNameAsReferencedInFile())])) {
-                    $line = $tokens[$useStatement->getPointer()]['line'];
-                    $imports[] = ['source' => 'Jumbo.Namespaces.UnusedUses.' . self::CODE_UNUSED_USE, 'line' => $line];
-                }
+        return $names;
+    }
+
+    /**
+     * Find the names in the expressions embedded in double-quoted strings and heredocs, as in `"{$row[COLUMN_NAME]}"`,
+     * where the parent only looks for class names. A name after `->`, `?->`, or `::` is a member, not an import.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @return array<string, true> Each name's first part, as written.
+     */
+    private static function findStringNames(File $phpcsFile): array
+    {
+        $tokens = $phpcsFile->getTokens();
+        $names = [];
+        for ($i = 0; $i < $phpcsFile->numTokens; $i++) {
+            if ($tokens[$i]['code'] !== T_DOUBLE_QUOTED_STRING && $tokens[$i]['code'] !== T_START_HEREDOC) {
+                continue;
             }
+
+            $text = TextStrings::getCompleteTextString($phpcsFile, $i);
+            foreach (TextStrings::getEmbeds($text) as $embed) {
+                $names += self::findNamesInCode($embed);
+            }
+
+            $i = TextStrings::getEndOfCompleteTextString($phpcsFile, $i);
         }
 
-        return $imports;
+        return $names;
+    }
+
+    /**
+     * Find the names in a piece of code that may refer to an import.
+     *
+     * @param string $code The code.
+     * @return array<string, true> Each name's first part, as written.
+     */
+    private static function findNamesInCode(string $code): array
+    {
+        $names = [];
+        $previous = null;
+        foreach (PhpToken::tokenize("<?php {$code}") as $token) {
+            if ($token->isIgnorable()) {
+                continue;
+            }
+
+            $kind = $token->getTokenName();
+            $isMember
+                = in_array($previous, ['T_OBJECT_OPERATOR', 'T_NULLSAFE_OBJECT_OPERATOR', 'T_DOUBLE_COLON'], true);
+            if (($kind === 'T_STRING' || $kind === 'T_NAME_QUALIFIED') && !$isMember) {
+                $names[explode('\\', $token->text)[0]] = true;
+            }
+
+            $previous = $kind;
+        }
+
+        return $names;
     }
 
     /**

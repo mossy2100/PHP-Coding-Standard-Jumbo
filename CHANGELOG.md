@@ -1271,6 +1271,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **An import used only in a string was deleted.** `Jumbo.Namespaces.UnusedUses` reported
+  `use const Vendor\Database\COLUMN_NAME;` as unused where the file uses it only in `"{$row[COLUMN_NAME]}"`, and
+  phpcbf deleted it. A name in a double-quoted string's or a heredoc's embedded expression now counts as a use.
 - **`@covers Vendor\Calculator` became a class in the test's namespace.** `Jumbo.PhpUnit.TestClass` copied a class
   name from an annotation as written, so in `namespace Vendor\Tests;` the attribute covered
   `Vendor\Tests\Vendor\Calculator`. A class name from `@covers`, `@uses`, `@coversDefaultClass`, `@dataProvider`,

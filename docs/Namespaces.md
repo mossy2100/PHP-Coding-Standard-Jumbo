@@ -467,6 +467,10 @@ a `|` there, as in `set(Stringable|string $value)`, for a constant, and reports 
 deleted it, and the name meant a class in the current namespace. This subclass counts a name in a hook's parameter type
 as a use.
 
+The Slevomat sniff also only looks for class names in a string, so it reports an imported constant or function used
+only in a string's embedded expression, as in `"{$row[COLUMN_NAME]}"`, and phpcbf deleted it. This subclass counts a
+name in such an expression as a use.
+
 **Good:**
 
 ```php
