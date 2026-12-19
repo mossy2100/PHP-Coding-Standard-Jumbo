@@ -948,6 +948,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **A string whose only problem is its length is now a warning,** as `Jumbo.Formatting.ExpressionFormat.TooLong`, not an
+  error. PER Coding Style 3.1 says "There MUST NOT be a hard limit on line length". Still auto-fixable.
 - **`Jumbo.PHP.LowerCaseKeyword` checks two more keywords (breaking):** `__HALT_COMPILER()`, and the `namespace` that
   starts a name, as in `NAMESPACE\helper()`. Auto-fixable.
 - **An empty loop passes.** Jumbo excludes `Generic.CodeAnalysis.EmptyStatement`'s `DetectedWhile`, `DetectedDo`,

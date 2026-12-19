@@ -519,12 +519,12 @@ $labels = [
 
 **Codes:**
 
-- `TooLong`: an expression written on one line that's too long.
+- `TooLong`: an expression written on one line that's too long. Always a warning, as the line length is soft.
 - `ShouldBeSingleLine`: a split expression that fits on one line. Only with `strict`.
 - `IncorrectSplit`: a longer expression not laid out as above. Only with `strict`.
 - `IncorrectStringFormat`: a string expression not written or laid out as above. Only with `reflowStringExpressions`.
 - `UseHeredoc`: a string with two or more line breaks that doesn't fit, not written as a heredoc. Only with
-  `reflowStringExpressions`.
+  `reflowStringExpressions`. One whose only problem is its length is reported as `TooLong`.
 
 **Settings:**
 

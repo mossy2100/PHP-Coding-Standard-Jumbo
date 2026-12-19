@@ -127,7 +127,7 @@ class ExpressionFormatSniff implements Sniff
      * The string expressions in the current expression that start a line of their own and don't fit on it, which are
      * laid out as strings, with the code each should be, by the position of each one's first token.
      *
-     * @var array<int, array{ExpressionNode, string}>
+     * @var array<int, array{ExpressionNode, string, string}>
      */
     private array $delegated = [];
 
@@ -286,8 +286,8 @@ class ExpressionFormatSniff implements Sniff
 
         if ($this->reflowStringExpressions) {
             $this->processNestedStrings($phpcsFile, $root);
-            foreach ($this->delegated as [$node, $code]) {
-                $this->reportString($phpcsFile, $node->start, $node->end, $code);
+            foreach ($this->delegated as [$node, $code, $flat]) {
+                $this->reportString($phpcsFile, $node->start, $node->end, $code, $flat);
             }
         }
 
@@ -551,6 +551,7 @@ class ExpressionFormatSniff implements Sniff
                     $root->start,
                     $root->end,
                     $this->layoutString($phpcsFile, $helper, $root->start, $root->end),
+                    $helper->flat(),
                 );
                 return true;
             }
@@ -702,7 +703,8 @@ class ExpressionFormatSniff implements Sniff
         }
 
         if (self::isStringLaidOut($phpcsFile, $start, $end, $before, $after)) {
-            $this->reportString($phpcsFile, $start, $end, $this->layoutString($phpcsFile, $helper, $start, $end));
+            $code = $this->layoutString($phpcsFile, $helper, $start, $end);
+            $this->reportString($phpcsFile, $start, $end, $code, $helper->flat());
         } elseif ($start !== $stackPtr) {
             $this->rewriteNestedString(
                 $phpcsFile,
@@ -773,10 +775,13 @@ class ExpressionFormatSniff implements Sniff
      * @param int $start The position of its first token.
      * @param int $end The position of its last token.
      * @param string $code The code it should be.
+     * @param ?string $flat The code it would be if it fitted on one line. One already written that way is only too
+     * long.
      */
-    private function reportString(File $phpcsFile, int $start, int $end, string $code): void
+    private function reportString(File $phpcsFile, int $start, int $end, string $code, ?string $flat = null): void
     {
-        if ($phpcsFile->getTokensAsString($start, $end - $start + 1) === $code) {
+        $current = $phpcsFile->getTokensAsString($start, $end - $start + 1);
+        if ($current === $code) {
             return;
         }
 
@@ -792,7 +797,11 @@ class ExpressionFormatSniff implements Sniff
                 . 'heredoc or nowdoc.'
             : 'A string expression must be written as the fewest strings it can be, with variables interpolated, and '
                 . 'split only where it doesn\'t fit within %s characters.';
-        $errorCode = $isHeredoc ? self::CODE_USE_HEREDOC : self::CODE_INCORRECT_STRING_FORMAT;
+        $errorCode = match (true) {
+            $current === $flat => self::CODE_TOO_LONG,
+            $isHeredoc => self::CODE_USE_HEREDOC,
+            default => self::CODE_INCORRECT_STRING_FORMAT,
+        };
         if (!$phpcsFile->addFixableWarning($error, $start, $errorCode, [$this->maxLineLength])) {
             return;
         }
@@ -1232,7 +1241,7 @@ class ExpressionFormatSniff implements Sniff
         $valueColumn = $keyEnd + $arrowLength + 2;
         if (!$isKeySplit && ($valueColumn + $valueLength + $trailing) <= $this->maxLineLength) {
             if ($string !== null) {
-                $this->delegated[$value->start] = [$value, $string->flat()];
+                $this->delegated[$value->start] = [$value, $string->flat(), $string->flat()];
             }
 
             return $valueColumn + $valueLength;
@@ -1244,7 +1253,7 @@ class ExpressionFormatSniff implements Sniff
             $breaks[$arrow] = $indent;
             if (($ownLineColumn + $valueLength + $trailing) <= $this->maxLineLength) {
                 if ($string !== null) {
-                    $this->delegated[$value->start] = [$value, $string->flat()];
+                    $this->delegated[$value->start] = [$value, $string->flat(), $string->flat()];
                 }
 
                 return $ownLineColumn + $valueLength;
@@ -1475,7 +1484,7 @@ class ExpressionFormatSniff implements Sniff
         }
 
         $code = $helper->layout($column, $indent, $trailing, $this->maxLineLength);
-        $this->delegated[$node->start] = [$node, str_replace("\n", $phpcsFile->eolChar, $code)];
+        $this->delegated[$node->start] = [$node, str_replace("\n", $phpcsFile->eolChar, $code), $helper->flat()];
         $lastNewline = strrpos($code, "\n");
 
         return $lastNewline === false ? $column + mb_strlen($code) : mb_strlen(substr($code, $lastNewline + 1));

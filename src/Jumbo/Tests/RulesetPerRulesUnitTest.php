@@ -917,5 +917,31 @@ class RulesetPerRulesUnitTest extends TestCase
         }
     }
 
+    /**
+     * Test that a string whose only problem is its length gets warnings, not an error, as PER Coding Style 3.1, section
+     * 2.3, says there "MUST NOT be a hard limit on line length". One written in the wrong form gets an error.
+     */
+    public function testLongStringIsAWarning(): void
+    {
+        $words = trim(str_repeat('word ', 30));
+        $lines = str_repeat('line\\n', 25);
+        $reports = $this->collectReports(
+            'Jumbo',
+            [
+                'too long' => "<?php\n\ndeclare(strict_types=1);\n\n\$message = '{$words}';\n",
+                'too long, with line breaks' => "<?php\n\ndeclare(strict_types=1);\n\n\$message = \"{$lines}\";\n",
+                'two strings' => "<?php\n\ndeclare(strict_types=1);\n\n\$message = 'word ' . '{$words}';\n",
+            ],
+        );
+
+        $warnings = ['warning Jumbo.Files.LineLength.MaxExceeded', 'warning Jumbo.Formatting.ExpressionFormat.TooLong'];
+        foreach (['too long', 'too long, with line breaks'] as $name) {
+            sort($reports[$name]);
+            $this->assertSame($warnings, $reports[$name], $name);
+        }
+
+        $this->assertContains('error Jumbo.Formatting.ExpressionFormat.IncorrectStringFormat', $reports['two strings']);
+    }
+
     #endregion
 }
