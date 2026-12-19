@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\PhpUnit;
 
+use Jumbo\Helpers\DocBlockHelper;
 use Jumbo\Helpers\PhpUnitHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
@@ -271,7 +272,7 @@ class TestClassSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $closer = $tokens[$opener]['comment_closer'];
         $tags = [];
-        $tagPointers = $tokens[$opener]['comment_tags'];
+        $tagPointers = DocBlockHelper::findTags($phpcsFile, $opener);
         foreach ($tagPointers as $index => $tag) {
             $end = $tagPointers[$index + 1] ?? $closer;
             $lines = [];

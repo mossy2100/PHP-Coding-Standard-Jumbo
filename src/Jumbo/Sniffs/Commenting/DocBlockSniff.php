@@ -28,7 +28,8 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  *   tool, or the declaration has a docblock. One with `*\/` in it isn't fixed.
  * - A declaration has one docblock. A second is merged into the first. The file docblock is exempt.
  * - Exactly one blank line comes between the summary or description and the tags, except before an `@see` or `@link`
- *   straight after the description, which Jumbo.Commenting.PhpDocTags makes inline.
+ *   straight after the description, which Jumbo.Commenting.PhpDocTags makes inline. No more than one comes between two
+ *   tags. A line that starts with `@` in a fenced code block isn't a tag.
  * - A declaration's docblock, and the file docblock, have a summary, unless they inherit one with `@inheritDoc`. It
  *   doesn't start with a lower-case letter, ends with a full stop, and is followed by a blank line or the end of the
  *   docblock, with no inline tag. A summary isn't fixed, as one that breaks this was often never written.
@@ -58,6 +59,7 @@ class DocBlockSniff implements Sniff
     public const string CODE_COMMENT_BEFORE_DECLARATION = 'CommentBeforeDeclaration';
     public const string CODE_MULTIPLE = 'Multiple';
     public const string CODE_SPACING_BEFORE_TAGS = 'SpacingBeforeTags';
+    public const string CODE_SPACING_BETWEEN_TAGS = 'SpacingBetweenTags';
     public const string CODE_MISSING_SUMMARY = 'MissingSummary';
     public const string CODE_SUMMARY_FORMAT = 'SummaryFormat';
     public const string CODE_VAR_BEFORE_SUMMARY = 'VarBeforeSummary';
@@ -391,10 +393,8 @@ class DocBlockSniff implements Sniff
     private static function isTextOnlyInBody(File $phpcsFile, int $opener, int $closer): bool
     {
         $tokens = $phpcsFile->getTokens();
-        foreach (array_slice($tokens[$opener]['comment_tags'], 0) as $tag) {
-            if (preg_match('/^@[A-Za-z]/', $tokens[$tag]['content']) === 1) {
-                return false;
-            }
+        if (DocBlockHelper::findTags($phpcsFile, $opener) !== []) {
+            return false;
         }
 
         $isInBody = false;
@@ -655,7 +655,7 @@ class DocBlockSniff implements Sniff
     private function checkSummary(File $phpcsFile, int $opener, int $closer, string $kind): void
     {
         $tokens = $phpcsFile->getTokens();
-        foreach ($tokens[$opener]['comment_tags'] as $tag) {
+        foreach (DocBlockHelper::findTags($phpcsFile, $opener) as $tag) {
             if (strtolower($tokens[$tag]['content']) === '@inheritdoc') {
                 return;
             }
@@ -819,10 +819,8 @@ class DocBlockSniff implements Sniff
     private function checkSpacingBeforeTags(File $phpcsFile, int $opener, int $closer): void
     {
         $tokens = $phpcsFile->getTokens();
-        $tags = array_values(array_filter(
-            $tokens[$opener]['comment_tags'],
-            static fn(int $tag): bool => preg_match('/^@[A-Za-z]/', $tokens[$tag]['content']) === 1,
-        ));
+        $tags = DocBlockHelper::findTags($phpcsFile, $opener);
+        $this->checkSpacingBetweenTags($phpcsFile, $opener, $closer, $tags);
         $firstTag = $tags[0] ?? null;
         $lastText = $firstTag === null
             ? false
@@ -848,6 +846,36 @@ class DocBlockSniff implements Sniff
         array_splice($content, $textIndex + 1, $tagIndex - $textIndex - 1, ['']);
         $indent = str_repeat(' ', $tokens[$opener]['column'] - 1);
         self::replaceDocBlock($phpcsFile, $opener, $closer, self::buildDocBlock($indent, $content));
+    }
+
+    /**
+     * Report more than one blank line between two tags, and fix it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @param int $closer The position of its `*\/`.
+     * @param list<int> $tags The positions of the docblock's tags.
+     */
+    private function checkSpacingBetweenTags(File $phpcsFile, int $opener, int $closer, array $tags): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $openerLine = $tokens[$opener]['line'];
+        foreach (array_slice($tags, 1) as $tag) {
+            $before = $phpcsFile->findPrevious([T_DOC_COMMENT_WHITESPACE, T_DOC_COMMENT_STAR], $tag - 1, $opener, true);
+            $blankLines = $before === false ? 0 : ($tokens[$tag]['line'] - $tokens[$before]['line'] - 1);
+            $error = 'No more than one blank line may come between two tags; found %s';
+            if (
+                $before === false || $blankLines < 2
+                || !$this->report($phpcsFile, $tag, $error, self::CODE_SPACING_BETWEEN_TAGS, [$blankLines])
+            ) {
+                continue;
+            }
+
+            $content = self::readContent($phpcsFile, $opener, $closer);
+            array_splice($content, $tokens[$before]['line'] - $openerLine, $blankLines, ['']);
+            $indent = str_repeat(' ', $tokens[$opener]['column'] - 1);
+            self::replaceDocBlock($phpcsFile, $opener, $closer, self::buildDocBlock($indent, $content));
+        }
     }
 
     #endregion
@@ -1015,14 +1043,7 @@ class DocBlockSniff implements Sniff
      */
     private static function splitContent(array $content): array
     {
-        $firstTag = count($content);
-        foreach ($content as $index => $line) {
-            if (preg_match('/^@[A-Za-z]/', $line) === 1) {
-                $firstTag = $index;
-                break;
-            }
-        }
-
+        $firstTag = CodeBlockHelper::findFirstTag($content) ?? count($content);
         $text = array_slice($content, 0, $firstTag);
         while ($text !== [] && trim(end($text)) === '') {
             array_pop($text);

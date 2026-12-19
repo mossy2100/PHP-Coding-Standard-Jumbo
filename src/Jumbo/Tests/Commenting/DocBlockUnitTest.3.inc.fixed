@@ -104,3 +104,41 @@ function unindentedExample(): void {}
  * @param int $a The value.
  */
 function exampleInDescription(int $a): void {}
+
+/**
+ * Renders a list, whose example has lines that start like a tag.
+ *
+ * ```blade
+ * <ul>
+ * @foreach ($items as $item)
+ *
+ *
+ * @endforeach
+ * <code>
+ * </code>
+ * @example
+ * $a = 1;
+ * </ul>
+ * ```
+ */
+function fencedTags(): void {}
+
+/**
+ * Deletes a file.
+ *
+ * ```php
+ * @unlink($path);
+ * ```
+ *
+ * It may not exist.
+ */
+function fencedInMerged(string $path): void {}
+
+/**
+ * Has too many blank lines between its tags.
+ *
+ * @see a
+ *
+ * @see b
+ */
+function tagsFarApart(): void {}

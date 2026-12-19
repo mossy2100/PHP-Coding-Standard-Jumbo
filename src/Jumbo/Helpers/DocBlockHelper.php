@@ -254,6 +254,46 @@ class DocBlockHelper
     }
 
     /**
+     * Find a docblock's tags: each line that starts with `@` and a letter, apart from one in a fenced code block.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @return list<int> The positions of the tags.
+     */
+    public static function findTags(File $phpcsFile, int $opener): array
+    {
+        $tokens = $phpcsFile->getTokens();
+        $tags = $tokens[$opener]['comment_tags'];
+        $fencedLines = $tags === [] ? [] : self::findFencedLines($phpcsFile, $opener);
+
+        return array_values(array_filter(
+            $tags,
+            static fn(int $tag): bool => !isset($fencedLines[$tokens[$tag]['line']])
+                && preg_match('/^@[A-Za-z]/', $tokens[$tag]['content']) === 1,
+        ));
+    }
+
+    /**
+     * Find the lines of a docblock in a fenced code block, with its fences.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @return array<int, true> The line numbers.
+     */
+    public static function findFencedLines(File $phpcsFile, int $opener): array
+    {
+        $tokens = $phpcsFile->getTokens();
+        $lines = [];
+        for ($i = $opener; $i < $tokens[$opener]['comment_closer']; $i++) {
+            if (in_array($tokens[$i]['code'], [T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], true)) {
+                $lines[$tokens[$i]['line']] ??= $tokens[$i]['content'];
+            }
+        }
+
+        return CodeBlockHelper::findFencedLines($lines);
+    }
+
+    /**
      * Find the lines of a docblock inside a `{ ... }` block, such as WordPress's hash notation for an array's keys.
      *
      * @param File $phpcsFile The file being scanned.

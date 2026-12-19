@@ -6,6 +6,7 @@ namespace Jumbo\Sniffs\TypeHints;
 
 use DomainException;
 use Jumbo\Helpers\CompoundTypeHelper;
+use Jumbo\Helpers\DocBlockHelper;
 use Jumbo\Helpers\DocTypeHelper;
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\LayoutHelper;
@@ -844,7 +845,7 @@ class CompoundTypeSniff implements Sniff
         $this->joined = [];
         $this->docColumn = (int) $phpcsFile->getTokens()[$opener]['column'];
         $fix = false;
-        foreach (AnnotationHelper::getAnnotations($phpcsFile, $opener) as $annotation) {
+        foreach (DocTypeHelper::findAnnotations($phpcsFile, $opener) as $annotation) {
             if ($annotation->isInvalid()) {
                 continue;
             }
@@ -1006,7 +1007,7 @@ class CompoundTypeSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $fix = false;
         $this->brokenTags = [];
-        foreach ($tokens[$opener]['comment_tags'] as $tag) {
+        foreach (DocBlockHelper::findTags($phpcsFile, $opener) as $tag) {
             $name
                 = strtolower((string) preg_replace('/^@(?:phpstan-|psalm-)?/', '', (string) $tokens[$tag]['content']));
             $string = $tag + 2;

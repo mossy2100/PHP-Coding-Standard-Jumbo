@@ -105,3 +105,14 @@ function writeLog(string $line): void
     $logger = new Logger();
     $logger->write($line);
 }
+
+/**
+ * Prints the total, which the page reads with this code.
+ *
+ * ```js
+ * /**
+ * @type {number}
+ * @returns {string} See {@ link foo}.
+ * ```
+ */
+function printTotal(): void {}

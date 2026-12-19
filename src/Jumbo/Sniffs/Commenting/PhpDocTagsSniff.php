@@ -245,11 +245,13 @@ class PhpDocTagsSniff implements Sniff
             return;
         }
 
-        $braceLines = DocBlockHelper::findBraceLines($phpcsFile, $stackPtr, $closer);
+        $fencedLines = DocBlockHelper::findFencedLines($phpcsFile, $stackPtr);
+        $braceLines = DocBlockHelper::findBraceLines($phpcsFile, $stackPtr, $closer) + $fencedLines;
         $first = null;
         $last = null;
         for ($i = $stackPtr + 1; $i < $closer; $i++) {
-            if ($tokens[$i]['code'] !== T_DOC_COMMENT_TAG && $tokens[$i]['code'] !== T_DOC_COMMENT_STRING) {
+            $isText = in_array($tokens[$i]['code'], [T_DOC_COMMENT_TAG, T_DOC_COMMENT_STRING], true);
+            if (!$isText || isset($fencedLines[$tokens[$i]['line']])) {
                 continue;
             }
 
@@ -275,7 +277,7 @@ class PhpDocTagsSniff implements Sniff
         }
 
         self::processVarTags($phpcsFile, $stackPtr, $braceLines);
-        foreach ($tokens[$stackPtr]['comment_tags'] as $tag) {
+        foreach (DocBlockHelper::findTags($phpcsFile, $stackPtr) as $tag) {
             if (isset($braceLines[$tokens[$tag]['line']])) {
                 continue;
             }
@@ -322,7 +324,7 @@ class PhpDocTagsSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         [$nativeType, $isDeclaration] = DocBlockHelper::findVarTarget($phpcsFile, $opener);
-        foreach ($tokens[$opener]['comment_tags'] as $tag) {
+        foreach (DocBlockHelper::findTags($phpcsFile, $opener) as $tag) {
             if (isset($braceLines[$tokens[$tag]['line']])) {
                 continue;
             }
@@ -531,7 +533,7 @@ class PhpDocTagsSniff implements Sniff
 
         $tokens = $phpcsFile->getTokens();
         $firstTags = [];
-        foreach ($tokens[$opener]['comment_tags'] as $tag) {
+        foreach (DocBlockHelper::findTags($phpcsFile, $opener) as $tag) {
             $name = self::mainName($tokens[$tag]['content'], false);
             $unprefixed = self::mainName($tokens[$tag]['content']);
             $isOtherParamTag = $name !== 'param' && in_array($unprefixed, DocBlockHelper::PARAM_TAGS, true);
@@ -1103,11 +1105,7 @@ class PhpDocTagsSniff implements Sniff
     private static function checkInheritDocInTags(File $phpcsFile, int $opener, int $closer): void
     {
         $tokens = $phpcsFile->getTokens();
-        $tags = array_filter(
-            $tokens[$opener]['comment_tags'],
-            static fn(int $tag): bool => preg_match('/^@[A-Za-z]/', $tokens[$tag]['content']) === 1,
-        );
-        $firstTag = $tags === [] ? null : min($tags);
+        $firstTag = DocBlockHelper::findTags($phpcsFile, $opener)[0] ?? null;
         if ($firstTag === null) {
             return;
         }
@@ -1264,7 +1262,7 @@ class PhpDocTagsSniff implements Sniff
     private static function checkDeprecated(File $phpcsFile, int $opener, int $closer): void
     {
         $tokens = $phpcsFile->getTokens();
-        foreach ($tokens[$opener]['comment_tags'] as $tag) {
+        foreach (DocBlockHelper::findTags($phpcsFile, $opener) as $tag) {
             if (self::mainName($tokens[$tag]['content']) === 'deprecated') {
                 return;
             }
@@ -1293,7 +1291,7 @@ class PhpDocTagsSniff implements Sniff
             }
         }
 
-        $tags = $tokens[$opener]['comment_tags'];
+        $tags = DocBlockHelper::findTags($phpcsFile, $opener);
         $lastTag = $tags === [] ? null : $tags[array_key_last($tags)];
         $isBlankNeeded
             = $lastTag === null || in_array(self::mainName($tokens[$lastTag]['content']), self::BLOCK_TAGS, true);
@@ -1402,7 +1400,7 @@ class PhpDocTagsSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $classPtr = SeeTagHelper::findClass($phpcsFile, $opener);
-        foreach ($tokens[$opener]['comment_tags'] as $tag) {
+        foreach (DocBlockHelper::findTags($phpcsFile, $opener) as $tag) {
             $name = $tokens[$tag]['content'];
             $stringPtr = $tag + 2;
             $hasValue = ($tokens[$stringPtr]['code'] ?? null) === T_DOC_COMMENT_STRING
@@ -1540,10 +1538,7 @@ class PhpDocTagsSniff implements Sniff
     private static function checkSeeAfterDescription(File $phpcsFile, int $opener): void
     {
         $tokens = $phpcsFile->getTokens();
-        $tags = array_values(array_filter(
-            $tokens[$opener]['comment_tags'],
-            static fn(int $tag): bool => preg_match('/^@[A-Za-z]/', $tokens[$tag]['content']) === 1,
-        ));
+        $tags = DocBlockHelper::findTags($phpcsFile, $opener);
         $first = $tags[0] ?? null;
         $before = $first === null
             ? false

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\TypeHints;
 
+use Jumbo\Helpers\DocTypeHelper;
 use Jumbo\Helpers\OverrideHelper;
 use Jumbo\Sniffs\PHP\CanonicalTypesSniff;
 use PHP_CodeSniffer\Files\File;
@@ -12,7 +13,6 @@ use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\NullableTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use PHPStan\PhpDocParser\Ast\Type\UnionTypeNode;
-use SlevomatCodingStandard\Helpers\AnnotationHelper;
 use SlevomatCodingStandard\Helpers\AnnotationTypeHelper;
 use SlevomatCodingStandard\Helpers\ClassHelper;
 use SlevomatCodingStandard\Helpers\DocCommentHelper;
@@ -126,7 +126,7 @@ class PropertyTypeHintSniff extends SlevomatSniff
             && PropertyHelper::isProperty($phpcsFile, $property)
             && PropertyHelper::findTypeHint($phpcsFile, $property) === null;
         $docComment = $isUntyped ? DocCommentHelper::findDocCommentOpenPointer($phpcsFile, (int) $property) : null;
-        $annotations = $docComment === null ? [] : AnnotationHelper::getAnnotations($phpcsFile, $docComment, '@var');
+        $annotations = $docComment === null ? [] : DocTypeHelper::findAnnotations($phpcsFile, $docComment, '@var');
         $annotation = $annotations[0] ?? null;
         $suppress = $docComment === null
             ? null

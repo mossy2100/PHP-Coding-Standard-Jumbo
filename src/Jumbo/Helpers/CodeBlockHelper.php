@@ -38,6 +38,50 @@ class CodeBlockHelper
     }
 
     /**
+     * Find the lines of the fenced blocks, with their fences. A fence with no closing one doesn't start a block.
+     *
+     * @param array<int, string> $content The docblock's lines of content, by index or line number.
+     * @return array<int, true> The keys of the lines.
+     */
+    public static function findFencedLines(array $content): array
+    {
+        $fenced = [];
+        $block = null;
+        foreach ($content as $index => $line) {
+            $isFence = str_starts_with(trim($line), '```');
+            if ($block !== null || $isFence) {
+                $block[$index] = true;
+            }
+
+            if ($isFence && $block !== null && count($block) > 1) {
+                $fenced += $block;
+                $block = null;
+            }
+        }
+
+        return $fenced;
+    }
+
+    /**
+     * Find the first tag in a docblock's lines of content, apart from one in a fenced block.
+     *
+     * @param list<string> $content The docblock's lines of content.
+     * @param string $pattern The pattern a tag's line matches.
+     * @return ?int The index of the tag's line, or null if there's none.
+     */
+    public static function findFirstTag(array $content, string $pattern = '/^@[A-Za-z]/'): ?int
+    {
+        $fenced = self::findFencedLines($content);
+        foreach ($content as $index => $line) {
+            if (!isset($fenced[$index]) && preg_match($pattern, $line) === 1) {
+                return $index;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Make each code example a fenced block: one between `<code>` and `</code>` lines, or `@code` and `@endcode`
      * lines, in place, and one after an `@example` tag, moved from the tags to the end of the description, after
      * `Example:` and the tag's title.
@@ -63,9 +107,13 @@ class CodeBlockHelper
         $end = '';
         $indent = '';
         $isChanged = false;
-        foreach ($content as $line) {
+        $fenced = self::findFencedLines($content);
+        foreach ($content as $index => $line) {
             $trimmed = trim($line);
-            if ($block === null && ($trimmed === '<code>' || strtolower($trimmed) === '@code')) {
+            if (
+                $block === null && !isset($fenced[$index])
+                && ($trimmed === '<code>' || strtolower($trimmed) === '@code')
+            ) {
                 $block = [];
                 $end = $trimmed === '<code>' ? '</code>' : '@endcode';
                 $indent = substr($line, 0, strlen($line) - strlen(ltrim($line)));
@@ -100,20 +148,14 @@ class CodeBlockHelper
     private static function fenceExamples(array $content): ?array
     {
         // The tags start at the first tag that isn't an @example, which may be in the description.
-        $firstTag = PHP_INT_MAX;
-        foreach ($content as $index => $line) {
-            if (preg_match('/^@(?!example\b)[A-Za-z]/', $line) === 1) {
-                $firstTag = $index;
-                break;
-            }
-        }
-
+        $firstTag = self::findFirstTag($content, '/^@(?!example\b)[A-Za-z]/') ?? PHP_INT_MAX;
+        $fenced = self::findFencedLines($content);
         $moved = [];
         $kept = [];
         $isChanged = false;
         $count = count($content);
         for ($i = 0; $i < $count; $i++) {
-            $isExample = preg_match('/^@example(?:\s+(.*))?$/', $content[$i], $matches) === 1;
+            $isExample = !isset($fenced[$i]) && preg_match('/^@example(?:\s+(.*))?$/', $content[$i], $matches) === 1;
             $value = trim($matches[1] ?? '');
             $following = $isExample ? self::readExampleCode($content, $i + 1) : [];
             $taken = count($following);
@@ -187,14 +229,7 @@ class CodeBlockHelper
             return $kept;
         }
 
-        $firstTag = count($kept);
-        foreach ($kept as $index => $line) {
-            if (preg_match('/^@[A-Za-z]/', $line) === 1) {
-                $firstTag = $index;
-                break;
-            }
-        }
-
+        $firstTag = self::findFirstTag($kept) ?? count($kept);
         $textEnd = $firstTag;
         while ($textEnd > 0 && trim($kept[$textEnd - 1]) === '') {
             $textEnd--;

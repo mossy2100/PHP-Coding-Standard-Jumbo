@@ -6,9 +6,11 @@ namespace Jumbo\Helpers;
 
 use PHP_CodeSniffer\Files\File;
 use PHPStan\PhpDocParser\Ast\AbstractNodeVisitor;
+use PHPStan\PhpDocParser\Ast\Attribute;
 use PHPStan\PhpDocParser\Ast\Node;
 use PHPStan\PhpDocParser\Ast\NodeTraverser;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode;
+use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTagNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTagValueNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
@@ -27,6 +29,27 @@ use SlevomatCodingStandard\Helpers\PhpDocParserHelper;
 class DocTypeHelper
 {
     /**
+     * Find a doc comment's tags, as parsed, apart from one in a fenced code block.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $docOpener The position of the doc comment's `/**`.
+     * @param ?string $name The name of the tags to find, with its `@`, or null for all of them.
+     * @return list<Annotation<PhpDocTagValueNode>> The tags.
+     */
+    public static function findAnnotations(File $phpcsFile, int $docOpener, ?string $name = null): array
+    {
+        $tokens = $phpcsFile->getTokens();
+        $fencedLines = DocBlockHelper::findFencedLines($phpcsFile, $docOpener);
+
+        return array_values(array_filter(
+            AnnotationHelper::getAnnotations($phpcsFile, $docOpener, $name),
+            static fn(Annotation $annotation): bool => !isset(
+                $fencedLines[$tokens[$annotation->getStartPointer()]['line']],
+            ),
+        ));
+    }
+
+    /**
      * Find the type names in a doc comment's tags, such as `int` or `Foo` in `@param array<int, Foo> $a`. An array
      * shape's keys aren't types, so they aren't included, and neither is a tag that doesn't parse.
      *
@@ -38,7 +61,7 @@ class DocTypeHelper
     public static function findIdentifiers(File $phpcsFile, int $docOpener): array
     {
         $found = [];
-        foreach (AnnotationHelper::getAnnotations($phpcsFile, $docOpener) as $annotation) {
+        foreach (self::findAnnotations($phpcsFile, $docOpener) as $annotation) {
             if ($annotation->isInvalid()) {
                 continue;
             }
@@ -76,7 +99,12 @@ class DocTypeHelper
         }
 
         $changed = false;
+        $fencedLines = self::findFencedLines($phpcsFile, $docOpener);
         foreach ($clone->getTags() as $tag) {
+            if (in_array($tag->getAttribute(Attribute::START_LINE), $fencedLines, true)) {
+                continue;
+            }
+
             foreach (AnnotationHelper::getAnnotationNodesByType($tag, IdentifierTypeNode::class) as $node) {
                 $newName = $node instanceof IdentifierTypeNode ? $rename($node->name, $tag->value) : null;
                 if ($node instanceof IdentifierTypeNode && $newName !== null && $newName !== $node->name) {
@@ -116,15 +144,31 @@ class DocTypeHelper
         }
 
         $clone = PhpDocParserHelper::cloneNode($parsed->getNode());
-        $visitor = new class ($transform) extends AbstractNodeVisitor {
+        $fencedLines = self::findFencedLines($phpcsFile, $docOpener);
+        $visitor = new class ($transform, $fencedLines) extends AbstractNodeVisitor {
             public bool $changed = false;
 
             /**
              * Create the visitor.
              *
              * @param callable(TypeNode): ?TypeNode $transform Gives a type's replacement, or null to keep it.
+             * @param list<int> $fencedLines The lines in a fenced code block, counted from 1.
              */
-            public function __construct(private $transform) {}
+            public function __construct(private $transform, private readonly array $fencedLines) {}
+
+            /**
+             * Skip a tag in a fenced code block.
+             *
+             * @param Node $node The node.
+             * @return ?int Whether to skip the node's children, or null to visit them.
+             */
+            public function enterNode(Node $node): ?int
+            {
+                return $node instanceof PhpDocTagNode
+                    && in_array($node->getAttribute(Attribute::START_LINE), $this->fencedLines, true)
+                        ? NodeTraverser::DONT_TRAVERSE_CHILDREN
+                        : null;
+            }
 
             /**
              * Replace a type, once its members are done.
@@ -150,6 +194,23 @@ class DocTypeHelper
             $transformed,
             $parsed->getNode(),
             $parsed->getTokens(),
+        );
+    }
+
+    /**
+     * Find the lines of a doc comment in a fenced code block, counted from 1, as the doc parser counts them.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $docOpener The position of the doc comment's `/**`.
+     * @return list<int> The line numbers.
+     */
+    private static function findFencedLines(File $phpcsFile, int $docOpener): array
+    {
+        $firstLine = $phpcsFile->getTokens()[$docOpener]['line'];
+
+        return array_map(
+            static fn(int $line): int => $line - $firstLine + 1,
+            array_keys(DocBlockHelper::findFencedLines($phpcsFile, $docOpener)),
         );
     }
 

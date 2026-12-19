@@ -1136,4 +1136,39 @@ class RulesetFixerUnitTest extends TestCase
         $this->assertSame($expected, $fixed);
         $this->assertSame(0, $result['exitCode'], $result['output']);
     }
+
+    /**
+     * Test that no sniff changes a line in a docblock's fenced code block that looks like a tag.
+     */
+    public function testTagInFencedCodeIsLeftAlone(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            /**
+             * Prints the total.
+             *
+             * ```php
+             * @param Integer $x
+             * @param null|int $y
+             *
+             *
+             * @returns boolean
+             * ```
+             */
+            function printTotal(): void {}
+
+            PHP;
+        $file = $this->copyToTempFile(null, $source);
+
+        try {
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertSame(0, $result['exitCode'], $result['output']);
+    }
 }

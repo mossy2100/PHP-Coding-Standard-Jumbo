@@ -1234,11 +1234,11 @@
     <rule ref="Generic.Commenting.DocComment.SpacingAfter"/>
     <rule ref="Generic.Commenting.DocComment.SpacingBetween"/>
     <!-- SpacingBeforeTags is replaced by Jumbo.Commenting.DocBlock's, which leaves an @see or @link straight after the
-         description for Jumbo.Commenting.PhpDocTags to make inline -->
+         description for Jumbo.Commenting.PhpDocTags to make inline, and SpacingAfterTagGroup by its SpacingBetweenTags,
+         which leaves a fenced code block alone -->
     <!-- ParamNotFirst, ParamGroup and TagsNotGrouped are replaced by Jumbo.Commenting.PhpDocTagOrder, which only
          orders a function's @template, @param, @return and @throws tags, so a tag such as @see or @todo can be before
          or after them -->
-    <rule ref="Generic.Commenting.DocComment.SpacingAfterTagGroup"/>
 
     <!-- An @throws for each exception a function throws itself, with throw new. Missing only: WrongNumber also wants no
          more @throws than throw statements, but an exception passed up from a call is documented too. -->

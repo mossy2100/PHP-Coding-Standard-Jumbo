@@ -1277,6 +1277,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A line that starts with `@` in a docblock's fenced code block isn't taken for a tag.** The fixes added a blank line
+  before one, renamed `@returns` in a JavaScript example, changed its types, and fenced a `<code>` line again.
+  `Jumbo.Commenting.DocBlock.SpacingBetweenTags` replaces `Generic.Commenting.DocComment.SpacingAfterTagGroup`.
 - **`Jumbo.Commenting.DocBlock` fixes that broke code or lost text.** A `//` comment with `*/` in it, such as a cron
   time, is no longer made a docblock, which it would end. A `@phpcs:ignore` is no longer dropped when a docblock is
   joined onto one line, nor are the stars of bold text at its start. A type such as `Closure(int): string` in a `@var`

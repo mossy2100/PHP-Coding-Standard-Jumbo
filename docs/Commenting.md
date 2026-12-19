@@ -14,13 +14,14 @@ Back to [Jumbo](Index.md).
 - **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes
 
-Checks the blank lines in a docblock: one between the summary and the description, no more than one after each group of
-tags, and none before the `*/`. Jumbo includes three of its codes, each by name, so codes added upstream stay out.
+Checks the blank lines in a docblock: one between the summary and the description, and none before the `*/`. Jumbo
+includes two of its codes, each by name, so codes added upstream stay out.
 
 The rest are left out, or replaced:
 
 - **`SpacingBeforeTags`** is replaced by [`Jumbo.Commenting.DocBlock`](#jumbocommentingdocblock)'s, which leaves an
   `@see` or `@link` straight after the description for `Jumbo.Commenting.PhpDocTags` to make inline.
+- **`SpacingAfterTagGroup`** is replaced by its `SpacingBetweenTags`, which leaves a fenced code block alone.
 - **`ParamNotFirst`, `ParamGroup`, and `TagsNotGrouped`** are replaced by
   [`Jumbo.Commenting.PhpDocTagOrder`](#jumbocommentingphpdoctagorder), which only orders a function's `@template`,
   `@param`, `@return`, and `@throws` tags.
@@ -63,7 +64,6 @@ function format(string $label): string {}
 **Codes:**
 
 - `SpacingBetween`: not exactly one blank line between the summary and the description.
-- `SpacingAfterTagGroup`: more than one blank line after a group of tags.
 - `SpacingAfter`: a blank line before the `*/`.
 
 ---
@@ -520,8 +520,8 @@ method, property, constant, or enum case.
 
 It replaces `SlevomatCodingStandard.Commenting.RequireOneLineDocComment`, which also put a declaration's docblock on one
 line, and `RequireOneDocComment`, which had no fix and reported a file docblock followed by a class's. It also replaces
-`Generic.Commenting.DocComment.SpacingBeforeTags` and `Squiz.Commenting.DocCommentAlignment.SpaceAfterStar`, which
-reported cases these rules allow.
+`Generic.Commenting.DocComment.SpacingBeforeTags`, its `SpacingAfterTagGroup`, and
+`Squiz.Commenting.DocCommentAlignment.SpaceAfterStar`, which reported cases these rules allow.
 
 Each pass fixes one problem in a docblock, as the fixes rewrite its lines. phpcbf fixes the rest in the passes after.
 
@@ -576,6 +576,9 @@ without the indent its lines share.
   description.
 - The fence is tagged `json`, `xml`, or `html` when the code is certainly that, and `php` otherwise.
 - Code marked only by its indent isn't checked.
+
+A line in a fenced code block that starts with `@`, such as `@foreach` or `@unlink($path);`, isn't a tag, so no sniff
+checks or changes it.
 
 ### Long Lines and Refilling
 
@@ -703,6 +706,7 @@ final class Indenter
 - `CommentBeforeDeclaration`: a block or `//` comment straight before a declaration. Not fixed if it contains `*/`.
 - `Multiple`: a declaration with two docblocks. Not fixed with a comment between them.
 - `SpacingBeforeTags`: not exactly one blank line between the summary or description and the tags.
+- `SpacingBetweenTags`: more than one blank line between two tags.
 - `MissingSummary`: a declaration's docblock, or the file docblock, with no summary. Not fixed.
 - `SummaryFormat`: a summary's capital, full stop, blank line after, or inline tag is wrong.
 - `VarBeforeSummary`: a property's or constant's docblock that starts with `@var`. Fixed if it has a description.
