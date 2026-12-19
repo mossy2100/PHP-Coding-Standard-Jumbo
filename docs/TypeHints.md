@@ -58,48 +58,6 @@ function find(( A&B )|null $item): void {}
 
 ---
 
-## SlevomatCodingStandard.TypeHints.ClassConstantTypeHint
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a native type lets PHP check the value. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** yes, apart from a constant whose type can't be told from its value
-
-Requires a native type on a class constant, which PHP 8.3 added, and removes a `@var` that only repeats it, with no
-description.
-
-**Good:**
-
-```php
-final class Limits
-{
-    public const int MAX = 10;
-}
-```
-
-**Bad:**
-
-```php
-final class Limits
-{
-    public const MAX = 10;
-}
-```
-
-**Codes:**
-
-- `MissingNativeTypeHint`: a constant with no native type.
-- `UselessVarAnnotation`: a `@var` that only repeats the native type.
-- `UselessDocComment`: a docblock that holds only a useless `@var`.
-
-**Settings:**
-
-| Property                | Default | Description                                              |
-| ----------------------- | ------- | -------------------------------------------------------- |
-| `enableNativeTypeHint`  | unset   | Require the native type; unset means on from PHP 8.3     |
-| `fixableNativeTypeHint` | `yes`   | `yes`, `no`, or `private` to fix only a private constant |
-
----
-
 ## SlevomatCodingStandard.TypeHints.DisallowArrayTypeHintSyntax
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -214,6 +172,56 @@ that added it, going by phpcs's `php_version`.
 | Property               | Default | Description                                             |
 | ---------------------- | ------- | ------------------------------------------------------- |
 | `traversableTypeHints` | `[]`    | More classes that need a doc type saying what's in them |
+
+---
+
+## Jumbo.TypeHints.ClassConstantTypeHint
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.TypeHints.ClassConstantTypeHint`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a native type lets PHP check the value. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** yes, where the value is one literal, one array, or a negative number, apart from a `null` that a child
+  class could override
+
+Requires a native type on a class constant, which PHP 8.3 added, and removes a `@var` that only repeats it, with no
+description.
+
+The Slevomat sniff takes the type from the first token of the value, so it typed `1 / 3` as `int`, which PHP rejects.
+It typed `false` as `false` too, so a child class couldn't set the constant to `true`. The subclass only adds a type
+where the value is one literal, one array, or a negative number, and types `true` and `false` as `bool`. A `null`
+constant is only fixed where it's private or final, or its class is final. Any other constant, and a statement that
+declares more than one, is reported without a fix.
+
+**Good:**
+
+```php
+final class Limits
+{
+    public const int MAX = 10;
+}
+```
+
+**Bad:**
+
+```php
+final class Limits
+{
+    public const MAX = 10;
+}
+```
+
+**Codes:**
+
+- `MissingNativeTypeHint`: a constant with no native type.
+- `UselessVarAnnotation`: a `@var` that only repeats the native type.
+- `UselessDocComment`: a docblock that holds only a useless `@var`.
+
+**Settings:**
+
+| Property                | Default | Description                                              |
+| ----------------------- | ------- | -------------------------------------------------------- |
+| `enableNativeTypeHint`  | unset   | Require the native type; unset means on from PHP 8.3     |
+| `fixableNativeTypeHint` | `yes`   | `yes`, `no`, or `private` to fix only a private constant |
 
 ---
 

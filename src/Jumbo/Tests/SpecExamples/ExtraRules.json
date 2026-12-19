@@ -479,7 +479,7 @@
         "6 Jumbo.Classes.EnumCaseSpacing.IncorrectCountOfBlankLinesAfterEnumCase",
         "7 Jumbo.Classes.EnumCaseSpacing.IncorrectCountOfBlankLinesAfterEnumCase",
         "10 Jumbo.Commenting.RequireDocBlock.Missing",
-        "10 SlevomatCodingStandard.TypeHints.ClassConstantTypeHint.MissingNativeTypeHint"
+        "10 Jumbo.TypeHints.ClassConstantTypeHint.MissingNativeTypeHint"
     ],
     "75-10.inc": [
         "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"

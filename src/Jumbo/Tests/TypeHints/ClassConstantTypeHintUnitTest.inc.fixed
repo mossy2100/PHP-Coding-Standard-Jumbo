@@ -1,0 +1,39 @@
+<?php
+
+abstract class Fixed
+{
+    public const int A = 10;
+    public const float B = -1.5;
+    public const string C = 'text';
+    public const array D = [1, 2];
+    public const bool E = false;
+    protected const bool F = true;
+    private const null G = null;
+    final public const null H = null;
+    public const string I = <<<'TEXT'
+        Some text.
+
+        TEXT;
+}
+
+abstract class NotFixed
+{
+    public const RATIO = 1 / 3;
+    public const MAX_HOURS = 24 * 1.5;
+    public const PERCENT = 5 . '%';
+    public const FIRST = [1, 2][0];
+    public const OTHER = self::RATIO;
+    public const NEGATED = -'5';
+    public const EMPTY = null;
+    public const ONE = 1, TWO = 'two';
+}
+
+final class FinalClass
+{
+    public const null EMPTY = null;
+}
+
+abstract class AlreadyTyped
+{
+    public const int A = 10;
+}

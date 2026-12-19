@@ -67,7 +67,7 @@ class ExtraRulesUnitTest extends TestCase
                 }
 
                 PHP,
-            'SlevomatCodingStandard.TypeHints.ClassConstantTypeHint.MissingNativeTypeHint',
+            'Jumbo.TypeHints.ClassConstantTypeHint.MissingNativeTypeHint',
             'error',
         ],
         'int[] in a doc comment' => [

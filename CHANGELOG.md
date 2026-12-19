@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.TypeHints.ClassConstantTypeHint` (breaking).** Replaces the Slevomat sniff of the same name, which typed a
+  constant by the first token of its value, so `1 / 3` became `int`, and typed `false` as `false`, so a child class
+  couldn't set it to `true`. A type is only added where the value is one literal, one array, or a negative number,
+  `true` and `false` are typed as `bool`, and a `null` that a child class could override isn't fixed. Its codes now
+  start with `Jumbo.TypeHints`.
 - **`Jumbo.ControlStructures.RequireNonCapturingCatch` (breaking).** Replaces
   `SlevomatCodingStandard.Exceptions.RequireNonCapturingCatch`, which dropped `$e` from a `catch` whose body includes a
   template that reads it. A `catch` whose function or file has an `include` or `require`, `compact()`,
