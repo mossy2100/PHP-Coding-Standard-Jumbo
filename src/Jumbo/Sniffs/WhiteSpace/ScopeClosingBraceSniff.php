@@ -26,6 +26,9 @@ use PHP_CodeSniffer\Standards\Squiz\Sniffs\WhiteSpace\ScopeClosingBraceSniff as 
  * PSR12.Classes.AnonClassDeclaration or Jumbo.Classes.TraitUseLayout, so the parent's ContentBefore would report it a
  * second time. The parent's Indent code, for any closing brace, is excluded in the ruleset, as
  * Jumbo.WhiteSpace.ScopeIndent reports the same.
+ *
+ * Where markup comes before the brace's opening tag on its line, as in `<hr><?php } ?>`, the parent's fix puts a line
+ * break in the markup, which PHP outputs. So that's reported without a fix.
  */
 class ScopeClosingBraceSniff extends SquizSniff
 {
@@ -47,10 +50,38 @@ class ScopeClosingBraceSniff extends SquizSniff
         }
 
         $tokens = $phpcsFile->getTokens();
-        if (in_array($tokens[$stackPtr]['code'], [T_CASE, T_DEFAULT, ...self::CHECKED_ELSEWHERE], true)) {
+        $code = $tokens[$stackPtr]['code'];
+        if (in_array($code, [T_CASE, T_DEFAULT, ...self::CHECKED_ELSEWHERE], true)) {
+            return;
+        }
+
+        $closer = $tokens[$stackPtr]['scope_closer'] ?? null;
+        if (is_int($closer) && self::isAfterMarkup($phpcsFile, $closer)) {
+            $phpcsFile->addError('Closing brace must be on a line by itself', $closer, 'ContentBefore');
             return;
         }
 
         parent::process($phpcsFile, $stackPtr);
+    }
+
+    /**
+     * Check whether the only code before a closing brace on its line is an opening tag with markup before it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $closer The position of the closing brace.
+     * @return bool True if it is.
+     */
+    private static function isAfterMarkup(File $phpcsFile, int $closer): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $tag = $phpcsFile->findPrevious(T_WHITESPACE, $closer - 1, null, true);
+        $isOnLine = $tag !== false && $tokens[$tag]['line'] === $tokens[$closer]['line'];
+        if (!$isOnLine || $tokens[$tag]['code'] !== T_OPEN_TAG) {
+            return false;
+        }
+
+        $first = $phpcsFile->findFirstOnLine([], $tag, true);
+
+        return $first !== false && $tokens[$first]['code'] === T_INLINE_HTML && trim($tokens[$first]['content']) !== '';
     }
 }

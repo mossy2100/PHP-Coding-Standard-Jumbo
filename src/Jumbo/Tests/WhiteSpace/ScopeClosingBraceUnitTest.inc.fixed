@@ -51,3 +51,14 @@ switch ($a) {
         $b = $c ? throw new Exception() : 1;
         break;
 }
+
+// Markup before the brace's opening tag is reported without a fix, as a line break there would be output.
+?>
+<ul>
+<?php foreach ([1, 2] as $item) { ?>
+    <li><?= $item ?></li>
+    <hr><?php } ?>
+</ul>
+<?php foreach ([1, 2] as $item) { ?>
+    <li><?= $item ?></li>
+<?php } ?>

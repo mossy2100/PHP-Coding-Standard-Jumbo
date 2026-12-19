@@ -23,6 +23,8 @@ class ScopeClosingBraceUnitTest extends AbstractSniffTestCase
             22 => 1,
             // A non-empty function body.
             26 => 1,
+            // After markup on its line (not fixable).
+            58 => 1,
         ];
     }
 

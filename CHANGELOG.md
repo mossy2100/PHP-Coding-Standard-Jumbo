@@ -1281,6 +1281,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **An opening tag in markup was indented.** `Jumbo.WhiteSpace.ScopeIndent` moved a `<?php` inside a structure that an
   earlier tag opened, which added spaces to the output, and made a `switch` whose first `case` is in its own tag a parse
   error. An opening tag is no longer checked or moved.
+- **A closing brace after markup added a line break to the output.** `Jumbo.WhiteSpace.ScopeClosingBrace` fixed
+  `<hr><?php } ?>` by breaking the line after `<hr>`. It's now reported without a fix.
 - **A blank line of output after a file's last `?>` was dropped.** `Jumbo.Files.ClosingTag` now reports a `?>` with
   blank lines after it, at the end of a file with markup, without a fix.
 - **An import used only in an inline `{@see}` was deleted.** `Jumbo.Namespaces.UnusedUses` now counts a class named

@@ -672,7 +672,8 @@ $limit = self
 
 - **From:** Jumbo, a subclass of `Squiz.WhiteSpace.ScopeClosingBrace`, from PHP_CodeSniffer
 - **PER-CS:** [4. Classes, Properties, and Methods](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods), [4.4](https://www.php-fig.org/per/coding-style/#44-methods-and-functions), and [7. Closures](https://www.php-fig.org/per/coding-style/#7-closures), which allow an empty body as `{}` on one line
-- **Fixable:** yes
+- **Fixable:** yes, unless markup comes before the brace's `<?php` on its line, as in `<hr><?php } ?>`, where a line
+  break would be output
 
 Requires a scope's closing brace on a line by itself, except in an empty body written as `{}` on one line, as in
 `class Foo {}` or `function () {}`. The Squiz sniff rejects that, which PER requires for a closure and recommends for a

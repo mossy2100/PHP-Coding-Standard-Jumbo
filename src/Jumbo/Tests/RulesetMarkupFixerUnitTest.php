@@ -77,6 +77,17 @@ class RulesetMarkupFixerUnitTest extends TestCase
     }
 
     /**
+     * Test that a closing brace after markup on its line is reported, but not moved, as a line break there would be
+     * output.
+     */
+    public function testClosingBraceAfterMarkupIsNotMoved(): void
+    {
+        $source = "<?php foreach ([1, 2] as \$a) { ?>\n    <hr><?php } ?>\n<p>c</p>\n";
+
+        $this->assertFixed($source, $source, ['3 Jumbo.WhiteSpace.ScopeClosingBrace.ContentBefore']);
+    }
+
+    /**
      * Test that a file that ends in markup with no line break, or with blank lines, is reported, but not changed.
      */
     public function testEndOfMarkupIsReportedButNotFixed(): void
