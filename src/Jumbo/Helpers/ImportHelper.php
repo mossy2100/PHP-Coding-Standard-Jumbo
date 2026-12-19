@@ -12,8 +12,8 @@ use SlevomatCodingStandard\Helpers\UseStatementHelper;
 /**
  * Helper class for shortening a fully qualified class name, as the file's code would refer to it, and importing it.
  *
- * Used by Jumbo.Commenting.PhpDocTags for the names in an `@see` tag, which
- * SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly doesn't read.
+ * Used by Jumbo.Commenting.PhpDocTags for the names in an `@see` tag, which Jumbo.Namespaces.ReferenceUsedNamesOnly
+ * doesn't read.
  */
 class ImportHelper
 {

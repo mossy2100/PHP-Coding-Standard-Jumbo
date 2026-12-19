@@ -920,8 +920,8 @@ An `@see` points to an element, a file, a quoted hook name, or a `doc://` page, 
 - **A qualified name:** a class is shortened as the file's code would refer to it, importing it if needed, as in
   `@see \App\Models\Basket::total()` to `@see Basket::total()`. A global function loses its backslash. A name that
   can't be imported without a clash, or a namespaced function, is reported. A file with no namespace isn't checked.
-  Every other name in a docblock is shortened by `SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly`, which
-  doesn't read `@see`.
+  Every other name in a docblock is shortened by `Jumbo.Namespaces.ReferenceUsedNamesOnly`, which doesn't read
+  `@see`.
 - **A member of the same class:** a bare name that only a method, property, constant, or enum case of the class matches
   gets `self::`, as in `@see self::total()`. The class's parent and traits count when they're in the same file. A name
   that a function or global constant also matches is reported, as either may be meant.

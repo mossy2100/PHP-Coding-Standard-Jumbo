@@ -58,15 +58,15 @@ class ParameterTypeHintSniff extends SlevomatSniff
         $line = $phpcsFile->getTokens()[$functionPointer]['line'];
         $code = self::CODE_MISSING_NATIVE_TYPE_HINT;
         $mayOverride = OverrideHelper::mayOverride($phpcsFile, $functionPointer);
-        $errors = $mayOverride ? UnfixableMessageHelper::findErrors($phpcsFile, $process, $line, $code) : [];
+        $errors = $mayOverride ? UnfixableMessageHelper::findErrors($phpcsFile, $process, [$line], $code) : [];
         if ($errors === []) {
             $process($phpcsFile);
 
             return;
         }
 
-        UnfixableMessageHelper::processIgnoring($phpcsFile, $process, $line, array_column($errors, 'source'));
-        UnfixableMessageHelper::report($phpcsFile, $functionPointer, $errors);
+        UnfixableMessageHelper::processIgnoring($phpcsFile, $process, $errors);
+        UnfixableMessageHelper::report($phpcsFile, $errors);
     }
 
     /**

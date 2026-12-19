@@ -471,8 +471,10 @@
     <rule ref="SlevomatCodingStandard.Namespaces.NamespaceDeclaration"/>
     <!-- Every declared name in ASCII, so no two names look the same -->
     <rule ref="Jumbo.NamingConventions.RequireAsciiNames"/>
-    <!-- Every class name imported, in code and in docblocks, as in @param Collection $items and @throws NotFound -->
-    <rule ref="SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly">
+    <!-- Every class name imported, in code and in docblocks, as in @param Collection $items and @throws NotFound. The
+         Jumbo version waits while the file has a compound namespace, fixes #[\Override] in a file with no namespace,
+         and doesn't import a function or constant whose short name the file uses for a global one (Slevomat bugs) -->
+    <rule ref="Jumbo.Namespaces.ReferenceUsedNamesOnly">
         <properties>
             <property name="searchAnnotations" value="true"/>
         </properties>

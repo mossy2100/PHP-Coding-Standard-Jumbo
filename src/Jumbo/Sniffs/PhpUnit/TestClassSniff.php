@@ -18,7 +18,7 @@ use SlevomatCodingStandard\Helpers\DocCommentHelper;
  * - `@test` is fixed to a `test` prefix on the method's name, as in `testAddsTwoNumbers()`. A `#[Depends]` or
  *   `@depends` naming the method in the class is renamed too.
  * - Any other is fixed to its attribute, written fully qualified for
- *   SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly to import: `@dataProvider provideCases` to
+ *   Jumbo.Namespaces.ReferenceUsedNamesOnly to import: `@dataProvider provideCases` to
  *   `#[\PHPUnit\Framework\Attributes\DataProvider('provideCases')]`. `@coversDefaultClass` has no attribute, so it's
  *   removed, and a class-level `@covers ::method` names the class instead.
  * - An annotation with no attribute where it is, such as `@covers` on a method, or one whose value can't be read, is

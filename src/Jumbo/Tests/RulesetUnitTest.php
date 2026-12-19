@@ -95,7 +95,7 @@ class RulesetUnitTest extends TestCase
 
     /**
      * Test that Jumbo turns a PHPUnit annotation into its attribute, imported by
-     * SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly, and a @test annotation into a test prefix.
+     * Jumbo.Namespaces.ReferenceUsedNamesOnly, and a @test annotation into a test prefix.
      */
     public function testPhpUnitAnnotationsBecomeImportedAttributes(): void
     {

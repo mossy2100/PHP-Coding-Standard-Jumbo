@@ -223,59 +223,6 @@ namespace  App\Models ;
 
 ---
 
-## SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes, apart from a partial use
-
-Requires a class to be imported and referred to by its short name, not its fully qualified one. In Jumbo,
-`searchAnnotations` is on, so that includes a class name in a docblock, as in `@param Collection $items` and
-`@throws NotFound`. A global function or constant can still be called without a `\`, which PHP falls back to.
-
-**Good:**
-
-```php
-namespace App\Http;
-
-use App\Models\Order;
-
-$order = new Order();
-```
-
-**Bad:**
-
-```php
-namespace App\Http;
-
-$order = new \App\Models\Order();
-```
-
-**Codes:**
-
-- `ReferenceViaFullyQualifiedName`: a fully qualified name.
-- `ReferenceViaFullyQualifiedNameWithoutNamespace`: a fully qualified name in a file with no namespace.
-- `ReferenceViaFallbackGlobalName`: a global function or constant called without a `\`, with
-  `allowFallbackGlobalFunctions` or `allowFallbackGlobalConstants` off.
-- `PartialUse`: a name referred to through a partly imported namespace, with `allowPartialUses` off.
-
-**Settings:**
-
-The sniff has many settings. These are the ones most likely to be changed:
-
-| Property                             | Default                   | Description                                             |
-| ------------------------------------ | ------------------------- | ------------------------------------------------------- |
-| `searchAnnotations`                  | `false` (`true` in Jumbo) | Check class names in docblocks too                      |
-| `allowFullyQualifiedGlobalClasses`   | `false`                   | Allow `\DateTime` in place of an import                 |
-| `allowFullyQualifiedGlobalFunctions` | `false`                   | Allow `\strlen()`                                       |
-| `allowFallbackGlobalFunctions`       | `true`                    | Allow `strlen()` with no import                         |
-| `allowFullyQualifiedExceptions`      | `false`                   | Allow a fully qualified exception class                 |
-| `allowWhenNoNamespace`               | `true`                    | Allow fully qualified names in a file with no namespace |
-| `allowPartialUses`                   | `true`                    | Allow `Models\Order` after `use App\Models;`            |
-| `ignoredNames`                       | `[]`                      | Names that may always be fully qualified                |
-
----
-
 ## SlevomatCodingStandard.Namespaces.RequireOneNamespaceInFile
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -444,6 +391,72 @@ use Countable, Stringable;
 
 - `CompoundNamespace`: a compound namespace, as in `use App\Models\{Order, User};`.
 - `MultipleImports`: a list of imports, as in `use Countable, Stringable;`.
+
+---
+
+## Jumbo.Namespaces.ReferenceUsedNamesOnly
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes, apart from a partial use, and a function or constant that shadows a global one
+
+Requires a class to be imported and referred to by its short name, not its fully qualified one. In Jumbo,
+`searchAnnotations` is on, so that includes a class name in a docblock, as in `@param Collection $items` and
+`@throws NotFound`. A global function or constant can still be called without a `\`, which PHP falls back to.
+
+The subclass stops three of the Slevomat sniff's fixes that change what the code does:
+
+- **A compound namespace:** it reads `Http\Request` in `use Vendor\Package\{Http\Request, Response};` as a reference,
+  and shortens it, so the import is of `Vendor\Package\Request`. The subclass skips the file while it has a compound
+  namespace, which [`Jumbo.Namespaces.OneImportPerStatement`](#jumbonamespacesoneimportperstatement) splits, and checks
+  it on phpcbf's next pass.
+- **An attribute in a file with no namespace:** it fixes `#[\Override]` by dropping the first character of the `#[`,
+  which is a parse error. The subclass fixes it to `#[Override]` itself.
+- **A function or constant that shadows a global one:** it imports `\Safe\file_get_contents()` though the file also
+  calls PHP's `file_get_contents()`, which then calls Safe's. The subclass reports such a name without a fix, and any
+  other name written in full on the same line too.
+
+**Good:**
+
+```php
+namespace App\Http;
+
+use App\Models\Order;
+
+$order = new Order();
+```
+
+**Bad:**
+
+```php
+namespace App\Http;
+
+$order = new \App\Models\Order();
+```
+
+**Codes:**
+
+- `ReferenceViaFullyQualifiedName`: a fully qualified name.
+- `ReferenceViaFullyQualifiedNameWithoutNamespace`: a fully qualified name in a file with no namespace.
+- `ReferenceViaFallbackGlobalName`: a global function or constant called without a `\`, with
+  `allowFallbackGlobalFunctions` or `allowFallbackGlobalConstants` off.
+- `PartialUse`: a name referred to through a partly imported namespace, with `allowPartialUses` off.
+
+**Settings:**
+
+The sniff has many settings. These are the ones most likely to be changed:
+
+| Property                             | Default                   | Description                                             |
+| ------------------------------------ | ------------------------- | ------------------------------------------------------- |
+| `searchAnnotations`                  | `false` (`true` in Jumbo) | Check class names in docblocks too                      |
+| `allowFullyQualifiedGlobalClasses`   | `false`                   | Allow `\DateTime` in place of an import                 |
+| `allowFullyQualifiedGlobalFunctions` | `false`                   | Allow `\strlen()`                                       |
+| `allowFallbackGlobalFunctions`       | `true`                    | Allow `strlen()` with no import                         |
+| `allowFullyQualifiedExceptions`      | `false`                   | Allow a fully qualified exception class                 |
+| `allowWhenNoNamespace`               | `true`                    | Allow fully qualified names in a file with no namespace |
+| `allowPartialUses`                   | `true`                    | Allow `Models\Order` after `use App\Models;`            |
+| `ignoredNames`                       | `[]`                      | Names that may always be fully qualified                |
 
 ---
 

@@ -145,16 +145,16 @@ class ReturnTypeHintSniff extends SlevomatSniff
 
         $line = $phpcsFile->getTokens()[$pointer]['line'];
         $code = self::CODE_MISSING_NATIVE_TYPE_HINT;
-        $errors = UnfixableMessageHelper::findErrors($phpcsFile, $process, $line, $code);
+        $errors = UnfixableMessageHelper::findErrors($phpcsFile, $process, [$line], $code);
         if ($errors === []) {
             $process($phpcsFile);
 
             return;
         }
 
-        UnfixableMessageHelper::processIgnoring($phpcsFile, $process, $line, array_column($errors, 'source'));
+        UnfixableMessageHelper::processIgnoring($phpcsFile, $process, $errors);
         if (!$hasBareReturn || !$hasValueReturn || $value !== null) {
-            UnfixableMessageHelper::report($phpcsFile, $pointer, $errors);
+            UnfixableMessageHelper::report($phpcsFile, $errors);
         } elseif ($phpcsFile->getTokens()[$pointer]['code'] === T_FUNCTION) {
             $error = '%s %s() does not have return type hint nor @return annotation for its return value.';
             $data = [

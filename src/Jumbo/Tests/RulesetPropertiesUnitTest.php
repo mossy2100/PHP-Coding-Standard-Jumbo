@@ -510,7 +510,7 @@ class RulesetPropertiesUnitTest extends TestCase
     /**
      * Test that a name in a docblock counts as a use of its import in Jumbo, and that a fully qualified name there is
      * reported, from the searchAnnotations property of Jumbo.Namespaces.UnusedUses and
-     * SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly, which is off by default.
+     * Jumbo.Namespaces.ReferenceUsedNamesOnly, which is off by default.
      */
     public function testAnnotationsAreSearchedForNames(): void
     {
@@ -533,7 +533,7 @@ class RulesetPropertiesUnitTest extends TestCase
 
             PHP;
         $unused = 'Jumbo.Namespaces.UnusedUses';
-        $reference = 'SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly';
+        $reference = 'Jumbo.Namespaces.ReferenceUsedNamesOnly';
 
         $this->assertStringContainsString('UnusedUses.UnusedUse', $this->runSniff($unused, $source, false));
         $this->assertSame('', $this->runSniff($unused, $source, true));

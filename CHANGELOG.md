@@ -1271,6 +1271,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **Imports that changed which name the code used.** `SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly` is
+  replaced by `Jumbo.Namespaces.ReferenceUsedNamesOnly`, which waits while the file has a compound namespace, where it
+  imported `Vendor\Package\Request` for `Http\Request`; fixes `#[\Override]` in a file with no namespace, where it
+  dropped the `#`; and reports without a fix a function or constant such as `\Safe\file_get_contents()` whose short
+  name the file uses for PHP's own, which the import would have replaced.
 - **Native types that broke an override or a `return`.** `Jumbo.TypeHints.ParameterTypeHint` added a parameter type
   to a method that may override one with none, and `Jumbo.TypeHints.ReturnTypeHint` added a return type to a method
   that may be overridden, both fatal errors, as the other class may be in another file. It also gave `void` to a

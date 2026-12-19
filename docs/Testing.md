@@ -89,8 +89,8 @@ PHPUnit 12 reads attributes only, so an annotation is silently ignored. A method
 - **`@test`** is fixed to a `test` prefix on the method's name, as in `testAddsNumbers()`, and a `#[Depends]` or
   `@depends` naming the method in the class is renamed too. It's not fixed if the new name is taken.
 - **Any other annotation** is fixed to its attribute, written fully qualified for
-  [`SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly`](Namespaces.md#slevomatcodingstandardnamespacesreferenceusednamesonly)
-  to import. `@dataProvider provideCases` becomes `#[DataProvider('provideCases')]`, `@requires PHP 8.4` becomes
+  [`Jumbo.Namespaces.ReferenceUsedNamesOnly`](Namespaces.md#jumbonamespacesreferenceusednamesonly) to import.
+  `@dataProvider provideCases` becomes `#[DataProvider('provideCases')]`, `@requires PHP 8.4` becomes
   `#[RequiresPhp('>= 8.4')]`, and so on.
 - **`@coversDefaultClass`** has no attribute, so it's removed, and a class-level `@covers ::method` names that class.
 - **One with no attribute where it is,** such as `@covers` on a method, or whose value can't be read, is reported but
