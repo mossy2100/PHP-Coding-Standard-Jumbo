@@ -206,15 +206,15 @@ class TraitUseLayoutSniff implements Sniff
                 continue;
             }
 
-            $before = (int) $phpcsFile->findPrevious(T_WHITESPACE, $i - 1, null, true);
-            $after = (int) $phpcsFile->findNext(T_WHITESPACE, $i + 1, null, true);
+            $before = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $i - 1, null, true);
+            $after = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $i + 1, null, true);
             $beforeCode = $isAs ? self::CODE_SPACE_BEFORE_AS : self::CODE_SPACE_BEFORE_INSTEADOF;
             $afterCode = $isAs ? self::CODE_SPACE_AFTER_AS : self::CODE_SPACE_AFTER_INSTEADOF;
             $data = [strtolower($tokens[$i]['content'])];
             $error = 'Expected 1 space before "%s" in a trait conflict block';
-            self::requireSingleSpace($phpcsFile, $before, $i, $error, $i, $beforeCode, $data);
+            FixerHelper::requireSingleSpaces($phpcsFile, $before, $i, $error, $i, $beforeCode, $data);
             $error = 'Expected 1 space after "%s" in a trait conflict block';
-            self::requireSingleSpace($phpcsFile, $i, $after, $error, $i, $afterCode, $data);
+            FixerHelper::requireSingleSpaces($phpcsFile, $i, $after, $error, $i, $afterCode, $data);
             if ($isAs) {
                 self::checkSpaceAfterModifier($phpcsFile, $i);
             }
@@ -253,38 +253,6 @@ class TraitUseLayoutSniff implements Sniff
     }
 
     /**
-     * Report anything but a single space between two tokens with only whitespace between them. It's fixed, unless one
-     * is a comment and they're on different lines, as joining them could comment out the code.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $from The position of the token before the gap.
-     * @param int $to The position of the token after the gap.
-     * @param string $error The error message.
-     * @param int $reportPtr The position of the token the error is on.
-     * @param string $code The error's code.
-     * @param list<string> $data The values for the message's placeholders.
-     */
-    private static function requireSingleSpace(
-        File $phpcsFile,
-        int $from,
-        int $to,
-        string $error,
-        int $reportPtr,
-        string $code,
-        array $data = [],
-    ): void {
-        $tokens = $phpcsFile->getTokens();
-        $hasComment = isset(Tokens::COMMENT_TOKENS[$tokens[$from]['code']])
-            || isset(Tokens::COMMENT_TOKENS[$tokens[$to]['code']]);
-        if ($hasComment && $tokens[$from]['line'] !== $tokens[$to]['line']) {
-            $phpcsFile->addError($error, $reportPtr, $code, $data);
-            return;
-        }
-
-        FixerHelper::requireSingleSpace($phpcsFile, $from, $to, $error, $code, $reportPtr, data: $data);
-    }
-
-    /**
      * Check a trait's conflict block: the opening brace on the `use` line, no statement on that line, the closing brace
      * on a line of its own, no blank line, and the spaces in each statement. A `use` with no block is skipped.
      *
@@ -300,9 +268,16 @@ class TraitUseLayoutSniff implements Sniff
             return;
         }
 
-        $before = (int) $phpcsFile->findPrevious(T_WHITESPACE, $opener - 1, null, true);
+        $before = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true);
         $error = 'The opening brace of a trait conflict block must be on the use line, after 1 space';
-        self::requireSingleSpace($phpcsFile, $before, $opener, $error, $opener, self::CODE_SPACE_BEFORE_OPEN_BRACE);
+        FixerHelper::requireSingleSpaces(
+            $phpcsFile,
+            $before,
+            $opener,
+            $error,
+            $opener,
+            self::CODE_SPACE_BEFORE_OPEN_BRACE,
+        );
         self::checkOperatorSpacing($phpcsFile, $opener, $closer);
 
         $indent = LayoutHelper::lineIndent($phpcsFile, $use);

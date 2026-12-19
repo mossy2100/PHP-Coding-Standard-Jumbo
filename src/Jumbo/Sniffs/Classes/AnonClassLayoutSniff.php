@@ -4,36 +4,41 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Classes;
 
+use Jumbo\Helpers\ClassHeaderHelper;
 use Jumbo\Helpers\FixerHelper;
+use Jumbo\Helpers\LayoutHelper;
 use PHP_CodeSniffer\Files\File;
-use PHP_CodeSniffer\Standards\Generic\Sniffs\Classes\OpeningBraceSameLineSniff as GenericSniff;
+use PHP_CodeSniffer\Sniffs\Sniff;
+use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Checks the spacing of an anonymous class's declaration: one space before its opening brace when it's on the
- * declaration's line, nothing after the brace on its line, and one space between its arguments and `extends` or
- * `implements`.
+ * Checks the layout of an anonymous class's declaration: the space before `extends` and `implements`, and the opening
+ * brace.
  *
  * PER Coding Style 3.1, section 8, says anonymous classes MUST follow the same guidelines as closures, and its examples
- * show one space before the brace, and the body on the next line. PSR12.Classes.AnonClassDeclaration only checks which
- * line the brace is on. Generic.Classes.OpeningBraceSameLine makes both checks, but only for a class, interface, trait,
- * or enum, and it has no property to add to those. So this extends it, and registers an anonymous class instead.
+ * show one space before the brace, and the body on the next line. So there's one space before a brace on the
+ * declaration's line, and nothing after a brace on its line. A comment there isn't moved, as on the next line it would
+ * describe the class's first member.
  *
- * The parent also requires the brace on the declaration's line, as BraceOnNewLine. Section 8 allows the next line, and
- * requires it after a wrapped list of interfaces, so the Jumbo ruleset excludes that code.
+ * Section 8 also allows the brace on the next line, where it lines up with the line the declaration starts on. Section
+ * 7 says that when a closure's ending list is split, "the closing parenthesis and opening brace MUST be placed together
+ * on their own line with one space between them". So the brace goes on the closing parenthesis's line after split
+ * arguments with no `extends` or `implements` after them.
  *
- * It also requires a space between an anonymous class's arguments and `extends` or `implements`, as in
- * `new class ($a) extends Foo`, which is how section 8's example writes it. PSR12.Classes.AnonClassDeclaration reports
- * more than one space there, but not none, as in `new class ($a)extends Foo`. Only that case is reported here, as
- * SpaceAfterArguments.
- *
- * It's named for what it checks, not after its parent, as the check after the arguments isn't about the brace.
+ * PSR12.Classes.AnonClassDeclaration checks the rest of the declaration. Its fixes for the space or line break before
+ * `extends` and `implements` delete or move a comment there, and it doesn't report `new class ($a)extends Foo`. So the
+ * Jumbo ruleset excludes those codes, and this sniff reports them as HeaderKeywordSpacing.
  */
-class AnonClassLayoutSniff extends GenericSniff
+class AnonClassLayoutSniff implements Sniff
 {
     /**
      * The error codes this sniff reports.
      */
-    public const string CODE_SPACE_AFTER_ARGUMENTS = 'SpaceAfterArguments';
+    public const string CODE_HEADER_KEYWORD_SPACING = 'HeaderKeywordSpacing';
+    public const string CODE_SPACE_BEFORE_BRACE = 'SpaceBeforeBrace';
+    public const string CODE_BRACE_AFTER_SPLIT_ARGUMENTS = 'BraceAfterSplitArguments';
+    public const string CODE_BRACE_INDENT = 'BraceIndent';
+    public const string CODE_CONTENT_AFTER_BRACE = 'ContentAfterBrace';
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -53,33 +58,86 @@ class AnonClassLayoutSniff extends GenericSniff
      */
     public function process(File $phpcsFile, int $stackPtr): void
     {
-        self::checkSpaceAfterArguments($phpcsFile, $stackPtr);
-        parent::process($phpcsFile, $stackPtr);
-    }
+        ClassHeaderHelper::checkKeywords($phpcsFile, $stackPtr, self::CODE_HEADER_KEYWORD_SPACING);
 
-    /**
-     * Report `extends` or `implements` straight after the closing parenthesis of an anonymous class's arguments, and
-     * fix it by adding a space.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the anonymous class's `class` keyword.
-     */
-    private static function checkSpaceAfterArguments(File $phpcsFile, int $stackPtr): void
-    {
         $tokens = $phpcsFile->getTokens();
-        $closer = $tokens[$stackPtr]['parenthesis_closer'] ?? null;
-        $next = is_int($closer) ? ($tokens[$closer + 1] ?? null) : null;
-        if (!is_int($closer) || $next === null || !in_array($next['code'], [T_EXTENDS, T_IMPLEMENTS], true)) {
+        $opener = $tokens[$stackPtr]['scope_opener'] ?? null;
+        $closer = $tokens[$stackPtr]['scope_closer'] ?? null;
+
+        // Jumbo.Formatting.EmptyBody checks an empty body's braces.
+        if (
+            !is_int($opener) || !is_int($closer)
+            || $phpcsFile->findNext(T_WHITESPACE, $opener + 1, null, true) === $closer
+        ) {
             return;
         }
 
-        FixerHelper::requireSingleSpace(
-            $phpcsFile,
-            $closer,
-            $closer + 1,
-            'Expected 1 space before the %s keyword of an anonymous class; 0 found',
-            self::CODE_SPACE_AFTER_ARGUMENTS,
-            data: [strtolower($next['content'])],
-        );
+        self::checkBracePosition($phpcsFile, $stackPtr, $opener);
+        ClassHeaderHelper::checkContentAfterBrace($phpcsFile, $stackPtr, self::CODE_CONTENT_AFTER_BRACE);
+    }
+
+    /**
+     * Check an anonymous class's opening brace: after one space on the declaration's line, or lined up with the
+     * declaration on a later line, which isn't allowed straight after split arguments.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $class The position of the `class` keyword.
+     * @param int $opener The position of the opening brace.
+     */
+    private static function checkBracePosition(File $phpcsFile, int $class, int $opener): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $before = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true);
+        $argumentsOpener = $tokens[$class]['parenthesis_opener'] ?? null;
+        $isAfterSplitArguments = is_int($argumentsOpener) && $before === $tokens[$class]['parenthesis_closer']
+            && LayoutHelper::isSplitList($phpcsFile, $argumentsOpener, $before);
+
+        if ($isAfterSplitArguments && $tokens[$before]['line'] !== $tokens[$opener]['line']) {
+            $error = 'The closing parenthesis of an anonymous class\'s split arguments and the opening brace must be '
+                . 'together on a line, with 1 space between them';
+            $code = self::CODE_BRACE_AFTER_SPLIT_ARGUMENTS;
+            FixerHelper::requireSingleSpace($phpcsFile, $before, $opener, $error, $code);
+            return;
+        }
+
+        $beside = (int) $phpcsFile->findPrevious(T_WHITESPACE, $opener - 1, null, true);
+        if ($tokens[$beside]['line'] === $tokens[$opener]['line']) {
+            $error = 'Expected 1 space before the opening brace of an anonymous class';
+            FixerHelper::requireSingleSpace($phpcsFile, $beside, $opener, $error, self::CODE_SPACE_BEFORE_BRACE);
+            return;
+        }
+
+        $expected = LayoutHelper::lineIndent($phpcsFile, self::findDeclarationStart($phpcsFile, $class));
+        $found = $tokens[$opener]['column'] - 1;
+        if ($found !== $expected) {
+            $error = 'The opening brace of an anonymous class must line up with its declaration; expected %s spaces '
+                . 'before it, found %s';
+            $code = self::CODE_BRACE_INDENT;
+            FixerHelper::reportIndent($phpcsFile, $opener, $expected, $error, $code, [$expected, $found]);
+        }
+    }
+
+    /**
+     * Find the keyword that starts the line an anonymous class's brace lines up with: `new`, or the first one after the
+     * attributes, which section 8 puts on lines of their own after `new`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $class The position of the `class` keyword.
+     * @return int The keyword's position.
+     */
+    private static function findDeclarationStart(File $phpcsFile, int $class): int
+    {
+        $tokens = $phpcsFile->getTokens();
+        for ($i = $class - 1; $i > 0; $i--) {
+            if ($tokens[$i]['code'] === T_NEW) {
+                return $i;
+            }
+
+            if ($tokens[$i]['code'] === T_ATTRIBUTE_END) {
+                return (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $i + 1, null, true);
+            }
+        }
+
+        return $class;
     }
 }

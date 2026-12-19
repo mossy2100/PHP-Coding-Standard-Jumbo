@@ -96,6 +96,13 @@
         <exclude name="PSR12.Classes.AnonClassDeclaration.SpaceBeforeComma"/>
         <exclude name="PSR12.Classes.AnonClassDeclaration.NoSpaceAfterComma"/>
         <exclude name="PSR12.Classes.AnonClassDeclaration.TooMuchSpaceAfterComma"/>
+        <exclude name="PSR12.Classes.AnonClassDeclaration.NoSpaceBeforeName"/>
+        <!-- Replaced by Jumbo.Classes.AnonClassLayout.HeaderKeywordSpacing, which keeps a comment before extends or
+             implements (8) -->
+        <exclude name="PSR12.Classes.AnonClassDeclaration.SpaceBeforeExtends"/>
+        <exclude name="PSR12.Classes.AnonClassDeclaration.SpaceBeforeImplements"/>
+        <exclude name="PSR12.Classes.AnonClassDeclaration.ExtendsLine"/>
+        <exclude name="PSR12.Classes.AnonClassDeclaration.ImplementsLine"/>
         <!-- Covered by Jumbo.Functions.FunctionCallLayout, which reports the same problems in an anonymous class's
              argument list (4.7, 8) -->
         <exclude name="PSR12.Classes.AnonClassDeclaration.SpaceAfterOpenBracket"/>
@@ -193,6 +200,20 @@
              not only the last one before class (4.6) -->
         <exclude name="Jumbo.Classes.ClassDeclaration.SpaceBeforeKeyword"/>
         <exclude name="Jumbo.Classes.ClassDeclaration.NewlineBeforeKeyword"/>
+        <!-- Replaced by the sniff's own HeaderKeywordSpacing check, which keeps a comment before extends or implements
+             (4.1) -->
+        <exclude name="Jumbo.Classes.ClassDeclaration.SpaceBeforeExtends"/>
+        <exclude name="Jumbo.Classes.ClassDeclaration.SpaceBeforeImplements"/>
+        <exclude name="Jumbo.Classes.ClassDeclaration.ExtendsLine"/>
+        <exclude name="Jumbo.Classes.ClassDeclaration.ImplementsLine"/>
+        <!-- Replaced by the sniff's own ContentAfterOpenBrace check, which doesn't move a comment after the brace (4.1) -->
+        <exclude name="Jumbo.Classes.ClassDeclaration.OpenBraceNotAlone"/>
+        <!-- Covered by the checks of what comes after the name: HeaderKeywordSpacing, SpaceBeforeEnumColon,
+             OpenBraceNewLine, and EmptyBody (4.1, 9) -->
+        <exclude name="Jumbo.Classes.ClassDeclaration.SpaceAfterName"/>
+        <!-- Covered by Universal.WhiteSpace.CommaSpacing, which reports the same gaps (4.1) -->
+        <exclude name="Jumbo.Classes.ClassDeclaration.SpaceBeforeComma"/>
+        <exclude name="Jumbo.Classes.ClassDeclaration.NoSpaceBeforeName"/>
     </rule>
     <!-- Extra rule: no blank line before a parameter list's or a closure use list's closing parenthesis, as
          BlankLineBeforeCloseBracket, so no multi-line list starts or ends with one. PER only forbids one at the start
@@ -1022,12 +1043,10 @@
     <!-- No () on an anonymous class without arguments (8) -->
     <rule ref="Universal.Classes.DisallowAnonClassParentheses"/>
 
-    <!-- One space before an anonymous class's opening brace on the declaration's line, and nothing after the brace, as
-         the examples in 8 show. The brace may be on the next line, so the parent's code for that is excluded. Also a
-         space between its arguments and extends or implements, as in new class ($a) extends Foo (8). -->
-    <rule ref="Jumbo.Classes.AnonClassLayout">
-        <exclude name="Jumbo.Classes.AnonClassLayout.BraceOnNewLine"/>
-    </rule>
+    <!-- One space before an anonymous class's extends and implements, and before an opening brace on the declaration's
+         line, and nothing after the brace, as the examples in 8 show. The brace may be on the next line, lined up with
+         the declaration, but not straight after split arguments (2.4, 7, 8). -->
+    <rule ref="Jumbo.Classes.AnonClassLayout"/>
 
     <!-- === Extra rules === -->
 
@@ -1041,11 +1060,7 @@
 
     <!-- ====== ENUMS (9) ====== -->
 
-    <!-- No space before a backed enum's colon (9). One after it is checked by Jumbo.Classes.ClassDeclaration, as the
-         parent reads the type like an interface name. -->
-    <rule ref="SlevomatCodingStandard.Classes.BackedEnumTypeSpacing">
-        <exclude name="SlevomatCodingStandard.Classes.BackedEnumTypeSpacing.IncorrectSpacesBeforeType"/>
-    </rule>
+    <!-- The spaces around a backed enum's colon (9) are checked by Jumbo.Classes.ClassDeclaration. -->
 
     <!-- Enum cases in PascalCase (9) -->
     <rule ref="Jumbo.NamingConventions.ValidEnumCaseName"/>

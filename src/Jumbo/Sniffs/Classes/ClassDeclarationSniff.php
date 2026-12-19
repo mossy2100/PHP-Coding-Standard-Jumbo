@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Classes;
 
+use Jumbo\Helpers\ClassHeaderHelper;
 use Jumbo\Helpers\EmptyBodyHelper;
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\LayoutHelper;
@@ -29,6 +30,14 @@ use PHP_CodeSniffer\Util\Tokens;
  * BlankLineAfterOpenBrace. This replaces PSR12.Classes.OpeningBraceSpace, which also reports an anonymous class.
  * Section 8 gives an anonymous class the closure rules, which have no rule for the line after the brace, so it isn't
  * checked, as this sniff doesn't listen for one.
+ *
+ * The parent's fixes for the space or line break before `extends` and `implements` delete or move a comment there, and
+ * one crashes at the end of a file. Its fix for code after the opening brace moves a comment onto the class's first
+ * member. So the Jumbo ruleset excludes those codes, and this sniff reports them as HeaderKeywordSpacing and
+ * ContentAfterOpenBrace.
+ *
+ * Section 9 says there MUST NOT be a space between an enum's name and its colon, so one is reported, as
+ * SpaceBeforeEnumColon. The parent checks the space after the colon, as it reads the type like an interface's name.
  */
 class ClassDeclarationSniff extends Psr2Sniff
 {
@@ -36,6 +45,9 @@ class ClassDeclarationSniff extends Psr2Sniff
      * The error codes this sniff reports.
      */
     public const string CODE_INTERFACE_NOT_ON_OWN_LINE = 'InterfaceNotOnOwnLine';
+    public const string CODE_HEADER_KEYWORD_SPACING = 'HeaderKeywordSpacing';
+    public const string CODE_SPACE_BEFORE_ENUM_COLON = 'SpaceBeforeEnumColon';
+    public const string CODE_CONTENT_AFTER_OPEN_BRACE = 'ContentAfterOpenBrace';
     public const string CODE_BLANK_LINE_AFTER_OPEN_BRACE = 'BlankLineAfterOpenBrace';
 
     /**
@@ -46,6 +58,8 @@ class ClassDeclarationSniff extends Psr2Sniff
      */
     public function process(File $phpcsFile, int $stackPtr): void
     {
+        ClassHeaderHelper::checkKeywords($phpcsFile, $stackPtr, self::CODE_HEADER_KEYWORD_SPACING);
+        self::checkEnumColon($phpcsFile, $stackPtr);
         $this->checkOneInterfacePerLine($phpcsFile, $stackPtr);
 
         if (EmptyBodyHelper::isOnOneLine($phpcsFile, $stackPtr)) {
@@ -54,7 +68,43 @@ class ClassDeclarationSniff extends Psr2Sniff
         }
 
         parent::process($phpcsFile, $stackPtr);
+
+        // A brace on the header's line is moved first.
+        $opener = $phpcsFile->getTokens()[$stackPtr]['scope_opener'] ?? null;
+        if (is_int($opener) && LayoutHelper::startsLine($phpcsFile, $opener)) {
+            ClassHeaderHelper::checkContentAfterBrace($phpcsFile, $stackPtr, self::CODE_CONTENT_AFTER_OPEN_BRACE);
+        }
+
         self::checkBlankLineAfterOpenBrace($phpcsFile, $stackPtr);
+    }
+
+    /**
+     * Report a space or line break before a backed enum's colon, and fix it by removing it, unless a comment is there.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the class, interface, trait or enum keyword.
+     */
+    private static function checkEnumColon(File $phpcsFile, int $stackPtr): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $opener = $tokens[$stackPtr]['scope_opener'] ?? null;
+        if ($tokens[$stackPtr]['code'] !== T_ENUM || !is_int($opener)) {
+            return;
+        }
+
+        $colon = $phpcsFile->findNext(T_COLON, $stackPtr + 1, $opener);
+        $name = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, (int) $colon - 1, $stackPtr, true);
+        if ($colon === false || $name === false || $name === ($colon - 1)) {
+            return;
+        }
+
+        $error = 'There must be no space between an enum\'s name and its colon';
+        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $name + 1, $colon) === false;
+        if (
+            FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $colon, self::CODE_SPACE_BEFORE_ENUM_COLON)
+        ) {
+            FixerHelper::replaceBetween($phpcsFile, $name, $colon, '');
+        }
     }
 
     /**
@@ -86,7 +136,8 @@ class ClassDeclarationSniff extends Psr2Sniff
 
     /**
      * Report an interface that shares a line with the one before it, in a list of interfaces split over lines: a
-     * class's or enum's `implements`, or an interface's `extends`. The first interface is left to the parent.
+     * class's or enum's `implements`, or an interface's `extends`. The first interface is left to the parent. A comment
+     * between them stays with the second.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the class, interface or enum keyword.
@@ -113,16 +164,17 @@ class ClassDeclarationSniff extends Psr2Sniff
             $comma = $phpcsFile->findNext(T_COMMA, $comma + 1, $opener)
         ) {
             $name = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $comma + 1, $opener, true);
-            if ($name === false || $phpcsFile->findFirstOnLine(T_WHITESPACE, $name, true) === $name) {
+            $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $comma - 1, $keyword, true);
+            if ($name === false || $previous === false || $tokens[$name]['line'] !== $tokens[$previous]['line']) {
                 continue;
             }
 
             $error = 'Only one interface may be specified per line in a multi-line %s declaration';
             $data = [strtolower($tokens[$keyword]['content'])];
-            $before = $phpcsFile->findPrevious(T_WHITESPACE, $name - 1, $keyword, true);
-            $code = self::CODE_INTERFACE_NOT_ON_OWN_LINE;
-            if ($before !== false && $phpcsFile->addFixableError($error, $name, $code, $data)) {
-                FixerHelper::replaceBetween($phpcsFile, $before, $name, "{$phpcsFile->eolChar}{$indent}");
+            if ($phpcsFile->addFixableError($error, $name, self::CODE_INTERFACE_NOT_ON_OWN_LINE, $data)) {
+                // A comment before the name stays with it.
+                $next = (int) $phpcsFile->findNext(T_WHITESPACE, $comma + 1, null, true);
+                FixerHelper::replaceBetween($phpcsFile, $comma, $next, "{$phpcsFile->eolChar}{$indent}");
             }
         }
     }

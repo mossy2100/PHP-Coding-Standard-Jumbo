@@ -160,7 +160,7 @@ class InheritedRulesUnitTest extends TestCase
             => ["<?php\n\n\$a = new class () {};\n", 'Universal.Classes.DisallowAnonClassParentheses.Found', 'error'],
         'a space before a backed enum\'s colon' => [
             "<?php\n\nenum A : string\n{\n    case B = 'b';\n}\n",
-            'SlevomatCodingStandard.Classes.BackedEnumTypeSpacing.IncorrectSpacesBeforeColon',
+            'Jumbo.Classes.ClassDeclaration.SpaceBeforeEnumColon',
             'error',
         ],
         'a heredoc with nothing to interpolate'

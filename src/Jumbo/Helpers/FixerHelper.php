@@ -78,6 +78,59 @@ class FixerHelper
     }
 
     /**
+     * Report anything but a single space between two tokens, where a comment may come between them on the same line.
+     *
+     * With a comment there, each gap beside it must be a single space too. A line break is fixed by joining the lines,
+     * unless there's a comment, as that could comment out the code after it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $from The position of the token before the gap.
+     * @param int $to The position of the token after the gap.
+     * @param string $error The error message.
+     * @param int $reportPtr The position of the token the error is on.
+     * @param string $code The error's code.
+     * @param array<int|string, mixed> $data The values for the message's placeholders.
+     */
+    public static function requireSingleSpaces(
+        File $phpcsFile,
+        int $from,
+        int $to,
+        string $error,
+        int $reportPtr,
+        string $code,
+        array $data = [],
+    ): void {
+        $tokens = $phpcsFile->getTokens();
+        $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $from + 1, $to) !== false;
+        if ($hasComment && $tokens[$from]['line'] !== $tokens[$to]['line']) {
+            $phpcsFile->addError($error, $reportPtr, $code, $data);
+            return;
+        }
+
+        $gaps = [];
+        $before = $from;
+        while ($before < $to) {
+            $after = (int) $phpcsFile->findNext(T_WHITESPACE, $before + 1, null, true);
+            if ($phpcsFile->getTokensAsString($before + 1, $after - $before - 1) !== ' ') {
+                $gaps[$before] = $after;
+            }
+
+            $before = $tokens[$after]['comment_closer'] ?? $after;
+        }
+
+        if ($gaps === [] || !$phpcsFile->addFixableError($error, $reportPtr, $code, $data)) {
+            return;
+        }
+
+        $phpcsFile->fixer->beginChangeset();
+        foreach ($gaps as $before => $after) {
+            self::setBetween($phpcsFile, $before, $after, ' ');
+        }
+
+        $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
      * Check whether a token has a single space on one side, or a line break there.
      *
      * Indentation at the start of the next line is a separate token, so whitespace in column 1 follows a line break.

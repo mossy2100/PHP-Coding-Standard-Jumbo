@@ -8,9 +8,6 @@ use PHP_CodeSniffer\Tests\Standards\AbstractSniffTestCase;
 
 /**
  * Unit tests for Jumbo.Classes.AnonClassLayout sniff.
- *
- * The fixture turns off the parent's BraceOnNewLine code on its first line, as the Jumbo ruleset excludes it, and unit
- * tests ignore a ruleset's excludes.
  */
 class AnonClassLayoutUnitTest extends AbstractSniffTestCase
 {
@@ -25,12 +22,24 @@ class AnonClassLayoutUnitTest extends AbstractSniffTestCase
             // No space, and two spaces, before the brace.
             22 => 1,
             25 => 1,
-            // Code, and a comment, after the brace.
+            // Code, and a comment (not fixable), after the brace.
             30 => 1,
             33 => 1,
             // No space between the arguments and extends or implements.
             42 => 1,
             45 => 1,
+            // The space before extends and implements: two spaces before each, a line break, none beside a comment, and
+            // a line break after a comment (not fixable).
+            51 => 2,
+            55 => 1,
+            58 => 1,
+            62 => 1,
+            // A brace on its own line with the wrong indent.
+            68 => 1,
+            75 => 1,
+            // A brace on the line after split arguments, and with a comment before it (not fixable).
+            92 => 1,
+            99 => 1,
         ];
     }
 

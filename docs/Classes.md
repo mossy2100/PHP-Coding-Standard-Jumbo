@@ -53,9 +53,10 @@ final class Cookie {}
   following the last interface"
 - **Fixable:** yes
 
-Checks the spacing around an anonymous class's `class`, `extends`, and `implements`, and where its `{` goes after a
-wrapped list of interfaces. Jumbo excludes its codes for commas and the argument list, which
-`Universal.WhiteSpace.CommaSpacing` and `Jumbo.Functions.FunctionCallLayout` check.
+Checks the space after an anonymous class's `class`, and before each name, and where its `{` goes after a wrapped list
+of interfaces. Jumbo excludes its codes for the space before `extends` and `implements`, commas, and the argument list,
+which [`Jumbo.Classes.AnonClassLayout`](#jumboclassesanonclasslayout), `Universal.WhiteSpace.CommaSpacing`, and `Jumbo.Functions.FunctionCallLayout`
+check.
 
 **Good:**
 
@@ -75,7 +76,7 @@ $logger = new class implements
 **Bad:**
 
 ```php
-$counter = new class ($start)  extends  Base {
+$counter = new class  ($start) extends  Base {
     public int $count = 0;
 };
 
@@ -89,7 +90,6 @@ $logger = new class implements
 **Codes:**
 
 - `SpaceAfterKeyword`: not one space after `class`, before the arguments or `extends`.
-- `SpaceBeforeExtends` and `SpaceBeforeImplements`: not one space before `extends` or `implements`.
 - `SpaceBeforeName`: not one space before the name after `extends` or `implements`.
 - `OpenBraceSameLine`: the `{` on the last interface's line, when the list wraps.
 
@@ -178,45 +178,6 @@ $counter = new class () {
 **Codes:**
 
 - `Found`: an empty `()` after `class`.
-
----
-
-## SlevomatCodingStandard.Classes.BackedEnumTypeSpacing
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations): "there MUST NOT be a space between the enum name and colon"
-- **Fixable:** yes
-
-Disallows a space before a backed enum's `:`. The one space after it is checked by [`Jumbo.Classes.ClassDeclaration`](#jumboclassesclassdeclaration), so
-Jumbo excludes this sniff's own code for it.
-
-**Good:**
-
-```php
-enum Suit: string
-{
-    case Hearts = 'H';
-}
-```
-
-**Bad:**
-
-```php
-enum Suit : string
-{
-    case Hearts = 'H';
-}
-```
-
-**Codes:**
-
-- `IncorrectSpacesBeforeColon`: a space before the `:`.
-
-**Settings:**
-
-| Property                 | Default | Description                     |
-| ------------------------ | ------- | ------------------------------- |
-| `spacesCountBeforeColon` | `0`     | The number of spaces before `:` |
 
 ---
 
@@ -636,26 +597,34 @@ final class Counter
 
 ## Jumbo.Classes.AnonClassLayout
 
-- **From:** Jumbo, a subclass of `Generic.Classes.OpeningBraceSameLine`, from PHP_CodeSniffer
+- **From:** Jumbo, new
 - **PER-CS:** [8. Anonymous Classes](https://www.php-fig.org/per/coding-style/#8-anonymous-classes): "Anonymous Classes MUST follow the same guidelines and principles as closures"
-- **Fixable:** yes
+- **Fixable:** yes, unless a comment is in the way
 
-Checks the spacing of an anonymous class's declaration: one space before its `{` when it's on the declaration's line,
-nothing after the `{` on its line, and one space between its arguments and `extends` or `implements`.
+Checks the space before an anonymous class's `extends` and `implements`, and its `{`:
 
-The Generic sniff makes the first two checks, but only for a class, interface, trait, or enum, with no setting to add an
-anonymous class. So the subclass registers one instead. Section 8's examples show the space before the `{`, and the body
-on the next line, as for a closure. The parent also requires the `{` on the declaration's line, which section 8 doesn't,
-so Jumbo excludes that code.
+- **On the declaration's line**, the `{` goes after one space, as section 8's examples show.
+- **On a line of its own**, which section 8 allows, it lines up with the line the declaration starts on.
+- **After split arguments**, with no `extends` or `implements` after them, it goes on the `)`'s line. Section 7 says that
+  when a closure's ending list is split, "the closing parenthesis and opening brace MUST be placed together on their own
+  line with one space between them".
+- **Nothing goes after it** on its line. A comment there isn't moved, as on the next line it would describe the class's
+  first member.
 
-Section 8's example also writes `new class ($a) extends \Foo`. `PSR12.Classes.AnonClassDeclaration` reports more than
-one space after the arguments, but not none, so this sniff reports that. See [After the Arguments](JudgementCalls.md#after-the-arguments).
+See [The Opening Brace](JudgementCalls.md#the-opening-brace) and the two entries after it.
 
 **Good:**
 
 ```php
 $counter = new class ($start) extends Base {
     public int $count = 0;
+};
+
+$logger = new class (
+    $path,
+    $level,
+) {
+    public int $lines = 0;
 };
 ```
 
@@ -669,16 +638,27 @@ $counter = new class extends Base{
 $counter = new class { public int $count = 0;
 };
 
-$counter = new class ($start)extends Base {
+$counter = new class ($start)extends Base
+    {
     public int $count = 0;
+};
+
+$logger = new class (
+    $path,
+    $level,
+)
+{
+    public int $lines = 0;
 };
 ```
 
 **Codes:**
 
-- `SpaceBeforeBrace`: not one space before the `{`.
+- `HeaderKeywordSpacing`: not one space before `extends` or `implements`, or a line break there.
+- `SpaceBeforeBrace`: not one space before a `{` on the declaration's line.
+- `BraceAfterSplitArguments`: the `{` on the line after split arguments.
+- `BraceIndent`: a `{` on a line of its own that doesn't line up with the declaration.
 - `ContentAfterBrace`: code or a comment after the `{` on its line.
-- `SpaceAfterArguments`: no space between the arguments and `extends` or `implements`.
 
 ---
 
@@ -687,11 +667,11 @@ $counter = new class ($start)extends Base {
 - **From:** Jumbo, a subclass of `PSR2.Classes.ClassDeclaration`, from PHP_CodeSniffer
 - **PER-CS:** [4.1 Extends and Implements](https://www.php-fig.org/per/coding-style/#41-extends-and-implements): "The `extends` and `implements` keywords MUST be declared on the same line as
   the class name", "The opening brace for the class MUST go on its own line", and a split list of interfaces has "only
-  one interface per line"
-- **Fixable:** yes
+  one interface per line"; and [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations): "there MUST NOT be a space between the enum name and colon"
+- **Fixable:** yes, unless a comment is in the way
 
 Checks a class's declaration and braces: the spacing in its header, a split list of interfaces, and the lines its braces
-go on. It replaces `PSR2.Classes.ClassDeclaration`, and changes three things:
+go on. It replaces `PSR2.Classes.ClassDeclaration`, and changes these things:
 
 - **An empty body written as `{}`** on the declaration's line is allowed, as [section 4](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods) recommends it. The checks on
   `extends` and `implements` still run. [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody) checks the `{}`.
@@ -702,8 +682,14 @@ go on. It replaces `PSR2.Classes.ClassDeclaration`, and changes three things:
   `PSR12.Classes.OpeningBraceSpace`, which also reported an anonymous class, whose closure rules allow one. See
   [Blank Lines in an Anonymous Class's Body](JudgementCalls.md#blank-lines-in-an-anonymous-classs-body).
 
+- **A comment in the header or after the `{`** is never deleted or moved. The parent deleted one beside `extends`, and
+  moved one after the `{` onto the class's first member. So Jumbo excludes the parent's codes for these, and this sniff
+  reports `HeaderKeywordSpacing` and `ContentAfterOpenBrace` instead.
+- **A space before a backed enum's `:`** is reported.
+
 The space before `class`, after a modifier, is left to `Squiz.WhiteSpace.ScopeKeywordSpacing`, which checks the space
-after every modifier, so Jumbo excludes the parent's codes for it.
+after every modifier, and the spaces around a comma to `Universal.WhiteSpace.CommaSpacing`. Jumbo excludes the parent's
+codes for them.
 
 **Good:**
 
@@ -736,16 +722,17 @@ final class Missing
 
 **Codes:**
 
-- `SpaceAfterKeyword`, `SpaceAfterName`, `SpaceBeforeExtends`, `SpaceBeforeImplements`, `SpaceBeforeName`, and
-  `NoSpaceBeforeName`: not one space between the parts of the header.
-- `SpaceBeforeComma`: a space before a comma in the list of interfaces.
-- `ExtendsLine` and `ImplementsLine`: `extends` or `implements` not on the class name's line.
+- `SpaceAfterKeyword` and `SpaceBeforeName`: not one space after `class`, or before a name after `extends` or
+  `implements`, or an enum's type.
+- `HeaderKeywordSpacing`: not one space before `extends` or `implements`, or a line break there.
+- `SpaceBeforeEnumColon`: a space before a backed enum's `:`.
 - `FirstInterfaceSameLine` and `FirstExtendsInterfaceSameLine`: the first interface of a split list on the `implements`
   or `extends` line.
 - `InterfaceNotOnOwnLine`: an interface on the same line as the one before, in a split list.
 - `InterfaceWrongIndent`: an interface in a split list not indented once.
-- `OpenBraceNewLine`, `OpenBraceWrongLine`, `OpenBraceNotAlone`, and `SpaceBeforeBrace`: the `{` not on a line of its
-  own, straight after the header.
+- `OpenBraceNewLine`, `OpenBraceWrongLine`, and `SpaceBeforeBrace`: the `{` not on the line after the header, lined up
+  with it.
+- `ContentAfterOpenBrace`: code or a comment after the `{` on its line.
 - `BlankLineAfterOpenBrace`: a blank line after the `{`.
 - `CloseBraceAfterBody` and `CloseBraceSameLine`: the `}` not on its own line, straight after the body.
 

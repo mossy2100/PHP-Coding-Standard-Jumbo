@@ -3204,7 +3204,21 @@ $c = new class implements
 };
 ```
 
-**Why:** "MAY" allows the same line, and doesn't forbid the next one.
+When the arguments are split, with no `extends` or `implements` after them, the brace goes on the closing parenthesis's
+line, so `)` then `{` on the next line is reported:
+
+```php
+$d = new class (
+    $first,
+    $second,
+) {
+    // ...
+};
+```
+
+**Why:** "MAY" allows the same line, and doesn't forbid the next one. Section 8 also says "Anonymous Classes MUST follow
+the same guidelines and principles as closures", and section 7 says that when a closure's ending list is split, "the
+closing parenthesis and opening brace MUST be placed together on their own line with one space between them".
 
 ---
 

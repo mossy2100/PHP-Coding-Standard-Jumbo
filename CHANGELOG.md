@@ -948,6 +948,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **The checks of a class's header and opening brace never delete or move a comment (breaking):**
+  `Jumbo.Classes.ClassDeclaration` reports `HeaderKeywordSpacing`, `ContentAfterOpenBrace`, and `SpaceBeforeEnumColon`,
+  and `Jumbo.Classes.AnonClassLayout` reports `HeaderKeywordSpacing`, in place of the codes they inherited.
+  `SlevomatCodingStandard.Classes.BackedEnumTypeSpacing` is no longer used. `phpcbf` no longer crashes on a comment
+  before `extends` on a file's last line, and an interface with a comment before it on its line is no longer reported. -
+  **`Jumbo.Classes.AnonClassLayout` checks an opening brace on its own line:** it must line up with the declaration
+  (`BraceIndent`), and can't go on the line after split arguments (`BraceAfterSplitArguments`). Auto-fixable.
 - **`Jumbo.Classes.InterfaceOrder` replaces `Universal.OOStructures.AlphabeticExtendsImplements` (breaking):** its fix
   keeps a split `implements` or `extends` list split, where the other joined it into one line, however long. The code is
   `WrongOrder`.
