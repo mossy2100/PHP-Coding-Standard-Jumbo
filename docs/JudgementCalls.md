@@ -309,10 +309,11 @@ and operator. A continuation line that isn't indented can't be told apart from t
 It's unclear whether the same goes for other lists and parentheses, such as a parameter's default value, a control
 structure's condition or an array's one value.
 
-**Decision:** The exemption covers argument lists only: a call's, an attribute's, an anonymous class's, and those of
-`clone()`, `exit()`, and `die()`. Anywhere else, a list or condition that spans lines is split, wherever the line breaks
-fall. PER allows any one argument to span lines this way, though its fix for a call over the line length hugs only
-some (see [A Call Over the Line Length](#a-call-over-the-line-length)).
+**Decision:** The exemption covers argument lists: a call's, an attribute's, an anonymous class's, and those of
+`clone()`, `exit()`, and `die()`. It also covers a `match` arm with one condition (see [`match`
+Conditions](#match-conditions)). Anywhere else, a list or condition that spans lines is split, wherever the line breaks
+fall. PER allows any one argument to span lines this way, though its fix for a call over the line length hugs only some
+(see [A Call Over the Line Length](#a-call-over-the-line-length)).
 
 ```php
 // An argument list: not split, so the closure may start on the call's line.
@@ -981,15 +982,11 @@ $label = match ($code) {
 };
 ```
 
-The list is split when it doesn't start and end on the same line. That includes a list with a condition that spans
-lines, such as an array:
+A list of several conditions is split when it doesn't start and end on the same line. That includes a list with a
+condition that spans lines, such as an array:
 
 ```php
 $label = match ($code) {
-    [
-        301,
-        302,
-    ],
     $other,
     [
         307,
@@ -998,12 +995,24 @@ $label = match ($code) {
 };
 ```
 
+One condition is never a split list, however many lines it takes, so it has no trailing comma:
+
+```php
+$label = match (true) {
+    $balance > $limit
+        && $isOverdue => 'Blocked',
+    default => 'Open',
+};
+```
+
 A line break before the `=>` isn't in the list, so it doesn't split it. The `=>` may follow the last comma, as above, or
 start the next line.
 
 **Why:** The rule says "If the list is split across multiple lines, then the last item MUST have a trailing comma", and
 makes no exception for this list. One condition per line follows every other list the spec splits: arguments,
-parameters, an array's values, and interfaces each have "only one" per line.
+parameters, an array's values, and interfaces each have "only one" per line. One condition over lines is like one
+argument over lines, of which section 4.7 says: "A single argument being split across multiple lines (as might be the
+case with a closure or array) does not constitute splitting the argument list itself."
 
 ---
 

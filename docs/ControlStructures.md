@@ -578,9 +578,9 @@ foreach ($customers  as  $id=>$customer) {
 Requires each `match` arm to start on a new line. Several conditions in one arm, as in `1, 2, 3 => 'a',`, are one arm.
 
 An arm's conditions are a list, and every list the spec splits over lines has one item per line: arguments, parameters,
-an array's values, and interfaces. So if the conditions don't start and end on the same line, each starts a line. That
-includes a list with a condition that spans lines, such as an array. [`Jumbo.Formatting.TrailingComma`](Formatting.md#jumboformattingtrailingcomma) requires the comma
-after the last one.
+an array's values, and interfaces. So if an arm has several conditions, and they don't start and end on the same line,
+each starts a line. That includes a list with a condition that spans lines, such as an array.
+[`Jumbo.Formatting.TrailingComma`](Formatting.md#jumboformattingtrailingcomma) requires the comma after the last one.
 
 **Good:**
 

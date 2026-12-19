@@ -241,8 +241,8 @@ $noop = static function (): void {
 - **Extra rule:** every expression on one line if it fits, otherwise split only before its loosest operators, and
   string expressions written as the fewest strings, as errors (`strict` and `reflowStringExpressions` set to `true`); a
   personal preference.
-- **Fixable:** yes. Without `reflowStringExpressions`, only the white space around its operators and inside its grouping
-  parentheses changes.
+- **Fixable:** yes. Without `reflowStringExpressions`, it changes only line breaks and white space, and the trailing
+  comma of a call, array, or `match` arm's conditions that it splits or joins.
 
 Lays out an expression over lines, split only before its loosest operators. It works in two modes:
 
@@ -629,7 +629,8 @@ the lists the inherited sniffs miss:
 - The arguments of an anonymous class, `clone()`, `exit()`, `die()`, and a call through an expression, as in
   `$handlers[$name](`.
 - A `match` arm's conditions. No comma before the `=>` when they're on one line, so `1, 2, => 'a'` is reported, and one
-  when they're split. A list with a condition that spans lines, such as an array, is split.
+  when they're split. A list of several with one that spans lines, such as an array, is split. One condition on its own
+  never is, so it gets no comma.
 
 Slevomat's trailing comma sniffs cover calls, declarations, and closure `use` lists, and its array sniff covers arrays
 and short lists, but none covers the lists above. Its call sniffs also skip a call unless a name, a variable, or a `)`

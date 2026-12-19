@@ -1275,6 +1275,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A `match` arm with one condition over lines needed a trailing comma before its `=>`.** One condition is now never a
+  split list, as PER says of one argument, so `Jumbo.Formatting.TrailingComma` reports the comma, and no longer asks for
+  one. `Jumbo.Formatting.ExpressionFormat` then lays the arm out, which the comma had stopped.
 - **`'Cannot read ' . $class . '->size'` became `"Cannot read {$class->size}"`, which reads a property.**
   `Jumbo.Formatting.ExpressionFormat` now puts braces round a variable before text that starts with `->` or `?->`.
 - **`Jumbo.PHP.AssignmentPlacement` says what's wrong.** The messages for `InStatement` and `InExpression` now name the

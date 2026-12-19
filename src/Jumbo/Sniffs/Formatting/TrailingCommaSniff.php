@@ -39,8 +39,9 @@ use PHPCSUtils\Utils\UseStatements;
  *
  * A `match` arm's conditions are a list too, so the same rule applies: no comma before the `=>` when they're on one
  * line, as in `1, 2 => 'a',`, and one when they're split over lines, as in `1,` then `2, => 'a',`. The list is split
- * when it doesn't start and end on the same line, which includes one with a condition that spans lines, such as an
- * array.
+ * when it has several conditions and doesn't start and end on the same line, which includes one with a condition that
+ * spans lines, such as an array. One condition on its own is never a split list, so it gets no comma, as for a single
+ * argument.
  *
  * It also reports a trailing comma with a comment after it, on one line, in a parameter list, a closure's `use` list,
  * and an array or short list, as in `[1, 2,` then a block comment then `]`. The sniffs that check those lists look for

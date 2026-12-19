@@ -87,10 +87,11 @@ class MatchHelper
     }
 
     /**
-     * Check whether a `match` arm's list of conditions is split over lines: it doesn't start and end on the same line.
+     * Check whether a `match` arm's list of conditions is split over lines: it has several, and doesn't start and end
+     * on the same line.
      *
-     * That includes a list with a condition that spans lines, such as an array. A line break before the `=>` isn't in
-     * the list, so it doesn't count.
+     * That includes a list with a condition that spans lines, such as an array. One condition on its own is never a
+     * split list, however many lines it takes. A line break before the `=>` isn't in the list, so it doesn't count.
      *
      * @param File $phpcsFile The file being scanned.
      * @param array{start: int, arrow: int, end: ?int} $arm The arm, as findArms() returns it.
@@ -101,6 +102,7 @@ class MatchHelper
         $tokens = $phpcsFile->getTokens();
         $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $arm['arrow'] - 1, $arm['start'], true);
 
-        return $last !== false && $tokens[$last]['line'] !== $tokens[$arm['start']]['line'];
+        return $last !== false && $tokens[$last]['line'] !== $tokens[$arm['start']]['line']
+            && count(self::findConditions($phpcsFile, $arm)) > 1;
     }
 }

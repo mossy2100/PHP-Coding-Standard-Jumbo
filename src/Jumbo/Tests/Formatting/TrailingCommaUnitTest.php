@@ -21,9 +21,10 @@ class TrailingCommaUnitTest extends AbstractSniffTestCase
     {
         if ($testFile === 'TrailingCommaUnitTest.2.inc') {
             // A match arm's conditions. Split over lines with no comma after the last: before =>, before a wrapped
-            // =>, before a comment, and after a single condition that spans lines, a call then an array. Then on one
-            // line with a comma, before a wrapped =>.
-            return [32 => 1, 34 => 1, 37 => 1, 41 => 1, 44 => 1, 46 => 1];
+            // =>, before a comment, and after a last condition that spans lines, a call then an array. Then with a
+            // comma after one condition over lines: a call, and an operator expression, also before a comment. Then on
+            // one line with a comma, before a wrapped =>.
+            return [33 => 1, 35 => 1, 38 => 1, 42 => 1, 46 => 1, 50 => 1, 52 => 1, 54 => 1, 56 => 1];
         }
 
         return [

@@ -10,11 +10,12 @@ $a = match ($x) {
     4,
     5,
         => 6,
-    // A condition that spans lines splits the list.
+    // One condition is never a split list, however many lines it takes.
     [
         7,
         8,
-    ], => 9,
+    ] => 9,
+    // A condition that spans lines splits a list of several.
     10,
     [
         11,
@@ -36,12 +37,21 @@ $b = match ($x) {
     7,
     8, // Why.
         => 9,
-    foo(
+    9, foo(
         10,
     ), => 11,
+    9,
     [
         12,
     ],
+        => 13,
+    foo(
+        10,
+    ) => 11,
+    $x
+        && $y => 12,
+    $x
+        || $y // Why.
         => 13,
     13, 14
         => 15,
