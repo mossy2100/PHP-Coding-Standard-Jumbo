@@ -7,6 +7,7 @@ namespace Jumbo\Sniffs\TypeHints;
 use Jumbo\Helpers\DescriptionWordHelper;
 use Jumbo\Helpers\OverrideHelper;
 use Jumbo\Helpers\UnfixableMessageHelper;
+use Jumbo\Sniffs\Functions\RequireArrowFunctionSniff;
 use Jumbo\Sniffs\PHP\CanonicalTypesSniff;
 use PHP_CodeSniffer\Files\File;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTagValueNode;
@@ -55,6 +56,9 @@ use SlevomatCodingStandard\Sniffs\TypeHints\ReturnTypeHintSniff as SlevomatSniff
  *   function that also returns a value further down was given `void`. With no `@return`, that's reported as missing
  *   any type, as `return;` must become `return null;` before it can have one. A closure with both isn't reported.
  *
+ * An empty closure that an arrow function can replace isn't reported. Jumbo.Functions.RequireArrowFunction asks for
+ * `fn() => null`, which can't return `void`, so the result would depend on which of the two fixes came first.
+ *
  * Everything else is left to the parent.
  */
 class ReturnTypeHintSniff extends SlevomatSniff
@@ -89,6 +93,10 @@ class ReturnTypeHintSniff extends SlevomatSniff
         $annotation = $isNamed ? FunctionHelper::findReturnAnnotation($phpcsFile, $pointer) : null;
         $value = $annotation === null || $annotation->isInvalid() ? null : $annotation->getValue();
         $nativeType = FunctionHelper::findReturnTypeHint($phpcsFile, $pointer);
+        if ($nativeType === null && RequireArrowFunctionSniff::isReplaceableEmptyClosure($phpcsFile, $pointer)) {
+            return;
+        }
+
         $isSuppressed = SuppressHelper::isSniffSuppressed($phpcsFile, $pointer, self::PARENT_NAME);
         if ($value instanceof ReturnTagValueNode) {
             $start = $annotation->getStartPointer();

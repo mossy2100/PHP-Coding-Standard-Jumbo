@@ -29,7 +29,7 @@ class Invalid
     }
 }
 
-$closure = function (): void {};
+$closure = function (): void { run(); };
 
 // === LESS SPECIFIC: reported, without a fix, as the doc type may be wrong ===
 
@@ -164,3 +164,9 @@ abstract class Shape
 {
     abstract public function area();
 }
+
+// === EMPTY CLOSURES: only one that can't be an arrow function needs a void return type ===
+
+$empty = function () {};
+$handlers = [static function (int $a) use ($b) {}];
+$byReference = function () use (&$a): void {};

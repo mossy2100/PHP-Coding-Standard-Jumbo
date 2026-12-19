@@ -32,6 +32,8 @@ class ReturnTypeHintUnitTest extends AbstractSniffTestCase
             139 => 1,
             160 => 1,
             165 => 1,
+            // An empty closure with a by-reference use variable, which can't be an arrow function.
+            172 => 1,
         ];
     }
 

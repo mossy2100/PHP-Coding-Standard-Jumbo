@@ -109,6 +109,38 @@ class RulesetTypeHintFixerUnitTest extends TestCase
     }
 
     /**
+     * Test that an empty closure is only asked to be an arrow function, not to have a `void` return type too, which an
+     * arrow function can't have, so it doesn't matter which fix comes first.
+     */
+    public function testEmptyClosureIsNotGivenVoid(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            $noOp = function () {};
+            $handlers = [function () {}];
+
+            PHP;
+        $file = $this->copyToTempFile(null, $source);
+
+        try {
+            $before = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $fixed = (string) file_get_contents($file);
+            $after = $this->runTool('phpcs', ['--standard=Jumbo', $file]);
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertStringNotContainsString('ReturnTypeHint', $before['output']);
+        $this->assertSame(2, substr_count($before['output'], 'RequireArrowFunction.EmptyClosure'), $before['output']);
+        $this->assertSame(str_replace('function () {}', 'fn() => null', $source), $fixed);
+        $this->assertSame(0, $after['exitCode'], $after['output']);
+    }
+
+    /**
      * Test that phpcbf adds no native type that breaks an override or a `return`: a parameter of a method that may
      * override another, a return type on a method that may be overridden, or `void` on a function that returns a value
      * after a bare `return;`. Each is reported without a fix.

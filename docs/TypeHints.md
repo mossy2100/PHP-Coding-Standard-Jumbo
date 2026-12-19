@@ -536,6 +536,10 @@ The parent's fix for a missing native type is also reported without a fix where 
   type. With no `@return`, it's reported as `MissingAnyTypeHint`, as `return;` must become `return null;` first. A
   closure with both isn't reported, as it's only asked for `void`.
 
+An empty closure that an arrow function can replace isn't reported, as
+[`Jumbo.Functions.RequireArrowFunction`](Functions.md#jumbofunctionsrequirearrowfunction) asks for `fn() => null`, which
+can't return `void`.
+
 Everything else is left to the parent.
 
 **Good:**

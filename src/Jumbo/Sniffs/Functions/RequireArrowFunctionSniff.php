@@ -141,7 +141,9 @@ class RequireArrowFunctionSniff extends SlevomatSniff
         }
 
         if (EmptyBodyHelper::isEmpty($phpcsFile, $closurePointer)) {
-            self::processEmpty($phpcsFile, $closurePointer);
+            if (self::isReplaceableEmptyClosure($phpcsFile, $closurePointer)) {
+                self::processEmpty($phpcsFile, $closurePointer);
+            }
 
             return;
         }
@@ -188,6 +190,36 @@ class RequireArrowFunctionSniff extends SlevomatSniff
     }
 
     /**
+     * Check whether a closure is empty, and an arrow function can take its place.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $closurePointer The position of the `function` keyword.
+     * @return bool True if it can.
+     */
+    public static function isReplaceableEmptyClosure(File $phpcsFile, int $closurePointer): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $opener = $tokens[$closurePointer]['scope_opener'] ?? null;
+        $parametersCloser = $tokens[$closurePointer]['parenthesis_closer'] ?? null;
+        if (
+            $tokens[$closurePointer]['code'] !== T_CLOSURE || !is_int($opener) || !is_int($parametersCloser)
+            || !EmptyBodyHelper::isEmpty($phpcsFile, $closurePointer)
+            || self::isInConstantExpression($phpcsFile, $closurePointer)
+            || self::hasReferenceUse($phpcsFile, $parametersCloser, $opener)
+        ) {
+            return false;
+        }
+
+        // An arrow function always returns a value, so it can't be void or never. One that returns by reference is
+        // left alone.
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closurePointer + 1, null, true);
+        $returnType = strtolower($phpcsFile->getMethodProperties($closurePointer)['return_type']);
+
+        return $next !== false && $tokens[$next]['code'] !== T_BITWISE_AND
+            && !in_array($returnType, ['void', 'never'], true);
+    }
+
+    /**
      * Report an empty closure that could be an arrow function, as section 7 says it SHOULD be, and fix it.
      *
      * @param File $phpcsFile The file being scanned.
@@ -199,16 +231,6 @@ class RequireArrowFunctionSniff extends SlevomatSniff
         $opener = (int) $tokens[$closurePointer]['scope_opener'];
         $parametersCloser = (int) $tokens[$closurePointer]['parenthesis_closer'];
         $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closurePointer + 1, null, true);
-        $returnType = strtolower($phpcsFile->getMethodProperties($closurePointer)['return_type']);
-
-        // An arrow function always returns a value, so it can't be void or never. One that returns by reference is
-        // left alone.
-        if (
-            $next === false || $tokens[$next]['code'] === T_BITWISE_AND
-            || in_array($returnType, ['void', 'never'], true)
-        ) {
-            return;
-        }
 
         // A comment anywhere before the body is left to a person, so the fix can't lose or misplace it.
         $message = 'An empty closure should be replaced with an arrow function, as in fn() => null';

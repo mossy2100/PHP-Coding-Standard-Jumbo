@@ -1293,6 +1293,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.TypeHints.ReturnTypeHint`:** an empty closure that could be an arrow function is no longer also asked for a
+  `void` return type. If that fix came first, the closure was never changed to `fn() => null`.
 - **`Jumbo.ControlStructures.MatchArmPlacement`:** `phpcbf` failed on a file with a `match` arm whose conditions were
   split, but not one per line, if they fit on one line. They're now joined.
 - **`Jumbo.Functions.FunctionCallLayout` and a comment before an argument.** One before the first argument of a split

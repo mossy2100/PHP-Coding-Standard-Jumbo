@@ -417,8 +417,7 @@
         "7 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint"
     ],
     "66-7.inc": [
-        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
-        "3 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint"
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"
     ],
     "67-7.inc": [
         "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"
