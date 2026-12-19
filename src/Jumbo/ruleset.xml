@@ -829,7 +829,10 @@
 
     <rule ref="SlevomatCodingStandard.ControlStructures.DisallowContinueWithoutIntegerOperandInSwitch"/>
 
-    <rule ref="SlevomatCodingStandard.ControlStructures.UselessIfConditionWithReturn"/>
+    <!-- The Jumbo version of UselessIfConditionWithReturn, which doesn't fix a condition it can't safely return or
+         negate, such as !$a === $b, or a branch with code after its return, and skips one that returns the same value
+         either way, or follows else with no braces -->
+    <rule ref="Jumbo.ControlStructures.UselessIfConditionWithReturn"/>
     <rule ref="SlevomatCodingStandard.Exceptions.RequireNonCapturingCatch"/>
 
     <!-- No type in a catch that an earlier catch already catches, which isn't fixed. Replaces
@@ -973,8 +976,10 @@
          Generic.CodeAnalysis.RequireExplicitBooleanOperatorPrecedence, which has no fix. -->
     <rule ref="Jumbo.Operators.BooleanOperatorPrecedence"/>
 
-    <!-- No $a > $b ? true : false, no !!$x, and != rather than <> -->
-    <rule ref="SlevomatCodingStandard.ControlStructures.UselessTernaryOperator"/>
+    <!-- No $a > $b ? true : false, no !!$x, and != rather than <>. The Jumbo version of UselessTernaryOperator doesn't
+         fix a condition it can't safely use or negate, or a ternary after echo, yield or a compound assignment, which
+         the parent's fix read into the statement before. -->
+    <rule ref="Jumbo.ControlStructures.UselessTernaryOperator"/>
     <rule ref="Universal.CodeAnalysis.NoDoubleNegative"/>
     <rule ref="PhpCollective.PHP.NotEqual"/>
 

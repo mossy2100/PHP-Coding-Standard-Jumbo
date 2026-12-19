@@ -443,7 +443,7 @@ class ExtraRulesUnitTest extends TestCase
                 }
 
                 PHP,
-            'SlevomatCodingStandard.ControlStructures.UselessIfConditionWithReturn.UselessIfCondition',
+            'Jumbo.ControlStructures.UselessIfConditionWithReturn.UselessIfCondition',
             'error',
         ],
         'a caught exception that isn\'t used' => [
@@ -494,7 +494,7 @@ class ExtraRulesUnitTest extends TestCase
             => ["<?php\n\n\$a = \$b and \$c;\n", 'Squiz.Operators.ValidLogicalOperators.NotAllowed', 'error'],
         'a ternary of true and false' => [
             "<?php\n\n\$a = \$b > 1 ? true : false;\n",
-            'SlevomatCodingStandard.ControlStructures.UselessTernaryOperator.UselessTernaryOperator',
+            'Jumbo.ControlStructures.UselessTernaryOperator.UselessTernaryOperator',
             'error',
         ],
         'a double negative'

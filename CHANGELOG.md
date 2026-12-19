@@ -10,6 +10,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.ControlStructures.UselessTernaryOperator` and `Jumbo.ControlStructures.UselessIfConditionWithReturn`
+  (breaking).** Replace the Slevomat sniffs of the same names, whose fixes could change what code does. A condition
+  that can't be safely returned or negated, such as `!$a === $b`, which means `(!$a) === $b`, or `$a ?? $b > 1`, is
+  reported without a fix. So is a ternary after `echo`, `yield`, or a compound assignment, whose fix negated the
+  statement before too, one before a `match` arm's `=>`, which the fix deleted, and an `if` with code after its
+  `return`. A ternary or `if` that gives the same value either way, as in `?: true`, isn't reported, nor is an `if`
+  straight after `else` with no braces. Their codes now start with `Jumbo.ControlStructures`.
 - **`Jumbo.ControlStructures.RequireTernaryOperator` (breaking).** Replaces the Slevomat sniff of the same name, whose
   fix could change what code does, or delete it. An `if` whose condition has an assignment or a ternary, as in
   `if (!$a = foo())`, or with a comment before its `{` or the `else`'s, is reported without a fix. One with `return;` in

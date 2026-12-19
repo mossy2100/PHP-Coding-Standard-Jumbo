@@ -313,77 +313,6 @@ $name = isset($user['name']) ? $user['name'] : 'Guest';
 
 ---
 
-## SlevomatCodingStandard.ControlStructures.UselessIfConditionWithReturn
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** writes the same logic in the shorter form PHP has for it, which is quicker to read. PER Coding Style
-  3.1 doesn't cover it.
-- **Fixable:** yes, where the condition is certainly a boolean
-
-Disallows an `if` that only returns `true` or `false`, when returning the condition would do. Where the condition might
-not be a boolean, it's reported but not fixed, as the fix would need a `(bool)` cast.
-
-**Good:**
-
-```php
-return $age >= 18;
-```
-
-**Bad:**
-
-```php
-if ($age >= 18) {
-    return true;
-}
-
-return false;
-```
-
-**Codes:**
-
-- `UselessIfCondition`: an `if` that only returns `true` or `false`.
-
-**Settings:**
-
-| Property                                         | Default | Description                                         |
-| ------------------------------------------------ | ------- | --------------------------------------------------- |
-| `assumeAllConditionExpressionsAreAlreadyBoolean` | `false` | Fix every case, as if each condition were a boolean |
-
----
-
-## SlevomatCodingStandard.ControlStructures.UselessTernaryOperator
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** writes the same logic in the shorter form PHP has for it, which is quicker to read. PER Coding Style
-  3.1 doesn't cover it.
-- **Fixable:** yes, where the condition is certainly a boolean
-
-Disallows a ternary that only gives `true` or `false`, as in `$a > $b ? true : false`.
-
-**Good:**
-
-```php
-$isBig = $size > 10;
-```
-
-**Bad:**
-
-```php
-$isBig = $size > 10 ? true : false;
-```
-
-**Codes:**
-
-- `UselessTernaryOperator`: a ternary that only gives `true` or `false`.
-
-**Settings:**
-
-| Property                                         | Default | Description                                         |
-| ------------------------------------------------ | ------- | --------------------------------------------------- |
-| `assumeAllConditionExpressionsAreAlreadyBoolean` | `false` | Fix every case, as if each condition were a boolean |
-
----
-
 ## SlevomatCodingStandard.Exceptions.RequireNonCapturingCatch
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -1249,3 +1178,96 @@ for (;;) {
 
 - `CanSimplify`: a `for` loop with only a condition.
 - `Infinite`: `for (;;)`.
+
+---
+
+## Jumbo.ControlStructures.UselessIfConditionWithReturn
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.ControlStructures.UselessIfConditionWithReturn`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** writes the same logic in the shorter form PHP has for it, which is quicker to read. PER Coding Style
+  3.1 doesn't cover it.
+- **Fixable:** yes, where the condition is certainly a boolean, and safe to negate
+
+Disallows an `if` that only returns `true` or `false`, when returning the condition would do. Where the condition might
+not be a boolean, it's reported but not fixed, as the fix would need a `(bool)` cast.
+
+The Slevomat sniff's fix can change what the code returns, or delete code. The subclass:
+
+- **Reports without a fix** a condition with a `!` before a comparison's operand, as in `!$a === $b`, which means
+  `(!$a) === $b`, so removing the `!` doesn't negate it. The same for a `??`, as `$a ?? $b > 1` may be `$a`, and for a
+  ternary, an assignment, or `and`, `or`, or `xor`.
+- **Reports without a fix** a branch with more after its `return`, which the fix deleted.
+- **Skips** an `if` that returns the same value either way.
+- **Skips** an `if` straight after `else`, with no braces, whose fix lost the `return` after it.
+
+**Good:**
+
+```php
+return $age >= 18;
+```
+
+**Bad:**
+
+```php
+if ($age >= 18) {
+    return true;
+}
+
+return false;
+```
+
+**Codes:**
+
+- `UselessIfCondition`: an `if` that only returns `true` or `false`.
+
+**Settings:**
+
+| Property                                         | Default | Description                                         |
+| ------------------------------------------------ | ------- | --------------------------------------------------- |
+| `assumeAllConditionExpressionsAreAlreadyBoolean` | `false` | Fix every case, as if each condition were a boolean |
+
+---
+
+## Jumbo.ControlStructures.UselessTernaryOperator
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.ControlStructures.UselessTernaryOperator`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** writes the same logic in the shorter form PHP has for it, which is quicker to read. PER Coding Style
+  3.1 doesn't cover it.
+- **Fixable:** yes, where the condition is certainly a boolean, and safe to negate
+
+Disallows a ternary that only gives `true` or `false`, as in `$a > $b ? true : false`.
+
+The Slevomat sniff's fix can change what the code does, even in the statement before. The subclass:
+
+- **Reports without a fix** a ternary after `echo`, `yield`, or a compound assignment such as `.=`, as the Slevomat
+  sniff read the statement before as part of the condition, and negated it too.
+- **Reports without a fix** the conditions that
+  [`Jumbo.ControlStructures.UselessIfConditionWithReturn`](#jumbocontrolstructuresuselessifconditionwithreturn) leaves
+  unfixed, such as `!$a === $b`, or one with `??`.
+- **Reports without a fix** a ternary followed by anything but the end of a statement or list item, or a bracket, such
+  as a `match` arm's `=>`, which the fix deleted.
+- **Skips** one that gives the same value either way, as in `? true : true` or `?: true`.
+
+**Good:**
+
+```php
+$isBig = $size > 10;
+```
+
+**Bad:**
+
+```php
+$isBig = $size > 10 ? true : false;
+```
+
+**Codes:**
+
+- `UselessTernaryOperator`: a ternary that only gives `true` or `false`.
+
+**Settings:**
+
+| Property                                         | Default | Description                                         |
+| ------------------------------------------------ | ------- | --------------------------------------------------- |
+| `assumeAllConditionExpressionsAreAlreadyBoolean` | `false` | Fix every case, as if each condition were a boolean |
