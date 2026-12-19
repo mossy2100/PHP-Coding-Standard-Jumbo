@@ -81,6 +81,11 @@ class FunctionCallsUnitTest extends AbstractSniffTestCase
             // array_first() and array_last(), but not for another array.
             44 => 1,
             45 => 1,
+            // Statements after a case's, default's and goto's label.
+            53 => 1,
+            56 => 1,
+            57 => 1,
+            60 => 1,
         ];
     }
 

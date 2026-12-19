@@ -31,3 +31,10 @@ unset($b);
 foo();
 unset($a); unset($b); unset($c);
 if ($a) unset($a); unset($b); unset($c);
+
+switch ($a) {
+    case 1:
+        unset($b);
+        unset($c);
+        break;
+}

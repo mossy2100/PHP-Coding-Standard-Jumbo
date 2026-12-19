@@ -47,3 +47,14 @@ $v = $first[array_key_first($second)];
 // A partial function application isn't rewritten, as its placeholder isn't a value.
 $w = intval(?);
 $x = pow(?, 2);
+// After a label, a call is a statement too.
+switch ($a) {
+    case 1:
+        array_push($list, $b);
+        break;
+    default:
+        settype($a, 'int');
+        ini_set('max_execution_time', '30');
+}
+again:
+array_push($list, $a ? $b : $c);

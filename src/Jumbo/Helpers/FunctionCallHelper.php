@@ -66,6 +66,14 @@ class FunctionCallHelper
     ];
 
     /**
+     * The tokens a statement can follow. A `:` ends a label, such as a `case`'s, as a ternary's has its own token.
+     *
+     * @var list<int|string>
+     */
+    private const array BEFORE_STATEMENT
+        = [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_OPEN_TAG, T_COLON, T_GOTO_COLON];
+
+    /**
      * The functions each file declares, and the names its `use function` statements import, by file name.
      *
      * @var array<string, array{int, array<string, true>}>
@@ -202,9 +210,7 @@ class FunctionCallHelper
         $tokens = $phpcsFile->getTokens();
         $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $start - 1, null, true);
         $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $end + 1, null, true);
-        $starts = [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_OPEN_TAG];
-
-        $isStart = $previous === false || in_array($tokens[$previous]['code'], $starts, true);
+        $isStart = $previous === false || in_array($tokens[$previous]['code'], self::BEFORE_STATEMENT, true);
 
         return $isStart && $next !== false && in_array($tokens[$next]['code'], [T_SEMICOLON, T_CLOSE_TAG], true);
     }

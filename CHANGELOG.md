@@ -1275,6 +1275,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A call straight after a `case` label wasn't reported.** `Jumbo.PHP.FunctionCalls` and
+  `Jumbo.PHP.LanguageConstructs` now take what follows a `case`, a `default`, or a `goto` label as a statement, so an
+  `array_push()`, `settype()`, `print`, or `unset()` there is reported and fixed.
 - **A template that ends in `<?= $a; ?>` became a parse error.** `Jumbo.PHP.EmbeddedPhp` removed the `;` in the same
   pass as `Jumbo.Files.ClosingTag` removed the `?>`, which left `<?= $a`. A `;` before a `?>` that ends the file is now
   allowed, and stays.

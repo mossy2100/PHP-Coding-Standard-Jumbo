@@ -6,3 +6,9 @@ DIE;
 print 'Hello';
 $h = print 'x';
 exit(1);
+// After a label, print is a statement too.
+switch ($a) {
+    case 1:
+        print 'One';
+        break;
+}
