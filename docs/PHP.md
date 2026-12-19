@@ -766,7 +766,11 @@ conditions were meant to solve, without dictating operand order. See
 
 Each place has its own code, and a property to turn its check off. All are on by default. An assignment in a `for`
 loop's first or last part, a default value, a property's declaration, or after a ternary's `?` or `:` is allowed. A
-closure's or anonymous class's body inside a condition is checked as any other code, not as part of the condition.
+chain in a `for` loop's first part, as in `for ($i = $j = 0; ...)`, is reported. A closure's or anonymous class's body
+inside a condition is checked as any other code, not as part of the condition.
+
+`InStatement` and `InExpression` are for a plain `=` only, as a compound assignment isn't a typo, and
+`return $this->user ??= $this->find();` is a common idiom. A compound assignment in a condition is reported.
 
 It replaces:
 

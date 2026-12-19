@@ -1275,6 +1275,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.PHP.AssignmentPlacement` says what's wrong.** The messages for `InStatement` and `InExpression` now name the
+  variable, and say where the assignment is, where they only said it must come first on its line. A chain after a `case`
+  label is now split too.
 - **`Jumbo.PHP.AssignmentPlacement` missed some assignments, and misread others.** It now reports an assignment to a
   property in a condition, as in `if ($this->user = find($id))`, and one in a property hook's body. A closure's
   statements, a parameter's default value, and an anonymous class's property inside a condition are no longer reported as

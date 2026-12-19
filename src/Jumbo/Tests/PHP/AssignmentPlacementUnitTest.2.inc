@@ -26,3 +26,14 @@ if ($a = $b = 1) {}
 
 // Not fixed: and binds more loosely than =, so it isn't in the value.
 $a = $b = foo() and bar($a);
+
+// Fixed: a chain after a case label. Allowed: a compound assignment. Not fixed: a chain in a for loop's first part.
+switch ($x) {
+    case 1:
+        $a = $b = foo();
+        break;
+    default:
+        $a = $b = bar();
+}
+$a = $b += 1;
+for ($i = $j = 0; $i < 10; $i++) {}

@@ -67,7 +67,7 @@ class AssignmentPlacementSniff implements Sniff
     public const string CODE_IN_EXPRESSION = 'InExpression';
 
     /**
-     * The tokens after which an `if`, `switch` or `match` starts its statement.
+     * The tokens a statement can start after. A `:` is the end of a `case`'s label.
      */
     private const array STATEMENT_STARTS = [
         T_SEMICOLON => T_SEMICOLON,
@@ -318,7 +318,6 @@ class AssignmentPlacementSniff implements Sniff
             return;
         }
 
-        $error = 'Assignments must be the first block of code on a line';
         if (isset(self::STATEMENT_KEYWORDS[$tokens[$before]['code']])) {
             if ($this->checkInStatement) {
                 self::reportInStatement($phpcsFile, $stackPtr, $before, $variable);
@@ -332,12 +331,11 @@ class AssignmentPlacementSniff implements Sniff
         }
 
         $chain = self::findChain($phpcsFile, $stackPtr);
-        if ($chain === null) {
-            $phpcsFile->addError($error, $stackPtr, self::CODE_IN_EXPRESSION);
-            return;
-        }
-
-        if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_IN_EXPRESSION)) {
+        $error = 'The assignment to %s is inside a larger expression. Make it a statement of its own.';
+        $data = [self::targetCode($phpcsFile, $variable, $stackPtr)];
+        $code = self::CODE_IN_EXPRESSION;
+        $fix = FixerHelper::addFixableErrorIf($phpcsFile, $chain !== null, $error, $stackPtr, $code, $data);
+        if ($fix && $chain !== null) {
             self::split($phpcsFile, $chain);
         }
     }
@@ -352,14 +350,15 @@ class AssignmentPlacementSniff implements Sniff
      */
     private static function reportInStatement(File $phpcsFile, int $stackPtr, int $keyword, int $variable): void
     {
-        $error = 'Assignments must be the first block of code on a line';
+        $error = 'The assignment to %s follows %s. Make it a statement of its own.';
+        $data = [
+            self::targetCode($phpcsFile, $variable, $stackPtr),
+            strtolower($phpcsFile->getTokens()[$keyword]['content']),
+        ];
         $valueEnd = self::findStatementValueEnd($phpcsFile, $stackPtr, $keyword, $variable);
-        if ($valueEnd === null) {
-            $phpcsFile->addError($error, $stackPtr, self::CODE_IN_STATEMENT);
-            return;
-        }
-
-        if (!$phpcsFile->addFixableError($error, $stackPtr, self::CODE_IN_STATEMENT)) {
+        $code = self::CODE_IN_STATEMENT;
+        $fix = FixerHelper::addFixableErrorIf($phpcsFile, $valueEnd !== null, $error, $stackPtr, $code, $data);
+        if (!$fix || $valueEnd === null) {
             return;
         }
 
@@ -369,6 +368,21 @@ class AssignmentPlacementSniff implements Sniff
         $phpcsFile->fixer->addContentBefore($keyword, "{$assignment};{$phpcsFile->eolChar}{$indent}");
         FixerHelper::blankBetween($phpcsFile, $variable, $valueEnd + 1);
         $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
+     * Get the code of what an assignment is to, on one line, for a message.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $variable The position of the variable it starts with.
+     * @param int $stackPtr The position of the `=`.
+     * @return string The code, such as `$total` or `$this->total`.
+     */
+    private static function targetCode(File $phpcsFile, int $variable, int $stackPtr): string
+    {
+        $code = $phpcsFile->getTokensAsString($variable, $stackPtr - $variable);
+
+        return trim((string) preg_replace('/\s+/', ' ', $code));
     }
 
     /**
@@ -726,10 +740,9 @@ class AssignmentPlacementSniff implements Sniff
         $start = $phpcsFile->findStartOfStatement($stackPtr);
         $semicolon = $phpcsFile->findEndOfStatement($stackPtr);
         $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $start - 1, null, true);
-        $starts = [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_OPEN_TAG];
         if (
             $tokens[$semicolon]['code'] !== T_SEMICOLON
-            || ($previous !== false && !in_array($tokens[$previous]['code'], $starts, true))
+            || ($previous !== false && !isset(self::STATEMENT_STARTS[$tokens[$previous]['code']]))
         ) {
             return null;
         }
