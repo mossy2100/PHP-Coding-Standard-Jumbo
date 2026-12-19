@@ -41,30 +41,28 @@ class RequireStrictTypesUnitTest extends TestCase
     private const array EXPECTED = [
         // strict_types=0, between PHP tags on the first line of a file with markup.
         2 => [1 => 1],
-        // A block declare, then an alternative syntax one: the fix adds a separate statement above it.
+        // A block declare, then an alternative syntax one.
         3 => [1 => 1],
         6 => [1 => 1],
-        // Another declare statement: the fix adds a separate statement above it, not a directive to it.
+        // Another declare statement.
         4 => [1 => 1],
         // Spaces around the `=`, and STRICT_TYPES, which the sniff's other checks report. The declaration counts.
         5 => [3 => 2],
         18 => [3 => 1],
-        // A block declare after a shebang line: the fix adds a separate statement above it.
+        // A block declare after a shebang line.
         7 => [2 => 1],
-        // Markup before the opening tag, with a block declare, with no declare, and with another declare: the fix adds
-        // the declaration between its own PHP tags on the first line.
+        // Markup before the opening tag, with a block declare, with no declare, and with another declare.
         8 => [2 => 1],
         9 => [2 => 1],
         10 => [2 => 1],
-        // Markup after the PHP: the fix adds the declaration on the first line too.
+        // Markup after the PHP.
         14 => [1 => 1],
-        // A shebang line, with markup before the PHP, then after it: the fix adds the declaration on the second line.
+        // A shebang line, with markup before the PHP, then after it.
         15 => [3 => 1],
         16 => [2 => 1],
-        // A template with only <?= tags: the fix adds the declaration on the first line.
+        // A template with only <?= tags.
         19 => [1 => 1],
-        // No declare statement: the fix adds one after the file docblock, before a namespace, and before code on the
-        // opening tag's line.
+        // No declare statement: after a file docblock, before a namespace, and before code on the opening tag's line.
         21 => [1 => 1],
         22 => [1 => 1],
         23 => [1 => 1],
@@ -113,9 +111,12 @@ class RequireStrictTypesUnitTest extends TestCase
     }
 
     /**
-     * Test that phpcbf fixes each fixture to its `.fixed` file, and leaves a fixture without one as it is.
+     * Test that phpcbf leaves a missing or disabled declaration as it is.
+     *
+     * Strict types can make working code throw, so they aren't added. A fixture with a `.fixed` file has another error
+     * that's fixed.
      */
-    public function testFixesMissingAndDisabledDeclarations(): void
+    public function testLeavesMissingAndDisabledDeclarations(): void
     {
         $copies = [];
         foreach (self::findFixtures() as $fixture) {

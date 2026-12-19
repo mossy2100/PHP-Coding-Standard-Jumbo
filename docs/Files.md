@@ -266,7 +266,7 @@ echo $body;
   inside the parentheses", and "Block declare statements are allowed and MUST be formatted as below"
 - **Extra rule:** `declare(strict_types=1)` in every file (`requireStrictTypes` set to `true`), so PHP doesn't
   silently coerce scalar types. PER Coding Style 3.1 doesn't require it.
-- **Fixable:** yes
+- **Fixable:** yes, apart from a missing `strict_types=1`, as adding it can make working code throw
 
 Checks the format of a declare statement: no spaces inside the parentheses or before the `;`, a lower-case directive,
 and a block declare's braces. It keeps the PSR-12 sniff's codes and messages. It also checks that a file declares
@@ -302,18 +302,13 @@ The `strict_types` directive is checked in the declare statements that start a f
   - One with a comment inside its parentheses isn't fixed.
 - **`requireStrictTypes`**, on in Jumbo, makes `declare(strict_types=1)` required in every file. PER doesn't require
   it, so with the setting off, a file may have no declaration, or `strict_types=0`.
-  - `strict_types=0` is reported as `DisabledStrictTypes`, and set to 1.
-  - No declaration is reported as `MissingStrictTypes`. The fix adds `declare(strict_types=1);` as a statement of its
-    own, before any other declare statements, never as a directive in one, which in a block `declare` is a fatal
-    error. Otherwise it goes after the file docblock, as the header's order is the opening tag, the file docblock,
-    then the declare statements.
-  - In a file with markup, the fix adds `<?php declare(strict_types=1) ?>` on the first line. PHP skips a shebang line,
-    so in a file starting with one, on the second line.
-  - In a file containing only PHP that starts with `<?=`, the tag becomes `<?php`, the statement, and `echo`.
+  - `strict_types=0` is reported as `DisabledStrictTypes`, and no declaration as `MissingStrictTypes`. In a file with
+    markup, the message says the declaration goes on the first line, as `<?php declare(strict_types=1) ?>`.
+  - Neither is fixed. Strict types stop PHP coercing scalars in calls and returns, so code that ran before can throw a
+    `TypeError`, as `strlen(12345)` does. Whether a file is ready for them is the developer's call.
 
 Where the declaration goes is checked by [`Jumbo.Files.FileHeader`](#jumbofilesfileheader). The setting replaces
-`SlevomatCodingStandard.TypeHints.DeclareStrictTypes`, which only reads the first declare statement, and whose fix adds
-`strict_types` to it.
+`SlevomatCodingStandard.TypeHints.DeclareStrictTypes`, which only reads the first declare statement.
 
 **Good:**
 

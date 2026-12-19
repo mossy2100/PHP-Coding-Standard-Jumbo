@@ -1,9 +1,0 @@
-#!/usr/bin/env php
-<?php declare(strict_types=1) ?>
-<?php
-
-echo 1;
-
-?>
-<html>
-</html>

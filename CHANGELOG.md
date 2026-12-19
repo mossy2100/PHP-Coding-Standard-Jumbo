@@ -897,9 +897,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `phpcs:ignore` comments or `<exclude>` rules that name the old codes.
 - **`strict_types` is checked by `Jumbo.Files.DeclareStatement` (breaking).** `Jumbo.TypeHints.DeclareStrictTypes` is
   removed. `Jumbo.Files.DeclareStatement` has a new `requireStrictTypes` setting, off by default and on in Jumbo, which
-  requires `declare(strict_types=1)` in every file, with the same fixes. Its codes are `MissingStrictTypes` and
-  `DisabledStrictTypes`, in place of `DeclareStrictTypesMissing` and `DeclareStrictTypesDisabled`. Change any
-  `phpcs:ignore` comments or `<exclude>` rules that name the old sniff.
+  requires `declare(strict_types=1)` in every file. Its codes are `MissingStrictTypes` and `DisabledStrictTypes`, in
+  place of `DeclareStrictTypesMissing` and `DeclareStrictTypesDisabled`. Change any `phpcs:ignore` comments or
+  `<exclude>` rules that name the old sniff.
+- **A missing or disabled `strict_types=1` isn't fixed.** `phpcbf` no longer adds `declare(strict_types=1)`, or sets
+  `strict_types=0` to 1, as strict types stop PHP coercing scalars in calls and returns, so code that worked could
+  throw a `TypeError`. Both are still reported.
 - **One `strict_types` declaration in a file (breaking).** PHP accepts several in the declare statements that start a
   file, and turns strict types on if any sets 1. `Jumbo.Files.DeclareStatement` now reports any after the first: as
   `DuplicateStrictTypes`, with the first's value, or as `ConflictingStrictTypes`, with a different one. The fix removes
