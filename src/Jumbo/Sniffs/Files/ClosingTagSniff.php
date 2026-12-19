@@ -29,8 +29,9 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * A closing tag that ends the file is fixed the same way.
  *
- * With `checkFilesWithMarkup`, a closing tag that ends a file with markup is reported too, and removed. PER allows it,
- * so the setting is off by default. This replaces Zend.Files.ClosingTag.
+ * With `checkFilesWithMarkup`, a closing tag that ends a file with markup is reported too, and removed. One with blank
+ * lines after it is reported without a fix, as PHP outputs them, and wouldn't with the tag gone. PER allows the tag, so
+ * the setting is off by default. This replaces Zend.Files.ClosingTag.
  */
 class ClosingTagSniff implements Sniff
 {
@@ -123,24 +124,23 @@ class ClosingTagSniff implements Sniff
     }
 
     /**
-     * Report a closing tag that ends a file with markup, and remove it.
+     * Report a closing tag that ends a file with markup, and remove it, unless white space that PHP outputs follows it.
      *
      * @param File $phpcsFile The file being scanned.
      */
     private static function checkEndOfFileWithMarkup(File $phpcsFile): void
     {
-        $tokens = $phpcsFile->getTokens();
-        for ($last = $phpcsFile->numTokens - 1; $last > 0; $last--) {
-            if (trim($tokens[$last]['content']) !== '') {
-                break;
-            }
-        }
-
-        if ($tokens[$last]['code'] !== T_CLOSE_TAG) {
+        $last = FileHeaderHelper::findEndingClosingTag($phpcsFile);
+        if ($last === null) {
             return;
         }
 
         $error = 'A closing tag is not permitted at the end of a file';
+        if (($phpcsFile->getTokens()[$last + 1]['content'] ?? '') !== '') {
+            $phpcsFile->addError($error, $last, self::CODE_ENDS_FILE_WITH_MARKUP);
+            return;
+        }
+
         if ($phpcsFile->addFixableError($error, $last, self::CODE_ENDS_FILE_WITH_MARKUP)) {
             self::applyChanges($phpcsFile, self::findChanges($phpcsFile, $last));
         }

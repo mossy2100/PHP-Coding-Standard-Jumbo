@@ -293,8 +293,7 @@ class RulesetUnitTest extends TestCase
      * or before the first opening tag. So a closing tag stays, and the file's strict_types declaration goes on its
      * first line.
      *
-     * After the last closing tag, Jumbo removes that tag, as it ends a file with markup, which leaves a file of only
-     * PHP.
+     * White space after the last closing tag is in RulesetMarkupFixerUnitTest, as that tag is reported without a fix.
      */
     public function testWhiteSpaceOutsidePhpTagsIsMarkup(): void
     {
@@ -307,10 +306,6 @@ class RulesetUnitTest extends TestCase
             "\n<?php\n\n\$a = 1;\n",
             'Missing declare(strict_types=1), which in a file with markup goes on the first line, as in <?php '
                 . 'declare(strict_types=1) ?>',
-        );
-        $this->assertFixedTo(
-            "<?php\n\ndeclare(strict_types=1);\n\n\$a = 1;\n",
-            "<?php\n\ndeclare(strict_types=1);\n\n\$a = 1;\n\n?>\n\n",
         );
     }
 

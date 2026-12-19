@@ -36,6 +36,18 @@ class RulesetMarkupFixerUnitTest extends TestCase
     }
 
     /**
+     * Test that a last closing tag with a blank line after it, which PHP outputs, is reported, and so is the blank
+     * line, but that neither is changed.
+     */
+    public function testBlankLineAfterLastClosingTagIsKept(): void
+    {
+        $reports = ['3 Jumbo.Files.ClosingTag.EndsFileWithMarkup', '3 Jumbo.Files.EndFileNewline.TooMany'];
+
+        $this->assertFixed("<p>a</p>\n<?= \$a ?>\n\n", "<p>a</p>\n<?= \$a ?>\n\n", $reports);
+        $this->assertFixed("<p>a</p>\n<?= \$a; ?>\n\n", "<p>a</p>\n<?php echo \$a; ?>\n\n", $reports);
+    }
+
+    /**
      * Test that a file that ends in markup with no line break, or with blank lines, is reported, but not changed.
      */
     public function testEndOfMarkupIsReportedButNotFixed(): void

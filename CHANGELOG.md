@@ -1278,6 +1278,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **A template that ends in `<?= $a; ?>` became a parse error.** `Jumbo.PHP.EmbeddedPhp` removed the `;` in the same
   pass as `Jumbo.Files.ClosingTag` removed the `?>`, which left `<?= $a`. A `;` before a `?>` that ends the file is now
   allowed, and stays.
+- **A blank line of output after a file's last `?>` was dropped.** `Jumbo.Files.ClosingTag` now reports a `?>` with
+  blank lines after it, at the end of a file with markup, without a fix.
 - **An import used only in an inline `{@see}` was deleted.** `Jumbo.Namespaces.UnusedUses` now counts a class named
   in an inline `{@see Order::total()}` or `{@link Order}` as used, where it only read a docblock's block tags.
 - **Deleting an unused import deleted what came straight after it.** `Jumbo.Namespaces.UnusedUses` removed the token

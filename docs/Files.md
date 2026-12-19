@@ -192,7 +192,7 @@ final class Thing {}
 - **PER-CS:** [2.2 Files](https://www.php-fig.org/per/coding-style/#22-files): "The closing `?>` tag MUST be omitted from files containing only PHP"
 - **Extra rule:** no `?>` at the end of a file with markup either, which PER allows (`checkFilesWithMarkup` set to
   `true`); a personal preference.
-- **Fixable:** yes
+- **Fixable:** yes, unless blank lines follow a `?>` that ends a file with markup, as PHP outputs them
 
 Disallows every `?>` in a file containing only PHP. Anything after a `?>`, even a line break, is output, which can break
 headers or a download.
