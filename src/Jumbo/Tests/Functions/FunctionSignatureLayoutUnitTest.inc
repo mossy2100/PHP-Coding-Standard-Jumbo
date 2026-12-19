@@ -105,3 +105,18 @@ function eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 ): void {
     foo();
 }
+
+class EmptyBodies
+{
+    // Valid: 118 characters on one line, and 121 with its {}.
+    public function __construct(
+        public readonly int $count = 0,
+        public readonly string $label = 'the label of holder',
+    ) {}
+
+    // Invalid: 120 characters with its {}.
+    public function setCount(
+        int $count = 0,
+        string $label = 'the label of holder', string $separator = ',by ',
+    ): void {}
+}

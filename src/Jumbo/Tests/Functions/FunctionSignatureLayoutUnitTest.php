@@ -38,6 +38,8 @@ class FunctionSignatureLayoutUnitTest extends AbstractSniffTestCase
             98 => 1,
             // A function whose line is 120 characters, without its `{`.
             103 => 1,
+            // A method whose line is 120 characters, with its empty body.
+            118 => 1,
         ];
     }
 

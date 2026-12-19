@@ -1293,6 +1293,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Functions.FunctionSignatureLayout` joined a signature into a line that's too long,** where the function's
+  body is empty, as it didn't count the ` {}`.
 - **`Jumbo.Commenting.PhpDocTags` reported `@param callable-array`** on a `callable` or an `iterable` parameter as a
   mismatch.
 - **A promoted property is now a member of its class.** `Jumbo.Commenting.PhpDocTags` reports an `@see` to one without

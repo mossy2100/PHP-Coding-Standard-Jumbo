@@ -11,9 +11,9 @@ use PHP_CodeSniffer\Util\Tokens;
  * Helper class for the signature of a function, method, closure or arrow function: from its parameter list's `(` to the
  * end of its return type, or of its `use` list or `)` if there's none.
  *
- * A signature's line must also hold what follows it there: ` {` for a closure, and `;` for a method with no body. A
- * function's or method's `{` goes on the next line when its signature is on one line, so it isn't counted, and nor is
- * an arrow function's `=>` and body, which can go on the next line.
+ * A signature's line must also hold what follows it there: ` {}` for an empty body, ` {` for a closure, and `;` for a
+ * method with no body. The `{` of a function or method whose body isn't empty goes on the next line when its signature
+ * is on one line, so it isn't counted, and nor is an arrow function's `=>` and body, which can go on the next line.
  */
 class FunctionSignatureHelper
 {
@@ -88,13 +88,15 @@ class FunctionSignatureHelper
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $function The position of the function, closure or arrow function keyword.
-     * @return int 2 for a closure's ` {`, 1 for the `;` of a method with no body, and 0 for anything else.
+     * @return int 3 for an empty body's ` {}`, 2 for a closure's ` {`, 1 for the `;` of a method with no body, and 0
+     * for anything else.
      */
     public static function suffixLength(File $phpcsFile, int $function): int
     {
         $tokens = $phpcsFile->getTokens();
 
         return match (true) {
+            EmptyBodyHelper::isEmpty($phpcsFile, $function) => 3,
             $tokens[$function]['code'] === T_CLOSURE => 2,
             $tokens[$function]['code'] === T_FUNCTION && !isset($tokens[$function]['scope_opener']) => 1,
             default => 0,
