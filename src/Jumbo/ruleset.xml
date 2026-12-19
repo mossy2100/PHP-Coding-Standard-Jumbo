@@ -15,6 +15,9 @@
         <exclude name="Generic.WhiteSpace.ScopeIndent"/>
         <!-- Replaced by a Jumbo version that allows { get; set; } on an abstract or interface property (4.10) -->
         <exclude name="Generic.Formatting.DisallowMultipleStatements"/>
+        <!-- Covered by Jumbo.PHP.DisallowInvisibleCharacters, which reports every tab, and doesn't rewrite one in
+             markup, which is output (2.4) -->
+        <exclude name="Generic.WhiteSpace.DisallowTabIndent"/>
         <!-- Replaced by Jumbo.Classes.ClassDeclaration.BlankLineAfterOpenBrace, which skips an anonymous class, as
              section 8 gives it the closure rules, which allow a blank line after the brace (2.3, 4.1, 8) -->
         <exclude name="PSR12.Classes.OpeningBraceSpace"/>
@@ -184,6 +187,11 @@
         </properties>
     </rule>
 
+    <!-- No tab for indenting (2.4). Extra rule: no tab anywhere, nor any other invisible or non-printable character but
+         a space and a line feed, such as a no-break or zero-width space, or a bidirectional control ("Trojan Source").
+         In a string, it's fixed to an escape, and in markup it's reported only. -->
+    <rule ref="Jumbo.PHP.DisallowInvisibleCharacters"/>
+
     <!-- Brace sniffs, extended to allow an empty body as {} (4, 4.4, 7, 8) -->
     <rule ref="Jumbo.Classes.ClassDeclaration">
         <!-- Replaced by the sniff's own InterfaceNotOnOwnLine check, which doesn't report an interface after a blank
@@ -257,10 +265,6 @@
     <!-- === Extra rules === -->
 
     <rule ref="SlevomatCodingStandard.PHP.UselessSemicolon"/>
-
-    <!-- No invisible or non-printable character but a space and a line feed, such as a tab, a no-break or zero-width
-         space, or a bidirectional control ("Trojan Source"). In a string, it's fixed to an escape. -->
-    <rule ref="Jumbo.PHP.DisallowInvisibleCharacters"/>
 
     <!-- No merge conflict marker left in a comment, heredoc, nowdoc or inline HTML, where PHP accepts it -->
     <rule ref="Generic.VersionControl.GitMergeConflict"/>

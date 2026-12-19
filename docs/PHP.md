@@ -933,14 +933,18 @@ $text = $this->__tostring();
 ## Jumbo.PHP.DisallowInvisibleCharacters
 
 - **From:** Jumbo, new
-- **Extra rule:** security, as an invisible character can hide what code does. PER Coding Style 3.1 doesn't cover it.
+- **PER-CS:** [2.4 Indenting](https://www.php-fig.org/per/coding-style/#24-indenting): "Code MUST use an indent of 4
+  spaces for each indent level, and MUST NOT use tabs for indenting."
+- **Extra rule:** no tab anywhere, nor any other invisible character, for security, as one can hide what code does.
+  PER Coding Style 3.1 only rules out a tab that indents.
 - **Fixable:** mostly: not in a name or inline HTML
 
 Disallows any invisible or non-printable character but a space, a line feed, and a carriage return. An invisible
 character can hide what code does. A bidirectional control can make code read differently from how it runs ("Trojan
-Source"), and a no-break or zero-width space looks like a space, or like nothing, in an editor and a diff. No inherited
-sniff covers them all: `Generic.WhiteSpace.DisallowTabIndent` only checks indents, and the line endings sniff only line
-ends.
+Source"), and a no-break or zero-width space looks like a space, or like nothing, in an editor and a diff. A tab is
+never a space, so it's reported anywhere, which covers the tab indent PER rules out. See
+[A Tab Outside the Indent](JudgementCalls.md#a-tab-outside-the-indent). Jumbo excludes
+`Generic.WhiteSpace.DisallowTabIndent`, as its fix rewrote a tab in markup, which changes the output.
 
 By Unicode category, it reports:
 
@@ -959,8 +963,7 @@ A byte order mark at the very start of the file is left to
   string can't hold an escape, so it becomes double-quoted, and a nowdoc becomes a heredoc, with each `\`, `$`, and `"`
   escaped as needed.
 - **Code or a comment:** a space, or nothing for a character with no width. A tab becomes spaces to the next tab stop,
-  so the fix agrees with `Generic.WhiteSpace.DisallowTabIndent`, which reports some of the same tabs. A string has code
-  too: a heredoc's or nowdoc's indent, which PHP strips from each line of its value, and the whitespace in an
+  so the code keeps its layout. A string has code too: a heredoc's or nowdoc's indent, which PHP strips from each line of its value, and the whitespace in an
   interpolated expression, as in `"{$a[ 0]}"`.
 - **A name or inline HTML:** reported only, as a fix would change the name, or the output. That includes a name in a
   string, as PHP reads a character such as a no-break space straight after `"$name` as part of the name.
@@ -991,6 +994,9 @@ $label = "Total: {$total}";
 | Property    | Default | Description                                                                     |
 | ----------- | ------- | ------------------------------------------------------------------------------- |
 | `allowTabs` | `false` | Allow a tab outside a string's value, to indent with tabs. One in a value isn't |
+
+> [!WARNING]
+> `allowTabs` also turns off the PER check of a tab indent (2.4), as no other sniff in Jumbo reports one.
 
 ---
 

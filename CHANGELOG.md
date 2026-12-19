@@ -1121,12 +1121,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Removed
 
+- **`Generic.WhiteSpace.DisallowTabIndent`, from Jumbo.** Its fix turned a tab in markup into spaces, which changes the
+  page's output. `Jumbo.PHP.DisallowInvisibleCharacters` already reports every tab, and now checks PER's rule against
+  tabs for indenting: it fixes a tab in code or a comment, and reports one in markup without a fix. Its `allowTabs`
+  setting now turns off the PER check too. Update any `phpcs:ignore` comments or `<exclude>` rules that name the
+  excluded sniff.
 - **`SlevomatCodingStandard.Functions.StaticClosure`, from Jumbo.** Its fix made a closure `static`, which breaks one
   that's bound to an object later, as Pest and Laravel macros do, and one that uses `$this` only in a heredoc. A
   closure no longer has to be `static`. Update any `phpcs:ignore` comments that name it.
 - **`Squiz.Commenting.InlineComment.TabBefore`, from Jumbo.** PHP_CodeSniffer turns tabs into spaces before the sniffs
-  run, so the code only ever reported a tab after `//` with `--tab-width=0`. `Jumbo.PHP.DisallowInvisibleCharacters` and
-  `Generic.WhiteSpace.DisallowTabIndent` report that tab either way.
+  run, so the code only ever reported a tab after `//` with `--tab-width=0`. `Jumbo.PHP.DisallowInvisibleCharacters`
+  reports that tab either way.
 - **`SlevomatCodingStandard.Classes.EmptyLinesAroundClassBraces`.** `Jumbo.Classes.ClassDeclaration` reports the same
   blank lines inside a class's braces, `Jumbo.WhiteSpace.BlockBlankLines` now reports one after an anonymous class's
   opening brace, and `PSR12.Classes.AnonClassDeclaration` already reported one before its closing brace. Update any

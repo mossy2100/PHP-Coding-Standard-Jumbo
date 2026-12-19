@@ -596,7 +596,7 @@ The text only bans a tab that indents. It doesn't say whether one may be used el
 
 **Decision:** A tab is reported anywhere outside a string, including between two tokens, before a trailing comment, and
 inside a comment's text. The fix replaces it with spaces up to the next tab stop, which is every 4 columns, so the code
-keeps the layout it had.
+keeps the layout it had. A tab in markup is reported too, but not fixed, as it's part of the output.
 
 **Why:** A tab is never a space. The spec's spacing rules all say "space", as in "All binary operators MUST be preceded
 and followed by at least one space", and every example separates tokens with spaces. See [Spacing Shown by Example](#spacing-shown-by-example).

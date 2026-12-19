@@ -12,25 +12,6 @@ Back to [Jumbo](Index.md).
 
 ---
 
-## Generic.WhiteSpace.DisallowTabIndent
-
-- **From:** PHP_CodeSniffer, Generic standard, by way of PSR-12
-- **PER-CS:** [2.4 Indenting](https://www.php-fig.org/per/coding-style/#24-indenting): "Code MUST use an indent of 4 spaces for each indent level, and MUST NOT use tabs for
-  indenting."
-- **Fixable:** yes
-
-Disallows a tab in an indent. The fix uses PHP_CodeSniffer's `tab-width`, which PSR-12 sets to 4.
-
-No examples, as a tab and spaces look the same in one.
-
-**Codes:**
-
-- `TabsUsed`: an indent with a tab.
-- `NonIndentTabsUsed`: a tab after the first non-whitespace character, in a docblock or comment.
-- `HeredocCloser`: a tab in a heredoc or nowdoc's closing marker indent. Not fixed, as the body's indent would change.
-
----
-
 ## Generic.WhiteSpace.IncrementDecrementSpacing
 
 - **From:** PHP_CodeSniffer, Generic standard, by way of PSR-12
