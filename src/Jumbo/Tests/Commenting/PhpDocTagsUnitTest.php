@@ -220,6 +220,8 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
             101 => 1,
             // An @see over two lines.
             122 => 1,
+            // An @see to a promoted property of the same class.
+            142 => 1,
         ];
     }
 

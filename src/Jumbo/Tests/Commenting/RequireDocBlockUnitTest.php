@@ -37,6 +37,8 @@ class RequireDocBlockUnitTest extends AbstractSniffTestCase
             116 => 1,
             121 => 1,
             127 => 1,
+            // One that redeclares a promoted property.
+            146 => 1,
         ];
     }
 

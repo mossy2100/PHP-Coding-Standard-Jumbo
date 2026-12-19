@@ -18,13 +18,6 @@ use Throwable;
 class ClassMembersHelper
 {
     /**
-     * The members of each class, by the position of its declaration, read once per file.
-     *
-     * @var array<string, array<int, array{methods: list<string>, constants: list<string>, properties: list<string>}>>
-     */
-    private static array $members = [];
-
-    /**
      * Find the members a class, interface, trait or enum inherits: those of its parent, interfaces and traits declared
      * in the same file, not its own.
      *
@@ -57,40 +50,25 @@ class ClassMembersHelper
      */
     public static function findMembers(File $phpcsFile, int $classPtr, int $depth = 0): array
     {
-        $file = $phpcsFile->getFilename();
-        if (isset(self::$members[$file][$classPtr])) {
-            return self::$members[$file][$classPtr];
-        }
-
-        $members = ['methods' => [], 'constants' => [], 'properties' => []];
-        $tokens = $phpcsFile->getTokens();
-        $opener = $tokens[$classPtr]['scope_opener'] ?? null;
-        $closer = $tokens[$classPtr]['scope_closer'] ?? null;
-        if (!is_int($opener) || !is_int($closer)) {
-            return $members;
-        }
-
-        $level = $tokens[$classPtr]['level'] + 1;
-        for ($i = $opener + 1; $i < $closer; $i++) {
-            if ($tokens[$i]['level'] !== $level) {
-                continue;
-            }
-
-            $code = $tokens[$i]['code'];
-            if ($code === T_FUNCTION) {
-                $members['methods'][] = strtolower((string) $phpcsFile->getDeclarationName($i));
-            } elseif ($code === T_CONST || $code === T_ENUM_CASE) {
-                $nameToken = $phpcsFile->findNext(T_STRING, $i + 1);
-                $assignment = $phpcsFile->findNext([T_EQUAL, T_SEMICOLON], $i + 1);
-                if ($nameToken !== false && ($assignment === false || $nameToken < $assignment)) {
-                    $members['constants'][]
-                        = self::lastName($phpcsFile, $i, $assignment === false ? $closer : $assignment);
-                }
-            } elseif ($code === T_VARIABLE && ($tokens[$i]['nested_parenthesis'] ?? []) === []) {
-                $members['properties'][] = substr($tokens[$i]['content'], 1);
-            }
-        }
-
+        $constants = [
+            ...ObjectDeclarations::getDeclaredConstants($phpcsFile, $classPtr),
+            ...$phpcsFile->getTokens()[$classPtr]['code'] === T_ENUM
+                ? ObjectDeclarations::getDeclaredEnumCases($phpcsFile, $classPtr)
+                : [],
+        ];
+        // PHPCSUtils takes the variables in a property hook's body for properties.
+        $properties = array_filter(
+            ObjectDeclarations::getDeclaredProperties($phpcsFile, $classPtr),
+            static fn(int $variable): bool => !PropertyHookHelper::isInsidePropertyHook($phpcsFile, $variable),
+        );
+        $members = [
+            'methods' => array_map(
+                strtolower(...),
+                self::names(ObjectDeclarations::getDeclaredMethods($phpcsFile, $classPtr)),
+            ),
+            'constants' => self::names($constants),
+            'properties' => array_map(static fn(string $name): string => substr($name, 1), self::names($properties)),
+        ];
         if ($depth < 5) {
             foreach (self::findRelatedClasses($phpcsFile, $classPtr) as $related) {
                 $relatedMembers = self::findMembers($phpcsFile, $related, $depth + 1);
@@ -100,24 +78,19 @@ class ClassMembersHelper
             }
         }
 
-        self::$members[$file][$classPtr] = $members;
-
         return $members;
     }
 
     /**
-     * Get the last name before a constant's `=`, which is its name after any type.
+     * Get the names of a kind of member.
      *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $start The position of `const` or `case`.
-     * @param int $end The position of the `=` or `;`.
-     * @return string The name.
+     * @param array<string, int> $members The members' positions, by name.
+     * @return list<string> The names.
      */
-    private static function lastName(File $phpcsFile, int $start, int $end): string
+    private static function names(array $members): array
     {
-        $name = $phpcsFile->findPrevious(T_STRING, $end - 1, $start);
-
-        return $name === false ? '' : $phpcsFile->getTokens()[$name]['content'];
+        // PHP makes a key such as "1" an int, though no member can have that name.
+        return array_map(strval(...), array_keys($members));
     }
 
     /**

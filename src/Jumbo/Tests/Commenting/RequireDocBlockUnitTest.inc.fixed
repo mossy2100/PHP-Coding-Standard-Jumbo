@@ -138,3 +138,25 @@ final class Child extends Base implements Shape
     #[\Override]
     public function elsewhere(): void {}
 }
+
+/**
+ * A parent class with a promoted property.
+ */
+class Tally
+{
+    /**
+     * Make one.
+     */
+    public function __construct(public int $count = 0) {}
+}
+
+/**
+ * A child class.
+ */
+final class ChildTally extends Tally
+{
+    /**
+     * @inheritDoc
+     */
+    public int $count = 1;
+}

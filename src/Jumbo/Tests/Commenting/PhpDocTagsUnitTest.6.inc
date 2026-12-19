@@ -123,3 +123,25 @@ function printTotal(): void {}
  * out the disabled ones.
  */
 function seeOverTwoLines(): void {}
+
+class Tally
+{
+    public string $label {
+        get {
+            $local = 'x';
+
+            return $local;
+        }
+    }
+
+    public function __construct(public int $count = 0, int $start = 0) {}
+
+    /**
+     * A promoted property is a member, but not a plain parameter or a variable in a hook.
+     *
+     * @see $count
+     * @see $start
+     * @see $local
+     */
+    public function show(): void {}
+}

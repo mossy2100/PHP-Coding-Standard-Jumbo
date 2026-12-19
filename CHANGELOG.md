@@ -1293,6 +1293,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A promoted property is now a member of its class.** `Jumbo.Commenting.PhpDocTags` reports an `@see` to one without
+  `self::`, and `Jumbo.Commenting.RequireDocBlock` gives a property that redeclares one an `@inheritDoc` docblock.
 - **One `{` in a docblock's text turned off checks for the rest of it,** as in "Find the `{` that opens the body."
   `Jumbo.Commenting.PhpDocTagOrder`, `PhpDocTags`, and `DocBlock` took every later line for part of a `{ ... }` block. A
   block now starts at a line that ends with `{`, and ends at one that starts with `}`.
