@@ -793,46 +793,6 @@ final class Counter
 
 ---
 
-## SlevomatCodingStandard.Classes.TraitUseOrder
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Requires a class's trait `use` statements in alphabetical order.
-
-**Good:**
-
-```php
-final class Talker
-{
-    use Greeter;
-    use Waver;
-}
-```
-
-**Bad:**
-
-```php
-final class Talker
-{
-    use Waver;
-    use Greeter;
-}
-```
-
-**Codes:**
-
-- `IncorrectOrder`: trait `use` statements out of order.
-
-**Settings:**
-
-| Property        | Default | Description      |
-| --------------- | ------- | ---------------- |
-| `caseSensitive` | `false` | Sort by case too |
-
----
-
 ## Jumbo.Classes.AnonClassLayout
 
 - **From:** Jumbo, a subclass of `Generic.Classes.OpeningBraceSameLine`, from PHP_CodeSniffer
@@ -1669,6 +1629,52 @@ private int $height = 0;
 - `IncorrectCountOfBlankLinesAfterProperty`: not one blank line after a property.
 
 **Settings:** as for [`EnumCaseSpacing`](#jumboclassesenumcasespacing).
+
+---
+
+## Jumbo.Classes.TraitUseOrder
+
+- **From:** Jumbo, new. It replaces `SlevomatCodingStandard.Classes.TraitUseOrder`.
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes, unless a comment is among the names of one statement
+
+Requires a class's trait `use` statements in alphabetical order, and the names in each statement.
+
+The fix moves each statement with its comments: those on the lines straight above it, and one at the end of its last
+line. A comment with a blank line after it, or a `#region` marker, stays where it is.
+
+Slevomat's sniff takes a closure's `use` in a property hook for a trait's, so `phpcbf` stops, or breaks the code. Its
+fix also leaves a comment at the end of a statement's line on the wrong trait.
+
+**Good:**
+
+```php
+final class Talker
+{
+    use Greeter;
+    use Waver;
+}
+```
+
+**Bad:**
+
+```php
+final class Talker
+{
+    use Waver;
+    use Greeter;
+}
+```
+
+**Codes:**
+
+- `IncorrectOrder`: trait `use` statements, or the names in one, out of order.
+
+**Settings:**
+
+| Property        | Default | Description                                   |
+| --------------- | ------- | --------------------------------------------- |
+| `caseSensitive` | `false` | Put upper-case letters before lower-case ones |
 
 ---
 

@@ -215,20 +215,6 @@ class ExtraRulesUnitTest extends TestCase
             'SlevomatCodingStandard.Classes.RequireConstructorPropertyPromotion.RequiredConstructorPropertyPromotion',
             'error',
         ],
-        'traits out of alphabetical order' => [
-            <<<'PHP'
-                <?php
-
-                class Foo
-                {
-                    use Zebra;
-                    use Alpha;
-                }
-
-                PHP,
-            'SlevomatCodingStandard.Classes.TraitUseOrder.IncorrectOrder',
-            'error',
-        ],
         'interfaces out of alphabetical order' => [
             "<?php\n\nclass Foo implements Zebra, Alpha {}\n",
             'Universal.OOStructures.AlphabeticExtendsImplements.ImplementsWrongOrder',

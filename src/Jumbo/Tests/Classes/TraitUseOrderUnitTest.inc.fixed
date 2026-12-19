@@ -1,0 +1,103 @@
+<?php
+
+// === VALID ===
+
+class NoTraits {}
+
+class InOrder
+{
+    use Alpha;
+    use beta;
+    use Gamma, Zeta;
+}
+
+// A closure's use in a property hook isn't a trait's.
+class HookClosure
+{
+    use Sorts;
+
+    public array $rows {
+        get {
+            $key = $this->key;
+            usort($this->data, static function (array $a, array $b) use ($key): int {
+                return $a[$key] <=> $b[$key];
+            });
+
+            return $this->data;
+        }
+    }
+}
+
+// === INVALID ===
+
+class OutOfOrder
+{
+    use Alpha;
+    use \Gamma\Delta;
+    use Zeta;
+
+    public array $rows {
+        get => array_map(function ($a) use ($zeta, $alpha) {
+            return $a;
+        }, $this->data);
+    }
+}
+
+enum Names
+{
+    use Alpha, Beta;
+}
+
+// A comment stays with its trait: at the end of its line, or on the lines above it.
+class Talker
+{
+    use Greeter;
+    use Waver; // Only on Fridays.
+}
+
+trait Commented
+{
+    // The traits.
+
+    use Alpha;
+    /**
+     * Greets.
+     */
+    use Greeter { // Hello.
+        hello as protected;
+    } // Goodbye.
+    // Waves.
+    // Both hands.
+    use Waver; /* Only on
+        Fridays. */
+}
+
+class Marked
+{
+    #region Traits
+    // Greets.
+    use Greeter;
+    use Waver;
+    #endregion
+}
+
+// Only the statements of the class itself are sorted, not those of a class in it.
+class Outer
+{
+    use Alpha;
+
+    public function make(): object
+    {
+        return new class {
+            use Greeter;
+            use Waver;
+        };
+    }
+}
+
+// A comment among the names of one statement is in the way.
+class OneStatement
+{
+    use Waver, // Waves.
+        Greeter;
+}
