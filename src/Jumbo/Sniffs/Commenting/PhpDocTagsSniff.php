@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Commenting;
 
+use Jumbo\Helpers\DescriptionWordHelper;
 use Jumbo\Helpers\DocBlockHelper;
 use Jumbo\Helpers\DocTypeMatchHelper;
+use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\ImportHelper;
 use Jumbo\Helpers\PhpDocTagNames;
 use Jumbo\Helpers\SeeTagHelper;
@@ -56,7 +58,8 @@ use Throwable;
  *     PHPStan types, such as `list<int>` for `array`. A class, template or alias can't be compared without loading
  *     code, so a type with one isn't reported. Not fixed.
  *   - MissingType: a `@param` or `@return` without a type, as in `@param $x The value.`, fixed to the native type,
- *     or `mixed`. A `@return` whose first word starts its description, as in `@return The total.`, has no type.
+ *     or `mixed`. A `@return` whose first word starts its description, as in `@return The total.`, has no type. It
+ *     isn't fixed where the word may be a class that can't be found.
  *   - Spacing: more than one space, or none, between the tag, its type, the variable and the description. The
  *     description itself isn't touched.
  *   - SelfReference: `this` or `@this` in a `@return`, fixed to `$this`, and `$self` or `@self`, fixed to `self`.
@@ -71,6 +74,12 @@ use Throwable;
  *   - VarNameOrder: an inline `@var` with the name before the type, as in `@var $a int`, reordered. Where the word
  *     after the name isn't a type, as in `@var $count The number.`, the type is missing, which is reported instead.
  *   - VarInBlockComment: an inline `@var` in a `/* *\/` comment, which tools ignore, made a doc comment.
+ * - An `@see` or `@link` tag, inline ones included:
+ *   - SeeUrl and LinkNotUrl: an `@see` that holds a web page's URL, made an `@link`, and an `@link` that holds anything
+ *     else, made an `@see` where its target is clear.
+ *   - SeeQualifiedName, SeeSelf and SeeParentheses: an element named by its fully qualified name, a member of the same
+ *     class without `self::`, and a method, function or Drupal hook without `()`.
+ *   - SeeAfterDescription: one straight after the description, made inline, unless it's over several lines.
  * - The order of the tags is checked by Jumbo.Commenting.PhpDocTagOrder.
  *
  * Block tags and inline tags are both checked. A block tag that a `use` statement imports, such as a Doctrine or JMS
@@ -162,11 +171,6 @@ class PhpDocTagsSniff implements Sniff
     private const array VERSION_TAGS = ['since', 'deprecated', 'version'];
 
     /**
-     * The type names that, with a capital and followed by a lower-case word, start a `@return`'s description.
-     */
-    private const array SENTENCE_STARTS = ['True', 'False', 'Null', 'Array'];
-
-    /**
      * Where a tag belongs, by main name: the kinds of docblock it doesn't belong in, and where it does.
      *
      * @var array<string, array{list<string>, string, string}>
@@ -202,13 +206,6 @@ class PhpDocTagsSniff implements Sniff
             self::CODE_CLASS_TAG_MISPLACED,
         ],
     ];
-
-    /**
-     * The text of each file, by name, read when a tag's first word needs checking against its template types.
-     *
-     * @var array<string, string>
-     */
-    private static array $fileTexts = [];
 
     /**
      * The tags whose inline format is checked. A longer name comes before a shorter one it starts with.
@@ -390,7 +387,7 @@ class PhpDocTagsSniff implements Sniff
         $type = $node instanceof VarTagValueNode ? DocBlockHelper::typeSource($node->type, $lexTokens) : null;
         $after = $type !== null && str_starts_with($rest, $type) ? substr($rest, strlen($type)) : null;
         $isWord = $node instanceof VarTagValueNode && $node->type instanceof IdentifierTypeNode && $after !== null;
-        if ($isWord && self::startsDescription($phpcsFile, $tag, (string) $type, $after)) {
+        if ($isWord && DescriptionWordHelper::startsDescription($phpcsFile, $tag, (string) $type, $after)) {
             $phpcsFile->addError('The @%s tag must have a type', $tag, self::CODE_MISSING_TYPE, ['var']);
             return;
         }
@@ -576,8 +573,12 @@ class PhpDocTagsSniff implements Sniff
                 self::reportMissingType($phpcsFile, $tag, $stringPtr, $name, is_string($type) ? $type : null);
             }
 
-            if ($node instanceof ReturnTagValueNode && self::isUntypedReturn($phpcsFile, $tag, $node)) {
-                self::reportMissingType($phpcsFile, $tag, $stringPtr, $name, $returnType);
+            if (
+                $node instanceof ReturnTagValueNode
+                && DescriptionWordHelper::isUntypedReturn($phpcsFile, $tag, $node, $returnType)
+            ) {
+                $type = DescriptionWordHelper::mayBeClass((string) $node->type, $returnType) ? null : $returnType;
+                self::reportMissingType($phpcsFile, $tag, $stringPtr, $name, $type);
                 continue;
             }
 
@@ -820,22 +821,44 @@ class PhpDocTagsSniff implements Sniff
      */
     private static function fixInlineFormat(File $phpcsFile, int $stackPtr, string $text): string
     {
-        $pattern = '/(?:@\{+|\{+\h*@)\h*(' . implode('|', self::INLINE_TAGS) . ')\b([^}]*)\}+/i';
-        $callback = static function (array $matches) use ($phpcsFile, $stackPtr): string {
-            $description = trim($matches[2]);
-            $expected = "{@{$matches[1]}" . ($description === '' ? '' : ' ' . $description) . '}';
-            if ($expected === $matches[0]) {
-                return $matches[0];
+        // The description may have braces, in pairs.
+        $pattern = '/(?:@\{+|\{+\h*@)\h*(' . implode('|', self::INLINE_TAGS)
+            . ')\b((?:[^{}]|(\{(?:[^{}]|(?3))*\}))*)(\}+)/i';
+        $callback = static function (array $matches) use ($phpcsFile, $stackPtr, $text): string {
+            $found = (string) $matches[0][0];
+            $expected = self::expectedInlineTag($matches, $text);
+            if ($expected === $found) {
+                return $found;
             }
 
             $error = 'Expected inline tag %s; found %s';
-            $data = [$expected, $matches[0]];
+            $data = [$expected, $found];
             $fix = $phpcsFile->addFixableError($error, $stackPtr, self::CODE_INLINE_FORMAT, $data);
 
-            return $fix ? $expected : $matches[0];
+            return $fix ? $expected : $found;
         };
 
-        return preg_replace_callback($pattern, $callback, $text) ?? $text;
+        return preg_replace_callback($pattern, $callback, $text, flags: PREG_OFFSET_CAPTURE) ?? $text;
+    }
+
+    /**
+     * Get an inline tag's text as it should be written.
+     *
+     * @param array<int, array{?string, int}> $matches The parts of the tag, each with its offset: all of it, its
+     *     name, its description, a pair of braces in that, and its closing braces.
+     * @param string $text The line's text.
+     * @return string The tag's text.
+     */
+    private static function expectedInlineTag(array $matches, string $text): string
+    {
+        $description = trim((string) $matches[2][0]);
+
+        // A brace after the tag's may close one before it, as in `{"a": {@see b}}`.
+        $before = substr($text, 0, $matches[0][1]);
+        $open = max(0, substr_count($before, '{') - substr_count($before, '}'));
+        $extra = str_repeat('}', min($open, strlen((string) $matches[4][0]) - 1));
+
+        return "{@{$matches[1][0]}" . ($description === '' ? '' : " {$description}") . "}{$extra}";
     }
 
     /**
@@ -1148,69 +1171,6 @@ class PhpDocTagsSniff implements Sniff
             $content = $phpcsFile->getTokens()[$stringPtr]['content'];
             $phpcsFile->fixer->replaceToken($stringPtr, ($nativeType !== '' ? $nativeType : 'mixed') . " {$content}");
         }
-    }
-
-    /**
-     * Check whether a `@return`'s first word is the start of its description, not a type: it's followed by more words,
-     * and it isn't a type name, an imported class, a class in the file or in its directory, a built-in class, or a
-     * template type or type alias. `True`, `False`, `Null`, or `Array` with a capital, followed by a lower-case word,
-     * starts a sentence, as in `@return True on success, false on failure.`, and no class can have those names.
-     *
-     * Jumbo.TypeHints.ReturnTypeHint waits while this is so, as it would take the word for the type.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $tag The position of the tag.
-     * @param ReturnTagValueNode $node The value, as parsed.
-     * @return bool True if it's the start of the description.
-     */
-    public static function isUntypedReturn(File $phpcsFile, int $tag, ReturnTagValueNode $node): bool
-    {
-        $type = $node->type;
-
-        return $type instanceof IdentifierTypeNode
-            && self::startsDescription($phpcsFile, $tag, $type->name, $node->description);
-    }
-
-    /**
-     * Check whether a tag's word, where its type would be, is the start of its description, as isUntypedReturn() says.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $tag The position of the tag.
-     * @param string $name The word.
-     * @param string $rest The text after it.
-     * @return bool True if it's the start of the description.
-     */
-    private static function startsDescription(File $phpcsFile, int $tag, string $name, string $rest): bool
-    {
-        if (trim($rest) === '') {
-            return false;
-        }
-
-        $startsSentence = in_array($name, self::SENTENCE_STARTS, true) && preg_match('/^\p{Ll}/u', ltrim($rest)) === 1;
-        if ($startsSentence) {
-            return true;
-        }
-
-        $isWord = preg_match('/^[A-Za-z_]\w*$/', $name) === 1 && !DocTypeMatchHelper::isTypeName($name);
-        if (!$isWord) {
-            return false;
-        }
-
-        $useStatements = UseStatementHelper::getUseStatementsForPointer($phpcsFile, $tag);
-        $isClass = isset($useStatements[UseStatement::getUniqueId(UseStatement::TYPE_CLASS, $name)])
-            || class_exists($name, false) || interface_exists($name, false) || enum_exists($name, false)
-            || is_file(dirname($phpcsFile->getFilename()) . "/{$name}.php");
-        if ($isClass) {
-            return false;
-        }
-
-        $file = $phpcsFile->getFilename();
-        self::$fileTexts[$file] ??= $phpcsFile->getTokensAsString(0, $phpcsFile->numTokens);
-        $quoted = preg_quote($name, '/');
-        $declaration = "/(?:\\b(?:class|interface|trait|enum)\\s+{$quoted}"
-            . "\\b|@(?:phpstan-|psalm-)?(?:template(?:-covariant|-contravariant)?|type|import-type)\\s+{$quoted}\\b)/";
-
-        return preg_match($declaration, self::$fileTexts[$file]) !== 1;
     }
 
     /**
@@ -1549,7 +1509,7 @@ class PhpDocTagsSniff implements Sniff
             return;
         }
 
-        // The run of one-line @see and @link tags, each on the line after the one before.
+        // The run of @see and @link tags, each on the line after the one before.
         $run = [];
         foreach ($tags as $index => $tag) {
             $isNextLine = $index === 0 || $tokens[$tag]['line'] === $tokens[$tags[$index - 1]]['line'] + 1;
@@ -1574,7 +1534,12 @@ class PhpDocTagsSniff implements Sniff
         $isAfterSummary = $previous === false;
         $error = 'An @see or @link straight after the description is part of it, so it must be inline';
         foreach ($run as $index => $tag) {
-            if (!$phpcsFile->addFixableError($error, $tag, self::CODE_SEE_AFTER_DESCRIPTION)) {
+            // One whose description goes on to the next line has no clear place for the closing brace.
+            $next = $phpcsFile->findNext([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], $tag + 3);
+            $isOneLine = $next === false || $tokens[$next]['code'] === T_DOC_COMMENT_TAG
+                || $tokens[$next]['line'] > $tokens[$tag]['line'] + 1;
+            $code = self::CODE_SEE_AFTER_DESCRIPTION;
+            if (!FixerHelper::addFixableErrorIf($phpcsFile, $isOneLine, $error, $tag, $code)) {
                 continue;
             }
 

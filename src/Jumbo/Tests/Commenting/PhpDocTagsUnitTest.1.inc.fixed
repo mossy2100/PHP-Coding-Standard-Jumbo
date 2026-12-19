@@ -83,3 +83,11 @@ use Some\Annotation\Since;
  * Text { @see
  * Bar }.
  */
+
+/**
+ * Balanced braces in an inline tag's description are part of it.
+ *
+ * Formats a value such as {@example {"a": 1}} on one line.
+ * {@internal See {@see loadIt()}} and {"a": {@see loadIt()}} too.
+ * {@example {"a": 1}} has one too many.
+ */

@@ -116,3 +116,10 @@ function writeLog(string $line): void
  * ```
  */
 function printTotal(): void {}
+
+/**
+ * An @see over two lines has no clear place for its brace.
+ * @see loadIt() for the number, which leaves
+ * out the disabled ones.
+ */
+function seeOverTwoLines(): void {}

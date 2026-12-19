@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\TypeHints;
 
+use Jumbo\Helpers\DescriptionWordHelper;
 use Jumbo\Helpers\OverrideHelper;
 use Jumbo\Helpers\UnfixableMessageHelper;
-use Jumbo\Sniffs\Commenting\PhpDocTagsSniff;
 use Jumbo\Sniffs\PHP\CanonicalTypesSniff;
 use PHP_CodeSniffer\Files\File;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTagValueNode;
@@ -91,7 +91,8 @@ class ReturnTypeHintSniff extends SlevomatSniff
         $nativeType = FunctionHelper::findReturnTypeHint($phpcsFile, $pointer);
         $isSuppressed = SuppressHelper::isSniffSuppressed($phpcsFile, $pointer, self::PARENT_NAME);
         if ($value instanceof ReturnTagValueNode) {
-            if (PhpDocTagsSniff::isUntypedReturn($phpcsFile, $annotation->getStartPointer(), $value)) {
+            $start = $annotation->getStartPointer();
+            if (DescriptionWordHelper::isUntypedReturn($phpcsFile, $start, $value, $nativeType?->getTypeHint() ?? '')) {
                 return;
             }
 

@@ -857,7 +857,7 @@ Left alone:
 
 - **The format** is checked for `example`, `id`, `inheritDoc`, `internal`, `link`, `see`, `source`, `toc`, and
   `tutorial`, the tags that can be inline. The `@` goes inside a single brace at each end, with no space after the
-  opening brace or before the closing one.
+  opening brace or before the closing one. The description may have braces in pairs, as in `{@example {"a": 1}}`.
 - **`{@inheritDoc}`:** the inline form inherits only the parent's description, at that point, and the tag inherits its
   summary, description, and tags. Alone in a docblock, it's made the tag. Among the tags, it inherits nothing.
 
@@ -873,10 +873,12 @@ it's renamed.
   a variadic parameter's.
 - **A missing type:** the native type is added, or `mixed` when there's none, as in `@param int $x The value.` A
   `@return` whose first word is followed by more and isn't a type, as in `@return The total.`, has no type. A word
-  counts as a type if it's one of PHPStan's, imported, a class in the file or a file in its directory, a built-in
-  class, or a template type or type alias declared in the file. But `True`, `False`, `Null`, or `Array` with a capital,
-  followed by a lower-case word, starts a sentence, as in `@return True on success, false on failure.`, so the fix
-  gives `@return bool True on success, false on failure.` A `@param` with no name isn't fixed.
+  counts as a type if it's in the native type, one of PHPStan's, imported, a class in the file or a file in its
+  directory, a built-in class, or a template type or type alias declared in the file. But `True`, `False`, `Null`, or
+  `Array` with a capital, followed by a lower-case word, starts a sentence, as in
+  `@return True on success, false on failure.`, so the fix gives `@return bool True on success, false on failure.` Any
+  other word with a capital may be a class that can't be found, so it's only fixed where the native type has no class,
+  or it's a word such as `The`. A `@param` with no name isn't fixed.
 - **A repeated `@param`** identical to the first, on one line, is removed. Another is reported, as either may be the
   right one.
 - **An unknown `@param`** isn't fixed, as its description may be worth keeping, or the parameter may be what's missing.
@@ -936,7 +938,7 @@ An `@see` points to an element, a file, a quoted hook name, or a `doc://` page, 
   or the file knows as a function, or one starting `hook_`, gets `()` too.
 - **After the description:** each `@see` or `@link` in a run straight after the description is wrapped in braces where
   it is, as phpDocumentor reads it as part of the description. One straight after the summary also gets a blank line
-  before it.
+  before it. One over several lines isn't fixed.
 - **`@example`** points to a file or URL. One followed by code, on its line or the next, is left to
   [`Jumbo.Commenting.DocBlock`](#jumbocommentingdocblock), which makes the code a fenced block.
 

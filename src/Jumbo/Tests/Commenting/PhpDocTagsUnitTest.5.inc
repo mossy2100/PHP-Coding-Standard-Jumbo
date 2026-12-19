@@ -206,3 +206,43 @@ function savedLower(): bool {}
  * @return Null When there's none.
  */
 function nothing(): null {}
+
+/**
+ * A class in the native type is the type, though its file isn't found.
+ *
+ * @return Visitor The visitor.
+ */
+function findVisitor(): Visitor {}
+
+/**
+ * The same, for a nullable, qualified type.
+ *
+ * @return Visitor The visitor.
+ */
+function findNullable(): ?\App\Visitor {}
+
+/**
+ * A word that may be a class isn't fixed, with no native type, or with one that has a class.
+ *
+ * @return Visitor The visitor.
+ */
+function untypedVisitor() {}
+
+/**
+ * @return Visitor The visitor.
+ */
+function visitorInterface(): VisitorInterface {}
+
+/**
+ * A word that starts a sentence is, as no class has that name.
+ *
+ * @return The visitor.
+ */
+function startsSentence(): VisitorInterface {}
+
+/**
+ * No class is an int.
+ *
+ * @return Number of visitors.
+ */
+function countVisitors(): int {}

@@ -1277,6 +1277,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Commenting.PhpDocTags` fixes that never finished or changed the text.** `@return User The user.` is no longer
+  reported where the native type is `User`, and a word that may be a class isn't given a type. Braces in pairs in an
+  inline tag, as in `{@example {"a": 1}}`, are kept. An `@see` over two lines, straight after the description, isn't
+  fixed, as its brace went in the middle of the sentence.
 - **A line that starts with `@` in a docblock's fenced code block isn't taken for a tag.** The fixes added a blank line
   before one, renamed `@returns` in a JavaScript example, changed its types, and fenced a `<code>` line again.
   `Jumbo.Commenting.DocBlock.SpacingBetweenTags` replaces `Generic.Commenting.DocComment.SpacingAfterTagGroup`.

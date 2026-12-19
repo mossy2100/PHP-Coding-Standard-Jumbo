@@ -65,6 +65,8 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
             // Inline format, with the casing fixed on the next pass.
             76 => 1,
             77 => 1,
+            // One brace too many after a pair in the description.
+            92 => 1,
         ];
     }
 
@@ -176,6 +178,12 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
             171 => 1,
             189 => 1,
             194 => 1,
+            // A word that may be a class, with no native type, and with a class. Then one that starts a sentence, and
+            // one before a native type with no class.
+            227 => 1,
+            232 => 1,
+            239 => 1,
+            246 => 1,
         ];
     }
 
@@ -210,6 +218,8 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
             84 => 1,
             89 => 3,
             101 => 1,
+            // An @see over two lines.
+            122 => 1,
         ];
     }
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\PHP;
 
+use Jumbo\Helpers\DescriptionWordHelper;
 use Jumbo\Helpers\DocTypeHelper;
 use Jumbo\Helpers\PropertyHookHelper;
-use Jumbo\Sniffs\Commenting\PhpDocTagsSniff;
 use PHP_CodeSniffer\Exceptions\RuntimeException;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
@@ -461,7 +461,10 @@ class CanonicalTypesSniff implements Sniff
         string $name,
         PhpDocTagValueNode $value,
     ): ?string {
-        if ($value instanceof ReturnTagValueNode && PhpDocTagsSniff::isUntypedReturn($phpcsFile, $stackPtr, $value)) {
+        if (
+            $value instanceof ReturnTagValueNode
+            && DescriptionWordHelper::isUntypedReturn($phpcsFile, $stackPtr, $value)
+        ) {
             return null;
         }
 
