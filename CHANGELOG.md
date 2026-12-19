@@ -1277,6 +1277,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.PHP.AssignmentPlacement` reported assignments that are statements of their own:** after a braceless `else` or
+  `do`, and after a function with a heredoc as a parameter's default value.
 - **phpcs never finished on `isset()` or `empty()` compared with a string function's result,** as in
   `isset($a) === strlen($b)`, in `Jumbo.PHP.FunctionCalls`.
 - **`Jumbo.TypeHints.CompoundType` fixes that changed or broke a doc type.** Types that differ only in case or namespace,

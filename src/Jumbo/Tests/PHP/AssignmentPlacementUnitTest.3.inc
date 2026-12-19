@@ -67,3 +67,21 @@ class Foo
 
     public int $size = 1;
 }
+
+// Valid: after a braceless else or do, and after a function with a heredoc as a parameter's default.
+if ($ready) {
+    run();
+} else
+    $count = 2;
+
+do
+    $count = 3;
+while ($count < 1);
+
+function withHeredoc(
+    string $b = <<<'TXT'
+        x
+        TXT,
+): void {}
+
+$c = 1;

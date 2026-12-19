@@ -100,6 +100,8 @@ class AssignmentPlacementSniff implements Sniff
         T_INLINE_ELSE => T_INLINE_ELSE,
         T_SEMICOLON => T_SEMICOLON,
         T_CLOSE_PARENTHESIS => T_CLOSE_PARENTHESIS,
+        T_ELSE => T_ELSE,
+        T_DO => T_DO,
     ];
 
     /**
@@ -314,7 +316,14 @@ class AssignmentPlacementSniff implements Sniff
             return;
         }
 
-        if (isset(self::FIRST_BEFORE[$tokens[$before]['code']]) || isset(self::NAME_PARTS[$tokens[$before]['code']])) {
+        // PHP_CodeSniffer gives a function no scope when a parameter's default is a heredoc, so its `}` isn't taken for
+        // the end of a statement.
+        $isAfterBlock
+            = $tokens[$before]['code'] === T_CLOSE_CURLY_BRACKET && !TokenHelper::isNameBrace($phpcsFile, $before);
+        if (
+            $isAfterBlock || isset(self::FIRST_BEFORE[$tokens[$before]['code']])
+            || isset(self::NAME_PARTS[$tokens[$before]['code']])
+        ) {
             return;
         }
 
