@@ -154,3 +154,7 @@ function qux(string $a)
     extract($_GET);
     return strlen($a) === 0;
 }
+
+// Left alone: a comparison with a construct's result.
+$d = isset($a) === strlen($b);
+$e = empty($a) === strpos($b, 'c');

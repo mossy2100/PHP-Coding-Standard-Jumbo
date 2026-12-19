@@ -1277,6 +1277,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **phpcs never finished on `isset()` or `empty()` compared with a string function's result,** as in
+  `isset($a) === strlen($b)`, in `Jumbo.PHP.FunctionCalls`.
 - **`Jumbo.TypeHints.CompoundType` fixes that changed or broke a doc type.** Types that differ only in case or namespace,
   such as `'asc'|'ASC'`, aren't repeated. Joining a split type leaves one with a `//` comment in it alone, and drops a
   comma before a closing bracket. The parentheses in `(callable(int): string)|null` are kept. `mixed|null` and

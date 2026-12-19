@@ -932,7 +932,7 @@ class FunctionCallsSniff implements Sniff
             }
 
             if (!isset(Tokens::EMPTY_TOKENS[$code])) {
-                $start = $tokens[$i]['parenthesis_opener'] ?? $tokens[$i]['bracket_opener'] ?? $i;
+                $start = TokenHelper::findOpener($tokens[$i]) ?? $i;
                 $i = $start;
             }
         }
