@@ -30,3 +30,47 @@ class Invalid
 }
 
 $closure = function (): void {};
+
+// === LESS SPECIFIC: reported, without a fix, as the doc type may be wrong ===
+
+/**
+ * @return true on success, false on failure.
+ */
+function saveLower(): bool
+{
+    return true;
+}
+
+/**
+ * @return never
+ */
+function stop(): void
+{
+    exit;
+}
+
+// === Skipped while Jumbo.Commenting.PhpDocTags reads the first word as the start of a sentence ===
+
+/**
+ * @return True on success, false on failure.
+ */
+function saveSettings(): bool
+{
+    return true;
+}
+
+/**
+ * @return True on success, false on failure.
+ */
+function saveUntyped()
+{
+    return true;
+}
+
+/**
+ * @return Array of names.
+ */
+function names()
+{
+    return [];
+}

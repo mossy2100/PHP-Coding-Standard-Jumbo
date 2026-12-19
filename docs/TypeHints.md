@@ -489,7 +489,7 @@ that added it, going by phpcs's `php_version`.
 - **From:** Jumbo, a subclass of `SlevomatCodingStandard.TypeHints.ReturnTypeHint`, from
   [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
 - **Extra rule:** a native type lets PHP check the value. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** partly: a native type that a `@return` gives, a less specific one, and a useless annotation
+- **Fixable:** partly: a native type that a `@return` gives, and a useless annotation
 
 Requires a native return type on a function or method, a doc type for what's in a returned array or other iterable,
 and removes a `@return` that only repeats the native type, with no description.
@@ -502,8 +502,14 @@ reads it correctly.
 
 The parent also copies the `@return` type as it's written, so `@return double` gave `: double`, which PHP reads as a
 class name. The subclass waits while the doc comment has a type that
-[`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes) fixes, and checks the function on phpcbf's next pass.
-Everything else is left to the parent.
+[`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes) fixes, and checks the function on phpcbf's next pass. It
+waits too while [`Jumbo.Commenting.PhpDocTags`](Commenting.md#jumbocommentingphpdoctags) reads the `@return`'s first
+word as the start of its description, as in `@return True on success, false on failure.`, where the parent took `True`
+for the type.
+
+The parent's fix for a less specific native type changes `bool` to the `@return`'s `true` or `false`, and `void` to
+`never`, so the function throws a `TypeError` if the doc type is wrong. A fix never changes what code does because of a
+doc comment, so the subclass reports it without a fix. Everything else is left to the parent.
 
 **Good:**
 
@@ -534,7 +540,8 @@ function ids()
 - `MissingNativeTypeHint`: a function with a doc return type that could be native, or a closure with no `void`.
 - `SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint`: a function or method with no `void`. The
   parent reports this one under its own full name, so that's the name to use for it in a ruleset or a `phpcs:ignore`.
-- `LessSpecificNativeTypeHint`: a native type less specific than the doc type, as `object` for a class.
+- `LessSpecificNativeTypeHint`: a native `bool` where the `@return` says `true` or `false`, or `void` where it says
+  `never`. Not fixed.
 - `MissingTraversableTypeHintSpecification`: an iterable return type with no doc type saying what's in it.
 - `UselessAnnotation`: a `@return` that only repeats the native type.
 - `UselessSuppress`: a `@phpcsSuppress` for a code that isn't reported.

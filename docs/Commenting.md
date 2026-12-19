@@ -868,7 +868,9 @@ it's renamed.
 - **A missing type:** the native type is added, or `mixed` when there's none, as in `@param int $x The value.` A
   `@return` whose first word is followed by more and isn't a type, as in `@return The total.`, has no type. A word
   counts as a type if it's one of PHPStan's, imported, a class in the file or a file in its directory, a built-in
-  class, or a template type or type alias declared in the file. A `@param` with no name isn't fixed.
+  class, or a template type or type alias declared in the file. But `True`, `False`, `Null`, or `Array` with a capital,
+  followed by a lower-case word, starts a sentence, as in `@return True on success, false on failure.`, so the fix
+  gives `@return bool True on success, false on failure.` A `@param` with no name isn't fixed.
 - **A repeated `@param`** identical to the first, on one line, is removed. Another is reported, as either may be the
   right one.
 - **An unknown `@param`** isn't fixed, as its description may be worth keeping, or the parameter may be what's missing.

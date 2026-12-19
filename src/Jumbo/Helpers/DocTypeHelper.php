@@ -59,7 +59,8 @@ class DocTypeHelper
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $docOpener The position of the doc comment's `/**`.
-     * @param callable(string): string $rename Gives each type name's new name, or the same name to keep it.
+     * @param callable(string, PhpDocTagValueNode): string $rename Gives each type name's new name, or the same name to
+     *     keep it, from the name and its tag's value.
      * @return ?string The doc comment's new code, or null if nothing changes.
      */
     public static function renameIdentifiers(File $phpcsFile, int $docOpener, callable $rename): ?string
@@ -77,7 +78,7 @@ class DocTypeHelper
         $changed = false;
         foreach ($clone->getTags() as $tag) {
             foreach (AnnotationHelper::getAnnotationNodesByType($tag, IdentifierTypeNode::class) as $node) {
-                $newName = $node instanceof IdentifierTypeNode ? $rename($node->name) : null;
+                $newName = $node instanceof IdentifierTypeNode ? $rename($node->name, $tag->value) : null;
                 if ($node instanceof IdentifierTypeNode && $newName !== null && $newName !== $node->name) {
                     $node->name = $newName;
                     $changed = true;

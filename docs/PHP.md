@@ -608,6 +608,9 @@ It replaces `Generic.PHP.LowerCaseType`, `PSR12.Keywords.ShortFormTypeKeywords`,
 - **A class's name in a doc comment:** PHP lets a class be named `Resource`, `Scalar`, `Integer`, and so on. One that's
   imported, matched in any case, is left alone, as in a declaration. So is `Resource` or `Scalar` in PascalCase, as the
   class may be in the same namespace, which needs no import.
+- **A `@return` with no type:** where [`Jumbo.Commenting.PhpDocTags`](Commenting.md#jumbocommentingphpdoctags) reads
+  the first word as the start of the description, as in `@return True on success, false on failure.`, the word is left
+  for it to report.
 
 Both are checked in a cast, every native type declaration (a parameter, a `set` hook's included, a return type, a
 property, a typed constant, and a backed enum's type), and every type in a doc comment (`@param`, `@return`, `@var`,

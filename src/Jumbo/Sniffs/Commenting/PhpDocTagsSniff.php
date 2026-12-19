@@ -161,6 +161,11 @@ class PhpDocTagsSniff implements Sniff
     private const array VERSION_TAGS = ['since', 'deprecated', 'version'];
 
     /**
+     * The type names that, with a capital and followed by a lower-case word, start a `@return`'s description.
+     */
+    private const array SENTENCE_STARTS = ['True', 'False', 'Null', 'Array'];
+
+    /**
      * Where a tag belongs, by main name: the kinds of docblock it doesn't belong in, and where it does.
      *
      * @var array<string, array{list<string>, string, string}>
@@ -1110,14 +1115,17 @@ class PhpDocTagsSniff implements Sniff
     /**
      * Check whether a `@return`'s first word is the start of its description, not a type: it's followed by more words,
      * and it isn't a type name, an imported class, a class in the file or in its directory, a built-in class, or a
-     * template type or type alias.
+     * template type or type alias. `True`, `False`, `Null`, or `Array` with a capital, followed by a lower-case word,
+     * starts a sentence, as in `@return True on success, false on failure.`, and no class can have those names.
+     *
+     * Jumbo.TypeHints.ReturnTypeHint waits while this is so, as it would take the word for the type.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $tag The position of the tag.
      * @param ReturnTagValueNode $node The value, as parsed.
      * @return bool True if it's the start of the description.
      */
-    private static function isUntypedReturn(File $phpcsFile, int $tag, ReturnTagValueNode $node): bool
+    public static function isUntypedReturn(File $phpcsFile, int $tag, ReturnTagValueNode $node): bool
     {
         $type = $node->type;
         if (!$type instanceof IdentifierTypeNode || trim($node->description) === '') {
@@ -1125,6 +1133,12 @@ class PhpDocTagsSniff implements Sniff
         }
 
         $name = $type->name;
+        $startsSentence
+            = in_array($name, self::SENTENCE_STARTS, true) && preg_match('/^\p{Ll}/u', ltrim($node->description)) === 1;
+        if ($startsSentence) {
+            return true;
+        }
+
         $isWord = preg_match('/^[A-Za-z_]\w*$/', $name) === 1 && !DocTypeMatchHelper::isTypeName($name);
         if (!$isWord) {
             return false;

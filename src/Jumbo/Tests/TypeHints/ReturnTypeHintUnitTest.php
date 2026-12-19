@@ -25,6 +25,8 @@ class ReturnTypeHintUnitTest extends AbstractSniffTestCase
             // test doesn't see, so it's in RulesetUnitTest, with the miscased constructor.
             26 => 1,
             32 => 1,
+            39 => 1,
+            47 => 1,
         ];
     }
 

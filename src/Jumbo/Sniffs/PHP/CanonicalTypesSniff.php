@@ -6,6 +6,7 @@ namespace Jumbo\Sniffs\PHP;
 
 use Jumbo\Helpers\DocTypeHelper;
 use Jumbo\Helpers\PropertyHookHelper;
+use Jumbo\Sniffs\Commenting\PhpDocTagsSniff;
 use PHP_CodeSniffer\Exceptions\RuntimeException;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
@@ -13,6 +14,8 @@ use PHP_CodeSniffer\Util\Tokens;
 use PHPCSUtils\Utils\Constants;
 use PHPCSUtils\Utils\Namespaces;
 use PHPCSUtils\Utils\UseStatements;
+use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTagValueNode;
+use PHPStan\PhpDocParser\Ast\PhpDoc\ReturnTagValueNode;
 use Throwable;
 
 /**
@@ -392,7 +395,7 @@ class CanonicalTypesSniff implements Sniff
             DocTypeHelper::findIdentifiers($phpcsFile, $stackPtr)
             as ['annotation' => $annotation, 'node' => $node]
         ) {
-            $expected = self::canonicalDocType($phpcsFile, $stackPtr, $node->name);
+            $expected = self::canonicalDocType($phpcsFile, $stackPtr, $node->name, $annotation->getValue());
             if ($expected !== null) {
                 $place = "a {$annotation->getName()} tag";
                 $fix = self::report($phpcsFile, $annotation->getStartPointer(), $node->name, $expected, $place) || $fix;
@@ -406,7 +409,8 @@ class CanonicalTypesSniff implements Sniff
         $content = DocTypeHelper::renameIdentifiers(
             $phpcsFile,
             $stackPtr,
-            static fn(string $name): string => self::canonicalDocType($phpcsFile, $stackPtr, $name) ?? $name,
+            static fn(string $name, PhpDocTagValueNode $value): string
+                => self::canonicalDocType($phpcsFile, $stackPtr, $name, $value) ?? $name,
         );
         if ($content !== null) {
             DocTypeHelper::replace($phpcsFile, $stackPtr, $content);
@@ -423,8 +427,11 @@ class CanonicalTypesSniff implements Sniff
      */
     public static function hasNonCanonicalDocType(File $phpcsFile, int $stackPtr): bool
     {
-        foreach (DocTypeHelper::findIdentifiers($phpcsFile, $stackPtr) as ['node' => $node]) {
-            if (self::canonicalDocType($phpcsFile, $stackPtr, $node->name) !== null) {
+        foreach (
+            DocTypeHelper::findIdentifiers($phpcsFile, $stackPtr)
+            as ['annotation' => $annotation, 'node' => $node]
+        ) {
+            if (self::canonicalDocType($phpcsFile, $stackPtr, $node->name, $annotation->getValue()) !== null) {
                 return true;
             }
         }
@@ -439,13 +446,25 @@ class CanonicalTypesSniff implements Sniff
      * matched in any case, is a class's, as in a declaration. So is `Resource` or `Scalar` in PascalCase, as neither is
      * a native type that PHP would have read it as, and the class may be in the same namespace, which needs no import.
      *
+     * A `@return` whose first word starts its description, as in `@return True on success, false on failure.`, has no
+     * type, so the word is left for Jumbo.Commenting.PhpDocTags to report.
+     *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the doc comment's `/**`.
      * @param string $name The name, as written.
+     * @param PhpDocTagValueNode $value The value of the tag it's in.
      * @return ?string The canonical spelling, or null if the name is already canonical, a class's, or isn't PHP's.
      */
-    private static function canonicalDocType(File $phpcsFile, int $stackPtr, string $name): ?string
-    {
+    private static function canonicalDocType(
+        File $phpcsFile,
+        int $stackPtr,
+        string $name,
+        PhpDocTagValueNode $value,
+    ): ?string {
+        if ($value instanceof ReturnTagValueNode && PhpDocTagsSniff::isUntypedReturn($phpcsFile, $stackPtr, $value)) {
+            return null;
+        }
+
         $expected = self::canonical($name, self::DOC_TYPES);
         $lower = strtolower($name);
         if ($expected === null || (!isset(self::LONG_NAMES[$lower]) && $lower !== 'resource' && $lower !== 'scalar')) {

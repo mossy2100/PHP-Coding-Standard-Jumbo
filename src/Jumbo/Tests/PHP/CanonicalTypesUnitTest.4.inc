@@ -55,3 +55,13 @@ function docNotImported($a, $b)
 {
     return 1;
 }
+
+/**
+ * A @return whose first word starts its description has no type: left to Jumbo.Commenting.PhpDocTags.
+ *
+ * @return True on success, false on failure.
+ */
+function docSentence(): bool
+{
+    return true;
+}

@@ -182,3 +182,27 @@ function badExample(): void {}
  * @phpstan-type Pair array{int, int}
  */
 class Aliases {}
+
+/**
+ * True, False, Null, or Array with a capital, then a lower-case word, starts a sentence, so the type is missing.
+ *
+ * @return True on success, false on failure.
+ */
+function saved(string $path): bool {}
+
+/**
+ * @return Array of names.
+ */
+function names(): array {}
+
+/**
+ * In lower case, or followed by a capital, they're types.
+ *
+ * @return true on success, false on failure.
+ */
+function savedLower(): bool {}
+
+/**
+ * @return Null When there's none.
+ */
+function nothing(): null {}

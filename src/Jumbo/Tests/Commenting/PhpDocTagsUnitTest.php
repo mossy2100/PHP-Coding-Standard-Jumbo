@@ -169,6 +169,8 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
             156 => 1,
             163 => 1,
             171 => 1,
+            189 => 1,
+            194 => 1,
         ];
     }
 

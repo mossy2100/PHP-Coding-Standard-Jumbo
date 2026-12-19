@@ -1271,6 +1271,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`@return True on success` changed a `bool` return type to `true`.** `Jumbo.TypeHints.ReturnTypeHint` no longer
+  fixes `LessSpecificNativeTypeHint`, so a native `bool` or `void` is never changed because of a `@return`, and it
+  waits while `Jumbo.Commenting.PhpDocTags` reads the first word as the start of the description. `True`, `False`,
+  `Null`, or `Array` with a capital, followed by a lower-case word, now counts as a missing type, which the fix
+  completes as `@return bool True on success, false on failure.`, and `Jumbo.PHP.CanonicalTypes` leaves it alone.
 - **A long doc type copied into a declaration.** `@param double $price` gave `double $price`, which PHP reads as a
   class name, as the type hint sniffs copied the type in the same pass that `Jumbo.PHP.CanonicalTypes` shortened it.
   `Jumbo.TypeHints.ParameterTypeHint`, `ReturnTypeHint`, and `PropertyTypeHint` now wait while a doc comment has a type
