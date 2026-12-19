@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.Classes.RequireConstructorPropertyPromotion` (breaking).** Replaces the Slevomat sniff of the same name,
+  whose fix declared a property twice if it had a comment at the end of its line, a fatal error, and deleted a comment
+  beside the assignment. A property with a comment in the way, a `@var` type that would be lost, or a `return` before
+  its assignment is now reported without a fix. The parameter no longer gets the property's default value, which could
+  put an optional parameter before a required one. Its code now starts with `Jumbo.Classes`.
 - **`Jumbo.ControlStructures.InlineControlStructure` (breaking).** Replaces the Generic sniff of the same name, whose
   fix put the closing brace before the `;` of a statement that ends with a `match` or an anonymous class, as in
   `if ($a) $b = match ($c) { ... };`, a parse error. One with an arrow function in an array stopped `phpcbf` from fixing

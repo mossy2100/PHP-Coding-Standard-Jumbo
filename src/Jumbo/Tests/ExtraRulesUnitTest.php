@@ -197,24 +197,6 @@ class ExtraRulesUnitTest extends TestCase
             'SlevomatCodingStandard.Classes.ReadonlyClass.ClassCanBeReadonly',
             'error',
         ],
-        'a property assigned from a constructor parameter' => [
-            <<<'PHP'
-                <?php
-
-                class Foo
-                {
-                    private int $a;
-
-                    public function __construct(int $a)
-                    {
-                        $this->a = $a;
-                    }
-                }
-
-                PHP,
-            'SlevomatCodingStandard.Classes.RequireConstructorPropertyPromotion.RequiredConstructorPropertyPromotion',
-            'error',
-        ],
         'interfaces out of alphabetical order' => [
             "<?php\n\nclass Foo implements Zebra, Alpha {}\n",
             'Universal.OOStructures.AlphabeticExtendsImplements.ImplementsWrongOrder',

@@ -603,7 +603,8 @@
     <rule ref="SlevomatCodingStandard.Classes.ModernClassNameReference"/>
     <rule ref="SlevomatCodingStandard.Classes.RequireSelfReference"/>
     <rule ref="SlevomatCodingStandard.Classes.ReadonlyClass"/>
-    <rule ref="SlevomatCodingStandard.Classes.RequireConstructorPropertyPromotion"/>
+    <!-- The Jumbo version keeps comments, and doesn't give the parameter the property's default value -->
+    <rule ref="Jumbo.Classes.RequireConstructorPropertyPromotion"/>
 
     <!-- Trait use statements in alphabetical order, and a class's extends and implements lists too. The Jumbo version
          doesn't take a closure's use in a property hook for a trait's, and keeps each comment with its trait. -->

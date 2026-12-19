@@ -717,40 +717,6 @@ final readonly class Size
 
 ---
 
-## SlevomatCodingStandard.Classes.RequireConstructorPropertyPromotion
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Requires a promoted constructor parameter where the constructor only assigns a parameter to a property of the same name
-and type. A property with hooks, an attribute, or a doc comment that says more than its type is skipped.
-
-**Good:**
-
-```php
-public function __construct(private int $x, private int $y) {}
-```
-
-**Bad:**
-
-```php
-private int $x;
-private int $y;
-
-public function __construct(int $x, int $y)
-{
-    $this->x = $x;
-    $this->y = $y;
-}
-```
-
-**Codes:**
-
-- `RequiredConstructorPropertyPromotion`: a property that could be promoted.
-
----
-
 ## SlevomatCodingStandard.Classes.RequireSelfReference
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -1675,6 +1641,51 @@ final class Talker
 | Property        | Default | Description                                   |
 | --------------- | ------- | --------------------------------------------- |
 | `caseSensitive` | `false` | Put upper-case letters before lower-case ones |
+
+---
+
+## Jumbo.Classes.RequireConstructorPropertyPromotion
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.RequireConstructorPropertyPromotion`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes, unless it would lose something
+
+Requires a promoted constructor parameter where the constructor only assigns a parameter to a property of the same name
+and type. A property with hooks, an attribute, or a doc comment that says more than its type is skipped.
+
+The subclass has its own fix, as Slevomat's can declare the property twice, or delete a comment. It doesn't give the
+parameter the property's default value, as the constructor always sets the property. A property is reported without a fix
+where:
+
+- A comment is in, beside, or straight above its declaration or its assignment.
+- Its `@var` type says more than its native type, as in `list<int>` for an `array`, and the constructor's `@param`
+  doesn't have the same type.
+- Something else is on the same line as its declaration or its assignment.
+- The constructor has a `return` before the assignment.
+
+**Good:**
+
+```php
+public function __construct(private int $x, private int $y) {}
+```
+
+**Bad:**
+
+```php
+private int $x;
+private int $y;
+
+public function __construct(int $x, int $y)
+{
+    $this->x = $x;
+    $this->y = $y;
+}
+```
+
+**Codes:**
+
+- `RequiredConstructorPropertyPromotion`: a property that could be promoted.
 
 ---
 
