@@ -124,3 +124,33 @@ $a = $list[array_key_last($list)]['name'] ?? ($list[array_key_first($list)]);
 foo($list[array_key_last($list)]);
 $this->foo('a', $list[array_key_last($list)]['name']);
 foo($list[array_key_last($list)] . 'a');
+// strlen() is only fixed for what's certain to be a string.
+$a = strlen(getenv('DEBUG')) > 0;
+$a = strlen((string) $b) === 0;
+$a = strlen((string) $b + 1) === 0;
+$a = strlen($b . 'a') === 0;
+$a = strlen($b ?? $c . 'a') === 0;
+$a = strlen("a{$b}") > 0;
+$a = strlen(trim($b)) !== 0;
+$a = strlen(trim($b) ?: null) !== 0;
+function bar(string $a, ?string $b, string $c, string $d, string $e, $f, string &$g, string ...$h)
+{
+    $a = strlen($a) === 0;
+    $c .= 'a' . foo($c);
+    return strlen($b) === 0 || strlen($c) === 0 || strlen($f) === 0 || strlen($g) === 0 || strlen($h) === 0;
+}
+function baz(string $a, string $b, string $c)
+{
+    foo($a, trim($a));
+    preg_match($a, 'a', $b);
+    $d = fn($c) => strlen($a) === 0 || strlen($c) === 0;
+    $d = function () use ($a) {
+        return strlen($a) === 0;
+    };
+    return strlen($a) === 0 || strlen($b) === 0 || strlen($c) === 0;
+}
+function qux(string $a)
+{
+    extract($_GET);
+    return strlen($a) === 0;
+}

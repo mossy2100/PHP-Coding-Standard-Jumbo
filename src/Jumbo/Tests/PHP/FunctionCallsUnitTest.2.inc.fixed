@@ -16,7 +16,7 @@ $b = strlen($s) === 0;
 
 // A global function imported as itself, and a fully qualified call: PHP's.
 $c = (int) $x;
-$d = $s === '';
+$d = \strlen($s) === 0;
 
 // A string callable becomes a fully qualified call in a namespace.
 \foo($a);

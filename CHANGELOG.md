@@ -1275,6 +1275,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **The fix for `strlen(getenv('DEBUG')) > 0` gave the wrong result for a value that isn't a string.**
+  `Jumbo.PHP.FunctionCalls` wrote `getenv('DEBUG') !== ''`, which is true where `getenv()` returns `false`. It's now
+  only fixed for what's certain to be a string, such as a `(string)` cast, a concatenation, `trim($a)`, or a parameter
+  typed `string`, and is otherwise reported without a fix.
 - **`unset($list[array_key_first($list)])` became `unset(array_first($list))`, a fatal error.**
   `Jumbo.PHP.FunctionCalls` now reports `ArrayFirstLast` only where the element is read. As an argument of a method, or
   of a function that isn't PHP's, it's reported without a fix, as the parameter may be by reference.

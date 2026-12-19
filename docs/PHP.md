@@ -1081,10 +1081,10 @@ splits markup from the tags, which changes the HTML's whitespace.
   `array_push`, `implode_call`, `no_useless_sprintf`, `no_useless_printf`, `pow_to_exponentiation`,
   `regular_callable_call`, and `fopen_flags` do, in one sniff, so a call goes straight to its final form.
 - **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** mostly: all but `FopenTextMode` and a cookie's `ini_set()`
+- **Fixable:** mostly: `FopenTextMode` and a cookie's `ini_set()` never are, and the others only where the fix is
+  certain to keep what the code does
 
-Reports calls to PHP's functions that have a better form, and fixes them where the fix is certain to keep what the code
-does.
+Reports calls to PHP's functions that have a better form.
 
 Only calls to PHP's global functions are checked. An unqualified name that a `use function` statement imports from
 elsewhere, or that the file declares a function by, is left alone. So is a first-class callable, as in `strlen(...)`,
@@ -1114,6 +1114,10 @@ fix.
   `str_ends_with()` only for a non-empty literal needle, as `substr($h, -strlen(''))` is all of `$h`. A comparison
   inside a tighter operator, as in `1 + strpos($h, $n) !== false`, isn't touched. These functions need PHP 8.0, so
   nothing is reported if phpcs's `php_version` is set to an older one.
+- **`strlen()`:** only fixed where the argument is certain to be a string: a string literal, a `(string)` cast, a
+  concatenation, a call to one of PHP's functions that always returns a string, such as `trim()`, or a parameter typed
+  `string` that the function doesn't change. Any other may be `null` or `false`, whose `strlen()` is 0, but which isn't
+  `=== ''`.
 - **`array_first()` and `array_last()`** need PHP 8.5, so phpcs's `php_version` must be set, as in
   `<config name="php_version" value="80500"/>`. Only an element that's read is reported, not one that's assigned to,
   unset, checked with `isset()` or `empty()`, or taken by reference. As an argument of a method or of a function that
@@ -1156,7 +1160,7 @@ if (strpos($name, ' ') !== false) {
 - `ModernStringFunction`: `strpos($h, $n) !== false`, `=== 0`, and the like. Fixed to `str_contains()`,
   `str_starts_with()`, or `str_ends_with()`.
 - `ArrayFirstLast`: `$a[array_key_first($a)]`, with `php_version` 8.5 or later. Fixed to `array_first($a)`.
-- `StringLength`: `strlen($a) === 0`, `!== 0`, or `> 0`. Fixed to `$a === ''` or `$a !== ''`.
+- `StringLength`: `strlen($a) === 0`, `!== 0`, or `> 0`. Fixed to `$a === ''` or `$a !== ''` for a certain string.
 - `ArrayPush`: `array_push($a, $b);` with one value, as a statement. Fixed to `$a[] = $b;`.
 - `ImplodeSeparator`: `implode($pieces)`. Fixed to `implode('', $pieces)`.
 - `UnnecessarySprintf`: `sprintf('text')`, with no `%`. Fixed to `'text'`.

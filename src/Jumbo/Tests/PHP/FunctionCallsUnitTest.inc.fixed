@@ -23,8 +23,8 @@ if (str_starts_with($h, $n)) {}
 if (str_ends_with($h, '.php')) {}
 if (substr($h, -strlen($n)) === $n) {}
 if (!str_starts_with($h, $n)) {}
-if ($s === '') {}
-if ($s !== '') {}
+if (strlen($s) === 0) {}
+if (0 < strlen($s)) {}
 $list[] = $item;
 array_push($list, $item, $other);
 $k = implode('', $pieces);
@@ -124,3 +124,33 @@ $a = array_last($list)['name'] ?? (array_first($list));
 foo($list[array_key_last($list)]);
 $this->foo('a', $list[array_key_last($list)]['name']);
 foo(array_last($list) . 'a');
+// strlen() is only fixed for what's certain to be a string.
+$a = strlen(getenv('DEBUG')) > 0;
+$a = ((string) $b) === '';
+$a = strlen((string) $b + 1) === 0;
+$a = ($b . 'a') === '';
+$a = strlen($b ?? $c . 'a') === 0;
+$a = "a{$b}" !== '';
+$a = trim($b) !== '';
+$a = strlen(trim($b) ?: null) !== 0;
+function bar(string $a, ?string $b, string $c, string $d, string $e, $f, string &$g, string ...$h)
+{
+    $a = strlen($a) === 0;
+    $c .= 'a' . foo($c);
+    return strlen($b) === 0 || strlen($c) === 0 || strlen($f) === 0 || strlen($g) === 0 || strlen($h) === 0;
+}
+function baz(string $a, string $b, string $c)
+{
+    foo($a, trim($a));
+    preg_match($a, 'a', $b);
+    $d = fn($c) => $a === '' || strlen($c) === 0;
+    $d = function () use ($a) {
+        return strlen($a) === 0;
+    };
+    return $a === '' || strlen($b) === 0 || $c === '';
+}
+function qux(string $a)
+{
+    extract($_GET);
+    return strlen($a) === 0;
+}

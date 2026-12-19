@@ -6,6 +6,7 @@ namespace Jumbo\Sniffs\PHP;
 
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\FunctionCallHelper;
+use Jumbo\Helpers\StringTypeHelper;
 use Jumbo\Helpers\TokenHelper;
 use Jumbo\Helpers\VariableUseHelper;
 use PHP_CodeSniffer\Files\File;
@@ -25,7 +26,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * - ModernStringFunction: `strpos()`, `substr()`, `strncmp()` and `substr_compare()` comparisons to `str_contains()`,
  *   `str_starts_with()` and `str_ends_with()`. ArrayFirstLast: `$a[array_key_first($a)]` to `array_first($a)`, from
  *   PHP 8.5, going by PHP_CodeSniffer's `php_version`, which must be set. StringLength: `strlen($a) === 0` to
- *   `$a === ''`. Only patterns whose fix is certain to keep the behaviour are reported.
+ *   `$a === ''`. These are only fixed where that's certain to keep the behaviour.
  * - ArrayPush: `array_push($a, $b);` with one value, as a statement, to `$a[] = $b;`. ImplodeSeparator:
  *   `implode($pieces)` to `implode('', $pieces)`. UnnecessarySprintf and UnnecessaryPrintf: `sprintf('text')` to
  *   `'text'`, and `printf('text');` to `echo 'text';`, for a literal with no `%`. Pow: `pow($a, $b)` to `$a ** $b`.
@@ -540,7 +541,8 @@ class FunctionCallsSniff implements Sniff
     }
 
     /**
-     * Report `strlen($a) === 0`, `!== 0` or `> 0`, and fix it to a comparison with `''`.
+     * Report `strlen($a) === 0`, `!== 0` or `> 0`, and fix it to a comparison with `''` if the argument is certain to
+     * be a string. `strlen()` takes `null` or `false` as `''`, but `null === ''` is false.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the function's name.
@@ -565,9 +567,11 @@ class FunctionCallsSniff implements Sniff
         }
 
         $code = "{$this->operand($phpcsFile, $arguments[0])} {$expected} ''";
+        $isString = StringTypeHelper::isString($phpcsFile, $arguments[0]['start'], $arguments[0]['end']);
+        $fix = $isString ? $code : null;
         $range = [$comparison['start'], $comparison['end']];
         $error = 'Use %s, not strlen()';
-        self::report($phpcsFile, $stackPtr, $range, $code, $arguments, self::CODE_STRING_LENGTH, $error, [$code]);
+        self::report($phpcsFile, $stackPtr, $range, $fix, $arguments, self::CODE_STRING_LENGTH, $error, [$code]);
     }
 
     /**

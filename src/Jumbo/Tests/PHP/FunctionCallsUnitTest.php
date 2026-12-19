@@ -143,6 +143,21 @@ class FunctionCallsUnitTest extends AbstractSniffTestCase
             124 => 1,
             125 => 1,
             126 => 1,
+            // strlen() of each kind of argument.
+            128 => 1,
+            129 => 1,
+            130 => 1,
+            131 => 1,
+            132 => 1,
+            133 => 1,
+            134 => 1,
+            135 => 1,
+            138 => 1,
+            140 => 5,
+            146 => 2,
+            148 => 1,
+            150 => 3,
+            155 => 1,
         ];
     }
 
