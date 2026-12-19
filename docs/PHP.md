@@ -1094,7 +1094,8 @@ such as `die` and `print`, are [`Jumbo.PHP.LanguageConstructs`](#jumbophplanguag
 ### The Details
 
 - **Casts:** a call with a base, as in `intval($a, 16)`, is left alone. An argument that isn't simple gets parentheses:
-  `(string) ($a + 1)`.
+  `(string) ($a + 1)`. So does the cast, if what follows it binds more tightly: `strval($a)[0]` becomes
+  `((string) $a)[0]`.
 - **Aliases:** from [PHP's list of function aliases](https://www.php.net/manual/en/aliases.php).
 - **`ini_set()`:** for `max_execution_time` (`set_time_limit()`), `error_reporting`, `date.timezone`
   (`date_default_timezone_set()`), `include_path` (`set_include_path()`), `bcmath.scale` (`bcscale()`),

@@ -58,3 +58,8 @@ switch ($a) {
 }
 again:
 $list[] = $a ? $b : $c;
+// What binds more tightly than a cast needs it in parentheses.
+$a = ((string) $number)[0];
+$b = ((int) $size) ** 2;
+$c = 2 ** (int) $size;
+$d = ((string) ($x + 1))->foo;

@@ -58,3 +58,8 @@ switch ($a) {
 }
 again:
 array_push($list, $a ? $b : $c);
+// What binds more tightly than a cast needs it in parentheses.
+$a = strval($number)[0];
+$b = intval($size) ** 2;
+$c = 2 ** intval($size);
+$d = strval($x + 1)->foo;

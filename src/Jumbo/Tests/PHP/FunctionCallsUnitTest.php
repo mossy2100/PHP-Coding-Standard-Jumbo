@@ -86,6 +86,11 @@ class FunctionCallsUnitTest extends AbstractSniffTestCase
             56 => 1,
             57 => 1,
             60 => 1,
+            // Casts before a tighter operator.
+            62 => 1,
+            63 => 1,
+            64 => 1,
+            65 => 1,
         ];
     }
 

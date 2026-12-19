@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\PHP;
 
 use Jumbo\Helpers\FunctionCallHelper;
+use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -223,7 +224,7 @@ class FunctionCallsSniff implements Sniff
         }
 
         match (true) {
-            isset(self::CASTS[$name]) => self::processCast($phpcsFile, $stackPtr, $name, $arguments),
+            isset(self::CASTS[$name]) => $this->processCast($phpcsFile, $stackPtr, $name, $arguments),
             $name === 'settype' => self::processSetType($phpcsFile, $stackPtr, $arguments),
             in_array($name, ['ini_set', 'ini_alter'], true)
                 => self::processIniSet($phpcsFile, $stackPtr, $name, $arguments),
@@ -253,7 +254,7 @@ class FunctionCallsSniff implements Sniff
      * @param string $name The function, in lower case.
      * @param list<array{start: int, end: int, clean: string}> $arguments The arguments.
      */
-    private static function processCast(File $phpcsFile, int $stackPtr, string $name, array $arguments): void
+    private function processCast(File $phpcsFile, int $stackPtr, string $name, array $arguments): void
     {
         if (count($arguments) !== 1) {
             return;
@@ -262,8 +263,8 @@ class FunctionCallsSniff implements Sniff
         $cast = self::CASTS[$name];
         $error = 'Use a (%s) cast, not %s()';
         if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_CAST_FUNCTION, [$cast, $name])) {
-            $operand = self::operand($phpcsFile, $arguments[0]);
-            self::replaceCall($phpcsFile, $stackPtr, "({$cast}) {$operand}");
+            $code = "({$cast}) {$this->operand($phpcsFile, $arguments[0])}";
+            self::replaceCall($phpcsFile, $stackPtr, self::wrapBeforeTighter($phpcsFile, $stackPtr, $code));
         }
     }
 
@@ -647,20 +648,9 @@ class FunctionCallsSniff implements Sniff
         }
 
         $code = "{$this->operand($phpcsFile, $arguments[0])} ** {$this->operand($phpcsFile, $arguments[1])}";
-        $tokens = $phpcsFile->getTokens();
-        $next = $phpcsFile->findNext(
-            Tokens::EMPTY_TOKENS,
-            FunctionCallHelper::closer($phpcsFile, $stackPtr) + 1,
-            null,
-            true,
-        );
-        if ($next !== false && $tokens[$next]['code'] === T_POW) {
-            // ** is right-associative, so pow($a, $b) ** $c needs the parentheses.
-            $code = "({$code})";
-        }
-
         if ($phpcsFile->addFixableError('Use the ** operator, not pow()', $stackPtr, self::CODE_POW)) {
-            self::replaceCall($phpcsFile, $stackPtr, $code);
+            // ** is right-associative, so pow($a, $b) ** $c needs the parentheses.
+            self::replaceCall($phpcsFile, $stackPtr, self::wrapBeforeTighter($phpcsFile, $stackPtr, $code));
         }
     }
 
@@ -982,6 +972,26 @@ class FunctionCallsSniff implements Sniff
         return FunctionCallHelper::isSimpleOperand($phpcsFile, $argument['start'], $argument['end'])
             ? $argument['clean']
             : "({$argument['clean']})";
+    }
+
+    /**
+     * Put a call's new code in parentheses if what follows the call binds more tightly than the code's operator, as in
+     * `strval($a)[0]` or `intval($a) ** 2`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the function's name.
+     * @param string $code The new code, a cast or a `**`.
+     * @return string The code, in parentheses if it needs them.
+     */
+    private static function wrapBeforeTighter(File $phpcsFile, int $stackPtr, string $code): string
+    {
+        $closer = FunctionCallHelper::closer($phpcsFile, $stackPtr);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
+        $tighter = [...TokenHelper::DEREFERENCE, T_POW, T_INSTANCEOF];
+
+        return $next !== false && in_array($phpcsFile->getTokens()[$next]['code'], $tighter, true)
+            ? "({$code})"
+            : $code;
     }
 
     /**

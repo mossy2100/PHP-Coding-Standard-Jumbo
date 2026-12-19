@@ -1275,6 +1275,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **The fix for `strval($number)[0]` cast the wrong value.** `Jumbo.PHP.FunctionCalls` wrote `(string) $number[0]`,
+  and `(int) $size ** 2` for `intval($size) ** 2`. A cast before a `[`, `->`, `::`, `(`, `**`, or `instanceof` is now
+  put in parentheses.
 - **A call straight after a `case` label wasn't reported.** `Jumbo.PHP.FunctionCalls` and
   `Jumbo.PHP.LanguageConstructs` now take what follows a `case`, a `default`, or a `goto` label as a statement, so an
   `array_push()`, `settype()`, `print`, or `unset()` there is reported and fixed.
