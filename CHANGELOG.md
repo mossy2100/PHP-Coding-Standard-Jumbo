@@ -879,6 +879,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **An empty loop passes.** Jumbo excludes `Generic.CodeAnalysis.EmptyStatement`'s `DetectedWhile`, `DetectedDo`,
+  `DetectedFor`, and `DetectedForeach`, as a loop's header can do the work, as in `while (next($items)) {}`. That's the
+  form `Jumbo.ControlStructures.ControlStructureEmptyStatement` fixes `while (next($items));` to, which was then
+  reported. An empty `if`, `else`, `try`, or `switch` is still reported.
 - **`Jumbo.Functions.RequireArrowFunction` checks an empty closure (breaking).** The warning for an empty closure that
   could be an arrow function moves there from `Jumbo.Formatting.EmptyBody`, so its code is now
   `Jumbo.Functions.RequireArrowFunction.EmptyClosure`. Its check of a closure that only returns is behind a new setting,

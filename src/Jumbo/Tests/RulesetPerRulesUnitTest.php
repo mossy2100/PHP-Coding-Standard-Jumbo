@@ -464,6 +464,53 @@ class RulesetPerRulesUnitTest extends TestCase
     }
 
     /**
+     * Test that a loop with no body is fixed to an empty body, `{}`, which then passes, as a loop's header can do the
+     * work. An empty `if` is still reported. Generic.CodeAnalysis.EmptyStatement reported the fixed loops.
+     */
+    public function testLoopWithNoBodyIsFixedToEmptyBodyThatPasses(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            while (next($items));
+            for ($i = 0; $i < 3; $i++);
+            foreach (gen() as $x);
+            do {} while (next($items));
+            if ($a) {}
+
+            PHP;
+        $file = $this->copyToTempFile(null, $source);
+
+        try {
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $fixed = (string) file_get_contents($file);
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
+        } finally {
+            unlink($file);
+        }
+
+        $expected = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            while (next($items)) {}
+            for ($i = 0; $i < 3; $i++) {}
+            foreach (gen() as $x) {}
+            do {} while (next($items));
+            if ($a) {}
+
+            PHP;
+        preg_match_all('/:(\d+):\d+: \w+ - .*\(([\w.]+)\)$/m', $result['output'], $matches, PREG_SET_ORDER);
+        $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
+
+        $this->assertSame($expected, $fixed);
+        $this->assertSame(['9 Generic.CodeAnalysis.EmptyStatement.DetectedIf'], $reports, $result['output']);
+    }
+
+    /**
      * Test that an attribute block never has a trailing comma, as sections 12.1 and 12.3 mean its list is never split.
      *
      * One after a single attribute whose arguments span lines is reported and removed, and one without passes. A block
@@ -727,6 +774,57 @@ class RulesetPerRulesUnitTest extends TestCase
         $this->assertStringContainsString('Jumbo.Files.FileHeader.StrictTypesNotOnFirstLine', $result['output']);
         $this->assertSame($expected, $fixed);
         $this->assertSame('', trim($after['output']));
+    }
+
+    /**
+     * Test that a tab is reported in markup and in code, and that phpcbf turns only the one in code into spaces, as the
+     * one in markup is output. Generic.WhiteSpace.DisallowTabIndent, which Jumbo excludes, rewrote both.
+     */
+    public function testTabInMarkupIsReportedButNotFixed(): void
+    {
+        $source = <<<PHP
+            <?php declare(strict_types=1) ?>
+            <pre>
+            \tline one
+            </pre>
+            <?php
+            if (\$a) {
+            \techo 1;
+            }
+            ?>
+            <p>x</p>
+
+            PHP;
+        $file = $this->copyToTempFile(null, $source);
+
+        try {
+            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $fixed = (string) file_get_contents($file);
+        } finally {
+            unlink($file);
+        }
+
+        preg_match_all('/:(\d+):\d+: \w+ - .*\(([\w.]+)\)$/m', $result['output'], $matches, PREG_SET_ORDER);
+        $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
+        $code = 'Jumbo.PHP.DisallowInvisibleCharacters.InvisibleCharacter';
+
+        $expected = <<<PHP
+            <?php declare(strict_types=1) ?>
+            <pre>
+            \tline one
+            </pre>
+            <?php
+            if (\$a) {
+                echo 1;
+            }
+            ?>
+            <p>x</p>
+
+            PHP;
+
+        $this->assertSame(["3 {$code}", "7 {$code}"], $reports, $result['output']);
+        $this->assertSame($expected, $fixed);
     }
 
     #endregion

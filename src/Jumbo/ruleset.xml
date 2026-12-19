@@ -802,10 +802,15 @@
     <!-- A warning for an if whose condition is only true or false -->
     <rule ref="Generic.CodeAnalysis.UnconditionalIfStatement"/>
 
-    <!-- No empty control structure body. An empty catch is left to Squiz.Commenting.EmptyCatchComment, which allows one
-         with a comment saying why. -->
+    <!-- No empty control structure body, such as an if, else, try or switch, which is usually unfinished code. An
+         empty catch is left to Squiz.Commenting.EmptyCatchComment, which allows one with a comment saying why. An empty
+         loop is allowed, as in while (next($items)) {}, where the header does the work. -->
     <rule ref="Generic.CodeAnalysis.EmptyStatement">
         <exclude name="Generic.CodeAnalysis.EmptyStatement.DetectedCatch"/>
+        <exclude name="Generic.CodeAnalysis.EmptyStatement.DetectedWhile"/>
+        <exclude name="Generic.CodeAnalysis.EmptyStatement.DetectedDo"/>
+        <exclude name="Generic.CodeAnalysis.EmptyStatement.DetectedFor"/>
+        <exclude name="Generic.CodeAnalysis.EmptyStatement.DetectedForeach"/>
     </rule>
     <rule ref="Squiz.Commenting.EmptyCatchComment"/>
 

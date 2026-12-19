@@ -927,57 +927,6 @@ class RulesetFixerUnitTest extends TestCase
         $this->assertSame($expected, $fixed);
     }
 
-    /**
-     * Test that a tab is reported in markup and in code, and that phpcbf turns only the one in code into spaces, as the
-     * one in markup is output. Generic.WhiteSpace.DisallowTabIndent, which Jumbo excludes, rewrote both.
-     */
-    public function testTabInMarkupIsReportedButNotFixed(): void
-    {
-        $source = <<<PHP
-            <?php declare(strict_types=1) ?>
-            <pre>
-            \tline one
-            </pre>
-            <?php
-            if (\$a) {
-            \techo 1;
-            }
-            ?>
-            <p>x</p>
-
-            PHP;
-        $file = $this->copyToTempFile(null, $source);
-
-        try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
-            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
-            $fixed = (string) file_get_contents($file);
-        } finally {
-            unlink($file);
-        }
-
-        preg_match_all('/:(\d+):\d+: \w+ - .*\(([\w.]+)\)$/m', $result['output'], $matches, PREG_SET_ORDER);
-        $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
-        $code = 'Jumbo.PHP.DisallowInvisibleCharacters.InvisibleCharacter';
-
-        $expected = <<<PHP
-            <?php declare(strict_types=1) ?>
-            <pre>
-            \tline one
-            </pre>
-            <?php
-            if (\$a) {
-                echo 1;
-            }
-            ?>
-            <p>x</p>
-
-            PHP;
-
-        $this->assertSame(["3 {$code}", "7 {$code}"], $reports, $result['output']);
-        $this->assertSame($expected, $fixed);
-    }
-
     #endregion
 
     /**

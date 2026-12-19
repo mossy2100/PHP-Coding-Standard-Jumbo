@@ -17,8 +17,15 @@ Back to [Jumbo](Index.md).
 Disallows a control structure with an empty body, such as `if ($a) {}`. It's usually unfinished code, or a condition
 that should be inverted.
 
-An empty `catch` is left to [`Squiz.Commenting.EmptyCatchComment`](Commenting.md#squizcommentingemptycatchcomment),
-which allows one with a comment saying why, so Jumbo excludes `DetectedCatch`.
+Jumbo excludes these codes:
+
+- **An empty loop:** `DetectedWhile`, `DetectedDo`, `DetectedFor`, and `DetectedForeach`, as a loop's header can do the
+  work, as in `while (next($items)) {}`. That's the form
+  [`Jumbo.ControlStructures.ControlStructureEmptyStatement`](ControlStructures.md#jumbocontrolstructurescontrolstructureemptystatement)
+  asks for in place of no body.
+- **An empty `catch`:** `DetectedCatch`, as it's left to
+  [`Squiz.Commenting.EmptyCatchComment`](Commenting.md#squizcommentingemptycatchcomment), which allows one with a
+  comment saying why.
 
 **Good:**
 
@@ -26,6 +33,10 @@ which allows one with a comment saying why, so Jumbo excludes `DetectedCatch`.
 if (!$ready) {
     wait();
 }
+```
+
+```php
+while (next($items)) {}
 ```
 
 **Bad:**
@@ -39,7 +50,8 @@ if ($ready) {
 
 **Codes:**
 
-- `DetectedIf`, `DetectedElse`, `DetectedForeach`, `DetectedWhile`, and so on, for each structure: an empty body.
+- `DetectedIf`, `DetectedElse`, `DetectedTry`, `DetectedSwitch`, and so on, for each structure: an empty body.
+- `DetectedWhile`, `DetectedDo`, `DetectedFor`, and `DetectedForeach`: an empty loop. Excluded in Jumbo.
 - `DetectedCatch`: an empty `catch`. Excluded in Jumbo.
 
 ---
