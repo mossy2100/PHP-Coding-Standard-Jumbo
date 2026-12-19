@@ -215,6 +215,9 @@ These PER rules can't be checked by a sniff, or are read as not applying. See
 
 ## Known Issues
 
+- **A closure in a parameter list (PHP 8.5).** PHP_CodeSniffer 4.0.4 finds no body for a function with a closure as a
+  parameter's default value, or in a parameter's attribute, so its `{` isn't checked, and the code in its body is
+  misread, as in "Line indented incorrectly". Put the closure in a constant, and use that as the default value.
 - **An arrow function with a `throw` or `exit` in a `case` body.** PHP_CodeSniffer 4.0.4 never finishes on
   `$b = fn() => throw new Exception();` directly inside a `case` or `default`, under any standard, as it hangs before
   any sniff runs. Wrap the body in a closure, or move the arrow function out of the `switch`.
