@@ -1275,6 +1275,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`str_contains()` was required on PHP 7.4.** `Jumbo.PHP.FunctionCalls` no longer reports `ModernStringFunction` if
+  phpcs's `php_version` is set below 8.0.
 - **A `str_contains()` polyfill was made to call itself.** `Jumbo.PHP.FunctionCalls` now leaves a call alone in a
   function named after the one it would become. Where the file declares or imports another function by the new name, the
   fix writes it with a leading `\`, so with `use function App\count;`, `sizeof($a)` becomes `\count($a)`.

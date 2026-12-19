@@ -765,7 +765,8 @@ class FunctionCallsSniff implements Sniff
     }
 
     /**
-     * Report a comparison that's a modern string function, and fix it.
+     * Report a comparison that's a modern string function, and fix it. These functions need PHP 8.0, so nothing is
+     * reported if `php_version` is set to an older one.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the old function's name.
@@ -785,7 +786,7 @@ class FunctionCallsSniff implements Sniff
         bool $isPositive,
     ): void {
         $call = FunctionCallHelper::replacementName($phpcsFile, $stackPtr, $function);
-        if ($call === null) {
+        if ($call === null || (FunctionCallHelper::minimumPhpVersion() ?? 80000) < 80000) {
             return;
         }
 

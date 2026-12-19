@@ -1109,7 +1109,8 @@ would call itself.
   string, where `set_time_limit('30')` is a `TypeError` under strict types. A cookie setting is reported only.
 - **Modern string functions:** only patterns whose fix keeps the behaviour: strict comparisons only, and
   `str_ends_with()` only for a non-empty literal needle, as `substr($h, -strlen(''))` is all of `$h`. A comparison
-  inside a tighter operator, as in `1 + strpos($h, $n) !== false`, isn't touched.
+  inside a tighter operator, as in `1 + strpos($h, $n) !== false`, isn't touched. These functions need PHP 8.0, so
+  nothing is reported if phpcs's `php_version` is set to an older one.
 - **`array_first()` and `array_last()`** need PHP 8.5, so phpcs's `php_version` must be set, as in
   `<config name="php_version" value="80500"/>`.
 - **`pow()`:** an operand that isn't simple gets parentheses, as `**` binds tighter than nearly everything: `pow(-2, 2)`

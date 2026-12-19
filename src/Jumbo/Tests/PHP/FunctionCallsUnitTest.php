@@ -13,15 +13,20 @@ use PHP_CodeSniffer\Tests\Standards\AbstractSniffTestCase;
 class FunctionCallsUnitTest extends AbstractSniffTestCase
 {
     /**
-     * Set the project's lowest PHP version: 8.5 for the first fixture, for array_first() and array_last(), and unset
-     * for the second.
+     * Set the project's lowest PHP version: 8.5 for the first fixture, for array_first() and array_last(), 7.4 for the
+     * fourth, and unset for the others.
      *
      * @param string $testFile The name of the test input file.
      * @param Config $config The config data for the run.
      */
     public function setCliValues(string $testFile, Config $config): void
     {
-        $config->setConfigData('php_version', $testFile === 'FunctionCallsUnitTest.inc' ? '80500' : null, true);
+        $version = match ($testFile) {
+            'FunctionCallsUnitTest.inc' => '80500',
+            'FunctionCallsUnitTest.4.inc' => '70400',
+            default => null,
+        };
+        $config->setConfigData('php_version', $version, true);
     }
 
     /**
@@ -41,6 +46,11 @@ class FunctionCallsUnitTest extends AbstractSniffTestCase
         // Outside a polyfill, but not in it.
         if ($testFile === 'FunctionCallsUnitTest.3.inc') {
             return [11 => 1];
+        }
+
+        // The modern string functions need PHP 8.0.
+        if ($testFile === 'FunctionCallsUnitTest.4.inc') {
+            return [];
         }
 
         return [
