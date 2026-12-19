@@ -542,17 +542,19 @@ block aren't checked.
 - **A docblock with no tag in a function's body** documents nothing, so it becomes a block comment. That includes a
   closure's or property hook's body. One in an anonymous class's body documents a member, so it stays.
 - **A comment before a declaration** is ignored by tools. A run of `//` lines becomes one docblock, with an empty `//`
-  line as a blank line. Left alone: commented-out code (a line ending with `;`, `{`, or `}`), an annotation (a comment
-  starting with `@` or `phpcs:`), a comment after a blank line, and a `//` comment between a declaration and its
-  docblock.
+  line as a blank line. One that contains `*/`, such as a cron time, isn't fixed, as it would end the docblock. Left
+  alone: commented-out code (a line ending with `;`, `{`, or `}`, or a comment starting with `#[`), an annotation (a
+  comment starting with `@` or `phpcs:`), one that PhpStorm reads (starting with `language=`, `noinspection`, `region`,
+  `endregion`, or an `<editor-fold>` tag), a comment after a blank line, and a `//` comment between a declaration and
+  its docblock.
 - **Two docblocks on a declaration:** the second's text goes after the first's, and its tags after the first's tags. The
   file docblock, followed by a class's, is fine.
 
 ### The Summary
 
-- **A summary** starts with a capital letter, ends with a full stop, and is followed by a blank line or the end of the
-  docblock. So no line before its last ends with a full stop, where phpDocumentor would end it. It holds no inline tag,
-  outside backticks.
+- **A summary** doesn't start with a lower-case letter, ends with a full stop, in any script, and is followed by a blank
+  line or the end of the docblock. So no line before its last ends with a full stop, where phpDocumentor would end it.
+  It holds no inline tag, outside backticks.
 - **The fix** only splits the text after the first line ending with a full stop, where phpDocumentor ends the summary,
   with a blank line after that line. Anything else isn't fixed, as a summary that breaks this is often one that was
   never written.
@@ -698,7 +700,7 @@ final class Indenter
 - `BlankLineAtStart`: a blank line straight after the `/**`.
 - `StarSpacing`: not exactly one space after the `*` on a tag's line, or the summary's or description's first.
 - `TextOnlyInBody`: a docblock with no tag inside a function's body.
-- `CommentBeforeDeclaration`: a block or `//` comment straight before a declaration.
+- `CommentBeforeDeclaration`: a block or `//` comment straight before a declaration. Not fixed if it contains `*/`.
 - `Multiple`: a declaration with two docblocks. Not fixed with a comment between them.
 - `SpacingBeforeTags`: not exactly one blank line between the summary or description and the tags.
 - `MissingSummary`: a declaration's docblock, or the file docblock, with no summary. Not fixed.

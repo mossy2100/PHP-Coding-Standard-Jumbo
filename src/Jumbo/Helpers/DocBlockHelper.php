@@ -14,6 +14,7 @@ use PHPStan\PhpDocParser\Ast\PhpDoc\ParamLaterInvokedCallableTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\ParamOutTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\TypelessParamTagValueNode;
+use PHPStan\PhpDocParser\Ast\PhpDoc\VarTagValueNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use PHPStan\PhpDocParser\Lexer\Lexer;
 use PHPStan\PhpDocParser\Parser\TokenIterator;
@@ -37,6 +38,11 @@ class DocBlockHelper
         'param-immediately-invoked-callable',
         'param-later-invoked-callable',
     ];
+
+    /**
+     * The tokens that open a pair of brackets.
+     */
+    private const array OPENERS = [T_OPEN_CURLY_BRACKET, T_OPEN_PARENTHESIS, T_OPEN_SHORT_ARRAY, T_OPEN_SQUARE_BRACKET];
 
     /**
      * Find the parameter a tag about a parameter names, such as `@param` or `@phpstan-param-out`.
@@ -153,12 +159,16 @@ class DocBlockHelper
             return false;
         }
 
-        // A property hook's body isn't a scope, so check the class's braces are the innermost ones.
+        // A property hook's body isn't a scope, so check the class's braces are the innermost ones. A token inside
+        // other brackets is in a value, such as an array's, unless they're a method's parameter list.
         $classOpener = $tokens[(int) array_key_last($conditions)]['scope_opener'] ?? null;
         for ($i = $pointer - 1; is_int($classOpener) && $i > $classOpener; $i--) {
-            if ($tokens[$i]['code'] === T_CLOSE_CURLY_BRACKET && isset($tokens[$i]['bracket_opener'])) {
-                $i = $tokens[$i]['bracket_opener'];
-            } elseif ($tokens[$i]['code'] === T_OPEN_CURLY_BRACKET) {
+            $opener = TokenHelper::findOpener($tokens[$i]);
+            $owner = $tokens[$i]['parenthesis_owner'] ?? null;
+            $isParameterList = is_int($owner) && $tokens[$owner]['code'] === T_FUNCTION;
+            if ($opener !== null) {
+                $i = $opener;
+            } elseif (in_array($tokens[$i]['code'], self::OPENERS, true) && !$isParameterList) {
                 return false;
             }
         }
@@ -295,6 +305,21 @@ class DocBlockHelper
         $value = rtrim($content);
 
         return [$value, substr($content, strlen($value))];
+    }
+
+    /**
+     * Split the value of an `@var` tag into its type, as written, and the rest.
+     *
+     * @param string $value The value.
+     * @return array{string, string} The type and the rest, or two empty strings if it has no type that can be read.
+     */
+    public static function splitVarType(string $value): array
+    {
+        $lexTokens = PhpDocParserHelper::getLexer()->tokenize($value);
+        $node = PhpDocParserHelper::getParser()->parseTagValue(new TokenIterator($lexTokens), '@var');
+        $type = $node instanceof VarTagValueNode ? self::typeSource($node->type, $lexTokens) : null;
+
+        return $type === null ? ['', ''] : [$type, trim(substr($value, strlen($type)))];
     }
 
     /**

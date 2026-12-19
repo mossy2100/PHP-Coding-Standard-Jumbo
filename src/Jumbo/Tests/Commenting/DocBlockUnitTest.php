@@ -56,6 +56,10 @@ class DocBlockUnitTest extends AbstractSniffTestCase
                 80 => 1,
                 85 => 1,
                 90 => 1,
+                // A type with a space in it, after a colon and around a |, and a summary in lower-case Cyrillic.
+                103 => 1,
+                108 => 1,
+                141 => 1,
             ],
             // Code: <code> tags, @code and @endcode, an untagged fence, @example tags followed by code, one with a
             // blank line in its indented code, one whose code isn't indented, and one in the description.
@@ -63,6 +67,9 @@ class DocBlockUnitTest extends AbstractSniffTestCase
             // Refill, before a lower-case letter and a capital, and a docblock with no tag in a body, left to
             // TextOnlyInBody however long it is.
             'DocBlockUnitTest.4.inc' => [45 => 1, 62 => 1, 67 => 1],
+            // Comments that contain the end of a docblock, one before a promoted property, stars in one-line docblocks,
+            // and block comments over several lines.
+            'DocBlockUnitTest.5.inc' => [5 => 1, 8 => 1, 63 => 1, 83 => 1, 86 => 2, 92 => 1, 100 => 1, 105 => 1],
             default => [],
         };
     }

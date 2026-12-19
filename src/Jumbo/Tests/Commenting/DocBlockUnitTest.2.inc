@@ -97,3 +97,48 @@ class Text
      */
     public function inlineTagInCode(): void {}
 }
+
+class Types
+{
+    /**
+     * @var Closure(int): string Formats a value.
+     */
+    private Closure $format;
+
+    /**
+     * @var int | string The number or name.
+     */
+    private int|string $id;
+}
+
+// === Summaries in other scripts, and that start with a number or code ===
+
+/**
+ * 利用者を読み込みます。
+ */
+function inJapanese(): void {}
+
+/**
+ * يحمل المستخدمين.
+ */
+function inArabic(): void {}
+
+/**
+ * उपयोगकर्ताओं को लोड करता है।
+ */
+function inHindi(): void {}
+
+/**
+ * 3 users at most.
+ */
+function startsWithNumber(): void {}
+
+/**
+ * `null` stands for no user.
+ */
+function startsWithCode(): void {}
+
+/**
+ * загружает пользователей.
+ */
+function lowerCaseRussian(): void {}

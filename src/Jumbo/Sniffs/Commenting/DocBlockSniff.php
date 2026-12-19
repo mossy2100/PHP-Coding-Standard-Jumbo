@@ -24,14 +24,14 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * - Exactly one space comes after the `*` on a tag's line, and on the first line of the summary and of the
  *   description. Lines in a `{ ... }` block may be indented further.
  * - A docblock with no tag inside a function's body is a block comment. One in an anonymous class's body isn't.
- * - A block or `//` comment straight before a declaration is a docblock, unless it's commented-out code or an
- *   annotation, or the declaration has a docblock.
+ * - A block or `//` comment straight before a declaration is a docblock, unless it's commented-out code or for a
+ *   tool, or the declaration has a docblock. One with `*\/` in it isn't fixed.
  * - A declaration has one docblock. A second is merged into the first. The file docblock is exempt.
  * - Exactly one blank line comes between the summary or description and the tags, except before an `@see` or `@link`
  *   straight after the description, which Jumbo.Commenting.PhpDocTags makes inline.
  * - A declaration's docblock, and the file docblock, have a summary, unless they inherit one with `@inheritDoc`. It
- *   starts with a capital letter, ends with a full stop, and is followed by a blank line or the end of the docblock,
- *   with no inline tag. A summary isn't fixed, as one that breaks this was often never written.
+ *   doesn't start with a lower-case letter, ends with a full stop, and is followed by a blank line or the end of the
+ *   docblock, with no inline tag. A summary isn't fixed, as one that breaks this was often never written.
  * - A property's or constant's docblock starts with its summary, not an `@var` tag.
  * - A code example is a fenced block, tagged with its language.
  * - A docblock on one line that doesn't fit within maxLineLength is put over several lines. Then a tag's description
@@ -123,8 +123,9 @@ class DocBlockSniff implements Sniff
             $this->checkLayout($phpcsFile, $stackPtr, $closer, !$isDeclaration && !$isInParentheses);
         }
 
-        $this->checkTextOnlyInBody($phpcsFile, $stackPtr, $closer);
-        if ($isDeclaration && !$isInParentheses) {
+        if (!$isDeclaration) {
+            $this->checkTextOnlyInBody($phpcsFile, $stackPtr, $closer);
+        } elseif (!$isInParentheses) {
             $this->checkMultiple($phpcsFile, $stackPtr, $closer);
             $this->checkSummary($phpcsFile, $stackPtr, $closer, $kind);
         }
@@ -152,7 +153,7 @@ class DocBlockSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $first = $phpcsFile->findNext(T_DOC_COMMENT_WHITESPACE, $opener + 1, $closer, true);
         $isStarInText = $first !== false && $tokens[$first]['code'] === T_DOC_COMMENT_STRING
-            && preg_match('/^\*(?!\/)\s*/', $tokens[$first]['content']) === 1;
+            && preg_match('/^\*(?:\s|$)/', $tokens[$first]['content']) === 1;
         $error = 'A docblock on one line has no * besides those in /** and */';
         if ($isStarInText && $this->report($phpcsFile, $first, $error, self::CODE_ONE_LINE_STARS)) {
             $phpcsFile->fixer->replaceToken($first, ltrim(substr($tokens[$first]['content'], 1)));
@@ -274,7 +275,8 @@ class DocBlockSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $content = [];
         for ($i = $opener + 1; $i < $closer; $i++) {
-            if (in_array($tokens[$i]['code'], [T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], true)) {
+            // A phpcs annotation has a token of its own, so every token but the white space and stars counts.
+            if (!in_array($tokens[$i]['code'], [T_DOC_COMMENT_WHITESPACE, T_DOC_COMMENT_STAR], true)) {
                 $content[] = $i;
             }
         }
@@ -461,32 +463,70 @@ class DocBlockSniff implements Sniff
         }
 
         $error = 'A comment straight before a declaration must be a docblock, as tools ignore other comments';
+        if ($isLine && str_contains($text, '*/')) {
+            // It would end the docblock.
+            $phpcsFile->addError($error, $comment, self::CODE_COMMENT_BEFORE_DECLARATION);
+
+            return;
+        }
+
         if (!$this->report($phpcsFile, $comment, $error, self::CODE_COMMENT_BEFORE_DECLARATION)) {
             return;
         }
 
-        if ($isBlock) {
+        $lines = $isBlock
+            ? self::readBlockComment($phpcsFile->getTokensAsString($comment, $end - $comment + 1))
+            : array_map(
+                static fn(int $part): string => rtrim(preg_replace('~^//[ \t]?~', '', $tokens[$part]['content']) ?? ''),
+                $parts,
+            );
+        if ($lines === null) {
             $phpcsFile->fixer->replaceToken($comment, '/**' . substr($content, 2));
 
             return;
         }
 
         $indent = str_repeat(' ', $tokens[$comment]['column'] - 1);
-        $lines = array_map(
-            static function (int $part) use ($tokens, $indent): string {
-                $line = rtrim(preg_replace('~^//[ \t]?~', '', $tokens[$part]['content']) ?? '');
+        $lineEnd = $isLine ? "\n" : '';
+        self::replaceDocBlock($phpcsFile, $comment, $end, self::buildDocBlock($indent, $lines) . $lineEnd);
+    }
 
-                return $line === '' ? "{$indent} *" : "{$indent} * {$line}";
-            },
-            $parts,
-        );
-        $phpcsFile->fixer->beginChangeset();
-        $phpcsFile->fixer->replaceToken($comment, "/**\n" . implode("\n", $lines) . "\n{$indent} */\n");
-        for ($i = $comment + 1; $i <= $end; $i++) {
-            $phpcsFile->fixer->replaceToken($i, '');
+    /**
+     * Read the lines of a block comment over several lines that doesn't start each with a `*`, without the indent they
+     * share.
+     *
+     * @param string $comment The comment, with its markers.
+     * @return list<string>|null The lines, or null if it's on one line, or each line starts with a `*`.
+     */
+    private static function readBlockComment(string $comment): ?array
+    {
+        $lines = explode("\n", str_replace("\r\n", "\n", rtrim($comment)));
+        $first = trim(substr($lines[0], 2));
+        $rest = array_slice($lines, 1);
+        if ($rest === []) {
+            return null;
         }
 
-        $phpcsFile->fixer->endChangeset();
+        $lastIndex = count($rest) - 1;
+        $rest[$lastIndex] = substr($rest[$lastIndex], 0, -2);
+        $rest = array_map(rtrim(...), $rest);
+        $filled = array_filter($rest, static fn(string $line): bool => $line !== '');
+        if (array_all($filled, static fn(string $line): bool => str_starts_with(ltrim($line), '*'))) {
+            return null;
+        }
+
+        $indents = array_map(static fn(string $line): int => strlen($line) - strlen(ltrim($line)), $filled);
+        $indent = min($indents === [] ? [0] : $indents);
+        $content = [$first, ...array_map(static fn(string $line): string => substr($line, $indent), $rest)];
+        while (end($content) === '') {
+            array_pop($content);
+        }
+
+        while (($content[0] ?? null) === '') {
+            array_shift($content);
+        }
+
+        return $content;
     }
 
     /**
@@ -526,7 +566,10 @@ class DocBlockSniff implements Sniff
     }
 
     /**
-     * Check whether a comment is commented-out code, or an annotation, which stay as they are.
+     * Check whether a comment is commented-out code, or for a tool, which stay as they are.
+     *
+     * A comment for a tool is an annotation, which starts with `@` or `phpcs:`, or one that PhpStorm reads:
+     * `language=SQL`, `noinspection`, a region, or an `<editor-fold>` tag.
      *
      * @param string $text The comment, with its markers.
      * @return bool True if it is.
@@ -534,7 +577,8 @@ class DocBlockSniff implements Sniff
     private static function isCodeOrAnnotation(string $text): bool
     {
         $body = preg_replace(['~^\s*(?://|/\*+)[ \t]*~m', '~\*/\s*$~'], '', $text) ?? $text;
-        if (preg_match('/^\s*(?:@|phpcs:)/', $body) === 1) {
+        $pattern = '~^\s*(?:@|phpcs:|#\[|language=|noinspection\b|(?:end)?region\b|</?editor-fold\b)~';
+        if (preg_match($pattern, $body) === 1) {
             return true;
         }
 
@@ -638,14 +682,15 @@ class DocBlockSniff implements Sniff
         $summary = array_slice($text, 0, $summaryEnd === false ? count($text) : $summaryEnd);
         $fullStop = null;
         foreach ($summary as $index => $line) {
-            if (str_ends_with(rtrim($line), '.')) {
+            if (preg_match('/[.。।۔]\s*$/u', $line) === 1) {
                 $fullStop = $index;
                 break;
             }
         }
 
         $problems = [];
-        if (preg_match('/^\p{Lu}/u', ltrim($summary[0])) !== 1) {
+        // Not every script has capital letters, and a summary may start with a number or code.
+        if (preg_match('/^\p{Ll}/u', ltrim($summary[0])) === 1) {
             $problems[] = 'start with a capital letter';
         }
 
@@ -700,7 +745,7 @@ class DocBlockSniff implements Sniff
     private function checkVarBeforeSummary(File $phpcsFile, int $opener, int $closer, array $content): void
     {
         $error = 'A property\'s or constant\'s docblock must start with a summary, not an @var tag';
-        [$type, $description] = self::splitType(trim(substr($content[0], 4)));
+        [$type, $description] = DocBlockHelper::splitVarType(trim(substr($content[0], 4)));
         $hasDescription = $type !== '' && $description !== '' && !str_starts_with($description, '$');
         $isOneLine = count($content) === 1 || ($content[1] ?? '') === '' || str_starts_with($content[1] ?? '', '@');
         if (!$hasDescription || !$isOneLine) {
@@ -732,31 +777,6 @@ class DocBlockSniff implements Sniff
     }
 
     /**
-     * Split a tag's value into its type and the rest, reading brackets so a type such as `array<string, int>` stays
-     * whole.
-     *
-     * @param string $value The value.
-     * @return array{string, string} The type, and the rest, without the space between.
-     */
-    private static function splitType(string $value): array
-    {
-        $depth = 0;
-        $length = strlen($value);
-        for ($i = 0; $i < $length; $i++) {
-            $depth += match ($value[$i]) {
-                '<', '{', '(', '[' => 1,
-                '>', '}', ')', ']' => -1,
-                default => 0,
-            };
-            if ($depth <= 0 && ctype_space($value[$i])) {
-                return [substr($value, 0, $i), trim(substr($value, $i))];
-            }
-        }
-
-        return [$value, ''];
-    }
-
-    /**
      * Check whether a doc type only repeats a native type, as in `int|null` for `?int`.
      *
      * @param string $docType The doc type.
@@ -771,7 +791,7 @@ class DocBlockSniff implements Sniff
 
         $normalise = static function (string $type): array {
             $members = [];
-            foreach (explode('|', strtolower($type)) as $member) {
+            foreach (array_map(trim(...), explode('|', strtolower($type))) as $member) {
                 if (str_starts_with($member, '?')) {
                     $members[] = 'null';
                     $member = substr($member, 1);

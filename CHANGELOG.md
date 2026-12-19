@@ -1277,6 +1277,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Commenting.DocBlock` fixes that broke code or lost text.** A `//` comment with `*/` in it, such as a cron
+  time, is no longer made a docblock, which it would end. A `@phpcs:ignore` is no longer dropped when a docblock is
+  joined onto one line, nor are the stars of bold text at its start. A type such as `Closure(int): string` in a `@var`
+  stays whole. A block comment with no star on its lines gets one on each.
+- **`Jumbo.Commenting.DocBlock` no longer reports** the docblock of a function or class inside a function, which stopped
+  `phpcbf` from finishing, a comment for a tool, such as `// language=SQL`, or one in a property's array. A summary may
+  be in a script with no capital letters, and may start with a number or code.
 - **`checkGlobalConstants` of `Jumbo.Classes.ConstantDeclaration` is on by default,** as Jumbo already set it.
 - **A constant or property statement lost its attributes when it was split.** `#[Deprecated] const A = 1, B = 2;` left
   `B` with no attribute, and a comment after a comma was deleted. Each new statement now gets the attributes, a comment
