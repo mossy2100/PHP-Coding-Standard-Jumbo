@@ -1014,7 +1014,8 @@ splits markup from the tags, which changes the HTML's whitespace.
   in `<?php ?>`, or only echoes. A last block with no `?>` is exempt too.
 - An empty block is removed, whether it's on one line or several.
 - A short echo tag must be on one line, with no semicolon before its `?>`, which is redundant there: `<?= $x; ?>`
-  becomes `<?= $x ?>`.
+  becomes `<?= $x ?>`. A semicolon before a `?>` that ends the file is allowed, as
+  [`Jumbo.Files.ClosingTag`](Files.md#jumbofilesclosingtag) removes that `?>`.
 - A tag on one line that holds only an `echo` becomes a short echo tag: `<?php echo $x; ?>` becomes `<?= $x ?>`, as
   PHP-CS-Fixer's `echo_tag_syntax` does with `format: short`. A tag with more stays `<?php`, as
   [`Universal.PHP.OneStatementInShortEchoTag`](#universalphponestatementinshortechotag) requires. `<?=` is always

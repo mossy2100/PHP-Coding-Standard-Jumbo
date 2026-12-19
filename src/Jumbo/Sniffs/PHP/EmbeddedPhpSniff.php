@@ -10,9 +10,10 @@
  * - A file's first opening tag is only skipped if nothing comes before it, so a file with one block is checked.
  * - A tag on one line is only checked for being empty, as PER's own <?php declare(strict_types=1) ?> has no semicolon.
  * - A short echo tag over several lines is reported, with no fix. One on one line can't end with a semicolon, as
- *   ShortEchoSemicolon, as it's redundant there.
+ *   ShortEchoSemicolon, as it's redundant there, unless its closing tag ends the file.
  * - A tag on one line that holds only an echo statement is reported as ShortEchoTag, and becomes a short echo tag:
  *   `<?php echo $x; ?>` to `<?= $x ?>`.
+ * - The semicolon before a closing tag that ends the file stays, as Jumbo.Files.ClosingTag removes that tag.
  * - A blank line just inside the tags is allowed.
  * - Every statement directly in the block is checked for too much indent, not just the first.
  * - An opening tag may be indented one indent past the line before it, by the `indent` property, not always 4 spaces.
@@ -109,6 +110,9 @@ class EmbeddedPhpSniff implements Sniff
     /**
      * Report a semicolon before the closing tag of a short echo tag, and remove it. Jumbo only.
      *
+     * One before a closing tag that ends the file is allowed, as it's needed once that tag is gone, and
+     * Jumbo.Files.ClosingTag may remove it in the same pass.
+     *
      * @param \PHP_CodeSniffer\Files\File $phpcsFile The file being scanned.
      * @param int                         $closeTag  The position of the closing tag.
      *
@@ -116,6 +120,10 @@ class EmbeddedPhpSniff implements Sniff
      */
     private function checkShortEchoSemicolon(File $phpcsFile, int $closeTag)
     {
+        if ($closeTag === FileHeaderHelper::findEndingClosingTag($phpcsFile)) {
+            return;
+        }
+
         $tokens    = $phpcsFile->getTokens();
         $semicolon = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($closeTag - 1), null, true);
         if ($semicolon === false || $tokens[$semicolon]['code'] !== T_SEMICOLON) {
@@ -131,6 +139,8 @@ class EmbeddedPhpSniff implements Sniff
 
     /**
      * Report a tag on one line that holds only an echo statement, and make it a short echo tag. Jumbo only.
+     *
+     * The fix removes the semicolon, unless the closing tag ends the file, as for a short echo tag.
      *
      * @param \PHP_CodeSniffer\Files\File $phpcsFile The file being scanned.
      * @param int                         $stackPtr  The position of the opening tag.
@@ -166,7 +176,7 @@ class EmbeddedPhpSniff implements Sniff
             $phpcsFile->fixer->replaceToken($i, '');
         }
 
-        if ($semicolon !== false) {
+        if ($semicolon !== false && $closeTag !== FileHeaderHelper::findEndingClosingTag($phpcsFile)) {
             $phpcsFile->fixer->replaceToken($semicolon, '');
         }
 

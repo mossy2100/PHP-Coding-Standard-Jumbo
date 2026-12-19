@@ -79,6 +79,10 @@ class EmbeddedPhpUnitTest extends AbstractSniffTestCase
             // Code level with a tag indented by 1 space, level with a line of markup indented by 3, and two levels past
             // one indented by 1.
             'EmbeddedPhpUnitTest.9.inc' => [3 => 1, 9 => 1, 15 => 1],
+            // A semicolon in a short echo tag, and one allowed in the tag that ends the file.
+            'EmbeddedPhpUnitTest.10.inc' => [3 => 1],
+            // A tag that only echoes, and ends the file, so it keeps its semicolon.
+            'EmbeddedPhpUnitTest.11.inc' => [3 => 1],
             default => [],
         };
     }

@@ -1275,6 +1275,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A template that ends in `<?= $a; ?>` became a parse error.** `Jumbo.PHP.EmbeddedPhp` removed the `;` in the same
+  pass as `Jumbo.Files.ClosingTag` removed the `?>`, which left `<?= $a`. A `;` before a `?>` that ends the file is now
+  allowed, and stays.
 - **An import used only in an inline `{@see}` was deleted.** `Jumbo.Namespaces.UnusedUses` now counts a class named
   in an inline `{@see Order::total()}` or `{@link Order}` as used, where it only read a docblock's block tags.
 - **Deleting an unused import deleted what came straight after it.** `Jumbo.Namespaces.UnusedUses` removed the token

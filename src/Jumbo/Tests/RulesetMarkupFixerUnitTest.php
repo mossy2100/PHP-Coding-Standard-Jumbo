@@ -24,6 +24,18 @@ class RulesetMarkupFixerUnitTest extends TestCase
     #region Fixer tests.
 
     /**
+     * Test that a template that ends in a tag keeps the `;` its last statement needs once the closing tag has gone.
+     *
+     * `EmbeddedPhp` removed the `;` in the same pass as `ClosingTag` removed the tag, a parse error.
+     */
+    public function testLastEchoTagKeepsItsSemicolon(): void
+    {
+        foreach (['<?= $a; ?>', '<?= $a ?>', '<?php echo $a; ?>', '<?php echo $a ?>'] as $tag) {
+            $this->assertFixed("<p>a</p>\n<?= \$a;\n", "<p>a</p>\n{$tag}\n", []);
+        }
+    }
+
+    /**
      * Test that a file that ends in markup with no line break, or with blank lines, is reported, but not changed.
      */
     public function testEndOfMarkupIsReportedButNotFixed(): void

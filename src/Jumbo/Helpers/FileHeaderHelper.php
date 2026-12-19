@@ -96,6 +96,24 @@ class FileHeaderHelper
     }
 
     /**
+     * Find the closing tag that ends a file: the last one, if nothing but white space follows it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @return ?int The position of the closing tag, or null if the file doesn't end with one.
+     */
+    public static function findEndingClosingTag(File $phpcsFile): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        for ($i = $phpcsFile->numTokens - 1; $i >= 0; $i--) {
+            if (trim($tokens[$i]['content']) !== '') {
+                return $tokens[$i]['code'] === T_CLOSE_TAG ? $i : null;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Check whether a PHP opening tag shares its line with anything else, such as a statement or a comment.
      *
      * @param File $phpcsFile The file being scanned.
