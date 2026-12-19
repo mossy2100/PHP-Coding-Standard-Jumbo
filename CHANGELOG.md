@@ -1293,6 +1293,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Commenting.PhpDocTags` reported `@param callable-array`** on a `callable` or an `iterable` parameter as a
+  mismatch.
 - **A promoted property is now a member of its class.** `Jumbo.Commenting.PhpDocTags` reports an `@see` to one without
   `self::`, and `Jumbo.Commenting.RequireDocBlock` gives a property that redeclares one an `@inheritDoc` docblock.
 - **One `{` in a docblock's text turned off checks for the rest of it,** as in "Find the `{` that opens the body."

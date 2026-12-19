@@ -108,6 +108,8 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
             108 => 1,
             109 => 1,
             110 => 1,
+            // A callable array, for a string.
+            120 => 1,
         ];
     }
 

@@ -111,3 +111,12 @@ class UnknownParamTags
      */
     public function unknown(callable $callback, int &$value): void {}
 }
+
+/**
+ * Calls the handler.
+ *
+ * @param callable-array $a An array that can be called.
+ * @param callable-array $b The same, as an array.
+ * @param callable-array $c A string can't be one.
+ */
+function callHandler(callable $a, array $b, string $c): void {}
