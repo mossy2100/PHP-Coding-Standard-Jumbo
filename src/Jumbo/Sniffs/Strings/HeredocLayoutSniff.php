@@ -23,8 +23,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * Section 10 also says subsequent lines in a heredoc or nowdoc MUST be indented once past the scope indentation they're
  * declared in. Its examples indent them once past the line holding `<<<`, whether that's an assignment or a function
  * call's argument. Since PHP 7.3, PHP removes the closing marker's indentation from every body line, and rejects a body
- * line indented less than the marker, so this sniff checks the marker. The fix moves the marker and every body line by
- * the same amount, keeping any extra indentation within the text.
+ * line indented less than the marker, so this sniff checks the marker. The fix replaces the marker's indentation, on
+ * its line and on every body line, so the text stays as it is, with any tabs in it.
  *
  * An indent is 4 spaces, as PER Coding Style 3.1, section 2.4, requires.
  *
@@ -103,7 +103,7 @@ class HeredocLayoutSniff implements Sniff
             [$kind, $expected, $found],
         );
         if ($fix) {
-            self::reindent($phpcsFile, $stackPtr, $end, $expected - $found);
+            self::reindent($phpcsFile, $stackPtr, $end, $expected);
         }
     }
 
@@ -196,35 +196,44 @@ class HeredocLayoutSniff implements Sniff
     }
 
     /**
-     * Move the body lines and the closing marker of a heredoc or nowdoc left or right.
+     * Change the indentation of a heredoc or nowdoc, on its body lines and its closing marker.
+     *
+     * PHP removes the marker's indentation from each body line, so replacing just that keeps the text the same. Every
+     * line of the body is one token.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $start The position of the `<<<` token.
      * @param int $end The position of the closing marker.
-     * @param int $shift The number of spaces to add, or to remove if negative.
+     * @param int $spaces The number of spaces to indent it by.
      */
-    private static function reindent(File $phpcsFile, int $start, int $end, int $shift): void
+    private static function reindent(File $phpcsFile, int $start, int $end, int $spaces): void
     {
-        $tokens = $phpcsFile->getTokens();
+        $marker = self::content($phpcsFile, $end);
+        $oldIndent = substr($marker, 0, strspn($marker, " \t"));
         $phpcsFile->fixer->beginChangeset();
         for ($i = $start + 1; $i <= $end; $i++) {
-            if ($tokens[$i]['column'] !== 1) {
-                continue;
-            }
-
-            $content = $tokens[$i]['content'];
-            if (trim($content) === '') {
-                // A blank line in the body.
-                continue;
-            }
-
-            if ($shift > 0) {
-                $phpcsFile->fixer->replaceToken($i, str_repeat(' ', $shift) . $content);
-            } else {
-                $phpcsFile->fixer->replaceToken($i, substr($content, -$shift));
-            }
+            $content = self::content($phpcsFile, $i);
+            // A line of only white space may be indented less than the marker, and PHP then reads it as blank.
+            $text
+                = str_starts_with($content, $oldIndent) ? substr($content, strlen($oldIndent)) : ltrim($content, " \t");
+            $isBlank = rtrim($text, "\r\n") === '';
+            $phpcsFile->fixer->replaceToken($i, ($isBlank ? '' : str_repeat(' ', $spaces)) . $text);
         }
 
         $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
+     * Get a token's original content, as PHP_CodeSniffer replaces a tab with spaces when a tab width is set.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $ptr The position of the token.
+     * @return string The content.
+     */
+    private static function content(File $phpcsFile, int $ptr): string
+    {
+        $token = $phpcsFile->getTokens()[$ptr];
+
+        return $token['orig_content'] ?? $token['content'];
     }
 }

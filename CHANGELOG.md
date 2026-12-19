@@ -1277,6 +1277,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Strings.HeredocLayout`'s fix turned the tabs in a heredoc's or nowdoc's text into spaces.** The fix now only
+  replaces the closing marker's indent, so the text stays the same, tabs and lines of only white space too.
 - **phpcs stopped with a fatal error when `indent` was set in a ruleset,** on the first control structure whose header
   is split over lines, in `Jumbo.ControlStructures.ControlStructureSpacing`.
 - **`Jumbo.Formatting.ExpressionFormat` split or joined what it shouldn't.** A short call or array with an empty closure

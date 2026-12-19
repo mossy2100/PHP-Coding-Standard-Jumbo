@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Tests\Strings;
 
+use PHP_CodeSniffer\Config;
 use PHP_CodeSniffer\Tests\Standards\AbstractSniffTestCase;
 
 /**
@@ -11,6 +12,19 @@ use PHP_CodeSniffer\Tests\Standards\AbstractSniffTestCase;
  */
 class HeredocLayoutUnitTest extends AbstractSniffTestCase
 {
+    /**
+     * Set a tab width, as PHP_CodeSniffer then replaces each tab in a token's content with spaces.
+     *
+     * @param string $testFile The name of the test input file.
+     * @param Config $config The config data for the run.
+     */
+    public function setCliValues(string $testFile, Config $config): void
+    {
+        if ($testFile === 'HeredocLayoutUnitTest.3.inc') {
+            $config->tabWidth = 4;
+        }
+    }
+
     /**
      * Returns the lines where errors should occur.
      *
@@ -22,6 +36,11 @@ class HeredocLayoutUnitTest extends AbstractSniffTestCase
         if ($testFile === 'HeredocLayoutUnitTest.2.inc') {
             // With the indent set to 2: a heredoc's closing marker indented 4 past its line.
             return [9 => 1];
+        }
+
+        if ($testFile === 'HeredocLayoutUnitTest.3.inc') {
+            // With tabs in the text, with no indent, then indented with tabs, then with lines of only white space.
+            return [7 => 1, 12 => 1, 18 => 1, 25 => 1];
         }
 
         return [
