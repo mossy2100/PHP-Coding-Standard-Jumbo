@@ -70,11 +70,6 @@ class InheritedRulesUnitTest extends TestCase
             'SlevomatCodingStandard.Functions.DisallowTrailingCommaInDeclaration.DisallowedTrailingComma',
             'error',
         ],
-        'no trailing comma in a split closure use list' => [
-            "<?php\n\n\$a = function () use (\n    \$b\n) {\n    return \$b;\n};\n",
-            'SlevomatCodingStandard.Functions.RequireTrailingCommaInClosureUse.MissingTrailingComma',
-            'error',
-        ],
         'no trailing comma in a split parameter list' => [
             "<?php\n\nfunction a(\n    \$b\n): void {}\n",
             'SlevomatCodingStandard.Functions.RequireTrailingCommaInDeclaration.MissingTrailingComma',

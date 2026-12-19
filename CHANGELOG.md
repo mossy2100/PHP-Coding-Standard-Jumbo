@@ -10,6 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.Functions.RequireTrailingCommaInClosureUse` (breaking).** Replaces the Slevomat sniff of the same name, which
+  took a comment after the last variable for the last item. So it reported `$b, // Why.`, and its fix added a second
+  comma, a parse error. Its code now starts with `Jumbo.Functions`.
 - **`Jumbo.Classes.DisallowMultiPropertyDefinition` (breaking).** Replaces the Slevomat sniff of the same name, whose
   fix lost attributes and comments. Its code now starts with `Jumbo.Classes`.
 - **The end of a file with markup (breaking).** The new `Jumbo.Files.EndFileNewline` replaces

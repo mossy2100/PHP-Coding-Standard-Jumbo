@@ -394,7 +394,9 @@
     <!-- The Jumbo version skips a first-class callable, where the Slevomat sniff's fix adds a comma after the ...,
          which is a parse error (4.8) -->
     <rule ref="Jumbo.Functions.RequireTrailingCommaInCall"/>
-    <rule ref="SlevomatCodingStandard.Functions.RequireTrailingCommaInClosureUse"/>
+    <!-- The Jumbo version doesn't take a comment after the last variable for the last item, where the Slevomat sniff's
+         fix adds a second comma, which is a parse error -->
+    <rule ref="Jumbo.Functions.RequireTrailingCommaInClosureUse"/>
     <rule ref="SlevomatCodingStandard.Functions.RequireTrailingCommaInDeclaration"/>
 
     <!-- A trailing comma after the last element of a multi-line array, keyed or not, including after a heredoc

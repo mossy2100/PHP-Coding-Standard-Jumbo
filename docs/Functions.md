@@ -283,43 +283,6 @@ $user = find(id:5);
 
 ---
 
-## SlevomatCodingStandard.Functions.RequireTrailingCommaInClosureUse
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If the list is split across multiple lines, then the last item MUST have a trailing
-  comma"
-- **Fixable:** yes
-
-Requires a trailing comma in a closure's `use` list split over lines.
-
-**Good:**
-
-```php
-$add = function () use (
-    $first,
-    $second,
-) {
-    log($first, $second);
-};
-```
-
-**Bad:**
-
-```php
-$add = function () use (
-    $first,
-    $second
-) {
-    log($first, $second);
-};
-```
-
-**Codes:**
-
-- `MissingTrailingComma`: no trailing comma in a `use` list split over lines.
-
----
-
 ## SlevomatCodingStandard.Functions.RequireTrailingCommaInDeclaration
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -938,6 +901,46 @@ $largest = max(
 **Codes:**
 
 - `MissingTrailingComma`: no trailing comma after the last argument of a split call.
+
+---
+
+## Jumbo.Functions.RequireTrailingCommaInClosureUse
+
+- **From:** Jumbo, new. It replaces `SlevomatCodingStandard.Functions.RequireTrailingCommaInClosureUse`.
+- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If the list is split across multiple lines, then the last item MUST have a trailing
+  comma"
+- **Fixable:** yes
+
+Requires a trailing comma after the last variable in a closure's `use` list split over lines.
+
+Slevomat's sniff takes a comment after the last variable for the last item. So it reports `$second, // Why.`, and its
+fix adds a second comma, which is a parse error.
+
+**Good:**
+
+```php
+$add = function () use (
+    $first,
+    $second, // The other one.
+) {
+    log($first, $second);
+};
+```
+
+**Bad:**
+
+```php
+$add = function () use (
+    $first,
+    $second
+) {
+    log($first, $second);
+};
+```
+
+**Codes:**
+
+- `MissingTrailingComma`: no trailing comma in a `use` list split over lines.
 
 ---
 
