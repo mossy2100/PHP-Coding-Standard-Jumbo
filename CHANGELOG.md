@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.Classes.DisallowMultiPropertyDefinition` (breaking).** Replaces the Slevomat sniff of the same name, whose
+  fix lost attributes and comments. Its code now starts with `Jumbo.Classes`.
 - **The end of a file with markup (breaking).** The new `Jumbo.Files.EndFileNewline` replaces
   `PSR2.Files.EndFileNewline`, which skipped any file with markup. A file that ends in markup with no line break, or
   with blank lines, is now reported, without a fix, as PHP outputs what's there. The message for blank lines no longer
@@ -1275,6 +1277,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`checkGlobalConstants` of `Jumbo.Classes.ConstantDeclaration` is on by default,** as Jumbo already set it.
+- **A constant or property statement lost its attributes when it was split.** `#[Deprecated] const A = 1, B = 2;` left
+  `B` with no attribute, and a comment after a comma was deleted. Each new statement now gets the attributes, a comment
+  at the end of a comma's line is kept, and a statement with a comment anywhere else isn't fixed. A comma in a closure
+  no longer makes one constant or property look like two, which broke the code.
+- **A comment between a constant's type and its name is allowed,** with one space each side, as one after `const` is.
 - **A `match` arm with one condition over lines needed a trailing comma before its `=>`.** One condition is now never a
   split list, as PER says of one argument, so `Jumbo.Formatting.TrailingComma` reports the comma, and no longer asks for
   one. `Jumbo.Formatting.ExpressionFormat` then lays the arm out, which the comma had stopped.

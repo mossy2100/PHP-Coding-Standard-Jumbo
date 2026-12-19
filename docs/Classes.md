@@ -304,34 +304,6 @@ readonly final class Point {}
 
 ---
 
-## SlevomatCodingStandard.Classes.DisallowMultiPropertyDefinition
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "There MUST NOT be more than one property or constant declared per
-  statement"
-- **Fixable:** yes
-
-Disallows several properties in one statement. The same for constants is checked by [`Jumbo.Classes.ConstantDeclaration`](#jumboclassesconstantdeclaration).
-
-**Good:**
-
-```php
-public int $width = 0;
-public int $height = 0;
-```
-
-**Bad:**
-
-```php
-public int $width = 0, $height = 0;
-```
-
-**Codes:**
-
-- `DisallowedMultiPropertyDefinition`: several properties in one statement.
-
----
-
 ## SlevomatCodingStandard.Classes.PropertyDeclaration
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -1039,12 +1011,12 @@ $handler = new ($this->handlerClass($request));
 
 ## Jumbo.Classes.ConstantDeclaration
 
-- **From:** Jumbo, new. It calls `SlevomatCodingStandard.Classes.DisallowMultiConstantDefinition` for one check.
+- **From:** Jumbo, new
 - **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "There MUST NOT be more than one property or constant declared per
   statement", and [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): "All keywords MUST be on a single line, and MUST be separated by a single
   space"
 - **Extra rule:** the same for a global `const`, one constant per statement and one space after `const`
-  (`checkGlobalConstants` set to `true`); a personal preference, as section 4 is only about classes.
+  (`checkGlobalConstants`); a personal preference, as section 4 is only about classes.
 - **Fixable:** yes, unless a comment is in the way
 
 Requires one constant per constant statement, a single space after `const` and between a constant's type and its name,
@@ -1056,10 +1028,13 @@ Neither 4.3 nor 4.6 names a constant's type, but a constant is declared like a p
 Section 9's example writes `case Hearts = 'H';`, so the same goes for `case`. See [Spacing in a Constant Declaration](JudgementCalls.md#spacing-in-a-constant-declaration) and
 [The Space After `case`](JudgementCalls.md#the-space-after-case).
 
-No inherited sniff checks a constant's spacing alone. Slevomat's `DisallowMultiConstantDefinition` checks one constant
-per statement, but has no setting to skip a global `const`, which section 4 doesn't cover. So this sniff calls it, for a
-global `const` only when `checkGlobalConstants` is on, and keeps its fix, which splits the statement and keeps the
-modifiers and type.
+Each new statement gets a copy of the docblock, attributes, modifiers, and type, as they belong to every constant in the
+statement. A comment at the end of a comma's line stays there. With a comment anywhere else among them, the statement is
+reported without a fix.
+
+No inherited sniff checks a constant's spacing alone. Slevomat's `DisallowMultiConstantDefinition` checks for one
+constant per statement, but its fix leaves the attributes on the first constant only, and deletes a comment after a
+comma. It also has no setting to skip a global `const`.
 
 **Good:**
 
@@ -1099,9 +1074,47 @@ enum Suit
 
 **Settings:**
 
-| Property               | Default                   | Description                                                              |
-| ---------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| `checkGlobalConstants` | `false` (`true` in Jumbo) | Check a global `const` too, for one constant and one space after `const` |
+| Property               | Default | Description                                                              |
+| ---------------------- | ------- | ------------------------------------------------------------------------ |
+| `checkGlobalConstants` | `true`  | Check a global `const` too, for one constant and one space after `const` |
+
+---
+
+## Jumbo.Classes.DisallowMultiPropertyDefinition
+
+- **From:** Jumbo, new. It replaces `SlevomatCodingStandard.Classes.DisallowMultiPropertyDefinition`.
+- **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "There MUST NOT be more than one property or constant declared per
+  statement"
+- **Fixable:** yes, unless a comment is in the way
+
+Disallows several properties in one statement. The same for constants is checked by [`Jumbo.Classes.ConstantDeclaration`](#jumboclassesconstantdeclaration).
+
+Each new statement gets a copy of the docblock, attributes, modifiers, and type, as they belong to every property in the
+statement. A comment at the end of a comma's line stays there. With a comment anywhere else among them, the statement is
+reported without a fix.
+
+Slevomat's sniff leaves the attributes on the first property only, and its fix deletes a comment after a comma.
+
+**Good:**
+
+```php
+#[Sensitive]
+private string $password = '';
+
+#[Sensitive]
+private string $token = '';
+```
+
+**Bad:**
+
+```php
+#[Sensitive]
+private string $password = '', $token = '';
+```
+
+**Codes:**
+
+- `DisallowedMultiPropertyDefinition`: several properties in one statement.
 
 ---
 

@@ -141,11 +141,6 @@ class InheritedRulesUnitTest extends TestCase
             'Universal.Constants.ModifierKeywordOrder.Incorrect',
             'error',
         ],
-        'two properties in a statement' => [
-            "<?php\n\nclass A\n{\n    public int \$b, \$c;\n}\n",
-            'SlevomatCodingStandard.Classes.DisallowMultiPropertyDefinition.DisallowedMultiPropertyDefinition',
-            'error',
-        ],
         'readonly before the visibility of a promoted parameter' => [
             "<?php\n\nclass A\n{\n    public function __construct(readonly public int \$b) {}\n}\n",
             'SlevomatCodingStandard.Classes.PropertyDeclaration.IncorrectOrderOfModifiers',

@@ -32,7 +32,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * - It leaves out PSR2's checks that other sniffs make: a property's visibility and `var`, by
  *   Jumbo.Classes.MemberVisibility, modifier order and the space between the type and the name, by
  *   SlevomatCodingStandard.Classes.PropertyDeclaration, and several properties in one statement, by
- *   SlevomatCodingStandard.Classes.DisallowMultiPropertyDefinition. PSR2's check for the last also read a hook list as
+ *   Jumbo.Classes.DisallowMultiPropertyDefinition. PSR2's check for the last also read a hook list as
  *   a second property, so it reported every property with hooks.
  *
  * `get` before `set` in a property's hooks is checked by Jumbo.Classes.PropertyHooks.

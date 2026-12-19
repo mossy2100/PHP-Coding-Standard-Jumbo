@@ -523,15 +523,10 @@
     <!-- final before the visibility on a constant, the order 4.6 sets for modifier keywords -->
     <rule ref="Universal.Constants.ModifierKeywordOrder"/>
 
-    <!-- One constant per class constant statement, through Slevomat's DisallowMultiConstantDefinition, and one space
-         after its const keyword and between its type and its name (4.3, 4.6). One space after an enum case's case
-         keyword (9). Extra rule: the same for a global const, where section 4 is only about classes
-         (checkGlobalConstants). -->
-    <rule ref="Jumbo.Classes.ConstantDeclaration">
-        <properties>
-            <property name="checkGlobalConstants" value="true"/>
-        </properties>
-    </rule>
+    <!-- One constant per class constant statement, and one space after its const keyword and between its type and its
+         name (4.3, 4.6). One space after an enum case's case keyword (9). Extra rule: the same for a global const, where
+         section 4 is only about classes (checkGlobalConstants). -->
+    <rule ref="Jumbo.Classes.ConstantDeclaration"/>
 
     <!-- Class constants in UPPER_CASE with underscore separators, so no leading, trailing, or doubled underscores
          (PSR-1, 4.3), except in an enum, where a warning recommends PascalCase (9). Extra rules: global constants too,
@@ -547,7 +542,7 @@
     </rule>
 
     <!-- One property per statement (4.3) -->
-    <rule ref="SlevomatCodingStandard.Classes.DisallowMultiPropertyDefinition"/>
+    <rule ref="Jumbo.Classes.DisallowMultiPropertyDefinition"/>
 
     <!-- Property modifier order, including a promoted parameter's (4.6), and one space between a property's type and
          its name (4.3). Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterHint reports the same space on a

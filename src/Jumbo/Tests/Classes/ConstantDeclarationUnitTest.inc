@@ -1,5 +1,5 @@
 <?php
-
+// phpcs:set Jumbo.Classes.ConstantDeclaration checkGlobalConstants false
 // A global constant isn't checked.
 const  GLOBAL_LIMIT = 1;
 
@@ -82,3 +82,37 @@ enum SeveralEnum
 $several = new class {
     public const A = 1, B = 2;
 };
+
+// Attributes, docblocks, and a comment at the end of a comma's line are kept.
+class Kept
+{
+    #[Deprecated]
+    public const int LIMIT = 10, RETRIES = 3;
+    /** The sizes. */
+    #[A(1, 2)] #[B]
+    public const WIDTH = 1, // In metres.
+        HEIGHT = 2; // In feet.
+    public const A = 1
+        , B = 2;
+}
+
+// A comment anywhere else has no certain place, so these aren't fixed.
+class NotFixed
+{
+    public const /* Why. */ A = 1, B = 2;
+    public const C = 1, /** The retries. */ D = 3;
+    public const E = 1, // Why.
+        // Why not.
+        F = 3;
+}
+
+// A comma in a closure's body isn't a second constant.
+class HasClosure
+{
+    public const Closure LOG = static function (string $level, string $text): void {
+        echo $level, $text;
+    };
+    public const int /* A single space each side of a comment passes. */ COMMENTED = 1;
+}
+
+// phpcs:set Jumbo.Classes.ConstantDeclaration checkGlobalConstants true

@@ -1,6 +1,6 @@
 <?php
 
-// phpcs:set Jumbo.Classes.ConstantDeclaration checkGlobalConstants true
+// Global constants, which are checked by default.
 
 namespace Vendor\Package;
 
@@ -25,3 +25,5 @@ const E = 5, F = 6;
 
 // Not checked once the property is off.
 const  G = 7, H = 8;
+
+// phpcs:set Jumbo.Classes.ConstantDeclaration checkGlobalConstants true

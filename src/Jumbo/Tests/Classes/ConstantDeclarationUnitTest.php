@@ -20,7 +20,7 @@ class ConstantDeclarationUnitTest extends AbstractSniffTestCase
     protected function getErrorList(string $testFile = ''): array
     {
         if ($testFile === 'ConstantDeclarationUnitTest.2.inc') {
-            // Global constants, with checkGlobalConstants on: two spaces after const, a line break, and two constants
+            // Global constants, checked by default: two spaces after const, a line break, and two constants
             // in one statement.
             return [17 => 1, 19 => 1, 22 => 1];
         }
@@ -53,6 +53,14 @@ class ConstantDeclarationUnitTest extends AbstractSniffTestCase
             74 => 1,
             79 => 1,
             83 => 1,
+            // With an attribute, a docblock and a comment, and a comma that starts a line.
+            90 => 1,
+            93 => 1,
+            95 => 1,
+            // With a comment in the way: after const, before the second name, and on a line of its own.
+            102 => 1,
+            103 => 1,
+            104 => 1,
         ];
     }
 

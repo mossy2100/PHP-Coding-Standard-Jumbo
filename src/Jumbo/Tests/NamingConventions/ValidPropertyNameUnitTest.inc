@@ -60,7 +60,7 @@ class ErrorProperties
     // No error: var and a missing visibility are Jumbo.Classes.MemberVisibility's.
     var $oldStyle;
 
-    // Several properties: no error, as Slevomat's DisallowMultiPropertyDefinition reports it.
+    // Several properties: no error, as Jumbo.Classes.DisallowMultiPropertyDefinition reports it.
     public $first, $second;
 
     // LeadingUnderscore: on a later property of a statement too.
