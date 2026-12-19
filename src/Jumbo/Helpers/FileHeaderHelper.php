@@ -72,7 +72,7 @@ class FileHeaderHelper
      *
      * White space is markup, as PHP outputs it: before the first opening tag, between two blocks, or after the last
      * closing tag. The line break straight after a closing tag is part of the tag, so `?>` at the end of a file's last
-     * line isn't followed by markup.
+     * line isn't followed by markup. What follows `__halt_compiler();` is data, which PHP never outputs.
      *
      * @param File $phpcsFile The file being scanned.
      * @return bool True if it has.
@@ -80,7 +80,8 @@ class FileHeaderHelper
     public static function hasMarkup(File $phpcsFile): bool
     {
         $tokens = $phpcsFile->getTokens();
-        for ($i = 0; $i < $phpcsFile->numTokens; $i++) {
+        $end = $phpcsFile->findNext(T_HALT_COMPILER, 0);
+        for ($i = 0; $i < ($end === false ? $phpcsFile->numTokens : $end); $i++) {
             if ($tokens[$i]['code'] !== T_INLINE_HTML) {
                 continue;
             }

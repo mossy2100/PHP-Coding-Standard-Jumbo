@@ -234,6 +234,27 @@ class RulesetPerRulesUnitTest extends TestCase
     }
 
     /**
+     * Test that a file with only PHP that ends with `__halt_compiler();` and its data passes: the data isn't markup,
+     * and the parentheses aren't grouping ones.
+     */
+    public function testHaltCompilerWithDataPasses(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            $data = file_get_contents(__FILE__, offset: __COMPILER_HALT_OFFSET__);
+
+            __halt_compiler();
+            Some data.
+
+            PHP;
+
+        $this->assertSame([], $this->collectReports('Jumbo', ['file' => $source])['file']);
+    }
+
+    /**
      * Test that no blank line after the last trait use statement, when more follows, is reported, and fixed, as section
      * 4.2 requires one. SlevomatCodingStandard.Classes.ClassMemberSpacing, an extra rule, reports the same missing line
      * as one between two members, and the two fixes agree. RulesetExtraRulesUnitTest tests the extra rules for the

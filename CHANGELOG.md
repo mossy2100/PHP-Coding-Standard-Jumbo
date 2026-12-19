@@ -1293,6 +1293,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A file that ends with `__halt_compiler();` and its data isn't treated as one with markup.** `Jumbo.Files.FileHeader`
+  moved its `strict_types` declaration to the first line, and `Generic.WhiteSpace.ArbitraryParenthesesSpacing` reported
+  its parentheses as `FoundEmpty`, a code that Jumbo no longer uses.
 - **`Jumbo.TypeHints.CompoundType` reports more redundant doc types:** a generic form beside its own base type, as in
   `list|list<int>` and `class-string|class-string<Foo>`, a non-empty list beside `non-empty-array`, and `callable-array`
   beside `array`.

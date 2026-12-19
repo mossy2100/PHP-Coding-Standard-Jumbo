@@ -310,6 +310,8 @@
         <properties>
             <property name="ignoreNewlines" value="true"/>
         </properties>
+        <!-- Only reports the parentheses of __halt_compiler(), as PHP rejects empty grouping ones -->
+        <exclude name="Generic.WhiteSpace.ArbitraryParenthesesSpacing.FoundEmpty"/>
     </rule>
 
     <!-- ====== TYPES (2.5) ====== -->

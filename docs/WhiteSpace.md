@@ -308,7 +308,7 @@ $trim = trim( ... );
 
 - **From:** PHP_CodeSniffer, Generic standard
 - **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes, apart from empty parentheses
+- **Fixable:** yes
 
 Disallows a space just inside grouping parentheses, as in `( $a + $b ) * 2`. A line break inside them is allowed, with
 `ignoreNewlines` on, as the layout of a split expression is left to
@@ -331,7 +331,8 @@ $total = ( $price + $tax ) * 2;
 
 - `SpaceAfterOpen`: a space after the `(`.
 - `SpaceBeforeClose`: a space before the `)`.
-- `FoundEmpty`: empty grouping parentheses. Not fixed.
+- `FoundEmpty`: empty grouping parentheses. Not used in Jumbo, as PHP rejects them, and it reports
+  `__halt_compiler();`.
 
 **Settings:**
 
