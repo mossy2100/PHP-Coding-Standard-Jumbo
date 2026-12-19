@@ -183,7 +183,7 @@ final class Limits
 - **Extra rule:** `?T` as an error, where PER says SHOULD, and the types sorted, repeated or redundant doc types
   reported, and a split type that fits joined (`sortTypes`, `checkRedundantTypes`, and `joinSplitTypes` set to
   `true`); a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes, unless a comment comes before a `&` that starts a line inside parentheses
+- **Fixable:** yes, unless a comment is in the way, or a doc type is split and too long to join
 
 Checks a union, intersection, or DNF type, in code and in doc comments: no space around its `|` and `&`, one type per
 line when it's split, and `null` last, with `?T` for a union of one type with `null`. Optionally, it sorts the types,
@@ -197,13 +197,14 @@ Besides parameters, return types, properties, and typed constants, it checks:
 - **A `set` hook's parameter type,** as in `set(int|string $value)`, and the space inside a DNF type's parentheses
   there. PHP_CodeSniffer reads that type as an expression, so the Slevomat sniff doesn't see it.
 - **A doc comment's types,** in `@param`, `@return`, `@var`, or any other tag, including inside generics, as in
-  `array<string, int|null>`. See [Compound Types in Doc Comments](JudgementCalls.md#compound-types-in-doc-comments). A doc type split over lines is reported, but not fixed.
-  All of a doc comment's types are fixed at once, and the rest of it is kept as written.
+  `array<string, int|null>`. See [Compound Types in Doc Comments](JudgementCalls.md#compound-types-in-doc-comments). The
+  lines of a split doc type are checked too, apart from their indent, which PER doesn't set there. Nothing in one is
+  fixed unless it's joined, as below. The rest of a doc comment is kept as written.
 
 ### The Spacing
 
 A space before or after a symbol, on its line, is reported. A type may be split before a symbol, so a line break there
-is allowed. A symbol at the end of a line is reported, and moved to the start of the next.
+is allowed. A symbol at the end of a line is reported, and moved to the start of the next, unless a comment follows it.
 
 It replaces the `DisallowedWhitespaceAroundOperator` check of [`SlevomatCodingStandard.TypeHints.DNFTypeHintFormat`](#slevomatcodingstandardtypehintsdnftypehintformat),
 which counts the line break as a space.
@@ -223,10 +224,10 @@ Section 2.5 doesn't set the indent. See [The Indent of a Split Type](JudgementCa
 
 ### `null`
 
-`null` must be the last type in a union, and a union of one type with `null` should be written `?T`. That's a warning
-by default, as PER says SHOULD, and an error in Jumbo. Both are checked wherever a type can appear, doc comments
-included. This replaces the `NullTypeHintNotOnLastPosition` and `RequiredShortNullable` checks of the DNF sniff, which
-gets some cases wrong:
+`null` must be the last type in a union, and a union of one type with `null` should be written `?T`, apart from a doc
+type such as `mixed|null`, as PHP has no `?mixed`. That's a warning by default, as PER says SHOULD, and an error in
+Jumbo. Both are checked wherever a type can appear, doc comments included. This replaces the
+`NullTypeHintNotOnLastPosition` and `RequiredShortNullable` checks of the DNF sniff, which gets some cases wrong:
 
 - It skips the `null` position in a type with an intersection, such as `null|(A&B)`.
 - For `null|int`, it only reports the missing `?T`, not the position. `?T` is a SHOULD, so with that code set to a
@@ -242,39 +243,41 @@ These are off by default, and on in Jumbo:
 
 - **Sorting** (`sortTypes`): the types in each union and intersection, a DNF type's groups and a multi-catch included,
   in alphabetical order, ignoring case and a leading `\`, as PHP-CS-Fixer's `ordered_types` does. `null` isn't sorted,
-  as `nullPosition` places it.
+  as `nullPosition` places it. A DNF group is sorted by its first type.
 - **Joining** (`joinSplitTypes`): a type split over lines is joined when the line it then makes fits within
   `maxLineLength`, as in `public Customer` then `|Guest $buyer;`. Its lines then aren't checked. A doc type is joined
   onto its tag's line the same way, as in `@param Card` then `* |Cash $method`. So is any type in a `@param`, `@return`,
   `@var`, `@property`, or `@throws` tag split after a `|`, `&`, or `,`, or inside brackets, as in `@param array<int,`
-  then `* string> $map`, which becomes `@param array<int, string> $map`, with a space after each comma.
+  then `* string> $map`, which becomes `@param array<int, string> $map`, with a space after each comma, and none before
+  a closing bracket. A type with a `//` comment in it isn't joined.
 - **Repeated and redundant types** (`checkRedundantTypes`), in doc types only, as PHP rejects both in a native type. A
-  repeated type, as in `int|int`, is removed. In a union, a type another member covers, going by [PHPStan's types](https://phpstan.org/writing-php-code/phpdoc-types), is
-  reported, but not fixed, as the more specific type may be the one meant: `positive-int|int`, `list<float>|array`,
-  `true|bool`, `array<Foo>|array`. A class is only compared with itself, as subclassing can't be known without loading
-  code.
+  repeated type, as in `int|int`, is removed. A name can be in any case, but literals, constants, and array shape keys
+  are compared as written. In a union, a type another member covers, going by
+  [PHPStan's types](https://phpstan.org/writing-php-code/phpdoc-types), is reported, but not fixed, as the more specific
+  type may be the one meant: `positive-int|int`, `list<float>|array`, `true|bool`, `array<Foo>|array`, `mixed|null`,
+  `?mixed`. A class is only compared with itself, as subclassing can't be known without loading code.
 
 A `null` or sorting fix isn't made in a type split over lines, or with a comment in it.
 
 **Good:**
 
 ```php
-function reflect(
-    \ReflectionObject
-    |\ReflectionClass
-    |\ReflectionMethod $reflect,
-) {}
+function ship(
+    AustralianShippingAddressWithDeliveryInstructions
+    |InternationalShippingAddressWithCustomsDeclaration
+    |NewZealandShippingAddressWithDeliveryInstructions $address,
+): void {}
 
-function iterate(
+function export(
     array
-    |(ArrayAccess&Traversable)
-    |(Traversable&Countable) $input,
-) {}
+    |(CustomerOrderHistoryInterface&ExportableToSpreadsheetInterface)
+    |(ExportableToSpreadsheetInterface&InvoiceHistoryInterface) $source,
+): void {}
 
-class Reflector
+class Shipment
 {
-    public \ReflectionObject
-        |\ReflectionClass $reflect;
+    public AustralianShippingAddressWithDeliveryInstructions
+        |InternationalShippingAddressWithCustomsDeclaration $address;
 }
 
 function find((A&B)|null $a): int|string|null
@@ -291,32 +294,39 @@ class Limits
 **Bad:**
 
 ```php
-function reflect(
-    \ReflectionObject|\ReflectionClass
-    |\ReflectionMethod $reflect,
-) {}
+function ship(
+    AustralianShippingAddressWithDeliveryInstructions|InternationalShippingAddressWithCustomsDeclaration
+    |NewZealandShippingAddressWithDeliveryInstructions $address,
+): void {}
 
-function iterate(
+function export(
     array
-    |(ArrayAccess
-    &Traversable) $input,
-) {}
+    |(CustomerOrderHistoryInterfaceWithCancelledOrders
+    &ExportableToSpreadsheetInterfaceWithColumnHeadingsAndTotals) $source,
+): void {}
 
-function indent(
-    array
-        |string $input,
-) {}
+function pack(
+    AustralianShippingAddressWithDeliveryInstructions
+        |InternationalShippingAddressWithCustomsDeclaration
+        |NewZealandShippingAddressWithDeliveryInstructions $address,
+): void {}
 
-class Reflector
+class Shipment
 {
-    public \ReflectionObject
-    |\ReflectionClass $reflect;
+    public AustralianShippingAddressWithDeliveryInstructions
+    |InternationalShippingAddressWithCustomsDeclaration $address;
 }
 
-function spaced(
-    \ReflectionObject |
-    \ReflectionClass $reflect,
+function label(
+    AustralianShippingAddressWithDeliveryInstructions |
+    InternationalShippingAddressWithCustomsDeclaration
+    |NewZealandShippingAddressWithDeliveryInstructions $address,
 ): int | string {}
+
+function join(
+    array
+    |string $input,
+): void {}
 
 function find(null|(A&B) $a): int|null|string
 {

@@ -72,6 +72,43 @@ class RulesetTypeHintFixerUnitTest extends TestCase
     }
 
     /**
+     * Test that phpcbf finishes when a comment comes after a type's `|`, and leaves it there. The `|` is reported
+     * without a fix, so the space before the comment isn't removed and added back in turn.
+     */
+    public function testCommentAfterTypeSymbolIsLeftAlone(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            /**
+             * Find a record.
+             */
+            function findRecord(
+                int| // The ID.
+                string $id,
+                bool $isActive = TRUE,
+            ): void {}
+
+            PHP;
+        $file = $this->copyToTempFile(null, $source);
+
+        try {
+            $result = $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $fixed = (string) file_get_contents($file);
+            $after = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertStringNotContainsString('FAILED TO FIX', $result['output']);
+        $this->assertSame(str_replace('TRUE', 'true', $source), $fixed);
+        $this->assertSame(1, substr_count($after['output'], ' error - '), $after['output']);
+        $this->assertStringContainsString('Jumbo.TypeHints.CompoundType.OperatorAtEndOfLine', $after['output']);
+    }
+
+    /**
      * Test that phpcbf adds no native type that breaks an override or a `return`: a parameter of a method that may
      * override another, a return type on a method that may be overridden, or `void` on a function that returns a value
      * after a bare `return;`. Each is reported without a fix.

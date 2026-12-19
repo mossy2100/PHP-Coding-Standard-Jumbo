@@ -20,6 +20,46 @@ function sorted(int|string $a, (A&B)|C $b): void
  */
 function docs($a, $b, $c, $d) {}
 
+/**
+ * Types that differ in case or by a leading \ aren't repeated, but a name in another case is.
+ *
+ * @param 'asc'|'ASC' $a The direction.
+ * @param array{id: int}|array{ID: int} $b The row.
+ * @param Foo::BAR|Foo::Bar $c The constant.
+ * @param \Foo|Foo $d The class.
+ * @param int|string $e Repeated.
+ */
+function identity($a, $b, $c, $d, $e) {}
+
+/**
+ * No ?T for a type that can't have one, and null is redundant beside mixed.
+ *
+ * @param mixed|null $a The value.
+ * @param ?mixed $b The value.
+ * @return void|null Nothing.
+ */
+function notShort($a, $b) {}
+
+/**
+ * Parentheses are kept, and a nested type is fixed too.
+ *
+ * @param (callable(int): string)|string|null $a The filter.
+ * @param array<int|string>|string|null $b Nested.
+ * @param callable(): (?int) $c The return type's own.
+ * @param A|array{ // The row.
+ *     b: int,
+ * } $d A comment in a member.
+ */
+function parentheses($a, $b, $c, $d) {}
+
+/**
+ * A DNF group is sorted by its first type, as in code.
+ *
+ * @param Bar|(\Countable&\Stringable)|null $a The value.
+ * @param Bar|(C&D)|null $b The value.
+ */
+function group(Bar|(\Countable&\Stringable)|null $a, Bar|(C&D)|null $b): void {}
+
 // phpcs:set Jumbo.TypeHints.CompoundType sortTypes false
 // phpcs:set Jumbo.TypeHints.CompoundType checkRedundantTypes false
 // phpcs:set Jumbo.TypeHints.CompoundType nullPosition first

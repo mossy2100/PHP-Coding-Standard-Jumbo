@@ -42,6 +42,9 @@ class CompoundTypeUnitTest extends AbstractSniffTestCase
                 // A multi-catch: spaces around the |, and the | at a line end.
                 84 => 1,
                 87 => 1,
+                // A | that only a comment follows on its line, with a space before it and without.
+                95 => 1,
+                97 => 1,
             ];
         }
 
@@ -53,8 +56,22 @@ class CompoundTypeUnitTest extends AbstractSniffTestCase
 
         if ($testFile === 'CompoundTypeUnitTest.6.inc') {
             // Joined, with joinSplitTypes: a property's type, a parameter's, and doc types split before and after a |,
-            // after a comma, and in a shape.
-            return [17 => 1, 21 => 1, 29 => 1, 33 => 1, 43 => 1, 45 => 1, 47 => 1];
+            // after a comma, and in a shape. Then a shape with a comma at the end, and one with a callable. Then the
+            // lines of a split type: two types on one, a | at the end of one, and a split group.
+            return [
+                17 => 1,
+                21 => 1,
+                29 => 1,
+                33 => 1,
+                43 => 1,
+                45 => 1,
+                47 => 1,
+                69 => 1,
+                73 => 1,
+                83 => 1,
+                85 => 1,
+                87 => 1,
+            ];
         }
 
         if ($testFile === 'CompoundTypeUnitTest.5.inc') {
@@ -67,11 +84,25 @@ class CompoundTypeUnitTest extends AbstractSniffTestCase
                 17 => 1,
                 18 => 2,
                 19 => 2,
+                // A name repeated in another case, and null beside mixed.
+                30 => 1,
+                37 => 1,
+                38 => 1,
+                // Not sorted: with a callable in parentheses, a nested type, null first in a return type, and a member
+                // with a comment in it.
+                46 => 1,
+                47 => 2,
+                48 => 1,
+                49 => 1,
+                // DNF groups, in doc types and a native one.
+                58 => 1,
+                59 => 2,
+                61 => 1,
                 // null not first, in a native type and a doc type.
-                29 => 1,
-                31 => 1,
+                69 => 1,
+                71 => 1,
                 // Not sorted: a multi-catch with no variable.
-                45 => 1,
+                85 => 1,
             ];
         }
 
@@ -135,6 +166,8 @@ class CompoundTypeUnitTest extends AbstractSniffTestCase
             177 => 1,
             // A return type's line, level with its function.
             184 => 1,
+            // A | at the end of a line.
+            192 => 1,
         ];
     }
 
@@ -149,6 +182,11 @@ class CompoundTypeUnitTest extends AbstractSniffTestCase
         if ($testFile === 'CompoundTypeUnitTest.4.inc') {
             // ?T in doc types.
             return [15 => 1, 18 => 1, 22 => 1];
+        }
+
+        if ($testFile === 'CompoundTypeUnitTest.5.inc') {
+            // ?T for null|int in a callable's return type.
+            return [48 => 1];
         }
 
         if ($testFile !== 'CompoundTypeUnitTest.3.inc') {

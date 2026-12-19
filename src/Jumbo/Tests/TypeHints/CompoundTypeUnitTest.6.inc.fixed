@@ -48,5 +48,41 @@ class Order
     {
     }
 }
+class SplitDocTypes
+{
+    /**
+     * A comment would hide what's joined after it. A quoted bracket isn't one, so only the description is split.
+     *
+     * @param array{
+     *     a: int, // The (first.
+     *     b: int,
+     * } $a
+     * @param '>'|'>=' $b The operator,
+     *     which is > by default.
+     * @param array{a: int, b: int} $c
+     * @param Card|(callable(): int) $d
+     */
+    public function join($a, $b, $c, $d): void
+    {
+    }
+
+    /**
+     * The lines of a split type that's too long to join.
+     *
+     * @param CustomerAccount|GuestSession
+     *     |StaffAccount $a Two on a line.
+     * @param CustomerAccount|
+     *     GuestCheckoutSession $b At the end.
+     * @param CustomerAccount
+     *     |(GuestCheckoutSession
+     *     &StaffAccountCheckoutSession) $c
+     * @param CustomerAccount
+     *     |GuestCheckoutSession $d Right.
+     */
+    public function lines($a, $b, $c, $d): void
+    {
+    }
+}
+
 // phpcs:set Jumbo.TypeHints.CompoundType joinSplitTypes false
 // phpcs:set Jumbo.TypeHints.CompoundType maxLineLength 120

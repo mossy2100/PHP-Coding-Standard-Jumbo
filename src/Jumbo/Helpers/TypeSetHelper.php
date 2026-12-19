@@ -14,6 +14,7 @@ use PHPStan\PhpDocParser\Ast\Type\ConstTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
+use SlevomatCodingStandard\Helpers\PhpDocParserHelper;
 
 /**
  * Helper class for the members of a compound type: the order they're sorted in, and which one covers another.
@@ -65,14 +66,31 @@ class TypeSetHelper
     ];
 
     /**
-     * Get the key a type is sorted by: its code in lower case, without a leading `\`.
+     * Get the key a type is sorted by: its code in lower case, without a leading `\`. A DNF group is sorted by its
+     * first type, so without its parentheses.
      *
      * @param string $type The type's code.
      * @return string The key.
      */
     public static function sortKey(string $type): string
     {
-        return ltrim(strtolower($type), '\\');
+        $isGroup = str_starts_with($type, '(') && str_ends_with($type, ')');
+
+        return ltrim(strtolower($isGroup ? substr($type, 1, -1) : $type), '\\');
+    }
+
+    /**
+     * Get the key that tells whether two doc types are the same. Only a type's name can be in any case, so a literal, a
+     * constant or an array shape's key is compared as written. A leading `\` is kept, as `Foo` may be another class.
+     *
+     * @param TypeNode $type The type.
+     * @return string The key.
+     */
+    public static function identityKey(TypeNode $type): string
+    {
+        return $type instanceof IdentifierTypeNode
+            ? strtolower($type->name)
+            : PhpDocParserHelper::getPrinter()->print($type);
     }
 
     /**

@@ -11,6 +11,7 @@ use Jumbo\Helpers\DocTypeHelper;
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\PropertyHookHelper;
+use Jumbo\Helpers\SplitDocTypeHelper;
 use Jumbo\Helpers\TypeSetHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
@@ -89,10 +90,11 @@ use SlevomatCodingStandard\Helpers\PhpDocParserHelper;
  * the one meant. PHP rejects both in a native type, so only doc types are checked for them.
  *
  * Doc comment types, in `@param`, `@return`, `@var`, and the rest, follow the same rules as native ones, except the
- * lines of a split type, which aren't checked. With joinSplitTypes, one that fits on its tag's line is joined, as
- * ShouldBeSingleLine. Otherwise its other codes are reported, but not fixed. That covers any doc type in a `@param`,
- * `@return`, `@var`, `@property`, or `@throws` tag split after a `|`, `&`, or `,`, or inside brackets, as in
- * `array<int,` then `string>`, which is found from the tag's text, as the doc parser can't read a split after `|`.
+ * indent of a split type's lines, which PER doesn't set there. With joinSplitTypes, one that fits on its tag's line is
+ * joined, as ShouldBeSingleLine, unless it has a `//` comment in it. Otherwise its other codes are reported, but not
+ * fixed. That covers any doc type in a `@param`, `@return`, `@var`, `@property`, or `@throws` tag split after a `|`,
+ * `&`, or `,`, or inside brackets, as in `array<int,` then `string>`, which is found from the tag's text, as the doc
+ * parser can't read a split after `|`.
  *
  * A type split across lines, or with a comment in it, is reported but not fixed.
  */
@@ -113,6 +115,17 @@ class CompoundTypeSniff implements Sniff
     public const string CODE_DUPLICATE_TYPE = 'DuplicateType';
     public const string CODE_REDUNDANT_TYPE = 'RedundantType';
     public const string CODE_SHOULD_BE_SINGLE_LINE = 'ShouldBeSingleLine';
+
+    /**
+     * The messages used for both a native type and a doc type.
+     */
+    private const string LINE_END_ERROR
+        = 'A compound type split across lines must have the "%s" at the start of the line, not the end';
+    private const string REDUNDANT_ERROR = 'The type "%s" is redundant in "%s", as "%s" covers it';
+    private const string SPLIT_INTERSECTION_ERROR = 'All intersections in a union segment must be on the same line';
+    private const string ONE_TYPE_ERROR = 'A compound type split across lines must have a single type on each line';
+    private const string ONE_SEGMENT_ERROR
+        = 'A compound type split across lines must have a single union segment on each line';
 
     /**
      * The number of spaces in one indent.
@@ -170,6 +183,27 @@ class CompoundTypeSniff implements Sniff
      * @var array<int, true>
      */
     private array $joined = [];
+
+    /**
+     * The doc types in a DNF type's parentheses, by the object ID of the type as parsed.
+     *
+     * @var array<int, true>
+     */
+    private array $groups = [];
+
+    /**
+     * Where each doc type being fixed now starts in the doc comment's tokens. One around it is fixed on the next pass.
+     *
+     * @var list<int>
+     */
+    private array $rewritten = [];
+
+    /**
+     * The tokens of the doc comment being checked, as parsed.
+     *
+     * @var list<array{string, int, int}>
+     */
+    private array $docTokens = [];
 
     /**
      * The column of the doc comment being checked, where its first line starts.
@@ -285,9 +319,7 @@ class CompoundTypeSniff implements Sniff
             return;
         }
 
-        $error = $grouped === []
-            ? 'A compound type split across lines must have a single type on each line'
-            : 'A compound type split across lines must have a single union segment on each line';
+        $error = $grouped === [] ? self::ONE_TYPE_ERROR : self::ONE_SEGMENT_ERROR;
         // Each line is level with the type's first line when the type starts that line, as in a parameter list. When
         // other code comes first, as in `public A` or `): A`, each line continues that one, so it's indented once more.
         $indent = LayoutHelper::lineIndent($phpcsFile, $typeStart);
@@ -295,6 +327,11 @@ class CompoundTypeSniff implements Sniff
             $indent += $this->indent;
         }
         foreach ($topLevel as $symbol) {
+            // One that ends its line is reported as OperatorAtEndOfLine.
+            if (self::endsLine($phpcsFile, $symbol)) {
+                continue;
+            }
+
             if (!LayoutHelper::startsLine($phpcsFile, $symbol)) {
                 self::reportMultipleTypesOnLine($phpcsFile, $symbol, $error, $indent);
             } elseif (($tokens[$symbol]['column'] - 1) !== $indent) {
@@ -545,7 +582,7 @@ class CompoundTypeSniff implements Sniff
      */
     private static function reportSplitIntersection(File $phpcsFile, int $symbol): void
     {
-        $error = 'All intersections in a union segment must be on the same line';
+        $error = self::SPLIT_INTERSECTION_ERROR;
         $prev = $phpcsFile->findPrevious(T_WHITESPACE, $symbol - 1, null, true);
         $prevContent = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $symbol - 1, null, true);
         if ($prev === false || $prev !== $prevContent) {
@@ -594,11 +631,10 @@ class CompoundTypeSniff implements Sniff
         // An indent before the symbol, at the start of its line, isn't a space before it.
         $hasSpaceBefore
             = $before['code'] === T_WHITESPACE && $tokens[$stackPtr - 2]['line'] === $tokens[$stackPtr]['line'];
-        $isLineEnd = $after['code'] === T_WHITESPACE && str_contains($after['content'], $phpcsFile->eolChar);
-        $hasSpaceAfter = $after['code'] === T_WHITESPACE && !$isLineEnd;
+        $hasSpaceAfter = $after['code'] === T_WHITESPACE;
         $data = [$tokens[$stackPtr]['content']];
 
-        if ($isLineEnd) {
+        if (self::endsLine($phpcsFile, $stackPtr)) {
             self::reportLineEnd($phpcsFile, $stackPtr, $hasSpaceBefore);
             return;
         }
@@ -627,6 +663,21 @@ class CompoundTypeSniff implements Sniff
         }
 
         $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
+     * Check whether a symbol is the last thing on its line, apart from a comment.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $symbol The position of the symbol.
+     * @return bool True if it is.
+     */
+    private static function endsLine(File $phpcsFile, int $symbol): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $symbol + 1, null, true);
+
+        return $next !== false && $tokens[$next]['line'] > $tokens[$symbol]['line'];
     }
 
     /**
@@ -669,7 +720,8 @@ class CompoundTypeSniff implements Sniff
     }
 
     /**
-     * Report a symbol at the end of a line, and fix it by moving it to the start of the next line.
+     * Report a symbol at the end of a line, and fix it by moving it to the start of the next line, unless a comment is
+     * in the way.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the symbol.
@@ -678,8 +730,11 @@ class CompoundTypeSniff implements Sniff
     private static function reportLineEnd(File $phpcsFile, int $stackPtr, bool $hasSpaceBefore): void
     {
         $tokens = $phpcsFile->getTokens();
-        $fix = $phpcsFile->addFixableError(
-            'A compound type split across lines must have the "%s" at the start of the line, not the end',
+        $next = (int) $phpcsFile->findNext(T_WHITESPACE, $stackPtr + 1, null, true);
+        $fix = FixerHelper::addFixableErrorIf(
+            $phpcsFile,
+            !isset(Tokens::COMMENT_TOKENS[$tokens[$next]['code']]),
+            self::LINE_END_ERROR,
             $stackPtr,
             self::CODE_OPERATOR_AT_END_OF_LINE,
             [$tokens[$stackPtr]['content']],
@@ -689,10 +744,6 @@ class CompoundTypeSniff implements Sniff
         }
 
         // The symbol moves to just before the first type on the next line, after its indent.
-        $next = $phpcsFile->findNext(T_WHITESPACE, $stackPtr + 1, null, true);
-        if ($next === false) {
-            return;
-        }
 
         $phpcsFile->fixer->beginChangeset();
         if ($hasSpaceBefore) {
@@ -830,7 +881,7 @@ class CompoundTypeSniff implements Sniff
     private function processDocComment(File $phpcsFile, int $opener): void
     {
         // A doc type split where the doc parser can't read it is joined first, and the rest checked on the next pass.
-        if ($this->joinSplitTypes && $this->joinBrokenDocTypes($phpcsFile, $opener)) {
+        if ($this->checkBrokenDocTypes($phpcsFile, $opener)) {
             return;
         }
 
@@ -839,10 +890,12 @@ class CompoundTypeSniff implements Sniff
             return;
         }
 
-        $docTokens = $parsed->getTokens()->getTokens();
+        $this->docTokens = $parsed->getTokens()->getTokens();
         $this->unfixable = [];
         $this->spaced = [];
         $this->joined = [];
+        $this->groups = [];
+        $this->rewritten = [];
         $this->docColumn = (int) $phpcsFile->getTokens()[$opener]['column'];
         $fix = false;
         foreach (DocTypeHelper::findAnnotations($phpcsFile, $opener) as $annotation) {
@@ -853,10 +906,12 @@ class CompoundTypeSniff implements Sniff
             foreach ([UnionTypeNode::class, IntersectionTypeNode::class] as $class) {
                 foreach (AnnotationHelper::getAnnotationNodesByType($annotation->getNode(), $class) as $node) {
                     if ($node instanceof UnionTypeNode || $node instanceof IntersectionTypeNode) {
-                        $fix = $this->checkDocType($phpcsFile, $annotation, $node, $docTokens) || $fix;
+                        $fix = $this->checkDocType($phpcsFile, $annotation, $node) || $fix;
                     }
                 }
             }
+
+            $this->checkNullableMixed($phpcsFile, $annotation);
         }
 
         if (!$fix) {
@@ -870,31 +925,62 @@ class CompoundTypeSniff implements Sniff
     }
 
     /**
-     * Check a union or intersection in a doc comment: the space around its symbols, where `null` goes, `?T`, the order,
-     * and repeated and redundant types.
+     * Report a doc type of `?mixed`, as `mixed` covers `null`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param Annotation<PhpDocTagValueNode> $annotation The tag to check.
+     */
+    private function checkNullableMixed(File $phpcsFile, Annotation $annotation): void
+    {
+        foreach (AnnotationHelper::getAnnotationNodesByType($annotation->getNode(), NullableTypeNode::class) as $node) {
+            $type = $node->type;
+            if (
+                $this->checkRedundantTypes && $type instanceof IdentifierTypeNode && strtolower($type->name) === 'mixed'
+            ) {
+                $data = ['null', "?{$type->name}", $type->name];
+                $phpcsFile->addError(
+                    self::REDUNDANT_ERROR,
+                    $annotation->getStartPointer(),
+                    self::CODE_REDUNDANT_TYPE,
+                    $data,
+                );
+            }
+        }
+    }
+
+    /**
+     * Check a union or intersection in a doc comment: its lines, the space around its symbols, where `null` goes, `?T`,
+     * the order, and repeated and redundant types.
      *
      * @param File $phpcsFile The file being scanned.
      * @param Annotation<PhpDocTagValueNode> $annotation The tag it's in.
      * @param IntersectionTypeNode|UnionTypeNode $node The type.
-     * @param list<array{string, int, int}> $docTokens The doc comment's tokens, as parsed.
      * @return bool True if any report is to be fixed now.
      */
-    private function checkDocType(File $phpcsFile, Annotation $annotation, TypeNode $node, array $docTokens): bool
+    private function checkDocType(File $phpcsFile, Annotation $annotation, TypeNode $node): bool
     {
         $ptr = $annotation->getStartPointer();
-        $printer = PhpDocParserHelper::getPrinter();
-        $whole = $printer->print($node);
-        [$isSplit, $isSpaced] = self::findDocSpacing($node, $docTokens);
-        $fix = $isSplit && $this->joinDocType($phpcsFile, $ptr, $node, $docTokens);
+        $texts = array_map(fn(TypeNode $type): string => $this->docTypeSource($type, true), array_values($node->types));
+        $symbol = $node instanceof UnionTypeNode ? '|' : '&';
+        $whole = implode($symbol, $texts);
+        foreach ($node->types as $type) {
+            if ($node instanceof UnionTypeNode && $type instanceof IntersectionTypeNode) {
+                $this->groups[spl_object_id($type)] = true;
+            }
+        }
+
+        [$isSplit, $isSpaced] = $this->findDocSpacing($node);
+        $fix = $isSplit && $this->joinDocType($phpcsFile, $ptr, $node);
         $fixable = !$isSplit || isset($this->joined[spl_object_id($node)]);
         if (!$fixable) {
             $this->unfixable[spl_object_id($node)] = true;
+            $this->checkDocLines($phpcsFile, $ptr, $node);
         }
 
         if ($isSpaced) {
             $this->spaced[spl_object_id($node)] = true;
             $error = 'Expected no space around the | and & in a compound type; found "%s"';
-            $data = [self::docTypeSource($node, $docTokens)];
+            $data = [$this->docTypeSource($node)];
             $fix = FixerHelper::addFixableErrorIf(
                 $phpcsFile,
                 $fixable,
@@ -905,7 +991,6 @@ class CompoundTypeSniff implements Sniff
             );
         }
 
-        $texts = array_values(array_map(static fn(TypeNode $type): string => $printer->print($type), $node->types));
         $nullIndex = $node instanceof UnionTypeNode ? self::findDocNull($node->types) : null;
         if ($nullIndex !== null && count($node->types) > 1 && !$this->isNullPlaced($nullIndex, count($node->types))) {
             $error = 'null must be the %s type in a union; found "%s"';
@@ -915,24 +1000,37 @@ class CompoundTypeSniff implements Sniff
         }
 
         $other = $nullIndex === null || count($node->types) !== 2 ? null : $node->types[1 - $nullIndex];
-        if ($this->checkShortNullable && $other instanceof IdentifierTypeNode) {
+        if ($this->checkShortNullable && self::canBeShort($other)) {
             $warning = 'A union of one type and null should be written as ?T; found "%s", use "?%s"';
-            $data = [$whole, $printer->print($other)];
+            $data = [$whole, (string) $other];
             $fix = ($fixable
                 ? $phpcsFile->addFixableWarning($warning, $ptr, self::CODE_SHORT_NULLABLE, $data)
                 : $phpcsFile->addWarning($warning, $ptr, self::CODE_SHORT_NULLABLE, $data))
                 || $fix;
         }
 
-        $others = array_values(array_filter($texts, static fn(string $text): bool => strtolower($text) !== 'null'));
-        $sorted = TypeSetHelper::sort($others, static fn(string $text): string => $text);
+        $others = $node->types;
+        $null = null;
+        if ($nullIndex !== null) {
+            [$null] = array_splice($others, $nullIndex, 1);
+        }
+
+        $others = array_values($others);
+        $sorted = TypeSetHelper::sort($others, self::docSortText(...));
         if ($this->sortTypes && $sorted !== $others) {
-            $error = 'The types in a compound type must be in alphabetical order; found "%s"';
-            $fix = FixerHelper::addFixableErrorIf($phpcsFile, $fixable, $error, $ptr, self::CODE_NOT_SORTED, [$whole])
+            $error = 'The types in a compound type must be in alphabetical order; found "%s", expected "%s"';
+            $expected = array_map(
+                fn(TypeNode $type): string => $type instanceof IntersectionTypeNode
+                    ? '(' . self::docSortText($type) . ')'
+                    : $this->docTypeSource($type, true),
+                $this->placeNull($sorted, $null, $nullIndex),
+            );
+            $data = [$whole, implode($symbol, $expected)];
+            $fix = FixerHelper::addFixableErrorIf($phpcsFile, $fixable, $error, $ptr, self::CODE_NOT_SORTED, $data)
                 || $fix;
         }
 
-        return $this->checkRedundantDocTypes($phpcsFile, $ptr, $node, $texts, $fixable) || $fix;
+        return $this->checkRedundantDocTypes($phpcsFile, $ptr, $node, $fixable) || $fix;
     }
 
     /**
@@ -941,26 +1039,22 @@ class CompoundTypeSniff implements Sniff
      * @param File $phpcsFile The file being scanned.
      * @param int $ptr The position to report at.
      * @param IntersectionTypeNode|UnionTypeNode $node The type.
-     * @param list<string> $texts Each member's code.
      * @param bool $fixable Whether the type can be fixed.
      * @return bool True if any report is to be fixed now.
      */
-    private function checkRedundantDocTypes(
-        File $phpcsFile,
-        int $ptr,
-        TypeNode $node,
-        array $texts,
-        bool $fixable,
-    ): bool {
+    private function checkRedundantDocTypes(File $phpcsFile, int $ptr, TypeNode $node, bool $fixable): bool
+    {
         if (!$this->checkRedundantTypes) {
             return false;
         }
 
-        $whole = PhpDocParserHelper::getPrinter()->print($node);
+        $members = array_values($node->types);
+        $texts = array_map(fn(TypeNode $type): string => $this->docTypeSource($type, true), $members);
+        $whole = implode($node instanceof UnionTypeNode ? '|' : '&', $texts);
         $fix = false;
         $seen = [];
-        foreach (array_values($node->types) as $index => $type) {
-            $key = TypeSetHelper::sortKey($texts[$index]);
+        foreach ($members as $index => $type) {
+            $key = TypeSetHelper::identityKey($type);
             if (isset($seen[$key])) {
                 $error = 'The type "%s" is repeated in "%s"';
                 $data = [$texts[$index], $whole];
@@ -976,15 +1070,10 @@ class CompoundTypeSniff implements Sniff
             }
 
             $seen[$key] = true;
-            $members = array_values($node->types);
             $covering = $node instanceof UnionTypeNode ? TypeSetHelper::findCovering($type, $members) : null;
-            if (
-                $covering !== null
-                && TypeSetHelper::sortKey($texts[$index]) !== TypeSetHelper::sortKey((string) $covering)
-            ) {
-                $error = 'The type "%s" is redundant in "%s", as "%s" covers it';
-                $data = [$texts[$index], $whole, PhpDocParserHelper::getPrinter()->print($covering)];
-                $phpcsFile->addError($error, $ptr, self::CODE_REDUNDANT_TYPE, $data);
+            if ($covering !== null && $key !== TypeSetHelper::identityKey($covering)) {
+                $data = [$texts[$index], $whole, (string) $covering];
+                $phpcsFile->addError(self::REDUNDANT_ERROR, $ptr, self::CODE_REDUNDANT_TYPE, $data);
             }
         }
 
@@ -992,17 +1081,16 @@ class CompoundTypeSniff implements Sniff
     }
 
     /**
-     * With joinSplitTypes, join each doc type split across lines where its first line can't end: after a `|`, `&` or
-     * `,`, or inside brackets, as in `@param array<int,` then `string> $map`. The doc parser can't read a split after
-     * `|` or `&` at all, and a generic or array shape split after a comma isn't a compound type, so the type is found
-     * from the tag's text: its lines up to where its brackets close. It's joined, with a space after each comma, when
-     * the tag's line then fits within maxLineLength.
+     * Check each doc type split across lines where its first line can't end: after a `|`, `&` or `,`, or inside
+     * brackets, as in `@param array<int,` then `string> $map`. The doc parser can't read a split after `|` or `&` at
+     * all, and a generic or array shape split after a comma isn't a compound type, so the type is found from the tag's
+     * text: its lines up to where its brackets close.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the doc comment's opener.
      * @return bool True if any is being fixed now.
      */
-    private function joinBrokenDocTypes(File $phpcsFile, int $opener): bool
+    private function checkBrokenDocTypes(File $phpcsFile, int $opener): bool
     {
         $tokens = $phpcsFile->getTokens();
         $fix = false;
@@ -1018,104 +1106,98 @@ class CompoundTypeSniff implements Sniff
                 continue;
             }
 
-            $lines = self::readSplitType($phpcsFile, $string);
-            if ($lines === null) {
-                continue;
+            $lines = SplitDocTypeHelper::findLines($phpcsFile, $string);
+            if ($lines !== null) {
+                $fix = $this->checkBrokenDocType($phpcsFile, $tag, [$string, ...$lines]) || $fix;
             }
-
-            $joined = (string) $tokens[$string]['content'];
-            $last = $string;
-            foreach ($lines as $line) {
-                $text = trim((string) $tokens[$line]['content']);
-                $isTight = preg_match('/[|&<({\[]$/', $joined) === 1 || preg_match('/^[|&>)}\]]/', $text) === 1;
-                $joined = rtrim($joined) . ($isTight ? '' : ' ') . $text;
-                $last = $line;
-            }
-
-            $length
-                = $tokens[$tag]['column'] - 1 + mb_strlen((string) $tokens[$tag]['content']) + 1 + mb_strlen($joined);
-            if ($length > $this->maxLineLength) {
-                continue;
-            }
-
-            $this->brokenTags[$tag] = true;
-            $error = 'A doc type split across lines fits within %s characters, so it must be written on one line';
-            if (!$phpcsFile->addFixableError($error, $tag, self::CODE_SHOULD_BE_SINGLE_LINE, [$this->maxLineLength])) {
-                continue;
-            }
-
-            $fix = true;
-            $phpcsFile->fixer->beginChangeset();
-            $phpcsFile->fixer->replaceToken($string, $joined);
-            for ($i = $string + 1; $i <= $last; $i++) {
-                $phpcsFile->fixer->replaceToken($i, '');
-            }
-
-            $phpcsFile->fixer->endChangeset();
         }
 
         return $fix;
     }
 
     /**
-     * Find the lines a doc type goes on to, when its tag's line ends inside it: after a `|`, `&` or `,`, or with a
-     * bracket open.
+     * Check a doc type found from its tag's text. With joinSplitTypes, it's joined when the tag's line then fits within
+     * maxLineLength, unless it has a comment in it. Otherwise, each of its lines must not end with a `|` or `&`.
      *
      * @param File $phpcsFile The file being scanned.
-     * @param int $string The position of the tag's value on its line.
-     * @return ?list<int> The positions of the values of the lines it goes on to, or null if it isn't split there.
+     * @param int $tag The position of the tag.
+     * @param non-empty-list<int> $lines The positions of the text of each of its lines.
+     * @return bool True if it's being fixed now.
      */
-    private static function readSplitType(File $phpcsFile, int $string): ?array
+    private function checkBrokenDocType(File $phpcsFile, int $tag, array $lines): bool
     {
         $tokens = $phpcsFile->getTokens();
-        [$depth, $isOpen] = self::scanType((string) $tokens[$string]['content'], 0);
-        if (!$isOpen) {
-            return null;
-        }
-
-        $lines = [];
-        $closer = $tokens[$string]['comment_closer'] ?? null;
-        for ($i = $string + 1; isset($tokens[$i]) && $isOpen; $i++) {
-            $code = $tokens[$i]['code'];
-            if ($code === T_DOC_COMMENT_CLOSE_TAG || $code === T_DOC_COMMENT_TAG || $i === $closer) {
-                return null;
+        $texts = array_map(static fn(int $line): string => (string) $tokens[$line]['content'], $lines);
+        $joined = SplitDocTypeHelper::join($texts);
+        $innerLines = array_slice($texts, 0, -1);
+        $length = $tokens[$tag]['column'] - 1 + mb_strlen((string) $tokens[$tag]['content']) + 1 + mb_strlen($joined);
+        if (
+            !$this->joinSplitTypes || $length > $this->maxLineLength
+            || array_any($innerLines, SplitDocTypeHelper::hasComment(...))
+        ) {
+            $symbols = array_filter(array_map(SplitDocTypeHelper::findLastSymbol(...), $innerLines));
+            if ($symbols !== []) {
+                $data = [$symbols[array_key_first($symbols)]];
+                $phpcsFile->addError(self::LINE_END_ERROR, $tag, self::CODE_OPERATOR_AT_END_OF_LINE, $data);
             }
 
-            if ($code !== T_DOC_COMMENT_STRING) {
-                continue;
-            }
-
-            $lines[] = $i;
-            [$depth, $isOpen] = self::scanType((string) $tokens[$i]['content'], $depth);
+            return false;
         }
 
-        return ($lines === [] || $isOpen) ? null : $lines;
+        $this->brokenTags[$tag] = true;
+        $error = 'A doc type split across lines fits within %s characters, so it must be written on one line';
+        if (!$phpcsFile->addFixableError($error, $tag, self::CODE_SHOULD_BE_SINGLE_LINE, [$this->maxLineLength])) {
+            return false;
+        }
+
+        $phpcsFile->fixer->beginChangeset();
+        $phpcsFile->fixer->replaceToken($lines[0], $joined);
+        $last = $lines[count($lines) - 1];
+        for ($i = $lines[0] + 1; $i <= $last; $i++) {
+            $phpcsFile->fixer->replaceToken($i, '');
+        }
+
+        $phpcsFile->fixer->endChangeset();
+
+        return true;
     }
 
     /**
-     * Scan the text of a doc type's line, to find whether the type goes on past its end.
+     * Check the lines of a split doc type, as checkLines() does for a native one: one type, or one union segment, on
+     * each, and a DNF type's group all on one. Its indent isn't checked, as PER sets none there, and nor is a symbol at
+     * the end of a line, which checkBrokenDocType() reports. None is fixed.
      *
-     * @param string $text The line's text.
-     * @param int $depth How many brackets are open at its start.
-     * @return array{int, bool} How many brackets are open at its end, and whether the type goes on: a bracket open, or
-     *     a `|`, `&` or `,` last.
+     * @param File $phpcsFile The file being scanned.
+     * @param int $ptr The position to report at.
+     * @param IntersectionTypeNode|UnionTypeNode $node The type.
      */
-    private static function scanType(string $text, int $depth): array
+    private function checkDocLines(File $phpcsFile, int $ptr, TypeNode $node): void
     {
-        $length = strlen($text);
-        for ($i = 0; $i < $length; $i++) {
-            $char = $text[$i];
-            if (str_contains('<({[', $char)) {
-                $depth++;
-            } elseif (str_contains('>)}]', $char) && ($char !== '>' || ($text[$i - 1] ?? '') !== '-')) {
-                $depth--;
-            } elseif ($depth === 0 && ctype_space($char)) {
-                // The type ends at a space outside brackets, unless the line ends there after an operator.
-                return [0, rtrim(substr($text, $i)) === '' && preg_match('/[|&,]$/', rtrim($text)) === 1];
-            }
+        $startsLine = false;
+        $isOnLine = false;
+        foreach ($this->findDocGaps($node) as $gap) {
+            $types = array_column($gap, Lexer::TYPE_OFFSET);
+            $symbol = array_find_key(
+                $types,
+                static fn(int $type): bool => $type === Lexer::TOKEN_UNION || $type === Lexer::TOKEN_INTERSECTION,
+            );
+            $break = array_search(Lexer::TOKEN_PHPDOC_EOL, $types, true);
+            $startsLine = $startsLine || ($break !== false && $break < $symbol);
+            $isOnLine = $isOnLine || $break === false;
         }
 
-        return [$depth, $depth > 0 || preg_match('/[|&,]$/', rtrim($text)) === 1];
+        if (!$startsLine) {
+            return;
+        }
+
+        if (isset($this->groups[spl_object_id($node)])) {
+            $phpcsFile->addError(self::SPLIT_INTERSECTION_ERROR, $ptr, self::CODE_SPLIT_INTERSECTION);
+        } elseif ($isOnLine) {
+            $hasGroup
+                = array_any($node->types, static fn(TypeNode $type): bool => $type instanceof IntersectionTypeNode);
+            $error = $hasGroup ? self::ONE_SEGMENT_ERROR : self::ONE_TYPE_ERROR;
+            $phpcsFile->addError($error, $ptr, self::CODE_MULTIPLE_TYPES_ON_LINE);
+        }
     }
 
     /**
@@ -1125,14 +1207,19 @@ class CompoundTypeSniff implements Sniff
      * @param File $phpcsFile The file being scanned.
      * @param int $ptr The position to report at.
      * @param IntersectionTypeNode|UnionTypeNode $node The type.
-     * @param list<array{string, int, int}> $docTokens The doc comment's tokens, as parsed.
      * @return bool True if it's to be fixed now.
      */
-    private function joinDocType(File $phpcsFile, int $ptr, TypeNode $node, array $docTokens): bool
+    private function joinDocType(File $phpcsFile, int $ptr, TypeNode $node): bool
     {
+        $docTokens = $this->docTokens;
         $start = $node->getAttribute(Attribute::START_INDEX);
         $end = $node->getAttribute(Attribute::END_INDEX);
         if (!$this->joinSplitTypes || !is_int($start) || !is_int($end) || isset($this->brokenTags[$ptr])) {
+            return false;
+        }
+
+        // A comment would hide what's joined after it.
+        if (in_array(Lexer::TOKEN_COMMENT, array_column(array_slice($docTokens, $start, $end - $start), 1), true)) {
             return false;
         }
 
@@ -1156,7 +1243,7 @@ class CompoundTypeSniff implements Sniff
             $after .= $docTokens[$i][Lexer::VALUE_OFFSET];
         }
 
-        $joined = PhpDocParserHelper::getPrinter()->print($node);
+        $joined = $this->docTypeSource($node, true);
         if ($indent + mb_strlen("{$before}{$joined}" . rtrim($after)) > $this->maxLineLength) {
             return false;
         }
@@ -1175,52 +1262,100 @@ class CompoundTypeSniff implements Sniff
      * Find whether a doc type's members are split over lines, or have a space around a symbol between them.
      *
      * @param IntersectionTypeNode|UnionTypeNode $node The type.
-     * @param list<array{string, int, int}> $docTokens The doc comment's tokens, as parsed.
      * @return array{bool, bool} Whether it's split, and whether it has a space around a symbol on a line.
      */
-    private static function findDocSpacing(TypeNode $node, array $docTokens): array
+    private function findDocSpacing(TypeNode $node): array
     {
-        $isSplit = false;
-        $isSpaced = false;
-        $count = count($node->types);
-        for ($index = 0; ($index + 1) < $count; $index++) {
-            $from = $node->types[$index]->getAttribute(Attribute::END_INDEX);
-            $to = $node->types[$index + 1]->getAttribute(Attribute::START_INDEX);
-            if (!is_int($from) || !is_int($to)) {
-                continue;
-            }
+        $types = array_column(array_merge(...$this->findDocGaps($node)), Lexer::TYPE_OFFSET);
+        $isSplit = in_array(Lexer::TOKEN_PHPDOC_EOL, $types, true);
 
-            for ($i = $from + 1; $i < $to; $i++) {
-                $type = $docTokens[$i][Lexer::TYPE_OFFSET] ?? null;
-                $isSplit = $isSplit || $type === Lexer::TOKEN_PHPDOC_EOL;
-                $isSpaced = $isSpaced || $type === Lexer::TOKEN_HORIZONTAL_WS;
+        return [$isSplit, !$isSplit && in_array(Lexer::TOKEN_HORIZONTAL_WS, $types, true)];
+    }
+
+    /**
+     * Get the tokens between each two members of a doc type: the symbol, and any space, line break or comment.
+     *
+     * @param IntersectionTypeNode|UnionTypeNode $node The type.
+     * @return list<list<array{string, int, int}>> The tokens of each gap.
+     */
+    private function findDocGaps(TypeNode $node): array
+    {
+        $gaps = [];
+        $types = array_values($node->types);
+        foreach (array_slice($types, 1) as $index => $type) {
+            $from = $types[$index]->getAttribute(Attribute::END_INDEX);
+            $to = $type->getAttribute(Attribute::START_INDEX);
+            if (is_int($from) && is_int($to)) {
+                $gaps[] = array_slice($this->docTokens, $from + 1, $to - $from - 1);
             }
         }
 
-        return [$isSplit, $isSpaced && !$isSplit];
+        return $gaps;
     }
 
     /**
      * Get a doc type's code as it's written.
      *
-     * @param TypeNode $node The type.
-     * @param list<array{string, int, int}> $docTokens The doc comment's tokens, as parsed.
+     * @param TypeNode $node The type, as parsed.
+     * @param bool $join Whether to join its lines.
      * @return string The code.
      */
-    private static function docTypeSource(TypeNode $node, array $docTokens): string
+    private function docTypeSource(TypeNode $node, bool $join = false): string
     {
         $start = $node->getAttribute(Attribute::START_INDEX);
         $end = $node->getAttribute(Attribute::END_INDEX);
-        if (!is_int($start) || !is_int($end)) {
-            return PhpDocParserHelper::getPrinter()->print($node);
+
+        return is_int($start) && is_int($end)
+            ? $this->docSource($start, $end, $join)
+            : PhpDocParserHelper::getPrinter()->print($node);
+    }
+
+    /**
+     * Get the code of a range of the doc comment's tokens.
+     *
+     * @param int $start The index of the first token.
+     * @param int $end The index of the last token.
+     * @param bool $join Whether to join its lines.
+     * @return string The code.
+     */
+    private function docSource(int $start, int $end, bool $join): string
+    {
+        $lines = [''];
+        foreach (array_slice($this->docTokens, $start, $end - $start + 1) as $token) {
+            if ($token[Lexer::TYPE_OFFSET] === Lexer::TOKEN_PHPDOC_EOL) {
+                $lines[] = '';
+            } else {
+                $lines[count($lines) - 1] .= $token[Lexer::VALUE_OFFSET];
+            }
         }
 
-        $code = '';
-        for ($i = $start; $i <= $end; $i++) {
-            $code .= $docTokens[$i][Lexer::VALUE_OFFSET] ?? '';
-        }
+        // The doc printer adds the `*` at the start of each line.
+        return $join ? SplitDocTypeHelper::join($lines) : implode("\n", $lines);
+    }
 
-        return $code;
+    /**
+     * Get the code a member of a doc type is sorted by: a group's, with its own types sorted, as a native one's is.
+     *
+     * @param TypeNode $type The member.
+     * @return string The code.
+     */
+    private static function docSortText(TypeNode $type): string
+    {
+        $text = PhpDocParserHelper::getPrinter()->print($type);
+
+        return $type instanceof IntersectionTypeNode ? self::sortIntersection($text) : $text;
+    }
+
+    /**
+     * Check whether a doc type can be written `?T`: it's a single name, and not one PHP rejects there.
+     *
+     * @param ?TypeNode $type The type, or null if there's none.
+     * @return bool True if it can.
+     */
+    private static function canBeShort(?TypeNode $type): bool
+    {
+        return $type instanceof IdentifierTypeNode
+            && !in_array(strtolower($type->name), ['mixed', 'never', 'null', 'void'], true);
     }
 
     /**
@@ -1241,7 +1376,8 @@ class CompoundTypeSniff implements Sniff
     }
 
     /**
-     * Rewrite a doc comment's union or intersection as it should be, for the fix. Its members are already rewritten.
+     * Rewrite a doc comment's union or intersection as it should be, for the fix. Each member's code is kept as it's
+     * written, with any parentheses, so one with a type in it that's being fixed now is left for the next pass.
      *
      * @param TypeNode $node A copy of the type, whose Attribute::ORIGINAL_NODE is the type as parsed.
      * @return ?TypeNode The new type, or null to keep it.
@@ -1249,19 +1385,57 @@ class CompoundTypeSniff implements Sniff
     private function canonicalDocType(TypeNode $node): ?TypeNode
     {
         $original = $node->getAttribute(Attribute::ORIGINAL_NODE);
-        $id = is_object($original) ? spl_object_id($original) : null;
+        if (!($original instanceof UnionTypeNode || $original instanceof IntersectionTypeNode)) {
+            return null;
+        }
+
+        $id = spl_object_id($original);
+        $start = $original->getAttribute(Attribute::START_INDEX);
+        $end = $original->getAttribute(Attribute::END_INDEX);
+        $types = array_values($original->types);
+        $from = $types[0]->getAttribute(Attribute::START_INDEX);
+        $to = $types[count($types) - 1]->getAttribute(Attribute::END_INDEX);
         if (
-            !($node instanceof UnionTypeNode || $node instanceof IntersectionTypeNode) || isset($this->unfixable[$id])
+            isset($this->unfixable[$id]) || !is_int($start) || !is_int($end) || !is_int($from) || !is_int($to)
+            || array_any($this->rewritten, static fn(int $index): bool => $index >= $start && $index <= $end)
         ) {
             return null;
         }
 
-        $printer = PhpDocParserHelper::getPrinter();
+        $result = $this->canonicalMembers($original);
+        $isJoined = isset($this->joined[$id]);
+        $codes = array_map(fn(TypeNode $type): string => $this->docTypeSource($type, $isJoined), $result);
+        $code = implode($original instanceof UnionTypeNode ? '|' : '&', $codes);
+        $null = self::findDocNull($result);
+        $other = count($result) === 2 && $null !== null ? $result[1 - $null] : null;
+        if ($this->checkShortNullable && $original instanceof UnionTypeNode && self::canBeShort($other)) {
+            $code = "?{$other}";
+        } elseif ($result === $types && !isset($this->spaced[$id]) && !$isJoined) {
+            return null;
+        }
+
+        $this->rewritten[] = $start;
+
+        // The type's own parentheses, if it has any, are before its first member and after its last.
+        return new IdentifierTypeNode(
+            "{$this->docSource($start, $from - 1, $isJoined)}{$code}{$this->docSource($to + 1, $end, $isJoined)}",
+        );
+    }
+
+    /**
+     * Get the members of a doc comment's union or intersection as they should be: none repeated, sorted, and `null`
+     * placed.
+     *
+     * @param IntersectionTypeNode|UnionTypeNode $node The type.
+     * @return list<TypeNode> The members.
+     */
+    private function canonicalMembers(TypeNode $node): array
+    {
         $types = array_values($node->types);
         if ($this->checkRedundantTypes) {
             $unique = [];
             foreach ($types as $type) {
-                $unique[TypeSetHelper::sortKey($printer->print($type))] ??= $type;
+                $unique[TypeSetHelper::identityKey($type)] ??= $type;
             }
 
             $types = array_values($unique);
@@ -1271,23 +1445,9 @@ class CompoundTypeSniff implements Sniff
         $null = $nullIndex === null ? null : $types[$nullIndex];
         $others = array_values(array_filter($types, static fn(TypeNode $type): bool => $type !== $null));
         if ($this->sortTypes) {
-            $others = TypeSetHelper::sort($others, static fn(TypeNode $type): string => $printer->print($type));
+            $others = TypeSetHelper::sort($others, self::docSortText(...));
         }
 
-        $result = $this->placeNull($others, $null, $nullIndex);
-        if ($this->checkShortNullable && $null !== null && count($result) === 2) {
-            $other = $result[0] === $null ? $result[1] : $result[0];
-            if ($other instanceof IdentifierTypeNode) {
-                return new NullableTypeNode($other);
-            }
-        }
-
-        if ($result === array_values($node->types) && !isset($this->spaced[$id]) && !isset($this->joined[$id])) {
-            return null;
-        }
-
-        return count($result) === 1
-            ? $result[0]
-            : ($node instanceof UnionTypeNode ? new UnionTypeNode($result) : new IntersectionTypeNode($result));
+        return $this->placeNull($others, $null, $nullIndex);
     }
 }

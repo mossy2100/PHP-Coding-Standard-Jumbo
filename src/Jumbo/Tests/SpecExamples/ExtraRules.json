@@ -31,7 +31,6 @@
         "12 Jumbo.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
         "13 Jumbo.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
         "18 Jumbo.Commenting.RequireDocBlock.Missing",
-        "18 Jumbo.TypeHints.CompoundType.NotSorted",
         "23 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
         "23 Jumbo.Commenting.RequireDocBlock.Missing",
         "24 Jumbo.TypeHints.CompoundType.ShouldBeSingleLine",

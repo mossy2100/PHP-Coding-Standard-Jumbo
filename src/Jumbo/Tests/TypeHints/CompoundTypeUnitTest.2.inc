@@ -89,3 +89,11 @@ try {
 ) {
     report($e);
 }
+
+// A | that only a comment follows on its line can't be moved past it.
+function commentAfter(
+    int| // The ID.
+    string $id,
+    int|/* The ID. */
+    string $other,
+): void {}

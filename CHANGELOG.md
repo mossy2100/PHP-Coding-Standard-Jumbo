@@ -1277,6 +1277,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.TypeHints.CompoundType` fixes that changed or broke a doc type.** Types that differ only in case or namespace,
+  such as `'asc'|'ASC'`, aren't repeated. Joining a split type leaves one with a `//` comment in it alone, and drops a
+  comma before a closing bracket. The parentheses in `(callable(int): string)|null` are kept. `mixed|null` and
+  `void|null` aren't made `?mixed` and `?void`, and `?mixed` is reported as `RedundantType`.
+- **`Jumbo.TypeHints.CompoundType` checks the lines of a split doc type,** as it does a native one's: one type on each,
+  and no `|` at the end of one. A `|` at the end of a line is reported once, and not fixed when a comment follows it,
+  which phpcbf never finished. A DNF group is sorted the same way in code and in docs. A quoted bracket, as in
+  `'>'|'>='`, isn't read as one.
 - **`Jumbo.Commenting.PhpDocTags` fixes that never finished or changed the text.** `@return User The user.` is no longer
   reported where the native type is `User`, and a word that may be a class isn't given a type. Braces in pairs in an
   inline tag, as in `{@example {"a": 1}}`, are kept. An `@see` over two lines, straight after the description, isn't

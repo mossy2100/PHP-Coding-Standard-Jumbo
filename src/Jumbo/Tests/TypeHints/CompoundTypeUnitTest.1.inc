@@ -186,3 +186,10 @@ class SplitTypeIndent
         return 1;
     }
 }
+
+// A | at the end of a line isn't also two types on a line.
+function endsLineInSplit(
+    A|
+    B
+    |C $id,
+): void {}
