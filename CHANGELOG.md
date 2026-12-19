@@ -1271,6 +1271,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **An `@see` import that took over a class the code used.** `Jumbo.Commenting.PhpDocTags` shortened
+  `@see \Vendor\Log\Logger` by importing it, though the code used `new Logger()` for a class in its own namespace, which
+  then made a `Vendor\Log\Logger`. A short name the code or a doc type already uses is now a clash, reported without a
+  fix.
 - **A `use` statement with several names was deleted.** In a file with no namespace,
   `SlevomatCodingStandard.Namespaces.UseFromSameNamespace` read `use Vendor\Package\{Request, Response};` as an import
   of the global `Request`, and deleted it, comments and all. It's replaced by `Jumbo.Namespaces.UseFromSameNamespace`,

@@ -7,6 +7,7 @@ namespace Jumbo\Helpers;
 use PHP_CodeSniffer\Files\File;
 use PHPCSUtils\Utils\Namespaces;
 use PHPCSUtils\Utils\ObjectDeclarations;
+use SlevomatCodingStandard\Helpers\ReferencedNameHelper;
 use SlevomatCodingStandard\Helpers\UseStatementHelper;
 
 /**
@@ -58,7 +59,8 @@ class ImportHelper
         }
 
         $isSameNamespace = strcasecmp($nameNamespace, $namespace) === 0;
-        if ($isClash || (!$isSameNamespace && self::isDeclared($phpcsFile, $short))) {
+        $isTaken = !$isSameNamespace && (self::isDeclared($phpcsFile, $short) || self::isUsed($phpcsFile, $short));
+        if ($isClash || $isTaken) {
             return null;
         }
 
@@ -99,6 +101,36 @@ class ImportHelper
 
         $phpcsFile->fixer->addNewline($place);
         $phpcsFile->fixer->addContent($place, "use {$name};");
+    }
+
+    /**
+     * Check whether the file's code or doc types use a short class name with no import, so it's a class in the current
+     * namespace, which an import would take the name from: `new Logger()` is `App\Logger`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param string $short The name.
+     * @return bool True if they do.
+     */
+    private static function isUsed(File $phpcsFile, string $short): bool
+    {
+        $openTag = $phpcsFile->findNext(T_OPEN_TAG, 0);
+        $references = $openTag === false ? [] : ReferencedNameHelper::getAllReferencedNames($phpcsFile, $openTag);
+        foreach ($references as $reference) {
+            if ($reference->isClass() && strcasecmp($reference->getNameAsReferencedInFile(), $short) === 0) {
+                return true;
+            }
+        }
+
+        $docComment = $phpcsFile->findNext(T_DOC_COMMENT_OPEN_TAG, 0);
+        for (; $docComment !== false; $docComment = $phpcsFile->findNext(T_DOC_COMMENT_OPEN_TAG, $docComment + 1)) {
+            foreach (DocTypeHelper::findIdentifiers($phpcsFile, $docComment) as ['node' => $node]) {
+                if (strcasecmp($node->name, $short) === 0) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**

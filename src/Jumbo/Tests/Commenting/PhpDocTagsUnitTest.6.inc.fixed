@@ -96,3 +96,14 @@ function inline(): void {}
  * Code in backticks, as in `{@link ...}` and `{@see https://example.com}`, is not an inline tag.
  */
 function inBackticks(): void {}
+
+/**
+ * Logs a line.
+ *
+ * @see \Vendor\Log\Logger The code uses App\Pricing\Logger by its short name, so it can't be imported: not fixed.
+ */
+function writeLog(string $line): void
+{
+    $logger = new Logger();
+    $logger->write($line);
+}
