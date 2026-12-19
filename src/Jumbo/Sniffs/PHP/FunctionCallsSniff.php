@@ -1161,10 +1161,7 @@ class FunctionCallsSniff implements Sniff
         [$start, $end] = $range;
         $isFixable = $code !== null && !self::losesComment($phpcsFile, $start, $end, $kept);
         if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $stackPtr, $errorCode, $data)) {
-            $phpcsFile->fixer->beginChangeset();
-            FixerHelper::blankBetween($phpcsFile, $start, $end + 1);
-            $phpcsFile->fixer->replaceToken($start, (string) $code);
-            $phpcsFile->fixer->endChangeset();
+            FixerHelper::replaceRange($phpcsFile, $start, $end, (string) $code);
         }
     }
 

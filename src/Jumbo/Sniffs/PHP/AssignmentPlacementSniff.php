@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\PHP;
 
+use Jumbo\Helpers\FixerHelper;
+use Jumbo\Helpers\LayoutHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -48,7 +50,7 @@ use PHP_CodeSniffer\Util\Tokens;
  *     value: array{int, int},
  *     start: int,
  *     semicolon: int,
- *     indent: string,
+ *     indent: int,
  * }
  */
 class AssignmentPlacementSniff implements Sniff
@@ -298,20 +300,11 @@ class AssignmentPlacementSniff implements Sniff
             return;
         }
 
-        $tokens = $phpcsFile->getTokens();
-        $lineStart = $keyword;
-        while ($lineStart > 0 && $tokens[$lineStart - 1]['line'] === $tokens[$keyword]['line']) {
-            $lineStart--;
-        }
-
-        $indent = ($tokens[$lineStart]['code'] === T_WHITESPACE) ? $tokens[$lineStart]['content'] : '';
+        $indent = str_repeat(' ', LayoutHelper::lineIndent($phpcsFile, $keyword));
         $assignment = $phpcsFile->getTokensAsString($variable, $valueEnd - $variable + 1);
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->addContentBefore($keyword, "{$assignment};{$phpcsFile->eolChar}{$indent}");
-        for ($i = $variable + 1; $i <= $valueEnd; $i++) {
-            $phpcsFile->fixer->replaceToken($i, '');
-        }
-
+        FixerHelper::blankBetween($phpcsFile, $variable, $valueEnd + 1);
         $phpcsFile->fixer->endChangeset();
     }
 
@@ -333,13 +326,11 @@ class AssignmentPlacementSniff implements Sniff
         $afterVariable = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $variable + 1, null, true);
         $beforeVariable = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $variable - 1, null, true);
         $valueStart = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
-        $startsLine = $keyword === 0 || $tokens[$keyword - 1]['line'] !== $tokens[$keyword]['line']
-            || ($tokens[$keyword - 1]['code'] === T_WHITESPACE
-                && ($keyword < 2 || $tokens[$keyword - 2]['line'] !== $tokens[$keyword]['line']));
         if (
-            ($previous !== false && !isset(self::STATEMENT_STARTS[$tokens[$previous]['code']])) || !$startsLine
-            || $tokens[$variable]['content'] === '$this' || $afterVariable !== $stackPtr || $beforeVariable !== $keyword
-            || $valueStart === false || $tokens[$valueStart]['code'] === T_BITWISE_AND
+            ($previous !== false && !isset(self::STATEMENT_STARTS[$tokens[$previous]['code']]))
+            || !LayoutHelper::startsLine($phpcsFile, $keyword) || $tokens[$variable]['content'] === '$this'
+            || $afterVariable !== $stackPtr || $beforeVariable !== $keyword || $valueStart === false
+            || $tokens[$valueStart]['code'] === T_BITWISE_AND
         ) {
             return null;
         }
@@ -529,19 +520,11 @@ class AssignmentPlacementSniff implements Sniff
 
         // The statement the structure starts, back past `return` or `$variable =` for a `match`.
         $start = $phpcsFile->findStartOfStatement($stackPtr);
-        $lineStart = $start;
-        while ($lineStart > 0 && $tokens[$lineStart - 1]['line'] === $tokens[$start]['line']) {
-            $lineStart--;
-        }
-
-        $indent = ($tokens[$lineStart]['code'] === T_WHITESPACE) ? $tokens[$lineStart]['content'] : '';
+        $indent = str_repeat(' ', LayoutHelper::lineIndent($phpcsFile, $start));
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->addContentBefore($start, "{$statement};{$phpcsFile->eolChar}{$indent}");
         $phpcsFile->fixer->replaceToken($first, $tokens[$target]['content']);
-        for ($i = $first + 1; $i <= $last; $i++) {
-            $phpcsFile->fixer->replaceToken($i, '');
-        }
-
+        FixerHelper::blankBetween($phpcsFile, $first, $last + 1);
         $phpcsFile->fixer->endChangeset();
     }
 
@@ -669,16 +652,9 @@ class AssignmentPlacementSniff implements Sniff
         }
 
         // The statement starts its line, and nothing but the line break follows its semicolon.
-        $lineStart = $start;
-        while ($lineStart > 0 && $tokens[$lineStart - 1]['line'] === $tokens[$start]['line']) {
-            $lineStart--;
-        }
-
-        $isLineStart
-            = $lineStart === $start || ($tokens[$lineStart]['code'] === T_WHITESPACE && $lineStart + 1 === $start);
         $afterSemicolon = $phpcsFile->findNext(T_WHITESPACE, $semicolon + 1, null, true);
         if (
-            !$isLineStart
+            !LayoutHelper::startsLine($phpcsFile, $start)
             || ($afterSemicolon !== false && $tokens[$afterSemicolon]['line'] === $tokens[$semicolon]['line'])
         ) {
             return null;
@@ -689,7 +665,7 @@ class AssignmentPlacementSniff implements Sniff
             'value' => [$valueStart, $valueEnd],
             'start' => $start,
             'semicolon' => $semicolon,
-            'indent' => ($tokens[$lineStart]['code'] === T_WHITESPACE) ? $tokens[$lineStart]['content'] : '',
+            'indent' => LayoutHelper::lineIndent($phpcsFile, $start),
         ];
     }
 
@@ -714,14 +690,7 @@ class AssignmentPlacementSniff implements Sniff
                 = "{$names[$index]} = " . (($index === (count($names) - 1)) ? $value : $names[$index + 1]) . ';';
         }
 
-        $phpcsFile->fixer->beginChangeset();
-        $phpcsFile
-            ->fixer
-            ->replaceToken($chain['start'], implode("{$phpcsFile->eolChar}{$chain['indent']}", $statements));
-        for ($i = $chain['start'] + 1; $i <= $chain['semicolon']; $i++) {
-            $phpcsFile->fixer->replaceToken($i, '');
-        }
-
-        $phpcsFile->fixer->endChangeset();
+        $break = $phpcsFile->eolChar . str_repeat(' ', $chain['indent']);
+        FixerHelper::replaceRange($phpcsFile, $chain['start'], $chain['semicolon'], implode($break, $statements));
     }
 }

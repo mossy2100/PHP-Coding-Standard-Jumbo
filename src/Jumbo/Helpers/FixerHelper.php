@@ -184,6 +184,22 @@ class FixerHelper
     }
 
     /**
+     * Replace a range of tokens with the given content, in a changeset of its own.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $first The position of the first token.
+     * @param int $last The position of the last token.
+     * @param string $content The new content.
+     */
+    public static function replaceRange(File $phpcsFile, int $first, int $last, string $content): void
+    {
+        $phpcsFile->fixer->beginChangeset();
+        $phpcsFile->fixer->replaceToken($first, $content);
+        self::blankBetween($phpcsFile, $first, $last + 1);
+        $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
      * Break the line before a token, replacing the whitespace before it or adding some.
      *
      * @param File $phpcsFile The file being scanned.

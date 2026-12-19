@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\PHP;
 
 use IntlChar;
+use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\StringLiteralHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
@@ -206,17 +207,9 @@ class DisallowInvisibleCharactersSniff implements Sniff
             $fix = self::report($phpcsFile, $ptr, $character, $canFix) || $fix;
         }
 
-        if (!$fix || $rewritten === null) {
-            return;
+        if ($fix && $rewritten !== null) {
+            FixerHelper::replaceRange($phpcsFile, $start, $end, $rewritten[0]);
         }
-
-        $phpcsFile->fixer->beginChangeset();
-        $phpcsFile->fixer->replaceToken($start, $rewritten[0]);
-        for ($i = $start + 1; $i <= $end; $i++) {
-            $phpcsFile->fixer->replaceToken($i, '');
-        }
-
-        $phpcsFile->fixer->endChangeset();
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Strings;
 
+use Jumbo\Helpers\FixerHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -135,7 +136,7 @@ class InterpolatedVariablesSniff implements Sniff
                     [$variable],
                 );
                 if ($fix) {
-                    self::replace($phpcsFile, $first, $last, $variable);
+                    FixerHelper::replaceRange($phpcsFile, $first, $last, $variable);
                 }
 
                 return;
@@ -198,7 +199,7 @@ class InterpolatedVariablesSniff implements Sniff
         }
 
         $fixed = substr($code, strlen($prefix), strlen($code) - strlen($prefix) - strlen($suffix));
-        self::replace($phpcsFile, $first, $last, $fixed);
+        FixerHelper::replaceRange($phpcsFile, $first, $last, $fixed);
 
         return true;
     }
@@ -289,27 +290,8 @@ class InterpolatedVariablesSniff implements Sniff
         }
 
         if ($fix) {
-            self::replace($phpcsFile, $first, $last, $fixed);
+            FixerHelper::replaceRange($phpcsFile, $first, $last, $fixed);
         }
-    }
-
-    /**
-     * Replace the tokens of a string or heredoc's body.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $first The position of the first token.
-     * @param int $last The position of the last token.
-     * @param string $content The new content.
-     */
-    private static function replace(File $phpcsFile, int $first, int $last, string $content): void
-    {
-        $phpcsFile->fixer->beginChangeset();
-        $phpcsFile->fixer->replaceToken($first, $content);
-        for ($i = $first + 1; $i <= $last; $i++) {
-            $phpcsFile->fixer->replaceToken($i, '');
-        }
-
-        $phpcsFile->fixer->endChangeset();
     }
 
     /**
