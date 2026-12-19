@@ -809,6 +809,18 @@ means that.
 
 ---
 
+### The Case of `__halt_compiler()`
+
+**Issue:** [Section 2.5](https://www.php-fig.org/per/coding-style/#25-keywords-and-types) says "All PHP reserved keywords and types MUST be in lower case". PHP's list of reserved keywords
+includes `__halt_compiler()`, which is often written `__HALT_COMPILER();`, as in PHAR stubs.
+
+**Decision:** It's a keyword like any other, so `__HALT_COMPILER();` is reported, and fixed to `__halt_compiler();`.
+
+**Why:** The PHP manual documents it in lower case, as it does every built-in function. The magic constants, which are on
+the same list, are documented in upper case. See [Magic Constants](#magic-constants).
+
+---
+
 ### Hook Names
 
 **Issue:** [Section 2.5](https://www.php-fig.org/per/coding-style/#25-keywords-and-types) says "All PHP reserved keywords and types MUST be in lower case". A property hook's `get` and

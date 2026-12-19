@@ -682,6 +682,9 @@ a hook's `get` or `set`, as in `GET => 1;`. They aren't on PHP's list of reserve
 a hook list, and PHP_CodeSniffer reads them as plain names. [Section 4.10](https://www.php-fig.org/per/coding-style/#410-interface-and-abstract-properties) calls one "the hook keyword", and every example
 writes it in lower case, so this subclass checks it too.
 
+It also checks two keywords the Generic sniff misses: `__halt_compiler()`, and the `namespace` that starts a name, as in
+`namespace\helper()`.
+
 A method named `get`, or a call to a function named `set`, isn't a hook, so it isn't checked.
 
 **Good:**

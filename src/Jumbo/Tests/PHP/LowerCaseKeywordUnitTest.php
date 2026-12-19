@@ -32,6 +32,10 @@ class LowerCaseKeywordUnitTest extends AbstractSniffTestCase
             40 => 1,
             // Hooks with no body.
             52 => 2,
+            // The namespace that starts a name, and __halt_compiler.
+            56 => 1,
+            57 => 1,
+            60 => 1,
         ];
     }
 

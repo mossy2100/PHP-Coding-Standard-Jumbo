@@ -51,3 +51,11 @@ interface HasHooks
 {
     public int $d { GET; SET; }
 }
+
+// The namespace that starts a name, apart from the case of the name itself, and __halt_compiler.
+$d = NAMESPACE\Helper();
+$e = new Namespace\Sub\Thing();
+$f = namespace\HELPER();
+
+__HALT_COMPILER();
+IF this is data, it isn't checked.

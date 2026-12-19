@@ -948,6 +948,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **`Jumbo.PHP.LowerCaseKeyword` checks two more keywords (breaking):** `__HALT_COMPILER()`, and the `namespace` that
+  starts a name, as in `NAMESPACE\helper()`. Auto-fixable.
 - **An empty loop passes.** Jumbo excludes `Generic.CodeAnalysis.EmptyStatement`'s `DetectedWhile`, `DetectedDo`,
   `DetectedFor`, and `DetectedForeach`, as a loop's header can do the work, as in `while (next($items)) {}`. That's the
   form `Jumbo.ControlStructures.ControlStructureEmptyStatement` fixes `while (next($items));` to, which was then
