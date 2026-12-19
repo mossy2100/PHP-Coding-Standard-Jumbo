@@ -24,6 +24,8 @@ class RequireNullSafeObjectOperatorUnitTest extends AbstractSniffTestCase
             4 => 1,
             5 => 1,
             13 => 1,
+            // After the skipped default that isn't null, and tested calls: the mirror, with the default null.
+            22 => 1,
         ];
     }
 

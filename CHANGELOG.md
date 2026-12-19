@@ -1237,6 +1237,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`?->` fixes that changed what code does.** `Jumbo.ControlStructures.RequireNullSafeObjectOperator` fixed
+  `$a !== null ? $a->name : 'none'` to `$a?->name ?? 'none'`, which gives `'none'` where `$a->name` is `null`, and
+  `$c->find() !== null ? $c->find()->id : null` to `$c->find()?->id`, which calls `find()` once, not twice. It now
+  skips a ternary whose default isn't `null`, and a tested expression with a call.
 - **An empty closure converted where an arrow function breaks the code.** The fix turned one in a constant expression,
   such as a constant's value, into an arrow function, which is a fatal error, and one before an operator, as in
   `function () {} instanceof Closure`, into `fn() => null instanceof Closure`, which returns `false`. The first is now

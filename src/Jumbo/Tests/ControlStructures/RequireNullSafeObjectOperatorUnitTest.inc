@@ -11,3 +11,12 @@ $e = $object === null ? null : $object->run(?);
 
 // Invalid: checking carries on after them.
 $f = $object !== null ? $object->value : null;
+
+// Valid: a default that isn't null, which ?? would also give where the property is null, and a tested call, which ?->
+// would make once, not twice.
+$g = $object !== null ? $object->name : 'none';
+$h = $object->find() !== null ? $object->find()->id : null;
+$i = null === $object->find() ? null : $object->find()->id;
+
+// Invalid: the mirror, with the default null.
+$j = $object === null ? null : $object->name;

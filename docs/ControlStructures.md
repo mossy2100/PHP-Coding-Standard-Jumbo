@@ -1030,9 +1030,14 @@ $label = match ($code) {
 
 Requires `?->` in place of a ternary that tests for `null` before using an object.
 
-PHP doesn't allow `?->` on a method call that makes a closure: a first-class callable, as in `$a?->b(...)`, or a
-partial function application, as in `$a?->b(?)`. The Slevomat sniff makes that fix anyway, which PHP rejects. The
-subclass skips a statement with a method call like that, and leaves everything else to the parent.
+The Slevomat sniff's fix can make code PHP rejects, or change what it does. The subclass skips:
+
+- **A method call that makes a closure:** a first-class callable, as in `$a->b(...)`, or a partial function
+  application, as in `$a->b(?)`, as PHP doesn't allow `?->` on one.
+- **A tested expression with a call,** as in `$c->find() !== null ? $c->find()->id : null`, as `$c->find()?->id` calls
+  it once, not twice.
+- **A default that isn't `null`,** as in `$a !== null ? $a->name : 'none'`. The fix, `$a?->name ?? 'none'`, gives
+  `'none'` where `$a->name` is `null`, and hides the warning for an undefined property.
 
 **Good:**
 
