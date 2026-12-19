@@ -261,8 +261,9 @@ class FunctionCallsSniff implements Sniff
         }
 
         $cast = self::CASTS[$name];
-        $error = 'Use a (%s) cast, not %s()';
-        if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_CAST_FUNCTION, [$cast, $name])) {
+        $error = 'Use %s (%s) cast, not %s()';
+        $data = [$cast === 'int' ? 'an' : 'a', $cast, $name];
+        if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_CAST_FUNCTION, $data)) {
             $code = "({$cast}) {$this->operand($phpcsFile, $arguments[0])}";
             self::replaceCall($phpcsFile, $stackPtr, self::wrapBeforeTighter($phpcsFile, $stackPtr, $code));
         }
@@ -585,7 +586,8 @@ class FunctionCallsSniff implements Sniff
         }
 
         $code = "{$arguments[0]['clean']}[] = {$arguments[1]['clean']}";
-        if ($phpcsFile->addFixableError('Use %s, not array_push()', $stackPtr, self::CODE_ARRAY_PUSH, [$code])) {
+        $error = 'Use %s[] = ..., not array_push()';
+        if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_ARRAY_PUSH, [$arguments[0]['clean']])) {
             self::replaceCall($phpcsFile, $stackPtr, $code);
         }
     }
@@ -759,8 +761,9 @@ class FunctionCallsSniff implements Sniff
             ? FunctionCallHelper::stringValue($phpcsFile, $arguments[1]['start'], $arguments[1]['end'])
             : null;
         if ($mode !== null && str_contains($mode, 't')) {
-            $warning = 'The fopen() mode "t" is Windows-only text mode, which translates line endings there';
-            $phpcsFile->addWarning($warning, $arguments[1]['start'], self::CODE_FOPEN_TEXT_MODE);
+            $warning = 'Use \'%s\', not \'%s\', as the mode "t" changes the file\'s line endings on Windows';
+            $data = [str_replace('t', '', $mode), $mode];
+            $phpcsFile->addWarning($warning, $arguments[1]['start'], self::CODE_FOPEN_TEXT_MODE, $data);
         }
     }
 
