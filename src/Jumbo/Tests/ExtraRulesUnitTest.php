@@ -197,11 +197,8 @@ class ExtraRulesUnitTest extends TestCase
             'SlevomatCodingStandard.Classes.ReadonlyClass.ClassCanBeReadonly',
             'error',
         ],
-        'interfaces out of alphabetical order' => [
-            "<?php\n\nclass Foo implements Zebra, Alpha {}\n",
-            'Universal.OOStructures.AlphabeticExtendsImplements.ImplementsWrongOrder',
-            'error',
-        ],
+        'interfaces out of alphabetical order'
+            => ["<?php\n\nclass Foo implements Zebra, Alpha {}\n", 'Jumbo.Classes.InterfaceOrder.WrongOrder', 'error'],
         'a method that only calls its parent' => [
             <<<'PHP'
                 <?php

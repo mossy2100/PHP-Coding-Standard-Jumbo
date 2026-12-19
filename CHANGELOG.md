@@ -948,6 +948,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **`Jumbo.Classes.InterfaceOrder` replaces `Universal.OOStructures.AlphabeticExtendsImplements` (breaking):** its fix
+  keeps a split `implements` or `extends` list split, where the other joined it into one line, however long. The code is
+  `WrongOrder`.
 - **`Jumbo.Classes.TraitUseLayout` replaces `PSR12.Traits.UseDeclaration` and
   `SlevomatCodingStandard.Classes.TraitUseDeclaration` (breaking):** the codes are `UseAfterBrace`, `NotGrouped`,
   `MultipleTraits`, `SpaceBeforeOpenBrace`, and `SpaceBefore` and `SpaceAfter` for `as` and `insteadof`. It no longer

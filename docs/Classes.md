@@ -358,40 +358,6 @@ public static function make(): self
 
 ---
 
-## Universal.OOStructures.AlphabeticExtendsImplements
-
-- **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes, unless a comment is in the list
-
-Requires the names in an `implements` list, or an interface's `extends` list, in alphabetical order, so a reader finds
-them in the same order everywhere.
-
-**Good:**
-
-```php
-final class Counter implements Countable, Stringable {}
-```
-
-**Bad:**
-
-```php
-final class Counter implements Stringable, Countable {}
-```
-
-**Codes:**
-
-- `ImplementsWrongOrder` and `ExtendsWrongOrder`: a list out of order. Each has a `WithComments` version, as in
-  `ImplementsWrongOrderWithComments`, for a list with a comment in it, which isn't fixed.
-
-**Settings:**
-
-| Property  | Default  | Description                                                                          |
-| --------- | -------- | ------------------------------------------------------------------------------------ |
-| `orderby` | `'name'` | `'name'` sorts by the short name, `'full'` by the name as written, namespace and all |
-
----
-
 ## SlevomatCodingStandard.Classes.ClassLength
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -1522,6 +1488,40 @@ private int $height = 0;
 - `IncorrectCountOfBlankLinesAfterProperty`: not one blank line after a property.
 
 **Settings:** as for [`EnumCaseSpacing`](#jumboclassesenumcasespacing).
+
+---
+
+## Jumbo.Classes.InterfaceOrder
+
+- **From:** Jumbo, new. It replaces `Universal.OOStructures.AlphabeticExtendsImplements`.
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes, unless a comment is in the list
+
+Requires the names in an `implements` list, or an interface's `extends` list, in alphabetical order, so a reader finds
+them in the same order everywhere. The fix keeps the list's layout, where the Universal sniff's fix joins a split list
+into one line.
+
+**Good:**
+
+```php
+final class Counter implements Countable, Stringable {}
+```
+
+**Bad:**
+
+```php
+final class Counter implements Stringable, Countable {}
+```
+
+**Codes:**
+
+- `WrongOrder`: a list out of order.
+
+**Settings:**
+
+| Property  | Default  | Description                                                                          |
+| --------- | -------- | ------------------------------------------------------------------------------------ |
+| `orderby` | `'name'` | `'name'` sorts by the short name, `'full'` by the name as written, namespace and all |
 
 ---
 

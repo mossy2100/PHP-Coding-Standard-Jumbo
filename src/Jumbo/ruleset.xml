@@ -589,10 +589,12 @@
     <!-- The Jumbo version keeps comments, and doesn't give the parameter the property's default value -->
     <rule ref="Jumbo.Classes.RequireConstructorPropertyPromotion"/>
 
-    <!-- Trait use statements in alphabetical order, and a class's extends and implements lists too. The Jumbo version
-         doesn't take a closure's use in a property hook for a trait's, and keeps each comment with its trait. -->
+    <!-- Trait use statements in alphabetical order. The Jumbo version doesn't take a closure's use in a property hook for
+         a trait's, and keeps each comment with its trait. -->
     <rule ref="Jumbo.Classes.TraitUseOrder"/>
-    <rule ref="Universal.OOStructures.AlphabeticExtendsImplements"/>
+    <!-- The names in an implements list, or an interface's extends list, in alphabetical order. Replaces
+         Universal.OOStructures.AlphabeticExtendsImplements, whose fix joins a split list into one line. -->
+    <rule ref="Jumbo.Classes.InterfaceOrder"/>
 
     <!-- A warning for a method that only calls its parent -->
     <rule ref="Generic.CodeAnalysis.UselessOverridingMethod"/>
