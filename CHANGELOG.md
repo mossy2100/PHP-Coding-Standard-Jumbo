@@ -1271,6 +1271,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **Native types that broke an override or a `return`.** `Jumbo.TypeHints.ParameterTypeHint` added a parameter type
+  to a method that may override one with none, and `Jumbo.TypeHints.ReturnTypeHint` added a return type to a method
+  that may be overridden, both fatal errors, as the other class may be in another file. It also gave `void` to a
+  function with a bare `return;` that returns a value further down. Each is now reported without a fix, and a function
+  with both kinds of `return` and no `@return` is reported as `MissingAnyTypeHint`.
 - **`@var $count The number` became an `assert()` that always fails.** `Jumbo.Commenting.PhpDocTags` took `The`
   for the type and moved it before the variable. A word that isn't a type now starts the description, so the type is
   reported as missing. A type with a space, as in `@var $map array<int, string>`, is moved whole, where its second half

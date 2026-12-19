@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\TypeHints;
 
+use Jumbo\Helpers\OverrideHelper;
 use Jumbo\Sniffs\PHP\CanonicalTypesSniff;
 use PHP_CodeSniffer\Files\File;
 use PHPStan\PhpDocParser\Ast\PhpDoc\VarTagValueNode;
@@ -150,7 +151,7 @@ class PropertyTypeHintSniff extends SlevomatSniff
 
     /**
      * Check whether a property may override one in a parent class, or be overridden in a child: it isn't private, and
-     * its class extends another, uses a trait, or isn't final.
+     * its class extends, implements, or uses another, or can be extended.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $property The position of the property's variable.
@@ -158,28 +159,12 @@ class PropertyTypeHintSniff extends SlevomatSniff
      */
     private static function canBeOverridden(File $phpcsFile, int $property): bool
     {
-        $tokens = $phpcsFile->getTokens();
-        $modifiers = $phpcsFile->getMemberProperties($property);
         $class = ClassHelper::getClassPointer($phpcsFile, $property);
-        if ($modifiers['scope'] === 'private' || $class === null) {
+        if ($phpcsFile->getMemberProperties($property)['scope'] === 'private' || $class === null) {
             return false;
         }
 
-        $code = $tokens[$class]['code'];
-        $opener = (int) $tokens[$class]['scope_opener'];
-        $extends = SlevomatTokenHelper::findNext($phpcsFile, T_EXTENDS, $class, $opener);
-        $usesTrait = false;
-        for ($i = $opener + 1; $i < $tokens[$class]['scope_closer']; $i++) {
-            if ($tokens[$i]['code'] === T_USE && $tokens[$i]['level'] === $tokens[$class]['level'] + 1) {
-                $usesTrait = true;
-
-                break;
-            }
-        }
-
-        $isFinal = $code === T_ANON_CLASS || ($code === T_CLASS && $phpcsFile->getClassProperties($class)['is_final']);
-
-        return $extends !== null || $usesTrait || !$isFinal;
+        return OverrideHelper::hasParent($phpcsFile, $class) || OverrideHelper::canBeExtended($phpcsFile, $class);
     }
 
     /**

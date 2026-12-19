@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\TypeHints;
 
+use Jumbo\Helpers\OverrideHelper;
 use Jumbo\Helpers\PropertyHookHelper;
+use Jumbo\Helpers\UnfixableMessageHelper;
 use Jumbo\Sniffs\PHP\CanonicalTypesSniff;
 use PHP_CodeSniffer\Files\File;
+use PHPCSUtils\Utils\FunctionDeclarations;
 use SlevomatCodingStandard\Helpers\DocCommentHelper;
 use SlevomatCodingStandard\Sniffs\TypeHints\ParameterTypeHintSniff as SlevomatSniff;
 
@@ -21,7 +24,13 @@ use SlevomatCodingStandard\Sniffs\TypeHints\ParameterTypeHintSniff as SlevomatSn
  *
  * The parent also copies a doc type into the declaration as it's written, so `@param double $a` gave `double $a`, a
  * class name. So this sniff waits while the doc comment has a type that Jumbo.PHP.CanonicalTypes fixes, and checks the
- * function on phpcbf's next pass. Everything else is left to the parent.
+ * function on phpcbf's next pass.
+ *
+ * PHP requires a method's parameter to accept what the parameter it overrides accepts, so where the overridden one has
+ * no native type, adding one is a fatal error. The class it overrides may be in another file, or another package, so
+ * the missing type is reported without a fix on a method that may override another: one that isn't private or a
+ * constructor, in a trait, or in a class, interface, or enum that extends, implements, or uses another. The parent only
+ * skips a method with `#[\Override]` or `@inheritDoc`. Everything else is left to the parent.
  */
 class ParameterTypeHintSniff extends SlevomatSniff
 {
@@ -35,8 +44,46 @@ class ParameterTypeHintSniff extends SlevomatSniff
     {
         $docComment = DocCommentHelper::findDocCommentOpenPointer($phpcsFile, $functionPointer);
         $isWaiting = $docComment !== null && CanonicalTypesSniff::hasNonCanonicalDocType($phpcsFile, $docComment);
-        if (!$isWaiting && !PropertyHookHelper::hasPromotedPropertyHook($phpcsFile, $functionPointer)) {
-            parent::process($phpcsFile, $functionPointer);
+        if ($isWaiting || PropertyHookHelper::hasPromotedPropertyHook($phpcsFile, $functionPointer)) {
+            return;
         }
+
+        $process = fn(File $file): null => parent::process($file, $functionPointer);
+        if (!self::hasUntypedParameter($phpcsFile, $functionPointer)) {
+            $process($phpcsFile);
+
+            return;
+        }
+
+        $line = $phpcsFile->getTokens()[$functionPointer]['line'];
+        $code = self::CODE_MISSING_NATIVE_TYPE_HINT;
+        $mayOverride = OverrideHelper::mayOverride($phpcsFile, $functionPointer);
+        $errors = $mayOverride ? UnfixableMessageHelper::findErrors($phpcsFile, $process, $line, $code) : [];
+        if ($errors === []) {
+            $process($phpcsFile);
+
+            return;
+        }
+
+        UnfixableMessageHelper::processIgnoring($phpcsFile, $process, $line, array_column($errors, 'source'));
+        UnfixableMessageHelper::report($phpcsFile, $functionPointer, $errors);
+    }
+
+    /**
+     * Check whether a function has a parameter with no native type.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $functionPointer The position of the function keyword.
+     * @return bool True if it has.
+     */
+    private static function hasUntypedParameter(File $phpcsFile, int $functionPointer): bool
+    {
+        foreach (FunctionDeclarations::getParameters($phpcsFile, $functionPointer) as $parameter) {
+            if ($parameter['type_hint'] === '') {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

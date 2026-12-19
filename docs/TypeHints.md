@@ -385,6 +385,11 @@ The subclass fixes two problems in the parent:
 - **A long or miscased doc type:** the parent copies the `@param` type as it's written, so `@param double $a` gave
   `double $a`, which PHP reads as a class name. The subclass waits while the doc comment has a type that
   [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes) fixes, and checks the function on phpcbf's next pass.
+- **An override:** PHP requires a method's parameter to accept what the parameter it overrides accepts, so where that
+  one has no native type, adding one is a fatal error. The class may be in another file or package, so the subclass
+  reports the missing type without a fix on a method that may override another: one that isn't private or a
+  constructor, in a trait, or in a class, interface, or enum that extends, implements, or uses another. The parent
+  only skips a method with `#[\Override]` or `@inheritDoc`.
 
 **Good:**
 
@@ -509,7 +514,19 @@ for the type.
 
 The parent's fix for a less specific native type changes `bool` to the `@return`'s `true` or `false`, and `void` to
 `never`, so the function throws a `TypeError` if the doc type is wrong. A fix never changes what code does because of a
-doc comment, so the subclass reports it without a fix. Everything else is left to the parent.
+doc comment, so the subclass reports it without a fix.
+
+The parent's fix for a missing native type is also reported without a fix where it breaks the code:
+
+- **A method that may be overridden,** one that isn't private or final, in an interface, a trait, or a class that isn't
+  final, as an override with no return type would then be a fatal error. The parent only skips the override, where it
+  has `#[\Override]` or `@inheritDoc`, and the class it overrides may be in another file or package.
+- **A bare `return;`,** unless the function is only `void`. The parent only looks at the first `return`, so a function
+  that returns a value further down was given `void`, and a bare `return;` can't be in a function with any other
+  type. With no `@return`, it's reported as `MissingAnyTypeHint`, as `return;` must become `return null;` first. A
+  closure with both isn't reported, as it's only asked for `void`.
+
+Everything else is left to the parent.
 
 **Good:**
 

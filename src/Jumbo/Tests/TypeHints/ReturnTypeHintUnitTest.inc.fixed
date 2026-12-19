@@ -74,3 +74,93 @@ function names()
 {
     return [];
 }
+
+// === A bare return; and a return with a value: no native type can be added ===
+
+final class Returns
+{
+    // No @return: reported as missing any type.
+    public function firstEven(array $numbers)
+    {
+        if ($numbers === []) {
+            return;
+        }
+
+        return $numbers[0];
+    }
+
+    /**
+     * @return ?int
+     */
+    public function firstOdd(array $numbers)
+    {
+        if ($numbers === []) {
+            return;
+        }
+
+        return $numbers[0];
+    }
+
+    // Only a bare return: void is added.
+    public function stopEarly(bool $a)
+    {
+        if ($a) {
+            return;
+        }
+    }
+
+    // A generator may have both.
+    public function numbers(bool $a)
+    {
+        if ($a) {
+            return;
+        }
+
+        yield 1;
+    }
+}
+
+// A closure with both isn't reported, as it's only asked for void.
+$both = function (bool $a) {
+    if ($a) {
+        return;
+    }
+
+    return 1;
+};
+
+// === A method that may be overridden: reported, not fixed ===
+
+class Base
+{
+    /**
+     * @return string The name.
+     */
+    public function name()
+    {
+        return 'base';
+    }
+
+    public function reset()
+    {
+    }
+
+    // Private or final: can't be overridden, so fixed.
+    private function secret()
+    {
+    }
+
+    final public function sealed()
+    {
+    }
+}
+
+interface Named
+{
+    public function label();
+}
+
+abstract class Shape
+{
+    abstract public function area();
+}

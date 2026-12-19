@@ -21,6 +21,12 @@ class ParameterTypeHintUnitTest extends AbstractSniffTestCase
         return [
             // The parent's check, outside a constructor with a promoted hook.
             15 => 1,
+            23 => 1,
+            33 => 1,
+            40 => 1,
+            47 => 1,
+            57 => 1,
+            68 => 1,
         ];
     }
 

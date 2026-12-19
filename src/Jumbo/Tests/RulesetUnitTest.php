@@ -456,7 +456,7 @@ class RulesetUnitTest extends TestCase
             /**
              * A thing.
              */
-            class Thing
+            final class Thing
             {
                 /**
                  * Constructor.
@@ -485,7 +485,7 @@ class RulesetUnitTest extends TestCase
             /**
              * A thing.
              */
-            class Thing
+            final class Thing
             {
                 /**
                  * Constructor.

@@ -27,6 +27,11 @@ class ReturnTypeHintUnitTest extends AbstractSniffTestCase
             32 => 1,
             39 => 1,
             47 => 1,
+            95 => 1,
+            113 => 1,
+            139 => 1,
+            160 => 1,
+            165 => 1,
         ];
     }
 
