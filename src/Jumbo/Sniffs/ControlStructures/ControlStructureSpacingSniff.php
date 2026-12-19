@@ -81,7 +81,8 @@ class ControlStructureSpacingSniff extends Psr12Sniff
             return;
         }
 
-        $array = LayoutHelper::findHuggedArray($phpcsFile, $stackPtr, $this->maxLineLength, $this->indent);
+        // The parent's indent has no type, and a ruleset sets it as a string.
+        $array = LayoutHelper::findHuggedArray($phpcsFile, $stackPtr, $this->maxLineLength, (int) $this->indent);
         if ($array !== null) {
             self::processHuggedArray($phpcsFile, $stackPtr, $array);
             return;

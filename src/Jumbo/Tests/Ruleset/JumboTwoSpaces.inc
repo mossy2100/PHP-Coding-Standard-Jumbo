@@ -53,4 +53,25 @@ final class JumboTwoSpaces
 
     return $total + strlen($result) + count($values);
   }
+
+  /**
+   * Check the values, in a condition too long for one line.
+   *
+   * @param int $firstValueToCheck The first value.
+   * @param int $secondValueToCheck The second value.
+   * @return bool True if neither is the limit.
+   */
+  public function isAllowed(int $firstValueToCheck, int $secondValueToCheck): bool
+  {
+    if (
+      $firstValueToCheck === 1000000000000000000
+      || $secondValueToCheck === 2000000000000000000 + $firstValueToCheck * $secondValueToCheck
+    ) {
+      echo 'Not allowed.';
+
+      return false;
+    }
+
+    return true;
+  }
 }
