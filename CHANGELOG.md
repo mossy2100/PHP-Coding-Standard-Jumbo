@@ -1293,6 +1293,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.TypeHints.CompoundType` reports more redundant doc types:** a generic form beside its own base type, as in
+  `list|list<int>` and `class-string|class-string<Foo>`, a non-empty list beside `non-empty-array`, and `callable-array`
+  beside `array`.
 - **A `readonly` anonymous class, or one with attributes, is now read as a `new` expression.**
   `Jumbo.Classes.ClassInstantiationParentheses` reports the parentheses in `(new readonly class { ... })->name`, and
   `Jumbo.PHP.RequireCloneParentheses` fixes `clone new readonly class { ... }`.

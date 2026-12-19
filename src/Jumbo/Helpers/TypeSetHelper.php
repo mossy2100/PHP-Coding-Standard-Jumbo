@@ -59,9 +59,15 @@ class TypeSetHelper
             'non-empty-literal-string',
         ],
         'bool' => ['true', 'false'],
-        'iterable' => ['array'],
-        'array' => ['list', 'non-empty-array', 'non-empty-list', '#array'],
-        'list' => ['non-empty-list'],
+        'iterable' => ['array', '#iterable'],
+        'array' => ['list', 'non-empty-array', 'callable-array', '#array'],
+        'non-empty-array' => ['non-empty-list', '#non-empty-array'],
+        'list' => ['non-empty-list', '#list'],
+        'non-empty-list' => ['#non-empty-list'],
+        'class-string' => ['#class-string'],
+        'interface-string' => ['#interface-string'],
+        'trait-string' => ['#trait-string'],
+        'enum-string' => ['#enum-string'],
         'callable' => ['callable-string', 'callable-array', 'callable-object', '#callable'],
     ];
 
@@ -172,10 +178,17 @@ class TypeSetHelper
     private static function genericKind(string $base): ?string
     {
         return match ($base) {
-            'array', 'list', 'non-empty-array', 'non-empty-list' => $base === 'array' ? '#array' : $base,
-            'iterable' => '#iterable',
-            'int' => '#int',
-            'class-string', 'interface-string', 'trait-string', 'enum-string' => $base,
+            'array',
+            'list',
+            'non-empty-array',
+            'non-empty-list',
+            'iterable',
+            'int',
+            'class-string',
+            'interface-string',
+            'trait-string',
+            'enum-string',
+                => "#{$base}",
             default => null,
         };
     }
@@ -189,10 +202,6 @@ class TypeSetHelper
      */
     private static function covers(string $type, string $kind): bool
     {
-        if ($type === 'iterable' && $kind === '#iterable') {
-            return true;
-        }
-
         foreach (self::COVERS[$type] ?? [] as $covered) {
             if ($covered === '*' || $covered === $kind || ($covered !== $type && self::covers($covered, $kind))) {
                 return true;

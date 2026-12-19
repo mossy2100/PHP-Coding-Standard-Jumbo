@@ -21,3 +21,17 @@ function invalid($a, $b, $c) {}
 
 /** @var null|Foo $x */
 $x = null;
+
+// phpcs:set Jumbo.TypeHints.CompoundType checkRedundantTypes true
+/**
+ * A generic form beside its own base type, then generic forms that nothing covers.
+ *
+ * @param list|list<int> $a The first.
+ * @param non-empty-array|non-empty-list<int> $b The second.
+ * @param class-string|class-string<Foo> $c The third.
+ * @param iterable|iterable<int> $d The fourth.
+ * @param array<int>|list<string> $e The fifth.
+ * @param non-empty-list|list<string> $f The sixth.
+ */
+function redundant($a, $b, $c, $d, $e, $f) {}
+// phpcs:set Jumbo.TypeHints.CompoundType checkRedundantTypes false

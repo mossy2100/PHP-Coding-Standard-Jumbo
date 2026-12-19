@@ -50,8 +50,9 @@ class CompoundTypeUnitTest extends AbstractSniffTestCase
 
         // The checks on null.
         if ($testFile === 'CompoundTypeUnitTest.4.inc') {
-            // Doc types: null first, spaces, null first in a longer union, inside a generic, and in @var.
-            return [15 => 1, 16 => 1, 17 => 1, 18 => 1, 22 => 1];
+            // Doc types: null first, spaces, null first in a longer union, inside a generic, and in @var. Then a
+            // generic form beside its base type.
+            return [15 => 1, 16 => 1, 17 => 1, 18 => 1, 22 => 1, 29 => 1, 30 => 1, 31 => 1, 32 => 1];
         }
 
         if ($testFile === 'CompoundTypeUnitTest.6.inc') {
