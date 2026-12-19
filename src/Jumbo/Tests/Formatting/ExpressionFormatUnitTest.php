@@ -29,6 +29,11 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
      */
     protected function getWarningList(string $testFile = ''): array
     {
+        if ($testFile === 'ExpressionFormatUnitTest.10.inc') {
+            // A long `?? throw`, and a call split around an empty closure.
+            return [23 => 1, 24 => 1];
+        }
+
         if ($testFile === 'ExpressionFormatUnitTest.9.inc') {
             // Split arrow function signatures, at a line length of 40: `=> body` on the next line when it fits after
             // the signature, after it when it doesn't, too long for its own line, and nested. Then a closure with a

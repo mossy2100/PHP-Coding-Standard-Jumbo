@@ -261,3 +261,10 @@ return
         class {
             public int $a = 1;
         };
+
+// Valid: a goto label on a line of its own.
+function withLabel(): int
+{
+    last:
+    return 1;
+}

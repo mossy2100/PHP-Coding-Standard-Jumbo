@@ -60,6 +60,7 @@ class RequireSingleLineStatementSniff implements Sniff
         T_OPEN_TAG,
         T_OPEN_TAG_WITH_ECHO,
         T_CLOSE_TAG,
+        T_GOTO_COLON,
         T_ATTRIBUTE_END,
     ];
 

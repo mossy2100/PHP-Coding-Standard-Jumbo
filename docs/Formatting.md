@@ -396,6 +396,8 @@ These are left alone. The first is still checked by
 - An expression with a closure whose attribute blocks aren't on lines of their own yet, which [`AttributeLayout`](Attributes.md#jumboattributesattributelayout) lays out
   first. Once they are, the blocks, the closure, the parentheses around them, and a named argument's name before them
   are laid out as one closure, whose own lines are never split or joined.
+- An expression in a promoted property's hook is never split, however long, as section 4.9 says the hook "MUST be only
+  a single hook, with a short-syntax body, defined on a single line".
 - An expression with a closure or arrow function whose signature, on one line, is too long for it.
   [`Jumbo.Functions.FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout) splits the
   signature where it is, and the expression is laid out once it's split.

@@ -63,6 +63,7 @@ class ExpressionHelper
         T_INLINE_THEN,
         T_INLINE_ELSE,
         T_COLON,
+        T_GOTO_COLON,
         T_RETURN,
         T_ECHO,
         T_PRINT,
@@ -89,6 +90,28 @@ class ExpressionHelper
         T_OPEN_CURLY_BRACKET,
         T_OPEN_USE_GROUP,
         T_ATTRIBUTE,
+    ];
+
+    /**
+     * Tokens after which an expression on one line that's too long may be split.
+     *
+     * @var list<int|string>
+     */
+    private const array SPLITTABLE_AFTER = [
+        T_SEMICOLON,
+        T_OPEN_CURLY_BRACKET,
+        T_CLOSE_CURLY_BRACKET,
+        T_OPEN_TAG,
+        T_GOTO_COLON,
+        T_RETURN,
+        T_ECHO,
+        T_PRINT,
+        T_THROW,
+        T_YIELD,
+        T_YIELD_FROM,
+        T_DOUBLE_ARROW,
+        T_MATCH_ARROW,
+        T_FN_ARROW,
     ];
 
     /**
@@ -311,7 +334,7 @@ class ExpressionHelper
                 continue;
             }
 
-            if (self::isBoundary($phpcsFile, $before)) {
+            if (self::isBoundary($phpcsFile, $before) && !self::isThrowOperand($phpcsFile, $before)) {
                 break;
             }
         }
@@ -361,7 +384,7 @@ class ExpressionHelper
                 continue;
             }
 
-            if (self::isBoundary($phpcsFile, $after)) {
+            if (self::isBoundary($phpcsFile, $after) && !self::isThrowOperand($phpcsFile, $after)) {
                 break;
             }
         }
@@ -468,6 +491,40 @@ class ExpressionHelper
         }
 
         return in_array($code, self::BOUNDARIES, true) || isset(Tokens::ASSIGNMENT_TOKENS[$code]);
+    }
+
+    /**
+     * Check whether a `throw` is an operand of a larger expression, after an operator, as in `$a ?? throw new Foo()`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $ptr The position of the token.
+     * @return bool True if it is.
+     */
+    private static function isThrowOperand(File $phpcsFile, int $ptr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $previous = $tokens[$ptr]['code'] === T_THROW
+            ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $ptr - 1, null, true)
+            : false;
+
+        return $previous !== false
+            && in_array($tokens[$previous]['code'], [T_COALESCE, T_BOOLEAN_AND, T_BOOLEAN_OR], true);
+    }
+
+    /**
+     * Check whether an expression on one line can be split, from the token before it: it's a whole statement, or a
+     * value after an assignment, `return`, `=>` or the like.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $before The position of the token that ends the expression before it, or -1.
+     * @return bool True if it can.
+     */
+    public static function isSplittableAfter(File $phpcsFile, int $before): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+
+        return $before < 0 || in_array($tokens[$before]['code'], self::SPLITTABLE_AFTER, true)
+            || isset(Tokens::ASSIGNMENT_TOKENS[$tokens[$before]['code']]);
     }
 
     /**

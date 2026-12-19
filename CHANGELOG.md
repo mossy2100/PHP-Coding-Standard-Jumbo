@@ -1277,6 +1277,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Formatting.ExpressionFormat` split or joined what it shouldn't.** A short call or array with an empty closure
+  or class, `{}`, is no longer too long for its line. A `goto` label stays on its own line, which
+  `Jumbo.Formatting.RequireSingleLineStatement` also joined. A promoted property's hook is never split. A long
+  `?? throw` is split outside the `throw` first.
 - **`Jumbo.PHP.AssignmentPlacement` reported assignments that are statements of their own:** after a braceless `else` or
   `do`, and after a function with a heredoc as a parameter's default value.
 - **phpcs never finished on `isset()` or `empty()` compared with a string function's result,** as in

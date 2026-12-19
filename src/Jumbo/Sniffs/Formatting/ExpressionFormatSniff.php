@@ -11,6 +11,7 @@ use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\FunctionSignatureHelper;
 use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\OperatorHelper;
+use Jumbo\Helpers\PropertyHookHelper;
 use Jumbo\Helpers\StringHelper;
 use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
@@ -73,27 +74,6 @@ class ExpressionFormatSniff implements Sniff
     public const string CODE_TOO_LONG = 'TooLong';
     public const string CODE_INCORRECT_STRING_FORMAT = 'IncorrectStringFormat';
     public const string CODE_USE_HEREDOC = 'UseHeredoc';
-
-    /**
-     * Tokens after which an expression on one line that's too long may be split.
-     *
-     * @var list<int|string>
-     */
-    private const array SPLITTABLE_AFTER = [
-        T_SEMICOLON,
-        T_OPEN_CURLY_BRACKET,
-        T_CLOSE_CURLY_BRACKET,
-        T_OPEN_TAG,
-        T_RETURN,
-        T_ECHO,
-        T_PRINT,
-        T_THROW,
-        T_YIELD,
-        T_YIELD_FROM,
-        T_DOUBLE_ARROW,
-        T_MATCH_ARROW,
-        T_FN_ARROW,
-    ];
 
     /**
      * Control structures whose header is indented as a condition, as Jumbo.Operators.OperatorPlacement does it.
@@ -262,7 +242,11 @@ class ExpressionFormatSniff implements Sniff
             $continuationIndent = LayoutHelper::lineIndent($phpcsFile, $conditionOpener) + $this->indent;
         }
 
-        if ($this->reflowStringExpressions && $this->processStrings($phpcsFile, $root, $before, $after)) {
+        $isPromotedHook = PropertyHookHelper::isInPromotedPropertyHook($phpcsFile, $start);
+        if (
+            $this->reflowStringExpressions && !$isPromotedHook
+            && $this->processStrings($phpcsFile, $root, $before, $after)
+        ) {
             return;
         }
 
@@ -273,6 +257,12 @@ class ExpressionFormatSniff implements Sniff
         $this->callLayouts = [];
         $this->listLayouts = [];
         $this->layout($phpcsFile, $root, $column, $lineIndent, $continuationIndent, $trailing, $inCondition, $breaks);
+
+        // PER Coding Style 3.1, section 4.9, says a promoted property's hook must be on one line, however long.
+        if ($isPromotedHook && $breaks !== []) {
+            return;
+        }
+
         $current = [];
         $misplaced = false;
         $this->findCurrentBreaks($phpcsFile, $root, $current, $misplaced);
@@ -285,7 +275,8 @@ class ExpressionFormatSniff implements Sniff
         // and nor are the strings laid out to fit the layout.
         $isLeftAlone = !$isLaidOut
             && (($breaks !== [] && ExpressionHelper::isInTernary($phpcsFile, $before, $after))
-                || ($current === [] && !$misplaced && !$isCondition && !self::isSplittableAfter($phpcsFile, $before)
+                || ($current === [] && !$misplaced && !$isCondition
+                    && !ExpressionHelper::isSplittableAfter($phpcsFile, $before)
                     && !self::isPairOnItsOwnLine($phpcsFile, $root)
                     && !self::isElementOnItsOwnLine($phpcsFile, $start, $before))
                 || ($breaks === [] && !$this->fitsWithRestOfLine($phpcsFile, $root, $column)));
@@ -306,6 +297,19 @@ class ExpressionFormatSniff implements Sniff
             return;
         }
 
+        $this->reportLayout($phpcsFile, $root, $breaks, $isTooLong);
+    }
+
+    /**
+     * Report an expression that isn't laid out as it should be, and fix it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param ExpressionNode $root The expression.
+     * @param array<int, int> $breaks The line breaks it should have, as layout() finds them.
+     * @param bool $isTooLong Whether it's written on one line, and too long for it.
+     */
+    private function reportLayout(File $phpcsFile, ExpressionNode $root, array $breaks, bool $isTooLong): void
+    {
         $error = 'An expression too long for %s characters must be split outermost first: before its loosest operators,'
             . ' with as many operands on each line as fit, then its calls and arrays.';
         $code = $isTooLong ? self::CODE_TOO_LONG : self::CODE_INCORRECT_SPLIT;
@@ -314,7 +318,7 @@ class ExpressionFormatSniff implements Sniff
             $code = self::CODE_SHOULD_BE_SINGLE_LINE;
         }
 
-        if ($phpcsFile->addFixableWarning($error, $start, $code, [$this->maxLineLength])) {
+        if ($phpcsFile->addFixableWarning($error, $root->start, $code, [$this->maxLineLength])) {
             $phpcsFile->fixer->beginChangeset();
             $this->applyLayout($phpcsFile, $root, $breaks);
             $phpcsFile->fixer->endChangeset();
@@ -420,22 +424,6 @@ class ExpressionFormatSniff implements Sniff
     }
 
     /**
-     * Check whether an expression on one line can be split, from the token before it: it's a whole statement, or a
-     * value after an assignment, `return`, `=>` or the like.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $before The position of the token that ends the expression before it, or -1.
-     * @return bool True if it can.
-     */
-    private static function isSplittableAfter(File $phpcsFile, int $before): bool
-    {
-        $tokens = $phpcsFile->getTokens();
-
-        return $before < 0 || in_array($tokens[$before]['code'], self::SPLITTABLE_AFTER, true)
-            || isset(Tokens::ASSIGNMENT_TOKENS[$tokens[$before]['code']]);
-    }
-
-    /**
      * Check whether a node is a `key => value` pair: an array element, or a `match` arm with one condition.
      *
      * @param File $phpcsFile The file being scanned.
@@ -535,7 +523,7 @@ class ExpressionFormatSniff implements Sniff
         return self::findConditionOpener($phpcsFile, $start) === null
             && (!ExpressionHelper::isInTernary($phpcsFile, $before, $after)
                 || ExpressionHelper::isTernaryBranchOnItsOwnLine($phpcsFile, $before))
-            && (self::isSplittableAfter($phpcsFile, $before) || LayoutHelper::startsLine($phpcsFile, $start)
+            && (ExpressionHelper::isSplittableAfter($phpcsFile, $before) || LayoutHelper::startsLine($phpcsFile, $start)
                 || $tokens[$start]['line'] !== $tokens[$end]['line']);
     }
 

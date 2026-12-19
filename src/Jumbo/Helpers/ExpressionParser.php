@@ -620,8 +620,8 @@ class ExpressionParser
      * @param File $phpcsFile The file being scanned.
      * @param int $start The position of the operand's first token.
      * @param int $end The position of its last token.
-     * @return ?ExpressionNode The body, or null if the operand isn't one, or its first line breaks anywhere but in a
-     * closure's signature.
+     * @return ?ExpressionNode The body, an operand if it's empty and all on one line, or null if the operand isn't one,
+     * or its first line breaks anywhere but in a closure's signature.
      */
     private static function parseBody(File $phpcsFile, int $start, int $end): ?ExpressionNode
     {
@@ -640,6 +640,12 @@ class ExpressionParser
             || ($tokens[$keyword]['scope_closer'] ?? null) !== $end || !is_int($opener)
         ) {
             return null;
+        }
+
+        // An empty body, written `{}`, is an operand on one line.
+        $text = $phpcsFile->getTokensAsString($start, $end - $start + 1);
+        if (!str_contains($text, "\n") && $phpcsFile->findNext(T_WHITESPACE, $opener + 1, $end, true) === false) {
+            return new ExpressionNode(ExpressionNode::OPERAND, $start, $end, mb_strlen($text));
         }
 
         // A closure's signature may be split, and its first line is up to its first line break.

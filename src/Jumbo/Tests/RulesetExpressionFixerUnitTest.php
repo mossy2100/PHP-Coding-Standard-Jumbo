@@ -51,6 +51,52 @@ class RulesetExpressionFixerUnitTest extends TestCase
         $this->assertFixed($expected, str_replace("Account => 'Blocked", "Account, => 'Blocked", $source));
     }
 
+    /**
+     * Test that a promoted property's hook stays on one line, however long, as PER requires, so only the line's length
+     * is reported.
+     */
+    public function testPromotedPropertyHookIsNotSplit(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace Acme;
+
+            /**
+             * A user.
+             */
+            class User
+            {
+                /**
+                 * Create a user.
+                 *
+                 * @param string $name The user's name.
+                 */
+                public function __construct(
+                    public string $name { set => normaliseName($value, $options); },
+                ) {}
+            }
+
+            PHP;
+        $options = '$this->normaliserOptions, $this->userLocale, $this->fallbackName';
+        $source = str_replace('$options', $options, $source);
+        $file = $this->copyToTempFile(null, $source);
+
+        try {
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $fixed = (string) file_get_contents($file);
+            $check = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertSame($source, $fixed);
+        $this->assertStringNotContainsString('Jumbo.Formatting.ExpressionFormat', $check['output']);
+        $this->assertStringNotContainsString('Jumbo.Classes.PropertyHooks', $check['output']);
+    }
+
     #endregion
 
     #region Helper methods.

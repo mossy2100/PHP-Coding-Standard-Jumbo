@@ -371,6 +371,40 @@ class PropertyHookHelper
     }
 
     /**
+     * Check whether a token is in a promoted property's hook list.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the token.
+     * @return bool True if it is.
+     */
+    public static function isInPromotedPropertyHook(File $phpcsFile, int $stackPtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        foreach ($tokens[$stackPtr]['nested_parenthesis'] ?? [] as $opener => $closer) {
+            $owner = $tokens[$opener]['parenthesis_owner'] ?? null;
+            if (!is_int($owner) || $tokens[$owner]['code'] !== T_FUNCTION) {
+                continue;
+            }
+
+            // A `{` directly in a method's parameter list opens a hook list, unless it's a closure's or class's body.
+            for ($i = $opener + 1; $i < $closer && $i < $stackPtr; $i++) {
+                $end = TokenHelper::findCloser($tokens[$i]);
+                if ($end === null || $end <= $i) {
+                    continue;
+                }
+
+                if ($end > $stackPtr) {
+                    return $tokens[$i]['code'] === T_OPEN_CURLY_BRACKET && !isset($tokens[$i]['scope_condition']);
+                }
+
+                $i = $end;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Check whether a function's parameter list has a promoted constructor parameter with a hook list over several
      * lines, which Jumbo.Classes.PropertyHooks reports.
      *
