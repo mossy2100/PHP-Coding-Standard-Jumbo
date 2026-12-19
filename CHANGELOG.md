@@ -1271,6 +1271,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`@var $count The number` became an `assert()` that always fails.** `Jumbo.Commenting.PhpDocTags` took `The`
+  for the type and moved it before the variable. A word that isn't a type now starts the description, so the type is
+  reported as missing. A type with a space, as in `@var $map array<int, string>`, is moved whole, where its second half
+  was left behind.
 - **`@return True on success` changed a `bool` return type to `true`.** `Jumbo.TypeHints.ReturnTypeHint` no longer
   fixes `LessSpecificNativeTypeHint`, so a native `bool` or `void` is never changed because of a `@return`, and it
   waits while `Jumbo.Commenting.PhpDocTags` reads the first word as the start of the description. `True`, `False`,

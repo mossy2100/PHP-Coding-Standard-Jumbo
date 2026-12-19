@@ -68,7 +68,8 @@ use Throwable;
  *   - MissingType and Spacing, as above, one-line doc comments included: `/**@var int*\/` becomes `/** @var int *\/`.
  *   - VarName: a variable name in a property's or constant's `@var`, which is redundant, and removed. An inline `@var`
  *     keeps its name.
- *   - VarNameOrder: an inline `@var` with the name before the type, as in `@var $a int`, reordered.
+ *   - VarNameOrder: an inline `@var` with the name before the type, as in `@var $a int`, reordered. Where the word
+ *     after the name isn't a type, as in `@var $count The number.`, the type is missing, which is reported instead.
  *   - VarInBlockComment: an inline `@var` in a `/* *\/` comment, which tools ignore, made a doc comment.
  * - The order of the tags is checked by Jumbo.Commenting.PhpDocTagOrder.
  *
@@ -340,12 +341,8 @@ class PhpDocTagsSniff implements Sniff
                 continue;
             }
 
-            if (!$isDeclaration && preg_match('/^(&?\$\w+)\s+(\S+)(.*)$/s', $value, $match) === 1) {
-                $error = 'An inline @var must have its type before the variable; found "%s"';
-                if ($phpcsFile->addFixableError($error, $tag, self::CODE_VAR_NAME_ORDER, [$value])) {
-                    $phpcsFile->fixer->replaceToken($stringPtr, "{$match[2]} {$match[1]}{$match[3]}{$trailing}");
-                }
-
+            if (!$isDeclaration && preg_match('/^(&?\$\w+)\s+(\S.*)$/s', $value, $match) === 1) {
+                self::checkVarNameOrder($phpcsFile, $tag, $stringPtr, $match[1], $match[2], $trailing);
                 continue;
             }
 
@@ -363,6 +360,49 @@ class PhpDocTagsSniff implements Sniff
         }
 
         self::checkOneLineSpacing($phpcsFile, $opener);
+    }
+
+    /**
+     * Report an inline `@var` with its variable before the type, and move the type before it. The type is read with
+     * PHPStan's parser, so `array<int, string>` is moved whole, and isn't fixed if it can't be read. A word that isn't
+     * a type, as in `@var $count The number of users.`, starts the description, so the type is missing, and that's
+     * reported instead.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $tag The position of the tag.
+     * @param int $stringPtr The position of the tag's value.
+     * @param string $variable The variable, as written.
+     * @param string $rest The text after the variable, with no space at the start.
+     * @param string $trailing The space after the value, which is kept.
+     */
+    private static function checkVarNameOrder(
+        File $phpcsFile,
+        int $tag,
+        int $stringPtr,
+        string $variable,
+        string $rest,
+        string $trailing,
+    ): void {
+        $lexTokens = PhpDocParserHelper::getLexer()->tokenize($rest);
+        $node = PhpDocParserHelper::getParser()->parseTagValue(new TokenIterator($lexTokens), '@var');
+        $type = $node instanceof VarTagValueNode ? DocBlockHelper::typeSource($node->type, $lexTokens) : null;
+        $after = $type !== null && str_starts_with($rest, $type) ? substr($rest, strlen($type)) : null;
+        $isWord = $node instanceof VarTagValueNode && $node->type instanceof IdentifierTypeNode && $after !== null;
+        if ($isWord && self::startsDescription($phpcsFile, $tag, (string) $type, $after)) {
+            $phpcsFile->addError('The @%s tag must have a type', $tag, self::CODE_MISSING_TYPE, ['var']);
+            return;
+        }
+
+        $error = 'An inline @var must have its type before the variable; found "%s"';
+        $data = ["{$variable} {$rest}"];
+        if ($after === null) {
+            $phpcsFile->addError($error, $tag, self::CODE_VAR_NAME_ORDER, $data);
+            return;
+        }
+
+        if ($phpcsFile->addFixableError($error, $tag, self::CODE_VAR_NAME_ORDER, $data)) {
+            $phpcsFile->fixer->replaceToken($stringPtr, "{$type} {$variable}{$after}{$trailing}");
+        }
     }
 
     /**
@@ -1128,13 +1168,27 @@ class PhpDocTagsSniff implements Sniff
     public static function isUntypedReturn(File $phpcsFile, int $tag, ReturnTagValueNode $node): bool
     {
         $type = $node->type;
-        if (!$type instanceof IdentifierTypeNode || trim($node->description) === '') {
+
+        return $type instanceof IdentifierTypeNode
+            && self::startsDescription($phpcsFile, $tag, $type->name, $node->description);
+    }
+
+    /**
+     * Check whether a tag's word, where its type would be, is the start of its description, as isUntypedReturn() says.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $tag The position of the tag.
+     * @param string $name The word.
+     * @param string $rest The text after it.
+     * @return bool True if it's the start of the description.
+     */
+    private static function startsDescription(File $phpcsFile, int $tag, string $name, string $rest): bool
+    {
+        if (trim($rest) === '') {
             return false;
         }
 
-        $name = $type->name;
-        $startsSentence
-            = in_array($name, self::SENTENCE_STARTS, true) && preg_match('/^\p{Ll}/u', ltrim($node->description)) === 1;
+        $startsSentence = in_array($name, self::SENTENCE_STARTS, true) && preg_match('/^\p{Ll}/u', ltrim($rest)) === 1;
         if ($startsSentence) {
             return true;
         }

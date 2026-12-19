@@ -127,6 +127,11 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
             // An inline @var with the name first, and one in a block comment.
             31 => 1,
             34 => 1,
+            42 => 1,
+            46 => 1,
+            49 => 1,
+            53 => 1,
+            57 => 1,
         ];
     }
 

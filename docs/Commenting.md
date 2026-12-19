@@ -887,7 +887,9 @@ On a property, a constant, or an inline variable.
 - A one-line doc comment needs one space after its `/**` and before its `*/`: `/**@var int*/` becomes `/** @var int */`.
 - The variable name in a property's or constant's `@var` is removed, as it's redundant and can drift. An inline `@var`
   keeps its name.
-- An inline `@var` with its name first is reordered, and one in a `/* */` comment becomes a doc comment.
+- An inline `@var` with its name first is reordered, and one in a `/* */` comment becomes a doc comment. The type is
+  moved whole, as in `@var $map array<int, string>`, and isn't moved if it can't be read. A word after the name that
+  isn't a type, as in `@var $count The number of users.`, starts the description, so the type is reported as missing.
 - An inline `@var` on an assignment becomes an `assert()`, by `SlevomatCodingStandard.PHP.RequireExplicitAssertion`,
   where it can be.
 
