@@ -460,7 +460,7 @@ use App\Models\Order;
 <p><?= Order::COUNT ?></p>
 ```
 
-Everything else is left to the parent, and the subclass can go once Slevomat fixes both.
+Everything else is left to the parent, and the subclass can go once Slevomat fixes these and the problems below.
 
 PHP_CodeSniffer reads a `set` hook's parameter list as an expression, so the Slevomat sniff takes a class named before
 a `|` there, as in `set(Stringable|string $value)`, for a constant, and reports its import as unused. phpcbf then
@@ -470,6 +470,12 @@ as a use.
 The Slevomat sniff also only looks for class names in a string, so it reports an imported constant or function used
 only in a string's embedded expression, as in `"{$row[COLUMN_NAME]}"`, and phpcbf deleted it. This subclass counts a
 name in such an expression as a use.
+
+It only reads a docblock's block tags, too, so a class named only in an inline `{@see Order::total()}` or
+`{@link Order}` had its import deleted. This subclass counts that as a use.
+
+Its fix also deletes whatever comes straight after the import's `;`, so `use Vendor\A;use Vendor\B;` lost its second
+`use`. This subclass deletes only the import, and the whitespace after it.
 
 **Good:**
 

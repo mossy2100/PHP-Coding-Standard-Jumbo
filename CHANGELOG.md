@@ -1271,6 +1271,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **An import used only in an inline `{@see}` was deleted.** `Jumbo.Namespaces.UnusedUses` now counts a class named
+  in an inline `{@see Order::total()}` or `{@link Order}` as used, where it only read a docblock's block tags.
+- **Deleting an unused import deleted what came straight after it.** `Jumbo.Namespaces.UnusedUses` removed the token
+  after the import's `;`, so `use Vendor\A;use Vendor\B;` lost its second `use`, and a `?>` or a comment there was
+  lost too. Now only the import goes, and the whitespace after it.
 - **An import used only in a string was deleted.** `Jumbo.Namespaces.UnusedUses` reported
   `use const Vendor\Database\COLUMN_NAME;` as unused where the file uses it only in `"{$row[COLUMN_NAME]}"`, and
   phpcbf deleted it. A name in a double-quoted string's or a heredoc's embedded expression now counts as a use.

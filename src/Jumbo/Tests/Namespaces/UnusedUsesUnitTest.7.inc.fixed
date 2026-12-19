@@ -1,0 +1,12 @@
+<?php
+
+namespace App;
+
+use Vendor\Sales\Order;
+/* Why. */
+// Why.
+
+echo Order::COUNT;
+
+?>
+<p>Text</p>

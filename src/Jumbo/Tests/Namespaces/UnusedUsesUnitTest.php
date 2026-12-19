@@ -27,6 +27,10 @@ class UnusedUsesUnitTest extends AbstractSniffTestCase
             'UnusedUsesUnitTest.4.inc' => [8 => 1],
             // A constant, function, or namespace used only in a string's embedded expression is used.
             'UnusedUsesUnitTest.5.inc' => [7 => 1, 8 => 1, 11 => 1],
+            // A class named only in an inline @see or @link tag is used, but not a fully qualified one, or a URL.
+            'UnusedUsesUnitTest.6.inc' => [9 => 1, 10 => 1],
+            // An import with code or a comment straight after its semicolon, which the fix keeps.
+            'UnusedUsesUnitTest.7.inc' => [5 => 1, 6 => 2, 7 => 1, 8 => 1, 9 => 1, 13 => 1],
             // UnusedUsesUnitTest.inc has a miscased keyword, and UnusedUsesUnitTest.2.inc has its imports in a later
             // PHP block with no namespace, so the whole file is skipped.
             default => [],

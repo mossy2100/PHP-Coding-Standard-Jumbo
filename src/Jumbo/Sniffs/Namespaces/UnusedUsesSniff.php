@@ -15,7 +15,8 @@ use SlevomatCodingStandard\Sniffs\Namespaces\UnusedUsesSniff as SlevomatSniff;
 
 /**
  * Reports unused use statements, skipping a file whose `function` or `const` keyword isn't in lower case, and one with
- * an import in a later PHP block, and counting a name in a `set` hook's parameter type or in a string as a use.
+ * an import in a later PHP block, and counting a name in a `set` hook's parameter type, a string, or an inline tag as a
+ * use.
  *
  * SlevomatCodingStandard.Namespaces.UnusedUses reads the type of a use statement with a case-sensitive check, so
  * `use Function Vendor\helper;` is treated as a class import. As no class named `helper` is used, the sniff reports the
@@ -40,6 +41,12 @@ use SlevomatCodingStandard\Sniffs\Namespaces\UnusedUsesSniff as SlevomatSniff;
  * embedded expression, as in `"{$row[COLUMN_NAME]}"`, is reported as unused, and deleted. This sniff ignores the
  * parent's report on an import whose short name is in such an expression.
  *
+ * The parent only reads a docblock's block tags, so a class named only in an inline one, as in
+ * `{@see Order::total()}`, has its import reported and deleted too. This sniff ignores that report as well.
+ *
+ * The parent's fix deletes the token after the import's `;`, whatever it is, so `use Vendor\A;use Vendor\B;` loses its
+ * second `use`. Where that token isn't whitespace, this sniff reports the import itself, and deletes only the import.
+ *
  * Everything else is left to the parent. Each check can be removed once Slevomat fixes it.
  */
 class UnusedUsesSniff extends SlevomatSniff
@@ -56,22 +63,88 @@ class UnusedUsesSniff extends SlevomatSniff
             return;
         }
 
-        $process = fn(File $file): null => parent::process($file, $openTagPointer);
-        UnfixableMessageHelper::processIgnoring($phpcsFile, $process, self::findUsedImports($phpcsFile));
+        $used = self::findUsedImports($phpcsFile);
+        $parent = fn(File $file): null => parent::process($file, $openTagPointer);
+        $process = static function (File $file) use ($parent, $used): void {
+            UnfixableMessageHelper::processIgnoring($file, $parent, $used);
+        };
+        $lines = self::findCrowdedLines($phpcsFile);
+        if ($lines === []) {
+            $process($phpcsFile);
+
+            return;
+        }
+
+        $errors = UnfixableMessageHelper::findErrors($phpcsFile, $process, $lines, self::CODE_UNUSED_USE);
+        UnfixableMessageHelper::processIgnoring($phpcsFile, $process, $errors);
+        foreach ($errors as $error) {
+            $usePtr = UnfixableMessageHelper::findPointer($phpcsFile, $error);
+            if ($phpcsFile->addFixableError('%s', $usePtr, self::CODE_UNUSED_USE, [$error['message']])) {
+                self::removeImport($phpcsFile, $usePtr);
+            }
+        }
     }
 
     /**
-     * Find the imports the parent doesn't see used: a class named in a `set` hook's parameter type, and a name used
-     * only inside a string's embedded expression.
+     * Find the lines of the imports with no whitespace after their `;`, where the parent's fix would delete the code or
+     * comment that comes next.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @return list<int> The lines.
+     */
+    private static function findCrowdedLines(File $phpcsFile): array
+    {
+        $tokens = $phpcsFile->getTokens();
+        $lines = [];
+        foreach (UseStatementHelper::getFileUseStatements($phpcsFile) as $useStatements) {
+            foreach ($useStatements as $useStatement) {
+                $semicolon = $phpcsFile->findNext(T_SEMICOLON, $useStatement->getPointer());
+                if ($semicolon !== false && ($tokens[$semicolon + 1]['code'] ?? null) !== T_WHITESPACE) {
+                    $lines[] = $tokens[$useStatement->getPointer()]['line'];
+                }
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * Delete an import, and the whitespace token after it, if any.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $usePtr The position of the `use` keyword.
+     */
+    private static function removeImport(File $phpcsFile, int $usePtr): void
+    {
+        $end = $phpcsFile->findNext(T_SEMICOLON, $usePtr);
+        if ($end === false) {
+            return;
+        }
+
+        if (($phpcsFile->getTokens()[$end + 1]['code'] ?? null) === T_WHITESPACE) {
+            $end++;
+        }
+
+        $phpcsFile->fixer->beginChangeset();
+        for ($i = $usePtr; $i <= $end; $i++) {
+            $phpcsFile->fixer->replaceToken($i, '');
+        }
+
+        $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
+     * Find the imports the parent doesn't see used: a class named in a `set` hook's parameter type or an inline `@see`
+     * or `@link` tag, and a name used only inside a string's embedded expression.
      *
      * @param File $phpcsFile The file being scanned.
      * @return list<array{source: string, line: int}> The parent's code, and the line of each import, to ignore.
      */
     private static function findUsedImports(File $phpcsFile): array
     {
-        $hookNames = self::findHookTypeNames($phpcsFile);
+        $classNames = self::findHookTypeNames($phpcsFile) + self::findInlineTagNames($phpcsFile);
         $stringNames = self::findStringNames($phpcsFile);
-        if ($hookNames === [] && $stringNames === []) {
+        if ($classNames === [] && $stringNames === []) {
             return [];
         }
 
@@ -83,7 +156,7 @@ class UnusedUsesSniff extends SlevomatSniff
                 $name = $useStatement->getNameAsReferencedInFile();
                 $lower = strtolower($name);
                 $inString = $useStatement->isConstant() ? isset($stringNames[$name]) : isset($lowerStringNames[$lower]);
-                if ($inString || ($useStatement->isClass() && isset($hookNames[$lower]))) {
+                if ($inString || ($useStatement->isClass() && isset($classNames[$lower]))) {
                     $line = $tokens[$useStatement->getPointer()]['line'];
                     $imports[] = ['source' => 'Jumbo.Namespaces.UnusedUses.' . self::CODE_UNUSED_USE, 'line' => $line];
                 }
@@ -112,6 +185,30 @@ class UnusedUsesSniff extends SlevomatSniff
             $isName = $tokens[$i]['code'] === T_STRING || $tokens[$i]['code'] === T_NAME_QUALIFIED;
             if ($isName && PropertyHookHelper::isInHookParameterList($phpcsFile, $i)) {
                 $names[strtolower(explode('\\', $tokens[$i]['content'])[0])] = true;
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * Find the names in the docblocks' inline `@see` and `@link` tags, as in `{@see Order::total()}`, where the parent
+     * only reads block tags. The start of a URL isn't a name.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @return array<string, true> Each name's first part, in lower case.
+     */
+    private static function findInlineTagNames(File $phpcsFile): array
+    {
+        $pattern = '/\{@(?:see|link)\s+(?:\*\s+)?([a-z_\x80-\xff][\w\x80-\xff]*)(?![\w\x80-\xff]|:\/)/i';
+        $tokens = $phpcsFile->getTokens();
+        $names = [];
+        $opener = $phpcsFile->findNext(T_DOC_COMMENT_OPEN_TAG, 0);
+        for (; $opener !== false; $opener = $phpcsFile->findNext(T_DOC_COMMENT_OPEN_TAG, $opener + 1)) {
+            $length = $tokens[$opener]['comment_closer'] - $opener;
+            preg_match_all($pattern, $phpcsFile->getTokensAsString($opener, $length), $matches);
+            foreach ($matches[1] as $name) {
+                $names[strtolower($name)] = true;
             }
         }
 
