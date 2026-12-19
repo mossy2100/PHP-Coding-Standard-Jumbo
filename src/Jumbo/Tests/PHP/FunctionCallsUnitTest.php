@@ -35,7 +35,12 @@ class FunctionCallsUnitTest extends AbstractSniffTestCase
         // Which functions are PHP's: an imported global one, and a fully qualified call, but not one imported from
         // elsewhere or declared in the file.
         if ($testFile === 'FunctionCallsUnitTest.2.inc') {
-            return [18 => 1, 19 => 1, 22 => 1];
+            return [18 => 1, 19 => 1, 22 => 1, 29 => 1, 30 => 2, 31 => 1, 44 => 1];
+        }
+
+        // Outside a polyfill, but not in it.
+        if ($testFile === 'FunctionCallsUnitTest.3.inc') {
+            return [11 => 1];
         }
 
         return [

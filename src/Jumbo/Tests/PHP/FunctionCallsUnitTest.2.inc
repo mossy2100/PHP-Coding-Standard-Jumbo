@@ -23,3 +23,24 @@ call_user_func('foo', $a);
 
 // Without php_version set, the project may run on PHP before 8.5, so array_first() isn't required.
 $e = $list[array_key_first($list)];
+
+// A new name that's imported from elsewhere gets a leading backslash, and one that's declared here does too.
+use function Other\count;
+$f = key_exists('a', $x);
+$g = is_integer(join(',', $x));
+$h = user_error('a');
+use function Other\implode as is_int;
+
+function trigger_error(string $a): void
+{
+    // This would call itself.
+    user_error($a);
+}
+
+class A
+{
+    public function trigger_error(string $a): void
+    {
+        user_error($a);
+    }
+}

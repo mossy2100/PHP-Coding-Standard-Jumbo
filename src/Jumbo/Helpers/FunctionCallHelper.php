@@ -116,6 +116,45 @@ class FunctionCallHelper
     }
 
     /**
+     * Get the name to write for a call to a global function that takes another call's place, with a leading `\` if the
+     * other has one, or if the file declares or imports a function by the name.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the other function's name.
+     * @param string $function The global function's name, in lower case.
+     * @return ?string The name, or null if the call is in a function of that name outside a class, such as a polyfill,
+     *     which would then call itself.
+     */
+    public static function replacementName(File $phpcsFile, int $stackPtr, string $function): ?string
+    {
+        $tokens = $phpcsFile->getTokens();
+        foreach ($tokens[$stackPtr]['conditions'] as $condition => $code) {
+            $isInFunction = $code === T_FUNCTION && !self::isInClass($tokens[$condition])
+                && strtolower((string) $phpcsFile->getDeclarationName($condition)) === $function;
+            if ($isInFunction) {
+                return null;
+            }
+        }
+
+        $isFullyQualified = $tokens[$stackPtr]['code'] === T_NAME_FULLY_QUALIFIED;
+
+        return ($isFullyQualified || self::isShadowed($phpcsFile, $function) ? '\\' : '') . $function;
+    }
+
+    /**
+     * Check whether an unqualified call to a global function would call another one, which the file declares in a
+     * namespace or imports.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param string $function The function's name.
+     * @return bool True if it would.
+     */
+    public static function isShadowed(File $phpcsFile, string $function): bool
+    {
+        return isset(self::localNames($phpcsFile)[strtolower($function)]);
+    }
+
+    /**
      * Get a call's opening parenthesis.
      *
      * @param File $phpcsFile The file being scanned.

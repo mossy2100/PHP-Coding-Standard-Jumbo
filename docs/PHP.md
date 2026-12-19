@@ -1091,6 +1091,10 @@ elsewhere, or that the file declares a function by, is left alone. So is a first
 or a partial function application, as in `intval(?)` (PHP 8.6), as neither has argument values. Language constructs,
 such as `die` and `print`, are [`Jumbo.PHP.LanguageConstructs`](#jumbophplanguageconstructs)'.
 
+A fix writes a function's name with a leading `\` if the file declares or imports another function by that name. A call
+inside a function of the new name is left alone, as in a `str_contains()` polyfill that calls `strpos()`, as the function
+would call itself.
+
 ### The Details
 
 - **Casts:** a call with a base, as in `intval($a, 16)`, is left alone. An argument that isn't simple gets parentheses:

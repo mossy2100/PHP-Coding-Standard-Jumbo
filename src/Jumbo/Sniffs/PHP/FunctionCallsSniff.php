@@ -310,7 +310,11 @@ class FunctionCallsSniff implements Sniff
     private static function processAlias(File $phpcsFile, int $stackPtr, string $name): void
     {
         $content = $phpcsFile->getTokens()[$stackPtr]['content'];
-        $main = (str_starts_with($content, '\\') ? '\\' : '') . self::ALIASES[$name];
+        $main = FunctionCallHelper::replacementName($phpcsFile, $stackPtr, self::ALIASES[$name]);
+        if ($main === null) {
+            return;
+        }
+
         $error = 'Use %s(), not its alias %s()';
         if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_FUNCTION_ALIAS, [$main, $content])) {
             $phpcsFile->fixer->replaceToken($stackPtr, $main);
@@ -344,6 +348,11 @@ class FunctionCallsSniff implements Sniff
         }
 
         [$replacement, $type] = $function;
+        $call = FunctionCallHelper::replacementName($phpcsFile, $stackPtr, $replacement);
+        if ($call === null) {
+            return;
+        }
+
         $value = $type === null ? null : self::convertIniValue($phpcsFile, $arguments[1], $type);
         $isFixable = $value !== null && FunctionCallHelper::isStatement(
             $phpcsFile,
@@ -358,8 +367,7 @@ class FunctionCallsSniff implements Sniff
         }
 
         if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_DEDICATED_INI_FUNCTION, $data)) {
-            $prefix = str_starts_with($phpcsFile->getTokens()[$stackPtr]['content'], '\\') ? '\\' : '';
-            self::replaceCall($phpcsFile, $stackPtr, "{$prefix}{$replacement}({$value})");
+            self::replaceCall($phpcsFile, $stackPtr, "{$call}({$value})");
         }
     }
 
@@ -513,9 +521,14 @@ class FunctionCallsSniff implements Sniff
         }
 
         $function = $name === 'array_key_first' ? 'array_first' : 'array_last';
+        $call = FunctionCallHelper::replacementName($phpcsFile, $stackPtr, $function);
+        if ($call === null) {
+            return;
+        }
+
         $error = 'Use %s(), not the array accessed at %s()';
         if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_ARRAY_FIRST_LAST, [$function, $name])) {
-            self::replace($phpcsFile, $start, $after, "{$function}({$arguments[0]['clean']})");
+            self::replace($phpcsFile, $start, $after, "{$call}({$arguments[0]['clean']})");
         }
     }
 
@@ -714,9 +727,10 @@ class FunctionCallsSniff implements Sniff
 
         $function = FunctionCallHelper::stringValue($phpcsFile, $start, $end);
         if ($function !== null && preg_match('/^\\\\?[A-Za-z_][A-Za-z0-9_]*$/', $function) === 1) {
+            $function = ltrim($function, '\\');
             $isNamespaced = $phpcsFile->findPrevious(T_NAMESPACE, $start) !== false;
 
-            return ($isNamespaced && !str_starts_with($function, '\\') ? '\\' : '') . $function;
+            return ($isNamespaced || FunctionCallHelper::isShadowed($phpcsFile, $function) ? '\\' : '') . $function;
         }
 
         if ($tokens[$start]['code'] !== T_OPEN_SHORT_ARRAY || ($tokens[$start]['bracket_closer'] ?? null) !== $end) {
@@ -770,9 +784,13 @@ class FunctionCallsSniff implements Sniff
         array $arguments,
         bool $isPositive,
     ): void {
-        $prefix = str_starts_with($phpcsFile->getTokens()[$stackPtr]['content'], '\\') ? '\\' : '';
+        $call = FunctionCallHelper::replacementName($phpcsFile, $stackPtr, $function);
+        if ($call === null) {
+            return;
+        }
+
         $list = implode(', ', array_map(static fn(array $argument): string => $argument['clean'], $arguments));
-        $code = ($isPositive ? '' : '!') . "{$prefix}{$function}({$list})";
+        $code = ($isPositive ? '' : '!') . "{$call}({$list})";
         $error = 'Use %s, which says what\'s meant';
         if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_MODERN_STRING_FUNCTION, [$code])) {
             self::replace($phpcsFile, $start, $end, $code);
