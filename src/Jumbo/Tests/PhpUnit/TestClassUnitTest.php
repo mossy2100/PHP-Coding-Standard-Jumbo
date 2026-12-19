@@ -43,6 +43,18 @@ class TestClassUnitTest extends AbstractSniffTestCase
             59 => 1,
             // An annotation whose attribute is already there.
             64 => 1,
+            // Class names without a leading backslash, in a class and in a method.
+            93 => 1,
+            94 => 1,
+            95 => 1,
+            96 => 1,
+            103 => 1,
+            104 => 1,
+            105 => 1,
+            106 => 1,
+            // A class name that can't be read (not fixable).
+            111 => 1,
+            112 => 1,
         ];
     }
 

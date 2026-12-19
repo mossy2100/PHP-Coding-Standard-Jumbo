@@ -77,3 +77,24 @@ class NotATest extends Something
      */
     public function setUp(): void {}
 }
+
+#[\PHPUnit\Framework\Attributes\CoversMethod(\Vendor\Calculator::class, 'add')]
+#[\PHPUnit\Framework\Attributes\UsesClass(\Vendor\Helper::class)]
+#[\PHPUnit\Framework\Attributes\UsesMethod(\Vendor\Helper::class, 'format')]
+final class NamesOtherClassesTest extends TestCase
+{
+    /**
+     * Names classes without a leading backslash.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProviderExternal(\Vendor\Provider::class, 'cases')]
+    #[\PHPUnit\Framework\Attributes\DependsExternal(\Vendor\OtherTest::class, 'testSetUp')]
+    #[\PHPUnit\Framework\Attributes\DependsOnClassUsingDeepClone(\Vendor\OtherTest::class)]
+    #[\PHPUnit\Framework\Attributes\RequiresMethod(\Vendor\Util::class, 'helper')]
+    public function testNamesOtherClasses(int $a): void {}
+
+    /**
+     * @dataProvider Vendor\Provider\::cases
+     * @requires function Vendor-Util::helper
+     */
+    public function testUnreadableClassNames(int $a): void {}
+}

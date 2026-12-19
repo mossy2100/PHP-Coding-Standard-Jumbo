@@ -1271,6 +1271,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`@covers Vendor\Calculator` became a class in the test's namespace.** `Jumbo.PhpUnit.TestClass` copied a class
+  name from an annotation as written, so in `namespace Vendor\Tests;` the attribute covered
+  `Vendor\Tests\Vendor\Calculator`. A class name from `@covers`, `@uses`, `@coversDefaultClass`, `@dataProvider`,
+  `@depends`, or `@requires function` is now written with a leading `\`, and one that isn't a valid name, such as
+  `Vendor\Provider\::cases`, is reported without a fix.
 - **An import used in a `set` hook's type was deleted.** `Jumbo.Namespaces.UnusedUses` reported `use Stringable;` as
   unused where it's named before a `|` in `set(Stringable|string $value)`, and phpcbf deleted it. A name in a hook's
   parameter type now counts as a use.

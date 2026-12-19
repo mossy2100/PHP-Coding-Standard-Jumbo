@@ -45,6 +45,16 @@ class TestClassSniff implements Sniff
     private const string ATTRIBUTES = '\PHPUnit\Framework\Attributes\\';
 
     /**
+     * A pattern for a class name in an annotation, with or without a leading `\`.
+     */
+    private const string CLASS_NAME = '\\\\?[A-Za-z_]\w*(?:\\\\[A-Za-z_]\w*)*';
+
+    /**
+     * A pattern for a method or function name.
+     */
+    private const string MEMBER_NAME = '[A-Za-z_]\w*';
+
+    /**
      * Annotations whose attribute takes no arguments, by lower-case name, with the attribute's name.
      *
      * @var array<string, string>
@@ -513,9 +523,8 @@ class TestClassSniff implements Sniff
     private static function coversOrUses(string $name, array $words, ?string $defaultClass): ?array
     {
         $prefix = $name === 'covers' ? 'Covers' : 'Uses';
-        if (
-            count($words) !== 1 || !preg_match('/^(\\\\?[A-Za-z_][\w\\\\]*)?(?:::([A-Za-z_]\w*))?$/', $words[0], $match)
-        ) {
+        $pattern = '/^(' . self::CLASS_NAME . ')?(?:::(' . self::MEMBER_NAME . '))?$/';
+        if (count($words) !== 1 || !preg_match($pattern, $words[0], $match)) {
             return null;
         }
 
@@ -530,14 +539,14 @@ class TestClassSniff implements Sniff
         }
 
         if ($member === '') {
-            return [self::attribute("{$prefix}Class", "{$class}::class")];
+            return [self::attribute("{$prefix}Class", self::classConstant($class))];
         }
 
         if ($class === '') {
             return [self::attribute("{$prefix}Function", self::quote($member))];
         }
 
-        return [self::attribute("{$prefix}Method", "{$class}::class, " . self::quote($member))];
+        return [self::attribute("{$prefix}Method", self::classConstant($class) . ', ' . self::quote($member))];
     }
 
     /**
@@ -549,9 +558,8 @@ class TestClassSniff implements Sniff
     private static function dataProvider(array $words): ?array
     {
         $provider = rtrim($words[0] ?? '', '()');
-        if (
-            count($words) !== 1 || !preg_match('/^(?:(\\\\?[A-Za-z_][\w\\\\]*)::)?([A-Za-z_]\w*)$/', $provider, $match)
-        ) {
+        $pattern = '/^(?:(' . self::CLASS_NAME . ')::)?(' . self::MEMBER_NAME . ')$/';
+        if (count($words) !== 1 || !preg_match($pattern, $provider, $match)) {
             return null;
         }
 
@@ -559,7 +567,9 @@ class TestClassSniff implements Sniff
             return [self::attribute('DataProvider', self::quote($match[2]))];
         }
 
-        return [self::attribute('DataProviderExternal', "{$match[1]}::class, " . self::quote($match[2]))];
+        $arguments = self::classConstant($match[1]) . ', ' . self::quote($match[2]);
+
+        return [self::attribute('DataProviderExternal', $arguments)];
     }
 
     /**
@@ -578,7 +588,8 @@ class TestClassSniff implements Sniff
         }
 
         $target = rtrim($words[0] ?? '', '()');
-        if (count($words) !== 1 || !preg_match('/^(?:(\\\\?[A-Za-z_][\w\\\\]*)::)?([A-Za-z_]\w*)$/', $target, $match)) {
+        $pattern = '/^(?:(' . self::CLASS_NAME . ')::)?(' . self::MEMBER_NAME . ')$/';
+        if (count($words) !== 1 || !preg_match($pattern, $target, $match)) {
             return null;
         }
 
@@ -588,10 +599,12 @@ class TestClassSniff implements Sniff
         }
 
         if ($method === 'class') {
-            return [self::attribute("DependsOnClass{$suffix}", "{$class}::class")];
+            return [self::attribute("DependsOnClass{$suffix}", self::classConstant($class))];
         }
 
-        return [self::attribute("DependsExternal{$suffix}", "{$class}::class, " . self::quote($method))];
+        $arguments = self::classConstant($class) . ', ' . self::quote($method);
+
+        return [self::attribute("DependsExternal{$suffix}", $arguments)];
     }
 
     /**
@@ -617,8 +630,8 @@ class TestClassSniff implements Sniff
         if ($kind === 'function' && str_contains($words[1], '::')) {
             [$class, $method] = explode('::', $words[1], 2);
 
-            return count($words) === 2
-                ? [self::attribute('RequiresMethod', "{$class}::class, " . self::quote($method))]
+            return count($words) === 2 && self::isClassName($class)
+                ? [self::attribute('RequiresMethod', self::classConstant($class) . ', ' . self::quote($method))]
                 : null;
         }
 
@@ -656,6 +669,29 @@ class TestClassSniff implements Sniff
     private static function attribute(string $name, ?string $arguments = null): string
     {
         return '#[' . self::ATTRIBUTES . $name . ($arguments === null ? '' : "({$arguments})") . ']';
+    }
+
+    /**
+     * Check whether an annotation's word is a class name, with or without a leading `\`.
+     *
+     * @param string $word The word.
+     * @return bool True if it's a class name.
+     */
+    private static function isClassName(string $word): bool
+    {
+        return preg_match('/^' . self::CLASS_NAME . '$/', $word) === 1;
+    }
+
+    /**
+     * Write a class name from an annotation as a class constant, fully qualified, as an annotation's class name always
+     * is.
+     *
+     * @param string $class The class name, with or without a leading `\`.
+     * @return string The class constant's code.
+     */
+    private static function classConstant(string $class): string
+    {
+        return '\\' . ltrim($class, '\\') . '::class';
     }
 
     /**

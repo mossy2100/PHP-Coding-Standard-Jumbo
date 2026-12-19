@@ -91,7 +91,8 @@ PHPUnit 12 reads attributes only, so an annotation is silently ignored. A method
 - **Any other annotation** is fixed to its attribute, written fully qualified for
   [`Jumbo.Namespaces.ReferenceUsedNamesOnly`](Namespaces.md#jumbonamespacesreferenceusednamesonly) to import.
   `@dataProvider provideCases` becomes `#[DataProvider('provideCases')]`, `@requires PHP 8.4` becomes
-  `#[RequiresPhp('>= 8.4')]`, and so on.
+  `#[RequiresPhp('>= 8.4')]`, and so on. A class name in an annotation is fully qualified, with or without its leading
+  `\`, so `@covers Vendor\Calculator` becomes `#[CoversClass(\Vendor\Calculator::class)]`.
 - **`@coversDefaultClass`** has no attribute, so it's removed, and a class-level `@covers ::method` names that class.
 - **One with no attribute where it is,** such as `@covers` on a method, or whose value can't be read, is reported but
   not fixed.

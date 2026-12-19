@@ -88,3 +88,28 @@ class NotATest extends Something
      */
     public function setUp(): void {}
 }
+
+/**
+ * @coversDefaultClass Vendor\Calculator
+ * @covers ::add
+ * @uses Vendor\Helper
+ * @uses Vendor\Helper::format
+ */
+final class NamesOtherClassesTest extends TestCase
+{
+    /**
+     * Names classes without a leading backslash.
+     *
+     * @dataProvider Vendor\Provider::cases
+     * @depends Vendor\OtherTest::testSetUp
+     * @depends clone Vendor\OtherTest::class
+     * @requires function Vendor\Util::helper
+     */
+    public function testNamesOtherClasses(int $a): void {}
+
+    /**
+     * @dataProvider Vendor\Provider\::cases
+     * @requires function Vendor-Util::helper
+     */
+    public function testUnreadableClassNames(int $a): void {}
+}
