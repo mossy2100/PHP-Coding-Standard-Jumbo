@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.Classes.TraitUseOrder` (breaking).** Replaces the Slevomat sniff of the same name, which took a closure's
+  `use` in a property hook for a trait's, so `phpcbf` stopped with a fatal error, or broke the code. Each statement now
+  moves with its comments, where one at the end of a line was left on the wrong trait. The error is on the first
+  statement out of order, not on the class, and its code now starts with `Jumbo.Classes`.
 - **`Jumbo.Functions.RequireTrailingCommaInClosureUse` (breaking).** Replaces the Slevomat sniff of the same name, which
   took a comment after the last variable for the last item. So it reported `$b, // Why.`, and its fix added a second
   comma, a parse error. Its code now starts with `Jumbo.Functions`.
