@@ -63,6 +63,33 @@ class CodeBlockHelper
     }
 
     /**
+     * Find the lines of the `{ ... }` blocks, such as WordPress's hash notation for an array's keys. A line that ends
+     * with `{` opens a block, and one that starts with `}` closes it. A `{` with no closing line doesn't start a block.
+     *
+     * @param array<int, string> $content The docblock's lines of content, by index or line number.
+     * @return array<int, bool> Each line's key, with true, or false for a line that only opens a block.
+     */
+    public static function findBraceLines(array $content): array
+    {
+        $lines = [];
+        $openers = [];
+        foreach ($content as $index => $line) {
+            $trimmed = trim($line);
+            if (str_starts_with($trimmed, '}') && $openers !== []) {
+                $opener = array_pop($openers);
+                $lines += [$opener => false];
+                $lines = array_fill($opener + 1, $index - $opener, true) + $lines;
+            }
+
+            if (str_ends_with($trimmed, '{')) {
+                $openers[] = $index;
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
      * Find the first tag in a docblock's lines of content, apart from one in a fenced block.
      *
      * @param list<string> $content The docblock's lines of content.

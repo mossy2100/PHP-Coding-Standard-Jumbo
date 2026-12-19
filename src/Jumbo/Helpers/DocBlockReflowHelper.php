@@ -112,18 +112,16 @@ class DocBlockReflowHelper
         $item = null;
         $isTag = false;
         $isInFence = false;
-        $depth = 0;
+        $braceLines = CodeBlockHelper::findBraceLines($content);
         foreach ($content as $index => $line) {
             $wasInFence = $isInFence;
             if (str_starts_with($line, '```')) {
                 $isInFence = !$isInFence;
             }
 
-            $wasInBraces = $depth > 0;
-            $depth = max(0, $depth + substr_count($line, '{') - substr_count($line, '}'));
             $start = 0;
             if (
-                $wasInFence || $isInFence || $wasInBraces || $depth > 0 || $line === ''
+                $wasInFence || $isInFence || isset($braceLines[$index]) || $line === ''
                 || preg_match('/^\s/', $line) === 1
             ) {
                 // A line left as it is ends the item; the line after it starts a new one.

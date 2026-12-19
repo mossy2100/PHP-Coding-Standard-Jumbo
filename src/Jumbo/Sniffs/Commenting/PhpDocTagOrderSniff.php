@@ -86,7 +86,7 @@ class PhpDocTagOrderSniff implements Sniff
         }
 
         $lines = explode("\n", $text);
-        $braceLines = DocBlockHelper::findBraceLines($phpcsFile, $stackPtr, $closer);
+        $braceLines = DocBlockHelper::findBraceLines($phpcsFile, $stackPtr);
         $firstLine = $tokens[$stackPtr]['line'];
         [$entries, $strays] = self::readEntries($lines, $braceLines, $firstLine);
         if ($entries === []) {

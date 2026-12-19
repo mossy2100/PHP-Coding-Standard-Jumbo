@@ -314,7 +314,7 @@ class DocBlockSniff implements Sniff
     private function checkStarSpacing(File $phpcsFile, int $opener, int $closer): void
     {
         $tokens = $phpcsFile->getTokens();
-        $braceLines = DocBlockHelper::findBraceLines($phpcsFile, $opener, $closer);
+        $braceLines = DocBlockHelper::findBraceLines($phpcsFile, $opener);
         $paragraph = 0;
         $isNewParagraph = true;
         $isInTags = false;

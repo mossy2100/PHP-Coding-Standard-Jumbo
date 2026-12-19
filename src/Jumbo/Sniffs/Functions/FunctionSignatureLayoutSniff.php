@@ -30,8 +30,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * as PER Coding Style 3.1, section 4.5, says "the closing parenthesis and opening brace MUST be placed together on
  * their own line". A closure with both a parameter list and a `use` list splits only the wider one, the one with more
  * characters between its parentheses, the parameters on a tie, if every line then fits. Otherwise it splits only the
- * other one, if every line then fits, and otherwise both. One with a comment or a `{` in it is reported, not fixed,
- * and one with no items to split is left to Jumbo.Files.LineLength.
+ * other one, if every line then fits, and otherwise both. One with a comment or a `{` in it is reported, not fixed, and
+ * one with no items to split is left to Jumbo.Files.LineLength.
  *
  * A split signature too long for one line is left as it is, as its layout is
  * Jumbo.Functions.MultiLineFunctionDeclaration's. A property hook's parameter list is Jumbo.Classes.PropertyHooks'.
@@ -305,8 +305,8 @@ class FunctionSignatureLayoutSniff implements Sniff
     }
 
     /**
-     * Move a function's or method's `{` up after a signature that's being split, from the next line, if only
-     * whitespace comes between them.
+     * Move a function's or method's `{` up after a signature that's being split, from the next line, if only whitespace
+     * comes between them.
      *
      * @param File $phpcsFile The file being fixed.
      * @param int $stackPtr The position of the function keyword.

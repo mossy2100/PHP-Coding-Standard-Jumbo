@@ -243,7 +243,7 @@ class PhpDocTagsSniff implements Sniff
         }
 
         $fencedLines = DocBlockHelper::findFencedLines($phpcsFile, $stackPtr);
-        $braceLines = DocBlockHelper::findBraceLines($phpcsFile, $stackPtr, $closer) + $fencedLines;
+        $braceLines = DocBlockHelper::findBraceLines($phpcsFile, $stackPtr) + $fencedLines;
         $first = null;
         $last = null;
         for ($i = $stackPtr + 1; $i < $closer; $i++) {

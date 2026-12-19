@@ -282,15 +282,7 @@ class DocBlockHelper
      */
     public static function findFencedLines(File $phpcsFile, int $opener): array
     {
-        $tokens = $phpcsFile->getTokens();
-        $lines = [];
-        for ($i = $opener; $i < $tokens[$opener]['comment_closer']; $i++) {
-            if (in_array($tokens[$i]['code'], [T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], true)) {
-                $lines[$tokens[$i]['line']] ??= $tokens[$i]['content'];
-            }
-        }
-
-        return CodeBlockHelper::findFencedLines($lines);
+        return CodeBlockHelper::findFencedLines(self::readLines($phpcsFile, $opener));
     }
 
     /**
@@ -298,28 +290,27 @@ class DocBlockHelper
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the docblock's `/**`.
-     * @param int $closer The position of its `*\/`.
-     * @return array<int, true> The line numbers.
+     * @return array<int, true> The line numbers, without the line that opens the block.
      */
-    public static function findBraceLines(File $phpcsFile, int $opener, int $closer): array
+    public static function findBraceLines(File $phpcsFile, int $opener): array
+    {
+        return array_filter(CodeBlockHelper::findBraceLines(self::readLines($phpcsFile, $opener)));
+    }
+
+    /**
+     * Read a docblock's lines of content: each line's text after its `*`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @return array<int, string> The text of each line that has some, by line number.
+     */
+    private static function readLines(File $phpcsFile, int $opener): array
     {
         $tokens = $phpcsFile->getTokens();
         $lines = [];
-        $depth = 0;
-        $line = $tokens[$opener]['line'];
-        for ($i = $opener; $i <= $closer; $i++) {
-            if ($tokens[$i]['line'] !== $line) {
-                $line = $tokens[$i]['line'];
-                if ($depth > 0) {
-                    $lines[$line] = true;
-                }
-            }
-
-            if ($tokens[$i]['code'] === T_DOC_COMMENT_STRING) {
-                $depth = max(
-                    0,
-                    $depth + substr_count($tokens[$i]['content'], '{') - substr_count($tokens[$i]['content'], '}'),
-                );
+        for ($i = $opener; $i < $tokens[$opener]['comment_closer']; $i++) {
+            if (in_array($tokens[$i]['code'], [T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], true)) {
+                $lines[$tokens[$i]['line']] = ($lines[$tokens[$i]['line']] ?? '') . $tokens[$i]['content'];
             }
         }
 

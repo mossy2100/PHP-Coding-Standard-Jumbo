@@ -192,4 +192,28 @@ class ParamTags
      * @param-out int $vaule
      */
     public function seven(int &$a, int $b): void {}
+
+    /**
+     * A brace in the text, such as `{` or {, doesn't start a block.
+     *
+     * @param int $a The value.
+     * @return int The position.
+     */
+    public function eight(int $a): int {}
+
+    /**
+     * A block with braces in its lines, then tags out of order.
+     *
+     * @param array $args {
+     *     Optional. Arguments.
+     *
+     *     @type string $open The opener, such as `{`.
+     *     @type array $more {
+     *         @type int $number Number of items.
+     *     }
+     * }
+     * @return int The result.
+     * @throws Exception Sometimes.
+     */
+    public function nine(array $args): int {}
 }

@@ -67,8 +67,8 @@ class DocBlockUnitTest extends AbstractSniffTestCase
             'DocBlockUnitTest.3.inc'
                 => [22 => 1, 31 => 1, 40 => 1, 49 => 1, 62 => 1, 75 => 1, 85 => 1, 123 => 1, 134 => 1],
             // Refill, before a lower-case letter and a capital, and a docblock with no tag in a body, left to
-            // TextOnlyInBody however long it is.
-            'DocBlockUnitTest.4.inc' => [45 => 1, 62 => 1, 67 => 1],
+            // TextOnlyInBody however long it is. Then one with a brace in its summary.
+            'DocBlockUnitTest.4.inc' => [45 => 1, 62 => 1, 67 => 1, 85 => 1],
             // Comments that contain the end of a docblock, one before a promoted property, stars in one-line docblocks,
             // and block comments over several lines.
             'DocBlockUnitTest.5.inc' => [5 => 1, 8 => 1, 63 => 1, 83 => 1, 86 => 2, 92 => 1, 100 => 1, 105 => 1],

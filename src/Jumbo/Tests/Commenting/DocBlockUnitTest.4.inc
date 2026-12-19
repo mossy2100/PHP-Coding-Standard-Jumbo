@@ -78,3 +78,25 @@ function fifth(): void
 function sixth(): void
 {
 }
+
+/**
+ * Finds the `{`.
+ *
+ * Reads the tokens from
+ * its start.
+ */
+function seventh(): void
+{
+}
+
+/**
+ * Formats the list.
+ *
+ * @param array $args {
+ *     The arguments, one
+ *     for each item.
+ * }
+ */
+function eighth(array $args): void
+{
+}

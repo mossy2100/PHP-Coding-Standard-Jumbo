@@ -1293,6 +1293,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **One `{` in a docblock's text turned off checks for the rest of it,** as in "Find the `{` that opens the body."
+  `Jumbo.Commenting.PhpDocTagOrder`, `PhpDocTags`, and `DocBlock` took every later line for part of a `{ ... }` block. A
+  block now starts at a line that ends with `{`, and ends at one that starts with `}`.
 - **`Jumbo.TypeHints.ReturnTypeHint`:** an empty closure that could be an arrow function is no longer also asked for a
   `void` return type. If that fix came first, the closure was never changed to `fn() => null`.
 - **`Jumbo.ControlStructures.MatchArmPlacement`:** `phpcbf` failed on a file with a `match` arm whose conditions were

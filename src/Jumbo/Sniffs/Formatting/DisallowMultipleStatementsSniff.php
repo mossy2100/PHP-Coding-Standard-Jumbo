@@ -21,8 +21,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * class body. The parent's fix would split the hooks over lines first, leaving a layout nobody wants.
  *
  * The parent only compares the lines of two semicolons. So it misses a second statement that ends on a later line, as
- * in `$a = 1; foo(`, or has no semicolon, as in `$a = 1; if ($b) {`. This sniff reports a statement that starts after
- * a semicolon on the same line, when the parent doesn't.
+ * in `$a = 1; foo(`, or has no semicolon, as in `$a = 1; if ($b) {`. This sniff reports a statement that starts after a
+ * semicolon on the same line, when the parent doesn't.
  */
 class DisallowMultipleStatementsSniff extends GenericSniff
 {

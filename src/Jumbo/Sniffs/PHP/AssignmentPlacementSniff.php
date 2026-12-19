@@ -45,8 +45,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * InWhileCondition.
  *
  * PER Coding Style 3.1 has no rule for these, so this is an extra rule. It replaces
- * Generic.CodeAnalysis.AssignmentInCondition and Squiz.PHP.DisallowMultipleAssignments, neither of which has a fix,
- * and which both reported an assignment in an `if` condition.
+ * Generic.CodeAnalysis.AssignmentInCondition and Squiz.PHP.DisallowMultipleAssignments, neither of which has a fix, and
+ * which both reported an assignment in an `if` condition.
  *
  * @phpstan-type Chain array{
  *     targets: list<array{int, int}>,

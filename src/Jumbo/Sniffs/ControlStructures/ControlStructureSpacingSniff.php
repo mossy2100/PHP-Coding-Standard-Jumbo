@@ -26,8 +26,8 @@ use PHP_CodeSniffer\Util\Tokens;
  *         as $key => $item
  *     ) {
  *
- * The exception is a `foreach` or `match` whose first expression starts with an array that doesn't fit on a line of
- * its own. Section 11 says a split array's `[` MUST NOT be placed on its own line, so the header hugs the array: the
+ * The exception is a `foreach` or `match` whose first expression starts with an array that doesn't fit on a line of its
+ * own. Section 11 says a split array's `[` MUST NOT be placed on its own line, so the header hugs the array: the
  * `[` stays on the `(` line, as ArrayNotHugged, and the rest of the header follows the `]` on its line, as
  * HuggedArrayNotEnded. See LayoutHelper::findHuggedArray().
  *

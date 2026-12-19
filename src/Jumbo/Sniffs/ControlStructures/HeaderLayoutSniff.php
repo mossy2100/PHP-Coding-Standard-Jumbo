@@ -26,8 +26,8 @@ use PHPCSUtils\Utils\PassedParameters;
  *   as in `foreach ([` ... `] as $value) {`. Section 11 says a split array's `[` MUST NOT be on its own line. See
  *   LayoutHelper::findHuggedArray().
  *
- * The condition itself is left as it is. Jumbo.Formatting.ExpressionFormat splits it further, if it's still too long
- * on its own line, and Jumbo.ControlStructures.ControlStructureSpacing checks the rest of the split layout, such as a
+ * The condition itself is left as it is. Jumbo.Formatting.ExpressionFormat splits it further, if it's still too long on
+ * its own line, and Jumbo.ControlStructures.ControlStructureSpacing checks the rest of the split layout, such as a
  * `foreach`'s `as` starting its own line.
  */
 class HeaderLayoutSniff implements Sniff

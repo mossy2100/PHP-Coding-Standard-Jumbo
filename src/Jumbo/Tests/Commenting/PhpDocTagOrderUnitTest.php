@@ -46,6 +46,9 @@ class PhpDocTagOrderUnitTest extends AbstractSniffTestCase
             182 => 1,
             // Out of order, not fixed because a tag names a parameter the function doesn't have.
             190 => 1,
+            // Out of order, after a brace in the text, and after a block with braces in its lines.
+            199 => 1,
+            215 => 1,
         ];
     }
 
