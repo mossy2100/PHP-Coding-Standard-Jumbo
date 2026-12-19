@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Helpers;
 
 use PHP_CodeSniffer\Files\File;
+use PHP_CodeSniffer\Util\Tokens;
 
 /**
  * Helper class for Jumbo.Formatting.ExpressionFormat's string expressions: reading a chain of `.` operations, or a
@@ -555,12 +556,17 @@ class StringHelper
     {
         $tokens = $this->phpcsFile->getTokens();
 
-        // A string conversion is redundant, as `.` converts its operands to strings.
+        // A string conversion of the whole operand is redundant, as `.` converts its operands to strings.
         if ($tokens[$start]['code'] === T_STRING_CAST) {
-            $start = (int) $this->phpcsFile->findNext(T_WHITESPACE, $start + 1, $end + 1, true);
+            $castEnd = (int) $this->phpcsFile->findNext(T_WHITESPACE, $start + 1, $end + 1, true);
+            $start = $this->isSingleOperand($castEnd, $end) ? $castEnd : $start;
         }
 
-        if ($this->isToStringCall($end) && ($end - 4) >= $start) {
+        if (
+            $this->isToStringCall($end) && ($end - 4) >= $start && $this->isSingleOperand($start, $end)
+            && !isset(Tokens::CAST_TOKENS[$tokens[$start]['code']])
+            && !in_array($tokens[$start]['code'], [T_MINUS, T_PLUS, T_BOOLEAN_NOT, T_BITWISE_NOT], true)
+        ) {
             $end -= 4;
         }
 
@@ -642,6 +648,20 @@ class StringHelper
         }
 
         return false;
+    }
+
+    /**
+     * Check whether code is one operand, not an expression with an operator, such as `$a + $b` or `$a ? $b : $c`.
+     *
+     * @param int $start The position of its first token.
+     * @param int $end The position of its last token.
+     * @return bool True if it is.
+     */
+    private function isSingleOperand(int $start, int $end): bool
+    {
+        $node = ExpressionParser::parse($this->phpcsFile, $start, $end);
+
+        return $node !== null && !in_array($node->kind, [ExpressionNode::LEVEL, ExpressionNode::TERNARY], true);
     }
 
     /**

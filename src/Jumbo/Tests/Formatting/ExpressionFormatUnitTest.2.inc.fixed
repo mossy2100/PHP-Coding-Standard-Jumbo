@@ -96,5 +96,11 @@ $a = "Cannot read {$class}->size";
 $a = "Cannot read {$class}?->size";
 $a = "Cannot read {$class}[0]";
 $a = "Cannot read $class-size";
+
+// Valid: a cast or a call of __toString() that converts only part of an operand.
+$a = (string) $b + $c . ' in total';
+$a = $b + $c->__toString() . ' in total';
+$a = -$b->__toString() . ' in total';
+$a = (int) $b->__toString() . ' in total';
 // phpcs:set Jumbo.Formatting.ExpressionFormat reflowStringExpressions false
 // phpcs:set Jumbo.Formatting.ExpressionFormat strict false
