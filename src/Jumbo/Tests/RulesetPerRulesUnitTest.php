@@ -827,5 +827,74 @@ class RulesetPerRulesUnitTest extends TestCase
         $this->assertSame($expected, $fixed);
     }
 
+    /**
+     * Test that a long or miscased type in a doc comment is made canonical before a native type is copied from it, so
+     * `@param double $price` gives `float $price`, not `double $price`, which PHP reads as a class name.
+     */
+    public function testLongDocTypeIsShortenedBeforeNativeTypeIsCopied(): void
+    {
+        $sources = [
+            'a function' => [
+                <<<'PHP'
+                    <?php
+
+                    declare(strict_types=1);
+
+                    namespace Acme;
+
+                    /**
+                     * Add the sales tax to a price.
+                     *
+                     * @param double $price The price before tax.
+                     * @return Double The price with tax.
+                     */
+                    function addTax($price)
+                    {
+                        return $price * 1.1;
+                    }
+
+                    PHP,
+                'function addTax(float $price): float',
+            ],
+            'a property' => [
+                <<<'PHP'
+                    <?php
+
+                    declare(strict_types=1);
+
+                    namespace Acme;
+
+                    /**
+                     * A price list.
+                     */
+                    final class Prices
+                    {
+                        /**
+                         * The tax rate.
+                         *
+                         * @var double
+                         */
+                        private $rate = 1.1;
+                    }
+
+                    PHP,
+                'private float $rate = 1.1;',
+            ],
+        ];
+        foreach ($sources as $name => [$source, $declaration]) {
+            $file = $this->copyToTempFile(null, $source);
+
+            try {
+                $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+                $fixed = (string) file_get_contents($file);
+            } finally {
+                unlink($file);
+            }
+
+            $this->assertStringContainsString($declaration, $fixed, $name);
+            $this->assertStringNotContainsStringIgnoringCase('double', $fixed, $name);
+        }
+    }
+
     #endregion
 }

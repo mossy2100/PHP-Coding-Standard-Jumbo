@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\TypeHints;
 
+use Jumbo\Sniffs\PHP\CanonicalTypesSniff;
 use PHP_CodeSniffer\Files\File;
+use SlevomatCodingStandard\Helpers\DocCommentHelper;
 use SlevomatCodingStandard\Sniffs\TypeHints\ReturnTypeHintSniff as SlevomatSniff;
 
 /**
- * Requires a return type hint, skipping a constructor, destructor or `__clone` whose name isn't in lower case.
+ * Requires a return type hint, skipping a constructor, destructor or `__clone` whose name isn't in lower case, or a
+ * function with a type in its doc comment that isn't canonical yet.
  *
  * SlevomatCodingStandard.TypeHints.ReturnTypeHint knows that `__construct`, `__destruct` and `__clone` take no `void`
  * return type, but it compares the name as it's written. PHP's method names aren't case-sensitive, so `__Construct()`
@@ -17,8 +20,11 @@ use SlevomatCodingStandard\Sniffs\TypeHints\ReturnTypeHintSniff as SlevomatSniff
  * no property to change them, so only a subclass can.
  *
  * This sniff skips such a method. Jumbo.PHP.BuiltInNameCase reports the name and fixes it, and on phpcbf's next pass
- * the parent reads it correctly. Everything else is left to the parent. This can be removed once Slevomat compares the
- * name in lower case.
+ * the parent reads it correctly.
+ *
+ * The parent also copies a doc type into the declaration as it's written, so `@return double` gave `: double`, a class
+ * name. So this sniff waits while the doc comment has a type that Jumbo.PHP.CanonicalTypes fixes, and checks the
+ * function on phpcbf's next pass. Everything else is left to the parent.
  */
 class ReturnTypeHintSniff extends SlevomatSniff
 {
@@ -38,7 +44,9 @@ class ReturnTypeHintSniff extends SlevomatSniff
         $isNamed = $phpcsFile->getTokens()[$pointer]['code'] === T_FUNCTION;
         $name = $isNamed ? (string) $phpcsFile->getDeclarationName($pointer) : '';
         $lower = strtolower($name);
-        if ($name !== $lower && in_array($lower, self::WITHOUT_VOID, true)) {
+        $docComment = DocCommentHelper::findDocCommentOpenPointer($phpcsFile, $pointer);
+        $isWaiting = $docComment !== null && CanonicalTypesSniff::hasNonCanonicalDocType($phpcsFile, $docComment);
+        if ($isWaiting || ($name !== $lower && in_array($lower, self::WITHOUT_VOID, true))) {
             return;
         }
 

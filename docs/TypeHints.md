@@ -382,6 +382,9 @@ The subclass fixes two problems in the parent:
   a token. A `//` comment then hides the rest of the code, a heredoc or nowdoc no longer parses, and a string written
   over several lines changes its value. So the subclass skips a signature with a comment, string, heredoc, or nowdoc
   that has a line break in it.
+- **A long or miscased doc type:** the parent copies the `@param` type as it's written, so `@param double $a` gave
+  `double $a`, which PHP reads as a class name. The subclass waits while the doc comment has a type that
+  [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes) fixes, and checks the function on phpcbf's next pass.
 
 **Good:**
 
@@ -435,6 +438,9 @@ without a fix:
 - **A property that's `null` until it's set:** an untyped property with no value is `null`, but a typed one can't be
   read until it's set, and `string $title = null` is a fatal error. A property with no default, or a `null` one, is
   only fixed where its `@var` allows `null`, as in `?Formatter $formatter = null`.
+
+It also waits while the doc comment has a type that [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes)
+fixes, as the Slevomat sniff copies the `@var` type as it's written: `@var double` gave `double $rate`, a class name.
 
 **Good:**
 
@@ -492,8 +498,12 @@ The parent knows that `__construct`, `__destruct`, and `__clone` take no `void` 
 as it's written. PHP's method names aren't case-sensitive, so `__Construct()` is a constructor too. The parent's fix
 gives it `: void`, which is a fatal error. The subclass skips such a method.
 [`Jumbo.PHP.BuiltInNameCase`](PHP.md#jumbophpbuiltinnamecase) fixes the name, and on phpcbf's next pass the parent
-reads it correctly. Everything else is left to the parent, and the subclass can go once Slevomat compares the name in
-lower case.
+reads it correctly.
+
+The parent also copies the `@return` type as it's written, so `@return double` gave `: double`, which PHP reads as a
+class name. The subclass waits while the doc comment has a type that
+[`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes) fixes, and checks the function on phpcbf's next pass.
+Everything else is left to the parent.
 
 **Good:**
 

@@ -1271,6 +1271,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A long doc type copied into a declaration.** `@param double $price` gave `double $price`, which PHP reads as a
+  class name, as the type hint sniffs copied the type in the same pass that `Jumbo.PHP.CanonicalTypes` shortened it.
+  `Jumbo.TypeHints.ParameterTypeHint`, `ReturnTypeHint`, and `PropertyTypeHint` now wait while a doc comment has a type
+  that `CanonicalTypes` fixes, so the fix gives `float $price`.
 - **A class named like a type, in a doc comment.** `Jumbo.PHP.CanonicalTypes` changed `@param Resource $a` to
   `resource`, and an imported `Integer` to `int`, so the import could then be removed as unused. An imported name,
   matched in any case, is left alone, as in a declaration, and so is `Resource` or `Scalar` in PascalCase.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\TypeHints;
 
+use Jumbo\Sniffs\PHP\CanonicalTypesSniff;
 use PHP_CodeSniffer\Files\File;
 use PHPStan\PhpDocParser\Ast\PhpDoc\VarTagValueNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
@@ -32,6 +33,10 @@ use SlevomatCodingStandard\Sniffs\TypeHints\PropertyTypeHintSniff as SlevomatSni
  * Those are reported without a fix, with the parent's message. The parent's methods are private, so to learn whether it
  * would report the missing type, it's run first on a copy of the file, with fixing off. Everything else is left to the
  * parent, as is a property whose docblock has a `@phpcsSuppress`.
+ *
+ * The parent also copies the `@var` type as it's written, so `@var double` gave `double $a`, a class name. So this
+ * sniff waits while the doc comment has a type that Jumbo.PHP.CanonicalTypes fixes, and checks the property on phpcbf's
+ * next pass.
  */
 class PropertyTypeHintSniff extends SlevomatSniff
 {
@@ -56,6 +61,10 @@ class PropertyTypeHintSniff extends SlevomatSniff
      */
     public function process(File $phpcsFile, int $pointer): void
     {
+        if (self::isWaiting($phpcsFile, $pointer)) {
+            return;
+        }
+
         $unsafe = self::findUnsafeProperty($phpcsFile, $pointer);
         $error = $unsafe === null ? null : $this->findNativeTypeError($phpcsFile, $pointer, ...$unsafe);
         if ($error === null) {
@@ -77,6 +86,22 @@ class PropertyTypeHintSniff extends SlevomatSniff
         }
 
         $phpcsFile->addError($error, $unsafe[0], self::CODE_MISSING_NATIVE_TYPE_HINT);
+    }
+
+    /**
+     * Check whether a property's doc comment has a type that Jumbo.PHP.CanonicalTypes fixes, as the parent would copy
+     * it into the declaration as it's written: `@var double` gave `double $a`, a class name.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $pointer The position of a property modifier.
+     * @return bool True if it has, so the property is checked on phpcbf's next pass.
+     */
+    private static function isWaiting(File $phpcsFile, int $pointer): bool
+    {
+        $property = SlevomatTokenHelper::findNext($phpcsFile, [T_FUNCTION, T_CONST, T_VARIABLE], $pointer + 1);
+        $docComment = $property === null ? null : DocCommentHelper::findDocCommentOpenPointer($phpcsFile, $property);
+
+        return $docComment !== null && CanonicalTypesSniff::hasNonCanonicalDocType($phpcsFile, $docComment);
     }
 
     /**
