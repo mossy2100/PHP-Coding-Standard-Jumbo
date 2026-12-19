@@ -99,5 +99,34 @@ class RulesetImportFixerUnitTest extends TestCase
         $this->assertSame(str_replace('#[\Override]', '#[Override]', $source), $fixed);
     }
 
+    /**
+     * Test that a compound namespace or a list with a comment, in a file with no namespace, is left alone, as
+     * `OneImportPerStatement` can't split it without moving the comment. The Slevomat sniff read only the first name,
+     * as the global class, and its fix deleted the whole statement.
+     */
+    public function testImportsWithCommentAreKept(): void
+    {
+        $sources = [
+            'a compound namespace' => "use Vendor\\Package\\{\n    // The request.\n    Request,\n    Response,\n};",
+            'a list' => "use ArrayObject, // The list.\n    Vendor\\Package\\Response;",
+        ];
+        foreach ($sources as $name => $imports) {
+            $source
+                = "<?php\n\ndeclare(strict_types=1);\n\n{$imports}\n\nnew Response(new Request(new ArrayObject()));\n";
+            $file = $this->copyToTempFile(null, $source);
+
+            try {
+                $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+                $fixed = (string) file_get_contents($file);
+                $after = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
+            } finally {
+                unlink($file);
+            }
+
+            $this->assertSame($source, $fixed, $name);
+            $this->assertStringNotContainsString('UseFromSameNamespace', $after['output'], $name);
+        }
+    }
+
     #endregion
 }

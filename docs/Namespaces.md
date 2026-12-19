@@ -237,39 +237,6 @@ Disallows more than one `namespace` statement in a file. An autoloader expects o
 
 ---
 
-## SlevomatCodingStandard.Namespaces.UseFromSameNamespace
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Disallows importing a class from the file's own namespace, where it's already visible by its short name. The fix removes
-the import.
-
-**Good:**
-
-```php
-namespace App\Models;
-
-$order = new Order();
-```
-
-**Bad:**
-
-```php
-namespace App\Models;
-
-use App\Models\Order;
-
-$order = new Order();
-```
-
-**Codes:**
-
-- `UseFromSameNamespace`: an import from the file's own namespace.
-
----
-
 ## SlevomatCodingStandard.Namespaces.UselessAlias
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -523,3 +490,44 @@ $order = new Order();
 | `searchAnnotations`      | `false` (`true` in Jumbo) | Count a class named in a docblock as used |
 | `ignoredAnnotationNames` | `[]`                      | Docblock tags whose text isn't searched   |
 | `ignoredAnnotations`     | `[]`                      | Docblock tags that are ignored altogether |
+
+---
+
+## Jumbo.Namespaces.UseFromSameNamespace
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Namespaces.UseFromSameNamespace`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes
+
+Disallows importing a class from the file's own namespace, where it's already visible by its short name. The fix removes
+the import.
+
+The Slevomat sniff reads only the first name of a `use` statement, without a compound namespace's prefix, so in a file
+with no namespace, `use Vendor\Package\{Request, Response};` was read as an import of the global `Request`, and the
+whole statement deleted, comments and all. A list such as `use ArrayObject, Vendor\Package\Response;` went the same
+way. The subclass skips a statement with several names, which
+[`Jumbo.Namespaces.OneImportPerStatement`](#jumbonamespacesoneimportperstatement) splits, so each import is checked on
+its own.
+
+**Good:**
+
+```php
+namespace App\Models;
+
+$order = new Order();
+```
+
+**Bad:**
+
+```php
+namespace App\Models;
+
+use App\Models\Order;
+
+$order = new Order();
+```
+
+**Codes:**
+
+- `UseFromSameNamespace`: an import from the file's own namespace.

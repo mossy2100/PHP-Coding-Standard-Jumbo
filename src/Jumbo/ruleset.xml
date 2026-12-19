@@ -486,7 +486,9 @@
             <property name="searchAnnotations" value="true"/>
         </properties>
     </rule>
-    <rule ref="SlevomatCodingStandard.Namespaces.UseFromSameNamespace"/>
+    <!-- The Jumbo version of UseFromSameNamespace, which skips a use statement with several names, as the Slevomat sniff
+         reads only the first, and deletes the whole statement (Slevomat bug) -->
+    <rule ref="Jumbo.Namespaces.UseFromSameNamespace"/>
     <rule ref="SlevomatCodingStandard.Namespaces.UselessAlias"/>
 
     <!-- ====== CLASSES, PROPERTIES AND CONSTANTS (4) ====== -->

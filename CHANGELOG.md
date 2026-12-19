@@ -1271,6 +1271,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A `use` statement with several names was deleted.** In a file with no namespace,
+  `SlevomatCodingStandard.Namespaces.UseFromSameNamespace` read `use Vendor\Package\{Request, Response};` as an import
+  of the global `Request`, and deleted it, comments and all. It's replaced by `Jumbo.Namespaces.UseFromSameNamespace`,
+  which skips a statement with several names until `Jumbo.Namespaces.OneImportPerStatement` splits it.
 - **Imports that changed which name the code used.** `SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly` is
   replaced by `Jumbo.Namespaces.ReferenceUsedNamesOnly`, which waits while the file has a compound namespace, where it
   imported `Vendor\Package\Request` for `Http\Request`; fixes `#[\Override]` in a file with no namespace, where it

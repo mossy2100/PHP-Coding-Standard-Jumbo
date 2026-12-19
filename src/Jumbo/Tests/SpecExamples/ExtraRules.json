@@ -116,21 +116,21 @@
     ],
     "15-4.2.inc": [
         "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
-        "5 SlevomatCodingStandard.Namespaces.UseFromSameNamespace.UseFromSameNamespace",
-        "6 SlevomatCodingStandard.Namespaces.UseFromSameNamespace.UseFromSameNamespace",
-        "7 SlevomatCodingStandard.Namespaces.UseFromSameNamespace.UseFromSameNamespace",
+        "5 Jumbo.Namespaces.UseFromSameNamespace.UseFromSameNamespace",
+        "6 Jumbo.Namespaces.UseFromSameNamespace.UseFromSameNamespace",
+        "7 Jumbo.Namespaces.UseFromSameNamespace.UseFromSameNamespace",
         "9 Jumbo.Commenting.RequireDocBlock.Missing",
         "9 Squiz.Classes.ClassFileName.NoMatch"
     ],
     "16-4.2.inc": [
         "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
-        "5 SlevomatCodingStandard.Namespaces.UseFromSameNamespace.UseFromSameNamespace",
+        "5 Jumbo.Namespaces.UseFromSameNamespace.UseFromSameNamespace",
         "7 Jumbo.Commenting.RequireDocBlock.Missing",
         "7 Squiz.Classes.ClassFileName.NoMatch"
     ],
     "17-4.2.inc": [
         "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
-        "5 SlevomatCodingStandard.Namespaces.UseFromSameNamespace.UseFromSameNamespace",
+        "5 Jumbo.Namespaces.UseFromSameNamespace.UseFromSameNamespace",
         "7 Jumbo.Commenting.RequireDocBlock.Missing",
         "7 Squiz.Classes.ClassFileName.NoMatch",
         "11 Jumbo.TypeHints.PropertyTypeHint.MissingAnyTypeHint",
