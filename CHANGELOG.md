@@ -1277,6 +1277,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Functions.FunctionCallLayout` and a comment before an argument.** One before the first argument of a split
+  call, as in `/* level: */ 3,`, was reported as a wrong indent, and its fix never finished, so `phpcbf` fixed nothing
+  in the file. Splitting two arguments on one line now moves a comment between them with the second.
 - **`Jumbo.Strings.HeredocLayout`'s fix turned the tabs in a heredoc's or nowdoc's text into spaces.** The fix now only
   replaces the closing marker's indent, so the text stays the same, tabs and lines of only white space too.
 - **phpcs stopped with a fatal error when `indent` was set in a ruleset,** on the first control structure whose header
