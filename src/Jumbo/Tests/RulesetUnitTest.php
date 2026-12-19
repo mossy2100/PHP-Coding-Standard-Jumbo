@@ -261,30 +261,37 @@ class RulesetUnitTest extends TestCase
      * Test that a file containing only PHP is fixed to one opening tag and no closing tag, whatever tags it started
      * with, as PER Coding Style 3.1, section 2.2, says "The closing `?>` tag MUST be omitted from files containing only
      * PHP". Jumbo.Files.ClosingTag joins the blocks, and the sniffs for a file with markup leave it alone, where they
-     * and the sniffs for a file of PHP undid one another's fixes until phpcbf failed.
+     * and the sniffs for a file of PHP undid one another's fixes until phpcbf failed. The strict_types declaration
+     * isn't added, and the one that starts a file of PHP is kept.
      */
     public function testFileOfOnlyPhpLosesItsClosingTags(): void
     {
-        $header = "<?php\n\ndeclare(strict_types=1);\n\n";
+        $missing = 'Missing declare(strict_types=1)';
         $cases = [
             "<?= \$a ?>\n" => "echo \$a;\n",
             "<?php echo \$a ?>\n" => "echo \$a;\n",
             "<?= \$a ?>\n<?= \$b ?>\n" => "echo \$a;\necho \$b;\n",
             "<?= \$a; echo \$b ?>\n" => "echo \$a;\necho \$b;\n",
-            "<?php declare(strict_types=1) ?>\n<?= \$a ?>\n" => "echo \$a;\n",
             "<?php if (\$a): ?>\n<?= \$b ?>\n<?php endif ?>\n<?=\$c?>\n" => "if (\$a) {\n    echo \$b;\n}\necho \$c;\n",
         ];
 
         foreach ($cases as $source => $expected) {
-            $this->assertFixedTo("{$header}{$expected}", $source);
+            $this->assertFixedTo("<?php\n\n{$expected}", $source, $missing);
         }
 
-        $this->assertFixedTo("#!/usr/bin/env php\n{$header}echo \$a;\n", "#!/usr/bin/env php\n<?= \$a ?>\n");
+        $this->assertFixedTo(
+            "<?php\n\ndeclare(strict_types=1);\n\necho \$a;\n",
+            "<?php declare(strict_types=1) ?>\n<?= \$a ?>\n",
+        );
+        // After a shebang line, the opening tag isn't on the first line, so code may follow it (3).
+        $shebang = "#!/usr/bin/env php\n";
+        $this->assertFixedTo("{$shebang}<?php echo \$a;\n", "{$shebang}<?= \$a ?>\n", $missing);
     }
 
     /**
      * Test that white space outside the PHP tags makes a file one with markup, as PHP outputs it: between two blocks,
-     * or before the first opening tag. So a closing tag stays, and the file declares strict types on its first line.
+     * or before the first opening tag. So a closing tag stays, and the file's strict_types declaration goes on its
+     * first line.
      *
      * After the last closing tag, Jumbo removes that tag, as it ends a file with markup, which leaves a file of only
      * PHP.
@@ -295,7 +302,12 @@ class RulesetUnitTest extends TestCase
             "<?php declare(strict_types=1) ?>\n<?php\n\necho \$a\n?>\n\n<?php\necho \$b;\n",
             "<?php\n\ndeclare(strict_types=1);\n\necho \$a ?>\n\n<?php echo \$b;\n",
         );
-        $this->assertFixedTo("<?php declare(strict_types=1) ?>\n\n<?php\n\n\$a = 1;\n", "\n<?php\n\n\$a = 1;\n");
+        $this->assertFixedTo(
+            "\n<?php\n\n\$a = 1;\n",
+            "\n<?php\n\n\$a = 1;\n",
+            'Missing declare(strict_types=1), which in a file with markup goes on the first line, as in <?php '
+                . 'declare(strict_types=1) ?>',
+        );
         $this->assertFixedTo(
             "<?php\n\ndeclare(strict_types=1);\n\n\$a = 1;\n",
             "<?php\n\ndeclare(strict_types=1);\n\n\$a = 1;\n\n?>\n\n",
@@ -595,10 +607,14 @@ class RulesetUnitTest extends TestCase
      * Assert that phpcbf, with Jumbo, fixes a source to exactly the expected one without failing to finish, and that
      * phpcs then reports nothing for it.
      *
+     * A source with no strict_types declaration keeps that one error, as the declaration isn't added: its message is
+     * then given, so a test can tell whether the file was read as one with markup.
+     *
      * @param string $expected The fixed source.
      * @param string $source The source to fix.
+     * @param ?string $missingStrictTypes The message for the missing strict_types declaration, if it's missing.
      */
-    private function assertFixedTo(string $expected, string $source): void
+    private function assertFixedTo(string $expected, string $source, ?string $missingStrictTypes = null): void
     {
         $file = $this->copyToTempFile(null, $source);
 
@@ -613,6 +629,14 @@ class RulesetUnitTest extends TestCase
 
         $this->assertStringNotContainsString('FAILED TO FIX', $fixer['output']);
         $this->assertSame($expected, $fixed);
-        $this->assertSame(0, $result['exitCode'], $result['output']);
+        if ($missingStrictTypes === null) {
+            $this->assertSame(0, $result['exitCode'], $result['output']);
+
+            return;
+        }
+
+        $this->assertSame(1, substr_count($result['output'], ' error - '), $result['output']);
+        $code = 'Jumbo.Files.DeclareStatement.MissingStrictTypes';
+        $this->assertStringContainsString(" error - {$missingStrictTypes} ({$code})", $result['output']);
     }
 }
