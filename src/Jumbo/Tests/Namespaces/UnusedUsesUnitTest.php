@@ -23,6 +23,8 @@ class UnusedUsesUnitTest extends AbstractSniffTestCase
         return match ($testFile) {
             'UnusedUsesUnitTest.1.inc' => [8 => 1],
             'UnusedUsesUnitTest.3.inc' => [9 => 1],
+            // An import named in a set hook's parameter type is used.
+            'UnusedUsesUnitTest.4.inc' => [8 => 1],
             // UnusedUsesUnitTest.inc has a miscased keyword, and UnusedUsesUnitTest.2.inc has its imports in a later
             // PHP block with no namespace, so the whole file is skipped.
             default => [],

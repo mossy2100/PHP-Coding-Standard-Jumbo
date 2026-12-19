@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Namespaces;
 
+use Jumbo\Helpers\PropertyHookHelper;
+use Jumbo\Helpers\UnfixableMessageHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
 use SlevomatCodingStandard\Helpers\UseStatementHelper;
@@ -11,7 +13,7 @@ use SlevomatCodingStandard\Sniffs\Namespaces\UnusedUsesSniff as SlevomatSniff;
 
 /**
  * Reports unused use statements, skipping a file whose `function` or `const` keyword isn't in lower case, and one with
- * an import in a later PHP block.
+ * an import in a later PHP block, and counting a name in a `set` hook's parameter type as a use.
  *
  * SlevomatCodingStandard.Namespaces.UnusedUses reads the type of a use statement with a case-sensitive check, so
  * `use Function Vendor\helper;` is treated as a class import. As no class named `helper` is used, the sniff reports the
@@ -28,7 +30,11 @@ use SlevomatCodingStandard\Sniffs\Namespaces\UnusedUsesSniff as SlevomatSniff;
  * of the file and include an opening PHP tag, the strict types declaration, and closing tag." This sniff skips the
  * whole file when it has such an import.
  *
- * Everything else is left to the parent. Both checks can be removed once Slevomat fixes them.
+ * PHP_CodeSniffer reads a `set` hook's parameter list as an expression, so the parent takes a class named before a `|`
+ * there, as in `set(Stringable|string $value)`, for a constant, and reports its import as unused, and phpcbf deletes
+ * it. This sniff ignores the parent's report on an import that a hook's parameter type names.
+ *
+ * Everything else is left to the parent. Each check can be removed once Slevomat fixes it.
  */
 class UnusedUsesSniff extends SlevomatSniff
 {
@@ -44,7 +50,43 @@ class UnusedUsesSniff extends SlevomatSniff
             return;
         }
 
-        parent::process($phpcsFile, $openTagPointer);
+        $process = fn(File $file): null => parent::process($file, $openTagPointer);
+        UnfixableMessageHelper::processIgnoring($phpcsFile, $process, self::findHookTypeImports($phpcsFile));
+    }
+
+    /**
+     * Find the class imports named in a `set` hook's parameter type, as in `set(string|Stringable $value)`, which the
+     * parent doesn't see, as PHP_CodeSniffer reads the `|` there as an operator.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @return list<array{source: string, line: int}> The parent's code, and the line of each import, to ignore.
+     */
+    private static function findHookTypeImports(File $phpcsFile): array
+    {
+        if (PropertyHookHelper::findHookScopes($phpcsFile) === []) {
+            return [];
+        }
+
+        $tokens = $phpcsFile->getTokens();
+        $names = [];
+        for ($i = 0; $i < $phpcsFile->numTokens; $i++) {
+            $isName = $tokens[$i]['code'] === T_STRING || $tokens[$i]['code'] === T_NAME_QUALIFIED;
+            if ($isName && PropertyHookHelper::isInHookParameterList($phpcsFile, $i)) {
+                $names[strtolower(explode('\\', $tokens[$i]['content'])[0])] = true;
+            }
+        }
+
+        $imports = [];
+        foreach (UseStatementHelper::getFileUseStatements($phpcsFile) as $useStatements) {
+            foreach ($useStatements as $useStatement) {
+                if ($useStatement->isClass() && isset($names[strtolower($useStatement->getNameAsReferencedInFile())])) {
+                    $line = $tokens[$useStatement->getPointer()]['line'];
+                    $imports[] = ['source' => 'Jumbo.Namespaces.UnusedUses.' . self::CODE_UNUSED_USE, 'line' => $line];
+                }
+            }
+        }
+
+        return $imports;
     }
 
     /**

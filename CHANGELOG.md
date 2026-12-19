@@ -1271,6 +1271,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **An import used in a `set` hook's type was deleted.** `Jumbo.Namespaces.UnusedUses` reported `use Stringable;` as
+  unused where it's named before a `|` in `set(Stringable|string $value)`, and phpcbf deleted it. A name in a hook's
+  parameter type now counts as a use.
 - **An `@see` import that took over a class the code used.** `Jumbo.Commenting.PhpDocTags` shortened
   `@see \Vendor\Log\Logger` by importing it, though the code used `new Logger()` for a class in its own namespace, which
   then made a `Vendor\Log\Logger`. A short name the code or a doc type already uses is now a clash, reported without a

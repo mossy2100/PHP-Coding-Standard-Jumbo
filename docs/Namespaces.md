@@ -462,6 +462,11 @@ use App\Models\Order;
 
 Everything else is left to the parent, and the subclass can go once Slevomat fixes both.
 
+PHP_CodeSniffer reads a `set` hook's parameter list as an expression, so the Slevomat sniff takes a class named before
+a `|` there, as in `set(Stringable|string $value)`, for a constant, and reports its import as unused. phpcbf then
+deleted it, and the name meant a class in the current namespace. This subclass counts a name in a hook's parameter type
+as a use.
+
 **Good:**
 
 ```php
