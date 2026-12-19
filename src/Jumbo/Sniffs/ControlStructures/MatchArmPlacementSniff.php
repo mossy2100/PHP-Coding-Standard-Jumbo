@@ -103,22 +103,49 @@ class MatchArmPlacementSniff implements Sniff
             return;
         }
 
-        $indent = str_repeat(' ', LayoutHelper::lineIndent($phpcsFile, $arm['start']));
-        foreach (MatchHelper::findConditions($phpcsFile, $arm) as $condition) {
-            $startsLine = $phpcsFile->findFirstOnLine(T_WHITESPACE, $condition, true) === $condition;
-            if ($condition === $arm['start'] || $startsLine) {
-                continue;
-            }
-
-            $before = $phpcsFile->findPrevious(T_WHITESPACE, $condition - 1, $arm['start'], true);
-            if ($before === false) {
-                continue;
-            }
-
-            $error = 'Each condition of a match arm split over lines must start a line';
-            if ($phpcsFile->addFixableError($error, $condition, self::CODE_CONDITION_NOT_ON_OWN_LINE)) {
-                FixerHelper::replaceBetween($phpcsFile, $before, $condition, "{$phpcsFile->eolChar}{$indent}");
+        $fix = false;
+        $conditions = array_slice(MatchHelper::findConditions($phpcsFile, $arm), 1);
+        foreach ($conditions as $condition) {
+            if (!LayoutHelper::startsLine($phpcsFile, $condition)) {
+                $error = 'Each condition of a match arm split over lines must start a line';
+                $fix = $phpcsFile->addFixableError($error, $condition, self::CODE_CONDITION_NOT_ON_OWN_LINE) || $fix;
             }
         }
+
+        if ($fix) {
+            self::splitConditions($phpcsFile, $arm, $conditions);
+        }
+    }
+
+    /**
+     * Put each condition of an arm on a line of its own.
+     *
+     * The fix sets the white space before every condition, even where it's already right. A list that fits on one line
+     * is also joined by Jumbo.Formatting.ExpressionFormat. If each fix set only some of the gaps, one pass would move
+     * the line break to another gap, so phpcbf would never finish. PHP_CodeSniffer drops the second of two fixes that
+     * set the same token, so only one of them is made in each pass.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param array{start: int, arrow: int, end: ?int} $arm The arm, as MatchHelper::findArms() returns it.
+     * @param list<int> $conditions The position of each condition's first token, after the first condition.
+     */
+    private static function splitConditions(File $phpcsFile, array $arm, array $conditions): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $indent = str_repeat(' ', LayoutHelper::lineIndent($phpcsFile, $arm['start']));
+        $phpcsFile->fixer->beginChangeset();
+        foreach ($conditions as $condition) {
+            $before = (int) $phpcsFile->findPrevious(T_WHITESPACE, $condition - 1, $arm['start'], true);
+            if (!LayoutHelper::startsLine($phpcsFile, $condition)) {
+                FixerHelper::setBetween($phpcsFile, $before, $condition, "{$phpcsFile->eolChar}{$indent}");
+                continue;
+            }
+
+            for ($i = $before + 1; $i < $condition; $i++) {
+                $phpcsFile->fixer->replaceToken($i, $tokens[$i]['content']);
+            }
+        }
+
+        $phpcsFile->fixer->endChangeset();
     }
 }

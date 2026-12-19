@@ -1293,6 +1293,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.ControlStructures.MatchArmPlacement`:** `phpcbf` failed on a file with a `match` arm whose conditions were
+  split, but not one per line, if they fit on one line. They're now joined.
 - **`Jumbo.Functions.FunctionCallLayout` and a comment before an argument.** One before the first argument of a split
   call, as in `/* level: */ 3,`, was reported as a wrong indent, and its fix never finished, so `phpcbf` fixed nothing
   in the file. Splitting two arguments on one line now moves a comment between them with the second.

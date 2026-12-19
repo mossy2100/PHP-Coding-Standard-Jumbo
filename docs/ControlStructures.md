@@ -585,6 +585,9 @@ an array's values, and interfaces. So if an arm has several conditions, and they
 each starts a line. That includes a list with a condition that spans lines, such as an array.
 [`Jumbo.Formatting.TrailingComma`](Formatting.md#jumboformattingtrailingcomma) requires the comma after the last one.
 
+In Jumbo, conditions that fit on one line are joined instead, by
+[`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat).
+
 **Good:**
 
 ```php
