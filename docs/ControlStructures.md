@@ -313,44 +313,6 @@ $name = isset($user['name']) ? $user['name'] : 'Guest';
 
 ---
 
-## SlevomatCodingStandard.ControlStructures.RequireTernaryOperator
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** writes the same logic in the shorter form PHP has for it, which is quicker to read. PER Coding Style
-  3.1 doesn't cover it.
-- **Fixable:** yes, unless a comment is in the way
-
-Requires a ternary in place of an `if`-`else` whose branches each only assign to the same variable, or only return a
-value.
-
-**Good:**
-
-```php
-$sign = $value >= 0 ? '+' : '-';
-```
-
-**Bad:**
-
-```php
-if ($value >= 0) {
-    $sign = '+';
-} else {
-    $sign = '-';
-}
-```
-
-**Codes:**
-
-- `TernaryOperatorNotUsed`: an `if`-`else` that could be a ternary.
-
-**Settings:**
-
-| Property          | Default | Description                                              |
-| ----------------- | ------- | -------------------------------------------------------- |
-| `ignoreMultiLine` | `false` | Skip an `if`-`else` whose condition or value spans lines |
-
----
-
 ## SlevomatCodingStandard.ControlStructures.UselessIfConditionWithReturn
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -1191,6 +1153,57 @@ $label = $title ? $title : 'Untitled';
 **Codes:**
 
 - `RequiredShortTernaryOperator`: a ternary that could be `?:`.
+
+---
+
+## Jumbo.ControlStructures.RequireTernaryOperator
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.ControlStructures.RequireTernaryOperator`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** writes the same logic in the shorter form PHP has for it, which is quicker to read. PER Coding Style
+  3.1 doesn't cover it.
+- **Fixable:** yes, unless a comment is in the way, or the condition has an assignment or a ternary
+
+Requires a ternary in place of an `if`-`else` whose branches each only assign to the same variable, or only return a
+value.
+
+The Slevomat sniff's fix drops the condition's parentheses, and can delete code or comments. The subclass:
+
+- **Reports without a fix** an `if` whose condition has an assignment or a ternary outside brackets, as in
+  `if (!$a = foo())`, which the fix made `return !$a = foo() ? 1 : $a;`. Wrap the assignment in parentheses, and it's
+  fixed.
+- **Reports without a fix** an `if` with a comment between the `if` and its `{`, or before the `else`'s `{`, which the
+  fix deleted. One inside a branch already stopped the fix.
+- **Skips** a branch with `return;`, as a ternary needs a value on both sides. The fix deleted everything before it.
+- **Skips** a branch whose value has `and`, `or`, `xor`, an assignment, `yield`, or another operator that binds more
+  loosely than a ternary, as in `$b = $c and $d;`.
+- **Skips** a function that returns by reference, as a ternary's result isn't a reference.
+
+**Good:**
+
+```php
+$sign = $value >= 0 ? '+' : '-';
+```
+
+**Bad:**
+
+```php
+if ($value >= 0) {
+    $sign = '+';
+} else {
+    $sign = '-';
+}
+```
+
+**Codes:**
+
+- `TernaryOperatorNotUsed`: an `if`-`else` that could be a ternary.
+
+**Settings:**
+
+| Property          | Default | Description                                              |
+| ----------------- | ------- | -------------------------------------------------------- |
+| `ignoreMultiLine` | `false` | Skip an `if`-`else` whose condition or value spans lines |
 
 ---
 

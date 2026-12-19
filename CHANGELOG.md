@@ -10,6 +10,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.ControlStructures.RequireTernaryOperator` (breaking).** Replaces the Slevomat sniff of the same name, whose
+  fix could change what code does, or delete it. An `if` whose condition has an assignment or a ternary, as in
+  `if (!$a = foo())`, or with a comment before its `{` or the `else`'s, is reported without a fix. One with `return;` in
+  a branch, whose fix deleted everything before it, a branch with a loose operator such as `and`, or a function that
+  returns by reference isn't reported. Its code is now
+  `Jumbo.ControlStructures.RequireTernaryOperator.TernaryOperatorNotUsed`.
 - **`Jumbo.Functions.DefaultValuesLast` (breaking).** Reports each default value before a required parameter, as
   `NotAtEnd`, as PER Coding Style 3.1 puts parameters with default values at the end of the list (4.5). It replaces
   `PEAR.Functions.ValidDefaultValue`, and also reports a `null` default on a type that allows null, such as `?string`,

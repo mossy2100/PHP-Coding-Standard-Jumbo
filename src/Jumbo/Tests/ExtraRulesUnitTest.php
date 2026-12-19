@@ -487,7 +487,7 @@ class ExtraRulesUnitTest extends TestCase
                 }
 
                 PHP,
-            'SlevomatCodingStandard.ControlStructures.RequireTernaryOperator.TernaryOperatorNotUsed',
+            'Jumbo.ControlStructures.RequireTernaryOperator.TernaryOperatorNotUsed',
             'error',
         ],
         'the and operator'
