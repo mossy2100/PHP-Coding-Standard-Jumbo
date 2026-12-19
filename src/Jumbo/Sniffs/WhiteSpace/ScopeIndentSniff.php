@@ -8,6 +8,8 @@
  *   the hook list braces and hook body braces are tracked separately, using PropertyHookHelper::findHookScopes().
  * - Markup: the code in a PHP block may be indented once past its opening tag, and a closing tag's indent isn't
  *   checked, as PER Coding Style 3.1 has no rule on either.
+ * - An opening tag's indent isn't checked. White space before it is outside the PHP tags, so PHP outputs it, and adding
+ *   some between a `switch` and its first `case` is a parse error.
  * - An anonymous class with attributes, after `new` on an earlier line, is indented once from that line (section 8).
  * - A line starting a `match` arm is indented exactly once past the line of the match's opening brace (section 5.2).
  * - A body's first line is indented exactly once past the line of its opening brace, or of the `)` that brace
@@ -40,7 +42,6 @@
 
 namespace Jumbo\Sniffs\WhiteSpace;
 
-use Jumbo\Helpers\FileHeaderHelper;
 use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Config;
 use PHP_CodeSniffer\Files\File;
@@ -208,7 +209,9 @@ class ScopeIndentSniff implements Sniff
         }
 
         if (empty($this->ignoreIndentation) === true) {
-            $this->ignoreIndentation = [T_INLINE_HTML => true];
+            // Jumbo: an opening tag isn't checked either, as PHP outputs any white space before it. The code after it is
+            // still measured from it.
+            $this->ignoreIndentation = [T_INLINE_HTML => true, T_OPEN_TAG => true, T_OPEN_TAG_WITH_ECHO => true];
             foreach ($this->ignoreIndentationTokens as $token) {
                 if (is_int($token) === false) {
                     if (defined($token) === false) {
@@ -636,6 +639,8 @@ class ScopeIndentSniff implements Sniff
             // Adjust lines within scopes while auto-fixing.
             if ($checkToken !== null
                 && $exact === false
+                // Jumbo: an opening tag isn't moved with the scope it's in.
+                && in_array($tokens[$checkToken]['code'], [T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO], true) === false
                 && (empty($tokens[$checkToken]['conditions']) === false
                 || (isset($tokens[$checkToken]['scope_opener']) === true
                 && $tokens[$checkToken]['scope_opener'] === $checkToken))
@@ -1058,8 +1063,6 @@ class ScopeIndentSniff implements Sniff
                 && $this->isInsideBlockComment($tokens, $checkToken) === false
                 // Jumbo: the closing brace of a block in a case, with statements after it, isn't checked.
                 && $this->closesBlockInCase($tokens, $checkToken) === false
-                // Jumbo: an opening tag in a file containing only PHP isn't checked.
-                && $this->isTagInFileOfOnlyPhp($phpcsFile, $checkToken) === false
                 && (($tokenIndent !== $checkIndent && $exact === true)
                 || ($tokenIndent < $checkIndent && $exact === false))
             ) {
@@ -1764,23 +1767,6 @@ class ScopeIndentSniff implements Sniff
         }
 
         return false;
-    }
-
-    /**
-     * Jumbo: check whether a token is an opening tag in a file containing only PHP.
-     *
-     * White space before such a tag is outside the PHP tags, so PHP outputs it. Indenting the tag would change what
-     * the file outputs, and stop Jumbo.Files.ClosingTag joining it to the block before it.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $ptr The position of the token.
-     * @return bool True if it is.
-     */
-    private function isTagInFileOfOnlyPhp(File $phpcsFile, int $ptr): bool
-    {
-        $code = $phpcsFile->getTokens()[$ptr]['code'];
-
-        return ($code === T_OPEN_TAG || $code === T_OPEN_TAG_WITH_ECHO) && !FileHeaderHelper::hasMarkup($phpcsFile);
     }
 
     /**

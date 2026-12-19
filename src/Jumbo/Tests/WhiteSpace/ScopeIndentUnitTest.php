@@ -32,6 +32,11 @@ class ScopeIndentUnitTest extends AbstractSniffTestCase
             return [3 => 1, 7 => 1];
         }
 
+        // Opening tags in markup, which aren't checked or moved: only the code after one, and an `if` on its own line.
+        if ($testFile === 'ScopeIndentUnitTest.5.inc') {
+            return [19 => 1, 23 => 1];
+        }
+
         if ($testFile === 'ScopeIndentUnitTest.2.inc') {
             return [
                 // A body indented too far, and too little, past an indented PHP opening tag.

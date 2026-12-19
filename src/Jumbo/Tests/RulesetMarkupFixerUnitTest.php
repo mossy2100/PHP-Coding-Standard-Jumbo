@@ -48,6 +48,35 @@ class RulesetMarkupFixerUnitTest extends TestCase
     }
 
     /**
+     * Test that an opening tag in markup isn't indented, in a scope that an earlier tag opened. Before the first `case`
+     * of a `switch`, the spaces were a parse error.
+     */
+    public function testOpeningTagInScopeIsNotIndented(): void
+    {
+        $this->assertFixed(
+            "<?php if (\$a) { ?>\n<p>b</p>\n<?php run(); ?>\n<?php } ?>\n<p>c</p>\n",
+            "<?php if (\$a) { ?>\n<p>b</p>\n<?php run(); ?>\n<?php } ?>\n<p>c</p>\n",
+            [],
+        );
+
+        $body = "<p>One</p>\n<?php break; ?>\n<?php } ?>\n<p>c</p>\n";
+        $fixed = $this->fix(self::HEADER . "<?php switch (\$a) { ?>\n<?php case 1: ?>\n{$body}");
+        $this->assertStringContainsString("<?php switch (\$a) { ?>\n<?php\ncase 1:\n", $fixed);
+        $this->assertStringContainsString("\n<p>One</p>\n<?php break; ?>\n<?php } ?>\n<p>c</p>\n", $fixed);
+    }
+
+    /**
+     * Test that an opening tag isn't moved with the scope it's in, when the code that opens the scope is indented.
+     */
+    public function testOpeningTagIsNotMovedWithItsScope(): void
+    {
+        $fixed
+            = $this->fix(self::HEADER . "<?php foreach (\$a as \$b) if (\$b) { ?>\n<p>b</p>\n<?php } ?>\n<p>c</p>\n");
+
+        $this->assertStringContainsString("\n<p>b</p>\n<?php", $fixed);
+    }
+
+    /**
      * Test that a file that ends in markup with no line break, or with blank lines, is reported, but not changed.
      */
     public function testEndOfMarkupIsReportedButNotFixed(): void
