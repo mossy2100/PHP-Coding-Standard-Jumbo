@@ -120,3 +120,103 @@ class CommentBetweenUses
     // The second.
     use B;
 }
+
+// Valid: several traits after insteadof, with one in each use statement.
+class ThreeWays
+{
+    use Greeter;
+    use Speaker;
+    use Waver {
+        Waver::hello insteadof Greeter, Speaker;
+    }
+}
+
+// Several traits in one statement: on a line, with comments, with a comment on a line of its own, and with a comment
+// before a trait on its line, which isn't fixed.
+class SeveralTraits
+{
+    use A;
+    use B;
+    use C;
+    use Greeter; // Says hello.
+    use Speaker; // Says the rest.
+    use Waver
+        /* Why. */;
+    use Bower;
+        // The last one.
+    use Curtsier;
+    use Nodder, /* Why. */ Winker;
+}
+
+// Valid: a closure's use in a property hook isn't a trait's.
+class HookClosure
+{
+    public array $rows {
+        get {
+            usort($this->data, static function (array $a, array $b) use ($key, $limit): int {
+                return $a <=> $b;
+            });
+
+            return $this->data;
+        }
+    }
+}
+
+// The first trait use after other members, and a later one apart from it.
+class Misplaced
+{
+    public int $a = 1;
+
+    use A;
+
+    public int $b = 1;
+
+    use B;
+}
+
+// Valid: a comment before the first use, with no blank line. With one, it's removed.
+class CommentFirst
+{
+    // Why.
+    use A;
+}
+
+class CommentAndBlankLine
+{
+    // Why.
+    use A;
+}
+
+// The conflict block's opening brace, on the next line, with no space and with two. It isn't fixed after a comment.
+class OpenBrace
+{
+    use A {
+        hello as hi;
+    }
+    use B {
+        hello as hi;
+    }
+    use C {
+        hello as hi;
+    }
+    use D // Says hello.
+    {
+        hello as hi;
+    }
+    use E /* Valid. */ {
+        hello as hi;
+    }
+}
+
+// The spaces around as and insteadof. A line break beside a comment isn't fixed.
+class OperatorSpacing
+{
+    use A {
+        A::one insteadof B;
+        A::two insteadof B;
+        three as four;
+        five as /* Valid. */ six;
+        seven // Why.
+            as eight;
+    }
+}

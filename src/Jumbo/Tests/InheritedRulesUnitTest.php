@@ -121,11 +121,8 @@ class InheritedRulesUnitTest extends TestCase
             'error',
         ],
         'an opening tag in upper case' => ["<?PHP\n\n\$a = 1;\n", 'Universal.PHP.LowercasePHPTag.Uppercase', 'error'],
-        'two traits in a use statement' => [
-            "<?php\n\nclass A\n{\n    use B, C;\n}\n",
-            'SlevomatCodingStandard.Classes.TraitUseDeclaration.MultipleTraitsPerDeclaration',
-            'error',
-        ],
+        'two traits in a use statement'
+            => ["<?php\n\nclass A\n{\n    use B, C;\n}\n", 'Jumbo.Classes.TraitUseLayout.MultipleTraits', 'error'],
         'readonly before final on a class' => [
             "<?php\n\nreadonly final class A {}\n",
             'SlevomatCodingStandard.Classes.ClassKeywordOrder.WrongClassKeywordOrder',
@@ -277,7 +274,7 @@ class InheritedRulesUnitTest extends TestCase
         ],
         'a trait use after a property' => [
             "<?php\n\nnamespace A;\n\nclass Demo\n{\n    public int \$c = 1;\n\n    use D;\n}\n",
-            'PSR12.Traits.UseDeclaration.UseAfterBrace',
+            'Jumbo.Classes.TraitUseLayout.UseAfterBrace',
             'error',
         ],
         'a compound namespace more than two levels deep' => [

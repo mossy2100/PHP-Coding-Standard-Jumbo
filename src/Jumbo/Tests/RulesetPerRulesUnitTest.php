@@ -70,8 +70,7 @@ class RulesetPerRulesUnitTest extends TestCase
     }
 
     /**
-     * Test that several traits in one use statement are reported when the statement has a block, which
-     * PSR12.Traits.UseDeclaration misses.
+     * Test that several traits in one use statement are reported when the statement has a block.
      */
     public function testSeveralTraitsInUseWithBlockAreReported(): void
     {
@@ -94,10 +93,7 @@ class RulesetPerRulesUnitTest extends TestCase
             unlink($file);
         }
 
-        $this->assertStringContainsString(
-            'SlevomatCodingStandard.Classes.TraitUseDeclaration.MultipleTraitsPerDeclaration',
-            $result['output'],
-        );
+        $this->assertStringContainsString('Jumbo.Classes.TraitUseLayout.MultipleTraits', $result['output']);
     }
 
     /**
@@ -313,8 +309,7 @@ class RulesetPerRulesUnitTest extends TestCase
 
     /**
      * Test that a comment at the end of the last trait use's line, with the class's closing brace next, passes, and
-     * that phpcbf leaves it alone. PSR12.Traits.UseDeclaration asked for a blank line before the brace, and
-     * Jumbo.Classes.ClassDeclaration removed it, until phpcbf failed.
+     * that phpcbf leaves it alone.
      */
     public function testCommentAfterLastTraitUsePasses(): void
     {

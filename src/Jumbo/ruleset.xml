@@ -72,25 +72,9 @@
         <exclude name="Generic.ControlStructures.InlineControlStructure"/>
         <!-- Replaced by Jumbo.ControlStructures.BodyOnNextLine, which allows an empty body as {} (5) -->
         <exclude name="Squiz.ControlStructures.ControlSignature.NewlineAfterOpenBrace"/>
-        <!-- Covered by Jumbo.Classes.ClassDeclaration.CloseBraceAfterBody, which reports the same blank line before
-             the class's closing brace (4.1, 4.2) -->
-        <exclude name="PSR12.Traits.UseDeclaration.BlankLineAfterLastUse"/>
-        <!-- Replaced by Jumbo.Classes.TraitUseLayout.NoBlankLineAfterUse, as this code takes a comment at the end of
-             the last use statement's line for something after it, and its fix then loops (4.2) -->
-        <exclude name="PSR12.Traits.UseDeclaration.NoBlankLineAfterUse"/>
-        <!-- Replaced by Jumbo.Classes.TraitUseLayout's StatementOnOpenBraceLine and CloseBraceNotOnOwnLine, as these
-             codes also report a blank line in a trait's conflict block, which nothing forbids (2.3, 4.2) -->
-        <exclude name="PSR12.Traits.UseDeclaration.SpaceAfterOpeningBrace"/>
-        <exclude name="PSR12.Traits.UseDeclaration.SpaceBeforeClosingBrace"/>
-        <!-- Replaced by SlevomatCodingStandard.Classes.TraitUseDeclaration, which also reports several traits in a use
-             statement with a { } block (4.2) -->
-        <exclude name="PSR12.Traits.UseDeclaration.MultipleImport"/>
-        <!-- Covered by Jumbo.Formatting.DisallowMultipleStatements, which reports the same two statements on a line
-             (4.2) -->
-        <exclude name="PSR12.Traits.UseDeclaration.ConflictSameLine"/>
-        <!-- Covered by Jumbo.WhiteSpace.LanguageConstructSpacing, which reports the same space or line break after a
-             trait's use (4.2) -->
-        <exclude name="PSR12.Traits.UseDeclaration.SpaceAfterUse"/>
+        <!-- Replaced by Jumbo.Classes.TraitUseLayout, as this takes a closure's use in a property hook for a trait's,
+             and a comment before a conflict block's brace makes its fix loop (4.2) -->
+        <exclude name="PSR12.Traits.UseDeclaration"/>
         <!-- Covered by Squiz.WhiteSpace.ScopeKeywordSpacing, which reports the same space after a promoted parameter's
              visibility, set-visibility or readonly (4.6) -->
         <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterVisibility"/>
@@ -512,15 +496,12 @@
          new (expression), which PSR12.Classes.ClassInstantiation misses (4) -->
     <rule ref="Jumbo.Classes.ClassInstantiationParentheses"/>
 
-    <!-- One trait per use statement, including one with a { } block, as in use A, B { ... } (4.2) -->
-    <rule ref="SlevomatCodingStandard.Classes.TraitUseDeclaration"/>
-
-    <!-- The { } block of a trait use: one space after a visibility or final in an as clause, as in
-         sayBye as private myBye;, no statement on the opening brace's line, and the closing brace on a line of its
-         own (4.2). PSR12.Traits.UseDeclaration checks the space each side of as and insteadof. Extra rules: no blank
-         line in the block, as BlankLine, where only 4.2's example shows none; and none between two trait use
-         statements, as BlankLineBetweenUses, where 4.2 only requires one after the last.
-         PhpCollective.WhiteSpace.EmptyLines allows no more than one there. -->
+    <!-- Trait use statements: together, straight after the class's opening brace, with one trait in each, and a blank
+         line after the last. In the { } block of one: the opening brace on the use line, each statement and the closing
+         brace on a line of its own, and one space each side of as and insteadof, and after a visibility or final, as in
+         sayBye as private myBye; (4.2). Extra rules: no blank line in the block, as BlankLine, where only 4.2's example
+         shows none; and none between two trait use statements, as BlankLineBetweenUses, where 4.2 only requires one
+         after the last. PhpCollective.WhiteSpace.EmptyLines allows no more than one there. -->
     <rule ref="Jumbo.Classes.TraitUseLayout"/>
 
     <!-- abstract or final before readonly on a class (4.6) -->

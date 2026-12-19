@@ -948,6 +948,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **`Jumbo.Classes.TraitUseLayout` replaces `PSR12.Traits.UseDeclaration` and
+  `SlevomatCodingStandard.Classes.TraitUseDeclaration` (breaking):** the codes are `UseAfterBrace`, `NotGrouped`,
+  `MultipleTraits`, `SpaceBeforeOpenBrace`, and `SpaceBefore` and `SpaceAfter` for `as` and `insteadof`. It no longer
+  reports a closure's `use` in a property hook, or several traits after `insteadof`. Splitting `use A, B;` keeps its
+  comments, and a comment before a conflict block's `{` doesn't stop `phpcbf`.
 - **A string whose only problem is its length is now a warning,** as `Jumbo.Formatting.ExpressionFormat.TooLong`, not an
   error. PER Coding Style 3.1 says "There MUST NOT be a hard limit on line length". Still auto-fixable.
 - **`Jumbo.PHP.LowerCaseKeyword` checks two more keywords (breaking):** `__HALT_COMPILER()`, and the `namespace` that

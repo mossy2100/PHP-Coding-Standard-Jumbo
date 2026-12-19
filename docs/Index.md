@@ -57,9 +57,9 @@ error, see [Customising](../README.md#customising).
 
 The sniffs are grouped as they are in PHP_CodeSniffer, by the second part of their name, so
 `SlevomatCodingStandard.Arrays.TrailingArrayComma` is in Arrays. A few are on the page where a reader looks for their
-construct instead: `PSR12.Traits.UseDeclaration` in Classes, `PSR2.Methods.FunctionClosingBrace` and
-`PSR2.Methods.MethodDeclaration` in Functions, and `Universal.UseStatements.KeywordSpacing` and
-`Universal.UseStatements.LowercaseFunctionConst` in Namespaces. Each page covers one group:
+construct instead: `PSR2.Methods.FunctionClosingBrace` and `PSR2.Methods.MethodDeclaration` in Functions, and
+`Universal.UseStatements.KeywordSpacing` and `Universal.UseStatements.LowercaseFunctionConst` in Namespaces. Each page
+covers one group:
 
 1. **Inherited sniffs** first, from the most fundamental standards: PSR-1, PSR-2, PSR-12, Generic, and PEAR, then Squiz,
    PHPCSExtra, Slevomat, and php-collective.
@@ -132,17 +132,8 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
 - **PEAR.Functions.ValidDefaultValue**, by [`Jumbo.Functions.DefaultValuesLast`](Functions.md#jumbofunctionsdefaultvalueslast), which also reports a `null` default
   on a type that allows null, such as `?string` or `int|null`, before a required parameter.
 - **PSR12.Operators.OperatorSpacing**, by [`Jumbo.Operators.OperatorSpacing`](Operators.md#jumbooperatorsoperatorspacing), which also covers the pipe operator `|>`.
-- **PSR12.Traits.UseDeclaration** is kept, but some of its codes are replaced or excluded:
-  - `NoBlankLineAfterUse` is replaced by [`Jumbo.Classes.TraitUseLayout`](Classes.md#jumboclassestraituselayout), as it takes a comment at the end of the last
-    `use` statement's line for something after it.
-  - `BlankLineAfterLastUse` is excluded, as [`Jumbo.Classes.ClassDeclaration`](Classes.md#jumboclassesclassdeclaration) reports the same blank line before the
-    class's closing brace.
-  - `MultipleImport` is replaced by `SlevomatCodingStandard.Classes.TraitUseDeclaration`, which also reports several
-    traits in a `use` statement with a `{ }` block.
-  - `SpaceAfterOpeningBrace` and `SpaceBeforeClosingBrace` are replaced by [`Jumbo.Classes.TraitUseLayout`](Classes.md#jumboclassestraituselayout), as they also
-    report a blank line in the block.
-  - `ConflictSameLine` is excluded, as [`Jumbo.Formatting.DisallowMultipleStatements`](Formatting.md#jumboformattingdisallowmultiplestatements) reports the same two statements on
-    a line.
+- **PSR12.Traits.UseDeclaration**, by [`Jumbo.Classes.TraitUseLayout`](Classes.md#jumboclassestraituselayout), as it takes a closure's `use` in a property
+  hook for a trait's.
 - **PSR12.Classes.AnonClassDeclaration** is kept, but its three comma spacing codes are replaced by
   `Universal.WhiteSpace.CommaSpacing`, which reports the same. Its six codes for the layout of the argument list are
   excluded, as [`Jumbo.Functions.FunctionCallLayout`](Functions.md#jumbofunctionsfunctioncalllayout) reports the same problems.

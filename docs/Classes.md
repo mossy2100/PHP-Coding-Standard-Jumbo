@@ -129,63 +129,6 @@ $session = new Session;
 
 ---
 
-## PSR12.Traits.UseDeclaration
-
-- **From:** PHP_CodeSniffer, PSR-12 standard
-- **PER-CS:** [4.2 Using Traits](https://www.php-fig.org/per/coding-style/#42-using-traits): "The `use` keyword used inside the classes to implement traits MUST be declared on the
-  next line after the opening brace", and `insteadof` and `as` "MUST be used as follows taking note of indentation,
-  spacing, and new lines"
-- **Fixable:** yes, mostly
-
-Checks a class's trait `use` statements: where they go, and the spacing in them. Several traits in one statement are
-reported by [`SlevomatCodingStandard.Classes.TraitUseDeclaration`](#slevomatcodingstandardclassestraitusedeclaration), the conflict block's lines and the blank line after
-the last `use` by [`Jumbo.Classes.TraitUseLayout`](#jumboclassestraituselayout), and the space after `use` by
-[`Jumbo.WhiteSpace.LanguageConstructSpacing`](WhiteSpace.md#jumbowhitespacelanguageconstructspacing).
-
-**Good:**
-
-```php
-class Talker
-{
-    use Greeter;
-    use Speaker {
-        Speaker::hello insteadof Greeter;
-        sayBye as myBye;
-    }
-
-    public int $volume = 0;
-}
-```
-
-**Bad:**
-
-```php
-class Talker
-{
-    public int $volume = 0;
-
-    use  Greeter;
-    use Speaker
-    {
-        Speaker::hello  insteadof Greeter;
-        sayBye  as  myBye;
-    }
-}
-```
-
-**Codes:**
-
-- `UseAfterBrace`: the first `use` not on the line after the class's `{`, apart from comments.
-- `NotGrouped`: a `use` after other members, apart from the first group.
-- `SpacingBeforeImport`: code before a `use` on its line.
-- `SpaceBeforeAs` and `SpaceAfterAs`, `SpaceBeforeInsteadof` and `SpaceAfterInsteadof`: not one space each side of `as`
-  or `insteadof`.
-- `SpaceBeforeComma` and `SpaceAfterComma`: the spacing around a comma, as in `insteadof A, B`.
-- `OpenBraceNewLine` and `SpaceBeforeOpeningBrace`: the `{` of a conflict block not on the `use` line, after one space.
-- `SpaceBeforeSemicolon`: a space before a `;` in a conflict block.
-
----
-
 ## Squiz.Classes.ClassFileName
 
 - **From:** PHP_CodeSniffer, Squiz standard
@@ -344,40 +287,6 @@ protected final private(set) string$name;
 | ---------------- | ------------------------- | ----------------------------------------------- |
 | `checkPromoted`  | `false` (`true` in Jumbo) | Check a promoted constructor parameter too      |
 | `modifiersOrder` | `[]`                      | A different order, as a list of modifier groups |
-
----
-
-## SlevomatCodingStandard.Classes.TraitUseDeclaration
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [4.2 Using Traits](https://www.php-fig.org/per/coding-style/#42-using-traits): "each inclusion MUST have its own `use` import statement"
-- **Fixable:** yes, unless the statement has a `{ }` block
-
-Disallows several traits in one `use` statement. It replaces `PSR12.Traits.UseDeclaration`'s `MultipleImport`, which
-misses a statement with a `{ }` block, as in `use A, B {`.
-
-**Good:**
-
-```php
-class Talker
-{
-    use Greeter;
-    use Waver;
-}
-```
-
-**Bad:**
-
-```php
-class Talker
-{
-    use Greeter, Waver;
-}
-```
-
-**Codes:**
-
-- `MultipleTraitsPerDeclaration`: several traits in one `use` statement.
 
 ---
 
@@ -1247,25 +1156,27 @@ interface Named
 ## Jumbo.Classes.TraitUseLayout
 
 - **From:** Jumbo, new
-- **PER-CS:** [4.2 Using Traits](https://www.php-fig.org/per/coding-style/#42-using-traits): "it MUST have a blank line after the `use` import statement", and `insteadof` and `as`
-  "MUST be used as follows taking note of indentation, spacing, and new lines"
+- **PER-CS:** [4.2 Using Traits](https://www.php-fig.org/per/coding-style/#42-using-traits): the `use` keyword "MUST be declared on the next line after the opening
+  brace", "each inclusion MUST have its own `use` import statement", "it MUST have a blank line after the `use` import
+  statement", and `insteadof` and `as` "MUST be used as follows taking note of indentation, spacing, and new lines"
 - **Extra rule:** no blank line in a conflict block, and none between two trait `use` statements (`BlankLine` and
   `BlankLineBetweenUses`); a personal preference.
-- **Fixable:** yes, unless a comment is in the way
+- **Fixable:** yes, unless a comment is in the way. `UseAfterBrace` is only fixable for a blank line, `MultipleTraits`
+  only without a conflict block, and `NotGrouped` never.
 
-Checks a trait's conflict block, the `{ ... }` after `use`, and the blank line after a class's last trait `use`.
+Checks a class's trait `use` statements: where they go, one trait in each, the blank lines around them, and the conflict
+block, the `{ ... }` after `use`.
 
-**The conflict block.** Each statement goes on a line of its own between the braces, as section 4.2's example shows. A
-visibility or `final` after `as` is followed by a single space, as in `sayBye as private myBye;`.
-`PSR12.Traits.UseDeclaration` checks the space each side of `as`, but not after the modifier.
-`Squiz.WhiteSpace.ScopeKeywordSpacing` checks the space after a visibility everywhere else, but skips one after `as`,
-with no setting to change that.
+**Where they go.** The first trait `use` goes straight after the class's `{`, and the others straight after it. A comment
+may come before one. See [A Comment Before the First `use`](JudgementCalls.md#a-comment-before-the-first-use).
+
+**The conflict block.** The `{` goes on the `use` line, and each statement on a line of its own between the braces, as
+section 4.2's example shows. There's one space each side of `as` and `insteadof`, and one after a visibility or `final`,
+as in `sayBye as private myBye;`.
 
 **After the last `use`.** Section 4.2 says the last trait `use` MUST have a blank line after it when more follows, and
 otherwise the class's `}` goes on the next line. A comment at the end of the `use` line belongs to it, so
-`use A; // Why.` followed by the `}` passes. This replaces `PSR12.Traits.UseDeclaration`'s `NoBlankLineAfterUse`, which
-took that comment for something after the `use`, and asked for a blank line that [`ClassDeclaration`](#jumboclassesclassdeclaration) then removed, until
-`phpcbf` gave up.
+`use A; // Why.` followed by the `}` passes.
 
 A blank line in the conflict block, and one between two trait `use` statements, are reported too, with their own
 codes. Section 2.3 allows blank lines where nothing forbids them, and section 4.2 only shows a conflict block with none,
@@ -1273,13 +1184,19 @@ and only requires a blank line after the last `use`. With no blank line between 
 one after the last, as `PhpCollective.WhiteSpace.EmptyLines` allows no more than one. See
 [Blank Lines Around `use`](JudgementCalls.md#blank-lines-around-use).
 
+It replaces `PSR12.Traits.UseDeclaration` and `SlevomatCodingStandard.Classes.TraitUseDeclaration`, which take a
+closure's `use` in a property hook for a trait's. The Slevomat sniff also rejects two traits after `insteadof`, and its
+fix deletes a comment between two traits.
+
 **Good:**
 
 ```php
 class Talker
 {
-    use Greeter {
-        sayHello as protected;
+    use Greeter;
+    use Speaker {
+        Speaker::hello insteadof Greeter;
+        sayHi as protected;
         sayBye as private myBye;
     }
 
@@ -1292,14 +1209,24 @@ class Talker
 ```php
 class Talker
 {
-    use Greeter { sayHello as protected;
+    use Greeter, Waver;
+    use Speaker
+    { Speaker::hello  insteadof Greeter;
         sayBye as private  myBye; }
     public int $volume = 0;
+
+    use Nodder;
 }
 ```
 
 **Codes:**
 
+- `UseAfterBrace`: the first trait `use` after other members, or after a comment and a blank line.
+- `NotGrouped`: a trait `use` after other members, apart from the first.
+- `MultipleTraits`: several traits in one `use` statement.
+- `SpaceBeforeOpenBrace`: the conflict block's `{` not on the `use` line, after one space.
+- `SpaceBeforeAs` and `SpaceAfterAs`, `SpaceBeforeInsteadof` and `SpaceAfterInsteadof`: not one space each side of `as`
+  or `insteadof`.
 - `SpaceAfterModifier`: not one space after a visibility or `final` in an `as` clause.
 - `StatementOnOpenBraceLine`: a statement on the conflict block's `{` line.
 - `CloseBraceNotOnOwnLine`: the conflict block's `}` on a statement's line.
