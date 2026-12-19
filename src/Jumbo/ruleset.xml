@@ -838,7 +838,9 @@
          negate, such as !$a === $b, or a branch with code after its return, and skips one that returns the same value
          either way, or follows else with no braces -->
     <rule ref="Jumbo.ControlStructures.UselessIfConditionWithReturn"/>
-    <rule ref="SlevomatCodingStandard.Exceptions.RequireNonCapturingCatch"/>
+    <!-- The Jumbo version of RequireNonCapturingCatch, which skips a catch whose variable may be read by an include,
+         compact(), get_defined_vars(), extract(), a variable variable, or a loop around it -->
+    <rule ref="Jumbo.ControlStructures.RequireNonCapturingCatch"/>
 
     <!-- No type in a catch that an earlier catch already catches, which isn't fixed. Replaces
          SlevomatCodingStandard.Exceptions.DeadCatch, which only finds one after Throwable. -->

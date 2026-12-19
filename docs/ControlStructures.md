@@ -280,41 +280,6 @@ $name = isset($user['name']) ? $user['name'] : 'Guest';
 
 ---
 
-## SlevomatCodingStandard.Exceptions.RequireNonCapturingCatch
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** writes the same logic in the shorter form PHP has for it, which is quicker to read. PER Coding Style
-  3.1 doesn't cover it.
-- **Fixable:** yes
-
-Requires a `catch` with no variable where the variable isn't used, as PHP 8.0 allows.
-
-**Good:**
-
-```php
-try {
-    run();
-} catch (Exception) {
-    stop();
-}
-```
-
-**Bad:**
-
-```php
-try {
-    run();
-} catch (Exception $e) {
-    stop();
-}
-```
-
-**Codes:**
-
-- `NonCapturingCatchRequired`: a `catch` variable that isn't used.
-
----
-
 ## Jumbo.ControlStructures.BodyOnNextLine
 
 - **From:** Jumbo, a fork of one check of `Squiz.ControlStructures.ControlSignature`, `NewlineAfterOpenBrace`, from
@@ -948,6 +913,47 @@ $label = match ($code) {
 | --------------- | ------- | --------------------------------------------- |
 | `indent`        | `4`     | The number of spaces in one indent level      |
 | `maxLineLength` | `120`   | The longest line an arm's first line may make |
+
+---
+
+## Jumbo.ControlStructures.RequireNonCapturingCatch
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Exceptions.RequireNonCapturingCatch`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** writes the same logic in the shorter form PHP has for it, which is quicker to read. PER Coding Style
+  3.1 doesn't cover it.
+- **Fixable:** yes
+
+Requires a `catch` with no variable where the variable isn't used, as PHP 8.0 allows.
+
+The Slevomat sniff only looks for the variable's name, so it dropped `$e` from a `catch` whose body includes a template
+that reads `$e`. The subclass skips a `catch` whose function or file has an `include` or `require`, a call to
+`compact()`, `get_defined_vars()`, or `extract()`, or a variable variable, as in `$$name`. It skips one in a loop that
+reads the variable anywhere too, as that may be the value the `catch` set on the pass before.
+
+**Good:**
+
+```php
+try {
+    run();
+} catch (Exception) {
+    stop();
+}
+```
+
+**Bad:**
+
+```php
+try {
+    run();
+} catch (Exception $e) {
+    stop();
+}
+```
+
+**Codes:**
+
+- `NonCapturingCatchRequired`: a `catch` variable that isn't used.
 
 ---
 

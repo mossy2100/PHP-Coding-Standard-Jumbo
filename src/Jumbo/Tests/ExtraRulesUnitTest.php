@@ -457,7 +457,7 @@ class ExtraRulesUnitTest extends TestCase
                 }
 
                 PHP,
-            'SlevomatCodingStandard.Exceptions.RequireNonCapturingCatch.NonCapturingCatchRequired',
+            'Jumbo.ControlStructures.RequireNonCapturingCatch.NonCapturingCatchRequired',
             'error',
         ],
         '$a = $a + 1 for $a += 1' => [

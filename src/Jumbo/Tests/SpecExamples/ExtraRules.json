@@ -389,8 +389,8 @@
     "58-5.6.inc": [
         "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
         "3 Generic.CodeAnalysis.EmptyStatement.DetectedTry",
-        "5 SlevomatCodingStandard.Exceptions.RequireNonCapturingCatch.NonCapturingCatchRequired",
-        "7 SlevomatCodingStandard.Exceptions.RequireNonCapturingCatch.NonCapturingCatchRequired",
+        "5 Jumbo.ControlStructures.RequireNonCapturingCatch.NonCapturingCatchRequired",
+        "7 Jumbo.ControlStructures.RequireNonCapturingCatch.NonCapturingCatchRequired",
         "7 Jumbo.TypeHints.CompoundType.NotSorted",
         "9 Generic.CodeAnalysis.EmptyStatement.DetectedFinally"
     ],

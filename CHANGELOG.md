@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.ControlStructures.RequireNonCapturingCatch` (breaking).** Replaces
+  `SlevomatCodingStandard.Exceptions.RequireNonCapturingCatch`, which dropped `$e` from a `catch` whose body includes a
+  template that reads it. A `catch` whose function or file has an `include` or `require`, `compact()`,
+  `get_defined_vars()`, `extract()`, or a variable variable isn't reported, nor is one in a loop that reads the
+  variable. Its code now starts with `Jumbo.ControlStructures`.
 - **`Jumbo.PHP.DisallowDirectMagicInvokeCall` (breaking).** Replaces the Slevomat sniff of the same name, which fixed
   `$this->handler->__invoke(1)` to `$this->handler(1)`, a method call. An object that ends with a property, a constant,
   or a property named by an expression is put in parentheses: `($this->handler)(1)`. One after `?->`, or with a comment
