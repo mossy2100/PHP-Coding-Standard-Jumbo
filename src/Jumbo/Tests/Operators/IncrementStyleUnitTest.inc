@@ -86,3 +86,11 @@ function d(array $items, int &$r): int
 }
 $n = 0;
 $x = $n++;
+
+switch ($n) {
+    case 1:
+        ++$n;
+        break;
+    default:
+        --$n;
+}

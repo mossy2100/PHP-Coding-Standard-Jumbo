@@ -60,6 +60,9 @@ class IncrementStyleUnitTest extends AbstractSniffTestCase
             83 => 1,
             85 => 1,
             88 => 1,
+            // The first statement after a label.
+            92 => 1,
+            95 => 1,
         ];
     }
 
