@@ -289,7 +289,7 @@ class ExtraRulesUnitTest extends TestCase
         ],
         'a direct call to __invoke()' => [
             "<?php\n\n\$a = \$b->__invoke(1);\n",
-            'SlevomatCodingStandard.PHP.DisallowDirectMagicInvokeCall.DisallowDirectMagicInvokeCall',
+            'Jumbo.PHP.DisallowDirectMagicInvokeCall.DisallowDirectMagicInvokeCall',
             'error',
         ],
         'six levels of nesting' => [

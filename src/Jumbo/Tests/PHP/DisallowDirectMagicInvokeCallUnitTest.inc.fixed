@@ -1,0 +1,23 @@
+<?php
+
+// Fixed by the parent: a variable, a call, and an array element.
+$a = $fn(1);
+$a = $this->make()();
+$a = $handlers['a']();
+
+// Fixed, with the object in parentheses: a property, a static property, a constant, a property named by an
+// expression, and a property of a new object.
+$a = ($this->handler)(1);
+$a = ($this->make()->handler)();
+$a = (Runner::$handler)();
+$a = (HANDLER)();
+$a = ($this->{$name})();
+$a = (new Runner()->handler)();
+
+// Not fixed: a property after ?->, and a comment.
+$a = $runner?->handler->__invoke();
+$a = $fn-> /* call it */ __invoke();
+
+// Not reported: a static call, and a method of another name.
+$a = Runner::__invoke();
+$a = $fn->invoke();

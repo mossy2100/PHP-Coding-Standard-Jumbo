@@ -679,7 +679,9 @@
     <!-- A call that fits is joined by Jumbo.Formatting.ExpressionFormat, in place of
          SlevomatCodingStandard.Functions.RequireSingleLineCall -->
     <rule ref="SlevomatCodingStandard.Functions.StrictCall"/>
-    <rule ref="SlevomatCodingStandard.PHP.DisallowDirectMagicInvokeCall"/>
+    <!-- The Jumbo version of DisallowDirectMagicInvokeCall, which fixes $this->handler->__invoke() to
+         ($this->handler)(), not $this->handler(), a method call -->
+    <rule ref="Jumbo.PHP.DisallowDirectMagicInvokeCall"/>
 
     <!-- A warning for blocks nested more than 5 deep in a function, and an error for more than 10 -->
     <rule ref="Generic.Metrics.NestingLevel"/>

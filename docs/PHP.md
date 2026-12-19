@@ -465,32 +465,6 @@ Requires one statement in a short echo tag. A tag with more becomes `<?php echo`
 
 ---
 
-## SlevomatCodingStandard.PHP.DisallowDirectMagicInvokeCall
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Disallows calling `__invoke()` by name. An invokable object is called like a function.
-
-**Good:**
-
-```php
-$result = $handler($request);
-```
-
-**Bad:**
-
-```php
-$result = $handler->__invoke($request);
-```
-
-**Codes:**
-
-- `DisallowDirectMagicInvokeCall`: a direct `__invoke()` call.
-
----
-
 ## SlevomatCodingStandard.PHP.RequireExplicitAssertion
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -899,6 +873,38 @@ $text = $this->__tostring();
 
 - `ClassNameCase`: a built-in class not in its own case.
 - `MagicMethodCase`: a magic method not in its own case.
+
+---
+
+## Jumbo.PHP.DisallowDirectMagicInvokeCall
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.PHP.DisallowDirectMagicInvokeCall`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes, apart from after `?->`, or with a comment before `__invoke`
+
+Disallows calling `__invoke()` by name. An invokable object is called like a function.
+
+The Slevomat sniff removes `->__invoke`, which turns `$this->handler->__invoke(1)` into `$this->handler(1)`, a method
+call. The subclass puts the object in parentheses where it ends with a property, a constant, or a property named by an
+expression: `($this->handler)(1)`. After `?->`, the parentheses would end the short-circuit, so it's reported but not
+fixed.
+
+**Good:**
+
+```php
+$result = $handler($request);
+```
+
+**Bad:**
+
+```php
+$result = $handler->__invoke($request);
+```
+
+**Codes:**
+
+- `DisallowDirectMagicInvokeCall`: a direct `__invoke()` call.
 
 ---
 

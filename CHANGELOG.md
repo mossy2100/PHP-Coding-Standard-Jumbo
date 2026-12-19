@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.PHP.DisallowDirectMagicInvokeCall` (breaking).** Replaces the Slevomat sniff of the same name, which fixed
+  `$this->handler->__invoke(1)` to `$this->handler(1)`, a method call. An object that ends with a property, a constant,
+  or a property named by an expression is put in parentheses: `($this->handler)(1)`. One after `?->`, or with a comment
+  before `__invoke`, is reported without a fix. Its code now starts with `Jumbo.PHP`.
 - **`Jumbo.Operators.RequireCombinedAssignmentOperator` (breaking).** Replaces the Slevomat sniff of the same name,
   which fixed `$a = $a + $b |> abs(...)` to `$a += $b |> abs(...)`, piping only `$b`. A value with a looser operator
   after the first one, such as a `.`, a comparison, `&&`, `||`, a ternary, or `|>`, isn't reported. Its code now starts
