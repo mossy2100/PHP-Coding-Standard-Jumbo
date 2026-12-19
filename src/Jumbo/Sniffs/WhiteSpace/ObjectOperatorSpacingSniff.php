@@ -33,7 +33,7 @@ class ObjectOperatorSpacingSniff extends SquizSniff
      *
      * @var bool
      */
-    // phpcs:ignore SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingNativeTypeHint -- The parent's has no type.
+    // phpcs:ignore Jumbo.TypeHints.PropertyTypeHint.MissingNativeTypeHint -- The parent's has no type.
     public $ignoreNewlines = true;
 
     /**

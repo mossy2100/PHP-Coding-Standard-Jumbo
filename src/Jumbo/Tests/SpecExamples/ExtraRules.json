@@ -138,7 +138,7 @@
         "5 SlevomatCodingStandard.Namespaces.UseFromSameNamespace.UseFromSameNamespace",
         "7 Jumbo.Commenting.RequireDocBlock.Missing",
         "7 Squiz.Classes.ClassFileName.NoMatch",
-        "11 SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingAnyTypeHint",
+        "11 Jumbo.TypeHints.PropertyTypeHint.MissingAnyTypeHint",
         "11 Jumbo.Commenting.RequireDocBlock.Missing"
     ],
     "18-4.2.inc": [
@@ -152,7 +152,7 @@
         "5 Jumbo.Commenting.RequireDocBlock.Missing",
         "5 Squiz.Classes.ClassFileName.NoMatch",
         "7 Jumbo.Classes.PropertySpacing.IncorrectCountOfBlankLinesAfterProperty",
-        "7 SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingAnyTypeHint",
+        "7 Jumbo.TypeHints.PropertyTypeHint.MissingAnyTypeHint",
         "7 Jumbo.Commenting.RequireDocBlock.Missing",
         "8 Jumbo.Commenting.RequireDocBlock.Missing"
     ],

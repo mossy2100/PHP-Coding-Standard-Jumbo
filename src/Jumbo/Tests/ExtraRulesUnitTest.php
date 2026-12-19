@@ -54,7 +54,7 @@ class ExtraRulesUnitTest extends TestCase
                 }
 
                 PHP,
-            'SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingAnyTypeHint',
+            'Jumbo.TypeHints.PropertyTypeHint.MissingAnyTypeHint',
             'error',
         ],
         'a class constant with no type' => [

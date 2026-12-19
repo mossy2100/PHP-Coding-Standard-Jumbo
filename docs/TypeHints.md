@@ -124,57 +124,6 @@ function find(int $id = null): void {}
 
 ---
 
-## SlevomatCodingStandard.TypeHints.PropertyTypeHint
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a native type lets PHP check the value. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** partly: a native type that a `@var` gives, and a useless annotation
-
-Requires a native type on a property, a doc type for what's in an array or other iterable, and removes a `@var` that
-only repeats the native type, with no description.
-
-**Good:**
-
-```php
-final class Basket
-{
-    /**
-     * The items in the basket.
-     *
-     * @var list<Item>
-     */
-    private array $items = [];
-}
-```
-
-**Bad:**
-
-```php
-final class Basket
-{
-    private $items = [];
-}
-```
-
-**Codes:**
-
-- `MissingAnyTypeHint`: a property with no type at all.
-- `MissingNativeTypeHint`: a property with a doc type that could be native.
-- `MissingTraversableTypeHintSpecification`: an iterable type with no doc type saying what's in it.
-- `UselessAnnotation`: a `@var` that only repeats the native type.
-- `UselessSuppress`: a `@phpcsSuppress` for a code that isn't reported.
-
-**Settings:**
-
-The `enable*` properties, such as `enableUnionTypeHint`, are unset by default, which turns each on from the PHP version
-that added it, going by phpcs's `php_version`.
-
-| Property               | Default | Description                                             |
-| ---------------------- | ------- | ------------------------------------------------------- |
-| `traversableTypeHints` | `[]`    | More classes that need a doc type saying what's in them |
-
----
-
 ## Jumbo.TypeHints.ClassConstantTypeHint
 
 - **From:** Jumbo, a subclass of `SlevomatCodingStandard.TypeHints.ClassConstantTypeHint`, from
@@ -464,6 +413,68 @@ function total($prices): int
 - `MissingTraversableTypeHintSpecification`: an iterable type with no doc type saying what's in it.
 - `UselessAnnotation`: a `@param` that only repeats the native type.
 - `UselessSuppress`: a `@phpcsSuppress` for a code that isn't reported.
+
+---
+
+## Jumbo.TypeHints.PropertyTypeHint
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.TypeHints.PropertyTypeHint`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a native type lets PHP check the value. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** partly: a native type that a `@var` gives, where it's safe, and a useless annotation
+
+Requires a native type on a property, a doc type for what's in an array or other iterable, and removes a `@var` that
+only repeats the native type, with no description.
+
+The Slevomat sniff adds the native type that a `@var` gives, which can break the code. The subclass reports these
+without a fix:
+
+- **A property that may override another, or be overridden:** PHP requires a property and its parent's to have the
+  same type, or none, so typing `protected $table` in a Laravel model is a fatal error. A property that isn't private,
+  in a class that extends another, uses a trait, or isn't final, isn't fixed.
+- **A property that's `null` until it's set:** an untyped property with no value is `null`, but a typed one can't be
+  read until it's set, and `string $title = null` is a fatal error. A property with no default, or a `null` one, is
+  only fixed where its `@var` allows `null`, as in `?Formatter $formatter = null`.
+
+**Good:**
+
+```php
+final class Basket
+{
+    /**
+     * The items in the basket.
+     *
+     * @var list<Item>
+     */
+    private array $items = [];
+}
+```
+
+**Bad:**
+
+```php
+final class Basket
+{
+    private $items = [];
+}
+```
+
+**Codes:**
+
+- `MissingAnyTypeHint`: a property with no type at all.
+- `MissingNativeTypeHint`: a property with a doc type that could be native.
+- `MissingTraversableTypeHintSpecification`: an iterable type with no doc type saying what's in it.
+- `UselessAnnotation`: a `@var` that only repeats the native type.
+- `UselessSuppress`: a `@phpcsSuppress` for a code that isn't reported.
+
+**Settings:**
+
+The `enable*` properties, such as `enableUnionTypeHint`, are unset by default, which turns each on from the PHP version
+that added it, going by phpcs's `php_version`.
+
+| Property               | Default | Description                                             |
+| ---------------------- | ------- | ------------------------------------------------------- |
+| `traversableTypeHints` | `[]`    | More classes that need a doc type saying what's in them |
 
 ---
 

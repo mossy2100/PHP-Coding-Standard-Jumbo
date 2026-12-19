@@ -357,7 +357,9 @@
          native type, with no description, is removed -->
     <rule ref="Jumbo.TypeHints.ParameterTypeHint"/>
     <rule ref="SlevomatCodingStandard.TypeHints.NullableTypeForNullDefaultValue"/>
-    <rule ref="SlevomatCodingStandard.TypeHints.PropertyTypeHint"/>
+    <!-- The Jumbo version of PropertyTypeHint, which doesn't add a type to a property that may override another or be
+         overridden, or to one that's null until it's set, unless its @var allows null -->
+    <rule ref="Jumbo.TypeHints.PropertyTypeHint"/>
     <!-- The Jumbo version of ReturnTypeHint, which waits while a constructor's or destructor's name is miscased, as the
          parent then adds a void return type, which is a fatal error (Slevomat bug) -->
     <rule ref="Jumbo.TypeHints.ReturnTypeHint"/>

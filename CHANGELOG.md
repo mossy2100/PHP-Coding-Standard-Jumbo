@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.TypeHints.PropertyTypeHint` (breaking).** Replaces the Slevomat sniff of the same name, which added the
+  native type from a `@var` where PHP then can't load the class, or the property can't be read before it's set. A
+  property that isn't private, in a class that extends another, uses a trait, or isn't final, isn't fixed, nor is one
+  with no default, or a `null` one, unless its `@var` allows `null`. Its codes now start with `Jumbo.TypeHints`.
 - **`Jumbo.TypeHints.ClassConstantTypeHint` (breaking).** Replaces the Slevomat sniff of the same name, which typed a
   constant by the first token of its value, so `1 / 3` became `int`, and typed `false` as `false`, so a child class
   couldn't set it to `true`. A type is only added where the value is one literal, one array, or a negative number,
