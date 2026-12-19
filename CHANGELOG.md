@@ -1275,6 +1275,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.PHP.FunctionCalls` deleted the comments in a call.** A comment inside an argument, such as one beside an
+  array's item, is now kept, and a call with a comment elsewhere is reported without a fix.
+- **The fix for `array_push($flags, $a and $b)` added only `$a`.** `Jumbo.PHP.FunctionCalls` now puts a value with
+  `and`, `or`, or `xor` in parentheses.
 - **`str_contains()` was required on PHP 7.4.** `Jumbo.PHP.FunctionCalls` no longer reports `ModernStringFunction` if
   phpcs's `php_version` is set below 8.0.
 - **A `str_contains()` polyfill was made to call itself.** `Jumbo.PHP.FunctionCalls` now leaves a call alone in a

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\PHP;
 
+use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\FunctionCallHelper;
 use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
@@ -229,18 +230,18 @@ class FunctionCallsSniff implements Sniff
             in_array($name, ['ini_set', 'ini_alter'], true)
                 => self::processIniSet($phpcsFile, $stackPtr, $name, $arguments),
             isset(self::ALIASES[$name]) => self::processAlias($phpcsFile, $stackPtr, $name),
-            $name === 'strpos' => self::processStrpos($phpcsFile, $stackPtr, $arguments),
+            $name === 'strpos' => $this->processStrpos($phpcsFile, $stackPtr, $arguments),
             $name === 'substr', $name === 'strncmp', $name === 'substr_compare'
-                => self::processStartsOrEnds($phpcsFile, $stackPtr, $name, $arguments),
+                => $this->processStartsOrEnds($phpcsFile, $stackPtr, $name, $arguments),
             $name === 'array_key_first', $name === 'array_key_last'
                 => $this->processArrayKey($phpcsFile, $stackPtr, $name, $arguments),
             $name === 'strlen' => $this->processStrlen($phpcsFile, $stackPtr, $arguments),
-            $name === 'array_push' => self::processArrayPush($phpcsFile, $stackPtr, $arguments),
+            $name === 'array_push' => $this->processArrayPush($phpcsFile, $stackPtr, $arguments),
             $name === 'implode' => self::processImplode($phpcsFile, $stackPtr, $arguments),
             $name === 'sprintf', $name === 'printf' => self::processSprintf($phpcsFile, $stackPtr, $name, $arguments),
             $name === 'pow' => $this->processPow($phpcsFile, $stackPtr, $arguments),
             $name === 'call_user_func', $name === 'call_user_func_array'
-                => self::processCallUserFunc($phpcsFile, $stackPtr, $name, $arguments),
+                => $this->processCallUserFunc($phpcsFile, $stackPtr, $name, $arguments),
             $name === 'fopen' => self::processFopen($phpcsFile, $stackPtr, $arguments),
             default => null,
         };
@@ -263,10 +264,9 @@ class FunctionCallsSniff implements Sniff
         $cast = self::CASTS[$name];
         $error = 'Use %s (%s) cast, not %s()';
         $data = [$cast === 'int' ? 'an' : 'a', $cast, $name];
-        if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_CAST_FUNCTION, $data)) {
-            $code = "({$cast}) {$this->operand($phpcsFile, $arguments[0])}";
-            self::replaceCall($phpcsFile, $stackPtr, self::wrapBeforeTighter($phpcsFile, $stackPtr, $code));
-        }
+        $code = "({$cast}) {$this->operand($phpcsFile, $arguments[0])}";
+        $code = self::wrapBeforeTighter($phpcsFile, $stackPtr, $code);
+        self::reportCall($phpcsFile, $stackPtr, $code, $arguments, self::CODE_CAST_FUNCTION, $error, $data);
     }
 
     /**
@@ -296,9 +296,7 @@ class FunctionCallsSniff implements Sniff
 
         $cast = self::SET_TYPES[$type];
         $code = $cast === null ? "{$variable} = null" : "{$variable} = ({$cast}) {$variable}";
-        if ($phpcsFile->addFixableError('Use %s, not settype()', $stackPtr, self::CODE_SET_TYPE, [$code])) {
-            self::replaceCall($phpcsFile, $stackPtr, $code);
-        }
+        self::reportCall($phpcsFile, $stackPtr, $code, [], self::CODE_SET_TYPE, 'Use %s, not settype()', [$code]);
     }
 
     /**
@@ -362,14 +360,8 @@ class FunctionCallsSniff implements Sniff
         );
         $error = 'Use %s() instead of %s(\'%s\')';
         $data = [$replacement, $name, (string) $setting];
-        if (!$isFixable) {
-            $phpcsFile->addError($error, $stackPtr, self::CODE_DEDICATED_INI_FUNCTION, $data);
-            return;
-        }
-
-        if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_DEDICATED_INI_FUNCTION, $data)) {
-            self::replaceCall($phpcsFile, $stackPtr, "{$call}({$value})");
-        }
+        $code = $isFixable ? "{$call}({$value})" : null;
+        self::reportCall($phpcsFile, $stackPtr, $code, [], self::CODE_DEDICATED_INI_FUNCTION, $error, $data);
     }
 
     /**
@@ -418,15 +410,15 @@ class FunctionCallsSniff implements Sniff
      * @param int $stackPtr The position of the function's name.
      * @param list<array{start: int, end: int, clean: string}> $arguments The arguments.
      */
-    private static function processStrpos(File $phpcsFile, int $stackPtr, array $arguments): void
+    private function processStrpos(File $phpcsFile, int $stackPtr, array $arguments): void
     {
         $comparison = count($arguments) === 2 ? self::findComparison($phpcsFile, $stackPtr) : null;
         if ($comparison === null) {
             return;
         }
 
-        [$start, $end, $operator, $other] = $comparison;
-        $value = strtolower($other);
+        ['operator' => $operator, 'other' => $other] = $comparison;
+        $value = strtolower($other['clean']);
         $function = match ($value) {
             'false' => 'str_contains',
             '0' => 'str_starts_with',
@@ -437,7 +429,8 @@ class FunctionCallsSniff implements Sniff
         }
 
         $isPositive = ($operator === '!==') === ($value === 'false');
-        self::reportModern($phpcsFile, $stackPtr, $start, $end, $function, $arguments, $isPositive);
+        $range = [$comparison['start'], $comparison['end']];
+        $this->reportModern($phpcsFile, $stackPtr, $range, $function, $arguments, $isPositive);
     }
 
     /**
@@ -449,16 +442,16 @@ class FunctionCallsSniff implements Sniff
      * @param string $name The function, in lower case.
      * @param list<array{start: int, end: int, clean: string}> $arguments The arguments.
      */
-    private static function processStartsOrEnds(File $phpcsFile, int $stackPtr, string $name, array $arguments): void
+    private function processStartsOrEnds(File $phpcsFile, int $stackPtr, string $name, array $arguments): void
     {
         $comparison = self::findComparison($phpcsFile, $stackPtr);
-        if ($comparison === null || !in_array($comparison[2], ['===', '!=='], true)) {
+        if ($comparison === null || !in_array($comparison['operator'], ['===', '!=='], true)) {
             return;
         }
 
-        [$start, $end, $operator, $other] = $comparison;
+        $other = $comparison['other'];
         $count = count($arguments);
-        $normalized = self::normalize($other);
+        $normalized = self::normalize($other['clean']);
         $needle = null;
         $function = null;
         if ($name === 'substr' && $count === 3 && $arguments[1]['clean'] === '0') {
@@ -469,27 +462,27 @@ class FunctionCallsSniff implements Sniff
             $length = self::strlenArgument($phpcsFile, $arguments[1], true);
             $needle = $length === $normalized ? $other : null;
             $function = 'str_ends_with';
-        } elseif ($name === 'strncmp' && $count === 3 && $other === '0') {
+        } elseif ($name === 'strncmp' && $count === 3 && $other['clean'] === '0') {
             $length = self::strlenArgument($phpcsFile, $arguments[2], false);
-            $needle = $length === self::normalize($arguments[1]['clean']) ? $arguments[1]['clean'] : null;
+            $needle = $length === self::normalize($arguments[1]['clean']) ? $arguments[1] : null;
             $function = 'str_starts_with';
-        } elseif ($name === 'substr_compare' && $count === 3 && $other === '0') {
+        } elseif ($name === 'substr_compare' && $count === 3 && $other['clean'] === '0') {
             $length = self::strlenArgument($phpcsFile, $arguments[2], true);
-            $needle = $length === self::normalize($arguments[1]['clean']) ? $arguments[1]['clean'] : null;
+            $needle = $length === self::normalize($arguments[1]['clean']) ? $arguments[1] : null;
             $function = 'str_ends_with';
         }
 
         // For an empty needle, the old code's -0 takes the whole string, so only a non-empty literal is certain.
         if (
             $needle === null || $function === null
-            || ($function === 'str_ends_with' && !self::isNonEmptyLiteral($needle))
+            || ($function === 'str_ends_with' && !self::isNonEmptyLiteral($needle['clean']))
         ) {
             return;
         }
 
-        $haystack = $arguments[0];
-        $newArguments = [$haystack, ['start' => 0, 'end' => 0, 'clean' => $needle]];
-        self::reportModern($phpcsFile, $stackPtr, $start, $end, $function, $newArguments, $operator === '===');
+        $range = [$comparison['start'], $comparison['end']];
+        $isPositive = $comparison['operator'] === '===';
+        $this->reportModern($phpcsFile, $stackPtr, $range, $function, [$arguments[0], $needle], $isPositive);
     }
 
     /**
@@ -528,9 +521,18 @@ class FunctionCallsSniff implements Sniff
         }
 
         $error = 'Use %s(), not the array accessed at %s()';
-        if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_ARRAY_FIRST_LAST, [$function, $name])) {
-            self::replace($phpcsFile, $start, $after, "{$call}({$arguments[0]['clean']})");
-        }
+        $code = "{$call}({$this->code($phpcsFile, $arguments[0])})";
+        $data = [$function, $name];
+        self::report(
+            $phpcsFile,
+            $stackPtr,
+            [$start, $after],
+            $code,
+            $arguments,
+            self::CODE_ARRAY_FIRST_LAST,
+            $error,
+            $data,
+        );
     }
 
     /**
@@ -543,12 +545,12 @@ class FunctionCallsSniff implements Sniff
     private function processStrlen(File $phpcsFile, int $stackPtr, array $arguments): void
     {
         $comparison = count($arguments) === 1 ? self::findComparison($phpcsFile, $stackPtr) : null;
-        if ($comparison === null || $comparison[3] !== '0') {
+        if ($comparison === null || $comparison['other']['clean'] !== '0') {
             return;
         }
 
-        [$start, $end, $operator, , $isReversed] = $comparison;
-        $operator = $isReversed ? strtr($operator, ['<' => '>', '>' => '<']) : $operator;
+        $operator = $comparison['operator'];
+        $operator = $comparison['isReversed'] ? strtr($operator, ['<' => '>', '>' => '<']) : $operator;
         $expected = match ($operator) {
             '===' => '===',
             '!==', '>' => '!==',
@@ -559,9 +561,9 @@ class FunctionCallsSniff implements Sniff
         }
 
         $code = "{$this->operand($phpcsFile, $arguments[0])} {$expected} ''";
-        if ($phpcsFile->addFixableError('Use %s, not strlen()', $stackPtr, self::CODE_STRING_LENGTH, [$code])) {
-            self::replace($phpcsFile, $start, $end, $code);
-        }
+        $range = [$comparison['start'], $comparison['end']];
+        $error = 'Use %s, not strlen()';
+        self::report($phpcsFile, $stackPtr, $range, $code, $arguments, self::CODE_STRING_LENGTH, $error, [$code]);
     }
 
     /**
@@ -571,7 +573,7 @@ class FunctionCallsSniff implements Sniff
      * @param int $stackPtr The position of the function's name.
      * @param list<array{start: int, end: int, clean: string}> $arguments The arguments.
      */
-    private static function processArrayPush(File $phpcsFile, int $stackPtr, array $arguments): void
+    private function processArrayPush(File $phpcsFile, int $stackPtr, array $arguments): void
     {
         if (
             count($arguments) !== 2
@@ -585,11 +587,19 @@ class FunctionCallsSniff implements Sniff
             return;
         }
 
-        $code = "{$arguments[0]['clean']}[] = {$arguments[1]['clean']}";
-        $error = 'Use %s[] = ..., not array_push()';
-        if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_ARRAY_PUSH, [$arguments[0]['clean']])) {
-            self::replaceCall($phpcsFile, $stackPtr, $code);
+        // and, or, and xor bind more loosely than =.
+        [$array, $value] = $arguments;
+        $isLooser = static fn(array $token): bool
+            => in_array($token['code'], [T_LOGICAL_AND, T_LOGICAL_OR, T_LOGICAL_XOR], true);
+        $code = self::code($phpcsFile, $value);
+        if (TokenHelper::findNextAtLevel($phpcsFile, $value['start'], $value['end'], $isLooser) !== null) {
+            $code = "({$code})";
         }
+
+        $code = "{$this->code($phpcsFile, $array)}[] = {$code}";
+        $error = 'Use %s[] = ..., not array_push()';
+        $data = [$array['clean']];
+        self::reportCall($phpcsFile, $stackPtr, $code, $arguments, self::CODE_ARRAY_PUSH, $error, $data);
     }
 
     /**
@@ -634,9 +644,7 @@ class FunctionCallsSniff implements Sniff
 
         if ($name === 'sprintf') {
             $error = 'sprintf() is unnecessary for a string with no placeholders';
-            if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_UNNECESSARY_SPRINTF)) {
-                self::replaceCall($phpcsFile, $stackPtr, $format['clean']);
-            }
+            self::reportCall($phpcsFile, $stackPtr, $format['clean'], [], self::CODE_UNNECESSARY_SPRINTF, $error);
 
             return;
         }
@@ -648,9 +656,8 @@ class FunctionCallsSniff implements Sniff
         }
 
         $error = 'Use echo, not printf(), for a string with no placeholders';
-        if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_UNNECESSARY_PRINTF)) {
-            self::replaceCall($phpcsFile, $stackPtr, "echo {$format['clean']}");
-        }
+        $code = "echo {$format['clean']}";
+        self::reportCall($phpcsFile, $stackPtr, $code, [], self::CODE_UNNECESSARY_PRINTF, $error);
     }
 
     /**
@@ -667,10 +674,10 @@ class FunctionCallsSniff implements Sniff
         }
 
         $code = "{$this->operand($phpcsFile, $arguments[0])} ** {$this->operand($phpcsFile, $arguments[1])}";
-        if ($phpcsFile->addFixableError('Use the ** operator, not pow()', $stackPtr, self::CODE_POW)) {
-            // ** is right-associative, so pow($a, $b) ** $c needs the parentheses.
-            self::replaceCall($phpcsFile, $stackPtr, self::wrapBeforeTighter($phpcsFile, $stackPtr, $code));
-        }
+        // ** is right-associative, so pow($a, $b) ** $c needs the parentheses.
+        $code = self::wrapBeforeTighter($phpcsFile, $stackPtr, $code);
+        $error = 'Use the ** operator, not pow()';
+        self::reportCall($phpcsFile, $stackPtr, $code, $arguments, self::CODE_POW, $error);
     }
 
     /**
@@ -681,7 +688,7 @@ class FunctionCallsSniff implements Sniff
      * @param string $name The function, in lower case.
      * @param list<array{start: int, end: int, clean: string}> $arguments The arguments.
      */
-    private static function processCallUserFunc(File $phpcsFile, int $stackPtr, string $name, array $arguments): void
+    private function processCallUserFunc(File $phpcsFile, int $stackPtr, string $name, array $arguments): void
     {
         $callable = $arguments[0] ?? null;
         $rest = array_slice($arguments, 1);
@@ -702,12 +709,11 @@ class FunctionCallsSniff implements Sniff
         }
 
         $list = $name === 'call_user_func_array'
-            ? "...{$rest[0]['clean']}"
-            : implode(', ', array_map(static fn(array $argument): string => $argument['clean'], $rest));
+            ? "...{$this->code($phpcsFile, $rest[0])}"
+            : self::codeList($phpcsFile, $rest);
         $error = 'Call the function directly, not through %s()';
-        if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_CALL_USER_FUNC, [$name])) {
-            self::replaceCall($phpcsFile, $stackPtr, "{$target}({$list})");
-        }
+        $code = "{$target}({$list})";
+        self::reportCall($phpcsFile, $stackPtr, $code, $rest, self::CODE_CALL_USER_FUNC, $error, [$name]);
     }
 
     /**
@@ -773,17 +779,15 @@ class FunctionCallsSniff implements Sniff
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the old function's name.
-     * @param int $start The position of the comparison's first token.
-     * @param int $end The position of its last token.
+     * @param array{int, int} $range The positions of the comparison's first and last tokens.
      * @param string $function The new function.
-     * @param array<array{start: int, end: int, clean: string}> $arguments The new function's arguments.
+     * @param list<array{start: int, end: int, clean: string}> $arguments The new function's arguments.
      * @param bool $isPositive Whether the comparison is true when the new function is.
      */
-    private static function reportModern(
+    private function reportModern(
         File $phpcsFile,
         int $stackPtr,
-        int $start,
-        int $end,
+        array $range,
         string $function,
         array $arguments,
         bool $isPositive,
@@ -793,12 +797,18 @@ class FunctionCallsSniff implements Sniff
             return;
         }
 
-        $list = implode(', ', array_map(static fn(array $argument): string => $argument['clean'], $arguments));
-        $code = ($isPositive ? '' : '!') . "{$call}({$list})";
+        $code = ($isPositive ? '' : '!') . "{$call}({$this->codeList($phpcsFile, $arguments)})";
         $error = 'Use %s, which says what\'s meant';
-        if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_MODERN_STRING_FUNCTION, [$code])) {
-            self::replace($phpcsFile, $start, $end, $code);
-        }
+        self::report(
+            $phpcsFile,
+            $stackPtr,
+            $range,
+            $code,
+            $arguments,
+            self::CODE_MODERN_STRING_FUNCTION,
+            $error,
+            [$code],
+        );
     }
 
     /**
@@ -806,8 +816,14 @@ class FunctionCallsSniff implements Sniff
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the function's name.
-     * @return array{int, int, string, string, bool}|null The comparison's first and last tokens, its operator, the
-     *     other side's code, and whether the call is on the right, or null if there's no such comparison.
+     * @return array{
+     *     start: int,
+     *     end: int,
+     *     operator: string,
+     *     other: array{start: int, end: int, clean: string},
+     *     isReversed: bool,
+     * }|null The comparison's first and last tokens, its operator, its other side, and whether the call is on the
+     *     right, or null if there's no such comparison.
      */
     private static function findComparison(File $phpcsFile, int $stackPtr): ?array
     {
@@ -818,26 +834,33 @@ class FunctionCallsSniff implements Sniff
         $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
         if ($after !== false && in_array($tokens[$after]['code'], $comparisons, true)) {
             $other = self::operandAfter($phpcsFile, $after);
-            $edge = $before;
-            $result = $other === null ? null : [$stackPtr, $other[1], $tokens[$after]['content'], $other[2], false];
+            [$operator, $start, $end, $isReversed] = [$after, $stackPtr, $other['end'] ?? $closer, false];
         } elseif ($before !== false && in_array($tokens[$before]['code'], $comparisons, true)) {
             $other = self::operandBefore($phpcsFile, $before);
-            $edge = $other === null ? false : self::previousCode($phpcsFile, $other[0]);
-            $result = $other === null ? null : [$other[0], $closer, $tokens[$before]['content'], $other[2], true];
+            [$operator, $start, $end, $isReversed] = [$before, $other['start'] ?? $stackPtr, $closer, true];
         } else {
             return null;
         }
 
-        if ($result === null) {
+        if ($other === null) {
             return null;
         }
 
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $result[1] + 1, null, true);
+        $edge = self::previousCode($phpcsFile, $start);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $end + 1, null, true);
         $isLooserBefore = $edge === false || in_array($tokens[$edge]['code'], self::LOOSER_BEFORE, true)
             || isset(Tokens::ASSIGNMENT_TOKENS[$tokens[$edge]['code']]);
         $isBounded = $isLooserBefore && $next !== false && in_array($tokens[$next]['code'], self::LOOSER_AFTER, true);
 
-        return $isBounded ? $result : null;
+        return $isBounded
+            ? [
+                'start' => $start,
+                'end' => $end,
+                'operator' => $tokens[$operator]['content'],
+                'other' => $other,
+                'isReversed' => $isReversed,
+            ]
+            : null;
     }
 
     /**
@@ -845,7 +868,8 @@ class FunctionCallsSniff implements Sniff
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $operator The position of the operator.
-     * @return array{int, int, string}|null Its first and last tokens and its code, or null if there's none.
+     * @return array{start: int, end: int, clean: string}|null Its first and last tokens and its code, or null if
+     *     there's none.
      */
     private static function operandAfter(File $phpcsFile, int $operator): ?array
     {
@@ -862,13 +886,15 @@ class FunctionCallsSniff implements Sniff
                 break;
             }
 
-            if ($code !== T_WHITESPACE) {
+            if (!isset(Tokens::EMPTY_TOKENS[$code])) {
                 $end = $tokens[$i]['parenthesis_closer'] ?? $tokens[$i]['bracket_closer'] ?? $i;
                 $i = $end;
             }
         }
 
-        return [$start, $end, trim($phpcsFile->getTokensAsString($start, $end - $start + 1))];
+        $code = trim($phpcsFile->getTokensAsString($start, $end - $start + 1));
+
+        return ['start' => $start, 'end' => $end, 'clean' => $code];
     }
 
     /**
@@ -876,7 +902,8 @@ class FunctionCallsSniff implements Sniff
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $operator The position of the operator.
-     * @return array{int, int, string}|null Its first and last tokens and its code, or null if there's none.
+     * @return array{start: int, end: int, clean: string}|null Its first and last tokens and its code, or null if
+     *     there's none.
      */
     private static function operandBefore(File $phpcsFile, int $operator): ?array
     {
@@ -896,13 +923,15 @@ class FunctionCallsSniff implements Sniff
                 break;
             }
 
-            if ($code !== T_WHITESPACE) {
+            if (!isset(Tokens::EMPTY_TOKENS[$code])) {
                 $start = $tokens[$i]['parenthesis_opener'] ?? $tokens[$i]['bracket_opener'] ?? $i;
                 $i = $start;
             }
         }
 
-        return [$start, $end, trim($phpcsFile->getTokensAsString($start, $end - $start + 1))];
+        $code = trim($phpcsFile->getTokensAsString($start, $end - $start + 1));
+
+        return ['start' => $start, 'end' => $end, 'clean' => $code];
     }
 
     /**
@@ -997,9 +1026,11 @@ class FunctionCallsSniff implements Sniff
      */
     private static function operand(File $phpcsFile, array $argument): string
     {
+        $code = self::code($phpcsFile, $argument);
+
         return FunctionCallHelper::isSimpleOperand($phpcsFile, $argument['start'], $argument['end'])
-            ? $argument['clean']
-            : "({$argument['clean']})";
+            ? $code
+            : "({$code})";
     }
 
     /**
@@ -1048,33 +1079,111 @@ class FunctionCallsSniff implements Sniff
     }
 
     /**
-     * Replace a call, from its name to its closing parenthesis.
+     * Get an argument's code as it's written, with any comments in it.
      *
-     * @param File $phpcsFile The file being fixed.
-     * @param int $stackPtr The position of the function's name.
-     * @param string $code The new code.
+     * @param File $phpcsFile The file being scanned.
+     * @param array{start: int, end: int, clean: string} $argument The argument.
+     * @return string The code.
      */
-    private static function replaceCall(File $phpcsFile, int $stackPtr, string $code): void
+    private static function code(File $phpcsFile, array $argument): string
     {
-        self::replace($phpcsFile, $stackPtr, FunctionCallHelper::closer($phpcsFile, $stackPtr), $code);
+        return $phpcsFile->getTokensAsString($argument['start'], $argument['end'] - $argument['start'] + 1);
     }
 
     /**
-     * Replace a range of tokens with new code.
+     * Get the code of a list of arguments, as each is written.
      *
-     * @param File $phpcsFile The file being fixed.
+     * @param File $phpcsFile The file being scanned.
+     * @param list<array{start: int, end: int, clean: string}> $arguments The arguments.
+     * @return string The code.
+     */
+    private static function codeList(File $phpcsFile, array $arguments): string
+    {
+        $codes = array_map(static fn(array $argument): string => self::code($phpcsFile, $argument), $arguments);
+
+        return implode(', ', $codes);
+    }
+
+    /**
+     * Report a call, and fix it by replacing it, from its name to its closing parenthesis.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the function's name.
+     * @param ?string $code The new code, or null if it isn't fixed.
+     * @param list<array{start: int, end: int, clean: string}> $kept The arguments whose code is in the new code.
+     * @param string $errorCode The error's code.
+     * @param string $error The error message.
+     * @param list<string> $data The values for the message's placeholders.
+     */
+    private static function reportCall(
+        File $phpcsFile,
+        int $stackPtr,
+        ?string $code,
+        array $kept,
+        string $errorCode,
+        string $error,
+        array $data = [],
+    ): void {
+        $range = [$stackPtr, FunctionCallHelper::closer($phpcsFile, $stackPtr)];
+        self::report($phpcsFile, $stackPtr, $range, $code, $kept, $errorCode, $error, $data);
+    }
+
+    /**
+     * Report code that has a better form, and fix it by replacing it, unless that would lose a comment.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the function's name, which the error is on.
+     * @param array{int, int} $range The positions of the first and last tokens to replace.
+     * @param ?string $code The new code, or null if it isn't fixed.
+     * @param list<array{start: int, end: int, clean: string}> $kept The arguments whose code is in the new code.
+     * @param string $errorCode The error's code.
+     * @param string $error The error message.
+     * @param list<string> $data The values for the message's placeholders.
+     */
+    private static function report(
+        File $phpcsFile,
+        int $stackPtr,
+        array $range,
+        ?string $code,
+        array $kept,
+        string $errorCode,
+        string $error,
+        array $data,
+    ): void {
+        [$start, $end] = $range;
+        $isFixable = $code !== null && !self::losesComment($phpcsFile, $start, $end, $kept);
+        if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $stackPtr, $errorCode, $data)) {
+            $phpcsFile->fixer->beginChangeset();
+            FixerHelper::blankBetween($phpcsFile, $start, $end + 1);
+            $phpcsFile->fixer->replaceToken($start, (string) $code);
+            $phpcsFile->fixer->endChangeset();
+        }
+    }
+
+    /**
+     * Check whether replacing a range of tokens would lose a comment: one that isn't inside an argument that's kept.
+     *
+     * @param File $phpcsFile The file being scanned.
      * @param int $start The position of the first token.
      * @param int $end The position of the last token.
-     * @param string $code The new code.
+     * @param list<array{start: int, end: int, clean: string}> $kept The arguments that are kept.
+     * @return bool True if it would.
      */
-    private static function replace(File $phpcsFile, int $start, int $end, string $code): void
+    private static function losesComment(File $phpcsFile, int $start, int $end, array $kept): bool
     {
-        $phpcsFile->fixer->beginChangeset();
-        $phpcsFile->fixer->replaceToken($start, $code);
-        for ($i = $start + 1; $i <= $end; $i++) {
-            $phpcsFile->fixer->replaceToken($i, '');
+        for ($i = $start; $i <= $end; $i++) {
+            foreach ($kept as $argument) {
+                if ($i === $argument['start']) {
+                    $i = $argument['end'];
+                    continue 2;
+                }
+            }
+
+            if (isset(Tokens::COMMENT_TOKENS[$phpcsFile->getTokens()[$i]['code']])) {
+                return true;
+            }
         }
 
-        $phpcsFile->fixer->endChangeset();
+        return false;
     }
 }

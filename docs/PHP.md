@@ -1095,6 +1095,9 @@ A fix writes a function's name with a leading `\` if the file declares or import
 inside a function of the new name is left alone, as in a `str_contains()` polyfill that calls `strpos()`, as the function
 would call itself.
 
+A comment inside an argument is kept. A call with a comment anywhere else that the fix would lose is reported without a
+fix.
+
 ### The Details
 
 - **Casts:** a call with a base, as in `intval($a, 16)`, is left alone. An argument that isn't simple gets parentheses:

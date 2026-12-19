@@ -71,3 +71,26 @@ ini_set('max_execution_time', 3_600);
 ini_set('error_reporting', 0x7FFF);
 ini_set('error_reporting', '-1');
 ini_set('max_execution_time', '030');
+// A comment in an argument is kept, and one the fix would lose stops it.
+array_push($routes, [
+    'path' => '/home', // The front page.
+    'handler' => $home,
+]);
+call_user_func($callback, foo($a /* The first. */), $b);
+if (strpos(foo(/* None. */), $b) === 0 /* At the start. */) {}
+call_user_func($callback, $a /* The first. */);
+if (strpos($a, $b) /* Not at the start. */ === 0) {}
+array_push($list, $a, /* The last. */);
+$a = intval(/* Base 10. */ $a);
+settype($a, /* An integer. */ 'int');
+ini_set('max_execution_time', /* Seconds. */ '30');
+$a = $list[/* The first. */ array_key_first($list)];
+$a = strlen('a') /* Empty. */ === 0;
+$a = sprintf(/* Text. */ 'text');
+printf('text' /* Text. */);
+$a = pow($a, /* Squared. */ 2);
+$a = sizeof(/* All. */ $list);
+$a = implode(/* No separator. */ $pieces);
+// and binds more loosely than =.
+array_push($flags, $a and $b);
+array_push($flags, foo($a and $b));
