@@ -99,6 +99,7 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
 - **Generic.Formatting.DisallowMultipleStatements**, by [`Jumbo.Formatting.DisallowMultipleStatements`](Formatting.md#jumboformattingdisallowmultiplestatements), which allows
   `{ get; set; }` on an abstract or interface property.
 - **Generic.Files.LineEndings**, by [`Jumbo.Files.LineEndings`](Files.md#jumbofileslineendings), which checks every line, not only the first.
+- **PSR2.Files.EndFileNewline**, by [`Jumbo.Files.EndFileNewline`](Files.md#jumbofilesendfilenewline), which also checks a file with markup.
 - **PSR2.Files.ClosingTag**, by [`Jumbo.Files.ClosingTag`](Files.md#jumbofilesclosingtag), which checks every closing tag, not only the file's last.
 - **Generic.Files.LineLength**, by [`Jumbo.Files.LineLength`](Files.md#jumbofileslinelength), which calls the line length `maxLineLength`, as every other
   sniff that checks or wraps long lines does.

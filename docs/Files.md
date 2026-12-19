@@ -56,23 +56,6 @@ function greet(): string
 
 ---
 
-## PSR2.Files.EndFileNewline
-
-- **From:** PHP_CodeSniffer, PSR-2 standard
-- **PER-CS:** [2.2 Files](https://www.php-fig.org/per/coding-style/#22-files): "All PHP files MUST end with a non-blank line, terminated with a single LF"
-- **Fixable:** yes
-
-Requires a file to end with exactly one line break, after its last line, with no blank lines after it.
-
-No examples, as the line breaks at the end of a file don't show in one.
-
-**Codes:**
-
-- `NoneFound`: no line break after the last line.
-- `TooMany`: blank lines at the end of the file.
-
----
-
 ## PSR12.Files.OpenTag
 
 - **From:** PHP_CodeSniffer, PSR-12 standard
@@ -369,6 +352,25 @@ No examples, as this page can't show bytes that aren't UTF-8.
 **Codes:**
 
 - `NotUtf8`: bytes that aren't valid UTF-8.
+
+---
+
+## Jumbo.Files.EndFileNewline
+
+- **From:** Jumbo, new. It replaces `PSR2.Files.EndFileNewline`, which skips any file with markup.
+- **PER-CS:** [2.2 Files](https://www.php-fig.org/per/coding-style/#22-files): "All PHP files MUST end with a non-blank line, terminated with a single LF"
+- **Fixable:** yes, unless the file ends in markup, as PHP outputs the white space there
+
+Requires a file to end with exactly one line break, after its last line, with no blank lines after it.
+
+A file with `__halt_compiler()` isn't checked, as it ends with data, not code or markup.
+
+No examples, as the line breaks at the end of a file don't show in one.
+
+**Codes:**
+
+- `NoneFound`: no line break after the last line.
+- `TooMany`: blank lines at the end of the file.
 
 ---
 

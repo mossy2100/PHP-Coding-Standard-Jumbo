@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **The end of a file with markup (breaking).** The new `Jumbo.Files.EndFileNewline` replaces
+  `PSR2.Files.EndFileNewline`, which skipped any file with markup. A file that ends in markup with no line break, or
+  with blank lines, is now reported, without a fix, as PHP outputs what's there. The message for blank lines no longer
+  asks for "1 blank line". Its codes now start with `Jumbo.Files`.
 - **`Jumbo.TypeHints.PropertyTypeHint` (breaking).** Replaces the Slevomat sniff of the same name, which added the
   native type from a `@var` where PHP then can't load the class, or the property can't be read before it's set. A
   property that isn't private, in a class that extends another, uses a trait, or isn't final, isn't fixed, nor is one

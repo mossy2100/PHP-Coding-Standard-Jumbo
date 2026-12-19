@@ -231,7 +231,6 @@ class InheritedRulesUnitTest extends TestCase
             'PSR2.ControlStructures.ElseIfDeclaration.NotAllowed',
             'warning',
         ],
-        'no newline at the end of a file' => ["<?php\n\n\$a = 1;", 'PSR2.Files.EndFileNewline.NoneFound', 'error'],
         'a blank line before a function\'s closing brace' => [
             "<?php\n\nfunction a(): void\n{\n    run();\n\n}\n",
             'PSR2.Methods.FunctionClosingBrace.SpacingBeforeClose',

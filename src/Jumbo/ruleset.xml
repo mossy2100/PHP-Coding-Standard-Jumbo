@@ -123,6 +123,8 @@
         <exclude name="Squiz.Functions.FunctionDeclaration"/>
         <!-- Replaced by Jumbo.Files.LineEndings, which checks every line, not only the first (2.2) -->
         <exclude name="Generic.Files.LineEndings"/>
+        <!-- Replaced by Jumbo.Files.EndFileNewline, which also checks a file with markup (2.2) -->
+        <exclude name="PSR2.Files.EndFileNewline"/>
         <!-- Replaced by Jumbo.Files.ClosingTag, which checks every closing tag, not only the file's last (2.2) -->
         <exclude name="PSR2.Files.ClosingTag"/>
         <!-- Replaced by Jumbo.Files.LineLength, which takes the line length as maxLineLength, as the other sniffs that
@@ -146,6 +148,9 @@
     <rule ref="Internal.LineEndings.Mixed">
         <severity>0</severity>
     </rule>
+
+    <!-- A file ends with one line break, and no blank line, including one that ends in markup (2.2) -->
+    <rule ref="Jumbo.Files.EndFileNewline"/>
 
     <!-- No closing tag in a file containing only PHP, including one followed by another opening tag (2.2). Extra rule:
          none at the end of a file with markup either, which PER allows (checkFilesWithMarkup). Replaces

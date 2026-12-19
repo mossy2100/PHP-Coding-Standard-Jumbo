@@ -537,7 +537,7 @@ white space outside the tags is markup.
 | Nothing: the file ends `?>`, line break | Only PHP   | The `?>` is removed                                 |
 | A blank line before the first `<?php`   | Has markup | A `strict_types` declaration goes on its first line |
 | A blank line between two blocks         | Has markup | The `?>` may stay                                   |
-| A blank line after the last `?>`        | Has markup | The `?>` may stay                                   |
+| A blank line after the last `?>`        | Has markup | The `?>` may stay, but not the blank line           |
 
 ```php
 <?php declare(strict_types=1) ?>
@@ -550,8 +550,10 @@ $a = 1;
 **Why:** PHP outputs that white space, so it's part of what the file produces, as any markup is. A fix that removed it,
 or joined two blocks across it, would change the file's output, and a fixer can't tell a mistake from output that's
 meant. A file that starts with a blank line also can't take an ordinary `declare(strict_types=1);`, as PHP requires it
-to be the first statement, before any output. Jumbo reports a `?>` at the end of a file with markup as well, which
-removes the last case.
+to be the first statement, before any output.
+
+The blank line after the last `?>` is reported without a fix, as section 2.2 also says "All PHP files MUST end with a
+non-blank line". Jumbo reports that `?>` too, as an extra rule, also without a fix.
 
 ---
 
