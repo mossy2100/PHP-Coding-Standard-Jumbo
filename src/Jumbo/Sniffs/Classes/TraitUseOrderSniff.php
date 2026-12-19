@@ -141,7 +141,7 @@ class TraitUseOrderSniff implements Sniff
                 return;
             }
 
-            $ranges[$use] = [self::findStart($phpcsFile, $use), self::findLineEnd($phpcsFile, $end)];
+            $ranges[$use] = [self::findStart($phpcsFile, $use), LayoutHelper::findLineEnd($phpcsFile, $end)];
         }
 
         $phpcsFile->fixer->beginChangeset();
@@ -187,27 +187,6 @@ class TraitUseOrderSniff implements Sniff
 
             $start = $first;
         }
-    }
-
-    /**
-     * Find the last token of a statement: its end, or that of a comment at the end of its last line.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $end The position of the statement's semicolon or closing brace.
-     * @return int The position of the last token.
-     */
-    private static function findLineEnd(File $phpcsFile, int $end): int
-    {
-        $tokens = $phpcsFile->getTokens();
-        $last = LayoutHelper::findTrailingComment($phpcsFile, $end) ?? $end;
-
-        // A block comment may go on over the next lines.
-        $isOpen = $tokens[$last]['code'] === T_COMMENT && preg_match('/^(#|\/\/)/', $tokens[$last]['content']) !== 1;
-        while ($isOpen && !str_ends_with($tokens[$last]['content'], '*/') && $tokens[$last + 1]['code'] === T_COMMENT) {
-            $last++;
-        }
-
-        return $last;
     }
 
     /**

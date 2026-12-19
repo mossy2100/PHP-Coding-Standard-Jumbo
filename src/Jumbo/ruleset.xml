@@ -68,6 +68,8 @@
         <!-- Covered by Jumbo.PHP.LowerCaseKeyword, which reports the same keywords (2.5) -->
         <exclude name="Squiz.ControlStructures.LowercaseDeclaration"/>
         <exclude name="Squiz.Functions.LowercaseFunctionKeywords"/>
+        <!-- Replaced by a Jumbo version that finds the end of a body with a match or an anonymous class in it (5) -->
+        <exclude name="Generic.ControlStructures.InlineControlStructure"/>
         <!-- Replaced by Jumbo.ControlStructures.BodyOnNextLine, which allows an empty body as {} (5) -->
         <exclude name="Squiz.ControlStructures.ControlSignature.NewlineAfterOpenBrace"/>
         <!-- Covered by Jumbo.Classes.ClassDeclaration.CloseBraceAfterBody, which reports the same blank line before
@@ -754,6 +756,10 @@
     <rule ref="Modernize.FunctionCalls.Dirname"/>
 
     <!-- ====== CONTROL STRUCTURES (5) ====== -->
+
+    <!-- Braces around a structure's body (5). The Jumbo version puts the closing one after the whole statement, where the
+         Generic sniff's fix puts it before the ; of one that ends with a match or an anonymous class. -->
+    <rule ref="Jumbo.ControlStructures.InlineControlStructure"/>
 
     <!-- A structure's body in braces, not the alternative syntax, e.g. if (): ... endif; (5) -->
     <rule ref="Universal.ControlStructures.DisallowAlternativeSyntax"/>

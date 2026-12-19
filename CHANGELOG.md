@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.ControlStructures.InlineControlStructure` (breaking).** Replaces the Generic sniff of the same name, whose
+  fix put the closing brace before the `;` of a statement that ends with a `match` or an anonymous class, as in
+  `if ($a) $b = match ($c) { ... };`, a parse error. One with an arrow function in an array stopped `phpcbf` from fixing
+  the file. Its codes now start with `Jumbo.ControlStructures`.
 - **`Jumbo.Classes.TraitUseOrder` (breaking).** Replaces the Slevomat sniff of the same name, which took a closure's
   `use` in a property hook for a trait's, so `phpcbf` stopped with a fatal error, or broke the code. Each statement now
   moves with its comments, where one at the end of a line was left on the wrong trait. The error is on the first

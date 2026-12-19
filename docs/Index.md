@@ -124,6 +124,9 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
   line of a file with markup.
 - **PSR12.Files.ImportStatement**, by [`Universal.UseStatements.NoLeadingBackslash`](Namespaces.md#universalusestatementsnoleadingbackslash), which checks every name in an
   import, not only the first, wherever the statement is.
+- **Generic.ControlStructures.InlineControlStructure**, by
+  [`Jumbo.ControlStructures.InlineControlStructure`](ControlStructures.md#jumbocontrolstructuresinlinecontrolstructure), whose fix puts the closing brace after
+  the whole statement.
 - **PSR12.Functions.NullableTypeDeclaration**, by [`Jumbo.Functions.NullableTypeDeclaration`](Functions.md#jumbofunctionsnullabletypedeclaration), which also checks a `set`
   hook's parameter.
 - **PEAR.Functions.ValidDefaultValue**, by [`Jumbo.Functions.DefaultValuesLast`](Functions.md#jumbofunctionsdefaultvalueslast), which also reports a `null` default

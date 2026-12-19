@@ -195,8 +195,6 @@ class InheritedRulesUnitTest extends TestCase
             'error',
         ],
         // The sniffs below come in through PSR-12, and aren't named in the ruleset.
-        'a control structure with no braces'
-            => ["<?php\n\nif (\$a) run();\n", 'Generic.ControlStructures.InlineControlStructure.NotAllowed', 'error'],
         'a byte order mark' => ["\u{FEFF}<?php\n\n\$a = 1;\n", 'Generic.Files.ByteOrderMark.Found', 'error'],
         'TRUE in upper case' => ["<?php\n\n\$a = TRUE;\n", 'Generic.PHP.LowerCaseConstant.Found', 'error'],
         'a space before ++'

@@ -43,43 +43,6 @@ if ($a) {
 
 ---
 
-## Generic.ControlStructures.InlineControlStructure
-
-- **From:** PHP_CodeSniffer, Generic standard
-- **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "The body of each structure MUST be enclosed by braces"
-- **Fixable:** yes
-
-Requires braces around a control structure's body. A structure with no body at all, as in `while (next($items));`, is
-left to [`Jumbo.ControlStructures.ControlStructureEmptyStatement`](#jumbocontrolstructurescontrolstructureemptystatement).
-
-**Good:**
-
-```php
-if ($a) {
-    run();
-}
-```
-
-**Bad:**
-
-```php
-if ($a) run();
-
-while ($a) echo 1;
-```
-
-**Codes:**
-
-- `NotAllowed`: a body with no braces.
-
-**Settings:**
-
-| Property | Default | Description                                                  |
-| -------- | ------- | ------------------------------------------------------------ |
-| `error`  | `true`  | Report an error; `false` reports a warning, as `Discouraged` |
-
----
-
 ## Squiz.ControlStructures.ControlSignature
 
 - **From:** PHP_CodeSniffer, Squiz standard
@@ -372,7 +335,7 @@ try {
 - **Fixable:** yes, apart from an `else` with a comment before its `;`
 
 Requires braces on a control structure with no body, so `while (next($items));` is reported. Section 5 makes no
-exception for a structure with no body. `Generic.ControlStructures.InlineControlStructure`, which reports a body without
+exception for a structure with no body. `Jumbo.ControlStructures.InlineControlStructure`, which reports a body without
 braces, skips one with no body at all.
 
 The fix gives a structure with parentheses its braces on two lines, and turns `else;` into `else {}`.
@@ -383,7 +346,7 @@ The parent checks `if`, `elseif`, `for`, `foreach`, and `while`. The subclass ch
 - **It adds `else`.** The parent looks for the `;` after a structure's `)`, so it can't see `else;`, which has none.
 - **It skips a `do` loop's `while`, when the loop has no braces,** as in `do $i++; while ($i < 10);`. The parent only
   knows that `while` by the `}` before it, so it reported it, and its fix replaced the `;` with `{}`, which PHP rejects.
-  `Generic.ControlStructures.InlineControlStructure` reports the loop instead, and its fix gives it braces.
+  `Jumbo.ControlStructures.InlineControlStructure` reports the loop instead, and its fix gives it braces.
 
 **Good:**
 
@@ -566,6 +529,46 @@ foreach ($customers  as  $id=>$customer) {
 
 - `SpacingBeforeAs` and `SpacingAfterAs`: not one space, or a line break, each side of `as`.
 - `SpacingBeforeArrow` and `SpacingAfterArrow`: not one space, or a line break, each side of `=>`.
+
+---
+
+## Jumbo.ControlStructures.InlineControlStructure
+
+- **From:** Jumbo, a subclass of `Generic.ControlStructures.InlineControlStructure`, from PHP_CodeSniffer
+- **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "The body of each structure MUST be enclosed by braces"
+- **Fixable:** yes
+
+Requires braces around a control structure's body. A structure with no body at all, as in `while (next($items));`, is
+left to [`Jumbo.ControlStructures.ControlStructureEmptyStatement`](#jumbocontrolstructurescontrolstructureemptystatement).
+
+The parent's fix puts the closing brace before the `;` of a statement that ends with a `match` or an anonymous class,
+as in `if ($a) $b = match ($c) { ... };`, which is a parse error. The subclass puts it after the whole statement.
+
+**Good:**
+
+```php
+if ($a) {
+    run();
+}
+```
+
+**Bad:**
+
+```php
+if ($a) run();
+
+while ($a) echo 1;
+```
+
+**Codes:**
+
+- `NotAllowed`: a body with no braces.
+
+**Settings:**
+
+| Property | Default | Description                                                  |
+| -------- | ------- | ------------------------------------------------------------ |
+| `error`  | `true`  | Report an error; `false` reports a warning, as `Discouraged` |
 
 ---
 
