@@ -731,8 +731,9 @@
     <!-- No global statement -->
     <rule ref="Squiz.PHP.GlobalKeyword"/>
 
-    <!-- $x === null, not is_null($x) -->
-    <rule ref="PhpCollective.PHP.NoIsNull"/>
+    <!-- $x === null, not is_null($x). The Jumbo version of PhpCollective.PHP.NoIsNull puts a loose argument in
+         parentheses, as in ($a ?? $b) === null, and doesn't fix a named argument, a spread, or a trailing comma. -->
+    <rule ref="Jumbo.PHP.NoIsNull"/>
 
     <!-- printf(), not echo sprintf(), and __DIR__ or dirname()'s levels argument, not dirname(__FILE__) or nested
          dirname() calls -->

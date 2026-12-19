@@ -1,0 +1,28 @@
+<?php
+
+// Fixed by the parent: nothing looser than === in the argument.
+$a = $b === null;
+$a = ($b['c'] !== null);
+$a = ($b + 1 === null);
+
+// Fixed, with the argument in parentheses: ??, ?:, a ternary, a compound assignment, &&, and, and ===.
+$a = ($row['name'] ?? $default) === null;
+$a = ($b ?: $c) !== null;
+$a = ($b ? $c : null) === null;
+$a = ($b .= 'x') === null;
+$a = ($b && $c) === null;
+$a = ($b and $c) === null;
+$a = ($b === $c) === null;
+
+// Fixed, with the comparison in parentheses too: a cast, a . after, and a comparison before.
+$a = (int) (($b ?? $c) === null);
+$a = (($b ?? $c) === null) . 'x';
+$a = $d == (($b ?? $c) === null);
+
+// Not fixed: a named argument, a spread, a trailing comma, a comment, an =, and a double !.
+$a = is_null(value: $b);
+$a = is_null(...$b);
+$a = is_null($b,);
+$a = is_null(/* the name */ $b ?? $c);
+$a = is_null($b = $c ?? $d);
+$a = !!is_null($b ?? $c);

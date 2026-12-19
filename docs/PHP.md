@@ -580,34 +580,6 @@ $total = 0;;
 
 ---
 
-## PhpCollective.PHP.NoIsNull
-
-- **From:** [PhpCollective](https://github.com/php-collective/code-sniffer)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes, apart from after `!!`, or with an assignment in the argument
-
-Requires `$x === null` in place of `is_null($x)`, and `$x !== null` in place of `!is_null($x)`.
-
-**Good:**
-
-```php
-$missing = $user === null;
-```
-
-**Bad:**
-
-```php
-$missing = is_null($user);
-```
-
-**Codes:**
-
-- `NoIsNull`: `is_null()`.
-- `DoubleNot`: `!!is_null()`. Not fixed.
-- `NoInlineAssignment`: `is_null()` with an assignment in its argument. Not fixed.
-
----
-
 ## PhpCollective.PHP.NotEqual
 
 - **From:** [PhpCollective](https://github.com/php-collective/code-sniffer)
@@ -1248,6 +1220,43 @@ if (isset($a) && isset($b)) {
 - `PrintStatement`: `print 'x';`, as a statement. Fixed to `echo 'x';`.
 - `ConsecutiveIssets`: `isset($a) && isset($b)`. Fixed to `isset($a, $b)`.
 - `ConsecutiveUnsets`: `unset($a);` then `unset($b);`. Fixed to `unset($a, $b);`.
+
+---
+
+## Jumbo.PHP.NoIsNull
+
+- **From:** Jumbo, a subclass of `PhpCollective.PHP.NoIsNull`, from
+  [PhpCollective](https://github.com/php-collective/code-sniffer)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes, apart from after `!!`, or with an assignment, a named argument, a spread, a trailing comma, or a
+  comment in the call
+
+Requires `$x === null` in place of `is_null($x)`, and `$x !== null` in place of `!is_null($x)`.
+
+The PhpCollective sniff fixes `is_null($a ?? $b)` to `$a ?? $b === null`, which compares only `$b` with `null`, as
+`===` binds more tightly than `??`. The subclass puts an argument with an operator that binds as loosely as `===` or
+more, such as `??`, a ternary, `&&`, or `and`, in parentheses: `($a ?? $b) === null`. Where the code around it binds
+more tightly, as with a cast or a `.`, the comparison goes in parentheses too.
+
+**Good:**
+
+```php
+$missing = $user === null;
+$isMissing = ($row['name'] ?? $default) === null;
+```
+
+**Bad:**
+
+```php
+$missing = is_null($user);
+$isMissing = is_null($row['name'] ?? $default);
+```
+
+**Codes:**
+
+- `NoIsNull`: `is_null()`.
+- `DoubleNot`: `!!is_null()`. Not fixed.
+- `NoInlineAssignment`: `is_null()` with an assignment in its argument. Not fixed.
 
 ---
 

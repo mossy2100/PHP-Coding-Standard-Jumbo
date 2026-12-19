@@ -352,7 +352,7 @@ class ExtraRulesUnitTest extends TestCase
             'Squiz.PHP.GlobalKeyword.NotAllowed',
             'error',
         ],
-        'is_null()' => ["<?php\n\n\$a = is_null(\$b);\n", 'PhpCollective.PHP.NoIsNull.NoIsNull', 'error'],
+        'is_null()' => ["<?php\n\n\$a = is_null(\$b);\n", 'Jumbo.PHP.NoIsNull.NoIsNull', 'error'],
         'echo sprintf()'
             => ["<?php\n\necho sprintf('%s', \$a);\n", 'Universal.CodeAnalysis.NoEchoSprintf.Found', 'error'],
         'dirname(__FILE__)'

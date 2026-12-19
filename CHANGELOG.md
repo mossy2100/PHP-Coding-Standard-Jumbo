@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.PHP.NoIsNull` (breaking).** Replaces `PhpCollective.PHP.NoIsNull`, which fixed `is_null($a ?? $b)` to
+  `$a ?? $b === null`, comparing only `$b` with `null`. An argument with an operator that binds as loosely as `===` or
+  more is put in parentheses: `($a ?? $b) === null`. A named argument, a spread, a trailing comma, or a comment in the
+  call is reported without a fix. Its codes now start with `Jumbo.PHP.NoIsNull`.
 - **`Jumbo.ControlStructures.RequireNullCoalesceEqualOperator` (breaking).** Replaces the Slevomat sniff of the same
   name, which fixed `$a = $a ?? $b ? 'yes' : 'no'` to `$a ??= $b ? 'yes' : 'no'`, leaving a set `$a` as it was. It
   skips that, `?:` after the `??`, a variable variable such as `$$a = $a ?? 1`, and a call in the variable, which
