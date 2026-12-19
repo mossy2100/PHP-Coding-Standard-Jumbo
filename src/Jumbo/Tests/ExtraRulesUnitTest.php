@@ -462,7 +462,7 @@ class ExtraRulesUnitTest extends TestCase
         ],
         '$a = $a + 1 for $a += 1' => [
             "<?php\n\n\$a = \$a + 1;\n",
-            'SlevomatCodingStandard.Operators.RequireCombinedAssignmentOperator.RequiredCombinedAssignmentOperator',
+            'Jumbo.Operators.RequireCombinedAssignmentOperator.RequiredCombinedAssignmentOperator',
             'error',
         ],
         '$a = $a ?? 1 for $a ??= 1' => [

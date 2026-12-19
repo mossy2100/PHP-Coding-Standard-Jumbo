@@ -41,36 +41,6 @@ $ok = $isValid and $isSaved;
 
 ---
 
-## SlevomatCodingStandard.Operators.RequireCombinedAssignmentOperator
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes, apart from an array element whose operand isn't a number
-
-Requires a combined assignment operator, such as `+=` or `.=`, in place of repeating the variable, as in
-`$total = $total + $tax`. An array element is treated with care, as it may be a string offset: one whose operand is a
-string isn't reported, and one whose operand isn't a number is reported but not fixed.
-
-**Good:**
-
-```php
-$total += $tax;
-$message .= '!';
-```
-
-**Bad:**
-
-```php
-$total = $total + $tax;
-$message = $message . '!';
-```
-
-**Codes:**
-
-- `RequiredCombinedAssignmentOperator`: an assignment that could use a combined operator.
-
----
-
 ## Jumbo.Operators.OperatorPlacement
 
 - **From:** Jumbo, new
@@ -500,3 +470,39 @@ for ($i = 0; $i < 10; ++$i) {
 - `PreIncrement`: a standalone `++$i` or `--$i`.
 - `IncrementAssignment`: adding or subtracting 1 in place of an increment or decrement.
 - `NotStandalone`: an increment or decrement used for its value.
+
+---
+
+## Jumbo.Operators.RequireCombinedAssignmentOperator
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Operators.RequireCombinedAssignmentOperator`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes, apart from an array element whose operand isn't a number
+
+Requires a combined assignment operator, such as `+=` or `.=`, in place of repeating the variable, as in
+`$total = $total + $tax`. An array element is treated with care, as it may be a string offset: one whose operand is a
+string isn't reported, and one whose operand isn't a number is reported but not fixed.
+
+An assignment whose value has an operator that binds more loosely than the first one, outside any brackets, isn't
+reported, as no combined operator gives the same result. The Slevomat sniff fixed `$a = $a + $b |> abs(...)` to
+`$a += $b |> abs(...)`, which pipes only `$b`, and the same for a `.`, a comparison, `&&`, `||`, or a ternary. The
+subclass skips those. A `.` after a `.` is fine, as `$a .= $b . 'px'` gives the same string.
+
+**Good:**
+
+```php
+$total += $tax;
+$message .= '!';
+```
+
+**Bad:**
+
+```php
+$total = $total + $tax;
+$message = $message . '!';
+```
+
+**Codes:**
+
+- `RequiredCombinedAssignmentOperator`: an assignment that could use a combined operator.

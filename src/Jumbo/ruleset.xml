@@ -943,7 +943,9 @@
 
     <!-- === Extra rules === -->
 
-    <rule ref="SlevomatCodingStandard.Operators.RequireCombinedAssignmentOperator"/>
+    <!-- The Jumbo version of RequireCombinedAssignmentOperator, which skips a value with a looser operator after the
+         first one, as in $a = $a + $b |> abs(...), whose fix to += changes what it gives -->
+    <rule ref="Jumbo.Operators.RequireCombinedAssignmentOperator"/>
     <!-- An increment or decrement only as a statement of its own, moved out of a statement where that's safe; after its
          variable: $i++, not ++$i; and not $i += 1 or $i -= 1, fixed where $i is certainly a number. Replaces
          SlevomatCodingStandard.Operators.RequireOnlyStandaloneIncrementAndDecrementOperators and

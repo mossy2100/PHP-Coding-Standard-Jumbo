@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.Operators.RequireCombinedAssignmentOperator` (breaking).** Replaces the Slevomat sniff of the same name,
+  which fixed `$a = $a + $b |> abs(...)` to `$a += $b |> abs(...)`, piping only `$b`. A value with a looser operator
+  after the first one, such as a `.`, a comparison, `&&`, `||`, a ternary, or `|>`, isn't reported. Its code now starts
+  with `Jumbo.Operators`.
 - **`Jumbo.ControlStructures.UnneededElse` (breaking).** Replaces `PhpCollective.ControlStructures.UnneededElse`,
   which took `$b = $c ?: exit(1);` as a branch that exits, and removed the `else` after it, so its body always ran. A
   branch now exits only when its last statement starts with `return`, `throw`, `exit`, `die`, `continue`, or `break`.
