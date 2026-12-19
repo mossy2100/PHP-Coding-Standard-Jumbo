@@ -66,3 +66,8 @@ $d = strval($x + 1)->foo;
 // A variable may hold a class's name, so only $this is certain to be an object.
 $date = call_user_func([$class, 'createFromFormat'], 'Y', '2026');
 $date = call_user_func([$this, 'createFromFormat'], 'Y', '2026');
+// A number is kept as it's written, and a string with a leading 0, which may be octal, isn't fixed.
+ini_set('max_execution_time', 3_600);
+ini_set('error_reporting', 0x7FFF);
+ini_set('error_reporting', '-1');
+ini_set('max_execution_time', '030');

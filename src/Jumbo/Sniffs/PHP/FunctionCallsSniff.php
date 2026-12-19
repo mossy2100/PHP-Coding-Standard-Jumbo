@@ -381,12 +381,16 @@ class FunctionCallsSniff implements Sniff
 
         $string = FunctionCallHelper::stringValue($phpcsFile, $argument['start'], $argument['end']);
         $literal = $tokens[$argument['start']]['content'];
-        $isInt = $code === T_LNUMBER || ($string !== null && preg_match('/^-?\d+$/', $string) === 1);
+        $integer = $code === T_LNUMBER ? $literal : null;
+        // With a leading 0, as in '030', PHP reads some settings as octal and others as decimal.
+        if ($string !== null && preg_match('/^(0|-?[1-9]\d*)$/', $string) === 1) {
+            $integer = $string;
+        }
 
         return match ($type) {
-            'int' => $isInt ? (string) (int) ($string ?? $literal) : null,
+            'int' => $integer,
             'string' => $string !== null ? $literal : null,
-            'int|string' => $isInt ? (string) (int) ($string ?? $literal) : ($string !== null ? $literal : null),
+            'int|string' => $integer ?? ($string !== null ? $literal : null),
             'bool' => match (true) {
                 $code === T_TRUE, $code === T_FALSE => strtolower($literal),
                 $string !== null && in_array(strtolower($string), ['1', 'on', 'true', 'yes'], true) => 'true',

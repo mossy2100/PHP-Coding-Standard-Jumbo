@@ -1275,6 +1275,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **The fix for `ini_set('max_execution_time', 3_600)` set a limit of 3 seconds.** `Jumbo.PHP.FunctionCalls` read only
+  the digits before the `_`, and took `0x7FFF` as 0. A number is now kept as it's written, and a string with a leading
+  0, such as `'030'`, which PHP reads as octal for some settings, is reported without a fix.
 - **The fix for `call_user_func([$class, 'create'])` broke a static call.** `Jumbo.PHP.FunctionCalls` wrote
   `$class->create()`, which fails if `$class` holds a class's name. Only `$this` gets a `->` now. Any other variable
   becomes `[$class, 'create']()`, which works for both.
