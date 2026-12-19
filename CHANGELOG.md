@@ -1293,6 +1293,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Namespaces.UnusedUses` removed the import of a class named `integer` or `boolean`,** taking its name in a
+  declaration for a type, so the name then meant a class in the file's own namespace.
 - **A file that ends with `__halt_compiler();` and its data isn't treated as one with markup.** `Jumbo.Files.FileHeader`
   moved its `strict_types` declaration to the first line, and `Generic.WhiteSpace.ArbitraryParenthesesSpacing` reported
   its parentheses as `FoundEmpty`, a code that Jumbo no longer uses.

@@ -128,5 +128,43 @@ class RulesetImportFixerUnitTest extends TestCase
         }
     }
 
+    /**
+     * Test that a global class with a type's long name is imported, and the import is kept. Slevomat took the name for
+     * the type, so the import was removed, and the name then meant a class in the file's namespace.
+     */
+    public function testClassWithLongTypeNameKeepsItsImport(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace App;
+
+            /**
+             * Show the total.
+             *
+             * @param \integer $amount The amount.
+             */
+            function total(\integer $amount): void
+            {
+                echo $amount;
+            }
+
+            PHP;
+        $expected
+            = str_replace(["namespace App;\n", '\integer'], ["namespace App;\n\nuse integer;\n", 'integer'], $source);
+        $file = $this->copyToTempFile(null, $source);
+
+        try {
+            $this->runTool('phpcbf', ['--standard=Jumbo', $file]);
+            $fixed = (string) file_get_contents($file);
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertSame($expected, $fixed);
+    }
+
     #endregion
 }

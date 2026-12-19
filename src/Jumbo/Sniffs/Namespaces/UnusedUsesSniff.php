@@ -44,6 +44,9 @@ use SlevomatCodingStandard\Sniffs\Namespaces\UnusedUsesSniff as SlevomatSniff;
  * The parent only reads a docblock's block tags, so a class named only in an inline one, as in
  * `{@see Order::total()}`, has its import reported and deleted too. This sniff ignores that report as well.
  *
+ * The parent takes `integer` or `boolean` in a declaration for a type, where PHP takes it for a class, so it reports
+ * the import of a class with that name, and deletes it. This sniff never reports one.
+ *
  * The parent's fix deletes the token after the import's `;`, whatever it is, so `use Vendor\A;use Vendor\B;` loses its
  * second `use`. Where that token isn't whitespace, this sniff reports the import itself, and deletes only the import.
  *
@@ -51,6 +54,13 @@ use SlevomatCodingStandard\Sniffs\Namespaces\UnusedUsesSniff as SlevomatSniff;
  */
 class UnusedUsesSniff extends SlevomatSniff
 {
+    /**
+     * The class names the parent takes for types, in lower case.
+     *
+     * @var array<string, true>
+     */
+    private const array LONG_TYPE_NAMES = ['integer' => true, 'boolean' => true];
+
     /**
      * Processes this test, when one of its tokens is encountered.
      *
@@ -135,19 +145,16 @@ class UnusedUsesSniff extends SlevomatSniff
 
     /**
      * Find the imports the parent doesn't see used: a class named in a `set` hook's parameter type or an inline `@see`
-     * or `@link` tag, and a name used only inside a string's embedded expression.
+     * or `@link` tag, one with a type's long name, and a name used only inside a string's embedded expression.
      *
      * @param File $phpcsFile The file being scanned.
      * @return list<array{source: string, line: int}> The parent's code, and the line of each import, to ignore.
      */
     private static function findUsedImports(File $phpcsFile): array
     {
-        $classNames = self::findHookTypeNames($phpcsFile) + self::findInlineTagNames($phpcsFile);
+        $classNames
+            = self::LONG_TYPE_NAMES + self::findHookTypeNames($phpcsFile) + self::findInlineTagNames($phpcsFile);
         $stringNames = self::findStringNames($phpcsFile);
-        if ($classNames === [] && $stringNames === []) {
-            return [];
-        }
-
         $lowerStringNames = array_change_key_case($stringNames);
         $tokens = $phpcsFile->getTokens();
         $imports = [];
