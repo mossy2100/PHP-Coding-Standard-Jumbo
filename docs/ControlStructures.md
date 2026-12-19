@@ -315,42 +315,6 @@ try {
 
 ---
 
-## PhpCollective.ControlStructures.UnneededElse
-
-- **From:** [php-collective/code-sniffer](https://github.com/php-collective/code-sniffer)
-- **Extra rule:** writes the same logic in the shorter form PHP has for it, which is quicker to read. PER Coding Style
-  3.1 doesn't cover it.
-- **Fixable:** yes
-
-Disallows an `else` or `elseif` after branches that all end with `return`, `throw`, `continue`, or `break`. The fix
-removes the `else`, and moves its body out, which leaves less nesting.
-
-**Good:**
-
-```php
-if ($value > 0) {
-    throw new RangeException();
-}
-
-log($value);
-```
-
-**Bad:**
-
-```php
-if ($value > 0) {
-    throw new RangeException();
-} else {
-    log($value);
-}
-```
-
-**Codes:**
-
-- `UnneededElse`: an `else` or `elseif` after a branch that exits.
-
----
-
 ## Jumbo.ControlStructures.BodyOnNextLine
 
 - **From:** Jumbo, a fork of one check of `Squiz.ControlStructures.ControlSignature`, `NewlineAfterOpenBrace`, from
@@ -1191,6 +1155,47 @@ for (;;) {
 
 - `CanSimplify`: a `for` loop with only a condition.
 - `Infinite`: `for (;;)`.
+
+---
+
+## Jumbo.ControlStructures.UnneededElse
+
+- **From:** Jumbo, a subclass of `PhpCollective.ControlStructures.UnneededElse`, from
+  [php-collective/code-sniffer](https://github.com/php-collective/code-sniffer)
+- **Extra rule:** writes the same logic in the shorter form PHP has for it, which is quicker to read. PER Coding Style
+  3.1 doesn't cover it.
+- **Fixable:** yes
+
+Disallows an `else` or `elseif` after branches whose last statements all start with `return`, `throw`, `exit`, `die`,
+`continue`, or `break`. The fix removes the `else`, and moves its body out, which leaves less nesting.
+
+The PhpCollective sniff takes a branch as exiting when one of those keywords is anywhere in its last statement, as in
+`$b = $c ?: exit(1);`, which only exits when `$c` is empty. Its fix then makes the `else` branch always run. The
+subclass checks that the keyword starts the statement.
+
+**Good:**
+
+```php
+if ($value > 0) {
+    throw new RangeException();
+}
+
+log($value);
+```
+
+**Bad:**
+
+```php
+if ($value > 0) {
+    throw new RangeException();
+} else {
+    log($value);
+}
+```
+
+**Codes:**
+
+- `UnneededElse`: an `else` or `elseif` after a branch that exits.
 
 ---
 

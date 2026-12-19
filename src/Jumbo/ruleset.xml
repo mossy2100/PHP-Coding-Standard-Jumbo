@@ -815,8 +815,10 @@
     </rule>
     <rule ref="Squiz.Commenting.EmptyCatchComment"/>
 
-    <!-- No else or elseif after branches that all exit early -->
-    <rule ref="PhpCollective.ControlStructures.UnneededElse"/>
+    <!-- No else or elseif after branches that all exit early. The Jumbo version of
+         PhpCollective.ControlStructures.UnneededElse only takes a branch as exiting when its last statement starts with
+         the exit, not $b = $c ?: exit(1); -->
+    <rule ref="Jumbo.ControlStructures.UnneededElse"/>
 
     <!-- No foreach with the same variable as its key and value -->
     <rule ref="Universal.CodeAnalysis.ForeachUniqueAssignment"/>

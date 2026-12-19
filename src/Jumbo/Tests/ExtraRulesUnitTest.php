@@ -383,7 +383,7 @@ class ExtraRulesUnitTest extends TestCase
                 }
 
                 PHP,
-            'PhpCollective.ControlStructures.UnneededElse.UnneededElse',
+            'Jumbo.ControlStructures.UnneededElse.UnneededElse',
             'error',
         ],
         'a foreach with one variable for the key and the value' => [

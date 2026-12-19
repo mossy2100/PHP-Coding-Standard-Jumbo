@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.ControlStructures.UnneededElse` (breaking).** Replaces `PhpCollective.ControlStructures.UnneededElse`,
+  which took `$b = $c ?: exit(1);` as a branch that exits, and removed the `else` after it, so its body always ran. A
+  branch now exits only when its last statement starts with `return`, `throw`, `exit`, `die`, `continue`, or `break`.
+  Its code now starts with `Jumbo.ControlStructures`.
 - **`Jumbo.PHP.NoIsNull` (breaking).** Replaces `PhpCollective.PHP.NoIsNull`, which fixed `is_null($a ?? $b)` to
   `$a ?? $b === null`, comparing only `$b` with `null`. An argument with an operator that binds as loosely as `===` or
   more is put in parentheses: `($a ?? $b) === null`. A named argument, a spread, a trailing comma, or a comment in the
