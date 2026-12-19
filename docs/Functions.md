@@ -437,33 +437,6 @@ several jobs.
 
 ---
 
-## SlevomatCodingStandard.Functions.StaticClosure
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** stops a closure keeping its object alive by accident. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** yes
-
-Requires `static` on a closure or arrow function that doesn't use `$this`. A closure that isn't static keeps the object
-it was made in alive, and can see it.
-
-**Good:**
-
-```php
-$names = array_map(static fn(User $user) => $user->name, $users);
-```
-
-**Bad:**
-
-```php
-$names = array_map(fn(User $user) => $user->name, $users);
-```
-
-**Codes:**
-
-- `ClosureNotStatic`: a closure that doesn't use `$this`, and isn't static.
-
----
-
 ## SlevomatCodingStandard.Functions.StrictCall
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)

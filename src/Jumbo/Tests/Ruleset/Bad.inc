@@ -94,7 +94,7 @@ final class Inventory implements Countable, Stringable
     public function longerThan(int $length): array
     {
         //TODO: Sort the items by name.
-        return array_values(array_filter($this->items, fn (string $item): bool => strlen($item) > $length));
+        return array_values(array_filter($this->items, static fn (string $item): bool => strlen($item) > $length));
     }
 
     //endregion

@@ -257,7 +257,6 @@
         "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
         "7 Jumbo.Formatting.ExpressionFormat.IncorrectSplit",
         "7 Jumbo.Functions.RequireArrowFunction.RequiredArrowFunction",
-        "7 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
         "8 Jumbo.Formatting.ExpressionFormat.IncorrectStringFormat"
     ],
     "34-4.7.inc": [
@@ -428,58 +427,43 @@
     "65-7.inc": [
         "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
         "3 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
-        "3 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
-        "7 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
-        "7 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
-        "11 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic"
+        "7 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint"
     ],
     "66-7.inc": [
         "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
-        "3 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
-        "3 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic"
+        "3 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint"
     ],
     "67-7.inc": [
-        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
-        "3 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic"
+        "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"
     ],
     "68-7.inc": [
         "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
         "3 Jumbo.NamingConventions.ValidVariableName.NotCamelCase",
         "3 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
         "3 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
-        "3 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
         "11 Jumbo.NamingConventions.ValidVariableName.NotCamelCase",
         "11 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
         "11 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
-        "11 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
         "19 Jumbo.NamingConventions.ValidVariableName.NotCamelCase",
         "19 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
-        "19 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
         "31 Jumbo.NamingConventions.ValidVariableName.NotCamelCase",
         "31 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
         "31 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
-        "31 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
         "39 Jumbo.NamingConventions.ValidVariableName.NotCamelCase",
         "39 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
-        "39 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
-        "39 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic"
+        "39 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint"
     ],
     "69-7.inc": [
         "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
-        "5 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
-        "5 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic"
+        "5 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint"
     ],
     "70-7.1.inc": [
         "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
-        "3 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
         "5 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine",
         "5 Jumbo.Formatting.RequireSingleLineStatement.ShouldBeSingleLine",
-        "5 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
         "8 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine",
         "8 Jumbo.Formatting.RequireSingleLineStatement.ShouldBeSingleLine",
-        "8 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
-        "8 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic",
-        "14 SlevomatCodingStandard.Functions.StaticClosure.ClosureNotStatic"
+        "8 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine"
     ],
     "71-8.inc": [
         "1 Jumbo.Files.DeclareStatement.MissingStrictTypes"

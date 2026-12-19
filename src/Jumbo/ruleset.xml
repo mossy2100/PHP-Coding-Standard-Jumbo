@@ -1000,8 +1000,6 @@
 
     <!-- === Extra rules === -->
 
-    <rule ref="SlevomatCodingStandard.Functions.StaticClosure"/>
-
     <!-- A warning for a closure over 10 lines of code, and an error over 20 -->
     <rule ref="Universal.FunctionDeclarations.NoLongClosures">
         <properties>

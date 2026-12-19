@@ -1121,6 +1121,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Removed
 
+- **`SlevomatCodingStandard.Functions.StaticClosure`, from Jumbo.** Its fix made a closure `static`, which breaks one
+  that's bound to an object later, as Pest and Laravel macros do, and one that uses `$this` only in a heredoc. A
+  closure no longer has to be `static`. Update any `phpcs:ignore` comments that name it.
 - **`Squiz.Commenting.InlineComment.TabBefore`, from Jumbo.** PHP_CodeSniffer turns tabs into spaces before the sniffs
   run, so the code only ever reported a tab after `//` with `--tab-width=0`. `Jumbo.PHP.DisallowInvisibleCharacters` and
   `Generic.WhiteSpace.DisallowTabIndent` report that tab either way.
