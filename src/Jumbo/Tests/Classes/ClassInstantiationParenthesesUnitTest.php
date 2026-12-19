@@ -75,6 +75,9 @@ class ClassInstantiationParenthesesUnitTest extends AbstractSniffTestCase
             59 => 1,
             60 => 1,
             61 => 1,
+            // A readonly anonymous class, and one with attributes.
+            64 => 1,
+            67 => 1,
         ];
     }
 }

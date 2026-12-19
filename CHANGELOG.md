@@ -1293,6 +1293,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A `readonly` anonymous class, or one with attributes, is now read as a `new` expression.**
+  `Jumbo.Classes.ClassInstantiationParentheses` reports the parentheses in `(new readonly class { ... })->name`, and
+  `Jumbo.PHP.RequireCloneParentheses` fixes `clone new readonly class { ... }`.
 - **`Jumbo.Formatting.ExpressionFormat` dropped a string conversion that matters.** In `(string) $price + $tax . ' in
   total'`, the cast applies only to `$price`, so it's now kept, as is `->__toString()` in `$a + $b->__toString() . 'x'`.
 - **`Jumbo.Functions.FunctionSignatureLayout` joined a signature into a line that's too long,** where the function's

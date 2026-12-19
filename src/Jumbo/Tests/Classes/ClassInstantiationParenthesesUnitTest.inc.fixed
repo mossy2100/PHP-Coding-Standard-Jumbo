@@ -59,3 +59,11 @@ $loaded = include new Foo()->path();
 $loaded = include_once new Foo()->path();
 $loaded = require new Foo()->path();
 $loaded = require_once new Foo()->path();
+
+// An anonymous class that's readonly, or has attributes.
+$name = new readonly class {
+    public string $name;
+}->name;
+$name = new #[A] #[B(1)] /* Why. */ readonly class ($a) {
+    public string $name;
+}->name;

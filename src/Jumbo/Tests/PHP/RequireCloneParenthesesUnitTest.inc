@@ -38,3 +38,9 @@ $a = clone /* the copy */ ($b)->c;
 $a = clone $$b->c;
 $a = clone ${$b};
 $a = clone($$b)->c;
+
+// An anonymous class that's readonly, or has an attribute.
+$a = clone new readonly class {
+};
+$a = clone new #[A] class (1) {
+};

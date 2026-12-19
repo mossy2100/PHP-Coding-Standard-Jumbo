@@ -73,6 +73,13 @@ class TokenHelper
     ];
 
     /**
+     * Tokens that can come between `new` and an anonymous class's `class`, besides attributes.
+     *
+     * @var array<int|string>
+     */
+    private const array BEFORE_ANON_CLASS = [...Tokens::EMPTY_TOKENS, T_READONLY];
+
+    /**
      * Tokens that, before a `{`, make its braces hold a member's or a variable's name, as in `$a->{$name}`.
      *
      * @var list<int|string>
@@ -239,7 +246,14 @@ class TokenHelper
     {
         $tokens = $phpcsFile->getTokens();
         $limit ??= $phpcsFile->numTokens;
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $newPtr + 1, $limit, true);
+        $next = $phpcsFile->findNext(self::BEFORE_ANON_CLASS, $newPtr + 1, $limit, true);
+        while ($next !== false && $tokens[$next]['code'] === T_ATTRIBUTE) {
+            $attributeCloser = $tokens[$next]['attribute_closer'] ?? null;
+            $next = is_int($attributeCloser)
+                ? $phpcsFile->findNext(self::BEFORE_ANON_CLASS, $attributeCloser + 1, $limit, true)
+                : false;
+        }
+
         if ($next === false) {
             return null;
         }
