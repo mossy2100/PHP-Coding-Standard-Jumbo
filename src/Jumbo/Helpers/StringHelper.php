@@ -297,8 +297,11 @@ class StringHelper
                 $text = "\\x0{$match[1]}";
             }
 
+            // A text atom holds one character, so a `->` or `?->` is in the next two or three.
+            $following = array_slice($atoms, $index + 1, 3);
+            $after = implode('', array_map(static fn(StringAtom $next): string => $next->double, $following));
             $previous = substr($code, -1);
-            $needsBraces = preg_match('/^([A-Za-z0-9_\x80-\xff\[]|->|\?->)/', $next) === 1 || $previous === '{';
+            $needsBraces = preg_match('/^([A-Za-z0-9_\x80-\xff\[]|->|\?->)/', $after) === 1 || $previous === '{';
             if ($atom->kind === StringAtom::VARIABLE && $atom->simple && $needsBraces) {
                 $text = "{{$text}}";
             }

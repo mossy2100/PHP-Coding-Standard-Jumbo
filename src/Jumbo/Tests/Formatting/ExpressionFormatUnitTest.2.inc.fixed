@@ -91,5 +91,10 @@ $result = 'a' . 'b' . new class {
 // Invalid: an octal or hex escape before a digit from the next string is written in full.
 $a = "\0005";
 $a = "\x041";
+// Invalid: a variable needs braces before text that would read a property or an element of it.
+$a = "Cannot read {$class}->size";
+$a = "Cannot read {$class}?->size";
+$a = "Cannot read {$class}[0]";
+$a = "Cannot read $class-size";
 // phpcs:set Jumbo.Formatting.ExpressionFormat reflowStringExpressions false
 // phpcs:set Jumbo.Formatting.ExpressionFormat strict false

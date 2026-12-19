@@ -1275,6 +1275,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`'Cannot read ' . $class . '->size'` became `"Cannot read {$class->size}"`, which reads a property.**
+  `Jumbo.Formatting.ExpressionFormat` now puts braces round a variable before text that starts with `->` or `?->`.
 - **`Jumbo.PHP.AssignmentPlacement` says what's wrong.** The messages for `InStatement` and `InExpression` now name the
   variable, and say where the assignment is, where they only said it must come first on its line. A chain after a `case`
   label is now split too.
