@@ -1271,6 +1271,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A class named like a type, in a doc comment.** `Jumbo.PHP.CanonicalTypes` changed `@param Resource $a` to
+  `resource`, and an imported `Integer` to `int`, so the import could then be removed as unused. An imported name,
+  matched in any case, is left alone, as in a declaration, and so is `Resource` or `Scalar` in PascalCase.
 - **Fixes that broke code reading variables by name.** `Jumbo.Functions.RequireArrowFunction` no longer converts a
   closure whose expression calls `compact()`, `extract()`, `get_defined_vars()`, `eval()`, `include`, or `require`,
   which an arrow function can't see the `use` variables through. `Jumbo.NamingConventions.ValidVariableName` no longer

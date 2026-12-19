@@ -23,7 +23,8 @@ use Throwable;
  * - `boolean`, `integer`, `double`, and `binary` are reported as LongName, and fixed to `bool`, `int`, `float`, and
  *   `string`. PHP 8.5 deprecates all four as casts.
  * - PHP's own types written in another case, such as `INT`, `Bool`, or `NULL`, are reported as NotLowerCase, and
- *   lowered. A class name is left alone.
+ *   lowered. A class name is left alone. In a doc comment, an imported `Resource`, `Scalar`, or long name, matched in
+ *   any case, is a class's, and so is `Resource` or `Scalar` in PascalCase, which may be in the same namespace.
  *
  * Both are checked in a cast, every native type declaration (a parameter, including a `set` hook's, a return type, a
  * property, a typed constant, and a backed enum's type), and every type in a doc comment, including inside generics, as
@@ -391,7 +392,7 @@ class CanonicalTypesSniff implements Sniff
             DocTypeHelper::findIdentifiers($phpcsFile, $stackPtr)
             as ['annotation' => $annotation, 'node' => $node]
         ) {
-            $expected = self::canonical($node->name, self::DOC_TYPES);
+            $expected = self::canonicalDocType($phpcsFile, $stackPtr, $node->name);
             if ($expected !== null) {
                 $place = "a {$annotation->getName()} tag";
                 $fix = self::report($phpcsFile, $annotation->getStartPointer(), $node->name, $expected, $place) || $fix;
@@ -405,11 +406,55 @@ class CanonicalTypesSniff implements Sniff
         $content = DocTypeHelper::renameIdentifiers(
             $phpcsFile,
             $stackPtr,
-            static fn(string $name): string => self::canonical($name, self::DOC_TYPES) ?? $name,
+            static fn(string $name): string => self::canonicalDocType($phpcsFile, $stackPtr, $name) ?? $name,
         );
         if ($content !== null) {
             DocTypeHelper::replace($phpcsFile, $stackPtr, $content);
         }
+    }
+
+    /**
+     * Check whether a doc comment has a type name that isn't canonical, which this sniff fixes. A sniff that copies a
+     * doc type into a declaration waits for that, as it would copy the name as it's written.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the doc comment's `/**`.
+     * @return bool True if it has.
+     */
+    public static function hasNonCanonicalDocType(File $phpcsFile, int $stackPtr): bool
+    {
+        foreach (DocTypeHelper::findIdentifiers($phpcsFile, $stackPtr) as ['node' => $node]) {
+            if (self::canonicalDocType($phpcsFile, $stackPtr, $node->name) !== null) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Get the canonical spelling of a type name in a doc comment, if it isn't already, and isn't a class's name.
+     *
+     * PHP lets a class be named `Resource`, `Scalar`, or one of the long names, such as `Integer`. An imported name,
+     * matched in any case, is a class's, as in a declaration. So is `Resource` or `Scalar` in PascalCase, as neither is
+     * a native type that PHP would have read it as, and the class may be in the same namespace, which needs no import.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the doc comment's `/**`.
+     * @param string $name The name, as written.
+     * @return ?string The canonical spelling, or null if the name is already canonical, a class's, or isn't PHP's.
+     */
+    private static function canonicalDocType(File $phpcsFile, int $stackPtr, string $name): ?string
+    {
+        $expected = self::canonical($name, self::DOC_TYPES);
+        $lower = strtolower($name);
+        if ($expected === null || (!isset(self::LONG_NAMES[$lower]) && $lower !== 'resource' && $lower !== 'scalar')) {
+            return $expected;
+        }
+
+        $isPascalCase = ($lower === 'resource' || $lower === 'scalar') && $name === ucfirst($lower);
+
+        return $isPascalCase || self::isImported($phpcsFile, $stackPtr, $name) ? null : $expected;
     }
 
     /**

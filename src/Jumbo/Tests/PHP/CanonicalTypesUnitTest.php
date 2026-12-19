@@ -26,7 +26,7 @@ class CanonicalTypesUnitTest extends AbstractSniffTestCase
             'CanonicalTypesUnitTest.3.inc' => [15 => 1, 16 => 2, 17 => 1, 21 => 1, 25 => 1, 26 => 2],
             // Long names in a declaration: two not imported, one with a class of that name declared in the file, an
             // enum's backing type, and a cast.
-            'CanonicalTypesUnitTest.4.inc' => [21 => 2, 26 => 1, 29 => 1, 32 => 1],
+            'CanonicalTypesUnitTest.4.inc' => [21 => 2, 26 => 1, 29 => 1, 32 => 1, 50 => 1, 51 => 1, 52 => 1],
             default => [
                 // A typed constant, a property, two parameters and a return type, and a cast.
                 23 => 1,
