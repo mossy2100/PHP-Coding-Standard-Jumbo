@@ -253,39 +253,6 @@ foreach ($items as $item) {
 
 ---
 
-## SlevomatCodingStandard.ControlStructures.RequireNullCoalesceEqualOperator
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** writes the same logic in the shorter form PHP has for it, which is quicker to read. PER Coding Style
-  3.1 doesn't cover it.
-- **Fixable:** yes
-
-Requires `??=` where a variable is assigned its own value `??` another.
-
-**Good:**
-
-```php
-$options['limit'] ??= 10;
-```
-
-**Bad:**
-
-```php
-$options['limit'] = $options['limit'] ?? 10;
-```
-
-**Codes:**
-
-- `RequiredNullCoalesceEqualOperator`: an assignment that could use `??=`.
-
-**Settings:**
-
-| Property            | Default | Description                                                  |
-| ------------------- | ------- | ------------------------------------------------------------ |
-| `checkIfConditions` | `false` | Report `if (!isset($a)) { $a = 'x'; }` and similar `if`s too |
-
----
-
 ## SlevomatCodingStandard.ControlStructures.RequireNullCoalesceOperator
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -1017,6 +984,47 @@ $label = match ($code) {
 | --------------- | ------- | --------------------------------------------- |
 | `indent`        | `4`     | The number of spaces in one indent level      |
 | `maxLineLength` | `120`   | The longest line an arm's first line may make |
+
+---
+
+## Jumbo.ControlStructures.RequireNullCoalesceEqualOperator
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.ControlStructures.RequireNullCoalesceEqualOperator`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** writes the same logic in the shorter form PHP has for it, which is quicker to read. PER Coding Style
+  3.1 doesn't cover it.
+- **Fixable:** yes
+
+Requires `??=` where a variable is assigned its own value `??` another.
+
+The Slevomat sniff's fix to `??=` can change what the code does. The subclass skips:
+
+- **A ternary after the `??`,** as in `$a = $a ?? $b ? 'yes' : 'no'`. `??` binds more tightly, so `$a` is always
+  `'yes'` or `'no'`, but `$a ??= $b ? 'yes' : 'no'` leaves `$a` as it was if it's set. The same for `?:`.
+- **A variable variable,** as in `$$a = $a ?? 1`, which the Slevomat sniff reads as `$a`.
+- **A call in the variable,** as in `$a[next($b)] = $a[next($b)] ?? 1`, as `??=` calls it once, not twice.
+
+**Good:**
+
+```php
+$options['limit'] ??= 10;
+```
+
+**Bad:**
+
+```php
+$options['limit'] = $options['limit'] ?? 10;
+```
+
+**Codes:**
+
+- `RequiredNullCoalesceEqualOperator`: an assignment that could use `??=`.
+
+**Settings:**
+
+| Property            | Default | Description                                                  |
+| ------------------- | ------- | ------------------------------------------------------------ |
+| `checkIfConditions` | `false` | Report `if (!isset($a)) { $a = 'x'; }` and similar `if`s too |
 
 ---
 

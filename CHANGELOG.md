@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.ControlStructures.RequireNullCoalesceEqualOperator` (breaking).** Replaces the Slevomat sniff of the same
+  name, which fixed `$a = $a ?? $b ? 'yes' : 'no'` to `$a ??= $b ? 'yes' : 'no'`, leaving a set `$a` as it was. It
+  skips that, `?:` after the `??`, a variable variable such as `$$a = $a ?? 1`, and a call in the variable, which
+  `??=` makes once, not twice. Its code now starts with `Jumbo.ControlStructures`.
 - **`Jumbo.ControlStructures.UselessTernaryOperator` and `Jumbo.ControlStructures.UselessIfConditionWithReturn`
   (breaking).** Replace the Slevomat sniffs of the same names, whose fixes could change what code does. A condition
   that can't be safely returned or negated, such as `!$a === $b`, which means `(!$a) === $b`, or `$a ?? $b > 1`, is

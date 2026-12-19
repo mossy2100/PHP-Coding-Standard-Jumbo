@@ -467,8 +467,7 @@ class ExtraRulesUnitTest extends TestCase
         ],
         '$a = $a ?? 1 for $a ??= 1' => [
             "<?php\n\n\$a = \$a ?? 1;\n",
-            'SlevomatCodingStandard.ControlStructures.RequireNullCoalesceEqualOperator.RequiredNullCoalesceEqualOperato'
-                . 'r',
+            'Jumbo.ControlStructures.RequireNullCoalesceEqualOperator.RequiredNullCoalesceEqualOperator',
             'error',
         ],
         'isset() in a ternary for ??' => [

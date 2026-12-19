@@ -954,7 +954,9 @@
          Squiz.PHP.DisallowMultipleAssignments, which have no fix. -->
     <rule ref="Jumbo.PHP.AssignmentPlacement"/>
 
-    <rule ref="SlevomatCodingStandard.ControlStructures.RequireNullCoalesceEqualOperator"/>
+    <!-- The Jumbo version of RequireNullCoalesceEqualOperator, which skips $a = $a ?? $b ? 'yes' : 'no', a variable
+         variable, and a call in the variable, whose fix to ??= changes what the code does -->
+    <rule ref="Jumbo.ControlStructures.RequireNullCoalesceEqualOperator"/>
     <rule ref="SlevomatCodingStandard.ControlStructures.RequireNullCoalesceOperator"/>
     <!-- The Jumbo version of RequireNullSafeObjectOperator, which skips a method call that makes a closure, $a->b(...)
          or $a->b(?), as the parent's fix to ?-> is one PHP rejects -->
