@@ -46,6 +46,13 @@ class FunctionCallLayoutUnitTest extends AbstractSniffTestCase
             // A blank line after a comment that ends the opening parenthesis's line.
             111 => 1,
             116 => 1,
+            // A comment before the first argument, on a line indented too little, then too far.
+            146 => 1,
+            150 => 1,
+            // Two arguments on one line, with a comment between them.
+            157 => 1,
+            160 => 1,
+            162 => 1,
         ];
     }
 

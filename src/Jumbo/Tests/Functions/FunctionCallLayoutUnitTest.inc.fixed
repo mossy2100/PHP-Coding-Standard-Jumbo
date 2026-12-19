@@ -126,3 +126,44 @@ foo(
     $a,
     $b,
 );
+
+// A comment before the first argument, on its line. Its indent is measured from the start of the line.
+$logger->log(
+    /* level: */ 3,
+    'Disk full',
+);
+$logger->log(
+    /** @var int $level */ $level,
+    'Disk full',
+);
+$logger->log(
+    /* level: */3,
+    'Disk full',
+);
+$logger->log(
+    /* The level,
+       from 1 to 5. */ 3,
+    'Disk full',
+);
+$logger->log(
+    /* level: */ 3,
+    'Disk full',
+);
+new Logger(
+    /* level: */ fn(int $a): int => $a
+            + 1,
+    'Disk full',
+);
+
+// Two arguments on one line, with a comment between them, which moves with the second.
+$cache->set(
+    $key,
+    /* ttl: */ 60,
+);
+$cache->set(
+    [$key, 1],
+    /* ttl: */ static function (): int {
+        return foo(1, 2);
+    },
+    /* c: */ 1,
+);

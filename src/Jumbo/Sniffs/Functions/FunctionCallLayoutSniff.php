@@ -18,7 +18,7 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * PER Coding Style 3.1, section 4.7, sets the rules for a call: no space before or just inside the parentheses, and
  * when split, the first argument on the next line and one per line. This extends PSR2.Methods.FunctionCallSignature,
- * and changes seven things:
+ * and changes nine things:
  * - It checks `clone()`, which section 4.7 calls a function, but the parent doesn't register. Parentheses that may
  *   only group the object, as in `clone ($a)->b`, are skipped. A space before the parentheses, as in `clone ($a)`, is
  *   reported as SpaceBeforeOpenBracket, as for any other call.
@@ -42,6 +42,10 @@ use PHP_CodeSniffer\Util\Tokens;
  * - Its fix for an argument's indent leaves a heredoc's or nowdoc's closing marker alone. The parent's fix moves the
  *   marker with the `<<<` line, but not the body, and a body indented less than its marker is a parse error.
  *   Jumbo.Strings.HeredocLayout moves the body and the marker together.
+ * - It measures the first argument's indent from the start of its line, where a comment comes before it, as in
+ *   `/* level: *\/ 3`. The parent measures it from the comment, so its fix never finishes.
+ * - Its fix for two arguments on one line moves a comment between them with the argument after it. The parent leaves
+ *   the comment on the line before.
  *
  * The parent also reports any blank line in a multi-line argument list (EmptyLine). Section 2.3 allows blank lines
  * "except where explicitly forbidden", and nothing forbids one between two arguments. So the Jumbo ruleset excludes
@@ -58,6 +62,8 @@ class FunctionCallLayoutSniff extends Psr2Sniff
      */
     public const string CODE_BLANK_LINE = 'BlankLine';
     public const string CODE_BLANK_LINE_BEFORE_CLOSE_BRACKET = 'BlankLineBeforeCloseBracket';
+    public const string CODE_INDENT = 'Indent';
+    public const string CODE_MULTIPLE_ARGUMENTS = 'MultipleArguments';
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -157,7 +163,117 @@ class FunctionCallLayoutSniff extends Psr2Sniff
             }
         }
 
+        $callIndent = self::findCallIndent($phpcsFile, $stackPtr);
+        if (!is_int($closer) || $callIndent === null) {
+            parent::processMultiLineCall($phpcsFile, $stackPtr, $openBracket, $tokens);
+            return;
+        }
+
+        $indent = $callIndent + (int) $this->indent;
+        $afterComment = self::checkFirstArgumentAfterComment($phpcsFile, $openBracket, $indent);
+        if ($afterComment !== null) {
+            // The parent reads the token before the argument as its line's indent.
+            $tokens[$afterComment]['code'] = T_WHITESPACE;
+            $tokens[$afterComment]['length'] = $indent;
+        }
+
+        $allowMultipleArguments = $this->allowMultipleArguments;
+        if (!$allowMultipleArguments) {
+            self::checkMultipleArguments($phpcsFile, $openBracket, $closer, $indent);
+        }
+
+        $this->allowMultipleArguments = true;
         parent::processMultiLineCall($phpcsFile, $stackPtr, $openBracket, $tokens);
+        $this->allowMultipleArguments = $allowMultipleArguments;
+    }
+
+    /**
+     * Find the indent of the line a function call starts on, as the parent does.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the function's name.
+     * @return ?int The number of spaces, or null if the line starts inside a string split over lines.
+     */
+    private static function findCallIndent(File $phpcsFile, int $stackPtr): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $first = $phpcsFile->findFirstOnLine(T_WHITESPACE, $stackPtr, true);
+        if ($first === false) {
+            return 0;
+        }
+
+        if ($tokens[$first]['code'] === T_INLINE_HTML) {
+            return strspn($tokens[$first]['content'], ' ');
+        }
+
+        $isInString = $tokens[$first]['code'] === T_CONSTANT_ENCAPSED_STRING
+            && $tokens[$first - 1]['code'] === T_CONSTANT_ENCAPSED_STRING;
+
+        return $isInString ? null : ((int) $tokens[$first]['column'] - 1);
+    }
+
+    /**
+     * Check the indent of a split call's first argument where a comment comes before it on its line, as in
+     * `/* level: *\/ 3`.
+     *
+     * A comment that starts on an earlier line sets its own indent, so its line isn't checked.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $openBracket The position of the opening parenthesis.
+     * @param int $expected The number of spaces the line should be indented by.
+     * @return ?int The position of the token before the argument, or null if no comment comes before it on its line.
+     */
+    private static function checkFirstArgumentAfterComment(File $phpcsFile, int $openBracket, int $expected): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $argument = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $openBracket + 1, null, true);
+        if ($argument === false || $tokens[$argument]['line'] === $tokens[$openBracket]['line']) {
+            return null;
+        }
+
+        $first = $phpcsFile->findFirstOnLine(T_WHITESPACE, $argument, true);
+        if ($first === false || $first === $argument) {
+            return null;
+        }
+
+        $found = $tokens[$first]['column'] - 1;
+        $startsHere = $tokens[$first]['code'] === T_DOC_COMMENT_OPEN_TAG
+            || ($tokens[$first]['code'] === T_COMMENT && str_starts_with($tokens[$first]['content'], '/*'));
+        if ($startsHere && $found !== $expected) {
+            $error = 'Multi-line function call not indented correctly; expected %s spaces but found %s';
+            FixerHelper::reportIndent($phpcsFile, $first, $expected, $error, self::CODE_INDENT, [$expected, $found]);
+        }
+
+        return $argument - 1;
+    }
+
+    /**
+     * Report each argument of a split call that's on the line the one before it ends on, and fix it by breaking the
+     * line after the comma, so a comment between them stays with the argument it's before.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $openBracket The position of the opening parenthesis.
+     * @param int $closer The position of the closing parenthesis.
+     * @param int $indent The number of spaces to indent an argument by.
+     */
+    private static function checkMultipleArguments(File $phpcsFile, int $openBracket, int $closer, int $indent): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $isComma = static fn(array $token): bool => $token['code'] === T_COMMA;
+        $comma = TokenHelper::findNextAtLevel($phpcsFile, $openBracket + 1, $closer, $isComma);
+        while ($comma !== null) {
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $comma + 1, $closer, true);
+            if ($next !== false && $tokens[$next]['line'] === $tokens[$comma]['line']) {
+                $error = 'Only one argument is allowed per line in a multi-line function call';
+                if ($phpcsFile->addFixableError($error, $next, self::CODE_MULTIPLE_ARGUMENTS)) {
+                    $start = (int) $phpcsFile->findNext(T_WHITESPACE, $comma + 1, null, true);
+                    $break = $phpcsFile->eolChar . str_repeat(' ', $indent);
+                    FixerHelper::replaceBetween($phpcsFile, $comma, $start, $break);
+                }
+            }
+
+            $comma = TokenHelper::findNextAtLevel($phpcsFile, $comma + 1, $closer, $isComma);
+        }
     }
 
     /**
