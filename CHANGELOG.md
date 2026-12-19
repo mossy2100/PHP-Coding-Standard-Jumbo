@@ -1275,6 +1275,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.PHP.AssignmentPlacement` moved assignments where that changed what the code does.** In
+  `if ($user = find($id) and $user->isActive())`, the second half was lost from the condition. An assignment followed by
+  `and`, `or`, or `xor`, one in a `match` that may be skipped, as in `$ready && $this->label = match ($a = foo())`, one
+  in a `yield`'s key, and one whose variable the rest of the condition writes to are now reported without a fix. So is
+  one with a comment before it in its own parentheses, which the fix deleted.
 - **The fix for `strlen(getenv('DEBUG')) > 0` gave the wrong result for a value that isn't a string.**
   `Jumbo.PHP.FunctionCalls` wrote `getenv('DEBUG') !== ''`, which is true where `getenv()` returns `false`. It's now
   only fixed for what's certain to be a string, such as a `(string)` cast, a concatenation, `trim($a)`, or a parameter

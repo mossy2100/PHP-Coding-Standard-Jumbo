@@ -23,3 +23,6 @@ foo($a = 1);
 $a = /* note */ $b = 1;
 $a = $b = 1; $c = 2;
 if ($a = $b = 1) {}
+
+// Not fixed: and binds more loosely than =, so it isn't in the value.
+$a = $b = foo() and bar($a);

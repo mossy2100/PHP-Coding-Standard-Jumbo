@@ -132,7 +132,7 @@ final class StringTypeHelper
             $isUse = $tokens[$i]['code'] === T_VARIABLE && $tokens[$i]['content'] === $name;
             if (
                 VariableScopeHelper::readsByName($phpcsFile, $i)
-                || ($isUse && VariableUseHelper::isRead($phpcsFile, $i, $i) === false)
+                || ($isUse && VariableUseHelper::isWritten($phpcsFile, $i, $i) === true)
             ) {
                 return false;
             }

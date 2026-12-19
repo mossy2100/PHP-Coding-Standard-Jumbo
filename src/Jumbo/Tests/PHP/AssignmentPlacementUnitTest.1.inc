@@ -61,3 +61,27 @@ if ($b = foo(/* note */)) {
 $x = bar() + match ($m = foo()) {
     default => 1,
 };
+
+// Not fixed: and binds more loosely than =, a match that may be skipped, a comment in the parentheses, and a variable
+// that's written to later in the condition.
+if ($user = find($id) and $user->isActive()) {
+}
+if (($user = find($id) xor $b) !== null) {
+}
+$ready && $this->label = match ($size = size()) {
+    default => $size,
+};
+if ((/* The current user. */ $user = find($id)) !== null) {
+}
+if (($a = getc($handle)) === ($a = getc($handle))) {
+}
+if (($a = next($items)) !== $a++) {
+}
+if (($a = find($id)) !== null && preg_match('/a/', 'a', $a)) {
+}
+
+// Fixed: and inside brackets, and a variable that's only read later.
+if ($user = find($id and $b)) {
+}
+if (($a = find($id)) !== null && isset($a->name) && foo($a)) {
+}

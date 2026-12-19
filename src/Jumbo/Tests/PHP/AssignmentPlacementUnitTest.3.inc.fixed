@@ -50,3 +50,9 @@ echo $q = 1;
 // phpcs:set Jumbo.PHP.AssignmentPlacement checkInExpression false
 $r = $s = 1;
 // phpcs:set Jumbo.PHP.AssignmentPlacement checkInExpression true
+
+// InStatement, not fixed: the key of a yield.
+function c(): iterable
+{
+    yield $key = 1 => 'one';
+}

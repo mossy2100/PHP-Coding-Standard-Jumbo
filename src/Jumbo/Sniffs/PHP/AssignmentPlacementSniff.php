@@ -6,6 +6,8 @@ namespace Jumbo\Sniffs\PHP;
 
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\LayoutHelper;
+use Jumbo\Helpers\TokenHelper;
+use Jumbo\Helpers\VariableUseHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -20,7 +22,8 @@ use PHP_CodeSniffer\Util\Tokens;
  *   `switch`, `match` or `case`, or in a `for` loop's middle part. It's moved to a statement before the structure where
  *   that's safe: an `if`, `switch` or `match` that starts its statement, or a `match` after `return` or
  *   `$variable =`, an assignment to a plain variable that's the whole condition or its leftmost operand, so nothing
- *   runs before it and nothing can skip it, and no comment in its value. So
+ *   runs before it and nothing can skip it, with no `and`, `or` or `xor` after its value, no comment in it, and
+ *   nothing later in the condition that writes to the variable. So
  *   `if (($user = $repository->find($id)) !== null) {` becomes `$user = $repository->find($id);`, then
  *   `if ($user !== null) {`.
  * - InWhileCondition (`checkInWhileCondition`): a warning for one in a `while` or `do ... while` condition, where it
@@ -123,6 +126,12 @@ class AssignmentPlacementSniff implements Sniff
         T_YIELD => T_YIELD,
         T_YIELD_FROM => T_YIELD_FROM,
     ];
+
+    /**
+     * The operators that bind more loosely than `=`, so an assignment's value ends before one.
+     */
+    private const array LOOSER_THAN_ASSIGNMENT
+        = [T_LOGICAL_AND => T_LOGICAL_AND, T_LOGICAL_OR => T_LOGICAL_OR, T_LOGICAL_XOR => T_LOGICAL_XOR];
 
     /**
      * Whether to report an assignment in the condition of an `if`, `elseif`, `switch`, `match` or `case`, or in a `for`
@@ -311,7 +320,7 @@ class AssignmentPlacementSniff implements Sniff
     /**
      * Find the last token of the value of an assignment after a statement keyword, if it can be moved to a statement
      * before: the keyword starts a statement of its own line, ending with `;`, the target is a plain variable, and the
-     * value ends at the `;`, or at a comma in `echo`, with no comment in it.
+     * value ends at the `;`, or at a comma in `echo`, not at a `=>` or an `and`, with no comment in it.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the `=`.
@@ -352,7 +361,8 @@ class AssignmentPlacementSniff implements Sniff
                 return $end;
             }
 
-            if ($end === null && in_array($code, [T_LOGICAL_AND, T_LOGICAL_OR, T_LOGICAL_XOR, T_COMMA], true)) {
+            $endsValue = $code === T_COMMA || $code === T_DOUBLE_ARROW || isset(self::LOOSER_THAN_ASSIGNMENT[$code]);
+            if ($end === null && $endsValue) {
                 return null;
             }
 
@@ -469,15 +479,56 @@ class AssignmentPlacementSniff implements Sniff
         $valueEnd = is_int($groupCloser)
             ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $groupCloser - 1, $assignment, true)
             : false;
+        $commentStart = $group === $opener ? $target : $group;
         if (
             !is_int($groupCloser) || $valueEnd === false || $valueEnd === $assignment
-            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $assignment + 1, $groupCloser) !== false
+            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $commentStart, $groupCloser) !== false
+            || self::hasLooserOperator($phpcsFile, $assignment + 1, $groupCloser)
+            || self::isWrittenLater($phpcsFile, $target, $groupCloser, (int) $tokens[$opener]['parenthesis_closer'])
         ) {
             return null;
         }
 
         // The whole condition: the assignment's own tokens. A leftmost operand: its parentheses too.
         return ($group === $opener) ? [$target, $valueEnd, $valueEnd] : [$group, $groupCloser, $valueEnd];
+    }
+
+    /**
+     * Check whether an expression has an `and`, `or` or `xor` outside any brackets, which ends an assignment's value.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of the expression's first token.
+     * @param int $end The position of the token after it.
+     * @return bool True if it has.
+     */
+    private static function hasLooserOperator(File $phpcsFile, int $start, int $end): bool
+    {
+        $isLooser = static fn(array $token): bool => isset(self::LOOSER_THAN_ASSIGNMENT[$token['code']]);
+
+        return TokenHelper::findNextAtLevel($phpcsFile, $start, $end, $isLooser) !== null;
+    }
+
+    /**
+     * Check whether the rest of a condition writes to a variable. PHP may read the variable only after that, so
+     * `($a = foo()) === ($a = foo())` compares the two values, and `$a === ($a = foo())` doesn't.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $variable The position of the variable.
+     * @param int $start The position to start looking at.
+     * @param int $end The position to stop before.
+     * @return bool True if it does.
+     */
+    private static function isWrittenLater(File $phpcsFile, int $variable, int $start, int $end): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        for ($i = $start; $i < $end; $i++) {
+            $isUse = $tokens[$i]['code'] === T_VARIABLE && $tokens[$i]['content'] === $tokens[$variable]['content'];
+            if ($isUse && VariableUseHelper::isWritten($phpcsFile, $i, $i) === true) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -496,8 +547,11 @@ class AssignmentPlacementSniff implements Sniff
                 $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $previous - 1, null, true);
             } elseif ($tokens[$previous]['code'] === T_EQUAL) {
                 $variable = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $previous - 1, null, true);
-                $isVariable = $variable !== false && $tokens[$variable]['code'] === T_VARIABLE;
-                $previous = $isVariable ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $variable - 1, null, true) : 0;
+                if ($variable === false || $tokens[$variable]['code'] !== T_VARIABLE) {
+                    return false;
+                }
+
+                $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $variable - 1, null, true);
             }
         }
 
@@ -647,6 +701,7 @@ class AssignmentPlacementSniff implements Sniff
         if (
             count($targets) < 2 || $equal < $stackPtr || $tokens[$valueStart]['code'] === T_BITWISE_AND
             || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $start, $valueStart) !== false
+            || self::hasLooserOperator($phpcsFile, $valueStart, $semicolon)
         ) {
             return null;
         }

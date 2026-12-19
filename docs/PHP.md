@@ -786,13 +786,15 @@ It replaces:
     `return` or `$variable =`
   - when it's the whole condition, or its leftmost operand, so not after `&&`, `||`, or `??`, which may skip it
   - to a plain variable, which takes its place, as reading anything else again could have a side effect
-  - with no comment in its value
+  - with no `and`, `or`, or `xor` after its value, as they bind more loosely than `=`
+  - with no comment in what's moved or replaced
+  - where nothing later in the condition writes to the variable, as in `($a = next($b)) === ($a = next($b))`
 - **`InStatement`:** the assignment moves to a statement before, leaving its variable in its place, so
   `return $total = 5;` becomes `$total = 5;`, then `return $total;`. That's only done where:
   - the keyword starts a statement of its own line, ending with `;`, so not `$x = yield $v = 1;` or a `match` arm's
     `throw`
   - the target is a plain variable, so reading it again gives the value assigned
-  - the value ends at the `;`, or at a comma in `echo`, not at `and`, `or`, or `xor`
+  - the value ends at the `;`, or at a comma in `echo`, not at `and`, `or`, or `xor`, or at a `yield`'s `=>`
   - it's a plain `=`, not `= &`, and there's no comment in it
 - **`InExpression`:** a chain is split from the innermost out, so `$a = $b = foo();` becomes `$b = foo();`, then
   `$a = $b;`. That's only done for a chain that's a whole statement, on lines of its own, where:
@@ -800,7 +802,7 @@ It replaces:
     through a hook or `__set()`
   - the first target is a variable, or a property read through names only, so nothing in it runs before the value where
     it ran after
-  - there's no comment between the targets
+  - there's no comment between the targets, and no `and`, `or`, or `xor` after the value
 - **`InWhileCondition`** isn't fixed. It has its own code, as `while ($line = fgets($handle))` is an idiom some projects
   allow.
 
