@@ -1275,6 +1275,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.PHP.AssignmentPlacement` missed some assignments, and misread others.** It now reports an assignment to a
+  property in a condition, as in `if ($this->user = find($id))`, and one in a property hook's body. A closure's
+  statements, a parameter's default value, and an anonymous class's property inside a condition are no longer reported as
+  `InCondition`.
 - **`Jumbo.PHP.AssignmentPlacement` moved assignments where that changed what the code does.** In
   `if ($user = find($id) and $user->isActive())`, the second half was lost from the condition. An assignment followed by
   `and`, `or`, or `xor`, one in a `match` that may be skipped, as in `$ready && $this->label = match ($a = foo())`, one

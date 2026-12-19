@@ -765,7 +765,8 @@ conditions were meant to solve, without dictating operand order. See
 [Yoda-style Comparisons](../README.md#yoda-style-comparisons).
 
 Each place has its own code, and a property to turn its check off. All are on by default. An assignment in a `for`
-loop's first or last part, a default value, a property's declaration, or after a ternary's `?` or `:` is allowed.
+loop's first or last part, a default value, a property's declaration, or after a ternary's `?` or `:` is allowed. A
+closure's or anonymous class's body inside a condition is checked as any other code, not as part of the condition.
 
 It replaces:
 

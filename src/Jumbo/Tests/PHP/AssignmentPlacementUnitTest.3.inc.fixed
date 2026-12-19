@@ -56,3 +56,24 @@ function c(): iterable
 {
     yield $key = 1 => 'one';
 }
+
+// InStatement and InExpression in a property hook, but not a property's default.
+class Foo
+{
+    public string $name = 'a' {
+        set(string $value) {
+            $other = trim($value);
+            $this->name = $other;
+            foo($a = 1);
+            $c = new class () {
+                public int $d = 1;
+            };
+        }
+        get {
+            $b = 'x';
+            return $b;
+        }
+    }
+
+    public int $size = 1;
+}

@@ -85,3 +85,29 @@ if ($user = find($id and $b)) {
 }
 if (($a = find($id)) !== null && isset($a->name) && foo($a)) {
 }
+
+// Not in the condition itself: a closure's, arrow function's or anonymous class's own assignments. The closure's chain
+// is InExpression.
+if (array_any($items, static function (Item $item, int $limit = 5): bool {
+    $price = $item->getPrice();
+    $a = $b = 1;
+
+    return $price > 5 && $price < 10;
+})) {
+}
+if (array_any($items, static fn(int $item, int $limit = 5): bool => $item > $limit)) {
+}
+while (foo(new class () {
+    public int $a = 1;
+})) {
+}
+
+// Not fixed: a property.
+if ($this->user = find($id)) {
+}
+if ($this?->user->{$name} = find($id)) {
+}
+if (self::$user = find($id)) {
+}
+while ($this->row = next($rows)) {
+}

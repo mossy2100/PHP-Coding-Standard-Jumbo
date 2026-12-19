@@ -6,6 +6,7 @@ namespace Jumbo\Sniffs\PHP;
 
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\LayoutHelper;
+use Jumbo\Helpers\PropertyHookHelper;
 use Jumbo\Helpers\TokenHelper;
 use Jumbo\Helpers\VariableUseHelper;
 use PHP_CodeSniffer\Files\File;
@@ -18,14 +19,13 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * Each place has its own code, and a property to turn its check off:
  *
- * - InCondition (`checkInCondition`): a warning for an assignment to a variable in the condition of an `if`, `elseif`,
- *   `switch`, `match` or `case`, or in a `for` loop's middle part. It's moved to a statement before the structure where
- *   that's safe: an `if`, `switch` or `match` that starts its statement, or a `match` after `return` or
- *   `$variable =`, an assignment to a plain variable that's the whole condition or its leftmost operand, so nothing
- *   runs before it and nothing can skip it, with no `and`, `or` or `xor` after its value, no comment in it, and
- *   nothing later in the condition that writes to the variable. So
- *   `if (($user = $repository->find($id)) !== null) {` becomes `$user = $repository->find($id);`, then
- *   `if ($user !== null) {`.
+ * - InCondition (`checkInCondition`): a warning for an assignment to a variable, element, or property in the condition
+ *   of an `if`, `elseif`, `switch`, `match` or `case`, or in a `for` loop's middle part. It's moved to a statement
+ *   before the structure where that's safe: an `if`, `switch` or `match` that starts its statement, or a `match` after
+ *   `return` or `$variable =`, an assignment to a plain variable that's the whole condition or its leftmost operand, so
+ *   nothing runs before it and nothing can skip it, with no `and`, `or` or `xor` after its value, no comment in it, and
+ *   nothing later in the condition that writes to the variable. So `if (($user = $repository->find($id)) !== null) {`
+ *   becomes `$user = $repository->find($id);`, then `if ($user !== null) {`.
  * - InWhileCondition (`checkInWhileCondition`): a warning for one in a `while` or `do ... while` condition, where it
  *   runs on each pass. Not fixed. It has its own code, as `while ($line = fgets($handle))` is an idiom some allow.
  * - InStatement (`checkInStatement`): an assignment after `return`, `echo`, `print`, `throw`, `yield` or
@@ -180,8 +180,8 @@ class AssignmentPlacementSniff implements Sniff
     }
 
     /**
-     * Report each assignment in a structure's condition, as Generic.CodeAnalysis.AssignmentInCondition does: one whose
-     * left side ends with a variable or `]`.
+     * Report each assignment in a structure's condition, as Generic.CodeAnalysis.AssignmentInCondition does, and also
+     * one to a property. One in a function inside the condition isn't in the condition itself.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the structure's keyword.
@@ -212,7 +212,9 @@ class AssignmentPlacementSniff implements Sniff
             $conditionStart = $phpcsFile->findPrevious($starts, $assignment - 1, $startPos);
             $conditionStart = ($conditionStart === false) ? $startPos : $conditionStart;
             $target = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $assignment - 1, $conditionStart, true);
-            if ($target !== false && in_array($tokens[$target]['code'], [T_VARIABLE, T_CLOSE_SQUARE_BRACKET], true)) {
+            $isReported = $target !== false && self::endsTarget($phpcsFile, $target)
+                && !self::isInNestedFunction($phpcsFile, $assignment, $opener);
+            if ($isReported) {
                 $move = self::findMove($phpcsFile, $stackPtr, $opener, $assignment, $target);
                 if ($move === null) {
                     $phpcsFile->addWarning($error, $assignment, $code);
@@ -224,6 +226,58 @@ class AssignmentPlacementSniff implements Sniff
             $startPos = $assignment;
             $assignment = $phpcsFile->findNext($assignments, $assignment + 1, $closer);
         }
+    }
+
+    /**
+     * Check whether a token ends what an assignment is to: a variable, a `]`, or a property's name, as in `$a->b` or
+     * `$a->{$b}`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the token.
+     * @return bool True if it does.
+     */
+    private static function endsTarget(File $phpcsFile, int $stackPtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $code = $tokens[$stackPtr]['code'];
+        if ($code === T_CLOSE_CURLY_BRACKET) {
+            return TokenHelper::isNameBrace($phpcsFile, $stackPtr);
+        }
+
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
+
+        return $code === T_VARIABLE || $code === T_CLOSE_SQUARE_BRACKET
+            || ($code === T_STRING && $previous !== false
+                && in_array($tokens[$previous]['code'], [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR], true));
+    }
+
+    /**
+     * Check whether a token is in a closure's or anonymous class's body, or any function's parameter list, that's
+     * inside a condition.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the token.
+     * @param int $conditionStart The position of the token before the condition.
+     * @return bool True if it is.
+     */
+    private static function isInNestedFunction(File $phpcsFile, int $stackPtr, int $conditionStart): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        foreach ($tokens[$stackPtr]['conditions'] as $scope => $code) {
+            if ($scope > $conditionStart && ($code === T_CLOSURE || $code === T_ANON_CLASS)) {
+                return true;
+            }
+        }
+
+        foreach (array_keys($tokens[$stackPtr]['nested_parenthesis'] ?? []) as $opener) {
+            $owner = $tokens[$opener]['parenthesis_owner'] ?? null;
+            $isParameterList = is_int($owner) && in_array($tokens[$owner]['code'], [T_FN, T_CLOSURE, T_FUNCTION], true);
+            if ($opener > $conditionStart && $isParameterList) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -393,7 +447,7 @@ class AssignmentPlacementSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         foreach (array_keys($tokens[$stackPtr]['nested_parenthesis'] ?? []) as $opener) {
             $owner = $tokens[$opener]['parenthesis_owner'] ?? null;
-            if (!is_int($owner)) {
+            if (!is_int($owner) || !is_int($opener) || self::isInNestedFunction($phpcsFile, $stackPtr, $opener)) {
                 continue;
             }
 
@@ -603,8 +657,18 @@ class AssignmentPlacementSniff implements Sniff
 
         $conditions = array_keys($tokens[$stackPtr]['conditions']);
         $deepest = end($conditions);
+        if (!is_int($deepest) || !isset(Tokens::OO_SCOPE_TOKENS[$tokens[$deepest]['code']])) {
+            return false;
+        }
 
-        return is_int($deepest) && isset(Tokens::OO_SCOPE_TOKENS[$tokens[$deepest]['code']]);
+        // PHP_CodeSniffer gives a property hook's body no scope, so code in one looks like it's directly in the class.
+        foreach (PropertyHookHelper::findHookScopes($phpcsFile) as $opener => $closer) {
+            if ($opener > $deepest && $opener < $stackPtr && $closer > $stackPtr) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
