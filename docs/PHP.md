@@ -1115,7 +1115,9 @@ fix.
   inside a tighter operator, as in `1 + strpos($h, $n) !== false`, isn't touched. These functions need PHP 8.0, so
   nothing is reported if phpcs's `php_version` is set to an older one.
 - **`array_first()` and `array_last()`** need PHP 8.5, so phpcs's `php_version` must be set, as in
-  `<config name="php_version" value="80500"/>`.
+  `<config name="php_version" value="80500"/>`. Only an element that's read is reported, not one that's assigned to,
+  unset, checked with `isset()` or `empty()`, or taken by reference. As an argument of a method or of a function that
+  isn't PHP's, it's reported without a fix, as the parameter may be by reference.
 - **`pow()`:** an operand that isn't simple gets parentheses, as `**` binds tighter than nearly everything: `pow(-2, 2)`
   becomes `(-2) ** 2`. `pow($a, $b) ** $c` keeps its order, as `($a ** $b) ** $c`.
 - **`call_user_func()`:** a string callable becomes a call to that function, fully qualified in a namespace, an array of

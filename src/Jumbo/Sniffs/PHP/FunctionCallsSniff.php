@@ -7,6 +7,7 @@ namespace Jumbo\Sniffs\PHP;
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\FunctionCallHelper;
 use Jumbo\Helpers\TokenHelper;
+use Jumbo\Helpers\VariableUseHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -487,7 +488,8 @@ class FunctionCallsSniff implements Sniff
 
     /**
      * Report `$a[array_key_first($a)]` or `$a[array_key_last($a)]`, and fix it to `array_first($a)` or
-     * `array_last($a)`, from PHP 8.5.
+     * `array_last($a)`, from PHP 8.5, where the element is only read. It isn't fixed as an argument of a call that may
+     * take it by reference.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the function's name.
@@ -510,7 +512,8 @@ class FunctionCallsSniff implements Sniff
 
         $array = self::normalize($arguments[0]['clean']);
         $start = $this->findArrayStart($phpcsFile, $bracket, $array);
-        if ($start === null) {
+        $isRead = $start === null ? false : VariableUseHelper::isRead($phpcsFile, $start, $after);
+        if ($start === null || $isRead === false) {
             return;
         }
 
@@ -521,7 +524,8 @@ class FunctionCallsSniff implements Sniff
         }
 
         $error = 'Use %s(), not the array accessed at %s()';
-        $code = "{$call}({$this->code($phpcsFile, $arguments[0])})";
+        // An argument that may be taken by reference can't be a function's result.
+        $code = $isRead === null ? null : "{$call}({$this->code($phpcsFile, $arguments[0])})";
         $data = [$function, $name];
         self::report(
             $phpcsFile,

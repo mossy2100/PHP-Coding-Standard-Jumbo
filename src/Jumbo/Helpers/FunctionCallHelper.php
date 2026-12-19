@@ -8,6 +8,7 @@ use PHP_CodeSniffer\Config;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
 use PHPCSUtils\Utils\PassedParameters;
+use ReflectionFunction;
 
 /**
  * Helper class for calls to PHP's global functions: which function a name calls, its arguments, and whether the call is
@@ -212,6 +213,53 @@ class FunctionCallHelper
     }
 
     /**
+     * Check whether a call takes an argument by reference. Only PHP's own functions can be checked.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the token before the call's opening parenthesis, such as its name.
+     * @param int $argument The position of the argument's first token.
+     * @return ?bool True if it does, or null if the call isn't to one of PHP's functions.
+     */
+    public static function takesByReference(File $phpcsFile, int $stackPtr, int $argument): ?bool
+    {
+        $name = self::globalFunctionName($phpcsFile, $stackPtr);
+        $parameters = $name === null ? null : self::reflect($name)?->getParameters();
+        if ($parameters === null) {
+            return null;
+        }
+
+        foreach (PassedParameters::getParameters($phpcsFile, $stackPtr) as $key => $passed) {
+            if ($argument < $passed['start'] || $argument > $passed['end']) {
+                continue;
+            }
+
+            foreach ($parameters as $parameter) {
+                $isMatch = is_int($key)
+                    ? $parameter->getPosition() === $key - 1 || $parameter->isVariadic()
+                    : $parameter->getName() === $key;
+                if ($isMatch) {
+                    return $parameter->isPassedByReference();
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Check whether one of PHP's functions always returns a string.
+     *
+     * @param string $function The function's name.
+     * @return bool True if it does.
+     */
+    public static function returnsString(string $function): bool
+    {
+        $type = self::reflect($function)?->getReturnType();
+
+        return $type !== null && (string) $type === 'string';
+    }
+
+    /**
      * Get a string literal's value, if it's one simple string.
      *
      * @param File $phpcsFile The file being scanned.
@@ -387,5 +435,18 @@ class FunctionCallHelper
         }
 
         return $names;
+    }
+
+    /**
+     * Get the reflection of one of PHP's functions.
+     *
+     * @param string $function The function's name.
+     * @return ?ReflectionFunction The reflection, or null if PHP has no such function, or its extension isn't loaded.
+     */
+    private static function reflect(string $function): ?ReflectionFunction
+    {
+        $reflection = function_exists($function) ? new ReflectionFunction($function) : null;
+
+        return $reflection?->isInternal() === true ? $reflection : null;
     }
 }

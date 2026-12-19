@@ -133,6 +133,16 @@ class FunctionCallsUnitTest extends AbstractSniffTestCase
             93 => 1,
             95 => 1,
             96 => 1,
+            // array_first() and array_last(), read in each way, and as an argument of a call.
+            118 => 1,
+            119 => 1,
+            120 => 1,
+            121 => 2,
+            122 => 1,
+            123 => 2,
+            124 => 1,
+            125 => 1,
+            126 => 1,
         ];
     }
 

@@ -1275,6 +1275,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`unset($list[array_key_first($list)])` became `unset(array_first($list))`, a fatal error.**
+  `Jumbo.PHP.FunctionCalls` now reports `ArrayFirstLast` only where the element is read. As an argument of a method, or
+  of a function that isn't PHP's, it's reported without a fix, as the parameter may be by reference.
 - **`Jumbo.PHP.FunctionCalls` deleted the comments in a call.** A comment inside an argument, such as one beside an
   array's item, is now kept, and a call with a comment elsewhere is reported without a fix.
 - **The fix for `array_push($flags, $a and $b)` added only `$a`.** `Jumbo.PHP.FunctionCalls` now puts a value with

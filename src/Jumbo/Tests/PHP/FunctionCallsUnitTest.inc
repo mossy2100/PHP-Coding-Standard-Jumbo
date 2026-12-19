@@ -94,3 +94,33 @@ $a = implode(/* No separator. */ $pieces);
 // and binds more loosely than =.
 array_push($flags, $a and $b);
 array_push($flags, foo($a and $b));
+// Only an element that's read becomes array_first() or array_last().
+unset($list[array_key_first($list)]);
+$list[array_key_last($list)] = 5;
+$list[array_key_last($list)]['name'] = 'x';
+$list[array_key_last($list)]->name ??= 'x';
+$a = isset($list[array_key_first($list)]);
+$a = isset($b, $list[array_key_first($list)]->name);
+$a = empty($list[array_key_first($list)]);
+$list[array_key_last($list)]++;
+--$list[array_key_last($list)];
+$a = &$list[array_key_last($list)];
+$a = [&$list[array_key_last($list)]];
+foreach ($list[array_key_last($list)] as &$item) {}
+foreach ($items as $list[array_key_last($list)]) {}
+foreach ($items as $key => $list[array_key_last($list)]) {}
+[$list[array_key_last($list)], $a] = $items;
+['a' => $list[array_key_last($list)]] = $items;
+list($list[array_key_last($list)]) = $items;
+sort($list[array_key_last($list)]);
+preg_match('/a/', 'a', matches: $list[array_key_last($list)]);
+sscanf('a b', '%s %s', $a, $list[array_key_last($list)]);
+$a = isset($b[$list[array_key_first($list)]]);
+foreach ($list[array_key_last($list)] as $item) {}
+$a = count($list[array_key_last($list)]);
+$a = [$list[array_key_last($list)], 'a' => $list[array_key_last($list)]];
+$list[array_key_last($list)]->add($a);
+$a = $list[array_key_last($list)]['name'] ?? ($list[array_key_first($list)]);
+foo($list[array_key_last($list)]);
+$this->foo('a', $list[array_key_last($list)]['name']);
+foo($list[array_key_last($list)] . 'a');
