@@ -22,9 +22,10 @@ $nested = [
     foo(5, 6),
 ];
 
-// An array whose values all have keys is left to Squiz.Arrays.ArrayDeclaration's IndexNoNewline check.
+// Each keyed value on a line of its own.
 $keyed = [
-    'a' => 1, 'b' => 2,
+    'a' => 1,
+    'b' => 2,
 ];
 
 // A single value on a line of its own.
@@ -33,7 +34,8 @@ $one = [
 ];
 
 foreach ($rows as [
-    $a, $b,
+    $a,
+    $b,
 ]) {
 }
 
@@ -107,3 +109,39 @@ function () {
     return 1;
 },
 ];
+
+// Keyed values: a comment before a key is fine, but two values on a line aren't, nor is the first on the bracket's line.
+$keyed = [
+    'a' => 1,
+    /* Why. */ 'b' => 2,
+    'c' => 3,
+'d' => 4,
+    'e' => 5, /* Why. */
+'f' => 6,
+];
+$keyed = [
+'a' => 1,
+    'b' => 2,
+];
+
+// Valid: Universal.WhiteSpace.CommaSpacing moves the comma, which leaves the value on a line of its own.
+$comma = [
+    1 // Why.
+    , 2,
+    'a'
+    , 'b',
+];
+
+// A destructuring list in a foreach: two variables on a line, and one on each.
+foreach ($rows as [
+    $a,
+$b,
+]) {
+    echo $a;
+}
+foreach ($rows as $key => [
+    'a' => $a,
+    'b' => $b,
+]) {
+    echo $a;
+}

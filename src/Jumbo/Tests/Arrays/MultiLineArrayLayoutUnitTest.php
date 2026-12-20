@@ -39,23 +39,29 @@ class MultiLineArrayLayoutUnitTest extends AbstractSniffTestCase
         if ($testFile === 'MultiLineArrayLayoutUnitTest.2.inc') {
             return [
                 // The first value on the bracket's line.
-                42 => 1,
+                44 => 1,
                 // Two values on a line, in a short array, a long array and a destructuring list.
-                47 => 1,
-                52 => 1,
-                56 => 1,
+                49 => 1,
+                54 => 1,
+                58 => 1,
                 // The first value after a comment on the bracket's line.
-                59 => 1,
+                61 => 1,
                 // A value after an arrow function, and an arrow function as the first value.
-                65 => 1,
-                69 => 1,
+                67 => 1,
+                71 => 1,
                 // Mixed keyed and unkeyed values: two on a line, three on a line, and the first on the bracket's line.
-                75 => 1,
-                76 => 2,
-                79 => 1,
+                77 => 1,
+                78 => 2,
+                81 => 1,
                 // A single value on the bracket's line.
-                90 => 1,
-                93 => 1,
+                92 => 1,
+                95 => 1,
+                // Keyed values: two on a line, without and with a comment between, and the first on the bracket's line.
+                104 => 1,
+                105 => 1,
+                107 => 1,
+                // A destructuring list in a foreach.
+                121 => 1,
             ];
         }
 

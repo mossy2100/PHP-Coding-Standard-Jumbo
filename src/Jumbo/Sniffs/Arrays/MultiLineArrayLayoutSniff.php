@@ -11,7 +11,6 @@ use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
 use PHPCSUtils\Utils\Arrays;
-use PHPCSUtils\Utils\Context;
 use PHPCSUtils\Utils\PassedParameters;
 
 /**
@@ -37,13 +36,15 @@ use PHPCSUtils\Utils\PassedParameters;
  *
  * The values: section 11 also says the first value MUST be on the next line, and there MUST be only one value per line.
  * A value that doesn't start a line is reported as ValueNoNewline. This replaces Squiz.Arrays.ArrayDeclaration's
- * ValueNoNewline check, which only looks at an array with two or more values and no keys.
- * This sniff also checks an array with one value, and one that mixes keyed and unkeyed values, which no Squiz check
- * covers. An array whose values all have keys is left to the Squiz sniff's IndexNoNewline check.
+ * ValueNoNewline and IndexNoNewline checks, which miss an array with one value, and one where only some values have
+ * keys.
  *
- * The Squiz check reads an attribute on a value, as in `#[Pure] static fn() => 1,`, as an earlier value on the line, so
- * it reports a value that's already on a line of its own. A subclass can't fix that, as the check is in the middle of
- * processMultiLineArray(). Here, an attribute is part of its value.
+ * A destructuring list isn't an array declaration, so one variable per line in a split one, after `=` or in a
+ * `foreach`, is an extra rule.
+ *
+ * Those checks also read an attribute on a value, as in `#[Pure] static fn() => 1,`, or a comment before a key, as an
+ * earlier value on the line, so they report a value that's already on a line of its own. A subclass can't fix that, as
+ * they're in the middle of processMultiLineArray(). Here, an attribute is part of its value, and a comment isn't one.
  *
  * A wrapped value: section 11 also says "each subsequent line is indented once". So a value on the line after its
  * `=>` is indented once past the line the `=>` is on, and reported as ValueIndent otherwise. A heredoc or nowdoc is
@@ -191,8 +192,7 @@ class MultiLineArrayLayoutSniff implements Sniff
     }
 
     /**
-     * Report each value of a multi-line array that doesn't start a line, and fix it by breaking the line before it. An
-     * array whose values all have keys is left to Squiz.Arrays.ArrayDeclaration.
+     * Report each value of a multi-line array that doesn't start a line, and fix it by breaking the line before it.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the array keyword or the opening bracket.
@@ -200,30 +200,27 @@ class MultiLineArrayLayoutSniff implements Sniff
     private static function checkValues(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        if (self::isForeachList($phpcsFile, $stackPtr)) {
-            return;
-        }
 
-        // A short list counts too, as Squiz.Arrays.ArrayDeclaration's check did.
+        // True: a short list counts too.
         $bounds = Arrays::getOpenClose($phpcsFile, $stackPtr, true);
         if ($bounds === false || $tokens[$bounds['opener']]['line'] === $tokens[$bounds['closer']]['line']) {
             return;
         }
 
-        $values = self::findValues($phpcsFile, $stackPtr);
-        if ($values === null) {
-            return;
-        }
-
-        foreach ($values as $index => $first) {
+        foreach (self::findValues($phpcsFile, $stackPtr) as $index => $first) {
             $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $first - 1, null, true);
             if ($previous === false || $tokens[$previous]['line'] !== $tokens[$first]['line']) {
                 continue;
             }
 
+            // Universal.WhiteSpace.CommaSpacing moves a comma that starts the line, so the value starts it.
+            if ($tokens[$previous]['code'] === T_COMMA && LayoutHelper::startsLine($phpcsFile, $previous)) {
+                continue;
+            }
+
             $error = $index === 0
-                ? 'The first value in a multi-line array must be on a new line'
-                : 'Each value in a multi-line array must be on a new line';
+                ? 'The first item in a multi-line array or list must be on a new line'
+                : 'Each item in a multi-line array or list must be on a new line';
             if (!$phpcsFile->addFixableError($error, $first, self::CODE_VALUE_NO_NEWLINE)) {
                 continue;
             }
@@ -275,42 +272,22 @@ class MultiLineArrayLayoutSniff implements Sniff
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the array keyword or the opening bracket.
-     * @return list<int>|null The positions, or null if every value has a key.
+     * @return list<int> The positions.
      */
-    private static function findValues(File $phpcsFile, int $stackPtr): ?array
+    private static function findValues(File $phpcsFile, int $stackPtr): array
     {
         $values = [];
-        $keys = 0;
         foreach (PassedParameters::getParameters($phpcsFile, $stackPtr, 0, true) as $item) {
             $start = (int) $item['start'];
             $end = (int) $item['end'];
 
             // An empty slot in a list, as in `[, $b]`, has nothing to place.
             $first = $start > $end ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $start, $end + 1, true);
-            if ($first === false) {
-                continue;
-            }
-
-            $values[] = $first;
-            if (Arrays::getDoubleArrowPtr($phpcsFile, $start, $end) !== false) {
-                $keys++;
+            if ($first !== false) {
+                $values[] = $first;
             }
         }
 
-        // An array whose values all have keys is left to Squiz.Arrays.ArrayDeclaration.
-        return $values !== [] && $keys === count($values) ? null : $values;
-    }
-
-    /**
-     * Check whether a short list is the value variable in a `foreach`, which Squiz.Arrays.ArrayDeclaration skips too.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the array's opener.
-     * @return bool True if it is.
-     */
-    private static function isForeachList(File $phpcsFile, int $stackPtr): bool
-    {
-        return $phpcsFile->getTokens()[$stackPtr]['code'] === T_OPEN_SHORT_ARRAY
-            && Context::inForeachCondition($phpcsFile, $stackPtr) === 'afterAs';
+        return $values;
     }
 }

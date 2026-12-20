@@ -86,23 +86,18 @@ $values = array(1, 2, 3);
 ## Squiz.Arrays.ArrayDeclaration
 
 - **From:** PHP_CodeSniffer, Squiz standard
-- **PER-CS:** [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays): "there MUST be only one value per line", and [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If that list is contained
-  on a single line, then the last item MUST NOT have a trailing comma"
+- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If that list is contained on a single line, then the last item MUST NOT have
+  a trailing comma", and [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays), by example (no space in `[]`)
 - **Fixable:** yes
 
-A large sniff with many checks. Jumbo keeps the three that are PER rules, and excludes the rest, which aren't PER rules
-or are made by other sniffs.
+A large sniff with many checks. Jumbo keeps the two below, and excludes the rest, which aren't PER rules or are made by
+other sniffs.
 
 **Good:**
 
 ```php
 $single = [1, 2, 3];
 $empty = [];
-
-$options = [
-    'debug' => true,
-    'cache' => false,
-];
 ```
 
 **Bad:**
@@ -110,56 +105,12 @@ $options = [
 ```php
 $single = [1, 2, 3,];
 $empty = [ ];
-
-$options = [
-    'debug' => true, 'cache' => false,
-];
 ```
 
 **Codes:**
 
 - `CommaAfterLast`: a trailing comma in a single-line array.
-- `IndexNoNewline`: two keyed values on one line, in a multi-line array whose values all have keys.
-  `Jumbo.Arrays.MultiLineArrayLayout` checks every other multi-line array.
 - `SpaceInEmptyArray`: a space or line break in `[]`.
-
----
-
-## SlevomatCodingStandard.Arrays.SingleLineArrayWhitespace
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays), by example
-- **Fixable:** yes
-
-Disallows a space inside a single-line array's brackets. The spec has no rule for it, but every example in it is written
-this way. [Spacing Shown by Example](JudgementCalls.md#spacing-shown-by-example) explains why that counts.
-
-**Good:**
-
-```php
-$values = [1, 2, 3];
-```
-
-**Bad:**
-
-```php
-$values = [ 1, 2, 3 ];
-```
-
-**Codes:**
-
-- `SpaceAfterArrayOpen`: a space after `[`.
-- `SpaceBeforeArrayClose`: a space before `]`.
-
-**Settings:**
-
-| Property                | Default | Description                                     |
-| ----------------------- | ------- | ----------------------------------------------- |
-| `spacesAroundBrackets`  | `0`     | The number of spaces inside the brackets        |
-| `enableEmptyArrayCheck` | `false` | Report a space in `[ ]`, as `SpaceInEmptyArray` |
-
-> [!TIP]
-> To write `[ 1, 2, 3 ]`, set `spacesAroundBrackets` to `1`.
 
 ---
 
@@ -330,16 +281,16 @@ $values = ['first', 'key' => 'second'];
 
 ## Jumbo.Arrays.ArrayBracketSpacing
 
-- **From:** Jumbo, a subclass of `PhpCollective.Arrays.ArrayBracketSpacing`, from [php-collective/code-sniffer](https://github.com/php-collective/code-sniffer)
+- **From:** Jumbo, replacing `PhpCollective.Arrays.ArrayBracketSpacing`, from [php-collective/code-sniffer](https://github.com/php-collective/code-sniffer)
 - **PER-CS:** [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays): "the first value in the array MUST be on the next line", and "The closing bracket MUST be
   placed on the next line after the last value"
-- **Fixable:** yes, except a blank line before the `]` that follows a comment
+- **Fixable:** yes
 
 Disallows a blank line after a multi-line array's `[`, or before its `]`. `Generic.Arrays.ArrayIndent` only checks that
 the `]` starts a line.
 
-The parent only checks the `]`. The subclass adds the check after the `[`, and skips a destructuring assignment, as it
-isn't an array declaration, so section 2.3 allows the blank line.
+The PhpCollective sniff only checks the `]`, and can't fix a blank line after a comment. This one checks both ends, and
+skips a destructuring assignment, as it isn't an array declaration, so section 2.3 allows the blank line.
 
 A comment that ends the `[` line, as in `[ // Why.`, is part of that line, so a blank line after it is reported. A
 comment on a line of its own counts as the first thing in the array, so a blank line after that one isn't. See
@@ -377,10 +328,11 @@ $values = [
 - **From:** Jumbo, new
 - **PER-CS:** [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays): "the opening bracket MUST NOT be placed on its own line", "the first value in the array MUST
   be on the next line, and there MUST be only one value per line", and "each subsequent line is indented once"
-- **Fixable:** yes, except a `[` after a comment
+- **Extra rule:** one variable per line in a destructuring list, as in every other split list
+- **Fixable:** yes, except a `[` after a comment or a comma
 
 Checks three things in a multi-line array. No inherited sniff checks the first or the third. The second replaces
-`Squiz.Arrays.ArrayDeclaration`'s `ValueNoNewline`, which can't be fixed by a subclass.
+`Squiz.Arrays.ArrayDeclaration`'s `ValueNoNewline` and `IndexNoNewline`, which can't be fixed by a subclass.
 
 **The `[` isn't on a line of its own,** as it would be after `=` or `return`. Some arrays have to start a line, so these
 are allowed:
@@ -395,10 +347,11 @@ are allowed:
   [`Jumbo.ControlStructures.ControlStructureSpacing`](ControlStructures.md#jumbocontrolstructurescontrolstructurespacing).
   It goes on the line after the `(` if it fits there, and the header hugs it, as in `foreach ([`, if it doesn't.
 
-**Each value starts a line,** the first included. This covers an array with one value, and one that mixes keyed and
-unkeyed values, which the Squiz check missed. An attribute is part of its value, so a closure's attribute starts the
-value's line, with the closure on the line after it. An array whose values all have keys is left to
-`Squiz.Arrays.ArrayDeclaration`'s `IndexNoNewline`.
+**Each value starts a line,** the first included. This covers an array with one value, and one where only some values
+have keys, which the Squiz checks missed. An attribute is part of its value, so a closure's attribute starts the value's
+line, with the closure on the line after it. A comment isn't a value, so one may come before a value on its line.
+
+So does each variable in a destructuring list split over lines, after `=` or in a `foreach`.
 
 **A value wrapped after its `=>` is indented once,** past the line the `=>` is on. A heredoc or nowdoc is left to
 [`Jumbo.Strings.HeredocLayout`](Strings.md#jumbostringsheredoclayout). The `=>` of a `foreach`, a `yield`, or a `match` arm isn't an array's, so it isn't
@@ -443,6 +396,10 @@ $values = ['first',
     'second', 'third',
 ];
 
+$options = [
+    'debug' => true, 'cache' => false,
+];
+
 $labels = [
     'description' =>
             'A value on the line after its key.',
@@ -452,7 +409,7 @@ $labels = [
 **Codes:**
 
 - `OwnLine`: a `[` on a line of its own.
-- `ValueNoNewline`: a value that doesn't start a line.
+- `ValueNoNewline`: a value, or a variable in a destructuring list, that doesn't start a line.
 - `ValueIndent`: a value on the line after its `=>`, not indented once.
 
 **Settings:**
@@ -460,6 +417,47 @@ $labels = [
 | Property | Default | Description                              |
 | -------- | ------- | ---------------------------------------- |
 | `indent` | `4`     | The number of spaces in one indent level |
+
+---
+
+## Jumbo.Arrays.SingleLineArrayWhitespace
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Arrays.SingleLineArrayWhitespace`
+- **PER-CS:** [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays), by example
+- **Fixable:** yes
+
+Disallows a space inside a single-line array's brackets. The spec has no rule for it, but every example in it is written
+this way. [Spacing Shown by Example](JudgementCalls.md#spacing-shown-by-example) explains why that counts.
+
+The Slevomat sniff skips an array nested in a multi-line one, such as `'values' => [ 1, 2 ],`. This one checks every
+array, and a destructuring list.
+
+**Good:**
+
+```php
+$values = [1, 2, 3];
+```
+
+**Bad:**
+
+```php
+$values = [ 1, 2, 3 ];
+```
+
+**Codes:**
+
+- `SpaceAfterArrayOpen`: a space after `[`.
+- `SpaceBeforeArrayClose`: a space before `]`.
+
+**Settings:**
+
+| Property                | Default | Description                                     |
+| ----------------------- | ------- | ----------------------------------------------- |
+| `spacesAroundBrackets`  | `0`     | The number of spaces inside the brackets        |
+| `enableEmptyArrayCheck` | `false` | Report a space in `[ ]`, as `SpaceInEmptyArray` |
+
+> [!TIP]
+> To write `[ 1, 2, 3 ]`, set `spacesAroundBrackets` to `1`.
 
 ---
 

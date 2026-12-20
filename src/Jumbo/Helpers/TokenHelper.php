@@ -91,7 +91,8 @@ class TokenHelper
      *
      * That's so after anything that can be called: a name, a variable, a `)`, a `]`, a string, as in `'strlen'(`, or
      * the brace of `->{$name}`. It's also so after a construct that takes arguments, such as `clone`, `isset` or
-     * `new class`. A control structure's or a declaration's parentheses have an owner, and aren't an argument list.
+     * `new class`. A control structure's or a declaration's parentheses have an owner, and aren't an argument list. An
+     * anonymous class's have one too, but are.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the opening parenthesis.
@@ -100,8 +101,9 @@ class TokenHelper
     public static function isArgumentListOpener(File $phpcsFile, int $opener): bool
     {
         $tokens = $phpcsFile->getTokens();
+        $owner = $tokens[$opener]['parenthesis_owner'] ?? null;
         $isUnowned = ($tokens[$opener]['code'] ?? null) === T_OPEN_PARENTHESIS
-            && !isset($tokens[$opener]['parenthesis_owner']);
+            && (!is_int($owner) || $tokens[$owner]['code'] === T_ANON_CLASS);
         $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true);
         if (!$isUnowned || $before === false) {
             return false;

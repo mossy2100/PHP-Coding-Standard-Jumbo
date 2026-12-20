@@ -120,3 +120,15 @@ $commentAfterComment = [ // A note.
 
     1,
 ];
+
+// A blank line after an annotation.
+$annotationLast = [
+    1,
+    // phpcs:ignore Generic.Foo -- Reason.
+
+];
+
+// Valid: an empty array is left to Squiz.Arrays.ArrayDeclaration.
+$empty = [
+
+];

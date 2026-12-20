@@ -1322,6 +1322,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **Arrays.** A space inside the brackets of an array nested in a multi-line one is now reported, by
+  `Jumbo.Arrays.SingleLineArrayWhitespace`, which replaces the Slevomat sniff. `Jumbo.Arrays.MultiLineArrayLayout` now
+  checks keyed arrays, in place of `Squiz.Arrays.ArrayDeclaration`'s `IndexNoNewline`, so a comment before a key is
+  allowed, and a split destructuring list in a `foreach`. An array may start a line as an argument of an anonymous
+  class. `Jumbo.Arrays.ArrayBracketSpacing` fixes a blank line after a comment.
 - **Two closures with attributes joined by an operator**, as in `$a |> (#[Pure] fn($b) => $b) |> (#[Pure] fn($c) =>
   $c)`. `phpcbf` failed on the file. Each `|>` now starts a line.
 - **Comments in and around attributes.** `Jumbo.Attributes.AttributeLayout` reports a comment just inside a block's

@@ -1103,8 +1103,8 @@
     <rule ref="Generic.Arrays.DisallowLongArraySyntax"/>
     <rule ref="Generic.Arrays.ArrayIndent"/>
 
-    <!-- No trailing comma in a single-line array (2.6), one keyed value per line in a multi-line array of keyed values,
-         and no space in an empty array (11). The other checks aren't PER rules, or other sniffs make them. -->
+    <!-- No trailing comma in a single-line array (2.6), and no space in an empty array (11). The other checks aren't PER
+         rules, or other sniffs make them. -->
     <rule ref="Squiz.Arrays.ArrayDeclaration">
         <exclude name="Squiz.Arrays.ArrayDeclaration.KeyNotAligned"/>
         <exclude name="Squiz.Arrays.ArrayDeclaration.ValueNotAligned"/>
@@ -1132,25 +1132,25 @@
         <exclude name="Squiz.Arrays.ArrayDeclaration.NoCommaAfterLast"/>
         <!-- A closing bracket not on a new line is reported by Generic.Arrays.ArrayIndent -->
         <exclude name="Squiz.Arrays.ArrayDeclaration.CloseBraceNewLine"/>
-        <!-- Replaced by Jumbo.Arrays.MultiLineArrayLayout, as it reads an attribute on a value as an earlier
-             value -->
+        <!-- Replaced by Jumbo.Arrays.MultiLineArrayLayout, as they read an attribute on a value, or a comment before a
+             key, as an earlier value -->
         <exclude name="Squiz.Arrays.ArrayDeclaration.ValueNoNewline"/>
+        <exclude name="Squiz.Arrays.ArrayDeclaration.IndexNoNewline"/>
     </rule>
 
     <!-- No space inside a single-line array's brackets, as the example in 11 shows. An empty array's are checked by
          Squiz.Arrays.ArrayDeclaration.SpaceInEmptyArray, above, which also reports a line break in one. Its comma
          checks are left to Universal.WhiteSpace.CommaSpacing, which also covers an array nested in a multi-line
          one. -->
-    <rule ref="SlevomatCodingStandard.Arrays.SingleLineArrayWhitespace">
-        <exclude name="SlevomatCodingStandard.Arrays.SingleLineArrayWhitespace.SpaceBeforeComma"/>
-        <exclude name="SlevomatCodingStandard.Arrays.SingleLineArrayWhitespace.SpaceAfterComma"/>
+    <rule ref="Jumbo.Arrays.SingleLineArrayWhitespace">
+        <exclude name="Jumbo.Arrays.SingleLineArrayWhitespace.SpaceBeforeComma"/>
+        <exclude name="Jumbo.Arrays.SingleLineArrayWhitespace.SpaceAfterComma"/>
     </rule>
 
     <!-- A multi-line array's [ not on a line of its own, except as an element of a multi-line array, an argument, a
          match arm's condition, the first condition of a split control structure, or a destructuring assignment. One
-         value per line, the first on the next line, in a multi-line array whose values don't all have keys. One whose
-         values all have keys is checked by Squiz.Arrays.ArrayDeclaration, above (11). An array that starts a foreach
-         or match header is left to Jumbo.ControlStructures.ControlStructureSpacing, above. -->
+         value per line, the first on the next line, and a value wrapped after its => indented once (11). An array that
+         starts a foreach or match header is left to Jumbo.ControlStructures.ControlStructureSpacing, above. -->
     <rule ref="Jumbo.Arrays.MultiLineArrayLayout"/>
 
     <!-- No blank line after a multi-line array's opening bracket, or before its closing bracket (11) -->

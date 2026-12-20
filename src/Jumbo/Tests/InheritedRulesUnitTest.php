@@ -171,11 +171,8 @@ class InheritedRulesUnitTest extends TestCase
             => ["<?php\n\n\$a = [\n  1,\n];\n", 'Generic.Arrays.ArrayIndent.KeyIncorrect', 'error'],
         'a trailing comma in an array on one line'
             => ["<?php\n\n\$a = [1, 2,];\n", 'Squiz.Arrays.ArrayDeclaration.CommaAfterLast', 'error'],
-        'a space inside an array\'s brackets' => [
-            "<?php\n\n\$a = [ 1, 2 ];\n",
-            'SlevomatCodingStandard.Arrays.SingleLineArrayWhitespace.SpaceAfterArrayOpen',
-            'error',
-        ],
+        'a space inside an array\'s brackets'
+            => ["<?php\n\n\$a = [ 1, 2 ];\n", 'Jumbo.Arrays.SingleLineArrayWhitespace.SpaceAfterArrayOpen', 'error'],
         'empty parentheses on an attribute' => [
             "<?php\n\n#[Foo()]\nfunction a(): void {}\n",
             'Jumbo.Attributes.DisallowAttributeParentheses.Found',

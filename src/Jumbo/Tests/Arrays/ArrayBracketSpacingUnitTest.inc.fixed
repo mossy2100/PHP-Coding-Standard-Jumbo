@@ -69,7 +69,6 @@ $nested = [
 $comment = [
     1,
     // A note.
-
 ];
 
 // A blank line after the opening bracket, then two, the long array syntax, and a comment first.
@@ -105,4 +104,15 @@ $commentAfterComment = [ // A note.
     // Another.
 
     1,
+];
+
+// A blank line after an annotation.
+$annotationLast = [
+    1,
+    // phpcs:ignore Generic.Foo -- Reason.
+];
+
+// Valid: an empty array is left to Squiz.Arrays.ArrayDeclaration.
+$empty = [
+
 ];

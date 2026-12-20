@@ -188,3 +188,11 @@ function destructure(array $list): void
         $c,
     ] = $list;
 }
+
+// An argument of an anonymous class.
+$result = new class (
+    [
+        1,
+    ],
+    2,
+) {};

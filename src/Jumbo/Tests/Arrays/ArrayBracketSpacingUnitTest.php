@@ -27,7 +27,7 @@ class ArrayBracketSpacingUnitTest extends AbstractSniffTestCase
             66 => 1,
             // A nested array.
             72 => 1,
-            // After a comment (not fixable).
+            // After a comment.
             79 => 1,
             // After the opening bracket: one blank line, two, the long array syntax, and before a comment.
             82 => 1,
@@ -37,6 +37,8 @@ class ArrayBracketSpacingUnitTest extends AbstractSniffTestCase
             // After a comment that ends the opening bracket's line: a line comment, then a block comment.
             106 => 1,
             111 => 1,
+            // Before the closing bracket, after an annotation.
+            129 => 1,
         ];
     }
 
