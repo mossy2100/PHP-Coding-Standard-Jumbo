@@ -48,6 +48,18 @@ runs phpcs, so it grows with each PHP version.
 > [!TIP]
 > Run phpcs on the newest PHP the project supports, to catch every deprecation it will meet.
 
+**Good:**
+
+```php
+$text = mb_convert_encoding($text, 'UTF-8', 'ISO-8859-1');
+```
+
+**Bad:**
+
+```php
+$text = utf8_encode($text);
+```
+
 **Codes:**
 
 - `Deprecated`: a call to a deprecated function.
@@ -67,6 +79,7 @@ they're plain text, which is why they're only reported as possible tags.
 **Good:**
 
 ```php
+<?php declare(strict_types=1) ?>
 <html>
 <?= $title ?>
 </html>
@@ -128,6 +141,7 @@ PSR-1 says, so PSR-1 turns off the `EchoFound` code.
 **Good:**
 
 ```php
+<?php declare(strict_types=1) ?>
 <html>
 <?php $title = 'Home'; ?>
 <?= $title ?>
@@ -158,6 +172,24 @@ PSR-1 says, so PSR-1 turns off the `EchoFound` code.
 
 A warning for `goto`, and for its labels.
 
+**Good:**
+
+```php
+while (!$queue->isEmpty()) {
+    $queue->process();
+}
+```
+
+**Bad:**
+
+```php
+next:
+$queue->process();
+if (!$queue->isEmpty()) {
+    goto next;
+}
+```
+
 **Codes:**
 
 - `Found`: a warning for `goto` or a label.
@@ -171,8 +203,7 @@ A warning for `goto`, and for its labels.
 - **Fixable:** no
 
 Disallows `extract()`, which creates variables from an array's keys, so a reader can't tell where they come from. Jumbo
-replaces the sniff's default list, `sizeof()` and `delete()`, as [`Jumbo.PHP.FunctionCalls`](#jumbophpfunctioncalls)
-fixes an alias.
+replaces the sniff's default list, `sizeof()` and `delete()`, as [`Jumbo.PHP.FunctionCalls`](#jumbophpfunctioncalls) fixes an alias.
 
 **Good:**
 
@@ -220,7 +251,8 @@ extract($row);
 - **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types): "All PHP reserved keywords and types MUST be in lower case."
 - **Fixable:** yes
 
-Requires `true`, `false`, and `null` in lower case, wherever they're used, type declarations included.
+Requires `true`, `false`, and `null` in lower case, wherever they're used as values. One in a type, as in `int|NULL`, is
+reported by [`Jumbo.PHP.CanonicalTypes`](#jumbophpcanonicaltypes).
 
 **Good:**
 
@@ -251,6 +283,18 @@ $ready = False;
 A warning for `eval()`, which runs a string as code. It's hard to read and test, and a security risk if any of the
 string comes from outside.
 
+**Good:**
+
+```php
+$total = $price * $quantity;
+```
+
+**Bad:**
+
+```php
+$total = eval('return $price * $quantity;');
+```
+
 **Codes:**
 
 - `Discouraged`: a warning for `eval()`.
@@ -263,8 +307,8 @@ string comes from outside.
 - **Extra rule:** readability, as a global is state a reader can't see. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** no
 
-Disallows the `global` statement. A function that reads a global depends on state a reader can't see from its
-signature. Pass the value in instead.
+Disallows the `global` statement. A function that reads a global depends on state a reader can't see from its signature.
+Pass the value in instead.
 
 **Good:**
 
@@ -326,7 +370,8 @@ function outer(): void
 ## Squiz.PHP.LowercasePHPFunctions
 
 - **From:** PHP_CodeSniffer, Squiz standard
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** PHP's manual writes every native function in lower case, so one search finds every call. PER Coding
+  Style 3.1 doesn't cover it.
 - **Fixable:** yes
 
 Requires a native function's name in lower case, in calls and `use function` imports, as in `strlen()`, not `StrLen()`.
@@ -364,6 +409,8 @@ Requires the `<?php` tag in lower case.
 ```php
 <?php
 
+declare(strict_types=1);
+
 echo $title;
 ```
 
@@ -371,6 +418,8 @@ echo $title;
 
 ```php
 <?PHP
+
+declare(strict_types=1);
 
 echo $title;
 ```
@@ -385,10 +434,10 @@ echo $title;
 ## Universal.PHP.NoFQNTrueFalseNull
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** they're keywords, so the backslash does nothing. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes
 
-Disallows a leading backslash on `true`, `false`, and `null`. They're keywords, so the backslash does nothing.
+Disallows a leading backslash on `true`, `false`, and `null`.
 
 **Good:**
 
@@ -411,7 +460,8 @@ $found = \null;
 ## Universal.PHP.OneStatementInShortEchoTag
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** `<?=` reads as one value, so a tag that does more is clearer as `<?php`. PER Coding Style 3.1 doesn't
+  cover it.
 - **Fixable:** yes
 
 Requires one statement in a short echo tag. A tag with more becomes `<?php echo`.
@@ -419,6 +469,7 @@ Requires one statement in a short echo tag. A tag with more becomes `<?php echo`
 **Good:**
 
 ```php
+<?php declare(strict_types=1) ?>
 <html>
 <?= $title ?>
 </html>
@@ -441,7 +492,7 @@ Requires one statement in a short echo tag. A tag with more becomes `<?php echo`
 ## Universal.PHP.RequireExitDieParentheses
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls), which says `exit` and `die` SHOULD be called with parentheses
+- **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls), which says `exit` and `die` "SHOULD always be called with parentheses"
 - **Fixable:** yes
 
 A warning for `exit` or `die` without parentheses. As of PHP 8.4 they're functions, and the spec's SHOULD makes it a
@@ -468,7 +519,8 @@ exit;
 ## SlevomatCodingStandard.PHP.ShortList
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** one syntax for arrays and destructuring, as PER's arrays are `[]`. PER Coding Style 3.1 doesn't cover
+  it.
 - **Fixable:** yes
 
 Requires the short list syntax, `[]`, in place of `list()`.
@@ -494,7 +546,7 @@ list($first, $second) = $pair;
 ## SlevomatCodingStandard.PHP.UselessSemicolon
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** a semicolon that ends nothing is noise. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes
 
 Disallows a semicolon that ends nothing, such as a second one after a statement, or one after a block's `}`.
@@ -520,7 +572,7 @@ $total = 0;;
 ## PhpCollective.PHP.Exit
 
 - **From:** [PhpCollective](https://github.com/php-collective/code-sniffer)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** one name for one thing, and `exit` says what it does. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes
 
 Requires `exit`, not its alias `die`. Only this code is on, as the sniff's other one, `Invalid`, wants an argument in
@@ -547,7 +599,7 @@ die('Stopped');
 ## PhpCollective.PHP.NotEqual
 
 - **From:** [PhpCollective](https://github.com/php-collective/code-sniffer)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** `!=` is the common form, in PHP and in other languages. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes
 
 Requires `!=` in place of `<>`.
@@ -578,8 +630,7 @@ $changed = $old <> $new;
 
 Checks where an assignment is: one in a condition, which may be a typo for a comparison, and one inside a statement or a
 larger expression, which is easy to miss. `if ($a = 1)` is usually a typo for `if ($a == 1)`, the problem Yoda
-conditions were meant to solve, without dictating operand order. See
-[Yoda-style Comparisons](../README.md#yoda-style-comparisons).
+conditions were meant to solve, without dictating operand order. See [Yoda-style Comparisons](../README.md#yoda-style-comparisons).
 
 Each place has its own code, and a property to turn its check off. All are on by default. An assignment in a `for`
 loop's first or last part, a default value, a property's declaration, or after a ternary's `?` or `:` is allowed. A
@@ -596,16 +647,14 @@ It replaces:
 - `Squiz.PHP.DisallowMultipleAssignments`, whose `Found` code is split into `InStatement` and `InExpression`, and whose
   `FoundInControlStructure` code is `InCondition`'s. It has no fix, and reported an assignment in an `if` condition as
   Generic's sniff did.
-- `Jumbo.ControlStructures.AssignmentInCondition` and `Jumbo.PHP.DisallowMultipleAssignments`, which replaced those two
-  for a while, merged here.
 
 ### The Fixes
 
 - **`InCondition`:** the assignment moves to a statement before the structure, leaving its variable in the condition.
   That's only done where it always runs, and runs first:
   - in an `if`, `switch`, or `match`, not a `while`, `for`, `elseif`, or `case`
-  - in an `if` or `switch` that starts its statement, so not `else if`, or a `match` that starts it or follows
-    `return` or `$variable =`
+  - in an `if` or `switch` that starts its statement, so not `else if`, or a `match` that starts it or follows `return`
+    or `$variable =`
   - when it's the whole condition, or its leftmost operand, so not after `&&`, `||`, or `??`, which may skip it
   - to a plain variable, which takes its place, as reading anything else again could have a side effect
   - with no `and`, `or`, or `xor` after its value, as they bind more loosely than `=`
@@ -667,14 +716,13 @@ if (($user = $repository->find($id)) !== null && $user->isActive()) {
 
 ## Jumbo.PHP.BuiltInNameCase
 
-- **From:** Jumbo, new. These are PHP-CS-Fixer's `class_reference_name_casing` and Laravel Pint's
-  `magic_method_casing`.
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **From:** Jumbo, new. These are PHP-CS-Fixer's `class_reference_name_casing` and Laravel Pint's `magic_method_casing`.
+- **Extra rule:** a reader and a search don't ignore case, as PHP does, and the documented case is what everyone knows.
+  PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes
 
-Requires the names PHP defines for classes and magic methods to be written in their own case. PHP ignores the case of
-class and method names, but a reader and a search don't, and the documented case is what everyone knows. A function's
-name is [`Squiz.PHP.LowercasePHPFunctions`](#squizphplowercasephpfunctions)'s.
+Requires the names PHP defines for classes and magic methods to be written in their own case. A function's name is
+[`Squiz.PHP.LowercasePHPFunctions`](#squizphplowercasephpfunctions)'s.
 
 - **A built-in class, interface, or enum** is checked wherever it's referenced or imported: `new \datetime()` becomes
   `new \DateTime()`, and `use random\randomizer;` becomes `use Random\Randomizer;`.
@@ -734,9 +782,8 @@ It replaces `Generic.PHP.LowerCaseType`, `PSR12.Keywords.ShortFormTypeKeywords`,
 - **A class's name in a doc comment:** PHP lets a class be named `Resource`, `Scalar`, `Integer`, and so on. One that's
   imported, matched in any case, is left alone, as in a declaration. So is `Resource` or `Scalar` in PascalCase, as the
   class may be in the same namespace, which needs no import.
-- **A `@return` with no type:** where [`Jumbo.Commenting.PhpDocTags`](Commenting.md#jumbocommentingphpdoctags) reads
-  the first word as the start of the description, as in `@return True on success, false on failure.`, the word is left
-  for it to report.
+- **A `@return` with no type:** where [`Jumbo.Commenting.PhpDocTags`](Commenting.md#jumbocommentingphpdoctags) reads the first word as the start of the
+  description, as in `@return True on success, false on failure.`, the word is left for it to report.
 
 Both are checked in a cast, every native type declaration (a parameter, a `set` hook's included, a return type, a
 property, a typed constant, and a backed enum's type), and every type in a doc comment (`@param`, `@return`, `@var`,
@@ -764,6 +811,8 @@ final class Tally
     private float $total = 0;
 
     /**
+     * Counts the flags.
+     *
      * @param array<string, bool>|null $flags The flags.
      */
     public function count(?array $flags): int
@@ -781,6 +830,8 @@ final class Tally
     private float $total = 0;
 
     /**
+     * Counts the flags.
+     *
      * @param array<string, boolean>|NULL $flags The flags.
      */
     public function count(?ARRAY $flags): integer
@@ -801,15 +852,14 @@ final class Tally
 
 - **From:** Jumbo, a subclass of `SlevomatCodingStandard.PHP.DisallowDirectMagicInvokeCall`, from
   [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** an invokable object is meant to be called like a function. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes, apart from after `?->`, or with a comment before `__invoke`
 
 Disallows calling `__invoke()` by name. An invokable object is called like a function.
 
-The Slevomat sniff removes `->__invoke`, which turns `$this->handler->__invoke(1)` into `$this->handler(1)`, a method
-call. The subclass puts the object in parentheses where it ends with a property, a constant, or a property named by an
-expression: `($this->handler)(1)`. After `?->`, the parentheses would end the short-circuit, so it's reported but not
-fixed.
+The fix puts the object in parentheses where it ends with a property, a constant, or a property named by an expression,
+so `$this->handler->__invoke(1)` becomes `($this->handler)(1)`, as `$this->handler(1)` is a method call. After `?->`,
+the parentheses would end the short-circuit, so it's reported but not fixed.
 
 **Good:**
 
@@ -832,18 +882,16 @@ $result = $handler->__invoke($request);
 ## Jumbo.PHP.DisallowInvisibleCharacters
 
 - **From:** Jumbo, new
-- **PER-CS:** [2.4 Indenting](https://www.php-fig.org/per/coding-style/#24-indenting): "Code MUST use an indent of 4
-  spaces for each indent level, and MUST NOT use tabs for indenting."
-- **Extra rule:** no tab anywhere, nor any other invisible character, for security, as one can hide what code does.
-  PER Coding Style 3.1 only rules out a tab that indents.
+- **PER-CS:** [2.4 Indenting](https://www.php-fig.org/per/coding-style/#24-indenting): "Code MUST use an indent of 4 spaces for each indent level, and MUST NOT use tabs for
+  indenting."
+- **Extra rule:** no tab anywhere, nor any other invisible character, for security, as one can hide what code does. PER
+  Coding Style 3.1 only rules out a tab that indents.
 - **Fixable:** mostly: not in a name or inline HTML
 
-Disallows any invisible or non-printable character but a space, a line feed, and a carriage return. An invisible
-character can hide what code does. A bidirectional control can make code read differently from how it runs ("Trojan
-Source"), and a no-break or zero-width space looks like a space, or like nothing, in an editor and a diff. A tab is
-never a space, so it's reported anywhere, which covers the tab indent PER rules out. See
-[A Tab Outside the Indent](JudgementCalls.md#a-tab-outside-the-indent). Jumbo excludes
-`Generic.WhiteSpace.DisallowTabIndent`, as its fix rewrote a tab in markup, which changes the output.
+Disallows any invisible or non-printable character but a space, a line feed, and a carriage return. A bidirectional
+control can make code read differently from how it runs ("Trojan Source"), and a no-break or zero-width space looks like
+a space, or like nothing, in an editor and a diff. A tab is never a space, so it's reported anywhere, which covers the
+tab indent PER rules out. See [A Tab Outside the Indent](JudgementCalls.md#a-tab-outside-the-indent).
 
 By Unicode category, it reports:
 
@@ -854,8 +902,7 @@ By Unicode category, it reports:
   string, and markup.
 - **Separators** (`Zs`, `Zl`, `Zp`) but a space: a no-break, thin, or em space, and the line and paragraph separators.
 
-A byte order mark at the very start of the file is left to
-[`Generic.Files.ByteOrderMark`](Files.md#genericfilesbyteordermark), and a carriage return to
+A byte order mark at the very start of the file is left to [`Generic.Files.ByteOrderMark`](Files.md#genericfilesbyteordermark), and a carriage return to
 [`Jumbo.Files.LineEndings`](Files.md#jumbofileslineendings).
 
 ### The Fix
@@ -864,12 +911,13 @@ A byte order mark at the very start of the file is left to
   string can't hold an escape, so it becomes double-quoted, and a nowdoc becomes a heredoc, with each `\`, `$`, and `"`
   escaped as needed.
 - **Code or a comment:** a space, or nothing for a character with no width. A tab becomes spaces to the next tab stop,
-  so the code keeps its layout. A string has code too: a heredoc's or nowdoc's indent, which PHP strips from each line of its value, and the whitespace in an
-  interpolated expression, as in `"{$a[ 0]}"`.
-- **A name, inline HTML, or a shell command in backticks:** reported only, as a fix would change the name, or the output. That includes a name in a
-  string, as PHP reads a character such as a no-break space straight after `"$name` as part of the name.
-- **A string with interpolation inside an interpolated expression,** as in `"{$a["$b"]}"`: reported only, as the
-  string can't be read.
+  so the code keeps its layout. A string has code too: a heredoc's or nowdoc's indent, which PHP strips from each line
+  of its value, and the whitespace in an interpolated expression, as in `"{$a[ 0]}"`.
+- **A name, inline HTML, or a shell command in backticks:** reported only, as a fix would change the name, or the
+  output. That includes a name in a string, as PHP reads a character such as a no-break space straight after `"$name` as
+  part of the name.
+- **A string with interpolation inside an interpolated expression,** as in `"{$a["$b"]}"`: reported only, as the string
+  can't be read.
 - **Straight after a heredoc's marker, at the start of a line of its text:** reported only, as an escape there would
   leave the marker to end the heredoc.
 
@@ -922,8 +970,7 @@ splits markup from the tags, which changes the HTML's whitespace.
 - With nothing but an indent before `<?php`, the code directly inside is level with the tag.
 - With markup before `<?php`, the code is indented one level past that line.
 - The code is always at a whole number of levels, so after a tag, or a line of markup, indented by 1 to 3 spaces, it's
-  indented by 4. [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) wants the same.
-  The markup's own indent isn't checked.
+  indented by 4. [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) wants the same. The markup's own indent isn't checked.
 - A `<?php` with nothing but an indent before it is at most one level past the line before it. The fix changes the white
   space before the tag, which is part of the page's output.
 - `?>` is level with the line `<?php` is on. Markup may follow it.
@@ -931,23 +978,22 @@ splits markup from the tags, which changes the HTML's whitespace.
 
 ### Tags on One Line
 
-- A tag on one line is exempt, such as `<?php foo(); ?>` or `<?php declare(strict_types=1) ?>`, unless it's empty, as
-  in `<?php ?>`, or only echoes.
+- A tag on one line is exempt, such as `<?php foo(); ?>` or `<?php declare(strict_types=1) ?>`, unless it's empty, as in
+  `<?php ?>`, or only echoes.
 - A last block with no `?>` is checked as one over several lines is, apart from its closing tag, even on one line.
 - An empty block is removed, whether it's on one line or several.
 - A short echo tag must be on one line, with no semicolon before its `?>`, which is redundant there: `<?= $x; ?>`
-  becomes `<?= $x ?>`. A semicolon before a `?>` that ends the file is allowed, as
-  [`Jumbo.Files.ClosingTag`](Files.md#jumbofilesclosingtag) removes that `?>`. A tag with several statements keeps its
-  semicolons, as [`Universal.PHP.OneStatementInShortEchoTag`](#universalphponestatementinshortechotag) makes it a
+  becomes `<?= $x ?>`. A semicolon before a `?>` that ends the file is allowed, as [`Jumbo.Files.ClosingTag`](Files.md#jumbofilesclosingtag) removes that
+  `?>`. A tag with several statements keeps its semicolons, as [`Universal.PHP.OneStatementInShortEchoTag`](#universalphponestatementinshortechotag) makes it a
   `<?php` block.
 - A tag on one line that holds only an `echo` becomes a short echo tag: `<?php echo $x; ?>` becomes `<?= $x ?>`, as
   PHP-CS-Fixer's `echo_tag_syntax` does with `format: short`. A tag with more stays `<?php`, as
-  [`Universal.PHP.OneStatementInShortEchoTag`](#universalphponestatementinshortechotag) requires. `<?=` is always
-  available, since PHP 5.4.
+  [`Universal.PHP.OneStatementInShortEchoTag`](#universalphponestatementinshortechotag) requires. `<?=` is always available, since PHP 5.4.
 
 **Good:**
 
 ```php
+<?php declare(strict_types=1) ?>
 <div>
     <?php
     if ($a) {
@@ -1004,20 +1050,21 @@ splits markup from the tags, which changes the HTML's whitespace.
   PHP-CS-Fixer's `set_type_to_cast`, `no_alias_language_construct_call`, `modernize_strpos`, `string_length_to_empty`,
   `array_push`, `implode_call`, `no_useless_sprintf`, `no_useless_printf`, `pow_to_exponentiation`,
   `regular_callable_call`, and `fopen_flags` do, in one sniff, so a call goes straight to its final form.
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** the clearer or more current form of a call, as each code below shows. PER Coding Style 3.1 doesn't
+  cover it.
 - **Fixable:** mostly: `FopenTextMode` and a cookie's `ini_set()` never are, and the others only where the fix is
   certain to keep what the code does
 
 Reports calls to PHP's functions that have a better form.
 
 Only calls to PHP's global functions are checked. An unqualified name that a `use function` statement imports from
-elsewhere, or that the file declares a function by, is left alone. So is a first-class callable, as in `strlen(...)`,
-or a partial function application, as in `intval(?)` (PHP 8.6), as neither has argument values. Language constructs,
-such as `die` and `print`, are [`Jumbo.PHP.LanguageConstructs`](#jumbophplanguageconstructs)'.
+elsewhere, or that the file declares a function by, is left alone. So is a first-class callable, as in `strlen(...)`, or
+a partial function application, as in `intval(?)` (PHP 8.6), as neither has argument values. Language constructs, such
+as `die` and `print`, are checked by [`Jumbo.PHP.LanguageConstructs`](#jumbophplanguageconstructs).
 
 A fix writes a function's name with a leading `\` if the file declares or imports another function by that name. A call
-inside a function of the new name is left alone, as in a `str_contains()` polyfill that calls `strpos()`, as the function
-would call itself.
+inside a function of the new name is left alone, as in a `str_contains()` polyfill that calls `strpos()`, as the
+function would call itself.
 
 A comment inside an argument is kept. A call with a comment anywhere else that the fix would lose is reported without a
 fix.
@@ -1042,10 +1089,10 @@ fix.
   concatenation, a call to one of PHP's functions that always returns a string, such as `trim()`, or a parameter typed
   `string` that the function doesn't change. Any other may be `null` or `false`, whose `strlen()` is 0, but which isn't
   `=== ''`.
-- **`array_first()` and `array_last()`** need PHP 8.5, so they're only checked when
-  [`php_version`](../README.md#setting-the-php-version) is 8.5 or later. Only an element that's read is reported, not
-  one that's assigned to, unset, checked with `isset()` or `empty()`, or taken by reference. As an argument of a method
-  or of a function that isn't PHP's, it's reported without a fix, as the parameter may be by reference.
+- **`array_first()` and `array_last()`** need PHP 8.5, so they're only checked when [`php_version`](../README.md#setting-the-php-version) is 8.5 or later. Only
+  an element that's read is reported, not one that's assigned to, unset, checked with `isset()` or `empty()`, or taken
+  by reference. As an argument of a method or of a function that isn't PHP's, it's reported without a fix, as the
+  parameter may be by reference.
 - **`pow()`:** an operand that isn't simple gets parentheses, as `**` binds tighter than nearly everything: `pow(-2, 2)`
   becomes `(-2) ** 2`. `pow($a, $b) ** $c` keeps its order, as `($a ** $b) ** $c`.
 - **`call_user_func()`:** a string callable becomes a call to that function, fully qualified in a namespace, an array of
@@ -1098,11 +1145,11 @@ if (strpos($name, ' ') !== false) {
 ## Jumbo.PHP.IntegerLiteral
 
 - **From:** Jumbo, new. These are PHP-CS-Fixer's `integer_literal_case` and `octal_notation`.
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** a lower-case `b`, `o`, or `x` stands out from the leading `0` and the digits, as in `0xDEADBEEF`, and
+  `0o755` can't be mistaken for a decimal number. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes
 
-Checks how an integer literal is written. A lower-case `b`, `o`, or `x` stands out from both the leading `0` and the
-digits, as in `0xDEADBEEF`, and `0o755` can't be mistaken for a decimal number. Both fixes keep the value.
+Checks how an integer literal is written. Both fixes keep the value.
 
 - **The case:** the prefix in lower case and hex digits in upper case: `0XFF` and `0xff` become `0xFF`, `0B101` becomes
   `0b101`, and `0O17` becomes `0o17`.
@@ -1134,14 +1181,14 @@ $mode = 0755;
 
 - **From:** Jumbo, new. These are PHP-CS-Fixer's `no_mixed_echo_print`, `combine_consecutive_issets`, and
   `combine_consecutive_unsets`.
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** `echo` is the statement that `print` imitates, and one `isset()` or `unset()` says it once. PER Coding
+  Style 3.1 doesn't cover it.
 - **Fixable:** yes, unless a comment is in the code the fix would remove
 
-Reports language constructs that have a better form, and fixes them. `echo` is the statement `print` imitates, and one
-`isset()` or `unset()` says it once.
+Reports language constructs that have a better form, and fixes them.
 
-- **`print`:** only as a statement. One whose value is used, as in `$a = print 'x';` or `print $a or exit();`, is
-  left alone.
+- **`print`:** only as a statement. One whose value is used, as in `$a = print 'x';` or `print $a or exit();`, is left
+  alone.
 - **`isset()`:** only calls that are whole operands of `&&`, so `!isset($a) && isset($b)` and
   `isset($a) && isset($b) === $c` are left alone.
 - **`unset()`:** only statements with nothing between them, not even a comment.
@@ -1181,13 +1228,12 @@ if (isset($a) && isset($b)) {
 - **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types): "All PHP reserved keywords and types MUST be in lower case."
 - **Fixable:** yes
 
-Requires PHP's keywords in lower case, including a property hook's name. The Generic sniff checks the keywords, but not
-a hook's `get` or `set`, as in `GET => 1;`. They aren't on PHP's list of reserved keywords, as they're only keywords in
-a hook list, and PHP_CodeSniffer reads them as plain names. [Section 4.10](https://www.php-fig.org/per/coding-style/#410-interface-and-abstract-properties) calls one "the hook keyword", and every example
-writes it in lower case, so this subclass checks it too.
+Requires PHP's keywords in lower case, including a property hook's name. A hook's `get` and `set` aren't on PHP's list
+of reserved keywords, as they're only keywords in a hook list, but [section 4.10](https://www.php-fig.org/per/coding-style/#410-interface-and-abstract-properties) calls one "the hook keyword", and every
+example writes it in lower case.
 
-It also checks two keywords the Generic sniff misses: `__halt_compiler()`, and the `namespace` that starts a name, as in
-`namespace\helper()`.
+It also checks two more keywords that the Generic sniff misses: `__halt_compiler()`, and the `namespace` that starts a
+name, as in `namespace\helper()`.
 
 A method named `get`, or a call to a function named `set`, isn't a hook, so it isn't checked.
 
@@ -1223,17 +1269,16 @@ class Counter
 
 ## Jumbo.PHP.NoIsNull
 
-- **From:** Jumbo, a subclass of `PhpCollective.PHP.NoIsNull`, from
-  [PhpCollective](https://github.com/php-collective/code-sniffer)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **From:** Jumbo, a subclass of `PhpCollective.PHP.NoIsNull`, from [PhpCollective](https://github.com/php-collective/code-sniffer)
+- **Extra rule:** `=== null` reads the same as every other comparison, and needs no call. PER Coding Style 3.1 doesn't
+  cover it.
 - **Fixable:** yes, apart from after `!!`, or with an assignment, a named argument, a spread, a trailing comma, or a
   comment in the call, or with `!` before it and `**` or `instanceof` after
 
 Requires `$x === null` in place of `is_null($x)`, and `$x !== null` in place of `!is_null($x)`.
 
-The PhpCollective sniff fixes `is_null($a ?? $b)` to `$a ?? $b === null`, which compares only `$b` with `null`, as
-`===` binds more tightly than `??`. The subclass puts an argument with an operator that binds as loosely as `===` or
-more, such as `??`, a ternary, `&&`, or `and`, in parentheses: `($a ?? $b) === null`.
+The fix puts an argument with an operator that binds as loosely as `===` or more, such as `??`, a ternary, `&&`, or
+`and`, in parentheses: `($a ?? $b) === null`. Without them, only `$b` would be compared with `null`.
 
 The comparison goes in parentheses too where the code beside it binds as tightly as `===` or more, as with a cast, a `.`
 or a `<`: `'x' . is_null($a)` becomes `'x' . ($a === null)`. A first-class callable, `is_null(...)`, is left alone.
@@ -1265,7 +1310,7 @@ $isMissing = is_null($row['name'] ?? $default);
 - **From:** Jumbo, new. The first four are PHP-CS-Fixer's `no_useless_nullsafe_operator`, and Laravel Pint's
   `no_binary_string`, `no_unneeded_braces`, and `no_useless_return`. The parentheses check replaces
   `SlevomatCodingStandard.ControlStructures.LanguageConstructWithParentheses`.
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** the code does nothing, so it's noise. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes, unless a comment is in the code the fix would remove
 
 Requires code that does nothing to be removed. `$this` is never null, the `b` prefix has done nothing since PHP 6 was
@@ -1273,15 +1318,13 @@ dropped, braces don't make a scope in PHP, a function returns at its end anyway,
 their arguments to strings, and parentheses around a whole value group nothing.
 
 - **Braces:** a block that isn't a control structure's, function's, or class's, including one inside a `case` body,
-  followed by more of it. Braces that wrap a whole `case` body are
-  [`Jumbo.ControlStructures.SwitchDeclaration`](ControlStructures.md#jumbocontrolstructuresswitchdeclaration)'s.
-  A block with a function or class declared in it is left alone, as the braces make the declaration conditional. The
-  fix leaves the block's code indented as it was, for the indent sniff to fix.
+  followed by more of it. Braces that wrap a whole `case` body are [`Jumbo.ControlStructures.SwitchDeclaration`](ControlStructures.md#jumbocontrolstructuresswitchdeclaration)'s. A
+  block with a function or class declared in it is left alone, as the braces make the declaration conditional. The fix
+  leaves the block's code indented as it was, for [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) to fix.
 - **`return;`:** only the last statement of a function or closure. One that ends a branch early is left alone.
 - **A string conversion:** a `(string)` cast or `->__toString()` call around a whole argument of `echo`, `print`, or
-  `<?=`, as in `echo (string) $total;`. One in a concatenation is left to
-  [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat), which drops it as
-  part of rewriting the string.
+  `<?=`, as in `echo (string) $total;`. One in a concatenation is left to [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat), which
+  drops it as part of rewriting the string.
 - **Parentheses:** grouping parentheses that hold a whole value, as in `$x = ($a + $b);`, `return ($a);`, or
   `foo(($a + 1))`. See [Parentheses Around a Whole Value](#parentheses-around-a-whole-value).
 
@@ -1329,10 +1372,10 @@ These are left alone:
 - **With `and`, `or`, or `xor` straight inside.** They bind more loosely than `=`, so `$x = ($a and $b);` isn't
   `$x = $a and $b;`. The same goes for a `yield` with a key, as in `$x = (yield $k => $v);`.
 - **A `case` condition split over lines,** which [`Jumbo.ControlStructures.SwitchDeclaration`](ControlStructures.md#jumbocontrolstructuresswitchdeclaration) requires.
-- **`exit()` and `die()`,** which PER says SHOULD have them, as
-  [`Universal.PHP.RequireExitDieParentheses`](#universalphprequireexitdieparentheses) checks. The same goes for `clone()`.
-- **A key or a `match` arm's condition with a `yield` or an arrow function straight inside,** which would take the
-  `=>` after it as its own: `[(yield $a) => 1]` isn't `[yield $a => 1]`.
+- **`exit()` and `die()`,** which PER says SHOULD have them, as [`Universal.PHP.RequireExitDieParentheses`](#universalphprequireexitdieparentheses) checks. The
+  same goes for `clone()`.
+- **A key or a `match` arm's condition with a `yield` or an arrow function straight inside,** which would take the `=>`
+  after it as its own: `[(yield $a) => 1]` isn't `[yield $a => 1]`.
 - **A statement that's only `(...)`.**
 
 The fix removes both parentheses and the white space just inside them, line breaks included, and adds a space after a
@@ -1407,8 +1450,7 @@ $name = clone($user)->name;
 
 ## Jumbo.PHP.RequireExplicitAssertion
 
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.PHP.RequireExplicitAssertion`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.PHP.RequireExplicitAssertion`, from [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
 - **Extra rule:** an `assert()` is checked, where a `@var` is only a claim. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes, unless the `@var` has a description
 
