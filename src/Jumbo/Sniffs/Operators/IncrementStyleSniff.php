@@ -23,8 +23,8 @@ use SlevomatCodingStandard\Helpers\IdentificatorHelper;
  * - IncrementAssignment: `$i += 1` or `$i -= 1`, for a variable. `$i = $i + 1` is left to
  *   Jumbo.Operators.RequireCombinedAssignmentOperator, whose fix gives `$i += 1`. It replaces
  *   Squiz.Operators.IncrementDecrementUsage's Found code, which reports both, but has no fix. It's fixed only when
- *   standalone, and when `$i` is certainly a number, as `++` does nothing to a `bool` or `null` where `+= 1` gives `1`
- *   or `2`, and increments the letters of a string. That's when `$i` is a parameter typed `int` or `float`, or every
+ *   standalone, and when `$i` is certainly a number, as `++` does nothing to a `bool` where `+= 1` gives `1` or `2`,
+ *   and increments the letters of a string. That's when `$i` is a parameter typed `int` or `float`, or every
  *   write to it in the function is a number: a numeric literal, or arithmetic on `$i` and numeric literals. Nothing
  *   else may write to it: not `&`, `global`, `static`, `foreach`, `list()`, a call that may take it by reference, or
  *   `extract()`, `eval()`, `include` or a variable variable in the function. A decrement also needs `$i` to be
