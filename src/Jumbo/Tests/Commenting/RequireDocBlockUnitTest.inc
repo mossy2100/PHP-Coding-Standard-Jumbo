@@ -145,3 +145,26 @@ final class ChildTally extends Tally
 {
     public int $count = 1;
 }
+
+/**
+ * A child class with comments above its methods.
+ */
+final class CommentedChild extends Base
+{
+    private string $name = 'private';
+
+    // phpcs:ignore Jumbo.NamingConventions.ValidFunctionName
+    public function describe(): string
+    {
+        return $this->name;
+    }
+
+    #[\Override] // Called by the shop.
+    public function elsewhere(): void {}
+
+    public int $count = 0; // The count.
+    #[\Override]
+    /* Called by the shop,
+       and the stall. */
+    public function nowhere(): void {}
+}

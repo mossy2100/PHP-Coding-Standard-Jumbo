@@ -39,6 +39,13 @@ class RequireDocBlockUnitTest extends AbstractSniffTestCase
             127 => 1,
             // One that redeclares a promoted property.
             146 => 1,
+            // A private property, which overrides nothing, and methods with an annotation, a comment after an attribute
+            // and a block comment above them, after a property.
+            154 => 1,
+            157 => 1,
+            163 => 1,
+            165 => 1,
+            169 => 1,
         ];
     }
 

@@ -1339,6 +1339,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Commenting.RequireDocBlock`** adds an override's docblock before any comments and phpcs annotations above it,
+  as a `phpcs:ignore` applies to the line after it, and before an attribute with a comment after it. A private member
+  with the name of its parent's needs a summary, not `@inheritDoc`.
 - **Arrays.** A space inside the brackets of an array nested in a multi-line one is now reported, by
   `Jumbo.Arrays.SingleLineArrayWhitespace`, which replaces the Slevomat sniff. `Jumbo.Arrays.MultiLineArrayLayout` now
   checks keyed arrays, in place of `Squiz.Arrays.ArrayDeclaration`'s `IndexNoNewline`, so a comment before a key is

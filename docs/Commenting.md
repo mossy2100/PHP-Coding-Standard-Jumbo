@@ -1069,8 +1069,9 @@ exemptions, and `PhpCollective.Commenting.DocBlock` only asks for one where type
 
 - **An override:** a method that overrides a parent's or implements an interface's, and a property that redeclares a
   parent's, gets a docblock holding `@inheritDoc`, which phpDocumentor fills in from the parent's. It counts as an
-  override when the parent class, interface, or trait is in the same file, or the member has an `#[Override]`
-  attribute.
+  override when the parent class, interface, or trait is in the same file, and the member isn't private, or the member
+  has an `#[Override]` attribute. The docblock goes before the member's attributes, and any comments and phpcs
+  annotations above it, so an annotation still applies to the member.
 - **Anything else** needs a summary written, which says something its name and type don't, so it's reported, not
   fixed.
 - **Not required:**

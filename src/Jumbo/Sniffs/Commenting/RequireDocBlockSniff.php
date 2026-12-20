@@ -19,8 +19,9 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * A method that overrides a parent's or implements an interface's, and a property that redeclares a parent's, gets a
  * docblock holding `@inheritDoc`, which phpDocumentor fills in from the parent's. It counts as an override when the
- * parent, interface or trait is in the same file, or it has an `#[Override]` attribute. Anything else needs a summary
- * written, so it's reported, not fixed.
+ * parent, interface or trait is in the same file and it isn't private, or it has an `#[Override]` attribute. Anything
+ * else needs a summary written, so it's reported, not fixed. The docblock goes before the member's attributes, and any
+ * comments and phpcs annotations above it.
  *
  * Not required: an enum case, whose name usually says it all, a promoted constructor property, which the constructor's
  * `@param` documents, a constant after the first in a run with no blank line between them, which may share its
@@ -134,7 +135,7 @@ class RequireDocBlockSniff implements Sniff
 
         $error = 'A %s that overrides a parent\'s must have a docblock, which can hold only @inheritDoc';
         if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_MISSING, [$kind])) {
-            $first = self::findFirstOnLine($phpcsFile, $start);
+            $first = self::findDocBlockPlace($phpcsFile, $start);
             $indent = str_repeat(' ', $tokens[$first]['column'] - 1);
             $phpcsFile->fixer->addContentBefore($first, "/**\n{$indent} * @inheritDoc\n{$indent} */\n{$indent}");
         }
@@ -291,8 +292,9 @@ class RequireDocBlockSniff implements Sniff
             $before = $phpcsFile->findPrevious(self::SKIPPED, $tokens[$before]['attribute_opener'] - 1, null, true);
         }
 
+        // A private member is its class's own.
         $class = self::findClass($phpcsFile, $stackPtr);
-        if ($class === null) {
+        if ($class === null || $phpcsFile->findNext(T_PRIVATE, $start, $stackPtr) !== false) {
             return false;
         }
 
@@ -305,23 +307,39 @@ class RequireDocBlockSniff implements Sniff
     }
 
     /**
-     * Find the first token on a declaration's line, which may be an attribute.
+     * Find the token a declaration's docblock goes before: its first attribute, or a comment or phpcs annotation above
+     * it, as an annotation such as `phpcs:ignore` applies to the line after it.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $start The position of the declaration's first token.
-     * @return int The position of the first token, after any indent, on the line the docblock goes before.
+     * @return int The position of the token, after any indent.
      */
-    private static function findFirstOnLine(File $phpcsFile, int $start): int
+    private static function findDocBlockPlace(File $phpcsFile, int $start): int
     {
         $tokens = $phpcsFile->getTokens();
         $first = $start;
         $before = $phpcsFile->findPrevious(T_WHITESPACE, $start - 1, null, true);
-        while (
-            $before !== false && $tokens[$before]['code'] === T_ATTRIBUTE_END
-            && isset($tokens[$before]['attribute_opener'])
-        ) {
-            $first = $tokens[$before]['attribute_opener'];
-            $before = $phpcsFile->findPrevious(T_WHITESPACE, $first - 1, null, true);
+        while ($before !== false && $tokens[$before]['line'] >= $tokens[$first]['line'] - 1) {
+            if ($tokens[$before]['code'] === T_ATTRIBUTE_END && isset($tokens[$before]['attribute_opener'])) {
+                $first = $tokens[$before]['attribute_opener'];
+                $before = $phpcsFile->findPrevious(T_WHITESPACE, $first - 1, null, true);
+                continue;
+            }
+
+            $isRegion = preg_match('~^(?:#|//)[ \t]*(?:end)?region\b~i', $tokens[$before]['content']) === 1;
+            if (!in_array($tokens[$before]['code'], self::SKIPPED, true) || $isRegion) {
+                break;
+            }
+
+            // A comment after code is the code's, unless it's after an attribute.
+            $previous = $phpcsFile->findPrevious(T_WHITESPACE, $before - 1, null, true);
+            $isAfterCode = $previous !== false && $tokens[$previous]['line'] === $tokens[$before]['line'];
+            if ($isAfterCode && $tokens[$previous]['code'] !== T_ATTRIBUTE_END) {
+                break;
+            }
+
+            $first = $isAfterCode ? $first : $before;
+            $before = $previous;
         }
 
         return $first;
