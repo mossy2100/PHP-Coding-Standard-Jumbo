@@ -776,8 +776,12 @@
     <!-- A structure's body in braces, not the alternative syntax, e.g. if (): ... endif; (5) -->
     <rule ref="Universal.ControlStructures.DisallowAlternativeSyntax"/>
 
-    <!-- Braces on a structure with no body, as in while (next($items)) {}, not while (next($items)); (5) -->
+    <!-- Braces on a structure with no body, as in while (next($items)) {}, not while (next($items)); and no else with
+         only a semicolon (5) -->
     <rule ref="Jumbo.ControlStructures.ControlStructureEmptyStatement"/>
+    <rule ref="Jumbo.ControlStructures.ControlStructureEmptyStatement.EmptyStatement">
+        <message>A control structure with no body must still have braces</message>
+    </rule>
 
     <!-- One space after a structure's keyword, before its { and after its }, and its body on the line after the {,
          allowing an empty body as {} (5) -->

@@ -234,14 +234,14 @@ do { run();
 - **From:** Jumbo, a subclass of `PhpCollective.ControlStructures.ControlStructureEmptyStatement`, from
   [php-collective/code-sniffer](https://github.com/php-collective/code-sniffer)
 - **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "The body of each structure MUST be enclosed by braces"
-- **Fixable:** yes, apart from an `else` with a comment before its `;`
+- **Fixable:** yes, apart from an `else` with a comment before its `;`, or another `else` after it
 
 Requires braces on a control structure with no body, so `while (next($items));` is reported. Section 5 makes no
 exception for a structure with no body. `Jumbo.ControlStructures.InlineControlStructure`, which reports a body without
 braces, skips one with no body at all.
 
-The fix gives a structure with parentheses its braces on two lines, and turns `else;` into `else {}`.
-[`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody) then asks for `{}` on one line.
+The fix gives a structure with parentheses its braces on two lines, and [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody) then asks for `{}`
+on one line. An `else;` does nothing, so the fix removes it.
 
 It checks `if`, `elseif`, `else`, `for`, `foreach`, and `while`. It skips a `do` loop with no braces, as in
 `do $i++; while ($i < 10);`, which `Jumbo.ControlStructures.InlineControlStructure` reports.
@@ -261,6 +261,7 @@ while (next($items));
 **Codes:**
 
 - `EmptyStatement`: a structure with no body, and no braces.
+- `EmptyElse`: an `else` with only a `;`.
 
 ---
 

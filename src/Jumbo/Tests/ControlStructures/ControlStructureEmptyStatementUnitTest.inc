@@ -55,3 +55,8 @@ if ($ready) {
 if ($ready) {
     run();
 } else /* Why. */ ;
+
+// Another else after it, which would then belong to the outer if, so it's left to a person.
+if ($ready)
+    if ($other) run(); else;
+else stop();

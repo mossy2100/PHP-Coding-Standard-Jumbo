@@ -17,7 +17,8 @@ use PhpCollective\Sniffs\ControlStructures\ControlStructureEmptyStatementSniff a
  *
  * PhpCollective.ControlStructures.ControlStructureEmptyStatement checks `if`, `elseif`, `for`, `foreach`, and `while`.
  * It finds the `;` after a structure's closing parenthesis, so it can't see `else;`, which has no parentheses, and no
- * property changes that. This subclass adds `else`, and leaves everything else to the parent. The fix writes `else {}`.
+ * property changes that. This subclass adds `else`, and leaves everything else to the parent. An `else` with no body
+ * does nothing, so the fix removes it.
  *
  * It also works around a bug in the parent (php-collective/code-sniffer 0.6.10). The parent only knows the `while` that
  * ends a `do` loop by the closing brace before it. A `do` loop with no braces, as in `do $i++; while ($i < 10);`, has
@@ -30,6 +31,7 @@ class ControlStructureEmptyStatementSniff extends PhpCollectiveSniff
      * The error codes this sniff reports.
      */
     public const string CODE_EMPTY_STATEMENT = 'EmptyStatement';
+    public const string CODE_EMPTY_ELSE = 'EmptyElse';
 
     /**
      * Returns an array of tokens this test wants to listen for: the parent's, and `else`.
@@ -64,14 +66,18 @@ class ControlStructureEmptyStatementSniff extends PhpCollectiveSniff
             return;
         }
 
-        // A comment between `else` and the `;` would be lost, so that's left to a person.
-        $error = 'Empty else statement detected: semicolon found after else. Use "else {}"';
-        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $stackPtr + 1, $next) === false;
-        if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $next, self::CODE_EMPTY_STATEMENT)) {
+        // A comment between `else` and the `;` would be lost, and another `else` after it would belong to a different
+        // `if`, so those are left to a person.
+        $error = 'An else with no body does nothing; remove it';
+        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $next + 1, null, true);
+        $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $stackPtr + 1, $next) === false
+            && ($after === false || !in_array($tokens[$after]['code'], [T_ELSE, T_ELSEIF], true));
+        if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $next, self::CODE_EMPTY_ELSE)) {
             return;
         }
 
-        FixerHelper::replaceBetween($phpcsFile, $stackPtr, $next + 1, ' {}');
+        $before = (int) $phpcsFile->findPrevious(T_WHITESPACE, $stackPtr - 1, null, true);
+        FixerHelper::replaceBetween($phpcsFile, $before, $next + 1, '');
     }
 
     /**

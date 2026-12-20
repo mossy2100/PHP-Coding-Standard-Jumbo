@@ -31,6 +31,8 @@ class ControlStructureEmptyStatementUnitTest extends AbstractSniffTestCase
             53 => 1,
             // An else with a comment before the semicolon: not fixable.
             57 => 1,
+            // An else that another one follows: not fixable.
+            61 => 1,
         ];
     }
 

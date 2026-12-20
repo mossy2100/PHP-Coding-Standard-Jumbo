@@ -1366,6 +1366,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- `Jumbo.ControlStructures.ControlStructureEmptyStatement` reports `else;` as `EmptyElse`, and its fix removes it,
+  rather than writing `else {}`, which `Generic.CodeAnalysis.EmptyStatement` then reported. Its message for the other
+  structures says that they need braces.
 - The new `Jumbo.Classes.ClassKeywordOrder` replaces `SlevomatCodingStandard.Classes.ClassKeywordOrder`, whose fix moved
   a comment between a class's keywords.
 - `Jumbo.Classes.RequireSingleLineClassHeader` counts the ` {}` or ` {` that goes after a header, so joining one no

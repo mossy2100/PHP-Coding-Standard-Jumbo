@@ -495,7 +495,7 @@ class RulesetPerRulesUnitTest extends TestCase
         }
 
         $this->assertSame(2, substr_count($result['output'], 'ControlStructureEmptyStatement'), $result['output']);
-        $this->assertStringContainsString("} else {}\n", $fixed);
+        $this->assertStringEndsWith("if (\$a) {\n    run();\n}\n", $fixed);
         $this->assertMatchesRegularExpression('/while \(next\(\$items\)\) \{\s*\}\n\ndo \{/', $fixed);
         $this->assertStringContainsString("} while (\$a);\n", $fixed);
     }
