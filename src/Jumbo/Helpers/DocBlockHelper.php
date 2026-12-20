@@ -29,6 +29,11 @@ use Throwable;
 class DocBlockHelper
 {
     /**
+     * The kinds of declaration, from findKindAfter().
+     */
+    public const array DECLARATIONS = ['function', 'structure', 'constant', 'property', 'case'];
+
+    /**
      * The tags about a parameter, by main name: without their `phpstan-` or `psalm-` prefix.
      */
     public const array PARAM_TAGS = [

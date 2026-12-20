@@ -930,6 +930,8 @@ exemptions, and `PhpCollective.Commenting.DocBlock` only asks for one where type
   - a constant after the first in a run with no blank line between them, which may share its docblock
   - a closure, an arrow function, an anonymous class and its members, and a property hook
 - A `//` comment or a phpcs annotation may come between a docblock and its declaration.
+- **A comment in place of a docblock** is reported by [`Jumbo.Commenting.DocBlock`](#jumbocommentingdocblock), as `CommentBeforeDeclaration`, whose
+  fix makes it the docblock. So the declaration isn't reported too.
 
 **Good:**
 

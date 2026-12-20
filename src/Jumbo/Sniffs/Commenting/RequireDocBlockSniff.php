@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\Commenting;
 
 use Jumbo\Helpers\ClassMembersHelper;
+use Jumbo\Helpers\DeclarationCommentHelper;
 use Jumbo\Helpers\DocBlockHelper;
 use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
@@ -25,7 +26,8 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * Not required: an enum case, whose name usually says it all, a promoted constructor property, which the constructor's
  * `@param` documents, a constant after the first in a run with no blank line between them, which may share its
- * docblock, a closure, an arrow function, an anonymous class and its members, and a property hook.
+ * docblock, a closure, an arrow function, an anonymous class and its members, and a property hook. A comment straight
+ * before a declaration is reported by Jumbo.Commenting.DocBlock instead, whose fix makes it the docblock.
  */
 class RequireDocBlockSniff implements Sniff
 {
@@ -118,6 +120,11 @@ class RequireDocBlockSniff implements Sniff
             $before !== false && $tokens[$before]['code'] === T_DOC_COMMENT_CLOSE_TAG
             && !DocBlockHelper::isHeading($phpcsFile, $tokens[$before]['comment_opener'])
         ) {
+            return;
+        }
+
+        // Jumbo.Commenting.DocBlock makes a comment straight before the declaration its docblock.
+        if (DeclarationCommentHelper::isBefore($phpcsFile, $before === false ? 0 : $before + 1, $start)) {
             return;
         }
 

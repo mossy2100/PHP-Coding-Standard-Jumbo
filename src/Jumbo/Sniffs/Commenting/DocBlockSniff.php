@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\Commenting;
 
 use Jumbo\Helpers\CodeBlockHelper;
+use Jumbo\Helpers\DeclarationCommentHelper;
 use Jumbo\Helpers\DocBlockHelper;
 use Jumbo\Helpers\DocBlockReflowHelper;
 use Jumbo\Helpers\PropertyHookHelper;
@@ -78,11 +79,6 @@ class DocBlockSniff implements Sniff
     public const string CODE_REFILL = 'Refill';
 
     /**
-     * The kinds of declaration, from DocBlockHelper::findKindAfter().
-     */
-    private const array DECLARATIONS = ['function', 'structure', 'constant', 'property', 'case'];
-
-    /**
      * The line length a docblock's lines must fit in.
      */
     public int $maxLineLength = 120;
@@ -124,8 +120,8 @@ class DocBlockSniff implements Sniff
         }
 
         $kind = DocBlockHelper::findTargetKind($phpcsFile, $stackPtr);
-        $isDeclaration
-            = in_array($kind, self::DECLARATIONS, true) || DocBlockHelper::isFileDocBlock($phpcsFile, $stackPtr);
+        $isDeclaration = in_array($kind, DocBlockHelper::DECLARATIONS, true)
+            || DocBlockHelper::isFileDocBlock($phpcsFile, $stackPtr);
         $isInParentheses = ($tokens[$stackPtr]['nested_parenthesis'] ?? []) !== [];
         if (DocBlockHelper::isHeading($phpcsFile, $stackPtr)) {
             return;
@@ -547,49 +543,16 @@ class DocBlockSniff implements Sniff
      */
     private function checkCommentBeforeDeclaration(File $phpcsFile, int $comment): void
     {
+        $parts = DeclarationCommentHelper::findParts($phpcsFile, $comment);
+        if ($parts === null) {
+            return;
+        }
+
         $tokens = $phpcsFile->getTokens();
         $content = $tokens[$comment]['content'];
         $isLine = str_starts_with($content, '//');
-        $isBlock = str_starts_with($content, '/*');
-        $before = $phpcsFile->findPrevious(T_WHITESPACE, $comment - 1, null, true);
-        $isOwnLine = $before === false || $tokens[$before]['line'] < $tokens[$comment]['line'];
-        $isFirst = !$isLine || $before === false
-            || !self::isLineCommentAt($phpcsFile, $before, $tokens[$comment]['line'] - 1);
-        if ((!$isLine && !$isBlock) || !$isOwnLine || !$isFirst) {
-            return;
-        }
-
-        // Jumbo.Attributes.AttributeLayout reports a comment between an attribute and its target.
-        if ($before !== false && $tokens[$before]['code'] === T_ATTRIBUTE_END) {
-            return;
-        }
-
-        // The comment's tokens: the lines of a block comment, or a run of // lines.
-        $parts = [$comment];
-        $end = $isBlock ? self::findBlockCommentEnd($phpcsFile, $comment) : $comment;
-        for ($i = $comment + 1; $isBlock && $i <= $end; $i++) {
-            if ($tokens[$i]['code'] === T_COMMENT) {
-                $parts[] = $i;
-            }
-        }
-
-        $next = $phpcsFile->findNext(T_WHITESPACE, $end + 1, null, true);
-        while ($isLine && $next !== false && self::isLineCommentAt($phpcsFile, $next, $tokens[$end]['line'] + 1)) {
-            $parts[] = $next;
-            $end = $next;
-            $next = $phpcsFile->findNext(T_WHITESPACE, $end + 1, null, true);
-        }
-
-        $isStraightBefore = $next !== false && $tokens[$next]['line'] === $tokens[$end]['line'] + 1
-            && in_array(DocBlockHelper::findKindAfter($phpcsFile, $end), self::DECLARATIONS, true);
-
-        // A // comment between a declaration and its docblock stays as it is.
-        $hasDocBlock = $isLine && $before !== false && $tokens[$before]['code'] === T_DOC_COMMENT_CLOSE_TAG;
+        $end = $parts[count($parts) - 1];
         $text = implode("\n", array_map(static fn(int $part): string => $tokens[$part]['content'], $parts));
-        if (!$isStraightBefore || $hasDocBlock || self::isCodeOrAnnotation($text)) {
-            return;
-        }
-
         $error = 'A comment straight before a declaration must be a docblock, as tools ignore other comments';
         if ($isLine && str_contains($text, '*/')) {
             // It would end the docblock.
@@ -602,12 +565,12 @@ class DocBlockSniff implements Sniff
             return;
         }
 
-        $lines = $isBlock
-            ? self::readBlockComment($phpcsFile->getTokensAsString($comment, $end - $comment + 1))
-            : array_map(
+        $lines = $isLine
+            ? array_map(
                 static fn(int $part): string => rtrim(preg_replace('~^//[ \t]?~', '', $tokens[$part]['content']) ?? ''),
                 $parts,
-            );
+            )
+            : self::readBlockComment($phpcsFile->getTokensAsString($comment, $end - $comment + 1));
         if ($lines === null) {
             $phpcsFile->fixer->replaceToken($comment, '/**' . substr($content, 2));
 
@@ -655,68 +618,6 @@ class DocBlockSniff implements Sniff
         }
 
         return $content;
-    }
-
-    /**
-     * Check whether a token is a `//` comment on a line, on its own.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $pointer The position of the token.
-     * @param int $line The line it should be on.
-     * @return bool True if it is.
-     */
-    private static function isLineCommentAt(File $phpcsFile, int $pointer, int $line): bool
-    {
-        $token = $phpcsFile->getTokens()[$pointer];
-
-        return $token['code'] === T_COMMENT && str_starts_with($token['content'], '//') && $token['line'] === $line;
-    }
-
-    /**
-     * Find the last token of a block comment.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $comment The position of its first token.
-     * @return int The position of its last.
-     */
-    private static function findBlockCommentEnd(File $phpcsFile, int $comment): int
-    {
-        $tokens = $phpcsFile->getTokens();
-        $end = $comment;
-        while (!str_contains($tokens[$end]['content'], '*/') && isset($tokens[$end + 1])) {
-            $end = $phpcsFile->findNext(T_COMMENT, $end + 1) ?: $end;
-            if ($tokens[$end]['code'] !== T_COMMENT) {
-                break;
-            }
-        }
-
-        return $end;
-    }
-
-    /**
-     * Check whether a comment is commented-out code, or for a tool, which stay as they are.
-     *
-     * A comment for a tool is an annotation, which starts with `@` or `phpcs:`, or one that PhpStorm reads:
-     * `language=SQL`, `noinspection`, a region, or an `<editor-fold>` tag.
-     *
-     * @param string $text The comment, with its markers.
-     * @return bool True if it is.
-     */
-    private static function isCodeOrAnnotation(string $text): bool
-    {
-        $body = preg_replace(['~^\s*(?://|/\*+)[ \t]*~m', '~\*/\s*$~'], '', $text) ?? $text;
-        $pattern = '~^\s*(?:@|phpcs:|#\[|language=|noinspection\b|(?:end)?region\b|</?editor-fold\b)~';
-        if (preg_match($pattern, $body) === 1) {
-            return true;
-        }
-
-        foreach (explode("\n", $body) as $line) {
-            if (preg_match('/[;{}]\s*$/', rtrim($line)) === 1) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**

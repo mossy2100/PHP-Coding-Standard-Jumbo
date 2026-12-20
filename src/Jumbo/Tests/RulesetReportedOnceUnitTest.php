@@ -116,6 +116,14 @@ class RulesetReportedOnceUnitTest extends TestCase
                 PHP,
             ['7 Jumbo.Commenting.DocBlock.SpacingBeforeTags'],
         ],
+        'a comment in place of a docblock' => [
+            <<<'PHP'
+                // Runs the thing.
+                function run(): void {}
+
+                PHP,
+            ['5 Jumbo.Commenting.DocBlock.CommentBeforeDeclaration'],
+        ],
     ];
 
     #region Reported once tests.

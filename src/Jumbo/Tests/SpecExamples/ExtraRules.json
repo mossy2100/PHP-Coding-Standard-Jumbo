@@ -277,8 +277,7 @@
         "8 Jumbo.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
         "14 Jumbo.Classes.PropertySpacing.IncorrectCountOfBlankLinesAfterProperty",
         "14 Jumbo.Commenting.RequireDocBlock.Missing",
-        "22 Jumbo.Commenting.DocBlock.CommentBeforeDeclaration",
-        "23 Jumbo.Commenting.RequireDocBlock.Missing"
+        "22 Jumbo.Commenting.DocBlock.CommentBeforeDeclaration"
     ],
     "39-4.9.inc": [
         "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
