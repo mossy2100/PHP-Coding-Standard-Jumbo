@@ -308,6 +308,8 @@ checks or changes it.
   applies to the summary, the description, and a tag's description. A line ending in anything else, such as `.`, `:`, or
   `-`, which may split a hyphenated word, or a next line starting with anything else, such as `@`, a digit, or a second
   space, isn't joined.
+- **No line is made to start with** a word that would begin a list item, a heading, a quote, or a tag there, such as `1.`
+  or `@var`. A dash used as punctuation, as in `the mantissa - counts`, stays with the words on each side of it.
 - **Left as they are:** lines in a fenced code block or a `{ ... }` block, a backtick span (one word, however many
   spaces it holds), and the summary and description when too long, which `Jumbo.Files.LineLength` reports.
 

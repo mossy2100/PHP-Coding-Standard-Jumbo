@@ -15,9 +15,10 @@ namespace Jumbo\Helpers;
  *   case, as many words move up as fit, and a line left empty is removed. This applies to the summary, the description
  *   and a tag's description. A line ending in `-` isn't joined, as it may split a hyphenated word.
  *
- * Words are split at spaces, and a backtick span such as `` `a b` `` is one word. Lines in a fenced code block or a
- * `{ ... }` block, lines starting with a space, and tags whose layout isn't known, such as `@method` or
- * `@phpstan-type`, are left as they are.
+ * Words are split at spaces, and a backtick span such as `` `a b` `` is one word. A dash with a space on each side
+ * stays with the words around it, and no line is made to start with a word that would begin a list item, a heading, a
+ * quote or a tag there, such as `1.` or `@var`. Lines in a fenced code block or a `{ ... }` block, lines starting with
+ * a space, and tags whose layout isn't known, such as `@method` or `@phpstan-type`, are left as they are.
  */
 class DocBlockReflowHelper
 {
@@ -46,6 +47,11 @@ class DocBlockReflowHelper
      * The tags holding only a description.
      */
     private const array DESCRIPTION_TAGS = ['todo', 'fixme', 'internal'];
+
+    /**
+     * A pattern for a word that can't start a line, as it would begin a Markdown block, such as a list item, or a tag.
+     */
+    private const string BLOCK_START = '/\G *(?:(?:[-+*]|#{1,6}|\d{1,9}[.)])(?= |$)|[>@])/';
 
     /**
      * Find the lines to wrap and refill, and the content after wrapping and refilling.
@@ -276,10 +282,10 @@ class DocBlockReflowHelper
     }
 
     /**
-     * Get a line's first word, up to its first space outside a backtick span.
+     * Get a line's first word, up to the first space it may be broken at.
      *
      * @param string $line The line.
-     * @return string The word.
+     * @return string The word, with any after it that can't start a line.
      */
     private static function firstWord(string $line): string
     {
@@ -289,7 +295,8 @@ class DocBlockReflowHelper
     }
 
     /**
-     * Find the spaces a line may be broken at: those outside a backtick span.
+     * Find the spaces a line may be broken at: those outside a backtick span, not beside a dash used as punctuation,
+     * and not before a word that can't start a line.
      *
      * @param string $line The line.
      * @return list<int> The spaces' offsets.
@@ -302,7 +309,14 @@ class DocBlockReflowHelper
         for ($i = 0; $i < $length; $i++) {
             if ($line[$i] === '`') {
                 $isInCode = !$isInCode && str_contains(substr($line, $i + 1), '`');
-            } elseif ($line[$i] === ' ' && !$isInCode && $i > 0 && $line[$i - 1] !== ' ') {
+                continue;
+            }
+
+            $isAfterDash = $i > 0 && $line[$i - 1] === '-' && ($i === 1 || $line[$i - 2] === ' ');
+            if (
+                $line[$i] === ' ' && !$isInCode && $i > 0 && $line[$i - 1] !== ' ' && !$isAfterDash
+                && preg_match(self::BLOCK_START, $line, $match, 0, $i) !== 1
+            ) {
                 $spaces[] = $i;
             }
         }

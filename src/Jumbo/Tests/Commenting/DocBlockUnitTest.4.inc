@@ -100,3 +100,29 @@ function seventh(): void
 function eighth(array $args): void
 {
 }
+
+/**
+ * Counts the
+ * mantissa - counts, always.
+ */
+function ninth(): void
+{
+}
+
+/**
+ * Counts the digits of a list
+ * mantissa - counts.
+ */
+function tenth(): void
+{
+}
+
+/**
+ * Reads the
+ * value 1. Then the @var tag.
+ *
+ * @param int $a The count of items - all.
+ */
+function eleventh(int $a): void
+{
+}

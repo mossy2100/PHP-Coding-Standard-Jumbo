@@ -67,8 +67,9 @@ class DocBlockUnitTest extends AbstractSniffTestCase
             'DocBlockUnitTest.3.inc'
                 => [22 => 1, 31 => 1, 40 => 1, 49 => 1, 62 => 1, 75 => 1, 85 => 1, 123 => 1, 134 => 1],
             // Refill, before a lower-case letter and a capital, and a docblock with no tag in a body, left to
-            // TextOnlyInBody however long it is. Then one with a brace in its summary.
-            'DocBlockUnitTest.4.inc' => [45 => 1, 62 => 1, 67 => 1, 85 => 1],
+            // TextOnlyInBody however long it is. Then one with a brace in its summary, and ones where a dash, a number,
+            // or a tag name would start a line.
+            'DocBlockUnitTest.4.inc' => [45 => 1, 62 => 1, 67 => 1, 85 => 1, 105 => 1, 121 => 1],
             // Comments that contain the end of a docblock, one before a promoted property, stars in one-line docblocks,
             // and block comments over several lines.
             'DocBlockUnitTest.5.inc' => [5 => 1, 8 => 1, 63 => 1, 83 => 1, 86 => 2, 92 => 1, 100 => 1, 105 => 1],
@@ -107,7 +108,7 @@ class DocBlockUnitTest extends AbstractSniffTestCase
         return match ($testFile) {
             // A one-line docblock too long for its line, and tags' descriptions wrapped, with a backtick span kept
             // whole, and the line after a wrap refilled.
-            'DocBlockUnitTest.4.inc' => [41 => 1, 55 => 1, 56 => 1, 57 => 1],
+            'DocBlockUnitTest.4.inc' => [41 => 1, 55 => 1, 56 => 1, 57 => 1, 124 => 1],
             default => [],
         };
     }
