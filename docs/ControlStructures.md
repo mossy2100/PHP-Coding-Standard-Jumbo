@@ -606,7 +606,8 @@ switch (true) {
   the label. See [Blank Line After a `case` Label](JudgementCalls.md#blank-line-after-a-case-label).
 - `CaseBodyInBraces`: a case's body wrapped in braces.
 - `BreakIndent`: a terminating statement not at the body's indent.
-- `TerminatingComment`: a case with a body that falls through with no comment saying so.
+- `TerminatingComment`: a case with a body that falls through with no comment saying so. A nested `switch`'s own `break`
+  doesn't end the outer case, unless its level does, as in `break 2;`.
 - `MissingTerminator`: the last case with a body not ending with a terminating statement.
 - `MultiLineConditionParentheses`: a split condition not wrapped in parentheses.
 - `MultiLineConditionFirstLine`: a split condition's first line on the `(` line.

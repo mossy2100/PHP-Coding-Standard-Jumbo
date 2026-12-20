@@ -125,6 +125,11 @@ class SwitchDeclarationUnitTest extends AbstractSniffTestCase
             305 => 1,
             // A match as a condition, with no parentheses, and a fall-through.
             311 => 2,
+            // A nested switch's own break, in a fall-through and in the last case, then one that leaves only the inner
+            // of two nested switches.
+            331 => 1,
+            340 => 1,
+            376 => 1,
         ];
     }
 

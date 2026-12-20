@@ -338,3 +338,63 @@ switch ($b) {
         run();
         break;
 }
+
+// A nested switch's own break doesn't end the outer case: with a fall-through, and in the last case.
+switch ($a) {
+    case 1:
+        switch ($b) {
+            case 2:
+                run();
+                break;
+            default:
+                stop();
+                continue;
+        }
+    case 3:
+        switch ($b) {
+            case 2:
+                run();
+                break 1;
+            default:
+                return;
+        }
+        break;
+}
+
+// A nested switch that always leaves the outer one, two levels deep in the last case.
+switch ($a) {
+    case 1:
+        switch ($b) {
+            case 2:
+                run();
+                break 2;
+            default:
+                return;
+        }
+    case 3:
+        switch ($b) {
+            case 2:
+                throw new LogicException();
+            default:
+                switch ($c) {
+                    case 4:
+                        continue 3;
+                    default:
+                        break 3;
+                }
+        }
+}
+
+// A nested switch two levels deep whose break only leaves one of them.
+switch ($a) {
+    case 1:
+        switch ($b) {
+            default:
+                switch ($c) {
+                    default:
+                        break 2;
+                }
+        }
+    case 3:
+        break;
+}

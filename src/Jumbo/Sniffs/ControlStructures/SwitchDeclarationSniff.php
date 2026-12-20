@@ -30,6 +30,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * - The last case, if not empty, MUST end with a terminating statement, such as `break` or `return`, "even if they are
  *   the final one". The original only checks a case that's followed by another. The fix adds `break;` before the `}`.
  * - A non-empty `default` that falls through needs a comment, as a `case` does. The original only checks a `case`.
+ * - A `break` or `continue` in a nested switch doesn't end the outer case, unless its level leaves that too. The
+ *   original counts every one.
  * - A multi-line case condition MUST be wrapped in parentheses, and MUST end with a line containing only `):`, level
  *   with the `case`, as the example shows. A `):` indented too little is left to Jumbo.WhiteSpace.ScopeIndent. Its
  *   first condition goes on the line after `(`, and each line is indented at least once. The fixes add the parentheses,
@@ -785,9 +787,10 @@ class SwitchDeclarationSniff implements Sniff
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position to start looking at.
      * @param int $end The position to stop looking at.
+     * @param int $depth The number of nested switches between the body and the case being checked.
      * @return bool|int The position of the terminating statement, true if every branch has one, or false if not.
      */
-    private function findNestedTerminator(File $phpcsFile, int $stackPtr, int $end): bool|int
+    private function findNestedTerminator(File $phpcsFile, int $stackPtr, int $end, int $depth = 0): bool|int
     {
         $tokens = $phpcsFile->getTokens();
 
@@ -800,7 +803,7 @@ class SwitchDeclarationSniff implements Sniff
             // The last statement of the case: check whether it's a terminating one.
             $terminator = self::findStatementStart($phpcsFile, $lastToken);
 
-            return in_array($tokens[$terminator]['code'], self::TERMINATORS, true) ? $terminator : false;
+            return self::isTerminator($phpcsFile, $terminator, $depth) ? $terminator : false;
         }
 
         if ($tokens[$lastToken]['code'] !== T_CLOSE_CURLY_BRACKET) {
@@ -842,12 +845,12 @@ class SwitchDeclarationSniff implements Sniff
                     return false;
                 }
 
-                return $this->findNestedTerminator($phpcsFile, $scopeOpener + 1, $scopeCloser);
+                return $this->findNestedTerminator($phpcsFile, $scopeOpener + 1, $scopeCloser, $depth);
             }
 
             if ($code === T_ELSEIF || $code === T_ELSE) {
                 // With a terminating statement in this block, carry on with the previous elseif or if.
-                if ($this->findNestedTerminator($phpcsFile, $scopeOpener + 1, $scopeCloser) === false) {
+                if ($this->findNestedTerminator($phpcsFile, $scopeOpener + 1, $scopeCloser, $depth) === false) {
                     return false;
                 }
 
@@ -855,7 +858,7 @@ class SwitchDeclarationSniff implements Sniff
                 $hasElseBlock = $hasElseBlock || $code === T_ELSE;
             } elseif ($code === T_FINALLY) {
                 // A terminating statement in the finally block covers the whole try/catch/finally.
-                $hasTerminator = $this->findNestedTerminator($phpcsFile, $scopeOpener + 1, $scopeCloser);
+                $hasTerminator = $this->findNestedTerminator($phpcsFile, $scopeOpener + 1, $scopeCloser, $depth);
                 if ($hasTerminator !== false) {
                     return $hasTerminator;
                 }
@@ -868,16 +871,16 @@ class SwitchDeclarationSniff implements Sniff
                     return false;
                 }
 
-                return $this->findNestedTerminator($phpcsFile, $scopeOpener + 1, $scopeCloser);
+                return $this->findNestedTerminator($phpcsFile, $scopeOpener + 1, $scopeCloser, $depth);
             } elseif ($code === T_CATCH) {
                 // Note a catch without one, but carry on, as a finally before it may still have one.
-                if ($this->findNestedTerminator($phpcsFile, $scopeOpener + 1, $scopeCloser) === false) {
+                if ($this->findNestedTerminator($phpcsFile, $scopeOpener + 1, $scopeCloser, $depth) === false) {
                     $hasCatchWithoutTerminator = true;
                 }
 
                 $currentCloser = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $prevToken - 1, $stackPtr, true);
             } elseif ($code === T_SWITCH) {
-                return $this->findSwitchTerminator($phpcsFile, $prevToken);
+                return $this->findSwitchTerminator($phpcsFile, $prevToken, $depth + 1);
             } else {
                 return false;
             }
@@ -887,13 +890,37 @@ class SwitchDeclarationSniff implements Sniff
     }
 
     /**
+     * Check whether a statement ends the case being checked. A `break` or `continue` in a nested switch only leaves
+     * that one, unless its level takes it further, as in `break 2;`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $statement The position of the statement's first token.
+     * @param int $depth The number of nested switches it's in.
+     * @return bool True if it does.
+     */
+    private static function isTerminator(File $phpcsFile, int $statement, int $depth): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $code = $tokens[$statement]['code'];
+        if ($code !== T_BREAK && $code !== T_CONTINUE) {
+            return in_array($code, self::TERMINATORS, true);
+        }
+
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $statement + 1, null, true);
+        $level = $next !== false && $tokens[$next]['code'] === T_LNUMBER ? (int) $tokens[$next]['content'] : 1;
+
+        return $level > $depth;
+    }
+
+    /**
      * Check that every case of a nested switch, and its default, ends with a terminating statement.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $switch The position of the nested `switch`.
+     * @param int $depth The number of nested switches its cases are in, counting this one.
      * @return bool|int The last terminating statement found, or false if a case has none, or there's no default.
      */
-    private function findSwitchTerminator(File $phpcsFile, int $switch): bool|int
+    private function findSwitchTerminator(File $phpcsFile, int $switch, int $depth): bool|int
     {
         $tokens = $phpcsFile->getTokens();
         $endOfSwitch = $tokens[$switch]['scope_closer'] ?? null;
@@ -918,7 +945,7 @@ class SwitchDeclarationSniff implements Sniff
             }
 
             $endOfCase = self::findNextCase($phpcsFile, $opener + 1, $endOfSwitch);
-            $hasTerminator = $this->findNestedTerminator($phpcsFile, $opener + 1, $endOfCase ?: $endOfSwitch);
+            $hasTerminator = $this->findNestedTerminator($phpcsFile, $opener + 1, $endOfCase ?: $endOfSwitch, $depth);
             if ($hasTerminator === false) {
                 return false;
             }

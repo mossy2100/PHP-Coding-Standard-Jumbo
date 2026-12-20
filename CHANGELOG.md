@@ -1366,6 +1366,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- `Jumbo.ControlStructures.SwitchDeclaration` no longer takes a nested `switch`'s own `break` or `continue` for the end
+  of the outer case, so a fall-through after one is reported, unless its level, as in `break 2;`, leaves the outer
+  switch too.
 - `Jumbo.ControlStructures.ControlStructureEmptyStatement` reports `else;` as `EmptyElse`, and its fix removes it,
   rather than writing `else {}`, which `Generic.CodeAnalysis.EmptyStatement` then reported. Its message for the other
   structures says that they need braces.
