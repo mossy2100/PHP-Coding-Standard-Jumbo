@@ -220,4 +220,3 @@ echo "{$user->name}";
 | ------------------------- | ------- | ----------------------------------------------------- |
 | `requireBraces`           | `true`  | Require braces around every variable in a string      |
 | `removeUnnecessaryQuotes` | `true`  | Remove the quotes around a string that's one variable |
-| `disallowDollarBraces`    | `true`  | Disallow `${...}` in a string                         |

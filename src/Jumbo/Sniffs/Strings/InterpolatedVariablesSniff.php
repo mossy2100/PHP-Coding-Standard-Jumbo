@@ -11,12 +11,12 @@ use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Checks how variables are interpolated in double-quoted strings and heredocs. Each check can be turned off.
+ * Checks how variables are interpolated in double-quoted strings and heredocs.
  *
  * - `requireBraces`: braces around every variable, as in `"Hi {$name}"`. A variable written without braces, `$name`,
  *   takes any property read or array access after it, so `"$user->name"` becomes `"{$user->name}"`. An unquoted array
  *   key is a string there, so `"$row[id]"` becomes `"{$row['id']}"`.
- * - `disallowDollarBraces`: no `${...}`, which PHP 8.2 deprecated. `"${name}"` becomes `"{$name}"`, and
+ * - No `${...}`, which PHP 8.2 deprecated. `"${name}"` becomes `"{$name}"`, and
  *   `"${name['key']}"` becomes `"{$name['key']}"`. Any other expression inside is a variable variable, and becomes
  *   `{${expression}}`, which means the same. It replaces SlevomatCodingStandard.Strings.DisallowVariableParsing's
  *   DisallowedDollarCurlySyntax, which has no fix.
@@ -43,11 +43,6 @@ class InterpolatedVariablesSniff implements Sniff
      * Whether to remove the quotes around a string that's just one variable, where it's converted to a string anyway.
      */
     public bool $removeUnnecessaryQuotes = true;
-
-    /**
-     * Whether to disallow `${...}` in a string, which PHP 8.2 deprecated.
-     */
-    public bool $disallowDollarBraces = true;
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -106,7 +101,7 @@ class InterpolatedVariablesSniff implements Sniff
             }
         }
 
-        if ($this->disallowDollarBraces && self::checkDollarBraces($phpcsFile, $stackPtr, $first, $last, $body)) {
+        if (self::checkDollarBraces($phpcsFile, $stackPtr, $first, $last, $body)) {
             return;
         }
 

@@ -1259,6 +1259,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Removed
 
+- `Jumbo.Strings.InterpolatedVariables`' `disallowDollarBraces` setting: `${...}` in a string is always reported.
 - The codes `ShouldBeSingleLine` and `ArrowNotOnOwnLine` of `Jumbo.ControlStructures.MatchArmWrapIndent`, with its
   `maxLineLength` setting, and `StatementOnLabelLine` of `Jumbo.ControlStructures.SwitchDeclaration`. Jumbo excluded all
   three, as other sniffs report the same problems.

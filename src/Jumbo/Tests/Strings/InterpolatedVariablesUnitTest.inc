@@ -87,9 +87,6 @@ $a = <<<EOT
     Heredoc ${name}
     EOT;
 $a = "Old ${name} and $other";
-// phpcs:set Jumbo.Strings.InterpolatedVariables disallowDollarBraces false
-$a = "Old ${name}";
-// phpcs:set Jumbo.Strings.InterpolatedVariables disallowDollarBraces true
 // A tab in the string is kept.
 $a = "Name:	$name";
 $a = <<<EOT
