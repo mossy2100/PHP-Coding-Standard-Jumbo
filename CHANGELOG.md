@@ -1339,6 +1339,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Namespaces.AlphabeticallySortedUses`** is new, and replaces the Slevomat sniff. It reports the order without
+  a fix where sorting would lose or move a comment, or delete code.
+- **`Jumbo.Namespaces.NamespaceDeclaration`** is new, and replaces the Slevomat sniff. It reports a global `namespace {
+  ... }` block, and a comment between a namespace's name and its `;`, without a fix.
+- **`Jumbo.Namespaces.UnusedUses`** and **`UseFromSameNamespace`** report an import with a comment in it without a fix.
 - **`Jumbo.Namespaces.CompoundNamespaceLayout`** reports a space or line break before the `{`, as
   `SpaceBeforeOpenBrace`.
 - **`Jumbo.TypeHints.CompoundType`** reports a space just inside a DNF type's parentheses wherever a type can appear,

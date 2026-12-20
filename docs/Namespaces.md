@@ -152,14 +152,79 @@ use function \Vendor\Package\helper;
 
 ---
 
-## SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses
+## SlevomatCodingStandard.Namespaces.RequireOneNamespaceInFile
+
+- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** no
+
+Disallows more than one `namespace` statement in a file. An autoloader expects one class, in one namespace, per file.
+
+**Good:**
+
+```php
+namespace App\Models;
+
+const LIMIT = 10;
+```
+
+**Bad:**
+
+```php
+namespace App\Models;
+
+const LIMIT = 10;
+
+namespace App\Support;
+
+const LIMIT = 20;
+```
+
+**Codes:**
+
+- `MoreNamespacesInFile`: a second namespace in the file.
+
+---
+
+## SlevomatCodingStandard.Namespaces.UselessAlias
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
 - **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes
 
+Disallows an alias that's the same as the imported name's last segment, as in `use App\Models\Order as Order;`.
+
+**Good:**
+
+```php
+use App\Models\Order as BaseOrder;
+```
+
+**Bad:**
+
+```php
+use App\Models\Order as Order;
+```
+
+**Codes:**
+
+- `UselessAlias`: an alias the same as the name.
+
+---
+
+## Jumbo.Namespaces.AlphabeticallySortedUses
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes, unless a comment or code is in the way
+
 Requires `use` statements in alphabetical order, ignoring case, with the class imports first, then the functions, then
 the constants, as PER Coding Style orders the blocks.
+
+The Slevomat sniff's fix writes the imports again, with only the comment on the lines just before each. A comment at the
+end of an import's line moved to the next import, and one inside an import was deleted. The subclass reports the order
+without a fix where there's one of those, a comment with a blank line after it, or code between two imports.
 
 **Good:**
 
@@ -192,62 +257,6 @@ echo format(new Order(), new User());
 | ----------------- | ------- | --------------------------------------- |
 | `psr12Compatible` | `true`  | Classes, then functions, then constants |
 | `caseSensitive`   | `false` | Sort upper case before lower case       |
-
----
-
-## SlevomatCodingStandard.Namespaces.NamespaceDeclaration
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** partly: all but the bracketed syntax
-
-Requires one space after `namespace`, nothing between the name and the `;`, and the `;` form, not the bracketed one.
-
-**Good:**
-
-```php
-namespace App\Models;
-```
-
-**Bad:**
-
-```php
-namespace  App\Models ;
-```
-
-**Codes:**
-
-- `InvalidWhitespaceAfterNamespace`: not one space after `namespace`.
-- `DisallowedContentBetweenNamespaceNameAndSemicolon`: anything between the name and the `;`.
-- `DisallowedBracketedSyntax`: `namespace App { ... }`. Not fixed.
-
----
-
-## SlevomatCodingStandard.Namespaces.RequireOneNamespaceInFile
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** no
-
-Disallows more than one `namespace` statement in a file. An autoloader expects one class, in one namespace, per file.
-
-**Codes:**
-
-- `MoreNamespacesInFile`: a second namespace in the file.
-
----
-
-## SlevomatCodingStandard.Namespaces.UselessAlias
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Disallows an alias that's the same as the imported name's last segment, as in `use App\Models\Order as Order;`.
-
-**Codes:**
-
-- `UselessAlias`: an alias the same as the name.
 
 ---
 
@@ -314,6 +323,39 @@ use Vendor\Other\{ClassC,
 
 ---
 
+## Jumbo.Namespaces.NamespaceDeclaration
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Namespaces.NamespaceDeclaration`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes, unless a comment or a global block is in the way
+
+Requires one space after `namespace`, nothing between the name and the `;`, and the `;` form, not the bracketed one.
+
+The Slevomat sniff's fix deleted a comment between the name and the `;`, and turned a global `namespace { ... }` block
+into `namespace ;`, a parse error. The subclass reports both without a fix. PHP doesn't allow both forms in one file, so
+it doesn't fix any bracketed namespace in a file with a global block.
+
+**Good:**
+
+```php
+namespace App\Models;
+```
+
+**Bad:**
+
+```php
+namespace  App\Models ;
+```
+
+**Codes:**
+
+- `InvalidWhitespaceAfterNamespace`: not one space after `namespace`.
+- `DisallowedContentBetweenNamespaceNameAndSemicolon`: anything between the name and the `;`.
+- `DisallowedBracketedSyntax`: `namespace App { ... }`, fixed by making it `namespace App;`.
+
+---
+
 ## Jumbo.Namespaces.OneImportPerStatement
 
 - **From:** Jumbo, new
@@ -334,7 +376,7 @@ phpcbf has split every compound namespace.
   `use function App\Support\format;`.
 - **An alias** is kept.
 - **The new statements** are in the order the imports were, by kind: classes, then functions, then constants.
-  [`SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses`](#slevomatcodingstandardnamespacesalphabeticallysorteduses)
+  [`Jumbo.Namespaces.AlphabeticallySortedUses`](#jumbonamespacesalphabeticallysorteduses)
   then sorts them.
 
 **Good:**
@@ -435,7 +477,7 @@ The sniff has many settings. These are the ones most likely to be changed:
 - **From:** Jumbo, a subclass of `SlevomatCodingStandard.Namespaces.UnusedUses`, from
   [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
 - **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
+- **Fixable:** yes, unless the import has a comment in it
 
 Disallows an unused `use` statement. In Jumbo, `searchAnnotations` is on, so a class named only in a docblock counts as
 used.
@@ -478,7 +520,8 @@ It only reads a docblock's block tags, too, so a class named only in an inline `
 `{@link Order}` had its import deleted. This subclass counts that as a use.
 
 Its fix also deletes whatever comes straight after the import's `;`, so `use Vendor\A;use Vendor\B;` lost its second
-`use`. This subclass deletes only the import, and the whitespace after it.
+`use`. This subclass deletes only the import, and the whitespace after it. It reports an import with a comment in it
+without a fix, as the fix would delete the comment.
 
 **Good:**
 
@@ -516,7 +559,7 @@ $order = new Order();
 - **From:** Jumbo, a subclass of `SlevomatCodingStandard.Namespaces.UseFromSameNamespace`, from
   [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
 - **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
+- **Fixable:** yes, unless the import has a comment in it
 
 Disallows importing a class from the file's own namespace, where it's already visible by its short name. The fix removes
 the import.
@@ -526,7 +569,7 @@ with no namespace, `use Vendor\Package\{Request, Response};` was read as an impo
 whole statement deleted, comments and all. A list such as `use ArrayObject, Vendor\Package\Response;` went the same
 way. The subclass skips a statement with several names, which
 [`Jumbo.Namespaces.OneImportPerStatement`](#jumbonamespacesoneimportperstatement) splits, so each import is checked on
-its own.
+its own. It also reports an import with a comment in it without a fix, as the fix would delete the comment.
 
 **Good:**
 

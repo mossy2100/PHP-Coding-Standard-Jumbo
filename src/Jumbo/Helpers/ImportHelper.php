@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Helpers;
 
 use PHP_CodeSniffer\Files\File;
+use PHP_CodeSniffer\Util\Tokens;
 use PHPCSUtils\Utils\Namespaces;
 use PHPCSUtils\Utils\ObjectDeclarations;
 use SlevomatCodingStandard\Helpers\ReferencedNameHelper;
@@ -69,7 +70,7 @@ class ImportHelper
 
     /**
      * Add a `use` statement for a class, after the file's last one, or after its namespace declaration. It must be
-     * called inside the caller's changeset. SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses sorts it.
+     * called inside the caller's changeset. Jumbo.Namespaces.AlphabeticallySortedUses sorts it.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $pointer The position the name is used at.
@@ -152,5 +153,44 @@ class ImportHelper
         }
 
         return false;
+    }
+
+    /**
+     * Check whether an import has a comment in it, between its `use` and its `;`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $usePtr The position of the `use` keyword.
+     * @return bool True if it has.
+     */
+    public static function hasComment(File $phpcsFile, int $usePtr): bool
+    {
+        $end = $phpcsFile->findNext([T_SEMICOLON, T_CLOSE_TAG], $usePtr);
+
+        return $end !== false && $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $usePtr, $end) !== false;
+    }
+
+    /**
+     * Delete an import, and the whitespace token after it, if any.
+     *
+     * @param File $phpcsFile The file being fixed.
+     * @param int $usePtr The position of the `use` keyword.
+     */
+    public static function remove(File $phpcsFile, int $usePtr): void
+    {
+        $end = $phpcsFile->findNext(T_SEMICOLON, $usePtr);
+        if ($end === false) {
+            return;
+        }
+
+        if (($phpcsFile->getTokens()[$end + 1]['code'] ?? null) === T_WHITESPACE) {
+            $end++;
+        }
+
+        $phpcsFile->fixer->beginChangeset();
+        for ($i = $usePtr; $i <= $end; $i++) {
+            $phpcsFile->fixer->replaceToken($i, '');
+        }
+
+        $phpcsFile->fixer->endChangeset();
     }
 }

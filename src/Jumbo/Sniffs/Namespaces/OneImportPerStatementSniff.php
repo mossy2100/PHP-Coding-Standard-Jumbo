@@ -22,9 +22,9 @@ use PHPCSUtils\Utils\UseStatements;
  *   SlevomatCodingStandard.Namespaces.MultipleUsesPerLine, which has no fix.
  *
  * The new statements keep the first one's indent, and the order the imports were in, by kind: classes, then functions,
- * then constants. SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses then sorts them. An alias is kept, unless
- * it's the name's last part, where it does nothing. A statement with a comment in it is reported but not fixed, so the
- * comment isn't lost.
+ * then constants. Jumbo.Namespaces.AlphabeticallySortedUses then sorts them. An alias is kept, unless it's the name's
+ * last part, where it does nothing. A statement with a comment in it is reported but not fixed, so the comment isn't
+ * lost.
  */
 class OneImportPerStatementSniff implements Sniff
 {

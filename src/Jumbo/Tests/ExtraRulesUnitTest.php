@@ -101,7 +101,7 @@ class ExtraRulesUnitTest extends TestCase
         ],
         'two spaces after namespace' => [
             "<?php\n\nnamespace  Vendor\\Package;\n",
-            'SlevomatCodingStandard.Namespaces.NamespaceDeclaration.InvalidWhitespaceAfterNamespace',
+            'Jumbo.Namespaces.NamespaceDeclaration.InvalidWhitespaceAfterNamespace',
             'error',
         ],
         'two namespaces in one file' => [

@@ -1,0 +1,19 @@
+<?php
+
+// The header.
+
+/*
+ * A block.
+ */
+use Vendor\Sales\Account;
+/**
+ * The buyer.
+ */
+use Vendor\Sales\Customer;
+// Two lines about
+// the invoice.
+use Vendor\Sales\Invoice;
+// Moves with Order.
+use Vendor\Sales\Order;
+
+new Order();

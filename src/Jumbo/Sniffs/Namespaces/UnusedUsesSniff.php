@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Namespaces;
 
+use Jumbo\Helpers\FixerHelper;
+use Jumbo\Helpers\ImportHelper;
 use Jumbo\Helpers\PropertyHookHelper;
 use Jumbo\Helpers\UnfixableMessageHelper;
 use PHP_CodeSniffer\Files\File;
@@ -49,6 +51,7 @@ use SlevomatCodingStandard\Sniffs\Namespaces\UnusedUsesSniff as SlevomatSniff;
  *
  * The parent's fix deletes the token after the import's `;`, whatever it is, so `use Vendor\A;use Vendor\B;` loses its
  * second `use`. Where that token isn't whitespace, this sniff reports the import itself, and deletes only the import.
+ * One with a comment in it is reported without a fix, as the fix would delete the comment.
  *
  * Everything else is left to the parent. Each check can be removed once Slevomat fixes it.
  */
@@ -78,7 +81,7 @@ class UnusedUsesSniff extends SlevomatSniff
         $process = static function (File $file) use ($parent, $used): void {
             UnfixableMessageHelper::processIgnoring($file, $parent, $used);
         };
-        $lines = self::findCrowdedLines($phpcsFile);
+        $lines = self::findUnsafeLines($phpcsFile);
         if ($lines === []) {
             $process($phpcsFile);
 
@@ -89,58 +92,37 @@ class UnusedUsesSniff extends SlevomatSniff
         UnfixableMessageHelper::processIgnoring($phpcsFile, $process, $errors);
         foreach ($errors as $error) {
             $usePtr = UnfixableMessageHelper::findPointer($phpcsFile, $error);
-            if ($phpcsFile->addFixableError('%s', $usePtr, self::CODE_UNUSED_USE, [$error['message']])) {
-                self::removeImport($phpcsFile, $usePtr);
+            $isFixable = !ImportHelper::hasComment($phpcsFile, $usePtr);
+            $data = [$error['message']];
+            if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, '%s', $usePtr, self::CODE_UNUSED_USE, $data)) {
+                ImportHelper::remove($phpcsFile, $usePtr);
             }
         }
     }
 
     /**
      * Find the lines of the imports with no whitespace after their `;`, where the parent's fix would delete the code or
-     * comment that comes next.
+     * comment that comes next, or with a comment in them.
      *
      * @param File $phpcsFile The file being scanned.
      * @return list<int> The lines.
      */
-    private static function findCrowdedLines(File $phpcsFile): array
+    private static function findUnsafeLines(File $phpcsFile): array
     {
         $tokens = $phpcsFile->getTokens();
         $lines = [];
         foreach (UseStatementHelper::getFileUseStatements($phpcsFile) as $useStatements) {
             foreach ($useStatements as $useStatement) {
-                $semicolon = $phpcsFile->findNext(T_SEMICOLON, $useStatement->getPointer());
-                if ($semicolon !== false && ($tokens[$semicolon + 1]['code'] ?? null) !== T_WHITESPACE) {
-                    $lines[] = $tokens[$useStatement->getPointer()]['line'];
+                $usePtr = $useStatement->getPointer();
+                $semicolon = $phpcsFile->findNext(T_SEMICOLON, $usePtr);
+                $isCrowded = $semicolon !== false && ($tokens[$semicolon + 1]['code'] ?? null) !== T_WHITESPACE;
+                if ($isCrowded || ImportHelper::hasComment($phpcsFile, $usePtr)) {
+                    $lines[] = $tokens[$usePtr]['line'];
                 }
             }
         }
 
         return $lines;
-    }
-
-    /**
-     * Delete an import, and the whitespace token after it, if any.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $usePtr The position of the `use` keyword.
-     */
-    private static function removeImport(File $phpcsFile, int $usePtr): void
-    {
-        $end = $phpcsFile->findNext(T_SEMICOLON, $usePtr);
-        if ($end === false) {
-            return;
-        }
-
-        if (($phpcsFile->getTokens()[$end + 1]['code'] ?? null) === T_WHITESPACE) {
-            $end++;
-        }
-
-        $phpcsFile->fixer->beginChangeset();
-        for ($i = $usePtr; $i <= $end; $i++) {
-            $phpcsFile->fixer->replaceToken($i, '');
-        }
-
-        $phpcsFile->fixer->endChangeset();
     }
 
     /**

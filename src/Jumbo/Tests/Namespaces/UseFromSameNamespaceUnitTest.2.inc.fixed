@@ -1,0 +1,10 @@
+<?php
+
+namespace Vendor\Package;
+
+use Vendor\Package\Order /* Moved here from Vendor\Sales. */;
+use Vendor\Sales\Customer;
+// Why.
+use Vendor\Package\Row as Line;
+
+new Order();

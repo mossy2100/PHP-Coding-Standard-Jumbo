@@ -490,12 +490,16 @@
     <!-- Functions and OO structures (classes, interfaces, traits and enums) in separate files -->
     <rule ref="Universal.Files.SeparateFunctionsFromOO"/>
 
-    <rule ref="SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses"/>
+    <!-- The Jumbo version of AlphabeticallySortedUses, which doesn't fix the order where that would lose or move a
+         comment (Slevomat bug) -->
+    <rule ref="Jumbo.Namespaces.AlphabeticallySortedUses"/>
     <!-- One import per use statement, not a compound namespace or a list, fixed by splitting it. Slevomat's namespace
          sniffs skip a compound namespace, so it would hide unused and unsorted imports. Replaces
          SlevomatCodingStandard.Namespaces.DisallowGroupUse and MultipleUsesPerLine, which have no fix. -->
     <rule ref="Jumbo.Namespaces.OneImportPerStatement"/>
-    <rule ref="SlevomatCodingStandard.Namespaces.NamespaceDeclaration"/>
+    <!-- The Jumbo version of NamespaceDeclaration, which doesn't fix a global namespace block, or a statement with a
+         comment in it (Slevomat bugs) -->
+    <rule ref="Jumbo.Namespaces.NamespaceDeclaration"/>
     <!-- Every declared name in ASCII, so no two names look the same -->
     <rule ref="Jumbo.NamingConventions.RequireAsciiNames"/>
     <!-- Every class name imported, in code and in docblocks, as in @param Collection $items and @throws NotFound. The
