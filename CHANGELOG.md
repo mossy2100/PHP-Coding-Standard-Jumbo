@@ -1320,6 +1320,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A comment after the `(` of a split control structure header,** as in `if ( // Both must be ready.`, is no longer
+  reported by `Jumbo.ControlStructures.ControlStructureSpacing`, or moved.
 - **`Jumbo.Classes.MemberModifiers` no longer breaks code it fixes.** It doesn't make a private method static in a class
   that uses a trait, or one that calls a method by a class's name that could be its parent's, or by a name in a
   variable, as in `self::$name()`. A `final` that's a property's only modifier becomes `public`.

@@ -77,3 +77,33 @@ do {
     $a
 
 );
+
+// Valid: a comment on the line of a split header's ( isn't its first expression.
+if ( // Both must be ready.
+    $alphaReady // The first.
+    && $betaReady // The second.
+) {
+    run();
+}
+
+while ( /* Why. */ // And why.
+    $a
+) {
+    run();
+}
+
+// Invalid: the first expression on the ( line after a comment, and a blank line after one.
+if ( /* Why. */ $alphaReady
+    && $betaReady
+) {
+    run();
+}
+
+for ( // Why.
+
+    $i = 0;
+    $i < 10;
+    $i++
+) {
+    run();
+}

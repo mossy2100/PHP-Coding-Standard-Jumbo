@@ -377,7 +377,8 @@ while (next($items));
 - **Fixable:** yes
 
 Checks the layout of a control structure's parentheses: no space just inside them, and for a header split over lines,
-the first expression on the line after the `(`, each line indented, and `)` with `{` on a line of their own.
+the first expression on the line after the `(`, each line indented, and `)` with `{` on a line of their own. A comment
+may follow a split header's `(` on its line, as in `if ( // Both must be ready.`
 
 **A `foreach` or `match`.** Section 5.5 has no rule for an expression split inside a `foreach`'s parentheses, unlike
 `if`, `switch`, `while`, `do`-`while`, and `for`. Section 5.2 gives the rule to `switch`, and not to `match`. Jumbo

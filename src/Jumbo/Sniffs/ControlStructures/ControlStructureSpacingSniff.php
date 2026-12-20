@@ -7,6 +7,7 @@ namespace Jumbo\Sniffs\ControlStructures;
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\TokenHelper;
+use Jumbo\Helpers\UnfixableMessageHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Standards\PSR12\Sniffs\ControlStructures\ControlStructureSpacingSniff as Psr12Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -49,6 +50,7 @@ class ControlStructureSpacingSniff extends Psr12Sniff
     /**
      * The error codes this sniff reports.
      */
+    public const string CODE_FIRST_EXPRESSION_LINE = 'FirstExpressionLine';
     public const string CODE_SPACE_AFTER_OPEN = 'SpacingAfterOpenBrace';
     public const string CODE_SPACE_BEFORE_CLOSE = 'SpaceBeforeCloseBrace';
     public const string CODE_AS_NOT_ON_OWN_LINE = 'AsNotOnOwnLine';
@@ -173,8 +175,63 @@ class ControlStructureSpacingSniff extends Psr12Sniff
      */
     private function processSplitLayout(File $phpcsFile, int $stackPtr): void
     {
-        parent::process($phpcsFile, $stackPtr);
+        $tokens = $phpcsFile->getTokens();
+        $opener = $tokens[$stackPtr]['parenthesis_opener'] ?? null;
+        $closer = $tokens[$stackPtr]['parenthesis_closer'] ?? null;
+        $first = is_int($opener) && is_int($closer) && $tokens[$opener]['line'] !== $tokens[$closer]['line']
+            ? $phpcsFile->findNext(T_WHITESPACE, $opener + 1, $closer, true)
+            : false;
+        if (
+            $first !== false && isset(Tokens::COMMENT_TOKENS[$tokens[$first]['code']])
+            && $tokens[$first]['line'] === $tokens[$opener]['line']
+        ) {
+            // The parent takes a comment on the `(` line for the first expression.
+            $source = 'Jumbo.ControlStructures.ControlStructureSpacing.' . self::CODE_FIRST_EXPRESSION_LINE;
+            UnfixableMessageHelper::processIgnoring(
+                $phpcsFile,
+                fn(File $file) => parent::process($file, $stackPtr),
+                [['source' => $source, 'line' => $tokens[$first]['line']]],
+            );
+            self::checkExpressionAfterComment($phpcsFile, (int) $opener, (int) $closer);
+        } else {
+            parent::process($phpcsFile, $stackPtr);
+        }
+
         self::checkCloseParenthesis($phpcsFile, $stackPtr);
+    }
+
+    /**
+     * Check that the first expression of a split header is on the line after the `(`, when a comment follows the `(` on
+     * its line.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the header's `(`.
+     * @param int $closer The position of the header's `)`.
+     */
+    private static function checkExpressionAfterComment(File $phpcsFile, int $opener, int $closer): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $line = $tokens[$opener]['line'];
+        $last = $opener;
+        do {
+            $previous = $last;
+            $last = $phpcsFile->findNext(T_WHITESPACE, $previous + 1, $closer, true);
+        } while (
+            $last !== false && $tokens[$last]['line'] === $line && isset(Tokens::COMMENT_TOKENS[$tokens[$last]['code']])
+        );
+
+        if ($last === false || $tokens[$last]['line'] === ($line + 1)) {
+            return;
+        }
+
+        $error = 'The first expression of a multi-line control structure must be on the line after the opening '
+            . 'parenthesis';
+        if ($phpcsFile->addFixableError($error, $last, self::CODE_FIRST_EXPRESSION_LINE)) {
+            // A `//` comment holds its own line break. The indent of an expression moved to a new line is fixed next.
+            $break = str_ends_with($tokens[$previous]['content'], $phpcsFile->eolChar) ? '' : $phpcsFile->eolChar;
+            $indent = $tokens[$last]['line'] === $line ? '' : str_repeat(' ', $tokens[$last]['column'] - 1);
+            FixerHelper::replaceBetween($phpcsFile, $previous, $last, "{$break}{$indent}");
+        }
     }
 
     /**
