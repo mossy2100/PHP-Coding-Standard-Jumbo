@@ -31,12 +31,10 @@ class ConsistentIndentUnitTest extends AbstractSniffTestCase
                 9 => 1,
                 15 => 1,
                 31 => 1,
-                // An anonymous class: in a method, and a property.
+                // An anonymous class's method. Its typed property, on line 26, is Jumbo.WhiteSpace.ScopeIndent's.
                 23 => 1,
-                26 => 1,
-                // A switch: a case's body, and a default label.
+                // A switch case's body. Its default label, on line 43, is Jumbo.WhiteSpace.ScopeIndent's.
                 37 => 1,
-                43 => 1,
                 // A closure in a match arm, in an if in a closure, and in a switch in a closure.
                 50 => 1,
                 57 => 1,

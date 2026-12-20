@@ -415,4 +415,41 @@ class LayoutHelper
 
         return $result;
     }
+
+    /**
+     * Check whether Jumbo.WhiteSpace.ScopeIndent checks the indent of a line's first token exactly, so it reports too
+     * much indent as well as too little: a keyword with a body, such as `if` or `function`, its closing brace, or a
+     * declaration's modifier, as in `public const` or `private function`, but not one before a variable, a closure, an
+     * arrow function, `::`, or in a parameter list. Inside parentheses or an array it may not be, but a statement there
+     * doesn't start a line.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $ptr The position of the token.
+     * @return bool True if it does.
+     */
+    public static function hasExactIndent(File $phpcsFile, int $ptr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        if (isset(Tokens::SCOPE_OPENERS[$tokens[$ptr]['code']])) {
+            return isset($tokens[$ptr]['scope_opener']);
+        }
+
+        if ($tokens[$ptr]['code'] === T_CLOSE_CURLY_BRACKET) {
+            return isset($tokens[$ptr]['scope_condition']);
+        }
+
+        if (!isset(Tokens::METHOD_MODIFIERS[$tokens[$ptr]['code']]) || $tokens[$ptr + 1]['code'] === T_DOUBLE_COLON) {
+            return false;
+        }
+
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $ptr + 1, null, true);
+        if ($next !== false && in_array($tokens[$next]['code'], [T_CLOSURE, T_VARIABLE, T_FN], true)) {
+            return false;
+        }
+
+        $parenthesis = array_key_last($tokens[$ptr]['nested_parenthesis'] ?? []);
+
+        return $parenthesis === null || !isset($tokens[$parenthesis]['parenthesis_owner'])
+            || $tokens[$tokens[$parenthesis]['parenthesis_owner']]['code'] !== T_FUNCTION;
+    }
 }

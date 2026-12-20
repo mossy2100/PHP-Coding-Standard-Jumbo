@@ -208,6 +208,61 @@ class RulesetReportedOnceUnitTest extends TestCase
                 PHP,
             ['14 Jumbo.Attributes.AttributeLayout.BlankLineBefore', '14 Jumbo.Attributes.AttributeLayout.SameLine'],
         ],
+        'a class member and an if indented too far' => [
+            <<<'PHP'
+                /**
+                 * Limits.
+                 */
+                final class Limits
+                {
+                    /**
+                     * The limits.
+                     */
+                    public const int LOW = 1;
+                      public const int HIGH = 9;
+
+                    /**
+                     * Runs.
+                     */
+                    public function run(): void
+                    {
+                        $low = self::LOW;
+                          if ($low > 0) {
+                              $low = 0;
+                          }
+                    }
+                }
+
+                PHP,
+            [
+                '14 Jumbo.WhiteSpace.ScopeIndent.IncorrectExact',
+                '22 Jumbo.WhiteSpace.ScopeIndent.IncorrectExact',
+                '23 Jumbo.WhiteSpace.ScopeIndent.IncorrectExact',
+                '24 Jumbo.WhiteSpace.ScopeIndent.IncorrectExact',
+            ],
+        ],
+        'a statement indented too far in a block of PHP in markup' => [
+            <<<'PHP'
+                ?>
+                <div>
+                <?php
+                $a = 1;
+                  $b = 2;
+                  if ($a) {
+                      $b = 3;
+                  }
+                ?>
+                </div>
+
+                PHP,
+            [
+                '3 Jumbo.Files.FileHeader.StrictTypesNotOnFirstLine',
+                '9 Jumbo.PHP.EmbeddedPhp.StatementIndent',
+                '10 Jumbo.WhiteSpace.ScopeIndent.IncorrectExact',
+                '11 Jumbo.WhiteSpace.ScopeIndent.IncorrectExact',
+                '12 Jumbo.WhiteSpace.ScopeIndent.IncorrectExact',
+            ],
+        ],
     ];
 
     #region Reported once tests.

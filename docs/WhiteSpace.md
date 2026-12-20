@@ -460,6 +460,8 @@ final class User
 
 Reports a line indented further than its scope, when the line before it ends a statement. [`Jumbo.WhiteSpace.ScopeIndent`](#jumbowhitespacescopeindent)
 reports too little indent, and too much on a body's first line. This sniff reports a later line indented too far.
+ScopeIndent also checks some lines exactly, so this sniff leaves those to it: a line starting with a keyword that has a
+body, such as `if` or `function`, with its closing brace, or with a declaration's modifier, as in `public const`.
 
 It skips a line it can't judge safely:
 
@@ -467,6 +469,7 @@ It skips a line it can't judge safely:
   one, and so may `::`, and the `=>` of an arrow function or a `match` arm.
 - **A line under a PHP open tag that isn't at the start of its line,** as in a template. In a block, either 0 or 1
   levels past the tags is allowed, as PER doesn't say, and its example in section 3 uses 1.
+- **A statement directly in a block of PHP in markup,** which [`Jumbo.PHP.EmbeddedPhp`](PHP.md#jumbophpembeddedphp) checks.
 
 Unlike the PhpCollective sniff, it checks closures, anonymous classes, and `switch` bodies, measured from the line each
 one opens on, and reports a line indented only 1 to 3 spaces too far. Dead code in a `switch`, after the statement that

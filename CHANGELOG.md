@@ -1377,6 +1377,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- An over-indented class member, control structure, or statement in a block of PHP in markup is reported once, not by
+  two or three of `Jumbo.WhiteSpace.ScopeIndent`, `Jumbo.WhiteSpace.ConsistentIndent`, and `Jumbo.PHP.EmbeddedPhp`.
 - A blank line between a docblock and an attribute on its declaration's line is reported once, by
   `Jumbo.Attributes.AttributeLayout`, not also by `Jumbo.WhiteSpace.DocBlockSpacing`.
 - The new `Jumbo.PHP.BacktickOperator` replaces `Generic.PHP.BacktickOperator`, and reports each command once, with a

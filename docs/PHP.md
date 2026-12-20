@@ -977,6 +977,8 @@ splits markup from the tags, which changes the HTML's whitespace.
 - A `<?php` with nothing but an indent before it is at most one level past the line before it. The fix changes the white
   space before the tag, which is part of the page's output.
 - `?>` is level with the line `<?php` is on. Markup may follow it.
+- A statement directly in the block is level with its first line. One that starts with a keyword that has a body, its
+  closing brace, or a declaration's modifier, is left to [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent).
 - A blank line just inside the tags is allowed.
 
 ### Tags on One Line

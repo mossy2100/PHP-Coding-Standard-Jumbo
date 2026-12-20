@@ -331,4 +331,25 @@ class FileHeaderHelper
 
         return $content !== '';
     }
+
+    /**
+     * Check whether Jumbo.PHP.EmbeddedPhp checks the statements in a block of PHP: in a file with markup, any block
+     * over several lines, except one that starts the file or whose closing tag ends it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $openTag The position of the block's opening tag.
+     * @return bool True if it does.
+     */
+    public static function isCheckedEmbeddedBlock(File $phpcsFile, int $openTag): bool
+    {
+        if (
+            $openTag === 0 || $phpcsFile->getTokens()[$openTag]['code'] !== T_OPEN_TAG || !self::hasMarkup($phpcsFile)
+        ) {
+            return false;
+        }
+
+        $closeTag = $phpcsFile->findNext(T_CLOSE_TAG, $openTag);
+
+        return $closeTag === false || $phpcsFile->findNext(T_WHITESPACE, $closeTag + 1, null, true) !== false;
+    }
 }

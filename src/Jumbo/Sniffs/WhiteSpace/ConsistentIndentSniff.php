@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\WhiteSpace;
 
+use Jumbo\Helpers\FileHeaderHelper;
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\OperatorHelper;
@@ -49,6 +50,10 @@ use PHPCSUtils\Utils\Conditions;
  * a complete statement is reported too. The fix moves every line of a docblock, but not a block comment over several
  * lines, whose later lines have no set layout.
  *
+ * A line that Jumbo.WhiteSpace.ScopeIndent checks exactly, starting with a keyword that has a body or with a
+ * declaration's modifier, is left to it, as it reports too much indent there too. So is a statement directly in a block
+ * of PHP in markup, to Jumbo.PHP.EmbeddedPhp.
+ *
  * One more line is checked, indented exactly as section 2.4 sets: dead code after a `break` or other statement that
  * ends a switch case, with no case to measure from, level with that statement. A compound namespace's names are checked
  * by Jumbo.Namespaces.CompoundNamespaceLayout, and a value wrapped after an array's `=>` by
@@ -78,6 +83,11 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
     private bool $isAfterIndentedTag = false;
 
     /**
+     * The position of the last PHP opening tag, if Jumbo.PHP.EmbeddedPhp checks the statements in its block.
+     */
+    private ?int $embeddedTag = null;
+
+    /**
      * Returns an array of tokens this test wants to listen for.
      *
      * @return array<int|string>
@@ -99,6 +109,7 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
         $token = $phpcsFile->getTokens()[$stackPtr];
         if ($token['code'] !== T_WHITESPACE) {
             $this->isAfterIndentedTag = $token['column'] > 1;
+            $this->embeddedTag = FileHeaderHelper::isCheckedEmbeddedBlock($phpcsFile, $stackPtr) ? $stackPtr : null;
             return;
         }
 
@@ -156,10 +167,14 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
             return;
         }
 
-        // A line that starts with a closing bracket doesn't start a statement, even after a closure's `}`.
+        // A line that starts with a closing bracket doesn't start a statement, even after a closure's `}`. One that
+        // Jumbo.WhiteSpace.ScopeIndent checks exactly is left to it.
         $closers = [T_CLOSE_CURLY_BRACKET, T_CLOSE_PARENTHESIS, T_CLOSE_SHORT_ARRAY, T_CLOSE_SQUARE_BRACKET];
         $next = $phpcsFile->findNext(T_WHITESPACE, $stackPtr + 1, null, true);
-        if ($next === false || $tokens[$next]['line'] !== $line || in_array($tokens[$next]['code'], $closers, true)) {
+        if (
+            $next === false || $tokens[$next]['line'] !== $line || in_array($tokens[$next]['code'], $closers, true)
+            || LayoutHelper::hasExactIndent($phpcsFile, $next) || $this->isInEmbeddedBlock($phpcsFile, $next)
+        ) {
             return;
         }
 
@@ -191,6 +206,20 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
         if ($found > $expected) {
             self::reportIndent($phpcsFile, $next, $expected, $found);
         }
+    }
+
+    /**
+     * Check whether a token is directly in a block of PHP in markup, whose statements Jumbo.PHP.EmbeddedPhp checks.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $ptr The position of the token.
+     * @return bool True if it is.
+     */
+    private function isInEmbeddedBlock(File $phpcsFile, int $ptr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+
+        return $this->embeddedTag !== null && $tokens[$ptr]['conditions'] === $tokens[$this->embeddedTag]['conditions'];
     }
 
     /**
@@ -304,7 +333,7 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
         $next = $stackPtr + 1;
         if (
             $tokens[$stackPtr]['column'] !== 1 || isset(Tokens::EMPTY_TOKENS[$tokens[$next]['code']])
-            || $tokens[$next]['code'] === T_CLOSE_CURLY_BRACKET
+            || $tokens[$next]['code'] === T_CLOSE_CURLY_BRACKET || LayoutHelper::hasExactIndent($phpcsFile, $next)
         ) {
             return;
         }

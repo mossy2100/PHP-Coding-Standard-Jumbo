@@ -23,7 +23,7 @@ $c = new class {
         bar();
     }
 
-    public int $e = 1;
+        public int $e = 1;
 };
 $f = [
     'a' => function () {
@@ -40,7 +40,7 @@ switch ($g) {
     case 3:
         foo();
         break;
-    default:
+        default:
         foo();
         break;
 }

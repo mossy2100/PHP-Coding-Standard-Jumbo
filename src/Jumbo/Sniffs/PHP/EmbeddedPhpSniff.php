@@ -15,7 +15,8 @@
  *   `<?php echo $x; ?>` to `<?= $x ?>`.
  * - The semicolon before a closing tag that ends the file stays, as Jumbo.Files.ClosingTag removes that tag.
  * - A blank line just inside the tags is allowed.
- * - Every statement directly in the block is checked for too much indent, not just the first.
+ * - Every statement directly in the block is checked for too much indent, not just the first. One that starts with a
+ *   keyword that has a body, its closing brace, or a declaration's modifier is left to Jumbo.WhiteSpace.ScopeIndent.
  * - An opening tag may be indented one indent past the line before it, by the `indent` property, not always 4 spaces.
  * - The code is at a whole number of indents, as Jumbo.WhiteSpace.ScopeIndent wants it, so the two agree on the code
  *   after a tag, or a line of markup, indented by 1 to 3 spaces.
@@ -33,6 +34,7 @@
 namespace Jumbo\Sniffs\PHP;
 
 use Jumbo\Helpers\FileHeaderHelper;
+use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\OperatorHelper;
 use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
@@ -442,7 +444,7 @@ class EmbeddedPhpSniff implements Sniff
 
     /**
      * Jumbo: reports a statement directly in a block, on its own line, indented past the block's code. Too little
-     * indent is left to Jumbo.WhiteSpace.ScopeIndent.
+     * indent is left to Jumbo.WhiteSpace.ScopeIndent, and so is a statement it checks exactly.
      *
      * @param \PHP_CodeSniffer\Files\File $phpcsFile    The file being scanned.
      * @param int                         $stackPtr     The position of the opening tag.
@@ -464,6 +466,7 @@ class EmbeddedPhpSniff implements Sniff
                 || isset(Tokens::EMPTY_TOKENS[$tokens[$i]['code']]) === true
                 || $tokens[$i]['conditions'] !== $tokens[$stackPtr]['conditions']
                 || ($tokens[$i]['column'] - 1) <= $indent
+                || LayoutHelper::hasExactIndent($phpcsFile, $i) === true
             ) {
                 continue;
             }
