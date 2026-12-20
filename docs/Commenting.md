@@ -853,7 +853,8 @@ then a space or the end of the line. After `//`, it's the same words in lower ca
 so `// Region lookups`, `// regional prices`, and `// region names are in the settings.` are ordinary comments.
 
 - **The form:** `// region Static methods`, `#Region Static methods`, and `# region Static methods` become
-  `#region Static methods`, and `//endregion` becomes `#endregion`. The description is kept.
+  `#region Static methods`, and `//endregion` becomes `#endregion`. The description is kept. `//region` is also reported
+  by [`Jumbo.Commenting.LineComment`](#jumbocommentinglinecomment), for the missing space after `//`, and this sniff's fix settles both.
 - **Pairs:** regions may nest, and each `#endregion` closes the last `#region` still open. An unmatched marker isn't
   fixed.
 - **Placement:** a marker inside a function, method, closure, property hook, anonymous class, or array, at any depth, or
