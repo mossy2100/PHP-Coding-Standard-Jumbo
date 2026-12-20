@@ -234,7 +234,7 @@ No examples, as whitespace at the end of a line is invisible.
 ## Universal.WhiteSpace.CommaSpacing
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **PER-CS:** [3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements), [4.7](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls), [5.2](https://www.php-fig.org/per/coding-style/#52-switch-case-match), [11](https://www.php-fig.org/per/coding-style/#11-arrays), and [12.3](https://www.php-fig.org/per/coding-style/#123-compound-attributes), whose examples all have no space before a comma and one after
+- **PER-CS:** [3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements), [4.5](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters), [4.7](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls), [5.2](https://www.php-fig.org/per/coding-style/#52-switch-case-match), [11](https://www.php-fig.org/per/coding-style/#11-arrays), and [12.3](https://www.php-fig.org/per/coding-style/#123-compound-attributes), whose examples all have no space before a comma and one after
 - **Fixable:** yes
 
 Requires no space before a comma and one after, in an attribute block, as in `#[Foo, Bar]`, and in any other list, such
@@ -243,8 +243,9 @@ as an array, a compound namespace, `match` conditions, or `clone()`. It also cov
 
 Its codes ending in `InFunctionCall` check a comma inside a call's parentheses. They replace
 `Generic.Functions.FunctionCallArgumentSpacing`, which misses a comma on the line after a heredoc's closing marker, and
-one in an array or a `match` inside the call, as in `foo([1,2])`. Its codes for parameter, closure `use`, and `declare`
-lists aren't used, as other sniffs check those.
+one in an array or a `match` inside the call, as in `foo([1,2])`. Those ending in `InFunctionDeclaration` and
+`InClosureUse` check a comma inside a declaration's parentheses, including one in a parameter's default array. Its codes
+for a `declare` statement aren't used, as [`Jumbo.Files.DeclareStatement`](Files.md#jumbofilesdeclarestatement) checks that.
 
 **Good:**
 
@@ -264,10 +265,10 @@ echo max($a,$b);
 
 - `SpaceBefore`, `NoSpaceAfter`, and `TooMuchSpaceAfter`: the space around a comma in a list.
 - The same three ending in `InFunctionCall`: in a call's arguments.
+- The same three ending in `InFunctionDeclaration` and `InClosureUse`: in a parameter list or a closure's `use` list.
 - The same three ending in `InAttributeBlock`: in an attribute block.
 - `CommaAfterComment`: a comma after a comment, which the fix moves before it.
-- The codes ending in `InFunctionDeclaration`, `InClosureUse`, and `InDeclare`, and
-  `TooMuchSpaceAfterCommaBeforeTrailingComment`: not used.
+- The codes ending in `InDeclare`, and `TooMuchSpaceAfterCommaBeforeTrailingComment`: not used.
 
 ---
 

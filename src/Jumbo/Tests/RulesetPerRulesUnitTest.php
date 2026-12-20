@@ -97,6 +97,27 @@ class RulesetPerRulesUnitTest extends TestCase
     }
 
     /**
+     * Test that each comma in a parameter list is checked, including one in an attribute block or a default array, and
+     * that each is reported once.
+     */
+    public function testCommasInParameterListAreReportedOnce(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            function sum(#[Foo,Bar] array $numbers = [1,2 , 3],int $b = 1 , int $c = 2): void {}
+
+            $f = static function (int $a) use ($b,$c , $d): void {};
+
+            PHP;
+        $reports = $this->collectReports('Jumbo', ['file' => $source])['file'];
+        $commas = array_filter($reports, static fn(string $report): bool => str_contains($report, 'CommaSpacing'));
+
+        $this->assertCount(7, $commas, implode("\n", $reports));
+        $this->assertStringNotContainsString('ArgumentSpacing', implode("\n", $reports));
+    }
+
+    /**
      * Test that a blank line between two interfaces is allowed, as section 2.3 doesn't forbid one, and that two
      * interfaces on a line are still reported and split, in a list too long for one line. The parent's
      * InterfaceSameLine, which reports both, is excluded in the ruleset.

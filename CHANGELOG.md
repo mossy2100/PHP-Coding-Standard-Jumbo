@@ -948,6 +948,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **Every comma in a parameter list or a closure's `use` list is checked by `Universal.WhiteSpace.CommaSpacing`
+  (breaking),** including one in a default array or an attribute block, which wasn't checked. Its codes ending in
+  `InFunctionDeclaration` and `InClosureUse` replace `Squiz.Functions.FunctionDeclarationArgumentSpacing`'s codes for a
+  comma.
 - **The checks of a class's header and opening brace never delete or move a comment (breaking):**
   `Jumbo.Classes.ClassDeclaration` reports `HeaderKeywordSpacing`, `ContentAfterOpenBrace`, and `SpaceBeforeEnumColon`,
   and `Jumbo.Classes.AnonClassLayout` reports `HeaderKeywordSpacing`, in place of the codes they inherited.

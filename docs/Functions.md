@@ -105,18 +105,19 @@ function wave():string {}
 ## Squiz.Functions.FunctionDeclarationArgumentSpacing
 
 - **From:** PHP_CodeSniffer, Squiz standard
-- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters): "there MUST NOT be a space before each comma", "There MUST NOT be a
-  space after the opening parenthesis, and there MUST NOT be a space before the closing parenthesis"
+- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters): "There MUST NOT be a space after the opening
+  parenthesis, and there MUST NOT be a space before the closing parenthesis"
 - **Extra rule:** exactly one space each side of a default value's `=`, which section 4.5 has no rule for; a personal
   preference.
 - **Fixable:** yes
 
-Checks the spacing in a parameter list: none just inside the parentheses or before a comma, one between a parameter's
-type and its name, and one each side of a default value's `=`.
+Checks the spacing in a parameter list: none just inside the parentheses, one between a parameter's type and its name,
+and one each side of a default value's `=`.
 
 Its codes for the spacing after a visibility, a set-visibility, or `readonly` are excluded, as
-`Squiz.WhiteSpace.ScopeKeywordSpacing` checks it everywhere, and so are its codes for the spacing after `&` and `...`,
-which the operator sniffs check.
+`Jumbo.WhiteSpace.ScopeKeywordSpacing` checks it everywhere, and so are its codes for the spacing after `&` and `...`,
+which the operator sniffs check. Its codes for the spacing around a comma are excluded, as
+[`Universal.WhiteSpace.CommaSpacing`](WhiteSpace.md#universalwhitespacecommaspacing) also checks a comma in a parameter's default array.
 
 **Good:**
 
@@ -138,7 +139,6 @@ function wave(string $name='you'): void {}
 
 - `SpacingAfterOpen` and `SpacingBeforeClose`: a space just inside the parentheses.
 - `SpacingBetween`: a space in an empty parameter list.
-- `SpaceBeforeComma`: a space before a comma.
 - `SpacingAfterHint`: not one space between a parameter's type and its name.
 - `SpaceBeforeEquals` and `SpaceAfterEquals`: not one space each side of a default value's `=`.
 

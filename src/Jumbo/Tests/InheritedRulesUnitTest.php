@@ -248,7 +248,7 @@ class InheritedRulesUnitTest extends TestCase
         ],
         'a space before a comma in a parameter list' => [
             "<?php\n\nfunction a(\$b , \$c): void {}\n",
-            'Squiz.Functions.FunctionDeclarationArgumentSpacing.SpaceBeforeComma',
+            'Universal.WhiteSpace.CommaSpacing.SpaceBeforeInFunctionDeclaration',
             'error',
         ],
         'spaces inside a cast'

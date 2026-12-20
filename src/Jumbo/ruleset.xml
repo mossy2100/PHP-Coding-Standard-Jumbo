@@ -75,11 +75,22 @@
         <!-- Replaced by Jumbo.Classes.TraitUseLayout, as this takes a closure's use in a property hook for a trait's,
              and a comment before a conflict block's brace makes its fix loop (4.2) -->
         <exclude name="PSR12.Traits.UseDeclaration"/>
-        <!-- Covered by Squiz.WhiteSpace.ScopeKeywordSpacing, which reports the same space after a promoted parameter's
+        <!-- Covered by Jumbo.WhiteSpace.ScopeKeywordSpacing, which reports the same space after a promoted parameter's
              visibility, set-visibility or readonly (4.6) -->
         <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterVisibility"/>
         <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterSetVisibility"/>
         <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterReadonly"/>
+        <!-- Replaced by Universal.WhiteSpace.CommaSpacing's codes for a declaration, which also report a comma in a
+             parameter's default array or attribute block (4.5) -->
+        <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.SpaceBeforeComma"/>
+        <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.NoSpaceBeforeHint"/>
+        <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingBeforeHint"/>
+        <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.NoSpaceBeforeArg"/>
+        <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingBeforeArg"/>
+        <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.NoSpaceBeforePropertyModifier"/>
+        <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingBeforePropertyModifier"/>
+        <!-- Replaced by a Jumbo version that also reports a comment and a line break after a modifier (4.6) -->
+        <exclude name="Squiz.WhiteSpace.ScopeKeywordSpacing"/>
         <!-- Replaced by Jumbo.Operators.UnaryOperatorSpacing, which reports a space after every reference &, and
              Generic.WhiteSpace.SpreadOperatorSpacingAfter, which reports one after every spread ..., not only a
              parameter's (4.5) -->
@@ -428,12 +439,19 @@
 
     <!-- A comma with no space before it and one after in any other list, such as an array, compound namespace, match
          conditions, or clone(), as the examples show (3, 5.2, 11). The codes ending in InFunctionCall cover a comma
-         inside a call's parentheses (4.7). Parameter, closure use, and declare lists have their own codes, which other
-         sniffs already cover. -->
+         inside a call's parentheses (4.7), and those ending in InFunctionDeclaration and InClosureUse one inside a
+         declaration's (4.5, 7), including in a default value. A declare list has its own codes, which
+         Jumbo.Files.DeclareStatement covers. -->
     <rule ref="Universal.WhiteSpace.CommaSpacing.SpaceBefore"/>
     <rule ref="Universal.WhiteSpace.CommaSpacing.SpaceBeforeInFunctionCall"/>
     <rule ref="Universal.WhiteSpace.CommaSpacing.NoSpaceAfterInFunctionCall"/>
     <rule ref="Universal.WhiteSpace.CommaSpacing.TooMuchSpaceAfterInFunctionCall"/>
+    <rule ref="Universal.WhiteSpace.CommaSpacing.SpaceBeforeInFunctionDeclaration"/>
+    <rule ref="Universal.WhiteSpace.CommaSpacing.NoSpaceAfterInFunctionDeclaration"/>
+    <rule ref="Universal.WhiteSpace.CommaSpacing.TooMuchSpaceAfterInFunctionDeclaration"/>
+    <rule ref="Universal.WhiteSpace.CommaSpacing.SpaceBeforeInClosureUse"/>
+    <rule ref="Universal.WhiteSpace.CommaSpacing.NoSpaceAfterInClosureUse"/>
+    <rule ref="Universal.WhiteSpace.CommaSpacing.TooMuchSpaceAfterInClosureUse"/>
     <rule ref="Universal.WhiteSpace.CommaSpacing.NoSpaceAfter"/>
     <rule ref="Universal.WhiteSpace.CommaSpacing.TooMuchSpaceAfter"/>
     <rule ref="Universal.WhiteSpace.CommaSpacing.CommaAfterComment"/>
