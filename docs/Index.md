@@ -44,6 +44,8 @@ Jumbo is installed with the `mossy2100/phpcs-jumbo` package, and registered with
 </ruleset>
 ```
 
+Each `<file>` must exist, so list only the folders your project has.
+
 The line length is 120, and the indent 4 spaces. To change them, see [Changing the Line Length](../README.md#changing-the-line-length) and [Changing the Indent](../README.md#changing-the-indent).
 
 To turn off a sniff or one of its checks, change a sniff's settings, or report something as a warning instead of an

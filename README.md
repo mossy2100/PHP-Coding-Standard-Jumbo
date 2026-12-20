@@ -82,7 +82,7 @@ Create a `phpcs.xml` file in your project root:
 </ruleset>
 ```
 
-Then run:
+Each `<file>` must exist, so list only the folders your project has. Then run:
 
 ```bash
 vendor/bin/phpcs        # Check for issues
