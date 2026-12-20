@@ -410,7 +410,7 @@ if ($user !== null && $user->isActive() || $isAdmin) {
 
 - **From:** Jumbo, new. `PreIncrement` is Laravel Pint's `increment_style`, with the post form.
 - **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** partly: `PreIncrement` always, and the others where it's safe
+- **Fixable:** partly: `PreIncrement` unless a comment is before the variable, and the others where it's safe
 
 Requires an increment or decrement to be a statement of its own, after its variable, and in place of adding or
 subtracting 1. One form reads the same everywhere, and an increment hidden in an expression is easy to miss.
@@ -478,7 +478,7 @@ for ($i = 0; $i < 10; ++$i) {
 - **From:** Jumbo, a subclass of `SlevomatCodingStandard.Operators.RequireCombinedAssignmentOperator`, from
   [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
 - **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes, apart from an array element whose operand isn't a number
+- **Fixable:** yes, apart from an array element whose operand isn't a number, or with a comment before the operator
 
 Requires a combined assignment operator, such as `+=` or `.=`, in place of repeating the variable, as in
 `$total = $total + $tax`. An array element is treated with care, as it may be a string offset: one whose operand is a

@@ -63,6 +63,19 @@ class IncrementStyleUnitTest extends AbstractSniffTestCase
             // The first statement after a label.
             92 => 1,
             95 => 1,
+            // Not fixed: a parameter that can be null by its default, and a variable a short list writes to.
+            101 => 1,
+            103 => 1,
+            // Not fixed: a comment between an operator and its variable.
+            109 => 1,
+            110 => 1,
+            111 => 1,
+            // Not fixed: the body of a condition without braces.
+            119 => 1,
+            // Not fixed: a static property, and a 1 with a sign.
+            125 => 1,
+            126 => 1,
+            127 => 1,
         ];
     }
 

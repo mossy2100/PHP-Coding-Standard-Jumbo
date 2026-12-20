@@ -1339,6 +1339,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Operators.IncrementStyle`** doesn't fix `$n -= 1` for a parameter that's null by default, a variable that
+  `[$a, $b] = ...` writes to, an increment with a comment in it, or one in the body of an `if` or loop without braces.
+  Its messages name a static property in full, and read the sign of a `-1`.
+- **`Jumbo.Operators.RequireCombinedAssignmentOperator`** doesn't fix an assignment with a comment before its operator.
+- **`Jumbo.Formatting.ExpressionFormat`** leaves `$a = $a . 'b'` to become `$a .= 'b'`, not `$a = "{$a}b"`.
 - **`Jumbo.CodeAnalysis.ForeachUniqueAssignment`** is new, and replaces the PHPCSExtra sniff. It reports the same
   variable as a `foreach` loop's key and value, but doesn't fix it, as the fix hid a likely typo.
 - **`Jumbo.CodeAnalysis.NoEchoSprintf`** is new, and replaces the PHPCSExtra sniff. It leaves a `sprintf()` that the

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\Operators;
 
 use Jumbo\Helpers\FunctionCallHelper;
+use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
+use PHPCSUtils\Utils\Lists;
 use SlevomatCodingStandard\Helpers\IdentificatorHelper;
 
 /**
@@ -83,7 +85,8 @@ class IncrementStyleSniff implements Sniff
     ];
 
     /**
-     * The keywords a statement can't start with, as nothing can come after it, or it isn't an expression.
+     * The keywords a statement can't start with, as nothing can come after it, it isn't an expression, or it's the body
+     * of a control structure without braces.
      */
     private const array UNMOVABLE_STARTS = [
         T_RETURN => T_RETURN,
@@ -95,6 +98,13 @@ class IncrementStyleSniff implements Sniff
         T_GLOBAL => T_GLOBAL,
         T_STATIC => T_STATIC,
         T_UNSET => T_UNSET,
+        T_IF => T_IF,
+        T_ELSEIF => T_ELSEIF,
+        T_ELSE => T_ELSE,
+        T_FOR => T_FOR,
+        T_FOREACH => T_FOREACH,
+        T_WHILE => T_WHILE,
+        T_DO => T_DO,
     ];
 
     /**
@@ -207,6 +217,11 @@ class IncrementStyleSniff implements Sniff
         $variable = $phpcsFile->getTokensAsString($start, $end - $start + 1);
         $error = 'Write a standalone increment or decrement after its variable; expected %s but found %s';
         $data = ["{$variable}{$operator}", "{$operator}{$variable}"];
+        if ($phpcsFile->findNext(Tokens::COMMENT_TOKENS, $stackPtr + 1, $start) !== false) {
+            $phpcsFile->addError($error, $stackPtr, self::CODE_PRE_INCREMENT, $data);
+            return;
+        }
+
         if (!$phpcsFile->addFixableError($error, $stackPtr, self::CODE_PRE_INCREMENT, $data)) {
             return;
         }
@@ -257,7 +272,11 @@ class IncrementStyleSniff implements Sniff
 
         $kind = ($isPost ? 'Post' : 'Pre') . (($tokens[$stackPtr]['code'] === T_INC) ? '-increment' : '-decrement');
         $error = '%s operator should be used only as single instruction.';
-        $statement = ($variableStart === $variableEnd) ? self::findMovableStatement($phpcsFile, $variableStart) : null;
+        [$from, $to] = $isPost ? [$variableEnd + 1, $stackPtr - 1] : [$stackPtr + 1, $variableStart - 1];
+        $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $from, $to + 1) !== false;
+        $statement = $variableStart === $variableEnd && !$hasComment
+            ? self::findMovableStatement($phpcsFile, $variableStart)
+            : null;
         if ($statement === null) {
             $phpcsFile->addError($error, $stackPtr, self::CODE_NOT_STANDALONE, [$kind]);
             return true;
@@ -271,7 +290,6 @@ class IncrementStyleSniff implements Sniff
         $increment = "{$tokens[$variableStart]['content']}{$tokens[$stackPtr]['content']};";
         $phpcsFile->fixer->beginChangeset();
         $phpcsFile->fixer->replaceToken($stackPtr, '');
-        [$from, $to] = $isPost ? [$variableEnd + 1, $stackPtr - 1] : [$stackPtr + 1, $variableStart - 1];
         for ($i = $from; $i <= $to; $i++) {
             $phpcsFile->fixer->replaceToken($i, '');
         }
@@ -474,6 +492,17 @@ class IncrementStyleSniff implements Sniff
             return;
         }
 
+        // A variable's whole name may start before it, as in `self::$count`. In `$$name`, it's the name of another.
+        $start = IdentificatorHelper::findStartPointer($phpcsFile, $variable) ?? $variable;
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $start - 1, null, true);
+        $isPlain = $start === $variable;
+        if (
+            ($previous !== false && $tokens[$previous]['code'] === T_DOLLAR)
+            || (!$isPlain && $tokens[$stackPtr]['code'] === T_EQUAL)
+        ) {
+            return;
+        }
+
         $closers = [T_SEMICOLON, T_CLOSE_PARENTHESIS, T_CLOSE_SQUARE_BRACKET, T_CLOSE_CURLY_BRACKET];
         $end = $phpcsFile->findNext($closers, $stackPtr);
         $operator = ($end === false) ? null : self::readStep($phpcsFile, $stackPtr, $variable, $end);
@@ -481,15 +510,15 @@ class IncrementStyleSniff implements Sniff
             return;
         }
 
-        $name = $tokens[$variable]['content'];
+        $name = $phpcsFile->getTokensAsString($start, $variable - $start + 1);
         $last = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $end - 1, null, true);
-        $isStandalone = FunctionCallHelper::isStatement($phpcsFile, $variable, $last)
-            || self::isForStep($phpcsFile, $variable, $last);
+        $isStandalone
+            = FunctionCallHelper::isStatement($phpcsFile, $start, $last) || self::isForStep($phpcsFile, $start, $last);
         $expected = $isStandalone ? "{$name}{$operator}{$operator}" : "{$operator}{$operator}{$name}";
         $kind = ($operator === '+') ? 'Increment' : 'Decrement';
         $error = '%s operators should be used where possible; found "%s" but expected "%s"';
-        $data = [$kind, $phpcsFile->getTokensAsString($variable, $last - $variable + 1), $expected];
-        $isSimple = self::isSimpleStep($phpcsFile, $stackPtr, $variable, $last);
+        $data = [$kind, $phpcsFile->getTokensAsString($start, $last - $start + 1), $expected];
+        $isSimple = $isPlain && self::isSimpleStep($phpcsFile, $stackPtr, $variable, $last);
         if (!$isStandalone || !$isSimple || !self::isCertainlyNumber($phpcsFile, $variable, $operator === '-')) {
             $phpcsFile->addError($error, $stackPtr, self::CODE_INCREMENT_ASSIGNMENT, $data);
             return;
@@ -544,14 +573,23 @@ class IncrementStyleSniff implements Sniff
             return null;
         }
 
+        $operatorPtr = $stackPtr;
         if ($isEqual && isset($variables[0])) {
-            $sign = $phpcsFile->findNext([T_PLUS, T_MINUS], $variables[0] + 1, $end);
+            $sign = $phpcsFile->findNext([T_PLUS, T_MINUS], $variables[0] + 1, $numbers[0]);
+            $isNegated = $phpcsFile->findNext(T_MINUS, $stackPtr + 1, $variables[0]) !== false;
+            if ($sign === false || $isNegated) {
+                return null;
+            }
 
-            return ($sign === false) ? null : $tokens[$sign]['content'];
+            $operatorPtr = $sign;
         }
 
-        $operator = $tokens[$stackPtr]['content'][0];
-        $isNegative = $phpcsFile->findPrevious(T_MINUS, $numbers[0] - 1, $stackPtr) !== false;
+        // Each minus sign on the 1 turns the step round, as in `$i - -1`.
+        $operator = $tokens[$operatorPtr]['content'][0];
+        $isNegative = false;
+        for ($i = $operatorPtr + 1; $i < $numbers[0]; $i++) {
+            $isNegative = $tokens[$i]['code'] === T_MINUS ? !$isNegative : $isNegative;
+        }
 
         return $isNegative ? (($operator === '+') ? '-' : '+') : $operator;
     }
@@ -612,6 +650,7 @@ class IncrementStyleSniff implements Sniff
             if (
                 !in_array(strtolower($parameter['type_hint']), ['int', 'float'], true) || $parameter['nullable_type']
                 || $parameter['pass_by_reference'] || $parameter['variable_length']
+                || strtolower(ltrim($parameter['default'] ?? '', '\\')) === 'null'
             ) {
                 return false;
             }
@@ -688,6 +727,15 @@ class IncrementStyleSniff implements Sniff
         if (
             ($previous !== false && isset(self::WRITING_BEFORE[$tokens[$previous]['code']]))
             || ($next !== false && isset(self::NOT_NUMERIC_AFTER[$tokens[$next]['code']]))
+        ) {
+            return false;
+        }
+
+        // An element of a short list is written to.
+        $container = TokenHelper::findContainer($phpcsFile, $stackPtr);
+        if (
+            $container !== null && $tokens[$container]['code'] === T_OPEN_SHORT_ARRAY
+            && Lists::isShortList($phpcsFile, $container)
         ) {
             return false;
         }

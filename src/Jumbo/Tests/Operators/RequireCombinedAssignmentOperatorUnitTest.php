@@ -25,6 +25,9 @@ class RequireCombinedAssignmentOperatorUnitTest extends AbstractSniffTestCase
             5 => 1,
             6 => 1,
             7 => 1,
+            // A comment before the operator, which isn't fixed, and one after it, which is.
+            20 => 1,
+            22 => 1,
         ];
     }
 

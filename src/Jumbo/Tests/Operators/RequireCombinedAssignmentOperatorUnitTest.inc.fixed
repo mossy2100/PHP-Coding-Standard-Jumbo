@@ -15,3 +15,8 @@ $a = $a + $b || $c;
 $a = $a + $b ? 1 : 0;
 $a = $a + $b ?: 1;
 $a = $a + $b === 3;
+
+// A comment the fix would delete: reported, not fixed.
+$total = $total // Before tax.
+    + $tax;
+$total += /* The tax. */ $tax;

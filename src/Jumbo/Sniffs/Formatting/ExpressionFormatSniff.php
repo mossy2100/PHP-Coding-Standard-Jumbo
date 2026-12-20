@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Formatting;
 
+use Jumbo\Helpers\CombinedAssignmentHelper;
 use Jumbo\Helpers\ExpressionHelper;
 use Jumbo\Helpers\ExpressionNode;
 use Jumbo\Helpers\ExpressionParser;
@@ -233,6 +234,15 @@ class ExpressionFormatSniff implements Sniff
         $start = $root->start;
         $end = $root->end;
         $tokens = $phpcsFile->getTokens();
+
+        // `$a = $a . 'b'` becomes `$a .= 'b'` first, not `$a = "{$a}b"`.
+        if (
+            $this->reflowStringExpressions && $before >= 0 && $tokens[$before]['code'] === T_EQUAL
+            && CombinedAssignmentHelper::isAppending($phpcsFile, $before)
+        ) {
+            return;
+        }
+
         $column = $tokens[$start]['column'] - 1;
         $lineIndent = LayoutHelper::lineIndent($phpcsFile, $start);
         $conditionOpener = self::findConditionOpener($phpcsFile, $start);

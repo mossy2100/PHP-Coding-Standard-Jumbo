@@ -94,3 +94,39 @@ switch ($n) {
     default:
         --$n;
 }
+
+// Not fixed: a parameter that can be null by its default, and a variable a short list writes to.
+function e(int $n = null, int $m = 0): void
+{
+    $n -= 1;
+    [$year, $m] = explode('-', $n);
+    $m += 1;
+}
+
+// Not fixed: a comment between an operator and its variable.
+function f(int $i): void
+{
+    ++/* The header. */$i;
+    $total = 2 * ++/* The header. */$i;
+    $total = $i/* The header. */++ * 2;
+}
+
+// Not fixed: the body of a loop and a condition without braces.
+function g(array $values, bool $keep): void
+{
+    $i = 0;
+    foreach ($values as $value)
+        if ($keep) $items[$i++] = $value;
+}
+
+// Not fixed: a static property, and a 1 with a sign. Not a step: another variable, a negated one, and 1 minus one.
+function h(int $count, int $name): void
+{
+    self::$count += 1;
+    $count = $count - -1;
+    $count += -1;
+    self::$count = $count + 1;
+    $$name += 1;
+    $count = -$count + 1;
+    $count = 1 - $count;
+}

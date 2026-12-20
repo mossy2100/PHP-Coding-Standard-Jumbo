@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Operators;
 
+use Jumbo\Helpers\CombinedAssignmentHelper;
 use Jumbo\Helpers\OperatorHelper;
 use Jumbo\Helpers\TokenHelper;
+use Jumbo\Helpers\UnfixableMessageHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
 use SlevomatCodingStandard\Helpers\IdentificatorHelper;
@@ -21,6 +23,9 @@ use SlevomatCodingStandard\Sniffs\Operators\RequireCombinedAssignmentOperatorSni
  * brackets. A `.` after a `.` is left to the parent, as `$a . ($b . $c)` gives the same string.
  *
  * `and`, `or`, and `xor` bind more loosely than the assignment, so they're left to the parent too.
+ *
+ * The parent's fix deletes a comment between the repeated variable and the operator, so that one is reported without a
+ * fix.
  */
 class RequireCombinedAssignmentOperatorSniff extends SlevomatSniff
 {
@@ -32,9 +37,26 @@ class RequireCombinedAssignmentOperatorSniff extends SlevomatSniff
      */
     public function process(File $phpcsFile, int $equalPointer): void
     {
-        if (!self::hasLooseOperator($phpcsFile, $equalPointer)) {
-            parent::process($phpcsFile, $equalPointer);
+        if (self::hasLooseOperator($phpcsFile, $equalPointer)) {
+            return;
         }
+
+        // The fix replaces everything from the `=` to the operator.
+        $operator = CombinedAssignmentHelper::findOperator($phpcsFile, $equalPointer);
+        if (
+            $operator === null || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $equalPointer + 1, $operator) === false
+        ) {
+            parent::process($phpcsFile, $equalPointer);
+
+            return;
+        }
+
+        UnfixableMessageHelper::processWithoutFixing(
+            $phpcsFile,
+            fn(File $file) => parent::process($file, $equalPointer),
+            [$phpcsFile->getTokens()[$equalPointer]['line']],
+            self::CODE_REQUIRED_COMBINED_ASSIGNMENT_OPERATOR,
+        );
     }
 
     /**
