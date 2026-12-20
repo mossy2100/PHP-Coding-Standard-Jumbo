@@ -94,6 +94,22 @@ class RulesetReportedOnceUnitTest extends TestCase
                 PHP,
             ['15 Jumbo.Classes.MemberVisibility.EnumProtected'],
         ],
+        "a statement after a class's closing brace" => [
+            <<<'PHP'
+                /**
+                 * A box.
+                 */
+                class Box
+                {
+                    /**
+                     * The size.
+                     */
+                    private int $size = 1;
+                } $box = new Box();
+
+                PHP,
+            ['14 Jumbo.Formatting.AfterClosingBrace.StatementAfter'],
+        ],
         'adding 1 to a variable' => [
             "\$i = \$i + 1;\n",
             ['5 Jumbo.Operators.RequireCombinedAssignmentOperator.RequiredCombinedAssignmentOperator'],

@@ -1360,6 +1360,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- Code after a class's closing brace is no longer reported twice, as `Jumbo.Classes.ClassDeclaration.CloseBraceSameLine`
+  is excluded.
 - `Jumbo.Files.DeclareStatement` reports a block declare's body with no braces as `BodyNotInBraces`, not as a space
   before a semicolon.
 - `Jumbo.Files.SideEffects` replaces `PSR1.Files.SideEffects`, and also warns about a file with a `const` and a side

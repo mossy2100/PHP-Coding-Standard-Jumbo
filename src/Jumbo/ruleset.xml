@@ -237,6 +237,8 @@
         <!-- Covered by Universal.WhiteSpace.CommaSpacing, which reports the same gaps (4.1) -->
         <exclude name="Jumbo.Classes.ClassDeclaration.SpaceBeforeComma"/>
         <exclude name="Jumbo.Classes.ClassDeclaration.NoSpaceBeforeName"/>
+        <!-- Covered by Jumbo.Formatting.AfterClosingBrace, which reports what follows every closing brace (4) -->
+        <exclude name="Jumbo.Classes.ClassDeclaration.CloseBraceSameLine"/>
     </rule>
     <!-- Extra rule: no blank line before a parameter list's or a closure use list's closing parenthesis, as
          BlankLineBeforeCloseBracket, so no multi-line list starts or ends with one. PER only forbids one at the start

@@ -42,7 +42,11 @@ class RulesetExcludedCodesUnitTest extends TestCase
         ],
         'code after a class\'s closing brace' => [
             "<?php\n\nclass Foo\n{\n    public int \$a = 1;\n} run();\n",
-            ['PSR12.Classes.ClosingBrace.StatementAfter' => 'Jumbo.Formatting.AfterClosingBrace.StatementAfter'],
+            [
+                'PSR12.Classes.ClosingBrace.StatementAfter' => 'Jumbo.Formatting.AfterClosingBrace.StatementAfter',
+                'Jumbo.Classes.ClassDeclaration.CloseBraceSameLine'
+                    => 'Jumbo.Formatting.AfterClosingBrace.StatementAfter',
+            ],
         ],
         'a condition with operators at both ends of its lines' => [
             "<?php\n\nif (\n    \$a &&\n    \$b\n    || \$c\n) {\n    run();\n}\n",

@@ -632,7 +632,7 @@ final class Missing
   with it.
 - `ContentAfterOpenBrace`: code or a comment after the `{` on its line.
 - `BlankLineAfterOpenBrace`: a blank line after the `{`.
-- `CloseBraceAfterBody` and `CloseBraceSameLine`: the `}` not on its own line, straight after the body.
+- `CloseBraceAfterBody`: the `}` not on the line after the body.
 
 **Settings:**
 
