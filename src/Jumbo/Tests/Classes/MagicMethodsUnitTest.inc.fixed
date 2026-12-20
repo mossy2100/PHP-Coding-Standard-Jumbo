@@ -39,3 +39,17 @@ class Ten
         echo 1;
     }
 }
+
+// The same, beside its replacement.
+class Eleven
+{
+    public function __sleep(): array
+    {
+        return [];
+    }
+
+    public function __serialize(): array
+    {
+        return [];
+    }
+}

@@ -101,11 +101,15 @@ class MagicMethodsSniff implements Sniff
      */
     private static function checkSerialization(File $phpcsFile, array $methods): void
     {
+        $names = array_map(strtolower(...), array_keys($methods));
         foreach ($methods as $name => $functionPtr) {
             $replacement = self::SUPERSEDED[strtolower($name)] ?? null;
             if ($replacement !== null) {
-                $warning = '%s() is superseded by %s(), which works with the data itself, not property names; implement'
-                    . ' that instead';
+                $hasReplacement = in_array($replacement, $names, true);
+                $warning = $hasReplacement
+                    ? '%s() is never called, as the class has %s(); remove it unless the code supports PHP before 7.4'
+                    : '%s() is superseded by %s(), which works with the data itself, not property names; implement that'
+                        . ' instead';
                 $phpcsFile->addWarning($warning, $functionPtr, self::CODE_SLEEP_WAKEUP, [$name, $replacement]);
             }
         }

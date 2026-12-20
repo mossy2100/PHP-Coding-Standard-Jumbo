@@ -949,9 +949,10 @@ Checks what a class's magic methods imply:
 
 - **A class with `__toString()`** says it implements `Stringable`, which PHP adds anyway. Only a class that neither
   extends a class nor implements an interface is reported, as `Stringable` may already be inherited.
-- **`__sleep()` and `__wakeup()`** get a warning, as `__serialize()` and `__unserialize()` supersede them. PHP 8.5
-  [soft-deprecates them](https://wiki.php.net/rfc/soft-deprecate-sleep-wakeup), so its manual advises against them, but PHP gives no notice. It isn't fixed, as `__sleep()`
-  returns property names, where `__serialize()` returns the data.
+- **`__sleep()` and `__wakeup()`** get a warning, as `__serialize()` and `__unserialize()` supersede them. In a class
+  that has the newer one too, the message says that PHP never calls the old one. PHP 8.5 [soft-deprecates them](https://wiki.php.net/rfc/soft-deprecate-sleep-wakeup), so its
+  manual advises against them, but PHP gives no notice. It isn't fixed, as `__sleep()` returns property names, where
+  `__serialize()` returns the data.
 
 These are php-cs-fixer's `stringable_for_to_string` and `modern_serialization_methods`.
 

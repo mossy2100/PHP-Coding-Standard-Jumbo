@@ -29,7 +29,7 @@ class MagicMethodsUnitTest extends AbstractSniffTestCase
      */
     protected function getWarningList(): array
     {
-        // __sleep() and __wakeup().
-        return [32 => 1, 37 => 1];
+        // __sleep() and __wakeup(), then __sleep() beside __serialize().
+        return [32 => 1, 37 => 1, 46 => 1];
     }
 }

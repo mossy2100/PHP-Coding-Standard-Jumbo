@@ -1366,6 +1366,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- `Jumbo.Classes.MagicMethods` says that PHP never calls `__sleep()` or `__wakeup()` in a class that also has the method
+  that supersedes it, in place of asking for that method.
 - `Jumbo.Files.LineLength`'s `MaxExceeded` message calls the limit a soft one, not a maximum.
 - `Jumbo.Files.DeclareStatement` and `Jumbo.Files.ClosingTag` no longer take a file that starts with a byte order mark
   for one with markup.
