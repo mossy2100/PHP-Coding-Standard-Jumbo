@@ -76,6 +76,24 @@ class RulesetReportedOnceUnitTest extends TestCase
                 '5 Jumbo.WhiteSpace.DuplicateSpaces.DuplicateSpaces',
             ],
         ],
+        'a protected constant in an enum' => [
+            <<<'PHP'
+                /**
+                 * The suits.
+                 */
+                enum Suit
+                {
+                    case Hearts;
+
+                    /**
+                     * The most cards to deal.
+                     */
+                    protected const int LIMIT = 1;
+                }
+
+                PHP,
+            ['15 Jumbo.Classes.MemberVisibility.EnumProtected'],
+        ],
     ];
 
     #region Reported once tests.

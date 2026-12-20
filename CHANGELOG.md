@@ -881,10 +881,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   and in the order of the parameters (`ParamOrder`), then `@return` (`ReturnNotAfterParams`), then `@throws`
   (`ThrowsNotAfterReturn`). None is fixed.
 - **Member modifiers (breaking).** The new `Jumbo.Classes.MemberModifiers` reports `protected` where nothing else can
-  see the member, in a final class that extends no class and uses no trait, or an enum that uses no trait
-  (`ProtectedToPrivate`), and a private method that doesn't use `$this` (`StaticPrivateMethod`), and fixes them to
-  `private`, and to `static` with its calls changed to `self::`. It warns about `final` in a final class
-  (`UnnecessaryFinal`), and removes it, replacing `Generic.CodeAnalysis.UnnecessaryFinalModifier`, which has no fix.
+  see the member, in a final class that extends no class and uses no trait (`ProtectedToPrivate`), and a private method
+  that doesn't use `$this` (`StaticPrivateMethod`), and fixes them to `private`, and to `static` with its calls changed
+  to `self::`. It warns about `final` in a final class (`UnnecessaryFinal`), and removes it, replacing
+  `Generic.CodeAnalysis.UnnecessaryFinalModifier`, which has no fix.
 - **Magic methods (breaking).** The new `Jumbo.Classes.MagicMethods` reports a class with `__toString()` and no other
   parent or interface that doesn't say `implements \Stringable` (`MissingStringable`), and fixes it, and warns about
   `__sleep()` and `__wakeup()` (`SleepWakeup`).
