@@ -1339,6 +1339,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Commenting.Region`** no longer adds blank lines around a marker in an array or a call, or before a trait's
+  `use`, which stopped `phpcbf` from fixing the file. The last is now reported as `Placement`. A `//` comment with no
+  match, such as `// region names are in the settings.`, is an ordinary comment.
 - **Code examples in a docblock:** `Jumbo.Commenting.Todo` doesn't read one indented by four or more spaces, and
   `Jumbo.Commenting.PhpDocTagOrder` no longer reports the text after a blank line in a fenced one, under a tag, as
   `StrayText`.
