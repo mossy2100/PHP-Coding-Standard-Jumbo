@@ -4,123 +4,11 @@ The sniffs for types, in code and in doc comments: the layout of union, intersec
 wherever PHP allows one, with a doc type only where it says more than the native one. PER Coding Style has no rule for
 where a type is required, so those checks are extra rules.
 
-The spelling and case of a type's name are [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes)'s, and the
-space around a return type's `:` is
-[`PSR12.Functions.ReturnTypeDeclaration`](Functions.md#psr12functionsreturntypedeclaration)'s. Strict types in every
-file are required by `Jumbo.Files.DeclareStatement`'s [`requireStrictTypes`](Files.md#strict_types) setting.
+The spelling and case of a type's name are [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes)'s, and the space around a return
+type's `:` is [`PSR12.Functions.ReturnTypeDeclaration`](Functions.md#psr12functionsreturntypedeclaration)'s. Strict types in every file are required by
+`Jumbo.Files.DeclareStatement`'s [`requireStrictTypes`](Files.md#strict_types) setting.
 
 Back to [Jumbo](Index.md).
-
----
-
-## SlevomatCodingStandard.TypeHints.DNFTypeHintFormat
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [2.5 Keywords and Types](https://www.php-fig.org/per/coding-style/#25-keywords-and-types), whose DNF examples have no space inside the parentheses
-- **Fixable:** yes
-
-Disallows a space inside the parentheses of a DNF type, as in `( A&B )|null`. Only the `withSpacesInsideParentheses`
-property is set. The sniff's other properties are left unset, which turns their checks off, as
-[`Jumbo.TypeHints.CompoundType`](#jumbotypehintscompoundtype) makes them better:
-
-- **The space around `|` and `&`:** the Slevomat sniff counts a line break as a space, so it rejects every split type,
-  including PER's own examples.
-- **Where `null` goes, and `?T`:** the Slevomat sniff skips a type with an intersection, a typed constant, and a `set`
-  hook's parameter, and its `?T` fix turns a `static|null` return type into `?`, a parse error.
-
-**Good:**
-
-```php
-function find((A&B)|null $item): void {}
-```
-
-**Bad:**
-
-```php
-function find(( A&B )|null $item): void {}
-```
-
-**Codes:**
-
-- `DisallowedWhitespaceInsideParentheses`: a space inside a DNF type's parentheses.
-- The rest, such as `RequiredShortNullable` and `NullTypeHintNotOnLastPosition`, are off, as their properties aren't
-  set.
-
-**Settings:**
-
-| Property                      | Default               | Description                                                   |
-| ----------------------------- | --------------------- | ------------------------------------------------------------- |
-| `withSpacesInsideParentheses` | unset (`no` in Jumbo) | `yes` or `no` to require or disallow a space; unset is off    |
-| `withSpacesAroundOperators`   | unset                 | `yes` or `no` to require or disallow a space around `\|`, `&` |
-| `shortNullable`               | unset                 | `yes` or `no` to require or disallow `?T`                     |
-| `nullPosition`                | unset                 | `first` or `last`                                             |
-| `enableForDocComments`        | `false`               | Check doc comments too                                        |
-
----
-
-## SlevomatCodingStandard.TypeHints.DisallowArrayTypeHintSyntax
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Requires the generic syntax for an array type in a doc comment, as in `array<int>`, not `int[]`. The fix writes
-`array<T>`. Narrow it to `list<T>` by hand where the keys are sequential.
-
-**Good:**
-
-```php
-function ids(): int
-{
-    /** @var array<int> $ids */
-    $ids = [];
-
-    return count($ids);
-}
-```
-
-**Bad:**
-
-```php
-function ids(): int
-{
-    /** @var int[] $ids */
-    $ids = [];
-
-    return count($ids);
-}
-```
-
-**Codes:**
-
-- `DisallowedArrayTypeHintSyntax`: `T[]` in a doc comment.
-
----
-
-## SlevomatCodingStandard.TypeHints.NullableTypeForNullDefaultValue
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** PHP 8.4 deprecates an implicit nullable type. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** yes
-
-Requires a nullable type on a parameter with a `null` default. PHP 8.4 deprecates the implicit nullable type that
-`int $a = null` gives.
-
-**Good:**
-
-```php
-function find(?int $id = null): void {}
-```
-
-**Bad:**
-
-```php
-function find(int $id = null): void {}
-```
-
-**Codes:**
-
-- `NullabilityTypeMissing`: a parameter with a `null` default and a type that isn't nullable.
 
 ---
 
@@ -185,17 +73,18 @@ final class Limits
   `true`); a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes, unless a comment is in the way, or a doc type is split and too long to join
 
-Checks a union, intersection, or DNF type, in code and in doc comments: no space around its `|` and `&`, one type per
-line when it's split, and `null` last, with `?T` for a union of one type with `null`. Optionally, it sorts the types,
-joins a split type that fits on one line, and reports a repeated or redundant type, which Jumbo turns on.
+Checks a union, intersection, or DNF type, in code and in doc comments: no space around its `|` and `&`, or just inside
+its parentheses, one type per line when it's split, and `null` last, with `?T` for a union of one type with `null`.
+Optionally, it sorts the types, joins a split type that fits on one line, and reports a repeated or redundant type, which
+Jumbo turns on.
 
 Besides parameters, return types, properties, and typed constants, it checks:
 
 - **The `|` between a multi-catch's types,** as in `catch (A|B $e)`, which is read as a union type's, so the types may
   be split before a `|` too. `PhpCollective.WhiteSpace.CatchTypeSeparatorSpacing` reports that split, and can't fix a
   `|` at the end of a line, so it isn't used.
-- **A `set` hook's parameter type,** as in `set(int|string $value)`, and the space inside a DNF type's parentheses
-  there. PHP_CodeSniffer reads that type as an expression, so the Slevomat sniff doesn't see it.
+- **A `set` hook's parameter type,** as in `set(int|string $value)`. PHP_CodeSniffer reads that type as an expression,
+  so an inherited sniff doesn't see it.
 - **A doc comment's types,** in `@param`, `@return`, `@var`, or any other tag, including inside generics, as in
   `array<string, int|null>`. See [Compound Types in Doc Comments](JudgementCalls.md#compound-types-in-doc-comments). The
   lines of a split doc type are checked too, apart from their indent, which PER doesn't set there. Nothing in one is
@@ -205,9 +94,10 @@ Besides parameters, return types, properties, and typed constants, it checks:
 
 A space before or after a symbol, on its line, is reported. A type may be split before a symbol, so a line break there
 is allowed. A symbol at the end of a line is reported, and moved to the start of the next, unless a comment follows it.
+So is a space just inside a DNF type's parentheses, as in `( A&B )|null`.
 
-It replaces the `DisallowedWhitespaceAroundOperator` check of [`SlevomatCodingStandard.TypeHints.DNFTypeHintFormat`](#slevomatcodingstandardtypehintsdnftypehintformat),
-which counts the line break as a space.
+It replaces `SlevomatCodingStandard.TypeHints.DNFTypeHintFormat`, which counts the line break as a space, and doesn't
+check a typed constant.
 
 ### The Lines
 
@@ -226,8 +116,7 @@ Section 2.5 doesn't set the indent. See [The Indent of a Split Type](JudgementCa
 
 `null` must be the last type in a union, and a union of one type with `null` should be written `?T`, apart from a doc
 type such as `mixed|null`, as PHP has no `?mixed`. That's a warning by default, as PER says SHOULD, and an error in
-Jumbo. Both are checked wherever a type can appear, doc comments included. This replaces the
-`NullTypeHintNotOnLastPosition` and `RequiredShortNullable` checks of the DNF sniff, which gets some cases wrong:
+Jumbo. Both are checked wherever a type can appear, doc comments included. The Slevomat sniff gets some cases wrong:
 
 - It skips the `null` position in a type with an intersection, such as `null|(A&B)`.
 - For `null|int`, it only reports the missing `?T`, not the position. `?T` is a SHOULD, so with that code set to a
@@ -346,7 +235,7 @@ class Limits
 - `MultipleTypesOnLine`: more than one type, or union segment, on a line of a split type.
 - `SplitIntersection`: a `&` inside a DNF type's parentheses that starts a line.
 - `Indent`: a line of a split type not indented as above.
-- `SpaceInsideParentheses`: a space inside the parentheses of a DNF type in a `set` hook's parameter.
+- `SpaceInsideParentheses`: a space just inside the parentheses of a DNF type.
 - `NullPosition`: `null` not where `nullPosition` puts it.
 - `ShortNullable`: a union of one simple type with `null`, which should be `?T`. A warning by default, an error in
   Jumbo.
@@ -368,6 +257,77 @@ class Limits
 | `indent`              | `4`                       | The number of spaces in one indent level                  |
 
 Any other `nullPosition` stops the run with an error.
+
+---
+
+## Jumbo.TypeHints.DisallowArrayTypeHintSyntax
+
+- **From:** Jumbo, in place of `SlevomatCodingStandard.TypeHints.DisallowArrayTypeHintSyntax`
+- **Extra rule:** `array<int>` is the form PHPStan and Psalm read, and it extends to a key type, as in
+  `array<string, int>`, where `int[]` can't. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** yes
+
+Requires the generic syntax for an array type in a doc comment, as in `array<int>`, not `int[]`. The fix writes
+`array<T>`. Narrow it to `list<T>` by hand where the keys are sequential.
+
+The Slevomat sniff's fix took the generic's name from the native type, even for a `T[]` inside another type, so
+`callable(string[]): bool` became `callable(callable<string>): bool`.
+
+**Good:**
+
+```php
+function ids(): int
+{
+    /** @var array<int> $ids */
+    $ids = [];
+
+    return count($ids);
+}
+```
+
+**Bad:**
+
+```php
+function ids(): int
+{
+    /** @var int[] $ids */
+    $ids = [];
+
+    return count($ids);
+}
+```
+
+**Codes:**
+
+- `DisallowedArrayTypeHintSyntax`: `T[]` in a doc comment.
+
+---
+
+## Jumbo.TypeHints.NullableTypeForNullDefaultValue
+
+- **From:** Jumbo, in place of `SlevomatCodingStandard.TypeHints.NullableTypeForNullDefaultValue`
+- **Extra rule:** PHP 8.4 deprecates an implicit nullable type. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** yes
+
+Requires a nullable type on a parameter with a `null` default. PHP 8.4 deprecates the implicit nullable type that
+`int $a = null` gives. The fix writes `?int`, `int|string|null`, or `(A&B)|null`. The Slevomat sniff wrote `?A&B` for an
+intersection, which PHP can't parse.
+
+**Good:**
+
+```php
+function find(?int $id = null): void {}
+```
+
+**Bad:**
+
+```php
+function find(int $id = null): void {}
+```
+
+**Codes:**
+
+- `NullabilityTypeMissing`: a parameter with a `null` default and a type that isn't nullable.
 
 ---
 

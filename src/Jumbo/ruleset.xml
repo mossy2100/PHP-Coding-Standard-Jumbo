@@ -340,19 +340,8 @@
          boolean, integer, double, or binary, and PHP's types in lower case (2.5, 9) -->
     <rule ref="Jumbo.PHP.CanonicalTypes"/>
 
-    <!-- No spaces inside the parentheses of a DNF type (2.5). The sniff's other properties are left unset, which turns
-         their checks off. Jumbo.TypeHints.CompoundType checks the space around | and &, as it allows a type
-         split before one. It also checks where null goes, and ?T, as it covers a type with an intersection, a typed
-         constant and a set hook's parameter, and this sniff's ?T fix turns a static|null return type into ?, a parse
-         error. -->
-    <rule ref="SlevomatCodingStandard.TypeHints.DNFTypeHintFormat">
-        <properties>
-            <property name="withSpacesInsideParentheses" value="no"/>
-        </properties>
-    </rule>
-
-    <!-- No space around | or & in a compound type, but a split before one allowed, including the | between a
-         multi-catch's types. A compound type split across lines has one type, or one union segment, per line, each
+    <!-- No space around | or & in a compound type, or inside a DNF type's parentheses, but a split before a symbol
+         allowed, including the | between a multi-catch's types. A compound type split across lines has one type, or one union segment, per line, each
          level with the type's first line, or indented once past it when other code comes before the type on that line
          (2.5). null last in a union, and ?T for a union of one type with null, everywhere a type can appear (2.5).
          Extra rules: ?T is an error, where PER says SHOULD; the types in each union and intersection are sorted; no
@@ -385,7 +374,7 @@
          as the parent reads the variables in the hook as parameters. A @param, @return or @var that only repeats the
          native type, with no description, is removed -->
     <rule ref="Jumbo.TypeHints.ParameterTypeHint"/>
-    <rule ref="SlevomatCodingStandard.TypeHints.NullableTypeForNullDefaultValue"/>
+    <rule ref="Jumbo.TypeHints.NullableTypeForNullDefaultValue"/>
     <!-- The Jumbo version of PropertyTypeHint, which doesn't add a type to a property that may override another or be
          overridden, or to one that's null until it's set, unless its @var allows null -->
     <rule ref="Jumbo.TypeHints.PropertyTypeHint"/>
@@ -397,7 +386,7 @@
     <rule ref="Jumbo.TypeHints.ClassConstantTypeHint"/>
 
     <!-- Docblock types: array<int>, not int[] -->
-    <rule ref="SlevomatCodingStandard.TypeHints.DisallowArrayTypeHintSyntax"/>
+    <rule ref="Jumbo.TypeHints.DisallowArrayTypeHintSyntax"/>
 
     <!-- ====== COMMAS (2.6) ====== -->
 

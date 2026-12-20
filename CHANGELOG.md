@@ -1339,6 +1339,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.TypeHints.CompoundType`** reports a space just inside a DNF type's parentheses wherever a type can appear,
+  doc types included. It replaces `SlevomatCodingStandard.TypeHints.DNFTypeHintFormat`, which stopped the run on a
+  heredoc default.
+- **`Jumbo.TypeHints.DisallowArrayTypeHintSyntax`** is new, and replaces the Slevomat sniff. It always writes
+  `array<T>`, also for a `T[]` inside another type.
+- **`Jumbo.TypeHints.NullableTypeForNullDefaultValue`** is new, and replaces the Slevomat sniff. It writes `(A&B)|null`
+  for an intersection, not `?A&B`.
 - **`Jumbo.TypeHints.ParameterTypeHint`**, **`PropertyTypeHint`**, and **`ReturnTypeHint`** report a missing native type
   without a fix where the doc type isn't one that PHP accepts, such as `value-of<Status>`, `object|Order`, or
   `true|false`.

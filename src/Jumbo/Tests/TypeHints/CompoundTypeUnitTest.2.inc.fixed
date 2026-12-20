@@ -97,3 +97,20 @@ function commentAfter(
     int|/* The ID. */
     string $other,
 ): void {}
+
+// A space inside a DNF type's parentheses, wherever a type can appear.
+class Parentheses
+{
+    public const (A&B)|null LIMIT = null;
+    public (A&B)|null $first;
+
+    /**
+     * Finds.
+     *
+     * @param (A&B)|null $a The first.
+     * @param array<(A&B)|C> $b The second.
+     * @param (A&B)|null $c The third.
+     * @param callable((A|B)): bool $d The fourth.
+     */
+    public function find((A&B)|null $a, array $b, (A&B)|null $c, callable $d): (A&B)|null {}
+}

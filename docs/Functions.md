@@ -463,7 +463,7 @@ It isn't fixable, as only the author knows which was meant: remove the default, 
 optional too. Moving the parameter would change the order every caller passes the arguments in.
 
 A `null` default on a type that doesn't allow null, as in `string $name = null`, is left to
-[`SlevomatCodingStandard.TypeHints.NullableTypeForNullDefaultValue`](TypeHints.md#slevomatcodingstandardtypehintsnullabletypefornulldefaultvalue), which makes the type nullable. Once it's
+[`Jumbo.TypeHints.NullableTypeForNullDefaultValue`](TypeHints.md#jumbotypehintsnullabletypefornulldefaultvalue), which makes the type nullable. Once it's
 `?string $name = null`, it's reported here.
 
 This replaces PSR-12's `PEAR.Functions.ValidDefaultValue`, which skips every typed `null` default.

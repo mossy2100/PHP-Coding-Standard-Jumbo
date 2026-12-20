@@ -41,7 +41,7 @@ class ExtraRulesUnitTest extends TestCase
             => ["<?php\n\n\$a = \\true;\n", 'Universal.PHP.NoFQNTrueFalseNull.Found', 'error'],
         'a null default on a type that isn\'t nullable' => [
             "<?php\n\nfunction foo(int \$a = null): void {}\n",
-            'SlevomatCodingStandard.TypeHints.NullableTypeForNullDefaultValue.NullabilityTypeMissing',
+            'Jumbo.TypeHints.NullableTypeForNullDefaultValue.NullabilityTypeMissing',
             'error',
         ],
         'a property with no type' => [
@@ -82,7 +82,7 @@ class ExtraRulesUnitTest extends TestCase
                 function foo(array $a): void {}
 
                 PHP,
-            'SlevomatCodingStandard.TypeHints.DisallowArrayTypeHintSyntax.DisallowedArrayTypeHintSyntax',
+            'Jumbo.TypeHints.DisallowArrayTypeHintSyntax.DisallowedArrayTypeHintSyntax',
             'error',
         ],
         'two statements in a short echo tag'

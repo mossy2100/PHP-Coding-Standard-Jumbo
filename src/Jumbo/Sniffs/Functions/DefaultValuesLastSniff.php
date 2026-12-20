@@ -19,8 +19,8 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * optional, and moving the parameter would change the order every caller passes the arguments in. So a person decides.
  *
  * A `null` default on a type that doesn't allow null, as in `string $name = null`, is left to
- * SlevomatCodingStandard.TypeHints.NullableTypeForNullDefaultValue, as that makes the type nullable, which PHP also
- * warns about. Once it's `?string $name = null`, it's reported here.
+ * Jumbo.TypeHints.NullableTypeForNullDefaultValue, as that makes the type nullable, which PHP also warns about.
+ * Once it's `?string $name = null`, it's reported here.
  *
  * This replaces PEAR.Functions.ValidDefaultValue, which skips every typed `null` default, and
  * SlevomatCodingStandard.Functions.UselessParameterDefaultValue, which skips one on a type written with `|null` and

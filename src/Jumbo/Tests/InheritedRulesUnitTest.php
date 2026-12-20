@@ -57,7 +57,7 @@ class InheritedRulesUnitTest extends TestCase
         ],
         'a space inside a DNF type\'s parentheses' => [
             "<?php\n\nfunction a(( A&B )|null \$b): void {}\n",
-            'SlevomatCodingStandard.TypeHints.DNFTypeHintFormat.DisallowedWhitespaceInsideParentheses',
+            'Jumbo.TypeHints.CompoundType.SpaceInsideParentheses',
             'error',
         ],
         'a trailing comma in a closure use list on one line' => [

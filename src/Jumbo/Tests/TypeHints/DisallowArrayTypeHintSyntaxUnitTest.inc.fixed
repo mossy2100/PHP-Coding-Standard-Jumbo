@@ -1,0 +1,27 @@
+<?php
+
+/**
+ * Finds.
+ *
+ * @param array<int> $a An array.
+ * @param callable(array<string>): bool $b In a callable.
+ * @param ?array<int> $c Nullable.
+ * @param array<array<int>> $d Nested.
+ * @param array<int|string>|null $e With a union.
+ * @param \Countable|array<int> $f Beside a class.
+ * @param array<int> $g Valid.
+ * @param $this->items[] $h Not a type.
+ * @return \Generator<int, array<string>> In a generic.
+ */
+function find(array $a, callable $b, ?array $c, iterable $d, ?array $e, $f, $g, $h): \Generator
+{
+    /** @var array{ids: array<int>, names: array<string>} $row */
+    $row = first();
+}
+
+/**
+ * ```php
+ * @var int[] $ids
+ * ```
+ */
+function example(): void {}

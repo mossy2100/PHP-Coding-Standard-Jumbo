@@ -45,9 +45,9 @@ use SlevomatCodingStandard\Helpers\PhpDocParserHelper;
  *
  * The spacing: a space before or after a symbol, on its line, is reported as SpaceAroundOperator, and removed. A line
  * break before a symbol is allowed. A symbol at the end of a line is reported as OperatorAtEndOfLine, and the fix moves
- * it to the start of the next line. SlevomatCodingStandard.TypeHints.DNFTypeHintFormat and
- * Universal.Operators.TypeSeparatorSpacing count that line break as a space, so they reject every split type, and
- * aren't used for this.
+ * it to the start of the next line. A space just inside a DNF type's parentheses is reported as SpaceInsideParentheses,
+ * and removed. SlevomatCodingStandard.TypeHints.DNFTypeHintFormat and Universal.Operators.TypeSeparatorSpacing count
+ * that line break as a space, so they reject every split type, and aren't used for this.
  *
  * The lines: a type is split if any `|` or `&` outside parentheses starts a line. Then every one of them must start a
  * line, and the fix breaks the line before each that doesn't. A `&` inside a DNF type's parentheses must never start a
@@ -64,9 +64,7 @@ use SlevomatCodingStandard\Helpers\PhpDocParserHelper;
  * can't fix one split after it.
  *
  * It also covers a `set` hook's parameter type, e.g. `set(int|string $value)`. PHP_CodeSniffer doesn't know about
- * hooks, so it gives those symbols and parentheses other tokens, and Slevomat's sniff doesn't see them. So this sniff
- * also checks the space inside a DNF type's parentheses there, as SpaceInsideParentheses, which Slevomat's sniff checks
- * everywhere else.
+ * hooks, so it gives those symbols and parentheses other tokens.
  *
  * `null`: section 2.5 also says that if one of the ORed conditions is `null`, it MUST be the last item, and that a
  * union of a single simple type with `null` SHOULD be written `?T`.
@@ -79,9 +77,8 @@ use SlevomatCodingStandard\Helpers\PhpDocParserHelper;
  *   expression.
  * - Its `?T` fix deletes `static` from a return type, so `static|null` becomes `?`, which is a parse error.
  *
- * So this sniff makes both checks in every type, and the Jumbo ruleset doesn't use Slevomat's
- * NullTypeHintNotOnLastPosition or RequiredShortNullable codes. Set nullPosition to `first`, or to an empty value to
- * leave `null` anywhere, and checkShortNullable to false to allow `T|null`.
+ * So this sniff makes both checks in every type, and the Jumbo ruleset doesn't use Slevomat's sniff. Set nullPosition
+ * to `first`, or to an empty value to leave `null` anywhere, and checkShortNullable to false to allow `T|null`.
  *
  * Set sortTypes to sort the types in each union or intersection, as php-cs-fixer's `ordered_types` does, ignoring case
  * and a leading `\`, as NotSorted. `null` isn't sorted, as nullPosition places it. Set checkRedundantTypes to report a
@@ -119,6 +116,7 @@ class CompoundTypeSniff implements Sniff
     /**
      * The messages used for both a native type and a doc type.
      */
+    private const string PARENTHESES_ERROR = 'There must be no space just inside the parentheses of a compound type';
     private const string LINE_END_ERROR
         = 'A compound type split across lines must have the "%s" at the start of the line, not the end';
     private const string REDUNDANT_ERROR = 'The type "%s" is redundant in "%s", as "%s" covers it';
@@ -171,7 +169,8 @@ class CompoundTypeSniff implements Sniff
     private array $unfixable = [];
 
     /**
-     * The doc types with a space around a `|` or `&`, by the object ID of the type as parsed.
+     * The doc types with a space around a `|` or `&`, or just inside their parentheses, by the object ID of the type as
+     * parsed.
      *
      * @var array<int, true>
      */
@@ -235,6 +234,7 @@ class CompoundTypeSniff implements Sniff
             T_BITWISE_OR,
             T_BITWISE_AND,
             T_OPEN_PARENTHESIS,
+            T_TYPE_OPEN_PARENTHESIS,
             T_DOC_COMMENT_OPEN_TAG,
         ];
     }
@@ -261,9 +261,9 @@ class CompoundTypeSniff implements Sniff
             return;
         }
 
-        if ($code === T_OPEN_PARENTHESIS) {
-            if (PropertyHookHelper::isInHookParameterList($phpcsFile, $stackPtr)) {
-                self::checkHookTypeParentheses($phpcsFile, $stackPtr);
+        if ($code === T_OPEN_PARENTHESIS || $code === T_TYPE_OPEN_PARENTHESIS) {
+            if ($code === T_TYPE_OPEN_PARENTHESIS || PropertyHookHelper::isInHookParameterList($phpcsFile, $stackPtr)) {
+                self::checkTypeParentheses($phpcsFile, $stackPtr);
             }
 
             return;
@@ -681,13 +681,12 @@ class CompoundTypeSniff implements Sniff
     }
 
     /**
-     * Report whitespace just inside the parentheses of a DNF type in a `set` hook's parameter, and fix it by removing
-     * it.
+     * Report whitespace just inside the parentheses of a DNF type, and fix it by removing it.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the opening parenthesis.
      */
-    private static function checkHookTypeParentheses(File $phpcsFile, int $opener): void
+    private static function checkTypeParentheses(File $phpcsFile, int $opener): void
     {
         $tokens = $phpcsFile->getTokens();
         $closer = $tokens[$opener]['parenthesis_closer'] ?? null;
@@ -698,11 +697,7 @@ class CompoundTypeSniff implements Sniff
             return;
         }
 
-        $fix = $phpcsFile->addFixableError(
-            'There must be no space just inside the parentheses of a compound type',
-            $opener,
-            self::CODE_SPACE_INSIDE_PARENTHESES,
-        );
+        $fix = $phpcsFile->addFixableError(self::PARENTHESES_ERROR, $opener, self::CODE_SPACE_INSIDE_PARENTHESES);
         if (!$fix) {
             return;
         }
@@ -991,6 +986,12 @@ class CompoundTypeSniff implements Sniff
             );
         }
 
+        if ($fixable && $this->hasSpacedParentheses($node)) {
+            $this->spaced[spl_object_id($node)] = true;
+            $fix = $phpcsFile->addFixableError(self::PARENTHESES_ERROR, $ptr, self::CODE_SPACE_INSIDE_PARENTHESES)
+                || $fix;
+        }
+
         $nullIndex = $node instanceof UnionTypeNode ? self::findDocNull($node->types) : null;
         if ($nullIndex !== null && count($node->types) > 1 && !$this->isNullPlaced($nullIndex, count($node->types))) {
             $error = 'null must be the %s type in a union; found "%s"';
@@ -1273,6 +1274,25 @@ class CompoundTypeSniff implements Sniff
     }
 
     /**
+     * Check whether a doc type has a space just inside its own parentheses, if it has any.
+     *
+     * @param IntersectionTypeNode|UnionTypeNode $node The type.
+     * @return bool True if it has.
+     */
+    private function hasSpacedParentheses(TypeNode $node): bool
+    {
+        $types = array_values($node->types);
+        $start = $node->getAttribute(Attribute::START_INDEX);
+        $end = $node->getAttribute(Attribute::END_INDEX);
+        $from = $types[0]->getAttribute(Attribute::START_INDEX);
+        $to = $types[count($types) - 1]->getAttribute(Attribute::END_INDEX);
+
+        return is_int($start) && is_int($end) && is_int($from) && is_int($to)
+            && preg_match('/\h/', $this->docSource($start, $from - 1, false) . $this->docSource($to + 1, $end, false))
+            === 1;
+    }
+
+    /**
      * Get the tokens between each two members of a doc type: the symbol, and any space, line break or comment.
      *
      * @param IntersectionTypeNode|UnionTypeNode $node The type.
@@ -1417,9 +1437,10 @@ class CompoundTypeSniff implements Sniff
         $this->rewritten[] = $start;
 
         // The type's own parentheses, if it has any, are before its first member and after its last.
-        return new IdentifierTypeNode(
-            "{$this->docSource($start, $from - 1, $isJoined)}{$code}{$this->docSource($to + 1, $end, $isJoined)}",
-        );
+        $before = preg_replace('/\h+/', '', $this->docSource($start, $from - 1, $isJoined));
+        $after = preg_replace('/\h+/', '', $this->docSource($to + 1, $end, $isJoined));
+
+        return new IdentifierTypeNode("{$before}{$code}{$after}");
     }
 
     /**

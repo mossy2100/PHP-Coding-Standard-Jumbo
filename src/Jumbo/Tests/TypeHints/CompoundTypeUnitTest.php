@@ -45,6 +45,14 @@ class CompoundTypeUnitTest extends AbstractSniffTestCase
                 // A | that only a comment follows on its line, with a space before it and without.
                 95 => 1,
                 97 => 1,
+                // Inside a DNF type's parentheses: a constant's type, a property's, doc types, a parameter's and a
+                // return type.
+                104 => 1,
+                105 => 1,
+                110 => 1,
+                111 => 1,
+                113 => 2,
+                115 => 2,
             ];
         }
 
@@ -137,39 +145,7 @@ class CompoundTypeUnitTest extends AbstractSniffTestCase
             ];
         }
 
-        return [
-            // Two types of a union on one line.
-            28 => 1,
-            // A DNF type's intersection split across lines.
-            35 => 1,
-            // Two types of an intersection on one line.
-            40 => 1,
-            // Two union segments on one line.
-            44 => 1,
-            // Two types on one line in a set hook's parameter type.
-            61 => 1,
-            // Two union segments on one line, with a type that starts with a DNF group.
-            107 => 1,
-            110 => 1,
-            // An intersection split inside the first group, or a later one.
-            116 => 1,
-            120 => 1,
-            // Two types on the first line of a half-split property type.
-            133 => 1,
-            // A property's and a constant's type lines, level with the type's line, and indented too far.
-            144 => 1,
-            147 => 1,
-            // A parameter's type lines, indented too little and too far, and a promoted one's, level with its line.
-            167 => 1,
-            169 => 1,
-            171 => 1,
-            // A catch's type line indented too far.
-            177 => 1,
-            // A return type's line, level with its function.
-            184 => 1,
-            // A | at the end of a line.
-            192 => 1,
-        ];
+        return self::splitTypeErrors();
     }
 
     /**
@@ -212,6 +188,48 @@ class CompoundTypeUnitTest extends AbstractSniffTestCase
             110 => 2,
             // ?T in a static property.
             117 => 1,
+        ];
+    }
+
+    /**
+     * Returns the lines where errors should occur in the first file, on the lines of a split type.
+     *
+     * @return array<int, int> Line number => error count.
+     */
+    private static function splitTypeErrors(): array
+    {
+        return [
+            // Two types of a union on one line.
+            28 => 1,
+            // A DNF type's intersection split across lines.
+            35 => 1,
+            // Two types of an intersection on one line.
+            40 => 1,
+            // Two union segments on one line.
+            44 => 1,
+            // Two types on one line in a set hook's parameter type.
+            61 => 1,
+            // Two union segments on one line, with a type that starts with a DNF group.
+            107 => 1,
+            110 => 1,
+            // An intersection split inside the first group, or a later one.
+            116 => 1,
+            120 => 1,
+            // Two types on the first line of a half-split property type.
+            133 => 1,
+            // A property's and a constant's type lines, level with the type's line, and indented too far.
+            144 => 1,
+            147 => 1,
+            // A parameter's type lines, indented too little and too far, and a promoted one's, level with its line.
+            167 => 1,
+            169 => 1,
+            171 => 1,
+            // A catch's type line indented too far.
+            177 => 1,
+            // A return type's line, level with its function.
+            184 => 1,
+            // A | at the end of a line.
+            192 => 1,
         ];
     }
 }
