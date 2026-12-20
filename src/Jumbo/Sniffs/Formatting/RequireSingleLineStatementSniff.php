@@ -91,7 +91,9 @@ class RequireSingleLineStatementSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
 
         // The semicolons in a `for` header.
-        if (isset($tokens[$stackPtr]['nested_parenthesis'])) {
+        $parenthesis = array_key_last($tokens[$stackPtr]['nested_parenthesis'] ?? []);
+        $owner = $parenthesis === null ? null : $tokens[$parenthesis]['parenthesis_owner'] ?? null;
+        if (is_int($owner) && $tokens[$owner]['code'] === T_FOR) {
             return;
         }
 

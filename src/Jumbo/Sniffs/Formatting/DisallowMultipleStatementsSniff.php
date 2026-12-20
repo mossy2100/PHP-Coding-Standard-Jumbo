@@ -76,16 +76,16 @@ class DisallowMultipleStatementsSniff extends GenericSniff
         }
 
         // The semicolons in a for loop's parentheses separate expressions, not statements.
-        foreach ($tokens[$semicolonPtr]['nested_parenthesis'] ?? [] as $opener => $closer) {
-            $owner = $tokens[$opener]['parenthesis_owner'] ?? null;
-            if (is_int($owner) && $tokens[$owner]['code'] === T_FOR) {
-                return;
-            }
+        if (self::isInForHeader($phpcsFile, $semicolonPtr)) {
+            return;
         }
 
-        // Left to the parent, and to this sniff's exceptions for hooks.
+        // Left to the parent, and to this sniff's exceptions for hooks. The parent skips a for loop's semicolons.
         $nextSemicolon = $phpcsFile->findNext(T_SEMICOLON, $next);
-        if ($nextSemicolon !== false && $tokens[$nextSemicolon]['line'] === $line) {
+        if (
+            $nextSemicolon !== false && $tokens[$nextSemicolon]['line'] === $line
+            && !self::isInForHeader($phpcsFile, $nextSemicolon)
+        ) {
             return;
         }
 
@@ -100,6 +100,26 @@ class DisallowMultipleStatementsSniff extends GenericSniff
         } else {
             $phpcsFile->fixer->addContentBefore($next, $phpcsFile->eolChar);
         }
+    }
+
+    /**
+     * Check whether a semicolon is in a `for` loop's parentheses.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $semicolonPtr The position of the semicolon.
+     * @return bool True if it is.
+     */
+    private static function isInForHeader(File $phpcsFile, int $semicolonPtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        foreach (array_keys($tokens[$semicolonPtr]['nested_parenthesis'] ?? []) as $opener) {
+            $owner = $tokens[$opener]['parenthesis_owner'] ?? null;
+            if (is_int($owner) && $tokens[$owner]['code'] === T_FOR) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

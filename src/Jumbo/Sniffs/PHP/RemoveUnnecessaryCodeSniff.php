@@ -208,7 +208,9 @@ class RemoveUnnecessaryCodeSniff implements Sniff
             T_BINARY_CAST => strtolower($content) === 'b'
                 && ($tokens[$stackPtr + 1]['code'] ?? null) === T_CONSTANT_ENCAPSED_STRING,
             T_NONE => strtolower($content) === 'b"',
-            default => in_array($content[0], ['b', 'B'], true),
+            // The later lines of a split string are tokens of their own, so one may start with a `b`, even `b"`.
+            default => preg_match('/^b["\'<]/i', $content) === 1
+                && ($tokens[$stackPtr - 1]['code'] ?? null) !== T_CONSTANT_ENCAPSED_STRING,
         };
         if (!$isPrefix) {
             return;

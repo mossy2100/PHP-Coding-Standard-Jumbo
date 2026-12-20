@@ -95,3 +95,6 @@ $a = "Name:	$name";
 $a = <<<EOT
     x	$name
     EOT;
+// Valid: a shift binds more tightly than the `.`, so it takes the string.
+$a = 1 << "$name" . 'x';
+$a = 'x' . "$name" >> 1;

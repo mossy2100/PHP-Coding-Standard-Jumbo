@@ -1339,6 +1339,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.PHP.RemoveUnnecessaryCode`** only reads a `b` as a prefix before a string's quote, so it no longer deletes
+  one that starts a later line of a split string.
+- **`Jumbo.Strings.InterpolatedVariables`** leaves the quotes in `1 << "$name" . 'x'`, as a shift binds more tightly
+  than the `.`.
+- **`Jumbo.Formatting.DisallowMultipleStatements`** reports a `for` loop after a statement on its line, as in `$a = 1;
+  for (...) {`.
+- **`Jumbo.Formatting.RequireSingleLineStatement`** checks the statements and `case` labels in a closure that's an
+  argument.
 - **`Jumbo.ControlStructures.ControlSignature`** is new, and replaces `Squiz.ControlStructures.ControlSignature` and
   `Jumbo.ControlStructures.BodyOnNextLine`. It reports a `{` on the line after `else // Why.`, and no longer stops on an
   unbraced `while` after a block on its own. Its `requiredSpacesBeforeColon` is `0`, so `if ($a):` passes where a

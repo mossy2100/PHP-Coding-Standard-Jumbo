@@ -36,6 +36,9 @@ class RequireSingleLineStatementUnitTest extends AbstractSniffTestCase
             251 => 1,
             // A break after return, before an anonymous class with attributes.
             258 => 1,
+            // A statement and a case label in a closure that's an argument.
+            298 => 1,
+            302 => 1,
         ];
     }
 

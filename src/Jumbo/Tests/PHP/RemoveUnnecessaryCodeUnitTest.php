@@ -28,6 +28,11 @@ class RemoveUnnecessaryCodeUnitTest extends AbstractSniffTestCase
             return self::getParenthesesErrorList();
         }
 
+        if ($testFile === 'RemoveUnnecessaryCodeUnitTest.4.inc') {
+            // The b prefix of a split string, but not a b that starts one of its later lines.
+            return [8 => 1];
+        }
+
         return [
             // Nullsafe $this.
             6 => 1,

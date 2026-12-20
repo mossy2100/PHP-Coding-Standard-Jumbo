@@ -292,3 +292,24 @@ switch (true) {
         run();
         break;
 }
+
+// In a closure that's an argument, but not a for header, even there.
+$counts = array_map(static function (array $row): int {
+    static $calls = 0,
+        $misses = 0;
+
+    switch (count($row)) {
+        case
+            1:
+            return 1;
+        default:
+            for (
+                $i = 0; $i < 3;
+                $i++
+            ) {
+                run($i);
+            }
+    }
+
+    return count($row);
+}, $rows);

@@ -84,5 +84,12 @@ if ($h) { echo 1; }
 <p><?php echo 1; ?></p>
 <?php
 
+// A loop after a statement on its line.
+$total = 0; for ($i = 0; $i < 3; $i++) {
+    $total += $i;
+}
+
+$total = 0; for ($i = 0; $i < 3; $i++) { $total += $i; }
+
 // Data after __halt_compiler(); on its line is not a statement.
 __halt_compiler(); raw data { ( [ here
