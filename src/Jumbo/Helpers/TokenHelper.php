@@ -10,8 +10,9 @@ use PHPCSUtils\Tokens\Collections;
 
 /**
  * Helper class for moving between tokens: a bracket's partner, the bracket a token is inside, the end of a `new`
- * expression, a closure or an arrow function, the argument list of `clone`, and the `...` of a first-class callable. It
- * also tells a call's argument list from parentheses that group an expression.
+ * expression, a closure or an arrow function, the argument list of `clone`, the `...` of a first-class callable, and
+ * the next token at the same level. It also tells a call's argument list from parentheses that group an expression,
+ * whether an expression is a statement of its own, and whether a block is the whole of a `case`'s body.
  */
 class TokenHelper
 {

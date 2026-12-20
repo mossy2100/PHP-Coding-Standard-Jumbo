@@ -141,7 +141,7 @@ class ClassMembersHelper
      * @param int $classPtr The position of the declaration.
      * @return list<int> The positions of their declarations.
      */
-    public static function findRelatedClasses(File $phpcsFile, int $classPtr): array
+    private static function findRelatedClasses(File $phpcsFile, int $classPtr): array
     {
         $tokens = $phpcsFile->getTokens();
         $names = [];

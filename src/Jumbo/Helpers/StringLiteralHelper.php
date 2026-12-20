@@ -80,17 +80,6 @@ class StringLiteralHelper
         = [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT, T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES];
 
     /**
-     * The invisible characters: control, format and separator characters, except a line feed, a carriage return and a
-     * space.
-     */
-    private const string INVISIBLE_PATTERN = '/(?![\r\n ])[\p{Cc}\p{Cf}\p{Z}]/u';
-
-    /**
-     * The invisible control characters, for text that isn't valid UTF-8.
-     */
-    private const string INVISIBLE_BYTE_PATTERN = '/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F]/';
-
-    /**
      * The escapes for control characters that have a letter.
      *
      * @var array<string, string>
@@ -127,21 +116,6 @@ class StringLiteralHelper
         $end = $phpcsFile->findNext([T_END_HEREDOC, T_END_NOWDOC], $ptr);
 
         return $start === false || $end === false ? null : [$start, $end];
-    }
-
-    /**
-     * Find the invisible characters in text: control characters (`Cc`) except a line feed or a carriage return, such as
-     * a tab or NUL; format characters (`Cf`), such as a zero-width space or a bidirectional control; and separators
-     * (`Zs`, `Zl`, `Zp`) except a space, such as a no-break space. In text that isn't valid UTF-8, only the control
-     * characters are found.
-     *
-     * @param string $text The text.
-     * @return array<int, string> Each character, by its byte offset.
-     */
-    public static function findInvisible(string $text): array
-    {
-        return self::findMatches($text, self::INVISIBLE_PATTERN)
-            ?? self::findMatches($text, self::INVISIBLE_BYTE_PATTERN) ?? [];
     }
 
     /**

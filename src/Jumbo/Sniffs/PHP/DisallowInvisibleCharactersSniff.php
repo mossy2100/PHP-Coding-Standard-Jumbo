@@ -54,6 +54,17 @@ class DisallowInvisibleCharactersSniff implements Sniff
     public const string CODE_INVISIBLE_CHARACTER = 'InvisibleCharacter';
 
     /**
+     * The invisible characters: control, format and separator characters, except a line feed, a carriage return and a
+     * space.
+     */
+    private const string INVISIBLE_PATTERN = '/(?![\r\n ])[\p{Cc}\p{Cf}\p{Z}]/u';
+
+    /**
+     * The invisible control characters, for text that isn't valid UTF-8.
+     */
+    private const string INVISIBLE_BYTE_PATTERN = '/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F]/';
+
+    /**
      * The names of the control characters most often found, which have no Unicode name, only an alias.
      *
      * @var array<int, string>
@@ -150,7 +161,7 @@ class DisallowInvisibleCharactersSniff implements Sniff
 
         $content = self::content($phpcsFile, $stackPtr);
         $characters = in_array($phpcsFile->getTokens()[$stackPtr]['code'], self::NAME_TOKENS, true)
-            ? StringLiteralHelper::findInvisible($content)
+            ? self::findInvisible($content)
             : self::findDisallowed($content);
         if ($stackPtr === 0 && str_starts_with($content, "\u{FEFF}")) {
             unset($characters[0]);
@@ -205,7 +216,7 @@ class DisallowInvisibleCharactersSniff implements Sniff
         $code = '';
         for ($i = $start; $i <= $end; $i++) {
             $content = self::content($phpcsFile, $i);
-            foreach (StringLiteralHelper::findInvisible($content) as $offset => $character) {
+            foreach (self::findInvisible($content) as $offset => $character) {
                 $found[] = [$i, strlen($code) + $offset, $character];
             }
 
@@ -221,7 +232,7 @@ class DisallowInvisibleCharactersSniff implements Sniff
         $column = $phpcsFile->getTokens()[$start]['column'];
         $kinds = StringLiteralHelper::rewriteLiteral(
             $code,
-            StringLiteralHelper::findInvisible(...),
+            self::findInvisible(...),
             $fixCode,
             $column,
         )[1] ?? [];
@@ -260,7 +271,7 @@ class DisallowInvisibleCharactersSniff implements Sniff
     private static function findDisallowed(string $text): array
     {
         return array_filter(
-            StringLiteralHelper::findInvisible($text),
+            self::findInvisible($text),
             static fn(string $character): bool => preg_match(self::JOINER_PATTERN, $character) !== 1,
         );
     }
@@ -378,5 +389,20 @@ class DisallowInvisibleCharactersSniff implements Sniff
         $name = $name === null || $name === '' ? '' : " ({$name})";
 
         return sprintf('U+%04X%s', $codePoint, $name);
+    }
+
+    /**
+     * Find the invisible characters in text: control characters (`Cc`) except a line feed or a carriage return, such as
+     * a tab or NUL; format characters (`Cf`), such as a zero-width space or a bidirectional control; and separators
+     * (`Zs`, `Zl`, `Zp`) except a space, such as a no-break space. In text that isn't valid UTF-8, only the control
+     * characters are found.
+     *
+     * @param string $text The text.
+     * @return array<int, string> Each character, by its byte offset.
+     */
+    private static function findInvisible(string $text): array
+    {
+        return StringLiteralHelper::findMatches($text, self::INVISIBLE_PATTERN)
+            ?? StringLiteralHelper::findMatches($text, self::INVISIBLE_BYTE_PATTERN) ?? [];
     }
 }
