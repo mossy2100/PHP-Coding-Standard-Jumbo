@@ -1339,6 +1339,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.WhiteSpace.ConsistentIndent`** checks the indent of a comment or docblock after a property's hook list, or
+  after a hook in one.
 - **`Jumbo.PHP.RemoveUnnecessaryCode`** only reads a `b` as a prefix before a string's quote, so it no longer deletes
   one that starts a later line of a split string.
 - **`Jumbo.Strings.InterpolatedVariables`** leaves the quotes in `1 << "$name" . 'x'`, as a shift binds more tightly

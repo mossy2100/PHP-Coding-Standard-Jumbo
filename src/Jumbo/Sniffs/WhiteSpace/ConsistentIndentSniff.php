@@ -7,6 +7,7 @@ namespace Jumbo\Sniffs\WhiteSpace;
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\OperatorHelper;
+use Jumbo\Helpers\PropertyHookHelper;
 use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
@@ -342,7 +343,8 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
     }
 
     /**
-     * Check whether a token ends a statement: a `;`, or the closing brace of a block that isn't part of an expression.
+     * Check whether a token ends a statement: a `;`, or the closing brace of a block that isn't part of an expression,
+     * or of a property's hook list or hook.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $ptr The position of the token.
@@ -356,7 +358,8 @@ class ConsistentIndentSniff extends PhpCollectiveSniff
         }
 
         return $tokens[$ptr]['code'] === T_CLOSE_CURLY_BRACKET
-            && OperatorHelper::closesStatementBlock($phpcsFile, $ptr);
+            && (OperatorHelper::closesStatementBlock($phpcsFile, $ptr)
+                || in_array($ptr, PropertyHookHelper::findHookScopes($phpcsFile), true));
     }
 
     /**
