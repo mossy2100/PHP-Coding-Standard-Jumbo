@@ -302,8 +302,9 @@
     <!-- A warning for a class, interface, trait or enum name declared twice in the files checked -->
     <rule ref="Generic.Classes.DuplicateClassName"/>
 
-    <!-- No more than one blank line in a row, anywhere in PHP code. PER allows any number (2.3). -->
-    <rule ref="PhpCollective.WhiteSpace.EmptyLines"/>
+    <!-- No more than one blank line in a row, anywhere in PHP code. PER allows any number (2.3). The Jumbo version also
+         reports two after a // or # comment. -->
+    <rule ref="Jumbo.WhiteSpace.EmptyLines"/>
 
     <!-- No blank line straight after the opening brace of a function, method or closure. PER only rules one out before
          the closing brace (4.4, 7), which PSR2.Methods.FunctionClosingBrace reports. -->
@@ -537,7 +538,7 @@
          brace on a line of its own, and one space each side of as and insteadof, and after a visibility or final, as in
          sayBye as private myBye; (4.2). Extra rules: no blank line in the block, as BlankLine, where only 4.2's example
          shows none; and none between two trait use statements, as BlankLineBetweenUses, where 4.2 only requires one
-         after the last. PhpCollective.WhiteSpace.EmptyLines allows no more than one there. -->
+         after the last. Jumbo.WhiteSpace.EmptyLines allows no more than one there. -->
     <rule ref="Jumbo.Classes.TraitUseLayout"/>
 
     <!-- abstract or final before readonly on a class (4.6) -->

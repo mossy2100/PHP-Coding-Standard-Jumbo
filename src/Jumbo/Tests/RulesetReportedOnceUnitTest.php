@@ -558,8 +558,8 @@ class RulesetReportedOnceUnitTest extends TestCase
     /**
      * Test that a blank line after a call's opening parenthesis is reported once, as one after a declaration's is, and
      * that the fix removes it. The parent's FirstArgumentPosition reported the first argument too. The calls are too
-     * long for one line, so they stay split. PhpCollective.WhiteSpace.EmptyLines reports the second of two blank lines
-     * too, as it does anywhere, and the fixes agree.
+     * long for one line, so they stay split. Jumbo.WhiteSpace.EmptyLines reports the second of two blank lines too, as
+     * it does anywhere, and the fixes agree.
      */
     public function testBlankLineAfterCallOpenerIsReportedOnceAndFixed(): void
     {

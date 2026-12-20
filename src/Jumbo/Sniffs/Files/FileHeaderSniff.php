@@ -69,10 +69,10 @@ use PHPCSUtils\Utils\UseStatements;
  * Otherwise, an import after the first markup or `<?=` block is reported.
  *
  * For more than one blank line after a block, the parent's fix removes every line break before the last blank line, and
- * adds one back on the next pass. In Jumbo, PhpCollective.WhiteSpace.EmptyLines removes the last blank line in the same
- * pass, so no line break is left: `<?php` then `declare` became `<?phpdeclare`, and after any other block the two fixes
- * went round until phpcbf gave up. This sniff removes the blank lines after the first itself, in one pass, and holds
- * the parent's fixes back for that pass.
+ * adds one back on the next pass. Jumbo.WhiteSpace.EmptyLines removes the last blank line in the same pass, so no line
+ * break is left: `<?php` then `declare` became `<?phpdeclare`, and after any other block the two fixes went round until
+ * phpcbf gave up. This sniff removes the blank lines after the first itself, in one pass, and holds the parent's fixes
+ * back for that pass.
  */
 class FileHeaderSniff extends Psr12Sniff
 {
@@ -155,7 +155,7 @@ class FileHeaderSniff extends Psr12Sniff
     public function processHeaderLines(File $phpcsFile, array $headerLines): void
     {
         // The blank lines after a block's first are removed here, and the parent's own fixes wait for the next pass,
-        // as its fix for them and PhpCollective.WhiteSpace.EmptyLines's together leave no line break at all.
+        // as its fix for them and Jumbo.WhiteSpace.EmptyLines's together leave no line break at all.
         $surplus = $phpcsFile->fixer->enabled ? self::findSurplusBlankLines($phpcsFile, $headerLines) : [];
         if ($surplus !== []) {
             $phpcsFile->fixer->enabled = false;

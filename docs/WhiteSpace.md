@@ -118,10 +118,11 @@ $count = ( int ) $input;
 
 - **From:** PHP_CodeSniffer, Squiz standard, by way of PSR-12
 - **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures), whose examples put the body on the line after the opening brace, and the closing
-  brace on the line after the body
+  brace on brace on the line after the body
 - **Fixable:** yes
 
-Disallows a blank line at the start or end of a control structure's body. PSR-12 only uses these two of its codes. The
+Disallows a blank line at the start or end of a control structure's body. It skips a body that starts or ends with a
+function or a class, which [`Jumbo.WhiteSpace.BlockBlankLines`](#jumbowhitespaceblockblanklines) checks. PSR-12 only uses these two of its codes. The
 space inside a control structure's parentheses is [`Jumbo.ControlStructures.ControlStructureSpacing`](ControlStructures.md#jumbocontrolstructurescontrolstructurespacing)'s.
 
 **Good:**
@@ -345,40 +346,6 @@ function total(): int
 **Codes:**
 
 - `SpacingAfter`: a blank line after a function's `{`.
-
----
-
-## PhpCollective.WhiteSpace.EmptyLines
-
-- **From:** [PhpCollective](https://github.com/php-collective/code-sniffer)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Disallows more than one blank line in a row, anywhere in PHP code.
-[Section 2.3](https://www.php-fig.org/per/coding-style/#23-lines) allows blank lines wherever they aren't forbidden, so
-PER allows any number. A blank line inside a heredoc, a nowdoc, or a block comment is part of that string or
-comment, so it's left alone, as is HTML outside the PHP tags.
-
-**Good:**
-
-```php
-$a = 1;
-
-$b = 2;
-```
-
-**Bad:**
-
-```php
-$a = 1;
-
-
-$b = 2;
-```
-
-**Codes:**
-
-- `EmptyLines`: more than one blank line in a row.
 
 ---
 
@@ -836,13 +803,19 @@ $total = 0 ;
 ## Jumbo.WhiteSpace.BlockBlankLines
 
 - **From:** Jumbo, new
-- **Extra rule:** a personal preference, so every block in braces starts and ends the same way. PER Coding Style 3.1
-  doesn't cover these blocks.
+- **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "The body MUST be on the next line after the opening brace" and "The closing
+  brace MUST be on the next line after the body"
+- **Extra rule:** the other blocks, so every block in braces starts and ends the same way. PER Coding Style 3.1 doesn't
+  cover them.
 - **Fixable:** yes
 
 Disallows a blank line straight after the opening brace, or straight before the closing brace, of a block `declare`, a
 property's hook list, and a hook's body, and straight after an anonymous class's opening brace. One before an anonymous
-class's closing brace is `PSR12.Classes.AnonClassDeclaration`'s. A blank line between two statements, or between two
+class's closing brace is `PSR12.Classes.AnonClassDeclaration`'s.
+
+It does the same in a control structure whose body starts with a function, a class, an interface, a trait, an enum, or a
+docblock, or ends with one of the first five, as in `if (!function_exists('greet')) { ... }`.
+[`Squiz.WhiteSpace.ControlStructureSpacing`](#squizwhitespacecontrolstructurespacing) skips those, and checks the rest. A blank line between two statements, or between two
 hooks, isn't reported.
 
 A comment that ends the opening brace's line, as in `get { // Why.`, is part of that line, so a blank line after it is
@@ -853,7 +826,7 @@ no rule for a block `declare` or a property hook, and section 8 gives an anonymo
 none for these lines. See [Blank Lines in a Block `declare`](JudgementCalls.md#blank-lines-in-a-block-declare) and
 [Blank Lines Inside a Hook's Braces](JudgementCalls.md#blank-lines-inside-a-hooks-braces).
 
-No inherited sniff covers these blocks. `Squiz.WhiteSpace.ControlStructureSpacing` has a fixed list of control
+No inherited sniff covers the other blocks. `Squiz.WhiteSpace.ControlStructureSpacing` has a fixed list of control
 structures, without `declare`, and PHP_CodeSniffer doesn't read a hook's braces as a scope. The start of a function's
 body is [`Squiz.WhiteSpace.FunctionOpeningBraceSpace`](#squizwhitespacefunctionopeningbracespace)'s.
 
@@ -906,7 +879,8 @@ final class User
 - **Fixable:** yes
 
 Disallows a blank line between a doc comment and the declaration it's for: a class, interface, trait, enum, function,
-method, property, constant, or enum case. The fix removes it. A local variable's inline `@var` isn't checked.
+method, property (promoted or not), constant, or enum case. The fix removes it. A local variable's inline `@var`
+isn't checked.
 
 The PhpCollective sniff only checks a class, interface, trait, or function. Its tokens are set in code, which a ruleset
 can't change, so this subclass only adds the others. With an attribute between the doc comment and the declaration, the
@@ -983,3 +957,41 @@ foo($a,  $b);
 | `ignoreSpacesBeforeAssignment` | `false`                   | Allow spaces before `=`, to line assignments up              |
 | `ignoreSpacesInParameters`     | `false`                   | Allow spaces in a function's parameters                      |
 | `ignoreSpacesInMatch`          | `false`                   | Allow spaces in a `match` arm                                |
+
+---
+
+## Jumbo.WhiteSpace.EmptyLines
+
+- **From:** Jumbo, a subclass of `PhpCollective.WhiteSpace.EmptyLines`, from
+  [PhpCollective](https://github.com/php-collective/code-sniffer)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes
+
+Disallows more than one blank line in a row, anywhere in PHP code.
+[Section 2.3](https://www.php-fig.org/per/coding-style/#23-lines) allows blank lines wherever they aren't forbidden, so
+PER allows any number. A blank line inside a heredoc, a nowdoc, or a block comment is part of that string or
+comment, so it's left alone, as is HTML outside the PHP tags.
+
+The PhpCollective sniff missed two blank lines after a `//` or `#` comment, as PHP_CodeSniffer keeps that line's break
+in the comment. The subclass reports those too.
+
+**Good:**
+
+```php
+$a = 1;
+
+$b = 2;
+```
+
+**Bad:**
+
+```php
+$a = 1;
+
+
+$b = 2;
+```
+
+**Codes:**
+
+- `EmptyLines`: more than one blank line in a row.

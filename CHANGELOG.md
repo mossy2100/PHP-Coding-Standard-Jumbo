@@ -1339,6 +1339,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.WhiteSpace.EmptyLines`** is new, and replaces the PhpCollective sniff. It also reports more than one blank
+  line after a `//` or `#` comment.
+- **`Jumbo.WhiteSpace.BlockBlankLines`** also reports a blank line at the start or end of a control structure whose body
+  starts or ends with a function or a class, or starts with a docblock.
+- **`Jumbo.WhiteSpace.DocBlockSpacing`** also checks a promoted property's docblock.
 - **`Jumbo.Namespaces.AlphabeticallySortedUses`** is new, and replaces the Slevomat sniff. It reports the order without
   a fix where sorting would lose or move a comment, or delete code.
 - **`Jumbo.Namespaces.NamespaceDeclaration`** is new, and replaces the Slevomat sniff. It reports a global `namespace {

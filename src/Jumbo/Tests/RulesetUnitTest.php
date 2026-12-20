@@ -366,8 +366,8 @@ class RulesetUnitTest extends TestCase
     }
 
     /**
-     * Test that Jumbo.Files.FileHeader and PhpCollective.WhiteSpace.EmptyLines agree on blank lines after a header
-     * block: phpcbf leaves one, after each block.
+     * Test that Jumbo.Files.FileHeader and Jumbo.WhiteSpace.EmptyLines agree on blank lines after a header block:
+     * phpcbf leaves one, after each block.
      */
     public function testSurplusBlankLinesAfterHeaderBlocksAreRemoved(): void
     {

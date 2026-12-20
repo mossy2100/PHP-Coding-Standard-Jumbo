@@ -93,3 +93,33 @@ class CommentOnBraceLine
         get => 'b';
     }
 }
+
+// A control structure whose body starts or ends with a function, a class, or a docblock. The rest is left to
+// Squiz.WhiteSpace.ControlStructureSpacing.
+if (!function_exists('greet')) {
+    /**
+     * Greets someone.
+     */
+    function greet(string $name): string
+    {
+        return "Hello {$name}";
+    }
+} else { // Why.
+    class Greeter {}
+}
+
+foreach ($items as $item) {
+    /** @var int $item */
+    run($item);
+
+}
+
+if ($ready) {
+
+    run();
+
+}
+
+if (!class_exists('Greeter')) {
+    class Greeter {}
+}

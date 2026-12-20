@@ -8,10 +8,12 @@ use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
+use PHP_CodeSniffer\Util\Tokens;
 
 /**
  * Disallows a blank line straight after the opening brace, or straight before the closing brace, of a block declare, a
- * property's hook list and a hook's body, and straight after an anonymous class's opening brace.
+ * property's hook list and a hook's body, straight after an anonymous class's opening brace, and beside a function,
+ * class, or docblock in a control structure.
  *
  * PER Coding Style 3.1 only rules these blank lines out for a class (4.1) and a control structure (5), and the end of a
  * function's body (4.4, 7). It has no rule for a block declare or a property hook, and section 8 gives an anonymous
@@ -21,7 +23,12 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * is part of that line, so a blank line after it is reported. PSR12.Classes.AnonClassDeclaration already reports a
  * blank line before an anonymous class's closing brace, as CloseBraceAfterBody.
  *
- * No inherited sniff covers these blocks. Squiz.WhiteSpace.ControlStructureSpacing has a fixed list of control
+ * Squiz.WhiteSpace.ControlStructureSpacing checks a control structure, but skips a body that starts with a function, a
+ * class, an interface, a trait, an enum, or a docblock, or ends with one of the first five. Section 5 says "The body
+ * MUST be on the next line after the opening brace" and "The closing brace MUST be on the next line after the body",
+ * whatever the body is, so this sniff reports the blank lines there.
+ *
+ * No inherited sniff covers the other blocks. Squiz.WhiteSpace.ControlStructureSpacing has a fixed list of control
  * structures, without `declare`, and PHP_CodeSniffer's tokenizer doesn't give a property hook's braces a scope. The
  * start of a function's body is checked by Squiz.WhiteSpace.FunctionOpeningBraceSpace, which the Jumbo ruleset
  * includes.
@@ -33,6 +40,21 @@ class BlockBlankLinesSniff implements Sniff
      */
     public const string CODE_AFTER_OPENING_BRACE = 'AfterOpeningBrace';
     public const string CODE_BEFORE_CLOSING_BRACE = 'BeforeClosingBrace';
+
+    /**
+     * The control structures Squiz.WhiteSpace.ControlStructureSpacing checks.
+     *
+     * @var list<int|string>
+     */
+    private const array CONTROL_STRUCTURES
+        = [T_IF, T_ELSEIF, T_ELSE, T_FOR, T_FOREACH, T_WHILE, T_DO, T_SWITCH, T_TRY, T_CATCH, T_FINALLY, T_MATCH];
+
+    /**
+     * The structures Squiz.WhiteSpace.ControlStructureSpacing skips at the start or end of a body.
+     *
+     * @var list<int|string>
+     */
+    private const array SKIPPED_STRUCTURES = [T_FUNCTION, T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM];
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -59,16 +81,21 @@ class BlockBlankLinesSniff implements Sniff
             self::checkBlock($phpcsFile, $opener, $closer, 'a property hook');
         }
 
-        $owners = [T_DECLARE, T_ANON_CLASS];
+        $owners = [T_DECLARE, T_ANON_CLASS, ...self::CONTROL_STRUCTURES];
         $owner = $phpcsFile->findNext($owners, $stackPtr + 1);
         while ($owner !== false) {
             $opener = $tokens[$owner]['scope_opener'] ?? null;
             $closer = $tokens[$owner]['scope_closer'] ?? null;
             if (is_int($opener) && is_int($closer) && $tokens[$opener]['code'] === T_OPEN_CURLY_BRACKET) {
-                // PSR12.Classes.AnonClassDeclaration reports a blank line before an anonymous class's closing brace.
-                $isDeclare = $tokens[$owner]['code'] === T_DECLARE;
-                $kind = $isDeclare ? 'a block declare' : 'an anonymous class';
-                self::checkBlock($phpcsFile, $opener, $closer, $kind, $isDeclare);
+                $code = $tokens[$owner]['code'];
+                if ($code === T_DECLARE) {
+                    self::checkBlock($phpcsFile, $opener, $closer, 'a block declare');
+                } elseif ($code === T_ANON_CLASS) {
+                    // PSR12.Classes.AnonClassDeclaration reports a blank line before its closing brace.
+                    self::checkBlock($phpcsFile, $opener, $closer, 'an anonymous class', checkEnd: false);
+                } else {
+                    self::checkControlStructure($phpcsFile, $opener, $closer);
+                }
             }
 
             $owner = $phpcsFile->findNext($owners, $owner + 1);
@@ -78,19 +105,43 @@ class BlockBlankLinesSniff implements Sniff
     }
 
     /**
+     * Check the start and end of a control structure's body that Squiz.WhiteSpace.ControlStructureSpacing skips.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the opening brace.
+     * @param int $closer The position of the closing brace.
+     */
+    private static function checkControlStructure(File $phpcsFile, int $opener, int $closer): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $start = LayoutHelper::findTrailingComment($phpcsFile, $opener) ?? $opener;
+        $first = $phpcsFile->findNext(T_WHITESPACE, $start + 1, $closer, true);
+        $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $closer - 1, $opener, true);
+        $owner = $last === false ? null : $tokens[$last]['scope_condition'] ?? null;
+        $startsWith = [...self::SKIPPED_STRUCTURES, T_DOC_COMMENT_OPEN_TAG];
+        $checkStart = $first !== false && in_array($tokens[$first]['code'], $startsWith, true);
+        $checkEnd = is_int($owner) && in_array($tokens[$owner]['code'], self::SKIPPED_STRUCTURES, true);
+        if ($checkStart || $checkEnd) {
+            self::checkBlock($phpcsFile, $opener, $closer, 'a control structure', $checkStart, $checkEnd);
+        }
+    }
+
+    /**
      * Report each blank line straight after a block's opening brace, and straight before its closing one.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the opening brace.
      * @param int $closer The position of the closing brace.
      * @param string $kind The kind of block, with its article, for the message.
-     * @param bool $checkEnd Whether to check before the closing brace too.
+     * @param bool $checkStart Whether to check after the opening brace.
+     * @param bool $checkEnd Whether to check before the closing brace.
      */
     private static function checkBlock(
         File $phpcsFile,
         int $opener,
         int $closer,
         string $kind,
+        bool $checkStart = true,
         bool $checkEnd = true,
     ): void {
         // A comment that ends the opening brace's line is part of that line, so a blank line after it starts the block.
@@ -98,7 +149,7 @@ class BlockBlankLinesSniff implements Sniff
         $firstContent = $phpcsFile->findNext(T_WHITESPACE, $start + 1, null, true);
         foreach (LayoutHelper::findBlankLinesAtStartAndEnd($phpcsFile, $opener, $closer, true) as $blankLine) {
             $isAtStart = $firstContent === false || $blankLine < $firstContent;
-            if (!$isAtStart && !$checkEnd) {
+            if ($isAtStart ? !$checkStart : !$checkEnd) {
                 continue;
             }
 

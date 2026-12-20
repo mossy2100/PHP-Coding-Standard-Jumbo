@@ -278,7 +278,7 @@ class RulesetExtraRulesUnitTest extends TestCase
             unlink($file);
         }
 
-        $reported = substr_count($jumbo['output'], 'PhpCollective.WhiteSpace.EmptyLines');
+        $reported = substr_count($jumbo['output'], 'Jumbo.WhiteSpace.EmptyLines');
 
         $this->assertSame(3, $reported, $jumbo['output']);
         $this->assertSame("{$header}{$kept}\n" . sprintf($call, "\n"), $fixed);

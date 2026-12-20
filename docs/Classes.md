@@ -1144,7 +1144,7 @@ otherwise the class's `}` goes on the next line. A comment at the end of the `us
 A blank line in the conflict block, and one between two trait `use` statements, are reported too, with their own
 codes. Section 2.3 allows blank lines where nothing forbids them, and section 4.2 only shows a conflict block with none,
 and only requires a blank line after the last `use`. With no blank line between the `use` statements, there's exactly
-one after the last, as `PhpCollective.WhiteSpace.EmptyLines` allows no more than one. See
+one after the last, as `Jumbo.WhiteSpace.EmptyLines` allows no more than one. See
 [Blank Lines Around `use`](JudgementCalls.md#blank-lines-around-use).
 
 It replaces `PSR12.Traits.UseDeclaration` and `SlevomatCodingStandard.Classes.TraitUseDeclaration`, which take a

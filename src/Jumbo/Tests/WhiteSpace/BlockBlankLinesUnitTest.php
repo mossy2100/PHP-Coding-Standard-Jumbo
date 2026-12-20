@@ -40,6 +40,14 @@ class BlockBlankLinesUnitTest extends AbstractSniffTestCase
             90 => 1,
             97 => 1,
             99 => 1,
+            // A control structure: before a docblock, after a function, before a class, two after it, and before a
+            // docblock.
+            114 => 1,
+            122 => 1,
+            124 => 1,
+            126 => 1,
+            127 => 1,
+            131 => 1,
         ];
     }
 

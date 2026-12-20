@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\WhiteSpace;
 
 use Jumbo\Helpers\DocBlockHelper;
+use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
 use PhpCollective\Sniffs\WhiteSpace\DocBlockSpacingSniff as PhpCollectiveSniff;
 use PHPCSUtils\Utils\Scopes;
@@ -16,9 +17,9 @@ use PHPCSUtils\Utils\Scopes;
  * PER Coding Style 3.1 has no rule for doc comments, so this is an extra rule. This extends
  * PhpCollective.WhiteSpace.DocBlockSpacing, which only checks a class, interface, trait or function. Its token list is
  * hard-coded in `register()`, which a ruleset can't change, so this only registers more tokens: a constant (`const`, in
- * a class or at file scope), an enum and an enum case, and a variable that's a property, so a local variable's inline
- * `@var` is left alone. The check itself is the parent's: from the start of the declaration's line, the doc comment's
- * end must be on the line before.
+ * a class or at file scope), an enum and an enum case, and a variable that's a property, promoted or not, so a local
+ * variable's inline `@var` is left alone. The check itself is the parent's: from the start of the declaration's line,
+ * the doc comment's end must be on the line before.
  *
  * With an attribute between the doc comment and the declaration, the attribute's line is the one checked. A blank line
  * between a doc comment and an attribute is left to the attribute sniffs. A heading that starts with `/***` isn't a doc
@@ -45,7 +46,7 @@ class DocBlockSpacingSniff extends PhpCollectiveSniff
     // phpcs:ignore Jumbo.TypeHints.ParameterTypeHint.MissingNativeTypeHint -- The parent's $stackPtr has no type.
     public function process(File $phpcsFile, $stackPtr): void
     {
-        if ($phpcsFile->getTokens()[$stackPtr]['code'] === T_VARIABLE && !Scopes::isOOProperty($phpcsFile, $stackPtr)) {
+        if ($phpcsFile->getTokens()[$stackPtr]['code'] === T_VARIABLE && !self::isProperty($phpcsFile, $stackPtr)) {
             return;
         }
 
@@ -58,5 +59,26 @@ class DocBlockSpacingSniff extends PhpCollectiveSniff
         }
 
         parent::process($phpcsFile, $stackPtr);
+    }
+
+    /**
+     * Check whether a variable is a property, or the first promoted one on a line of its own. The doc comment above a
+     * line that also has the `function` keyword or another parameter on it is checked from there.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $varPtr The position of the variable.
+     * @return bool True if it is.
+     */
+    private static function isProperty(File $phpcsFile, int $varPtr): bool
+    {
+        if (Scopes::isOOProperty($phpcsFile, $varPtr)) {
+            return true;
+        }
+
+        $tokens = $phpcsFile->getTokens();
+        $previous = $phpcsFile->findPrevious([T_VARIABLE, T_FUNCTION], $varPtr - 1);
+
+        return $previous !== false && $tokens[$previous]['line'] !== $tokens[$varPtr]['line']
+            && PropertyHookHelper::isPromotedParameter($phpcsFile, $varPtr);
     }
 }

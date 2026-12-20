@@ -57,3 +57,30 @@ enum Colour
 
     case Red;
 }
+
+final class Batch
+{
+    public function __construct(
+        /**
+         * The names.
+         */
+
+        public array $names = [],
+
+        /** The size. */
+
+        private readonly int $size = 0, private int $count = 0,
+        /** The total. */
+        protected int $total = 0,
+        /** Not promoted. */
+
+        int $extra = 0,
+    ) {}
+}
+
+final class Small
+{
+    /** On the function's line: reported once. */
+
+    public function __construct(private int $a) {}
+}

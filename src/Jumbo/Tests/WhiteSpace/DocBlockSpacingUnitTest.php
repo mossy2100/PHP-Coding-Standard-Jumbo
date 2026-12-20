@@ -27,6 +27,10 @@ class DocBlockSpacingUnitTest extends AbstractSniffTestCase
             47 => 1,
             52 => 1,
             56 => 1,
+            // Two promoted properties, and a constructor with one on its line.
+            66 => 1,
+            70 => 1,
+            83 => 1,
         ];
     }
 
