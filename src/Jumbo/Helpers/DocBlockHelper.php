@@ -124,40 +124,18 @@ class DocBlockHelper
      */
     public static function findKindAfter(File $phpcsFile, int $end): string
     {
-        $tokens = $phpcsFile->getTokens();
-        // A // comment or phpcs annotation may come between a docblock and what it documents.
-        $skip = [
-            T_WHITESPACE,
-            T_COMMENT,
-            ...array_keys(Tokens::PHPCS_ANNOTATION_TOKENS),
-            T_STATIC,
-            T_FINAL,
-            T_ABSTRACT,
-            T_READONLY,
-            T_VAR,
-            ...array_keys(Tokens::SCOPE_MODIFIERS),
-        ];
-        for ($i = $end + 1; isset($tokens[$i]); $i++) {
-            $attributeCloser = $tokens[$i]['code'] === T_ATTRIBUTE ? ($tokens[$i]['attribute_closer'] ?? null) : null;
-            if (is_int($attributeCloser)) {
-                $i = $attributeCloser;
-                continue;
-            }
-
-            if (in_array($tokens[$i]['code'], $skip, true)) {
-                continue;
-            }
-
-            return match ($tokens[$i]['code']) {
-                T_FUNCTION => 'function',
-                T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM => 'structure',
-                T_CONST => 'constant',
-                T_ENUM_CASE => 'case',
-                default => self::isPropertyAt($phpcsFile, $i) ? 'property' : 'other',
-            };
+        $target = self::findTarget($phpcsFile, $end);
+        if ($target === null) {
+            return 'other';
         }
 
-        return 'other';
+        return match ($phpcsFile->getTokens()[$target]['code']) {
+            T_FUNCTION => 'function',
+            T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM => 'structure',
+            T_CONST => 'constant',
+            T_ENUM_CASE => 'case',
+            default => self::isPropertyAt($phpcsFile, $target) ? 'property' : 'other',
+        };
     }
 
     /**
@@ -224,6 +202,23 @@ class DocBlockHelper
     public static function findFunction(File $phpcsFile, int $opener): ?int
     {
         $tokens = $phpcsFile->getTokens();
+        $closer = $tokens[$opener]['comment_closer'];
+        $target = is_int($closer) ? self::findTarget($phpcsFile, $closer) : null;
+
+        return $target !== null && $tokens[$target]['code'] === T_FUNCTION ? $target : null;
+    }
+
+    /**
+     * Find the first token after a comment or docblock, past any comments, attributes and modifiers.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $end The position of the comment's or docblock's last token.
+     * @return ?int The token's position, or null if there's none.
+     */
+    private static function findTarget(File $phpcsFile, int $end): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        // A // comment or phpcs annotation may come between a docblock and what it documents.
         $skip = [
             T_WHITESPACE,
             T_COMMENT,
@@ -231,22 +226,16 @@ class DocBlockHelper
             T_STATIC,
             T_FINAL,
             T_ABSTRACT,
+            T_READONLY,
+            T_VAR,
             ...array_keys(Tokens::SCOPE_MODIFIERS),
         ];
-        $closer = $tokens[$opener]['comment_closer'];
-        if (!is_int($closer)) {
-            return null;
-        }
-
-        for ($i = $closer + 1; isset($tokens[$i]); $i++) {
+        for ($i = $end + 1; isset($tokens[$i]); $i++) {
             $attributeCloser = $tokens[$i]['code'] === T_ATTRIBUTE ? ($tokens[$i]['attribute_closer'] ?? null) : null;
             if (is_int($attributeCloser)) {
                 $i = $attributeCloser;
-                continue;
-            }
-
-            if (!in_array($tokens[$i]['code'], $skip, true)) {
-                return $tokens[$i]['code'] === T_FUNCTION ? $i : null;
+            } elseif (!in_array($tokens[$i]['code'], $skip, true)) {
+                return $i;
             }
         }
 
