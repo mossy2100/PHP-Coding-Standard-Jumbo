@@ -222,8 +222,8 @@ know `|>`.
   [6.2 Binary Operators](JudgementCalls.md#62-binary-operators).
 - **`=>`:** not checked, as section 6.2 doesn't list it. Each use of `=>` has its own sniff, such as
   [`Jumbo.WhiteSpace.ArrowSpacing`](WhiteSpace.md#jumbowhitespacearrowspacing) for a `match` arm's and an array's.
-- **A default value's `=`** is a binary operator too, which this sniff checks with `checkDefaultValues` on. Jumbo turns
-  it off and leaves the `=` to [`Squiz.Functions.FunctionDeclarationArgumentSpacing`](Functions.md#squizfunctionsfunctiondeclarationargumentspacing)'s `SpaceBeforeEquals` and
+- **A default value's `=`** is a binary operator too, which this sniff checks with `checkDefaultValues` on. It's off by
+  default, leaving the `=` to [`Squiz.Functions.FunctionDeclarationArgumentSpacing`](Functions.md#squizfunctionsfunctiondeclarationargumentspacing)'s `SpaceBeforeEquals` and
   `SpaceAfterEquals`, which also require exactly one space, so `int $a = 1` passes and `int $a=1` is reported.
 - **Not operators,** so skipped here and by `Jumbo.Operators.OperatorPlacement`:
   - the `|` in a multi-catch, as in `catch (A|B $e)`, which is a union type with no space either side, checked by
@@ -264,9 +264,9 @@ $name = $given ? : $default;
 
 | Property                         | Default                   | Description                                         |
 | -------------------------------- | ------------------------- | --------------------------------------------------- |
-| `checkDefaultValues`             | `true` (`false` in Jumbo) | Check the `=` of a parameter's default value        |
-| `ignoreNewlines`                 | `false` (`true` in Jumbo) | Allow a line break as the space around an operator  |
-| `ignoreSpacingBeforeAssignments` | `true` (`false` in Jumbo) | Allow more than one space before `=`, for alignment |
+| `checkDefaultValues`             | `false` | Check the `=` of a parameter's default value        |
+| `ignoreNewlines`                 | `true`  | Allow a line break as the space around an operator  |
+| `ignoreSpacingBeforeAssignments` | `false` | Allow more than one space before `=`, for alignment |
 
 ---
 

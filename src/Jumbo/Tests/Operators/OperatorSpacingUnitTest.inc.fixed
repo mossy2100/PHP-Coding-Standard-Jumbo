@@ -1,5 +1,5 @@
 <?php
-// phpcs:set Jumbo.Operators.OperatorSpacing ignoreNewlines true
+// The sniff's defaults.
 // The sniff runs alone here, with every code.
 
 // === VALID ===
@@ -61,12 +61,12 @@ class ReferenceHookWithBody
         }
     }
 }
-
-function defaults(int $a = 1, int $b = 2, int $d  = 4, int $e  = 5)
+// phpcs:set Jumbo.Operators.OperatorSpacing checkDefaultValues true
+function defaults(int $a = 1, int $b = 2, int $d = 4, int $e = 5)
 {
     return static fn(int $f = 6): int => $f;
 }
-
+// phpcs:set Jumbo.Operators.OperatorSpacing checkDefaultValues false
 declare(ticks=1);
 
 // A set hook's parameter types aren't operators, and neither is a nullable type's ?.

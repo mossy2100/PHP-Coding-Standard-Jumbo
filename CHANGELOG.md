@@ -968,6 +968,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- `Jumbo.Operators.OperatorSpacing`'s `ignoreNewlines` defaults to `true`, and `ignoreSpacingBeforeAssignments` and
+  `checkDefaultValues` to `false`, as Jumbo sets them.
 - `Jumbo.Functions.MultiLineFunctionDeclaration` is now `Jumbo.Functions.FunctionDeclaration`, as it checks every
   declaration, not only a split one.
 - `Jumbo.Files.ClosingTag`'s `checkFilesWithMarkup` and `Jumbo.Files.DeclareStatement`'s `requireStrictTypes` default to

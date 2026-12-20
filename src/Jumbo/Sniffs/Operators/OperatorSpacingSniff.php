@@ -48,9 +48,11 @@ use PHPCSUtils\Utils\Parentheses;
  * missing space before it. This sniff skips one that OperatorHelper::isUnary() finds is unary.
  *
  * The parent skips a parameter's default value, as Squiz.Functions.FunctionDeclarationArgumentSpacing requires exactly
- * one space there. Its `=` is a binary operator, so section 6.2 applies, and this sniff checks it, unless
- * checkDefaultValues is off. The Jumbo ruleset, which wants exactly one space there too, an extra rule, turns the
- * property off and leaves the default value to that sniff.
+ * one space there. Its `=` is a binary operator, so section 6.2 applies, and this sniff can check it, with
+ * checkDefaultValues on. It's off by default, as that sniff already wants exactly one space there, an extra rule.
+ *
+ * The parent's ignoreNewlines is on, so a line break counts as the space around an operator, as section 6.4 allows a
+ * statement to wrap at one, and ignoreSpacingBeforeAssignments is off, so an `=` isn't lined up with spaces.
  *
  * A short ternary must be written `?:`, with nothing between the `?` and `:`. Section 6.3 says it follows the rules for
  * other binary operators, and its examples write it as one. A space, line break, or comment between them, as in
@@ -75,9 +77,25 @@ class OperatorSpacingSniff extends SquizSniff
     public const string CODE_SPLIT_SHORT_TERNARY = 'SplitShortTernary';
 
     /**
+     * Whether to allow a line break as the space around an operator.
+     *
+     * @var bool
+     */
+    // phpcs:ignore Jumbo.TypeHints.PropertyTypeHint.MissingNativeTypeHint -- The parent's has no type.
+    public $ignoreNewlines = true;
+
+    /**
+     * Whether to allow more than one space before an assignment operator, for alignment.
+     *
+     * @var bool
+     */
+    // phpcs:ignore Jumbo.TypeHints.PropertyTypeHint.MissingNativeTypeHint -- The parent's has no type.
+    public $ignoreSpacingBeforeAssignments = false;
+
+    /**
      * Whether to check the `=` of a parameter's default value.
      */
-    public bool $checkDefaultValues = true;
+    public bool $checkDefaultValues = false;
 
     /**
      * Returns an array of tokens this test wants to listen for.

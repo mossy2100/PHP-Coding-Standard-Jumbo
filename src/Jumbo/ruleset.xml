@@ -913,28 +913,14 @@
     <!-- At least one space around binary operators, including |> (6.2). Extra rule: exactly one, including before an
          assignment, so nothing is lined up, as SpacingBefore, SpacingAfter, SpacingBeforeAmp, and SpacingAfterAmp. A
          default value's = is left to Squiz.Functions.FunctionDeclarationArgumentSpacing, which PSR-12 includes, and
-         which requires exactly one there too (checkDefaultValues set to false). -->
-    <rule ref="Jumbo.Operators.OperatorSpacing">
-        <properties>
-            <property name="ignoreNewlines" value="true"/>
-            <property name="ignoreSpacingBeforeAssignments" value="false"/>
-            <property name="checkDefaultValues" value="false"/>
-        </properties>
-    </rule>
+         which requires exactly one there too (checkDefaultValues, off by default). -->
+    <rule ref="Jumbo.Operators.OperatorSpacing"/>
 
     <!-- No white space after a reference &, wherever it's used: a parameter, an assignment, a foreach, an array, a
          closure's use list, a function that returns by reference and a by-reference hook. 4.5 states the rule for a
          parameter, and it's read as the rule for the operator. Extra rule: none after a prefix unary +, -, !, ~ or @
          either, which section 6 leaves undefined (the five properties). -->
-    <rule ref="Jumbo.Operators.UnaryOperatorSpacing">
-        <properties>
-            <property name="checkPlusOperator" value="true"/>
-            <property name="checkNegationOperator" value="true"/>
-            <property name="checkNotOperator" value="true"/>
-            <property name="checkBitwiseNotOperator" value="true"/>
-            <property name="checkErrorControlOperator" value="true"/>
-        </properties>
-    </rule>
+    <rule ref="Jumbo.Operators.UnaryOperatorSpacing"/>
 
     <!-- No white space after a spread ..., wherever it's used: a variadic parameter, a call's arguments, and an array.
          4.5 states the rule for a parameter, and it's read as the rule for the operator. A first-class callable's ...

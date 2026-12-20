@@ -65,8 +65,9 @@ class OperatorSpacingUnitTest extends AbstractSniffTestCase
             49 => 2,
             50 => 2,
             51 => 2,
-            // A parameter's default value: none either side, none after, and in an arrow function.
-            65 => 3,
+            // A parameter's default value, with checkDefaultValues on: none either side, none after, two before, two
+            // before and none after, and in an arrow function.
+            65 => 5,
             67 => 2,
             // A real operator in a hook, including in an attribute on a set hook's parameter.
             104 => 2,
