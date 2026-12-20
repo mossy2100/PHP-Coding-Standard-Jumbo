@@ -93,5 +93,11 @@ $items->each(callback: (
     }
 ));
 
+// An arrow function whose body ends in a bracket is an argument like any other, so it isn't hugged.
+$ids = array_map(static fn($row): int
+    => $row['id'], $rows);
+$ids = $rows->map(static fn($row): int
+    => max($row));
+
 // phpcs:set Jumbo.Formatting.ExpressionFormat maxLineLength 120
 // phpcs:set Jumbo.Formatting.ExpressionFormat strict false

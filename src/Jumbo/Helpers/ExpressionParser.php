@@ -248,16 +248,13 @@ class ExpressionParser
     private static function parseArrowFunction(File $phpcsFile, int $start, int $end): ExpressionNode|false|null
     {
         $tokens = $phpcsFile->getTokens();
-        $fn = $tokens[$start]['code'] === T_STATIC
-            ? $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $start + 1, $end, true)
-            : $start;
-        $arrow = $fn === false ? null : ($tokens[$fn]['scope_opener'] ?? null);
-        $closer = $fn === false ? null : ($tokens[$fn]['scope_closer'] ?? null);
-        if ($fn === false || $tokens[$fn]['code'] !== T_FN || !is_int($arrow) || !is_int($closer)) {
+        $fn = TokenHelper::findClosureKeyword($phpcsFile, $start);
+        $arrow = $fn === null ? null : ($tokens[$fn]['scope_opener'] ?? null);
+        if ($fn === null || $tokens[$fn]['code'] !== T_FN || !is_int($arrow)) {
             return false;
         }
 
-        $bodyEnd = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $closer - 1, $arrow, true);
+        $bodyEnd = TokenHelper::findArrowFunctionEnd($phpcsFile, $fn);
         $bodyStart = $phpcsFile->findNext(T_WHITESPACE, $arrow + 1, $end + 1, true);
         $signatureEnd = (int) $phpcsFile->findPrevious(T_WHITESPACE, $arrow - 1, $start, true);
         $signature = $phpcsFile->getTokensAsString($start, $signatureEnd - $start + 1);

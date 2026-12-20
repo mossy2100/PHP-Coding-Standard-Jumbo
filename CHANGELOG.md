@@ -1360,6 +1360,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Formatting.ExpressionFormat` reads every arrow function.** One whose body ends in a bracket, such as
+  `fn($row) => $row['id']`, wasn't read as an arrow function, so a call that hugs one over two lines wasn't reported.
 - **`Jumbo.Files.LineEndings` fixes a CR in a string in a file whose first line ends in a CR.** It was reported as one
   that can't be fixed, as each line of the string was read as a string of its own.
 - **`Jumbo.NamingConventions.ValidConstantName` only checks PHP's own `define()`.** A function of that name imported

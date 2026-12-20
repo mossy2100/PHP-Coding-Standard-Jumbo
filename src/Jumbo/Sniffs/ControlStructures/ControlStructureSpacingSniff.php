@@ -350,8 +350,12 @@ class ControlStructureSpacingSniff extends Psr12Sniff
     private function checkAs(File $phpcsFile, int $stackPtr, int $opener, int $closer): void
     {
         $tokens = $phpcsFile->getTokens();
-        $as = TokenHelper::findNextAtLevel($phpcsFile, $opener + 1, $closer, static fn(array $token): bool
-            => $token['code'] === T_AS);
+        $as = TokenHelper::findNextAtLevel(
+            $phpcsFile,
+            $opener + 1,
+            $closer,
+            static fn(array $token): bool => $token['code'] === T_AS,
+        );
         $before = $as === null ? false : $phpcsFile->findPrevious(T_WHITESPACE, $as - 1, $opener, true);
         if ($as === null || $before === false) {
             return;
@@ -396,8 +400,12 @@ class ControlStructureSpacingSniff extends Psr12Sniff
         // The first token after `as` that's on a later line. A comment holds its own line break, so the lines are
         // compared, not the whitespace.
         $asLine = $tokens[$as]['line'];
-        $after = TokenHelper::findNextAtLevel($phpcsFile, $as + 1, $last + 1, static fn(array $token): bool
-            => $token['code'] !== T_WHITESPACE && $token['line'] > $asLine);
+        $after = TokenHelper::findNextAtLevel(
+            $phpcsFile,
+            $as + 1,
+            $last + 1,
+            static fn(array $token): bool => $token['code'] !== T_WHITESPACE && $token['line'] > $asLine,
+        );
         if ($after === null) {
             return;
         }

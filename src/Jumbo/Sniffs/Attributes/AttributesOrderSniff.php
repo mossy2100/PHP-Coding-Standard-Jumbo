@@ -141,8 +141,11 @@ class AttributesOrderSniff extends SlevomatSniff
             $places[$opener] = $this->findPlace($attribute->getFullyQualifiedName());
         }
 
-        usort($openers, fn(int $a, int $b): int
-            => $this->orderAlphabetically ? strnatcmp($names[$a], $names[$b]) : $places[$a] <=> $places[$b]);
+        usort(
+            $openers,
+            fn(int $a, int $b): int
+                => $this->orderAlphabetically ? strnatcmp($names[$a], $names[$b]) : $places[$a] <=> $places[$b],
+        );
 
         return $openers;
     }

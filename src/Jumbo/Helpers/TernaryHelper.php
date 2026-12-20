@@ -97,9 +97,12 @@ class TernaryHelper
         $depth = 1;
         $else = $inlineThen;
         while ($depth > 0 && $else !== null) {
-            $else = TokenHelper::findNextAtLevel($phpcsFile, $else + 1, $phpcsFile->numTokens, static fn(
-                array $token,
-            ): bool => in_array($token['code'], [T_INLINE_THEN, T_INLINE_ELSE], true));
+            $else = TokenHelper::findNextAtLevel(
+                $phpcsFile,
+                $else + 1,
+                $phpcsFile->numTokens,
+                static fn(array $token): bool => in_array($token['code'], [T_INLINE_THEN, T_INLINE_ELSE], true),
+            );
             $depth += $else !== null && $tokens[$else]['code'] === T_INLINE_THEN ? 1 : -1;
         }
 
