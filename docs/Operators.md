@@ -346,18 +346,19 @@ function & increment(int & $count): int
 | Property                    | Default                   | Description                                 |
 | --------------------------- | ------------------------- | ------------------------------------------- |
 | `checkReferenceOperator`    | `true`                    | Check the reference operator, as in `&$a`   |
-| `checkPlusOperator`         | `false` (`true` in Jumbo) | Check the unary plus operator, as in `+$a`  |
-| `checkNegationOperator`     | `false` (`true` in Jumbo) | Check the negation operator, as in `-$a`    |
-| `checkNotOperator`          | `false` (`true` in Jumbo) | Check the logical not operator, as in `!$a` |
-| `checkBitwiseNotOperator`   | `false` (`true` in Jumbo) | Check the bitwise not operator, as in `~$a` |
-| `checkErrorControlOperator` | `false` (`true` in Jumbo) | Check the error control operator, `@`       |
+| `checkPlusOperator`         | `true` | Check the unary plus operator, as in `+$a`  |
+| `checkNegationOperator`     | `true` | Check the negation operator, as in `-$a`    |
+| `checkNotOperator`          | `true` | Check the logical not operator, as in `!$a` |
+| `checkBitwiseNotOperator`   | `true` | Check the bitwise not operator, as in `~$a` |
+| `checkErrorControlOperator` | `true` | Check the error control operator, `@`       |
 
 ---
 
 ## Jumbo.Operators.BooleanOperatorPrecedence
 
-- **From:** Jumbo, a fork of `Generic.CodeAnalysis.RequireExplicitBooleanOperatorPrecedence`, from PHP_CodeSniffer, with
-  the same message and code
+- **From:** Jumbo, a fork of `Generic.CodeAnalysis.RequireExplicitBooleanOperatorPrecedence`, from PHP_CodeSniffer 4.0,
+  with the same message and code. It isn't a subclass, as the Generic sniff's state is private, and its one `process()`
+  method reports with no fix, so a subclass would replace all of it.
 - **Extra rule:** makes plain that `&&` binds tighter than `||`. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** partly
 

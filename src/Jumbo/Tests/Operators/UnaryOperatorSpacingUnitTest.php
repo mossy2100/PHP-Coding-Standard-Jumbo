@@ -23,27 +23,27 @@ class UnaryOperatorSpacingUnitTest extends AbstractSniffTestCase
         if ($testFile === 'UnaryOperatorSpacingUnitTest.1.inc') {
             return [
                 // A function that returns by reference, a by-reference parameter and a by-reference variadic.
-                58 => 3,
+                63 => 3,
                 // A reference assignment, with a space and with a line break.
-                63 => 1,
-                64 => 1,
-                // A foreach value, without and with a key.
-                66 => 1,
+                68 => 1,
                 69 => 1,
+                // A foreach value, without and with a key.
+                71 => 1,
+                74 => 1,
                 // An array's values, and a destructuring list's.
-                72 => 2,
-                73 => 2,
-                // A closure that returns by reference, and its use list.
-                74 => 2,
-                // An arrow function that returns by reference, and its parameter.
                 77 => 2,
+                78 => 2,
+                // A closure that returns by reference, and its use list.
+                79 => 2,
+                // An arrow function that returns by reference, and its parameter.
+                82 => 2,
                 // A comment between & and its operand (not fixable).
-                78 => 1,
+                83 => 1,
                 // A reference assignment written `=& $a`.
-                79 => 1,
-                // A by-reference hook, long and inline.
                 84 => 1,
-                87 => 1,
+                // A by-reference hook, long and inline.
+                89 => 1,
+                92 => 1,
             ];
         }
 

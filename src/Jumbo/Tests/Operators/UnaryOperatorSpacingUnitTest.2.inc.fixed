@@ -67,3 +67,8 @@ function defaults(int $a = -1, bool $b = !A): int
 // phpcs:set Jumbo.Operators.UnaryOperatorSpacing checkNotOperator false
 // phpcs:set Jumbo.Operators.UnaryOperatorSpacing checkBitwiseNotOperator false
 // phpcs:set Jumbo.Operators.UnaryOperatorSpacing checkErrorControlOperator false
+// phpcs:set Jumbo.Operators.UnaryOperatorSpacing checkPlusOperator true
+// phpcs:set Jumbo.Operators.UnaryOperatorSpacing checkNegationOperator true
+// phpcs:set Jumbo.Operators.UnaryOperatorSpacing checkNotOperator true
+// phpcs:set Jumbo.Operators.UnaryOperatorSpacing checkBitwiseNotOperator true
+// phpcs:set Jumbo.Operators.UnaryOperatorSpacing checkErrorControlOperator true

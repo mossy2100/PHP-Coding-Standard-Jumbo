@@ -1,6 +1,11 @@
 <?php
 
-// By default, only the reference operator is checked.
+// Only the reference operator is checked here.
+// phpcs:set Jumbo.Operators.UnaryOperatorSpacing checkPlusOperator false
+// phpcs:set Jumbo.Operators.UnaryOperatorSpacing checkNegationOperator false
+// phpcs:set Jumbo.Operators.UnaryOperatorSpacing checkNotOperator false
+// phpcs:set Jumbo.Operators.UnaryOperatorSpacing checkBitwiseNotOperator false
+// phpcs:set Jumbo.Operators.UnaryOperatorSpacing checkErrorControlOperator false
 
 // === VALID ===
 

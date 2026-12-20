@@ -21,7 +21,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * Jumbo reads that as the rule for the operator, wherever it's used: a parameter, a closure's `use` list, an
  * assignment, a `foreach`, an array, a function that returns by reference and a by-reference hook, e.g. `&get`.
  *
- * Section 6 leaves the other five undefined, so they're off unless a standard turns them on, as Jumbo does.
+ * Section 6 leaves the other five undefined, so checking them is an extra rule, on by default.
  *
  * OperatorHelper::isUnary() tells each from its other use. A bitwise `&`, and a binary `+` or `-`, are skipped, as
  * Jumbo.Operators.OperatorSpacing checks them.
@@ -52,27 +52,27 @@ class UnaryOperatorSpacingSniff implements Sniff
     /**
      * Whether to check the unary plus operator `+`, as in `+$a`.
      */
-    public bool $checkPlusOperator = false;
+    public bool $checkPlusOperator = true;
 
     /**
      * Whether to check the negation operator `-`, as in `-$a`.
      */
-    public bool $checkNegationOperator = false;
+    public bool $checkNegationOperator = true;
 
     /**
      * Whether to check the logical not operator `!`, as in `!$a`.
      */
-    public bool $checkNotOperator = false;
+    public bool $checkNotOperator = true;
 
     /**
      * Whether to check the bitwise not operator `~`, as in `~$a`.
      */
-    public bool $checkBitwiseNotOperator = false;
+    public bool $checkBitwiseNotOperator = true;
 
     /**
      * Whether to check the error control operator `@`, as in `@foo()`.
      */
-    public bool $checkErrorControlOperator = false;
+    public bool $checkErrorControlOperator = true;
 
     /**
      * Returns an array of tokens this test wants to listen for.
