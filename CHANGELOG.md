@@ -1360,6 +1360,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- `Jumbo.Classes.PropertyHooks` reports a list of several hooks on one line when any has a body, in place of
+  `Jumbo.Formatting.DisallowMultipleStatements`.
 - `Jumbo.Classes.ClassInstantiationParentheses` also reports `(new $this->handler())->run()`, `(new ($class)())->run()`,
   and one that starts a short array, as in `[(new Foo())->bar()]`.
 - The message for `new (expression)` with no argument list says where the list goes.

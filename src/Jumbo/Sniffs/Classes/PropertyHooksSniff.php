@@ -132,8 +132,10 @@ class PropertyHooksSniff implements Sniff
 
         // A list on one line with a `{}` body is long form too. Its closing brace moves in the same pass as the rest,
         // as ScopeIndent and ConsistentIndent can't agree on the indentation after a line with two closing braces.
-        if ($hasHookBodies || $tokens[$opener]['line'] !== $tokens[$closer]['line']) {
-            // A list of short hooks over several lines isn't inline, so each hook starts on its own line too.
+        // Only a single hook may be inline, so a list of two is as well.
+        $hasSeveral = !$isPromoted && count(PropertyHookHelper::parseHooks($phpcsFile, $opener, $closer) ?? []) > 1;
+        if ($hasHookBodies || $hasSeveral || $tokens[$opener]['line'] !== $tokens[$closer]['line']) {
+            // A list of short hooks that isn't inline has each hook on its own line too.
             if (!$hasHookBodies && !$isPromoted) {
                 $this->checkHookStarts($phpcsFile, $opener, $closer);
             }

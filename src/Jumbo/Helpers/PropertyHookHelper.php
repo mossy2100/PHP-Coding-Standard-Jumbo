@@ -467,6 +467,19 @@ class PropertyHookHelper
     }
 
     /**
+     * Check whether a token is directly in a property's hook list, such as the `;` that ends a hook, not in a hook's
+     * body.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the token.
+     * @return bool True if it is.
+     */
+    public static function isInHookList(File $phpcsFile, int $stackPtr): bool
+    {
+        return self::isInsidePropertyHook($phpcsFile, $stackPtr) && self::isDirectlyInHookList($phpcsFile, $stackPtr);
+    }
+
+    /**
      * Check whether a token inside a property hook is directly in the hook list, not in a hook's body.
      *
      * @param File $phpcsFile The file being scanned.

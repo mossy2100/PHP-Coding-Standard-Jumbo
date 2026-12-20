@@ -472,3 +472,11 @@ class BraceAfterComment
 
     public string $email = 'b';
 }
+
+// Two short hooks on one line, and a short hook and a bodiless one.
+abstract class SeveralInline
+{
+    public string $name { get => $this->email; set => trim($value); }
+
+    abstract public string $email { get => ucfirst($this->name); set; }
+}

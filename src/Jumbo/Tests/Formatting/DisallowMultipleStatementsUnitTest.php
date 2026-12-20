@@ -23,8 +23,6 @@ class DisallowMultipleStatementsUnitTest extends AbstractSniffTestCase
             26 => 1,
             // Two statements in a hook body.
             31 => 1,
-            // A short hook body, then a bodiless operation.
-            34 => 1,
             // A second statement that ends on a later line, or has no semicolon.
             50 => 1,
             54 => 1,

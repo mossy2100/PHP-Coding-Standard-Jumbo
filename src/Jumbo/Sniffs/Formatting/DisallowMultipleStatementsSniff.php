@@ -10,11 +10,11 @@ use PHP_CodeSniffer\Standards\Generic\Sniffs\Formatting\DisallowMultipleStatemen
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Ensures each statement is on a line by itself, allowing the operations of an abstract or interface property.
+ * Ensures each statement is on a line by itself, leaving a property's hooks to Jumbo.Classes.PropertyHooks.
  *
  * Generic.Formatting.DisallowMultipleStatements treats `{ get; set; }` on an abstract or interface property as two
- * statements on one line. PER Coding Style 3.1, section 4.10, requires them on one line. This sniff skips a semicolon
- * that ends a `get` or `set` operation when the previous one does too, and leaves everything else to the parent.
+ * statements on one line. PER Coding Style 3.1, section 4.10, requires them on one line. Two hooks with bodies can't
+ * share a line, but Jumbo.Classes.PropertyHooks reports those. So this sniff skips a semicolon that ends a hook.
  *
  * It also skips a semicolon in the hooks of a promoted constructor parameter. Section 4.9 only allows a single short
  * hook on one line there, and Jumbo.Classes.PropertyHooks reports anything else, which a person has to move to the
@@ -46,13 +46,11 @@ class DisallowMultipleStatementsSniff extends GenericSniff
             return;
         }
 
-        $prev = $phpcsFile->findPrevious(T_SEMICOLON, $stackPtr - 1);
-        if (
-            $prev !== false && self::endsHookOperation($phpcsFile, $stackPtr)
-            && self::endsHookOperation($phpcsFile, $prev)
-        ) {
+        if (PropertyHookHelper::isInHookList($phpcsFile, $stackPtr)) {
             return;
         }
+
+        $prev = $phpcsFile->findPrevious(T_SEMICOLON, $stackPtr - 1);
 
         // The parent reports a statement straight after another too, which this sniff already has.
         if ($prev === false || self::findStatementAfter($phpcsFile, $prev) === null) {
@@ -102,14 +100,6 @@ class DisallowMultipleStatementsSniff extends GenericSniff
 
         // The semicolons in a for loop's parentheses separate expressions, not statements.
         if (self::isInForHeader($phpcsFile, $semicolonPtr)) {
-            return;
-        }
-
-        $nextSemicolon = $phpcsFile->findNext(T_SEMICOLON, $next);
-        if (
-            $nextSemicolon !== false && self::endsHookOperation($phpcsFile, $semicolonPtr)
-            && self::endsHookOperation($phpcsFile, $nextSemicolon)
-        ) {
             return;
         }
 
@@ -170,19 +160,5 @@ class DisallowMultipleStatementsSniff extends GenericSniff
         }
 
         return false;
-    }
-
-    /**
-     * Check whether a semicolon ends a bodiless hook operation, such as the `get;` in `{ get; set; }`.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $semicolonPtr The position of the semicolon.
-     * @return bool True if the semicolon follows `get` or `set` inside a property's hook list.
-     */
-    private static function endsHookOperation(File $phpcsFile, int $semicolonPtr): bool
-    {
-        $keyword = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $semicolonPtr - 1, null, true);
-
-        return $keyword !== false && PropertyHookHelper::isHookName($phpcsFile, $keyword);
     }
 }

@@ -1246,6 +1246,8 @@ hook's body by [`Jumbo.WhiteSpace.BlockBlankLines`](WhiteSpace.md#jumbowhitespac
   section 4.9 allows one "to aid readability".
 - A list with no bodies, as on an interface or abstract property, is written on one line, as `{ get; set; }`, as section
   4.10 says.
+- A list of several hooks with a body in any of them is written over several lines, as section 4.9 only allows a single
+  hook inline.
 - `get` comes before `set`. Section 4.10 requires it for an abstract or interface property, and every example in 4.9 has
   `get` first, so every hook list is checked.
 

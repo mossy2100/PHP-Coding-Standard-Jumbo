@@ -30,7 +30,7 @@ abstract class Invalid
     public string $body {
         get { $x = 1; return 'x'; }
     }
-
+    // Valid: Jumbo.Classes.PropertyHooks reports it.
     abstract public string $mixed { get => 'x'; set; }
 }
 

@@ -32,9 +32,8 @@ abstract class Invalid
         get { $x = 1;
 return 'x'; }
     }
-
-    abstract public string $mixed { get => 'x';
-set; }
+    // Valid: Jumbo.Classes.PropertyHooks reports it.
+    abstract public string $mixed { get => 'x'; set; }
 }
 
 // === VALID: the hooks of a promoted parameter, which Jumbo.Classes.PropertyHooks reports ===
