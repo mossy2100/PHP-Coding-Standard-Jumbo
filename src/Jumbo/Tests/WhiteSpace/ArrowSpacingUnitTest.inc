@@ -1,5 +1,5 @@
 <?php
-// phpcs:set Jumbo.WhiteSpace.ArrowSpacing allowSeveralSpaces false
+// The sniff's defaults.
 // Correct spacing.
 $label = match ($size) {
     1 => 'one',
@@ -46,5 +46,5 @@ function generate(): iterable
     yield 'a'=>1;
 }
 
-// phpcs:set Jumbo.WhiteSpace.ArrowSpacing allowSeveralSpaces true
+
 // End of the yields.

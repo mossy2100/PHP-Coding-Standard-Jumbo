@@ -1,6 +1,6 @@
 <?php
 
-// phpcs:set Jumbo.WhiteSpace.ArrowSpacing allowSeveralSpaces false
+
 // A yield is checked as an array is.
 
 // Correct spacing.
@@ -52,5 +52,5 @@ foreach ($pairs as $key=>$value) {
 // A long-syntax destructuring list.
 list('q'=>$q) = $pair;
 
-// phpcs:set Jumbo.WhiteSpace.ArrowSpacing allowSeveralSpaces true
+
 // End of the yields.

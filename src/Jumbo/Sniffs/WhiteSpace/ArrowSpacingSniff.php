@@ -12,8 +12,8 @@ use PHPCSUtils\Utils\Lists;
 use PHPCSUtils\Utils\PassedParameters;
 
 /**
- * Requires at least one space before and after the `=>` in a `match` arm, an array element and a `yield`, so arrows can
- * be lined up. Exactly one can be required instead.
+ * Requires exactly one space before and after the `=>` in a `match` arm, an array element and a `yield`. At least one,
+ * so arrows can be lined up, can be allowed instead.
  *
  * PER Coding Style 3.1, section 6.2, doesn't list `=>` among the binary operators, so section 6 leaves its spacing
  * undefined, except where another section gives it a rule:
@@ -25,8 +25,7 @@ use PHPCSUtils\Utils\PassedParameters;
  *
  * So a space each side is required. Neither example lines its arrows up, but each has too few arrows to rule that out,
  * and section 6 says "multiple spaces MAY be used for readability purposes" wherever space is permitted around an
- * operator. So more than one space is allowed, by default. The Jumbo standard turns allowSeveralSpaces off, to require
- * exactly one.
+ * operator. So requiring exactly one is an extra rule, and allowSeveralSpaces turns it off.
  *
  * Other uses of `=>` have their own sniffs: Jumbo.ControlStructures.ForEachSpacing for `foreach`,
  * SlevomatCodingStandard.Functions.ArrowFunctionDeclaration for an arrow function, and Jumbo.Classes.PropertyHooks for
@@ -63,7 +62,7 @@ class ArrowSpacingSniff implements Sniff
      * Whether to allow more than one space each side of a `=>`, so arrows can be lined up, as PER Coding Style 3.1
      * does. With it off, each needs exactly one.
      */
-    public bool $allowSeveralSpaces = true;
+    public bool $allowSeveralSpaces = false;
 
     /**
      * Returns an array of tokens this test wants to listen for.

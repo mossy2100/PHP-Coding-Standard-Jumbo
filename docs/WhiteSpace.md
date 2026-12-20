@@ -328,8 +328,8 @@ $trim = trim( ... );
 
 - **From:** Jumbo, new
 - **PER-CS:** [5.2 `switch`, `case`, `match`](https://www.php-fig.org/per/coding-style/#52-switch-case-match) and [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays), whose examples have one space each side of `=>`
-- **Extra rule:** exactly one space, not at least one (`allowSeveralSpaces` set to `false`), so arrows aren't lined up,
-  and changing one key doesn't change the lines around it.
+- **Extra rule:** exactly one space, not at least one (`allowSeveralSpaces` off), so arrows aren't lined up, and
+  changing one key doesn't change the lines around it.
 - **Fixable:** yes
 
 Requires exactly one space before and after the `=>` in a `match` arm, an array element, and a `yield`, so arrows aren't
@@ -377,7 +377,7 @@ $label = match ($size) {
 
 | Property             | Default                   | Description                                                |
 | -------------------- | ------------------------- | ---------------------------------------------------------- |
-| `allowSeveralSpaces` | `true` (`false` in Jumbo) | Allow more than one space each side, so arrows can line up |
+| `allowSeveralSpaces` | `false` | Allow more than one space each side, so arrows can line up |
 
 ---
 

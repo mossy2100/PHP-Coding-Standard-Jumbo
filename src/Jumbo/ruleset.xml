@@ -836,13 +836,9 @@
 
     <!-- One space around => in a match arm and an array, as in the examples in 5.2 and 11. The same for a yield's =>,
          which PER leaves undefined, for consistency. Extra rule: exactly one, where the examples are too little to rule
-         out lining arrows up (allowSeveralSpaces set to false). This replaces Squiz.Arrays.ArrayDeclaration's arrow
+         out lining arrows up (allowSeveralSpaces, off by default). This replaces Squiz.Arrays.ArrayDeclaration's arrow
          spacing checks, which cover only a single-line array. -->
-    <rule ref="Jumbo.WhiteSpace.ArrowSpacing">
-        <properties>
-            <property name="allowSeveralSpaces" value="false"/>
-        </properties>
-    </rule>
+    <rule ref="Jumbo.WhiteSpace.ArrowSpacing"/>
 
     <!-- === Extra rules === -->
 

@@ -1,7 +1,7 @@
 <?php
 
-// The default: at least one space each side of a =>, as PER Coding Style 3.1 requires no more.
-// The property isn't set here.
+// At least one space each side of a =>, as PER Coding Style 3.1 requires no more.
+// phpcs:set Jumbo.WhiteSpace.ArrowSpacing allowSeveralSpaces true
 
 // At least one space each side of an array's =>, so arrows may be lined up.
 $valid = [
@@ -30,3 +30,4 @@ function generate(): iterable
     yield 'a'=>1;
     yield 'b'   =>   2;
 }
+// phpcs:set Jumbo.WhiteSpace.ArrowSpacing allowSeveralSpaces false
