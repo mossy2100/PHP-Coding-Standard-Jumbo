@@ -262,33 +262,6 @@ $counter = new class () {
 
 ---
 
-## SlevomatCodingStandard.Classes.ClassKeywordOrder
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): "When present, they MUST be in the following order", with the inheritance modifier,
-  `abstract` or `final`, before the mutation modifier, `readonly`
-- **Fixable:** yes
-
-Requires `abstract` or `final` before `readonly` on a class.
-
-**Good:**
-
-```php
-final readonly class Point {}
-```
-
-**Bad:**
-
-```php
-readonly final class Point {}
-```
-
-**Codes:**
-
-- `WrongClassKeywordOrder`: a class's modifiers out of order.
-
----
-
 ## SlevomatCodingStandard.Classes.ClassLength
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -687,6 +660,33 @@ $handler = new ($this->handlerClass($request));
 
 - `NewWithUnnecessaryParentheses`: a warning for parentheses around a `new` expression that's used straight away.
 - `MissingParentheses`: no argument list after `new (expression)`.
+
+---
+
+## Jumbo.Classes.ClassKeywordOrder
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.ClassKeywordOrder`, from [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): "When present, they MUST be in the following order", with the inheritance modifier,
+  `abstract` or `final`, before the mutation modifier, `readonly`
+- **Fixable:** yes, unless a comment is among the keywords, as the fix would move it
+
+Requires `abstract` or `final` before `readonly` on a class.
+
+**Good:**
+
+```php
+final readonly class Point {}
+```
+
+**Bad:**
+
+```php
+readonly final class Point {}
+```
+
+**Codes:**
+
+- `WrongClassKeywordOrder`: a class's modifiers out of order.
 
 ---
 

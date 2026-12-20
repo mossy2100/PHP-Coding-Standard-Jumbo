@@ -125,7 +125,7 @@ class InheritedRulesUnitTest extends TestCase
             => ["<?php\n\nclass A\n{\n    use B, C;\n}\n", 'Jumbo.Classes.TraitUseLayout.MultipleTraits', 'error'],
         'readonly before final on a class' => [
             "<?php\n\nreadonly final class A {}\n",
-            'SlevomatCodingStandard.Classes.ClassKeywordOrder.WrongClassKeywordOrder',
+            'Jumbo.Classes.ClassKeywordOrder.WrongClassKeywordOrder',
             'error',
         ],
         'final after the visibility on a constant' => [

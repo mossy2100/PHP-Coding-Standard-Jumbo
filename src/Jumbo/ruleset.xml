@@ -537,8 +537,9 @@
          after the last. Jumbo.WhiteSpace.EmptyLines allows no more than one there. -->
     <rule ref="Jumbo.Classes.TraitUseLayout"/>
 
-    <!-- abstract or final before readonly on a class (4.6) -->
-    <rule ref="SlevomatCodingStandard.Classes.ClassKeywordOrder"/>
+    <!-- abstract or final before readonly on a class (4.6). The Jumbo version leaves a comment between them where it
+         is -->
+    <rule ref="Jumbo.Classes.ClassKeywordOrder"/>
 
     <!-- final before the visibility on a constant, the order 4.6 sets for modifier keywords -->
     <rule ref="Universal.Constants.ModifierKeywordOrder"/>

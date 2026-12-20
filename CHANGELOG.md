@@ -1366,6 +1366,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- The new `Jumbo.Classes.ClassKeywordOrder` replaces `SlevomatCodingStandard.Classes.ClassKeywordOrder`, whose fix moved
+  a comment between a class's keywords.
 - `Jumbo.Classes.RequireSingleLineClassHeader` counts the ` {}` or ` {` that goes after a header, so joining one no
   longer makes a line that's too long.
 - `Jumbo.Classes.MagicMethods` says that PHP never calls `__sleep()` or `__wakeup()` in a class that also has the method
