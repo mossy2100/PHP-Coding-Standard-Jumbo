@@ -28,7 +28,7 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * Squiz's PublicHasUnderscore and PrivateNoUnderscore codes are gone, as Jumbo left them out. Squiz strips a leading
  * underscore inside a class before checking the case, as its own convention prefixes private members with one. So a
- * variable or parameter there with one, whose rest is camelCase, is a warning, as Underscore.
+ * variable or parameter there with one, whose rest is camelCase, is a warning, as Underscore, in code or a string.
  *
  * A local variable is renamed throughout its function, as all its uses are there: `$user_name` becomes `$userName`,
  * `$HTTP_CODE` becomes `$httpCode`, and `$_local` becomes `$local`. All of these must hold:
@@ -90,19 +90,7 @@ class ValidVariableNameSniff extends AbstractVariableSniff
             return;
         }
 
-        $isInClass = $phpcsFile->hasCondition($stackPtr, Tokens::OO_SCOPE_TOKENS);
-        $checked = ($isInClass && str_starts_with($varName, '_')) ? substr($varName, 1) : $varName;
-        if (!NamingHelper::isCamelCase($checked)) {
-            $error = 'Variable name "%s" must be in camelCase';
-            self::report($phpcsFile, $stackPtr, $error, self::CODE_NOT_CAMEL_CASE, $varName, false);
-            return;
-        }
-
-        // Inside a class, a leading underscore whose rest is camelCase, which Squiz's convention allowed.
-        if ($isInClass && str_starts_with($varName, '_')) {
-            $error = 'Variable "%s" should not be prefixed with an underscore';
-            self::report($phpcsFile, $stackPtr, $error, self::CODE_UNDERSCORE, $varName, true);
-        }
+        self::checkName($phpcsFile, $stackPtr, $varName, self::CODE_NOT_CAMEL_CASE);
     }
 
     /**
@@ -134,10 +122,35 @@ class ValidVariableNameSniff extends AbstractVariableSniff
         }
 
         foreach ($matches[1] as $varName) {
-            if (!isset(static::PHP_RESERVED_VARS[$varName]) && !NamingHelper::isCamelCase($varName)) {
-                $error = 'Variable name "%s" must be in camelCase';
-                self::report($phpcsFile, $stackPtr, $error, self::CODE_STRING_NOT_CAMEL_CASE, $varName, false);
+            if (!isset(static::PHP_RESERVED_VARS[$varName])) {
+                self::checkName($phpcsFile, $stackPtr, $varName, self::CODE_STRING_NOT_CAMEL_CASE);
             }
+        }
+    }
+
+    /**
+     * Check a variable's name: camelCase, with a leading underscore inside a class a warning of its own, whether the
+     * variable is in code or a string.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the variable or string.
+     * @param string $varName The name, without the `$`.
+     * @param string $code The code for a name not in camelCase.
+     */
+    private static function checkName(File $phpcsFile, int $stackPtr, string $varName, string $code): void
+    {
+        $isInClass = $phpcsFile->hasCondition($stackPtr, Tokens::OO_SCOPE_TOKENS);
+        $checked = ($isInClass && str_starts_with($varName, '_')) ? substr($varName, 1) : $varName;
+        if (!NamingHelper::isCamelCase($checked)) {
+            $error = 'Variable name "%s" must be in camelCase';
+            self::report($phpcsFile, $stackPtr, $error, $code, $varName, false);
+            return;
+        }
+
+        // Inside a class, a leading underscore whose rest is camelCase, which Squiz's convention allowed.
+        if ($isInClass && str_starts_with($varName, '_')) {
+            $error = 'Variable "%s" should not be prefixed with an underscore';
+            self::report($phpcsFile, $stackPtr, $error, self::CODE_UNDERSCORE, $varName, true);
         }
     }
 

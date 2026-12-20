@@ -444,15 +444,14 @@ function prixCafé(int $totalÉ): int
 
 ## Jumbo.NamingConventions.ValidVariableName
 
-- **From:** Jumbo, a fork of `Squiz.NamingConventions.ValidVariableName`, from PHP_CodeSniffer
+- **From:** Jumbo, new, replacing `Squiz.NamingConventions.ValidVariableName`, from PHP_CodeSniffer
 - **Extra rule:** camelCase, the common choice in object-oriented PHP. See [Why camelCase](#why-camelcase). PER Coding Style 3.1 has no
   rule for it.
 - **Fixable:** partly: a local variable, where it's safe
 
 Requires variables and parameters in camelCase, with no leading underscore. A camelCase name starts with a lower-case
-letter, then has only letters and digits, so `$count` passes, and `$HTTPCode` doesn't. It's a fork, not a subclass, as
-the Squiz sniff has no fix, allows a name that starts with an acronym, and expects a private member to start with an
-underscore.
+letter, then has only letters and digits, so `$count` passes, and `$HTTPCode` doesn't. It replaces the Squiz sniff,
+which has no fix, allows a name that starts with an acronym, and expects a private member to start with an underscore.
 
 ### Which Sniff Checks Each Name
 

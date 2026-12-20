@@ -222,3 +222,12 @@ function escapedInString(): string
 
     return "\$page_title is {$page_title}";
 }
+
+// A leading underscore in a string, in a class, is a warning, as it is in code.
+class Counter
+{
+    public function describe(int $_count): string
+    {
+        return "Count: {$_count}";
+    }
+}

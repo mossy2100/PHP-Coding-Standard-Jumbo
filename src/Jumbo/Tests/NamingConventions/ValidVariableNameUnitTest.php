@@ -107,6 +107,9 @@ class ValidVariableNameUnitTest extends AbstractSniffTestCase
             59 => 1,
             // Trait method local.
             67 => 1,
+            // A method parameter, and its use in a string.
+            229 => 1,
+            231 => 1,
         ];
     }
 }
