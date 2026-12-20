@@ -1,9 +1,9 @@
 # Constants
 
-The sniffs that check how a constant is written: `::class`, the order of a class constant's modifiers, and the case of
-a magic constant. A class constant's declaration, one per statement and its spacing, is checked by
-[`Jumbo.Classes.ConstantDeclaration`](Classes.md#jumboclassesconstantdeclaration), and its visibility by
-[`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility).
+The sniffs that check how a constant is written: `::class`, the order of a class constant's modifiers, and the case of a
+magic constant. A class constant's declaration, one per statement and its spacing, is checked by
+[`Jumbo.Classes.ConstantDeclaration`](Classes.md#jumboclassesconstantdeclaration), its visibility by [`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility), and its name by
+[`Jumbo.NamingConventions.ValidConstantName`](NamingConventions.md#jumbonamingconventionsvalidconstantname).
 
 Back to [Jumbo](Index.md).
 
@@ -38,10 +38,12 @@ $name = Session::CLASS;
 ## Universal.Constants.ModifierKeywordOrder
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): the inheritance modifier, `abstract` or `final`, comes before the visibility
+- **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): "When present, they MUST be in the following order", with the inheritance modifier,
+  `abstract` or `final`, before the visibility
 - **Fixable:** yes
 
-Requires `final` before the visibility on a class constant.
+Requires `final` before the visibility on a class constant. Section 4.6 doesn't name constants. See
+[Modifier Order on Constants](JudgementCalls.md#modifier-order-on-constants).
 
 **Good:**
 
@@ -61,16 +63,17 @@ public final const int LIMIT = 10;
 
 **Settings:**
 
-| Property | Default              | Description                                                 |
-| -------- | -------------------- | ----------------------------------------------------------- |
-| `order`  | `'final visibility'` | The order to require, or `'visibility final'` for the other |
+| Property | Default              | Description                                                   |
+| -------- | -------------------- | ------------------------------------------------------------- |
+| `order`  | `'final visibility'` | The order to require. `'visibility final'` breaks section 4.6 |
 
 ---
 
 ## Universal.Constants.UppercaseMagicConstants
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** the PHP manual and almost all code write them in upper case, so `__dir__` looks wrong. PER Coding
+  Style 3.1 doesn't cover it.
 - **Fixable:** yes
 
 Requires a magic constant in upper case, as in `__DIR__`, not `__dir__`. PHP ignores their case. PER's rule that

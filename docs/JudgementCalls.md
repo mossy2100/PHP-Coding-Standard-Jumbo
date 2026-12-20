@@ -802,7 +802,8 @@ same type, written where PHP doesn't parse it.
 **Issue:** [Section 2.5](https://www.php-fig.org/per/coding-style/#25-keywords-and-types) says "All PHP reserved keywords and types MUST be in lower case". PHP's list of reserved keywords
 includes the magic constants, such as `__DIR__`, which are conventionally upper case, and whose case PHP ignores.
 
-**Decision:** Their case isn't checked.
+**Decision:** PER's lower-case rule isn't applied to them. Jumbo requires them in upper case, as an extra rule, through
+`Universal.Constants.UppercaseMagicConstants`.
 
 **Why:** Reading the rule as requiring `__dir__` would go against near-universal practice, and it's unlikely the spec
 means that.
@@ -1323,7 +1324,7 @@ such as `strict_types`, `ticks`, or `encoding`, isn't a reserved keyword, and PH
 **Why:** The spec writes what PHP itself defines in lower case: its keywords and types, including `true`, `false`, and
 `null`, a hook's `get` and `set` (see [Hook Names](#hook-names)), and the `php` in `<?php`, which "MUST always be lower case". Every
 example writes a directive in lower case too. The one exception is the magic constants, such as `__DIR__`, which are
-conventionally upper case, and whose case isn't checked. See [Magic Constants](#magic-constants).
+conventionally upper case, and which Jumbo requires in upper case, as an extra rule. See [Magic Constants](#magic-constants).
 
 ---
 
