@@ -4,9 +4,9 @@ The sniffs for types, in code and in doc comments: the layout of union, intersec
 wherever PHP allows one, with a doc type only where it says more than the native one. PER Coding Style has no rule for
 where a type is required, so those checks are extra rules.
 
-The spelling and case of a type's name are [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes)'s, and the space around a return
-type's `:` is [`PSR12.Functions.ReturnTypeDeclaration`](Functions.md#psr12functionsreturntypedeclaration)'s. Strict types in every file are required by
-`Jumbo.Files.DeclareStatement`'s [`requireStrictTypes`](Files.md#strict_types) setting.
+The spelling and case of a type's name are [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes)'s, and the space around a return type's `:` is
+[`PSR12.Functions.ReturnTypeDeclaration`](Functions.md#psr12functionsreturntypedeclaration)'s. Strict types in every file are required by `Jumbo.Files.DeclareStatement`'s
+[`requireStrictTypes`](Files.md#strict_types) setting.
 
 Back to [Jumbo](Index.md).
 
@@ -14,8 +14,7 @@ Back to [Jumbo](Index.md).
 
 ## Jumbo.TypeHints.ClassConstantTypeHint
 
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.TypeHints.ClassConstantTypeHint`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.TypeHints.ClassConstantTypeHint`, from [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
 - **Extra rule:** a native type lets PHP check the value. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes, where the value is one literal, one array, or a negative number, apart from a `null` that a child
   class could override
@@ -23,11 +22,11 @@ Back to [Jumbo](Index.md).
 Requires a native type on a class constant, which PHP 8.3 added, and removes a `@var` that only repeats it, with no
 description. A constant with no native type keeps its `@var`.
 
-The Slevomat sniff takes the type from the first token of the value, so it typed `1 / 3` as `int`, which PHP rejects.
-It typed `false` as `false` too, so a child class couldn't set the constant to `true`. The subclass only adds a type
-where the value is one literal, one array, or a negative number, and types `true` and `false` as `bool`. A `null`
-constant is only fixed where it's private or final, or its class is final. Any other constant, and a statement that
-declares more than one, is reported without a fix.
+The Slevomat sniff takes the type from the first token of the value, so it typed `1 / 3` as `int`, which PHP rejects. It
+typed `false` as `false` too, so a child class couldn't set the constant to `true`. The subclass only adds a type where
+the value is one literal, one array, or a negative number, and types `true` and `false` as `bool`. A `null` constant is
+only fixed where it's private or final, or its class is final. Any other constant, and a statement that declares more
+than one, is reported without a fix.
 
 **Good:**
 
@@ -69,14 +68,14 @@ final class Limits
   trailing space." A compound type MAY be split over lines, and then "The symbol on which the compound type is split
   MUST be at the start of each line." "If one of the ORed conditions is `null`, it MUST be the last item in the list."
 - **Extra rule:** `?T` as an error, where PER says SHOULD, and the types sorted, repeated or redundant doc types
-  reported, and a split type that fits joined (`sortTypes`, `checkRedundantTypes`, and `joinSplitTypes` set to
-  `true`); a personal preference, not required by PER Coding Style 3.1.
+  reported, and a split type that fits joined (`sortTypes`, `checkRedundantTypes`, and `joinSplitTypes` set to `true`),
+  so each type is written one way, with nothing in it that adds nothing. PER Coding Style 3.1 doesn't cover these.
 - **Fixable:** yes, unless a comment is in the way, or a doc type is split and too long to join
 
 Checks a union, intersection, or DNF type, in code and in doc comments: no space around its `|` and `&`, or just inside
 its parentheses, one type per line when it's split, and `null` last, with `?T` for a union of one type with `null`.
-Optionally, it sorts the types, joins a split type that fits on one line, and reports a repeated or redundant type, which
-Jumbo turns on.
+Optionally, it sorts the types, joins a split type that fits on one line, and reports a repeated or redundant type,
+which Jumbo turns on.
 
 Besides parameters, return types, properties, and typed constants, it checks:
 
@@ -86,9 +85,9 @@ Besides parameters, return types, properties, and typed constants, it checks:
 - **A `set` hook's parameter type,** as in `set(int|string $value)`. PHP_CodeSniffer reads that type as an expression,
   so an inherited sniff doesn't see it.
 - **A doc comment's types,** in `@param`, `@return`, `@var`, or any other tag, including inside generics, as in
-  `array<string, int|null>`. See [Compound Types in Doc Comments](JudgementCalls.md#compound-types-in-doc-comments). The
-  lines of a split doc type are checked too, apart from their indent, which PER doesn't set there. Nothing in one is
-  fixed unless it's joined, as below. The rest of a doc comment is kept as written.
+  `array<string, int|null>`. See [Compound Types in Doc Comments](JudgementCalls.md#compound-types-in-doc-comments). The lines of a split doc type are checked too, apart
+  from their indent, which PER doesn't set there. Nothing in one is fixed unless it's joined, as below. The rest of a
+  doc comment is kept as written.
 
 ### The Spacing
 
@@ -141,10 +140,10 @@ These are off by default, and on in Jumbo:
   a closing bracket. A type with a `//` comment in it isn't joined.
 - **Repeated and redundant types** (`checkRedundantTypes`), in doc types only, as PHP rejects both in a native type. A
   repeated type, as in `int|int`, is removed. A name can be in any case, but literals, constants, and array shape keys
-  are compared as written. In a union, a type another member covers, going by
-  [PHPStan's types](https://phpstan.org/writing-php-code/phpdoc-types), is reported, but not fixed, as the more specific
-  type may be the one meant: `positive-int|int`, `list<float>|array`, `true|bool`, `array<Foo>|array`, `mixed|null`,
-  `?mixed`. A class is only compared with itself, as subclassing can't be known without loading code.
+  are compared as written. In a union, a type another member covers, going by [PHPStan's types](https://phpstan.org/writing-php-code/phpdoc-types), is reported, but not
+  fixed, as the more specific type may be the one meant: `positive-int|int`, `list<float>|array`, `true|bool`,
+  `array<Foo>|array`, `mixed|null`, `?mixed`. A class is only compared with itself, as subclassing can't be known
+  without loading code.
 
 A `null` or sorting fix isn't made in a type split over lines, or with a comment in it.
 
@@ -333,8 +332,7 @@ function find(int $id = null): void {}
 
 ## Jumbo.TypeHints.ParameterTypeHint
 
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.TypeHints.ParameterTypeHint`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.TypeHints.ParameterTypeHint`, from [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
 - **Extra rule:** a native type lets PHP check the value. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** partly, as the parent
 
@@ -343,19 +341,18 @@ and removes a `@param` that only repeats the native type, with no description.
 
 Closures and arrow functions aren't checked. The subclass fixes four problems in the parent:
 
-- **A hook on a promoted constructor parameter:** the parent treats every variable between a function's parentheses as
-  a parameter, so `$value` or `$this` in the hook is reported as a parameter with no type. The other parameters of that
-  function aren't checked either. [Section 4.9](https://www.php-fig.org/per/coding-style/#49-property-hooks) allows a
-  single short hook there, so the subclass skips a function with one. See
-  [`Jumbo.Classes.PropertyHooks`](Classes.md#jumboclassespropertyhooks).
+- **A hook on a promoted constructor parameter:** the parent treats every variable between a function's parentheses as a
+  parameter, so `$value` or `$this` in the hook is reported as a parameter with no type. The other parameters of that
+  function aren't checked either. [Section 4.9](https://www.php-fig.org/per/coding-style/#49-property-hooks) allows a single short hook there, so the subclass skips a function with
+  one. See [`Jumbo.Classes.PropertyHooks`](Classes.md#jumboclassespropertyhooks).
 - **A long or miscased doc type:** the parent copies the `@param` type as it's written, so `@param double $a` gave
   `double $a`, which PHP reads as a class name. The subclass waits while the doc comment has a type that
   [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes) fixes, and checks the function on phpcbf's next pass.
 - **An override:** PHP requires a method's parameter to accept what the parameter it overrides accepts, so where that
   one has no native type, adding one is a fatal error. The class may be in another file or package, so the subclass
-  reports the missing type without a fix on a method that may override another: one that isn't private or a
-  constructor, in a trait, or in a class, interface, or enum that extends, implements, or uses another. The parent
-  only skips a method with `#[\Override]` or `@inheritDoc`.
+  reports the missing type without a fix on a method that may override another: one that isn't private or a constructor,
+  in a trait, or in a class, interface, or enum that extends, implements, or uses another. The parent only skips a
+  method with `#[\Override]` or `@inheritDoc`.
 - **A doc type PHP rejects as a native one:** the parent copies `value-of<Status>` as `value - of`, a parse error, and
   `object|Order` as it is, a fatal one. The subclass reports the missing types of a function with one without a fix.
 
@@ -405,8 +402,7 @@ that added it, going by phpcs's `php_version`.
 
 ## Jumbo.TypeHints.PropertyTypeHint
 
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.TypeHints.PropertyTypeHint`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.TypeHints.PropertyTypeHint`, from [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
 - **Extra rule:** a native type lets PHP check the value. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** partly: a native type that a `@var` gives, where it's safe, and a useless annotation
 
@@ -416,16 +412,16 @@ only repeats the native type, with no description.
 The Slevomat sniff adds the native type that a `@var` gives, which can break the code. The subclass reports these
 without a fix:
 
-- **A property that may override another, or be overridden:** PHP requires a property and its parent's to have the
-  same type, or none, so typing `protected $table` in a Laravel model is a fatal error. A property that isn't private,
-  in a class that extends another, uses a trait, or isn't final, isn't fixed.
+- **A property that may override another, or be overridden:** PHP requires a property and its parent's to have the same
+  type, or none, so typing `protected $table` in a Laravel model is a fatal error. A property that isn't private, in a
+  class that extends another, uses a trait, or isn't final, isn't fixed.
 - **A property that's `null` until it's set:** an untyped property with no value is `null`, but a typed one can't be
-  read until it's set, and `string $title = null` is a fatal error. A property with no default, or a `null` one, is
-  only fixed where its `@var` allows `null`, as in `?Formatter $formatter = null`.
+  read until it's set, and `string $title = null` is a fatal error. A property with no default, or a `null` one, is only
+  fixed where its `@var` allows `null`, as in `?Formatter $formatter = null`.
 - **A doc type PHP rejects as a native one,** such as `value-of<Status>` or `object|Order`.
 
-It also waits while the doc comment has a type that [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes)
-fixes, as the Slevomat sniff copies the `@var` type as it's written: `@var double` gave `double $rate`, a class name.
+It also waits while the doc comment has a type that [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes) fixes, as the Slevomat sniff copies the
+`@var` type as it's written: `@var double` gave `double $rate`, a class name.
 
 **Good:**
 
@@ -473,26 +469,22 @@ that added it, going by phpcs's `php_version`.
 
 ## Jumbo.TypeHints.ReturnTypeHint
 
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.TypeHints.ReturnTypeHint`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.TypeHints.ReturnTypeHint`, from [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
 - **Extra rule:** a native type lets PHP check the value. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** partly: a native type that a `@return` gives, and a useless annotation
 
-Requires a native return type on a function or method, a doc type for what's in a returned array or other iterable,
-and removes a `@return` that only repeats the native type, with no description.
+Requires a native return type on a function or method, a doc type for what's in a returned array or other iterable, and
+removes a `@return` that only repeats the native type, with no description.
 
-The parent knows that `__construct`, `__destruct`, and `__clone` take no `void` return type, but it compares the name
-as it's written. PHP's method names aren't case-sensitive, so `__Construct()` is a constructor too. The parent's fix
-gives it `: void`, which is a fatal error. The subclass skips such a method.
-[`Jumbo.PHP.BuiltInNameCase`](PHP.md#jumbophpbuiltinnamecase) fixes the name, and on phpcbf's next pass the parent
-reads it correctly.
+The parent knows that `__construct`, `__destruct`, and `__clone` take no `void` return type, but it compares the name as
+it's written. PHP's method names aren't case-sensitive, so `__Construct()` is a constructor too. The parent's fix gives
+it `: void`, which is a fatal error. The subclass skips such a method. [`Jumbo.PHP.BuiltInNameCase`](PHP.md#jumbophpbuiltinnamecase) fixes the name, and
+on phpcbf's next pass the parent reads it correctly.
 
 The parent also copies the `@return` type as it's written, so `@return double` gave `: double`, which PHP reads as a
-class name. The subclass waits while the doc comment has a type that
-[`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes) fixes, and checks the function on phpcbf's next pass. It
-waits too while [`Jumbo.Commenting.PhpDocTags`](Commenting.md#jumbocommentingphpdoctags) reads the `@return`'s first
-word as the start of its description, as in `@return True on success, false on failure.`, where the parent took `True`
-for the type.
+class name. The subclass waits while the doc comment has a type that [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes) fixes, and checks the
+function on phpcbf's next pass. It waits too while [`Jumbo.Commenting.PhpDocTags`](Commenting.md#jumbocommentingphpdoctags) reads the `@return`'s first word as the
+start of its description, as in `@return True on success, false on failure.`, where the parent took `True` for the type.
 
 The parent's fix for a less specific native type changes `bool` to the `@return`'s `true` or `false`, and `void` to
 `never`, so the function throws a `TypeError` if the doc type is wrong. A fix never changes what code does because of a
@@ -504,17 +496,16 @@ The parent's fix for a missing native type is also reported without a fix where 
   final, as an override with no return type would then be a fatal error. The parent only skips the override, where it
   has `#[\Override]` or `@inheritDoc`, and the class it overrides may be in another file or package.
 - **A bare `return;`,** unless the function is only `void`. The parent only looks at the first `return`, so a function
-  that returns a value further down was given `void`, and a bare `return;` can't be in a function with any other
-  type. With no `@return`, it's reported as `MissingAnyTypeHint`, as `return;` must become `return null;` first. A
-  closure with both isn't reported, as it's only asked for `void`.
+  that returns a value further down was given `void`, and a bare `return;` can't be in a function with any other type.
+  With no `@return`, it's reported as `MissingAnyTypeHint`, as `return;` must become `return null;` first. A closure
+  with both isn't reported, as it's only asked for `void`.
 - **A doc type PHP rejects as a native one,** such as `value-of<Status>` or `object|Order`.
 
 A function with a heredoc or nowdoc as a parameter's default is skipped, as PHP_CodeSniffer doesn't find its body, and
 the parent could stop the run there.
 
-An empty closure that an arrow function can replace isn't reported, as
-[`Jumbo.Functions.RequireArrowFunction`](Functions.md#jumbofunctionsrequirearrowfunction) asks for `fn() => null`, which
-can't return `void`.
+An empty closure that an arrow function can replace isn't reported, as [`Jumbo.Functions.RequireArrowFunction`](Functions.md#jumbofunctionsrequirearrowfunction) asks for
+`fn() => null`, which can't return `void`.
 
 Everything else is left to the parent.
 
@@ -552,8 +543,8 @@ function ids()
 - `MissingTraversableTypeHintSpecification`: an iterable return type with no doc type saying what's in it.
 - `UselessAnnotation`: a `@return` that only repeats the native type.
 - `UselessSuppress`: a `@phpcsSuppress` for a code that isn't reported. The tag needs the parent's name, as in
-  `@phpcsSuppress SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingAnyTypeHint`. A `phpcs:ignore` takes the
-  Jumbo one.
+  `@phpcsSuppress SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingAnyTypeHint`. A `phpcs:ignore` takes the Jumbo
+  one.
 
 **Settings:**
 
