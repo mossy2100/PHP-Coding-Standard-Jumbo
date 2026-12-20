@@ -13,9 +13,11 @@ use PHP_CodeSniffer\Util\Tokens;
  * Requires parentheses where different boolean operators are mixed in an expression, and fixes a mix of `&&` and `||`
  * by wrapping each `&&` group in parentheses.
  *
- * PER Coding Style 3.1 has no rule for this, so this is an extra rule. It replaces
- * Generic.CodeAnalysis.RequireExplicitBooleanOperatorPrecedence, which reports the same operators, with the same
- * message and code, but has no fix.
+ * PER Coding Style 3.1 has no rule for this, so this is an extra rule. It's a fork of
+ * Generic.CodeAnalysis.RequireExplicitBooleanOperatorPrecedence, from PHP_CodeSniffer 4.0, which reports the same
+ * operators, with the same message and code, but has no fix. It isn't a subclass, as the Generic sniff keeps its only
+ * state, the operators it looks for, in a private property, and reports in one process() method with addError(), so a
+ * subclass would have to replace all of it.
  *
  * `&&` binds tighter than `||`, so `$a && $b || $c` is already `($a && $b) || $c`, and the fix only makes that visible.
  * It's made only when every token in the expression binds tighter than `&&`, such as a variable, a call, a comparison
