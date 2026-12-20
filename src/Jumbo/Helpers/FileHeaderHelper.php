@@ -287,8 +287,8 @@ class FileHeaderHelper
                 $last++;
             }
 
-            $isBlankBefore = self::isBlankLine($phpcsFile, $first - 1);
-            $isBlankAfter = self::isBlankLine($phpcsFile, $last + 1);
+            $isBlankBefore = LayoutHelper::isBlankLine($phpcsFile, $first - 1);
+            $isBlankAfter = isset($tokens[$last + 1]) && LayoutHelper::isBlankLine($phpcsFile, $last + 1);
 
             return [$first, $isBlankBefore && $isBlankAfter ? $last + 1 : $last, []];
         }
@@ -306,21 +306,6 @@ class FileHeaderHelper
         $isAfterTag = $previous === $declare - 1 && $tokens[$previous]['code'] === T_OPEN_TAG;
 
         return [$first, $last, $isAfterTag ? [$previous => rtrim($tokens[$previous]['content'])] : []];
-    }
-
-    /**
-     * Check whether a token is a blank line: white space that starts a line and ends it.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the token.
-     * @return bool True if it is.
-     */
-    private static function isBlankLine(File $phpcsFile, int $stackPtr): bool
-    {
-        $token = $phpcsFile->getTokens()[$stackPtr] ?? null;
-
-        return $token !== null && $token['code'] === T_WHITESPACE && $token['column'] === 1
-            && str_contains($token['content'], $phpcsFile->eolChar);
     }
 
     /**
