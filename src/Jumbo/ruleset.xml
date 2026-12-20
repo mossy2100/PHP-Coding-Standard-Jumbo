@@ -698,7 +698,8 @@
          SlevomatCodingStandard.Functions.RequireMultiLineCall, which split the innermost call first -->
     <!-- A call that fits is joined by Jumbo.Formatting.ExpressionFormat, in place of
          SlevomatCodingStandard.Functions.RequireSingleLineCall -->
-    <rule ref="SlevomatCodingStandard.Functions.StrictCall"/>
+    <!-- The Jumbo version of StrictCall also reads a named argument, and a call with a match in it -->
+    <rule ref="Jumbo.Functions.StrictCall"/>
     <!-- The Jumbo version of DisallowDirectMagicInvokeCall, which fixes $this->handler->__invoke() to
          ($this->handler)(), not $this->handler(), a method call -->
     <rule ref="Jumbo.PHP.DisallowDirectMagicInvokeCall"/>

@@ -247,11 +247,8 @@ class ExtraRulesUnitTest extends TestCase
             'Squiz.Scope.StaticThisUsage.Found',
             'error',
         ],
-        'in_array() without its strict argument' => [
-            "<?php\n\n\$a = in_array(\$b, \$c);\n",
-            'SlevomatCodingStandard.Functions.StrictCall.StrictParameterMissing',
-            'error',
-        ],
+        'in_array() without its strict argument'
+            => ["<?php\n\n\$a = in_array(\$b, \$c);\n", 'Jumbo.Functions.StrictCall.StrictParameterMissing', 'error'],
         'a direct call to __invoke()' => [
             "<?php\n\n\$a = \$b->__invoke(1);\n",
             'Jumbo.PHP.DisallowDirectMagicInvokeCall.DisallowDirectMagicInvokeCall',

@@ -421,35 +421,6 @@ function logShipment(
 
 ---
 
-## SlevomatCodingStandard.Functions.StrictCall
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** catches a likely bug. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** no, as turning on strict comparison can change the result
-
-Requires the strict argument, set to `true`, in a call to `in_array()`, `array_search()`, `array_keys()`, or
-`base64_decode()`. Without it, `in_array('1e1', ['10'])` is `true`.
-
-**Good:**
-
-```php
-$found = in_array($value, $values, true);
-```
-
-**Bad:**
-
-```php
-$found = in_array($value, $values);
-$found = in_array($value, $values, false);
-```
-
-**Codes:**
-
-- `StrictParameterMissing`: no strict argument.
-- `NonStrictComparison`: the strict argument set to `false`.
-
----
-
 ## Jumbo.Functions.ArrowFunctionSpacing
 
 - **From:** Jumbo, new
@@ -1105,3 +1076,34 @@ $register = static function (CustomerRegistrationRequest $request) use (
 **Codes:**
 
 - `MissingTrailingComma`: no trailing comma in a `use` list split over lines.
+
+---
+
+## Jumbo.Functions.StrictCall
+
+- **From:** Jumbo, new. It replaces `SlevomatCodingStandard.Functions.StrictCall`, which missed `strict: false`, and a
+  call with a `match` in it.
+- **Extra rule:** catches a likely bug. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** no, as turning on strict comparison can change the result
+
+Requires the strict argument, set to `true`, in a call to `in_array()`, `array_search()`, `array_keys()`, or
+`base64_decode()`. Without it, `in_array('1e1', ['10'])` is `true`. The argument may be named, as `strict: true`. A call
+with an unpacked argument, as in `in_array(...$arguments)`, is skipped.
+
+**Good:**
+
+```php
+$found = in_array($value, $values, true);
+```
+
+**Bad:**
+
+```php
+$found = in_array($value, $values);
+$found = in_array($value, $values, false);
+```
+
+**Codes:**
+
+- `StrictParameterMissing`: no strict argument.
+- `NonStrictComparison`: the strict argument set to `false`.
