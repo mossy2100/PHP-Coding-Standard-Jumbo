@@ -9,6 +9,7 @@ use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\PropertyHookHelper;
 use Jumbo\Helpers\TokenHelper;
+use Jumbo\Helpers\UnfixableMessageHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Standards\Squiz\Sniffs\Functions\MultiLineFunctionDeclarationSniff as SquizSniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -42,6 +43,9 @@ use PHP_CodeSniffer\Util\Tokens;
  * declaration, so nothing reported it. This sniff reads any list whose parentheses are on different lines as
  * multi-line.
  *
+ * The parent reports a comment after the opening brace, as in `function () { // Why.`, and its fix moves the comment to
+ * the next line. PER has no rule against one, so this sniff allows it.
+ *
  * The parent doesn't register an arrow function. Section 7.1 says one follows the same rules as a closure, so this
  * sniff registers `fn` too, and checks a split parameter list. It has no braces, so the brace checks don't apply.
  *
@@ -63,6 +67,11 @@ class MultiLineFunctionDeclarationSniff extends SquizSniff
     public const string CODE_BLANK_LINE = 'BlankLine';
     public const string CODE_BLANK_LINE_BEFORE_CLOSE_BRACKET = 'BlankLineBeforeCloseBracket';
     public const string CODE_PARAMETER_INDENT = 'ParameterIndent';
+
+    /**
+     * The code the parent reports content after the opening brace as.
+     */
+    private const string SOURCE_CONTENT_AFTER_BRACE = 'Jumbo.Functions.MultiLineFunctionDeclaration.ContentAfterBrace';
 
     /**
      * Returns an array of tokens this test wants to listen for: the parent's, and an arrow function's `fn`.
@@ -91,7 +100,51 @@ class MultiLineFunctionDeclarationSniff extends SquizSniff
             return;
         }
 
-        parent::process($phpcsFile, $stackPtr);
+        $opener = $phpcsFile->getTokens()[$stackPtr]['scope_opener'] ?? null;
+        $ignored = is_int($opener) && self::hasOnlyCommentAfter($phpcsFile, $opener)
+            ? [['source' => self::SOURCE_CONTENT_AFTER_BRACE, 'line' => $phpcsFile->getTokens()[$opener]['line']]]
+            : [];
+        UnfixableMessageHelper::processIgnoring(
+            $phpcsFile,
+            fn(File $file) => parent::process($file, $stackPtr),
+            $ignored,
+        );
+    }
+
+    /**
+     * Check whether the code after an opening brace, on its line, is only a comment.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the opening brace.
+     * @return bool True if there's a comment, and nothing else.
+     */
+    private static function hasOnlyCommentAfter(File $phpcsFile, int $opener): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $first = $phpcsFile->findNext(T_WHITESPACE, $opener + 1, null, true);
+        $code = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $opener + 1, null, true);
+
+        return $first !== false && $code !== $first && $tokens[$first]['line'] === $tokens[$opener]['line']
+            && ($code === false || $tokens[$code]['line'] !== $tokens[$opener]['line']);
+    }
+
+    /**
+     * Check that each parameter or `use` variable of a split list is on its own line.
+     *
+     * Sections 4.5 and 7 only ask for that in a split list, so a list on one line, beside another that's split, isn't
+     * checked. The parent checks both once either is split.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $openBracket The position of the list's opening parenthesis.
+     * @param array<int, array<string, mixed>> $tokens The stack of tokens that make up the file.
+     * @param string $type The type of the token the brackets belong to: `function` or `use`.
+     */
+    public function processBracket(File $phpcsFile, int $openBracket, array $tokens, string $type = 'function'): void
+    {
+        $closeBracket = $tokens[$openBracket]['parenthesis_closer'] ?? null;
+        if (is_int($closeBracket) && $tokens[$openBracket]['line'] !== $tokens[$closeBracket]['line']) {
+            parent::processBracket($phpcsFile, $openBracket, $tokens, $type);
+        }
     }
 
     /**

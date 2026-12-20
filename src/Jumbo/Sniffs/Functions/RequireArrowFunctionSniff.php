@@ -10,6 +10,7 @@ use Jumbo\Helpers\VariableScopeHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
 use PHPCSUtils\Utils\Scopes;
+use PHPCSUtils\Utils\TextStrings;
 use SlevomatCodingStandard\Helpers\ScopeHelper;
 use SlevomatCodingStandard\Sniffs\Functions\RequireArrowFunctionSniff as SlevomatSniff;
 
@@ -158,6 +159,7 @@ class RequireArrowFunctionSniff extends SlevomatSniff
         $semicolon = self::findReturnEnd($phpcsFile, $return, $closer);
         if (
             $tokens[$first]['code'] === T_SEMICOLON || $semicolon === null
+            || $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $semicolon + 1, $closer, true) !== false
             || !self::usesOnlyItsOwnVariables($phpcsFile, $closurePointer, $first, $semicolon)
         ) {
             return;
@@ -400,6 +402,32 @@ class RequireArrowFunctionSniff extends SlevomatSniff
             }
 
             if ($code === T_VARIABLE && !in_array($tokens[$i]['content'], $own, true)) {
+                return false;
+            }
+
+            $isInterpolated = in_array($code, [T_DOUBLE_QUOTED_STRING, T_HEREDOC], true);
+            if ($isInterpolated && !self::stringUsesOnly($tokens[$i]['content'], $own)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Check whether every variable in a double-quoted string or a line of a heredoc is in a list. A `${...}`, which
+     * reads a variable by name, never counts as safe.
+     *
+     * @param string $content The string's content.
+     * @param list<string> $own The names of the variables, each with its `$`.
+     * @return bool True if it uses no other variable.
+     */
+    private static function stringUsesOnly(string $content, array $own): bool
+    {
+        foreach (TextStrings::getEmbeds($content) as $embed) {
+            // An embed such as `{$a[$b]}` can have more than one variable. `{$a->{$b}}` and `{$$a}` are matched too.
+            preg_match_all('/\$\w+/', $embed, $variables);
+            if (str_starts_with($embed, '${') || array_diff($variables[0], $own) !== []) {
                 return false;
             }
         }

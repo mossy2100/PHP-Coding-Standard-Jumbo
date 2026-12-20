@@ -24,6 +24,12 @@ class MultiLineFunctionDeclarationUnitTest extends AbstractSniffTestCase
             return [6 => 2, 7 => 2];
         }
 
+        if ($testFile === 'MultiLineFunctionDeclarationUnitTest.3.inc') {
+            // Code after the brace, past a comment, and two parameters on a line of a split list, but not a comment
+            // alone, or a list on one line beside it.
+            return [38 => 1, 42 => 1];
+        }
+
         return [
             // A non-empty single-line declaration.
             22 => 1,

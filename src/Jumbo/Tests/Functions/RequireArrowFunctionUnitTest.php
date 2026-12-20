@@ -57,6 +57,8 @@ class RequireArrowFunctionUnitTest extends AbstractSniffTestCase
             135 => 1,
             // A closure inside one in a constant expression.
             174 => 1,
+            // Only its own variables in a string.
+            269 => 1,
         ];
     }
 

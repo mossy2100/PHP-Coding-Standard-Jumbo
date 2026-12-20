@@ -241,3 +241,31 @@ $ag = static function () use ($a): mixed {
 $ah = static function () use ($a): mixed {
     return include __DIR__ . '/a.php';
 };
+
+// phpcs:set Jumbo.Functions.RequireArrowFunction checkEmptyOnly false
+// Valid: a variable in a string that the closure doesn't have, in each form.
+$ai = static function (string $greeting): string {
+    return "{$greeting}, {$name}";
+};
+$aj = static function (array $a): string {
+    return "Hello, $a[$key]";
+};
+$ak = static function (string $greeting): string {
+    return <<<TEXT
+        {$greeting}, $name
+        TEXT;
+};
+$al = static function (string $greeting): string {
+    return "${greeting}";
+};
+
+// Valid: code after the return.
+$am = static function (int $x): int {
+    return $x * 2;
+    echo 'Never runs.';
+};
+
+// Invalid: only its own variables in a string.
+$an = static function (string $greeting) use ($name): string {
+    return "{$greeting}, $name \$other";
+};

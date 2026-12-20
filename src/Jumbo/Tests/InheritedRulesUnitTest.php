@@ -138,11 +138,6 @@ class InheritedRulesUnitTest extends TestCase
             'Jumbo.Classes.PropertyDeclaration.IncorrectOrderOfModifiers',
             'error',
         ],
-        'a space before a named argument\'s colon' => [
-            "<?php\n\nfoo(a : 1);\n",
-            'SlevomatCodingStandard.Functions.NamedArgumentSpacing.WhitespaceBeforeColon',
-            'error',
-        ],
         'exit with no parentheses'
             => ["<?php\n\nexit;\n", 'Universal.PHP.RequireExitDieParentheses.Missing', 'warning'],
         'an if with the alternative syntax' => [

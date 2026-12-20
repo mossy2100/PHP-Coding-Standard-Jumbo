@@ -674,7 +674,7 @@
     <!-- ====== FUNCTIONS AND CALLS (4.7) ====== -->
 
     <!-- No space before a named argument's colon, one after (4.7) -->
-    <rule ref="SlevomatCodingStandard.Functions.NamedArgumentSpacing"/>
+    <rule ref="Jumbo.Functions.NamedArgumentSpacing"/>
 
     <!-- A method chain split across lines: each object operator starts a line, indented once past the line the chain
          starts on, and the first method is on the next line (4.7) -->

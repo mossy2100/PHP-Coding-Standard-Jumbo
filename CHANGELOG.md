@@ -1339,6 +1339,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Functions.NamedArgumentSpacing`** is new, and replaces the Slevomat sniff. A comment before a named
+  argument's `:` is reported without a fix, as the fix deleted it.
+- **`Jumbo.Functions.RequireArrowFunction`** leaves a closure with an outer variable in a string, as in `"Hello,
+  $name"`, or with code after its `return`.
+- **`Jumbo.Functions.MultiLineFunctionDeclaration`** allows a comment after the `{`, and a parameter list or `use` list
+  on one line beside a split one.
 - **`Jumbo.WhiteSpace.ConsistentIndent`** checks the indent of a comment or docblock after a property's hook list, or
   after a hook in one.
 - **`Jumbo.PHP.RemoveUnnecessaryCode`** only reads a `b` as a prefix before a string's quote, so it no longer deletes

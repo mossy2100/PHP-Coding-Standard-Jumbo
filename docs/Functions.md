@@ -255,35 +255,6 @@ function add(int $a, int $b,) {}
 
 ---
 
-## SlevomatCodingStandard.Functions.NamedArgumentSpacing
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls): "there MUST NOT be a space between the argument name and colon, and there
-  MUST be a single space between the colon and the argument value"
-- **Fixable:** yes
-
-Requires no space before a named argument's `:`, and one space after it.
-
-**Good:**
-
-```php
-$user = find(id: 5);
-```
-
-**Bad:**
-
-```php
-$user = find(id : 5);
-$user = find(id:5);
-```
-
-**Codes:**
-
-- `WhitespaceBeforeColon`: a space before the `:`.
-- `NoWhitespaceAfterColon`: no space after the `:`.
-
----
-
 ## SlevomatCodingStandard.Functions.RequireTrailingCommaInDeclaration
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -684,6 +655,10 @@ these:
   attributes, and each closing parenthesis. A continuation line is left to [`Jumbo.Operators.OperatorPlacement`](Operators.md#jumbooperatorsoperatorplacement).
 - **A list split only by an attribute,** as in `function a(#[Sensitive]` then `$password)`, is split, so the first
   parameter goes on the line after `(`. The Squiz sniff read it as one line.
+- **A list on one line beside a split one,** as in `function (` and its parameters, then `) use ($locale, $fallback) {`,
+  is allowed, as sections 4.5 and 7 ask for one item per line only in a split list. The Squiz sniff reported it.
+- **A comment after the `{`,** as in `function () { // Why.`, is allowed. The Squiz sniff reported it, and its fix moved
+  the comment to the next line.
 - **An arrow function's split parameter list** is checked, as section 7.1 says an arrow function follows a closure's
   rules: the first parameter on the line after `fn(`, one per line, each indented once, and the `)` on its own line. The
   Squiz sniff didn't check arrow functions.
@@ -738,6 +713,7 @@ $add = function (int $a)
 
 - `BraceOnSameLine`: a function's or method's `{` on the line with its signature, when the signature is on one line.
 - `NewlineBeforeOpenBrace`: the `{` not on the `)` line, when the parameter list is split.
+- `ContentAfterBrace`: code after the `{` on its line.
 - `SpaceAfterFunction`: not one space after a closure's `function`.
 - `SpaceBeforeUse` and `SpaceAfterUse`: not one space each side of a closure's `use`.
 - `FirstParamSpacing`: the first parameter of a split list not on the line after the `(`.
@@ -752,6 +728,37 @@ $add = function (int $a)
 | Property | Default | Description                              |
 | -------- | ------- | ---------------------------------------- |
 | `indent` | `4`     | The number of spaces in one indent level |
+
+---
+
+## Jumbo.Functions.NamedArgumentSpacing
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Functions.NamedArgumentSpacing`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls): "there MUST NOT be a space between the argument name and colon, and there
+  MUST be a single space between the colon and the argument value"
+- **Fixable:** yes, unless a comment is before the `:`
+
+Requires no space before a named argument's `:`, and one space after it. The Slevomat sniff's fix deletes a comment before the
+`:`, so the subclass reports that one without a fix.
+
+**Good:**
+
+```php
+$user = find(id: 5);
+```
+
+**Bad:**
+
+```php
+$user = find(id : 5);
+$user = find(id:5);
+```
+
+**Codes:**
+
+- `WhitespaceBeforeColon`: a space before the `:`.
+- `NoWhitespaceAfterColon`: no space after the `:`.
 
 ---
 
@@ -830,8 +837,8 @@ That's an error. The Slevomat sniff converts any such closure, which can change 
   `$x`, would start returning it.
 - A bare `return;` becomes `fn() =>`, which PHP rejects.
 
-So the subclass only converts one whose `return` has an expression, where every variable in the expression is a
-parameter, a `use` variable, `$this`, or a superglobal. A closure nested in the expression counts only its `use` list.
+So the subclass only converts one whose `return` has an expression and nothing after it, where every variable in the
+expression, strings included, is a parameter, a `use` variable, `$this`, or a superglobal. A closure nested in the expression counts only its `use` list.
 An expression that can reach a variable by its name, with `compact()`, `extract()`, `get_defined_vars()`, `eval()`,
 `include`, `require`, or a variable variable, or with a nested arrow function, is never treated as safe.
 
