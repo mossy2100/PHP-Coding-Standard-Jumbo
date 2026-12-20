@@ -465,43 +465,6 @@ Requires one statement in a short echo tag. A tag with more becomes `<?php echo`
 
 ---
 
-## SlevomatCodingStandard.PHP.RequireExplicitAssertion
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** an `assert()` is checked, where a `@var` is only a claim. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** yes
-
-Requires an `assert()` after an assignment, in place of an inline `@var` before it. An `assert()` is checked whenever
-assertions are on, where a `@var` is only a claim. A type that `assert()` can't express, such as `list<int>`, keeps its
-`@var`.
-
-**Good:**
-
-```php
-$user = $repository->find($id);
-assert($user instanceof User);
-```
-
-**Bad:**
-
-```php
-/** @var User $user */
-$user = $repository->find($id);
-```
-
-**Codes:**
-
-- `RequiredExplicitAssertion`: an inline `@var` that could be an `assert()`.
-
-**Settings:**
-
-| Property                    | Default | Description                                      |
-| --------------------------- | ------- | ------------------------------------------------ |
-| `enableIntegerRanges`       | `false` | Assert an integer range, such as `positive-int`  |
-| `enableAdvancedStringTypes` | `false` | Assert a string type, such as `non-empty-string` |
-
----
-
 ## SlevomatCodingStandard.PHP.ShortList
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -551,6 +514,33 @@ $total = 0;;
 **Codes:**
 
 - `UselessSemicolon`: a semicolon that ends nothing.
+
+---
+
+## PhpCollective.PHP.Exit
+
+- **From:** [PhpCollective](https://github.com/php-collective/code-sniffer)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes
+
+Requires `exit`, not its alias `die`. Only this code is on, as the sniff's other one, `Invalid`, wants an argument in
+every `exit()`.
+
+**Good:**
+
+```php
+exit('Stopped');
+```
+
+**Bad:**
+
+```php
+die('Stopped');
+```
+
+**Codes:**
+
+- `Alias`: `die`. Fixed to `exit`.
 
 ---
 
@@ -1228,15 +1218,16 @@ $mode = 0755;
 
 ## Jumbo.PHP.LanguageConstructs
 
-- **From:** Jumbo, new. These are PHP-CS-Fixer's `no_alias_language_construct_call`, `no_mixed_echo_print`,
-  `combine_consecutive_issets`, and `combine_consecutive_unsets`.
+- **From:** Jumbo, new. These are PHP-CS-Fixer's `no_mixed_echo_print`, `combine_consecutive_issets`, and
+  `combine_consecutive_unsets`.
 - **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes, unless a comment is in the code the fix would remove
 
-Reports language constructs that have a better form, and fixes them. `exit` is the main name and `die` its alias, `echo`
-is the statement `print` imitates, and one `isset()` or `unset()` says it once.
+Reports language constructs that have a better form, and fixes them. `echo` is the statement `print` imitates, and one
+`isset()` or `unset()` says it once.
 
-- **`print`:** only as a statement. One whose value is used, as in `$a = print 'x';`, is left alone.
+- **`print`:** only as a statement. One whose value is used, as in `$a = print 'x';` or `print $a or exit();`, is
+  left alone.
 - **`isset()`:** only calls that are whole operands of `&&`, so `!isset($a) && isset($b)` and
   `isset($a) && isset($b) === $c` are left alone.
 - **`unset()`:** only statements with nothing between them, not even a comment.
@@ -1264,7 +1255,6 @@ if (isset($a) && isset($b)) {
 
 **Codes:**
 
-- `DieAlias`: `die`. Fixed to `exit`.
 - `PrintStatement`: `print 'x';`, as a statement. Fixed to `echo 'x';`.
 - `ConsecutiveIssets`: `isset($a) && isset($b)`. Fixed to `isset($a, $b)`.
 - `ConsecutiveUnsets`: `unset($a);` then `unset($b);`. Fixed to `unset($a, $b);`.
@@ -1277,14 +1267,16 @@ if (isset($a) && isset($b)) {
   [PhpCollective](https://github.com/php-collective/code-sniffer)
 - **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes, apart from after `!!`, or with an assignment, a named argument, a spread, a trailing comma, or a
-  comment in the call
+  comment in the call, or with `!` before it and `**` or `instanceof` after
 
 Requires `$x === null` in place of `is_null($x)`, and `$x !== null` in place of `!is_null($x)`.
 
 The PhpCollective sniff fixes `is_null($a ?? $b)` to `$a ?? $b === null`, which compares only `$b` with `null`, as
 `===` binds more tightly than `??`. The subclass puts an argument with an operator that binds as loosely as `===` or
-more, such as `??`, a ternary, `&&`, or `and`, in parentheses: `($a ?? $b) === null`. Where the code around it binds
-more tightly, as with a cast or a `.`, the comparison goes in parentheses too.
+more, such as `??`, a ternary, `&&`, or `and`, in parentheses: `($a ?? $b) === null`.
+
+The comparison goes in parentheses too where the code beside it binds as tightly as `===` or more, as with a cast, a `.`
+or a `<`: `'x' . is_null($a)` becomes `'x' . ($a === null)`. A first-class callable, `is_null(...)`, is left alone.
 
 **Good:**
 
@@ -1411,3 +1403,44 @@ echo($total);
 - `UnnecessaryReturn`: `return;` at the end of a function.
 - `UnnecessaryStringConversion`: a `(string)` or `->__toString()` around an argument of `echo`, `print`, or `<?=`.
 - `UnnecessaryParentheses`: grouping parentheses that hold a whole value.
+
+---
+
+## Jumbo.PHP.RequireExplicitAssertion
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.PHP.RequireExplicitAssertion`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** an `assert()` is checked, where a `@var` is only a claim. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** yes, unless the `@var` has a description
+
+Requires an `assert()` after an assignment, in place of an inline `@var` before it. An `assert()` is checked whenever
+assertions are on, where a `@var` is only a claim. A type that `assert()` can't express, such as `list<int>`, keeps its
+`@var`.
+
+The Slevomat sniff's fix deletes a description, as in `/** @var User $user The signed-in user. */`. The subclass reports
+that one without a fix. Any other text in the docblock stays.
+
+**Good:**
+
+```php
+$user = $repository->find($id);
+assert($user instanceof User);
+```
+
+**Bad:**
+
+```php
+/** @var User $user */
+$user = $repository->find($id);
+```
+
+**Codes:**
+
+- `RequiredExplicitAssertion`: an inline `@var` that could be an `assert()`.
+
+**Settings:**
+
+| Property                    | Default | Description                                      |
+| --------------------------- | ------- | ------------------------------------------------ |
+| `enableIntegerRanges`       | `false` | Assert an integer range, such as `positive-int`  |
+| `enableAdvancedStringTypes` | `false` | Assert a string type, such as `non-empty-string` |

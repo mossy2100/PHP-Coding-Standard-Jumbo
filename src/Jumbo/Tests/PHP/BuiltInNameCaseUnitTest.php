@@ -14,10 +14,16 @@ class BuiltInNameCaseUnitTest extends AbstractSniffTestCase
     /**
      * Returns the lines where errors should occur.
      *
+     * @param string $testFile The name of the test input file.
      * @return array<int, int> Line number => error count.
      */
-    protected function getErrorList(): array
+    protected function getErrorList(string $testFile = ''): array
     {
+        if ($testFile === 'BuiltInNameCaseUnitTest.2.inc') {
+            // In a short echo tag before the first <?php, and after it.
+            return [2 => 1, 4 => 1];
+        }
+
         return [
             // use statements: an import, and one of two.
             5 => 1,
@@ -42,6 +48,10 @@ class BuiltInNameCaseUnitTest extends AbstractSniffTestCase
             72 => 2,
             75 => 1,
             79 => 1,
+            // Attributes with arguments, and two in one block.
+            85 => 1,
+            88 => 2,
+            94 => 2,
         ];
     }
 

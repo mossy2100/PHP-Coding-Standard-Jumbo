@@ -204,7 +204,7 @@ class ControlStructureSpacingSniff extends Psr12Sniff
 
     /**
      * Find the lines of a split `for` header that start with a `;`, whose indent isn't checked. The `;` belongs on the
-     * line before, and Squiz.WhiteSpace.SemicolonSpacing moves it there, where an indent would undo that.
+     * line before, and Jumbo.WhiteSpace.SemicolonSpacing moves it there, where an indent would undo that.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the header's `(`.

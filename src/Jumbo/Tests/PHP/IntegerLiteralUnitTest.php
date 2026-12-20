@@ -35,7 +35,7 @@ class IntegerLiteralUnitTest extends AbstractSniffTestCase
         $errors = [14 => 1, 15 => 1, 16 => 1, 17 => 1, 18 => 1];
 
         // A legacy octal, with php_version 8.1 or later.
-        return $testFile === 'IntegerLiteralUnitTest.1.inc' ? $errors + [21 => 1, 22 => 1] : $errors;
+        return $testFile === 'IntegerLiteralUnitTest.1.inc' ? $errors + [21 => 1, 22 => 1, 23 => 1] : $errors;
     }
 
     /**

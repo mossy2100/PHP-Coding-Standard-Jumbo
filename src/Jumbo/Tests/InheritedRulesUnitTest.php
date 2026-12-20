@@ -37,7 +37,7 @@ class InheritedRulesUnitTest extends TestCase
             'error',
         ],
         'a space before a semicolon'
-            => ["<?php\n\n\$a = 1 ;\n", 'Squiz.WhiteSpace.SemicolonSpacing.Incorrect', 'error'],
+            => ["<?php\n\n\$a = 1 ;\n", 'Jumbo.WhiteSpace.SemicolonSpacing.Incorrect', 'error'],
         '::CLASS in upper case' => [
             "<?php\n\n\$a = Foo::CLASS;\n",
             'Universal.Constants.LowercaseClassResolutionKeyword.Uppercase',

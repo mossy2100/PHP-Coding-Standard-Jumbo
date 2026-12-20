@@ -6,6 +6,7 @@ namespace Jumbo\Sniffs\PHP;
 
 use Jumbo\Helpers\ExpressionHelper;
 use Jumbo\Helpers\FunctionCallHelper;
+use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -14,8 +15,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * Reports language constructs that have a better form, and fixes them.
  *
  * PER Coding Style 3.1 has no rule for these, so this is an extra rule. Each check has its own code:
- * - DieAlias: `die` to `exit`, its main name.
- * - PrintStatement: `print` to `echo`, as a statement, where its value isn't used.
+ * - PrintStatement: `print` to `echo`, as a statement, where its value isn't used. In `print $a or exit()`, it is.
  * - ConsecutiveIssets: `isset($a) && isset($b)` to `isset($a, $b)`, only for calls that are whole operands of `&&`, so
  *   `!isset($a) && isset($b)` and `isset($a) && isset($b) === $c` are left alone. From php-cs-fixer's
  *   `combine_consecutive_issets`.
@@ -29,7 +29,6 @@ class LanguageConstructsSniff implements Sniff
     /**
      * The error codes this sniff reports.
      */
-    public const string CODE_DIE_ALIAS = 'DieAlias';
     public const string CODE_PRINT_STATEMENT = 'PrintStatement';
     public const string CODE_CONSECUTIVE_ISSETS = 'ConsecutiveIssets';
     public const string CODE_CONSECUTIVE_UNSETS = 'ConsecutiveUnsets';
@@ -49,7 +48,7 @@ class LanguageConstructsSniff implements Sniff
      */
     public function register(): array
     {
-        return [T_EXIT, T_PRINT, T_ISSET, T_UNSET];
+        return [T_PRINT, T_ISSET, T_UNSET];
     }
 
     /**
@@ -61,29 +60,10 @@ class LanguageConstructsSniff implements Sniff
     public function process(File $phpcsFile, int $stackPtr): void
     {
         match ($phpcsFile->getTokens()[$stackPtr]['code']) {
-            T_EXIT => self::processDie($phpcsFile, $stackPtr),
             T_PRINT => self::processPrint($phpcsFile, $stackPtr),
             T_ISSET => self::processIssets($phpcsFile, $stackPtr),
             default => self::processUnsets($phpcsFile, $stackPtr),
         };
-    }
-
-    /**
-     * Report `die`, and fix it to `exit`.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the keyword.
-     */
-    private static function processDie(File $phpcsFile, int $stackPtr): void
-    {
-        $content = $phpcsFile->getTokens()[$stackPtr]['content'];
-        if (strtolower($content) !== 'die') {
-            return;
-        }
-
-        if ($phpcsFile->addFixableError('Use exit, not its alias %s', $stackPtr, self::CODE_DIE_ALIAS, [$content])) {
-            $phpcsFile->fixer->replaceToken($stackPtr, 'exit');
-        }
     }
 
     /**
@@ -97,6 +77,18 @@ class LanguageConstructsSniff implements Sniff
         $end = $phpcsFile->findNext([T_SEMICOLON, T_CLOSE_TAG], $stackPtr + 1);
         $last = $end === false ? false : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $end - 1, null, true);
         if ($last === false || !FunctionCallHelper::isStatement($phpcsFile, $stackPtr, $last)) {
+            return;
+        }
+
+        // `print` binds more tightly than `and`, `or` and `xor`, so one before them has its value used.
+        $logical = TokenHelper::findNextAtLevel(
+            $phpcsFile,
+            $stackPtr + 1,
+            $end,
+            static fn(array $token): bool
+                => in_array($token['code'], [T_LOGICAL_AND, T_LOGICAL_OR, T_LOGICAL_XOR], true),
+        );
+        if ($logical !== null) {
             return;
         }
 

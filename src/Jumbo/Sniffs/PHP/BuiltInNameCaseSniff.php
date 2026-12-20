@@ -80,7 +80,7 @@ class BuiltInNameCaseSniff implements Sniff
      */
     public function register(): array
     {
-        return [T_OPEN_TAG, T_USE, T_FUNCTION, T_STRING];
+        return [T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_USE, T_FUNCTION, T_STRING];
     }
 
     /**
@@ -92,7 +92,7 @@ class BuiltInNameCaseSniff implements Sniff
     public function process(File $phpcsFile, int $stackPtr): void
     {
         $code = $phpcsFile->getTokens()[$stackPtr]['code'];
-        if ($code === T_OPEN_TAG) {
+        if ($code === T_OPEN_TAG || $code === T_OPEN_TAG_WITH_ECHO) {
             self::checkReferences($phpcsFile, $stackPtr);
         } elseif ($code === T_USE) {
             self::checkUseStatement($phpcsFile, $stackPtr);
@@ -113,7 +113,7 @@ class BuiltInNameCaseSniff implements Sniff
      */
     private static function checkReferences(File $phpcsFile, int $stackPtr): void
     {
-        if ($phpcsFile->findPrevious(T_OPEN_TAG, $stackPtr - 1) !== false) {
+        if ($phpcsFile->findPrevious([T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO], $stackPtr - 1) !== false) {
             return;
         }
 
@@ -121,19 +121,25 @@ class BuiltInNameCaseSniff implements Sniff
             ...ReferencedNameHelper::getAllReferencedNames($phpcsFile, $stackPtr),
             ...ReferencedNameHelper::getAllReferencedNamesInAttributes($phpcsFile, $stackPtr),
         ];
+        $checked = [];
         foreach ($references as $reference) {
-            // An attribute's reference includes its brackets, so the name is the one name token in it.
-            $start = $reference->getStartPointer();
-            $end = $reference->getEndPointer() + 1;
-            $namePtr = $phpcsFile->findNext(self::NAME_TOKENS, $start, $end);
-            if (
-                !$reference->isClass() || $namePtr === false
-                || $phpcsFile->findNext(self::NAME_TOKENS, $namePtr + 1, $end) !== false
-            ) {
+            if (!$reference->isClass()) {
                 continue;
             }
 
+            // An attribute's reference covers its whole `#[...]`, which can have other names in it.
             $written = $reference->getNameAsReferencedInFile();
+            $end = $reference->getEndPointer() + 1;
+            $namePtr = $reference->getStartPointer() - 1;
+            do {
+                $namePtr = $phpcsFile->findNext(self::NAME_TOKENS, $namePtr + 1, $end, false, $written);
+            } while ($namePtr !== false && isset($checked[$namePtr]));
+
+            if ($namePtr === false) {
+                continue;
+            }
+
+            $checked[$namePtr] = true;
             $resolved = NamespaceHelper::resolveClassName($phpcsFile, $written, $namePtr);
             self::checkClassName($phpcsFile, $namePtr, $written, $resolved);
         }

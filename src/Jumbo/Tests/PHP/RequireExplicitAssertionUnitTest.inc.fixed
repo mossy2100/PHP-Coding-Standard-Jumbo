@@ -1,0 +1,36 @@
+<?php
+
+function assertions(Repository $repo): void
+{
+    $user = $repo->find(1);
+    \assert($user instanceof User);
+    run($user);
+
+    // Not fixed, or only in part.
+    /** @var User $user The signed-in user. */
+    $user = $repo->find(1);
+
+    /**
+     * @var User $user
+     *     The signed-in user.
+     */
+    $user = $repo->find(1);
+
+    /**
+     * @var User $user The signed-in user.
+     * 
+     */
+    [$user, $role] = $repo->findWithRole(1);
+    \assert($role instanceof Role);
+
+    /**
+     * The signed-in user.
+     *
+     * 
+     */
+    $user = $repo->find(1);
+    \assert($user instanceof User);
+
+    /** @var list<int> $ids The IDs. */
+    $ids = $repo->ids();
+}

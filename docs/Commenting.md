@@ -713,7 +713,7 @@ On a property, a constant, or an inline variable.
 - An inline `@var` with its name first is reordered, and one in a `/* */` comment becomes a doc comment. The type is
   moved whole, as in `@var $map array<int, string>`, and isn't moved if it can't be read. A word after the name that
   isn't a type, as in `@var $count The number of users.`, starts the description, so the type is reported as missing.
-- An inline `@var` on an assignment becomes an `assert()`, by `SlevomatCodingStandard.PHP.RequireExplicitAssertion`,
+- An inline `@var` on an assignment becomes an `assert()`, by `Jumbo.PHP.RequireExplicitAssertion`,
   where it can be.
 
 ### Spacing

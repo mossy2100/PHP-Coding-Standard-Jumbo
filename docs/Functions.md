@@ -409,7 +409,7 @@ $found = in_array($value, $values, false);
 - **Fixable:** yes, unless a comment follows `fn` on its line
 
 Checks three things about an arrow function that [`SlevomatCodingStandard.Functions.ArrowFunctionDeclaration`](#slevomatcodingstandardfunctionsarrowfunctiondeclaration) doesn't. The
-space before the `;` that ends it is [`Squiz.WhiteSpace.SemicolonSpacing`](WhiteSpace.md#squizwhitespacesemicolonspacing)'s.
+space before the `;` that ends it is [`Jumbo.WhiteSpace.SemicolonSpacing`](WhiteSpace.md#jumbowhitespacesemicolonspacing)'s.
 
 - **No line break after `fn`.** The Slevomat sniff reports a space there, but its `allowMultiLine` setting, which lets
   `=>` start the next line, turns that check off for a line break.

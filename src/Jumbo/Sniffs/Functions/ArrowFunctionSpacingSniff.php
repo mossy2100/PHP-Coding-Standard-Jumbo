@@ -23,7 +23,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * of a wrapped `=>` for that space when a comment ends the line before, so its fix never settles.
  *
  * The space before the semicolon that ends the expression, which section 7.1 also forbids, is
- * Squiz.WhiteSpace.SemicolonSpacing's.
+ * Jumbo.WhiteSpace.SemicolonSpacing's.
  *
  * Section 7.1 also says that if the expression is split to a subsequent line, the `=>` MUST be included on the second
  * line. So a blank line before a wrapped `=>` is reported, as BlankLineBeforeArrow, and the fix removes it.

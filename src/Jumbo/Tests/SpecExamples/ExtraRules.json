@@ -263,7 +263,7 @@
     "36-4.7.inc": [
         "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
         "5 Squiz.Strings.DoubleQuoteUsage.NotRequired",
-        "6 Jumbo.PHP.LanguageConstructs.DieAlias"
+        "6 PhpCollective.PHP.Exit.Alias"
     ],
     "37-4.7.inc": [
         "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",

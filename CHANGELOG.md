@@ -1339,6 +1339,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.PHP.BuiltInNameCase`** checks an attribute with arguments, several in one `#[ ]`, and a short echo tag before
+  the first `<?php`.
+- **`Jumbo.PHP.IntegerLiteral`** fixes `0_755` to `0o755`, not `0o_755`, which PHP rejects.
+- **`Jumbo.PHP.LanguageConstructs`** leaves `print $a or exit();`, whose value is used.
+- **`Jumbo.PHP.NoIsNull`** puts the comparison in parentheses beside a `.`, `+`, `<`, or any other operator that binds
+  as tightly as `===`, and leaves a first-class callable, `is_null(...)`.
+- **`Jumbo.PHP.RequireExplicitAssertion`** is new, and replaces the Slevomat sniff. It reports a `@var` with a
+  description without a fix, as the fix deleted it.
+- **`Jumbo.WhiteSpace.SemicolonSpacing`** is new, and replaces the Squiz sniff. It reports a semicolon after a comment
+  without a fix, as the fix moved the comment.
+- **`PhpCollective.PHP.Exit.Alias`** replaces `Jumbo.PHP.LanguageConstructs.DieAlias`, which did the same.
 - **`Jumbo.PHP.EmbeddedPhp`** leaves the indent of a chain after `$a->{$b}`, or after a closure, alone. It leaves the
   semicolons in a short echo tag with several statements to `Universal.PHP.OneStatementInShortEchoTag`, as
   `Jumbo.Formatting.DisallowMultipleStatements` now does too.

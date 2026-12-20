@@ -1,11 +1,10 @@
 <?php
 
-// die and print: reported, apart from a print whose value is used, and exit.
-die('Stopped');
-DIE;
+// print: reported, apart from one whose value is used.
 print 'Hello';
 $h = print 'x';
-exit(1);
+print $h or exit('Nothing to print.');
+print ($h or $i);
 // After a label, print is a statement too.
 switch ($a) {
     case 1:

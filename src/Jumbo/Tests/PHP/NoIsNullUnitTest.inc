@@ -26,3 +26,19 @@ $a = is_null($b,);
 $a = is_null(/* the name */ $b ?? $c);
 $a = is_null($b = $c ?? $d);
 $a = !!is_null($b ?? $c);
+
+// Fixed, with the comparison in parentheses: beside an operator that binds more tightly than ===.
+$a = 'Missing: ' . is_null($name);
+$a = !is_null($name) . 'x';
+$a = 1 + is_null($name) * 2;
+$a = 1 < is_null($name);
+$a = -is_null($name);
+$a = (int) is_null($name);
+$a = true === is_null($name);
+$a = is_null($name) == $b;
+
+// Not fixed: an operator that binds more tightly than !.
+$a = !is_null($name) ** 2;
+
+// Valid: a first-class callable.
+$a = array_filter($values, is_null(...));

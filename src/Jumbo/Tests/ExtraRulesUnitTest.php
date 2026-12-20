@@ -590,7 +590,7 @@ class ExtraRulesUnitTest extends TestCase
                 }
 
                 PHP,
-            'SlevomatCodingStandard.PHP.RequireExplicitAssertion.RequiredExplicitAssertion',
+            'Jumbo.PHP.RequireExplicitAssertion.RequiredExplicitAssertion',
             'error',
         ],
         'a space after <<<' => [

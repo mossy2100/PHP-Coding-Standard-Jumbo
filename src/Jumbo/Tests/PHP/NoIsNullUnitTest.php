@@ -42,6 +42,16 @@ class NoIsNullUnitTest extends AbstractSniffTestCase
             26 => 1,
             27 => 1,
             28 => 1,
+            // Fixed, beside an operator that binds more tightly than ===, then not fixed.
+            31 => 1,
+            32 => 1,
+            33 => 1,
+            34 => 1,
+            35 => 1,
+            36 => 1,
+            37 => 1,
+            38 => 1,
+            41 => 1,
         ];
     }
 

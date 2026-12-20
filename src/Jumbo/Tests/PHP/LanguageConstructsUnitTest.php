@@ -25,8 +25,8 @@ class LanguageConstructsUnitTest extends AbstractSniffTestCase
             return [10 => 1, 11 => 1, 12 => 1, 14 => 1, 15 => 1, 16 => 1, 17 => 1, 29 => 1, 32 => 1, 33 => 1, 37 => 1];
         }
 
-        // die, in either case, and a print statement, also after a case's label.
-        return [4 => 1, 5 => 1, 6 => 1, 12 => 1];
+        // A print statement, one with an `or` in parentheses, and one after a case's label.
+        return [4 => 1, 7 => 1, 11 => 1];
     }
 
     /**

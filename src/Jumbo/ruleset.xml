@@ -744,8 +744,11 @@
          strpos() comparisons; a dedicated function, not ini_set(); and simpler calls -->
     <rule ref="Jumbo.PHP.FunctionCalls"/>
 
-    <!-- Language constructs with a better form: exit, not die; echo, not a print statement; and one isset() or unset(),
-         not several in a row -->
+    <!-- exit, not die. The sniff's other check wants an argument in every exit(). -->
+    <rule ref="PhpCollective.PHP.Exit.Alias"/>
+
+    <!-- Language constructs with a better form: echo, not a print statement; and one isset() or unset(), not several in
+         a row -->
     <rule ref="Jumbo.PHP.LanguageConstructs"/>
 
     <!-- An integer literal's prefix in lower case and its hex digits in upper case, as in 0xFF, and 0o755 for an octal
@@ -964,7 +967,7 @@
 
     <!-- No white space before a semicolon, including a line break, as every example shows. In a for header,
          Squiz.ControlStructures.ForLoopDeclaration reports the same space, and both fixes agree -->
-    <rule ref="Squiz.WhiteSpace.SemicolonSpacing"/>
+    <rule ref="Jumbo.WhiteSpace.SemicolonSpacing"/>
 
     <!-- A wrapped binary operator, and an arrow function's =>, at the start of the line (5.1, 6.4, 7.1). A ternary
          split at ? or : takes three lines, with ? and : leading, indented once (6.4). Extra rule: a line in a control
@@ -1292,7 +1295,7 @@
     <rule ref="Jumbo.WhiteSpace.DocBlockSpacing"/>
 
     <!-- An inline @var on an assignment as an assert() after it -->
-    <rule ref="SlevomatCodingStandard.PHP.RequireExplicitAssertion"/>
+    <rule ref="Jumbo.PHP.RequireExplicitAssertion"/>
 
     <!-- ====== STRINGS (EXTRA RULES) ====== -->
 

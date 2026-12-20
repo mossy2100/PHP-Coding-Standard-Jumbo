@@ -80,3 +80,17 @@ class Four
     {
     }
 }
+
+// Attributes with arguments, and two in one block.
+#[\attribute(\Attribute::TARGET_CLASS)]
+final class WithAttributes
+{
+    #[\deprecated, \returntypewillchange]
+    public function total(): int
+    {
+        return 1;
+    }
+
+    #[Route(name: \arrayobject::class), \arrayobject]
+    public function route(): void {}
+}

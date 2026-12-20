@@ -20,3 +20,4 @@ $m = 0xdead_beef;
 // Invalid with php_version 8.1 or later: a legacy octal.
 $n = 0755;
 $o = 07_55;
+$p = 0_755;

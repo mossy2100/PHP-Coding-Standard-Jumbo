@@ -48,7 +48,8 @@ class IntegerLiteralSniff implements Sniff
         $content = $phpcsFile->getTokens()[$stackPtr]['content'];
         if (preg_match('/^0(?:_?[0-7])+$/', $content) === 1) {
             if ((FunctionCallHelper::minimumPhpVersion() ?? 0) >= 80100) {
-                $expected = '0o' . substr($content, 1);
+                // A `_` must be between two digits, so one after the leading 0 goes.
+                $expected = '0o' . ltrim(substr($content, 1), '_');
                 $error = 'Write an octal literal with the 0o prefix; expected %s but found %s';
                 if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_OCTAL_PREFIX, [$expected, $content])) {
                     $phpcsFile->fixer->replaceToken($stackPtr, $expected);

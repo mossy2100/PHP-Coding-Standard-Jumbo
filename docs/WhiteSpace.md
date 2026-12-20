@@ -150,33 +150,6 @@ if ($ready) {
 
 ---
 
-## Squiz.WhiteSpace.SemicolonSpacing
-
-- **From:** PHP_CodeSniffer, Squiz standard
-- **PER-CS:** every example writes a semicolon with no space before it. See [Spacing Shown by Example](JudgementCalls.md#spacing-shown-by-example).
-- **Fixable:** yes
-
-Disallows white space before a semicolon, including a line break. In a `for` header,
-[`Squiz.ControlStructures.ForLoopDeclaration`](ControlStructures.md#squizcontrolstructuresforloopdeclaration) reports the same space, and both fixes agree.
-
-**Good:**
-
-```php
-$total = 0;
-```
-
-**Bad:**
-
-```php
-$total = 0 ;
-```
-
-**Codes:**
-
-- `Incorrect`: white space before a semicolon.
-
----
-
 ## Squiz.WhiteSpace.SuperfluousWhitespace
 
 - **From:** PHP_CodeSniffer, Squiz standard, by way of PSR-12
@@ -827,6 +800,36 @@ empty, and Jumbo sets it to an empty list.
 > ```
 >
 > Setting it on one sniff leaves the others at 4, so they report each other's indents.
+
+---
+
+## Jumbo.WhiteSpace.SemicolonSpacing
+
+- **From:** Jumbo, a subclass of `Squiz.WhiteSpace.SemicolonSpacing`, from PHP_CodeSniffer
+- **PER-CS:** every example writes a semicolon with no space before it. See [Spacing Shown by Example](JudgementCalls.md#spacing-shown-by-example).
+- **Fixable:** yes, unless a comment is before the semicolon
+
+Disallows white space before a semicolon, including a line break. In a `for` header,
+[`Squiz.ControlStructures.ForLoopDeclaration`](ControlStructures.md#squizcontrolstructuresforloopdeclaration) reports the same space, and both fixes agree.
+
+The Squiz sniff's fix moves a comment, so `foo() /* Done. */;` becomes `foo(); /* Done. */`. The subclass reports that
+one without a fix.
+
+**Good:**
+
+```php
+$total = 0;
+```
+
+**Bad:**
+
+```php
+$total = 0 ;
+```
+
+**Codes:**
+
+- `Incorrect`: white space before a semicolon.
 
 ---
 
