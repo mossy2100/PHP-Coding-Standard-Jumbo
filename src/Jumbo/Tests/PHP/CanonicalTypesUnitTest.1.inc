@@ -82,3 +82,13 @@ final class LongNames
         return 1.0;
     }
 }
+
+// A property of an anonymous class in a property hook, reported once.
+class InHook
+{
+    public object $z {
+        get => new class {
+            public INT $w = 1;
+        };
+    }
+}

@@ -1381,6 +1381,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- `Jumbo.PHP.CanonicalTypes` reports a property's type once, not twice, in an anonymous class inside a property hook.
 - `Jumbo.PHP.RequireCloneParentheses` fixes `clone clone $a` and `clone match (...) {...}`, which kept a warning with no
   fix.
 - `Jumbo.ControlStructures.ForEachSpacing` accepts a line break that ends a `//` comment before `as` or `=>`, in place

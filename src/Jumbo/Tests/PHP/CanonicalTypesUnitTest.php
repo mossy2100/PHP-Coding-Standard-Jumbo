@@ -44,6 +44,8 @@ class CanonicalTypesUnitTest extends AbstractSniffTestCase
                 73 => 1,
                 // Long names in a property, a parameter and a return type.
                 78 => 1,
+                // A property of an anonymous class in a property hook, reported once.
+                91 => 1,
                 80 => 3,
             ],
         };

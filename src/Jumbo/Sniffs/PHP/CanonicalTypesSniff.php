@@ -212,7 +212,8 @@ class CanonicalTypesSniff implements Sniff
 
         for ($i = $opener + 1; $i < $closer; $i++) {
             $code = $tokens[$i]['code'];
-            if ($code === T_DOC_COMMENT_OPEN_TAG || $code === T_FUNCTION) {
+            // A function's body, and an anonymous class, which is checked on its own, as in a property hook's body.
+            if ($code === T_DOC_COMMENT_OPEN_TAG || $code === T_FUNCTION || $code === T_ANON_CLASS) {
                 $i = $tokens[$i]['comment_closer'] ?? $tokens[$i]['scope_closer'] ?? $i;
                 continue;
             }
