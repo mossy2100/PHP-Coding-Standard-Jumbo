@@ -79,7 +79,8 @@ class BlockBlankLinesSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         foreach (PropertyHookHelper::findHookScopes($phpcsFile) as $opener => $closer) {
-            self::checkBlock($phpcsFile, $opener, $closer, 'a property hook');
+            $name = self::isHookBody($phpcsFile, $opener) ? 'a property hook' : "a property's hook list";
+            self::checkBlock($phpcsFile, $opener, $closer, $name);
         }
 
         $owners = [T_DECLARE, T_ANON_CLASS, ...self::CONTROL_STRUCTURES];
@@ -103,6 +104,31 @@ class BlockBlankLinesSniff implements Sniff
         }
 
         return $phpcsFile->numTokens;
+    }
+
+    /**
+     * Check whether a brace from PropertyHookHelper::findHookScopes() opens a hook's body, after its name or its
+     * parameter list, and not the property's hook list.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the opening brace.
+     * @return bool True if it does.
+     */
+    private static function isHookBody(File $phpcsFile, int $opener): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true);
+        if ($previous === false) {
+            return false;
+        }
+
+        if ($tokens[$previous]['code'] === T_CLOSE_PARENTHESIS) {
+            $parenthesis = $tokens[$previous]['parenthesis_opener'] ?? null;
+
+            return is_int($parenthesis) && PropertyHookHelper::isHookParameterList($phpcsFile, $parenthesis);
+        }
+
+        return PropertyHookHelper::isHookName($phpcsFile, $previous);
     }
 
     /**
