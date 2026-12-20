@@ -248,9 +248,11 @@ class PropertyHookHelper
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the token to check.
+     * @param bool $ofOwnClass Whether to only count a hook of the innermost class the token is in, not one that an
+     *     anonymous class around the token is in.
      * @return bool True if the token is inside a property hook.
      */
-    public static function isInsidePropertyHook(File $phpcsFile, int $stackPtr): bool
+    public static function isInsidePropertyHook(File $phpcsFile, int $stackPtr, bool $ofOwnClass = false): bool
     {
         // Scanning the file is O(n), and this is called for every member variable, so cache the scopes. PHPCS visits
         // tokens in order within a run, so a pointer that doesn't move forward means a new run (e.g. a phpcbf pass
@@ -261,8 +263,9 @@ class PropertyHookHelper
         }
         self::$cachedStackPtr = $stackPtr;
 
+        $start = $ofOwnClass ? self::findClassOpener($phpcsFile, $stackPtr) : 0;
         foreach (self::$cachedScopes as $opener => $closer) {
-            if ($opener < $stackPtr && $stackPtr < $closer) {
+            if ($opener > $start && $opener < $stackPtr && $stackPtr < $closer) {
                 return true;
             }
         }
@@ -488,9 +491,9 @@ class PropertyHookHelper
             return false;
         }
 
-        // Inside parentheses, only a promoted constructor parameter is a property. Without this check, a typed
-        // method parameter would match, and the forward scan could reach an unrelated brace such as a closure's.
-        if (isset($tokens[$stackPtr]['nested_parenthesis']) && !self::isPromotedParameter($phpcsFile, $stackPtr)) {
+        // In a parameter list, only a promoted constructor parameter is a property. Without this check, a typed method
+        // parameter would match, and the forward scan could reach an unrelated brace such as a closure's.
+        if (self::isInOwnParentheses($phpcsFile, $stackPtr) && !self::isPromotedParameter($phpcsFile, $stackPtr)) {
             return false;
         }
 
@@ -499,8 +502,10 @@ class PropertyHookHelper
     }
 
     /**
-     * Check whether a variable inside parentheses is a promoted constructor parameter, i.e. whether its parameter
+     * Check whether a variable is a promoted constructor parameter, i.e. whether it's in a parameter list, and its
      * declaration includes a visibility or readonly modifier.
+     *
+     * A property of an anonymous class that's an argument is inside the call's parentheses, but isn't a parameter.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $varPtr The position of the T_VARIABLE token.
@@ -509,8 +514,11 @@ class PropertyHookHelper
     public static function isPromotedParameter(File $phpcsFile, int $varPtr): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $nestedParenthesis = $tokens[$varPtr]['nested_parenthesis'];
-        $opener = array_key_last($nestedParenthesis);
+        $nestedParenthesis = $tokens[$varPtr]['nested_parenthesis'] ?? [];
+        $opener = self::findInnerParenthesis($phpcsFile, $varPtr);
+        if ($opener === null) {
+            return false;
+        }
 
         // Find the start of this parameter: the previous comma at the same nesting level, or the opening parenthesis.
         $start = $opener;
@@ -525,11 +533,61 @@ class PropertyHookHelper
     }
 
     /**
+     * Check whether a token is in parentheses, not counting any around its class, such as those of a call that an
+     * anonymous class is an argument of.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the token.
+     * @return bool True if it is.
+     */
+    public static function isInOwnParentheses(File $phpcsFile, int $stackPtr): bool
+    {
+        return self::findInnerParenthesis($phpcsFile, $stackPtr) !== null;
+    }
+
+    /**
+     * Find the opening parenthesis of the innermost pair a token is in, not counting any around its class.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the token.
+     * @return ?int The position of the parenthesis, or null if there's none.
+     */
+    private static function findInnerParenthesis(File $phpcsFile, int $stackPtr): ?int
+    {
+        $opener = array_key_last($phpcsFile->getTokens()[$stackPtr]['nested_parenthesis'] ?? []);
+
+        return is_int($opener) && $opener > self::findClassOpener($phpcsFile, $stackPtr) ? $opener : null;
+    }
+
+    /**
+     * Find the opening brace of the innermost class, interface, trait, or enum a token is in.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the token.
+     * @return int The position of the brace, or 0 if the token isn't in one.
+     */
+    private static function findClassOpener(File $phpcsFile, int $stackPtr): int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $class = null;
+        foreach ($tokens[$stackPtr]['conditions'] ?? [] as $ptr => $code) {
+            if (isset(Tokens::OO_SCOPE_TOKENS[$code])) {
+                $class = $ptr;
+            }
+        }
+
+        $opener = $class === null ? null : ($tokens[$class]['scope_opener'] ?? null);
+
+        return is_int($opener) ? $opener : 0;
+    }
+
+    /**
      * Check whether a parenthesis opens a `set` hook's parameter list, not a call to a function named `set`.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the opening parenthesis.
-     * @return bool True if `set` is in a hook name's position, and a hook body follows the closing parenthesis.
+     * @return bool True if `set` is in a hook name's position, and a hook body follows the closing parenthesis, or the
+     *     `;` of a hook with no body.
      */
     public static function isHookParameterList(File $phpcsFile, int $opener): bool
     {
@@ -541,7 +599,8 @@ class PropertyHookHelper
 
         $closer = $tokens[$opener]['parenthesis_closer'] ?? null;
         $after = is_int($closer) ? $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true) : false;
-        if ($after === false || !in_array($tokens[$after]['code'], [T_OPEN_CURLY_BRACKET, T_DOUBLE_ARROW], true)) {
+        $afterCodes = [T_OPEN_CURLY_BRACKET, T_DOUBLE_ARROW, T_SEMICOLON];
+        if ($after === false || !in_array($tokens[$after]['code'], $afterCodes, true)) {
             return false;
         }
 
@@ -551,7 +610,38 @@ class PropertyHookHelper
         }
 
         // Scanning for hook scopes is the expensive part, so it comes last.
-        return self::isInsidePropertyHook($phpcsFile, $name);
+        if (!self::isInsidePropertyHook($phpcsFile, $name)) {
+            return false;
+        }
+
+        // In a hook's body, `set($value);` is a call.
+        return $tokens[$after]['code'] !== T_SEMICOLON || self::isDirectlyInHookList($phpcsFile, $name);
+    }
+
+    /**
+     * Check whether a token inside a property hook is directly in the hook list, not in a hook's body.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the token.
+     * @return bool True if the innermost braces around it are the hook list's.
+     */
+    private static function isDirectlyInHookList(File $phpcsFile, int $stackPtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        for ($i = $stackPtr - 1; $i > 0; $i--) {
+            if ($tokens[$i]['code'] === T_CLOSE_CURLY_BRACKET) {
+                $i = $tokens[$i]['bracket_opener'] ?? $i;
+            } elseif ($tokens[$i]['code'] === T_OPEN_CURLY_BRACKET) {
+                // A list's brace follows the property's name or default value, and is cached with the bodies' braces.
+                $before = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $i - 1, null, true);
+                $isBody = $before === false || $tokens[$before]['code'] === T_CLOSE_PARENTHESIS
+                    || in_array(strtolower($tokens[$before]['content']), ['get', 'set'], true);
+
+                return isset(self::$cachedScopes[$i]) && !$isBody;
+            }
+        }
+
+        return false;
     }
 
     /**

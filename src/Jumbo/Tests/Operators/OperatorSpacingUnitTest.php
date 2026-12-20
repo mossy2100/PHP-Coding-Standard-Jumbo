@@ -85,6 +85,8 @@ class OperatorSpacingUnitTest extends AbstractSniffTestCase
             139 => 1,
             140 => 1,
             141 => 1,
+            // A call to set() in a hook's body.
+            161 => 2,
         ];
     }
 

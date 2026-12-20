@@ -147,3 +147,20 @@ $f = foo(1, ?, 3);
 $f = foo(a: ?, b: ?);
 $f = foo(?, ...);
 $f = $c ? foo(?) : bar(?, 2);
+
+// Valid: a union type in a set hook with no body. In a hook's body, set() is a call, so the | is an operator.
+interface BodilessSet
+{
+    public string $name { get; set(string|int $value); }
+}
+
+class SetCall
+{
+    public int $a {
+        get {
+            set($a|$b);
+
+            return 1;
+        }
+    }
+}

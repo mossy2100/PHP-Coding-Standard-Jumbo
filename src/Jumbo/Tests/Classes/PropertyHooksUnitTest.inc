@@ -441,3 +441,34 @@ abstract class HookOrderWithBodies
         set => $value;
     }
 }
+
+// Valid: hooks in an anonymous class that's an argument. Its property isn't a promoted parameter.
+$repository->add(new class {
+    public string $name {
+        get {
+            return 'a';
+        }
+    }
+});
+
+// An attribute on a line of its own, in a list with no bodies.
+interface AttributeOnHook
+{
+    public string $name {
+        #[Pure]
+        get;
+        set;
+    }
+
+    // Valid.
+    public string $joined { #[Pure] get; set(string|int $value); }
+}
+
+// The closing brace after a comment.
+class BraceAfterComment
+{
+    public string $name {
+        get => 'a'; /* Why. */ }
+
+    public string $email = 'b';
+}

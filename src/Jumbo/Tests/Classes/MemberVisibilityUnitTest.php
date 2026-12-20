@@ -20,8 +20,8 @@ class MemberVisibilityUnitTest extends AbstractSniffTestCase
     protected function getErrorList(string $testFile = ''): array
     {
         if ($testFile === 'MemberVisibilityUnitTest.1.inc') {
-            // MethodMissing: a method on its own, with each other modifier, and in each kind of structure.
             return [
+                // MethodMissing: a method on its own, with each other modifier, and in each kind of structure.
                 22 => 1,
                 24 => 1,
                 26 => 1,
@@ -34,6 +34,12 @@ class MemberVisibilityUnitTest extends AbstractSniffTestCase
                 50 => 1,
                 55 => 1,
                 59 => 1,
+                // PropertyMissing and VarUsed: in an anonymous class that's an argument, and in one inside a hook.
+                64 => 1,
+                66 => 1,
+                68 => 1,
+                72 => 1,
+                83 => 1,
             ];
         }
 

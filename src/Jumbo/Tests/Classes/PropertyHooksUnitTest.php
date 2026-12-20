@@ -107,6 +107,9 @@ class PropertyHooksUnitTest extends AbstractSniffTestCase
             418 => 1,
             424 => 1,
             434 => 1,
+            // A bodiless list with an attribute on its own line, and the closing brace after a comment.
+            457 => 1,
+            471 => 1,
         ];
     }
 

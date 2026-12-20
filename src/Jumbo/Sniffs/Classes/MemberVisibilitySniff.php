@@ -139,19 +139,18 @@ class MemberVisibilitySniff implements Sniff
     private static function checkProperty(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        if (PropertyHookHelper::isInsidePropertyHook($phpcsFile, $stackPtr)) {
+        $isInClass = Scopes::validDirectScope($phpcsFile, $stackPtr, Tokens::OO_SCOPE_TOKENS) !== false;
+        if (!$isInClass || PropertyHookHelper::isInsidePropertyHook($phpcsFile, $stackPtr, true)) {
             return;
         }
 
-        if (isset($tokens[$stackPtr]['nested_parenthesis'])) {
-            if (PropertyHookHelper::isPropertyVariable($phpcsFile, $stackPtr)) {
-                self::checkPromoted($phpcsFile, $stackPtr);
-            }
-
+        if (PropertyHookHelper::isPromotedParameter($phpcsFile, $stackPtr)) {
+            self::checkPromoted($phpcsFile, $stackPtr);
             return;
         }
 
-        if (Scopes::validDirectScope($phpcsFile, $stackPtr, Tokens::OO_SCOPE_TOKENS) === false) {
+        // Any other variable in parentheses of the class's own is a parameter.
+        if (PropertyHookHelper::isInOwnParentheses($phpcsFile, $stackPtr)) {
             return;
         }
 

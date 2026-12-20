@@ -58,3 +58,30 @@ enum Suit
 $anon = new class {
     function inAnonymousClass(): void {}
 };
+
+// An anonymous class that's an argument: its properties aren't parameters.
+$repository->add(new class {
+    static int $count = 0;
+
+    readonly int $id;
+
+    var $name;
+
+    public int $valid = 0;
+
+    public function __construct(readonly int $a, int $b) {}
+});
+
+// An anonymous class inside a property hook, where a static variable isn't a property.
+class HasHook
+{
+    public object $a {
+        get {
+            static $cache = null;
+
+            return $cache ??= new class {
+                static int $count = 0;
+            };
+        }
+    }
+}

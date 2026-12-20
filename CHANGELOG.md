@@ -1320,6 +1320,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **The properties of an anonymous class that's an argument,** as in `add(new class { ... })`, are no longer taken for
+  promoted constructor parameters. `Jumbo.Classes.MemberVisibility` now reports each with no visibility, and `var`,
+  including in an anonymous class inside a property hook. `Jumbo.Classes.PropertyHooks` no longer reports their hooks as
+  `TooComplex`. - **A union type on a `set` hook with no body,** as in `{ get; set(string|int $value); }`, is no longer
+  reported by `Jumbo.Operators.OperatorSpacing`, which made `phpcbf` fail. - **`Jumbo.Classes.PropertyHooks`** puts a
+  list with no bodies on one line even when an attribute is on its own line, and moves a closing brace after a comment
+  to its own line.
 - **`Jumbo.Namespaces.UnusedUses` removed the import of a class named `integer` or `boolean`,** taking its name in a
   declaration for a type, so the name then meant a class in the file's own namespace.
 - **A file that ends with `__halt_compiler();` and its data isn't treated as one with markup.** `Jumbo.Files.FileHeader`

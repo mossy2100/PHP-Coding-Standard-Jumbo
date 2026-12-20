@@ -126,8 +126,7 @@ class PropertyHooksSniff implements Sniff
         self::checkBodilessSemicolons($phpcsFile, $opener, $closer);
         $tokens = $phpcsFile->getTokens();
 
-        // A property inside parentheses is a promoted constructor parameter.
-        $isPromoted = isset($tokens[$stackPtr]['nested_parenthesis']);
+        $isPromoted = PropertyHookHelper::isPromotedParameter($phpcsFile, $stackPtr);
         $hasHookBodies = !$isPromoted && $this->checkHookBodies($phpcsFile, $opener, $closer);
 
         // A list on one line with a `{}` body is long form too. Its closing brace moves in the same pass as the rest,
@@ -160,9 +159,8 @@ class PropertyHooksSniff implements Sniff
      */
     private static function checkPromoted(File $phpcsFile, int $stackPtr, int $opener, int $closer): void
     {
-        // A property inside parentheses is a promoted constructor parameter.
         $tokens = $phpcsFile->getTokens();
-        if (!isset($tokens[$stackPtr]['nested_parenthesis'])) {
+        if (!PropertyHookHelper::isPromotedParameter($phpcsFile, $stackPtr)) {
             return;
         }
 
@@ -279,9 +277,7 @@ class PropertyHooksSniff implements Sniff
         $previous = $phpcsFile->findPrevious(T_WHITESPACE, $closer - 1, $opener, true);
         if ($previous !== false && $tokens[$previous]['line'] === $tokens[$closer]['line']) {
             $error = 'The closing brace of a property\'s hooks must be on its own line';
-            $isFixable = !isset(Tokens::COMMENT_TOKENS[$tokens[$previous]['code']]);
-            $code = self::CODE_CLOSER_NOT_ON_OWN_LINE;
-            if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $closer, $code)) {
+            if ($phpcsFile->addFixableError($error, $closer, self::CODE_CLOSER_NOT_ON_OWN_LINE)) {
                 $indent = str_repeat(' ', LayoutHelper::lineIndent($phpcsFile, $opener));
                 FixerHelper::replaceBetween($phpcsFile, $previous, $closer, "{$phpcsFile->eolChar}{$indent}");
             }
@@ -469,7 +465,7 @@ class PropertyHooksSniff implements Sniff
         $start = $opener + 1;
         for ($i = $opener + 1; $i < $closer; $i++) {
             if ($tokens[$i]['code'] === T_SEMICOLON) {
-                $operations[] = trim($phpcsFile->getTokensAsString($start, $i - $start)) . ';';
+                $operations[] = self::joinOperation($phpcsFile, $start, $i) . ';';
                 $start = $i + 1;
             }
         }
@@ -486,6 +482,41 @@ class PropertyHooksSniff implements Sniff
         if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $opener, self::CODE_BODILESS_LAYOUT)) {
             FixerHelper::replaceBetween($phpcsFile, $opener, $closer, $expected);
         }
+    }
+
+    /**
+     * Write a hook with no body on one line: one space in place of a line break, or of whatever follows an attribute
+     * block. The content of an attribute block is kept.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of the hook's first token.
+     * @param int $end The position of its `;`.
+     * @return string The hook, without its `;`.
+     */
+    private static function joinOperation(File $phpcsFile, int $start, int $end): string
+    {
+        $tokens = $phpcsFile->getTokens();
+        $result = '';
+        for ($i = $start; $i < $end; $i++) {
+            if ($tokens[$i]['code'] === T_ATTRIBUTE && is_int($tokens[$i]['attribute_closer'] ?? null)) {
+                $attributeEnd = $tokens[$i]['attribute_closer'];
+                $result .= "{$phpcsFile->getTokensAsString($i, $attributeEnd - $i + 1)} ";
+                $i = $phpcsFile->findNext(T_WHITESPACE, $attributeEnd + 1, null, true) - 1;
+                continue;
+            }
+
+            if ($tokens[$i]['code'] !== T_WHITESPACE) {
+                $result .= $tokens[$i]['content'];
+                continue;
+            }
+
+            $next = (int) $phpcsFile->findNext(T_WHITESPACE, $i, null, true);
+            $space = $phpcsFile->getTokensAsString($i, $next - $i);
+            $result .= str_contains($space, $phpcsFile->eolChar) ? ' ' : $space;
+            $i = $next - 1;
+        }
+
+        return trim($result);
     }
 
     /**
