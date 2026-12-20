@@ -38,3 +38,12 @@ function generator($a, $c)
     $b = $c > 1;
     yield $a > 1 ? false : true;
 }
+
+function comments($a)
+{
+    $b = $a > 1 // Big.
+        ? true
+        : false;
+    $b = $a > 1 ? true /* Big. */ : false;
+    $b = $a > 1; // Big.
+}

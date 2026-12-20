@@ -26,6 +26,10 @@ class RequireNullCoalesceEqualOperatorUnitTest extends AbstractSniffTestCase
             // Not reported: a ternary or short ternary after the ??, a variable variable, and a call in the variable (9
             // to 12). Reported: a ternary in brackets.
             15 => 1,
+            // Not fixed: a comment before the ??. Fixed: a comment after it.
+            18 => 1,
+            20 => 1,
+            23 => 1,
         ];
     }
 

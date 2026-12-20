@@ -65,6 +65,19 @@ final class UnfixableMessageHelper
     }
 
     /**
+     * Run a sniff's check, and report the errors it finds on some lines with a code, without their fixes.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param callable(File): mixed $process Runs the check on the file it's given.
+     * @param list<int> $lines The lines the errors are on.
+     * @param string $code The last part of the errors' code.
+     */
+    public static function processWithoutFixing(File $phpcsFile, callable $process, array $lines, string $code): void
+    {
+        self::report($phpcsFile, self::findErrors($phpcsFile, $process, $lines, $code));
+    }
+
+    /**
      * Run a sniff's check with the errors' codes ignored on their lines, so it neither reports nor fixes them there.
      *
      * @param File $phpcsFile The file being scanned.

@@ -43,56 +43,6 @@ if ($a) {
 
 ---
 
-## Squiz.ControlStructures.ControlSignature
-
-- **From:** PHP_CodeSniffer, Squiz standard
-- **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "There MUST be one space after the control structure keyword", and "one space
-  between the closing parenthesis and the opening brace"
-- **Fixable:** yes
-
-Checks the spacing around a control structure's keyword and braces: one space after the keyword, after the `)`, and
-after a `}` that a keyword follows, as in `} else {`. A `do`-`while`'s `;` has no space before it.
-
-Its check that the body starts on the line after the `{` is replaced by [`Jumbo.ControlStructures.BodyOnNextLine`](#jumbocontrolstructuresbodyonnextline), which
-allows an empty body as `{}`, so Jumbo excludes `NewlineAfterOpenBrace`.
-
-**Good:**
-
-```php
-if ($a) {
-    run();
-} else {
-    stop();
-}
-
-do {
-    run();
-} while ($a);
-```
-
-**Bad:**
-
-```php
-if  ($a){
-    run();
-}else {
-    stop();
-}
-
-do {
-    run();
-} while ($a) ;
-```
-
-**Codes:**
-
-- `SpaceAfterKeyword`: not one space after the keyword.
-- `SpaceAfterCloseParenthesis`: not one space between the `)` and the `{`.
-- `SpaceAfterCloseBrace`: not one space between a `}` and the keyword after it.
-- `SpaceBeforeSemicolon`: a space before a `do`-`while`'s `;`.
-
----
-
 ## Squiz.ControlStructures.ForLoopDeclaration
 
 - **From:** PHP_CodeSniffer, Squiz standard
@@ -171,117 +121,8 @@ endif;
 
 > [!TIP]
 > In a template, where PHP and HTML mix, turn `allowWithInlineHTML` on. The alternative syntax is easier to follow
-> there.
-
----
-
-## SlevomatCodingStandard.ControlStructures.DisallowContinueWithoutIntegerOperandInSwitch
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** catches a likely bug. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** yes
-
-Disallows `continue` with no number inside a `switch`. PHP treats it as `break`, and warns, so it's almost always a
-mistake for `continue 2`. The fix changes it to `break`, which is what it does.
-
-**Good:**
-
-```php
-foreach ($items as $item) {
-    switch ($item) {
-        case 1:
-            continue 2;
-        default:
-            break;
-    }
-}
-```
-
-**Bad:**
-
-```php
-foreach ($items as $item) {
-    switch ($item) {
-        case 1:
-            continue;
-        default:
-            break;
-    }
-}
-```
-
-**Codes:**
-
-- `DisallowedContinueWithoutIntegerOperandInSwitch`: `continue` with no number in a `switch`.
-
----
-
-## SlevomatCodingStandard.ControlStructures.RequireNullCoalesceOperator
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** writes the same logic in the shorter form PHP has for it, which is quicker to read. PER Coding Style
-  3.1 doesn't cover it.
-- **Fixable:** yes
-
-Requires `??` in place of a ternary that tests `isset()` or `null`.
-
-**Good:**
-
-```php
-$name = $user['name'] ?? 'Guest';
-```
-
-**Bad:**
-
-```php
-$name = isset($user['name']) ? $user['name'] : 'Guest';
-```
-
-**Codes:**
-
-- `NullCoalesceOperatorNotUsed`: a ternary that could be `??`.
-
----
-
-## Jumbo.ControlStructures.BodyOnNextLine
-
-- **From:** Jumbo, a fork of one check of `Squiz.ControlStructures.ControlSignature`, `NewlineAfterOpenBrace`, from
-  PHP_CodeSniffer 4.0.4
-- **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "The body MUST be on the next line after the opening brace"
-- **Fixable:** yes
-
-Requires a control structure's body to start on the line after its `{`, allowing an empty body as `{}`. A comment after
-the `{` on its line is allowed.
-
-Section 5 has no rule for an empty body, which has nothing to put on the next line. So this sniff doesn't check an empty
-body. [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody) requires it as `{}`, an extra rule.
-
-The Squiz check reports `{}`. It's in the middle of that sniff's `process()`, with no setting to change it, so a
-subclass can't skip it. So Jumbo excludes the Squiz code, and this sniff makes the same check, copied from
-PHP_CodeSniffer 4.0.4, with its message and code, but skips an empty body.
-
-**Good:**
-
-```php
-try {
-    run();
-} catch (Exception $e) {}
-
-while (next($items)) {
-    count();
-}
-```
-
-**Bad:**
-
-```php
-while (next($items)) { count();
-}
-```
-
-**Codes:**
-
-- `NewlineAfterOpenBrace`: code after the `{` on its line.
+> there. [`Jumbo.ControlStructures.ControlSignature`](#jumbocontrolstructurescontrolsignature) wants no space before
+> its colon, as in `if ($a):`.
 
 ---
 
@@ -324,6 +165,76 @@ try {
 **Codes:**
 
 - `SpaceBeforeVariable`: not one space between the type and the variable.
+
+---
+
+## Jumbo.ControlStructures.ControlSignature
+
+- **From:** Jumbo, replacing `Squiz.ControlStructures.ControlSignature`
+- **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "There MUST be one space after the control structure keyword", "one space
+  between the closing parenthesis and the opening brace", and "The body MUST be on the next line after the opening
+  brace"
+- **Fixable:** yes, unless a comment is between a `}` and the keyword after it
+
+Checks the spacing around a control structure's keyword and braces: one space after the keyword, after the `)`, and
+after a `}` that a keyword follows, as in `} else {`. A `do`-`while`'s `;` has no space before it. The body starts on the
+line after the `{`, but a comment after the `{` on its line is allowed.
+
+Nothing but a space goes before the `{`, so the fix moves the `{` before a comment there: `else // Why.` with the `{` on
+the next line becomes `else { // Why.`
+
+Section 5 has no rule for an empty body, which has nothing to put on the next line, so it may be `{}`.
+[`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody) requires that, an extra rule.
+
+The Squiz sniff reports `{}`, misses the `{` on the line after `else // Why.`, and stops the file being checked with an
+error on a `while` with no braces straight after a block on its own.
+
+**Good:**
+
+```php
+if ($a) {
+    run();
+} else {
+    stop();
+}
+
+do {
+    run();
+} while ($a);
+
+try {
+    run();
+} catch (Exception $e) {}
+```
+
+**Bad:**
+
+```php
+if  ($a){
+    run();
+}else // Why.
+{
+    stop();
+}
+
+do { run();
+} while ($a) ;
+```
+
+**Codes:**
+
+- `SpaceAfterKeyword`: not one space after the keyword, or more than that before the `{` of a structure with no
+  parentheses.
+- `SpaceAfterCloseParenthesis`: anything but one space between the `)` and the `{`.
+- `NewlineAfterOpenBrace`: code after the `{` on its line.
+- `SpaceAfterCloseBrace`: not one space between a `}` and the keyword after it.
+- `SpaceBeforeSemicolon`: a space before a `do`-`while`'s `;`.
+
+**Settings:**
+
+| Property                    | Default | Description                                                                    |
+| --------------------------- | ------- | ------------------------------------------------------------------------------ |
+| `requiredSpacesBeforeColon` | `0`     | Spaces before the alternative syntax's colon, as in `if ($a):`, if it's allowed |
 
 ---
 
@@ -936,7 +847,8 @@ Requires a `catch` with no variable where the variable isn't used, as PHP 8.0 al
 The Slevomat sniff only looks for the variable's name, so it dropped `$e` from a `catch` whose body includes a template
 that reads `$e`. The subclass skips a `catch` whose function or file has an `include`, a `require`, `eval()`, a call to
 `compact()`, `get_defined_vars()`, or `extract()`, or a variable variable, as in `$$name`. It skips one in a loop that
-reads the variable anywhere too, as that may be the value the `catch` set on the pass before.
+reads the variable anywhere too, as that may be the value the `catch` set on the pass before. One with a comment next to
+the variable is reported without a fix, which would delete the comment.
 
 **Good:**
 
@@ -981,6 +893,8 @@ The Slevomat sniff's fix to `??=` can change what the code does. The subclass sk
 - **A variable variable,** as in `$$a = $a ?? 1`, which the Slevomat sniff reads as `$a`.
 - **A call in the variable,** as in `$a[next($b)] = $a[next($b)] ?? 1`, as `??=` calls it once, not twice.
 
+One with a comment before the `??` is reported without a fix, which would delete the comment.
+
 **Good:**
 
 ```php
@@ -1005,6 +919,40 @@ $options['limit'] = $options['limit'] ?? 10;
 
 ---
 
+## Jumbo.ControlStructures.RequireNullCoalesceOperator
+
+- **From:** Jumbo, replacing `SlevomatCodingStandard.ControlStructures.RequireNullCoalesceOperator`
+- **Extra rule:** writes the same logic in the shorter form PHP has for it, which is quicker to read. PER Coding Style
+  3.1 doesn't cover it.
+- **Fixable:** yes, unless a comment is in the ternary, or its default would need parentheses
+
+Requires `??` in place of a ternary that tests `isset()` or `null`, as in `$a !== null ? $a : 1` or
+`null === $a ? 1 : $a`.
+
+The Slevomat sniff's fix deletes comments, and can change what the code does. This sniff skips:
+
+- **A condition that's more than the test,** as in `'x' . isset($a) ? $a : 1`, which means
+  `('x' . isset($a)) ? $a : 1`. The same for a cast or a `??` before the test.
+- **A variable with a call in it,** as in `$a->next() !== null ? $a->next() : 1`, as `??` calls it once, not twice.
+
+**Good:**
+
+```php
+$name = $user['name'] ?? 'Guest';
+```
+
+**Bad:**
+
+```php
+$name = isset($user['name']) ? $user['name'] : 'Guest';
+```
+
+**Codes:**
+
+- `NullCoalesceOperatorNotUsed`: a ternary that could be `??`.
+
+---
+
 ## Jumbo.ControlStructures.RequireNullSafeObjectOperator
 
 - **From:** Jumbo, a subclass of `SlevomatCodingStandard.ControlStructures.RequireNullSafeObjectOperator`, from
@@ -1023,6 +971,8 @@ The Slevomat sniff's fix can make code PHP rejects, or change what it does. The 
   it once, not twice.
 - **A default that isn't `null`,** as in `$a !== null ? $a->name : 'none'`. The fix, `$a?->name ?? 'none'`, gives
   `'none'` where `$a->name` is `null`, and hides the warning for an undefined property.
+
+One with a comment in it is reported without a fix, which would delete the comment.
 
 **Good:**
 
@@ -1054,8 +1004,10 @@ Requires `$a ?: $b` in place of `$a ? $a : $b`.
 
 PHP_CodeSniffer reads two other `?`s as a ternary's: the one in `set(?int $value)`, as it doesn't know about property
 hooks, and a partial function application's placeholder, as in `foo(1, ?)`. The Slevomat sniff then looks for a `:`
-that isn't there, and the error stops the file being checked. The subclass skips those `?`s, and leaves everything else
-to the parent.
+that isn't there, and the error stops the file being checked. The subclass skips those `?`s.
+
+It reports a ternary without a fix where a comment is in it, or where the condition has a call, as in
+`foo() ? foo() : 1`. `foo() ?: 1` calls it once, not twice, and only a person knows whether that's the same.
 
 **Good:**
 
@@ -1171,6 +1123,56 @@ for (;;) {
 
 ---
 
+## Jumbo.ControlStructures.SwitchContinue
+
+- **From:** Jumbo, replacing
+  `SlevomatCodingStandard.ControlStructures.DisallowContinueWithoutIntegerOperandInSwitch`
+- **Extra rule:** catches a likely bug. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** yes
+
+Disallows a `continue` that applies to a `switch`. PHP counts a `switch` as a loop, so `continue` does the same as
+`break` in one, and PHP warns about it. It's almost always a mistake for `continue 2`, which carries on with the loop
+around the `switch`. The fix changes it to `break`, which is what it does.
+
+The `continue` may be at any depth in the `case`, such as in an `if` or a `catch`, which the Slevomat sniff misses. Its
+level is counted, so `continue 2` in a `switch` inside another one is reported too.
+
+**Good:**
+
+```php
+foreach ($items as $item) {
+    switch ($item) {
+        case 1:
+            continue 2;
+        default:
+            break;
+    }
+}
+```
+
+**Bad:**
+
+```php
+foreach ($items as $item) {
+    switch ($item) {
+        case 1:
+            if ($isDone) {
+                continue;
+            }
+
+            break;
+        default:
+            break;
+    }
+}
+```
+
+**Codes:**
+
+- `Found`: a `continue` that applies to a `switch`.
+
+---
+
 ## Jumbo.ControlStructures.UnneededElse
 
 - **From:** Jumbo, a subclass of `PhpCollective.ControlStructures.UnneededElse`, from
@@ -1184,7 +1186,8 @@ Disallows an `else` or `elseif` after branches whose last statements all start w
 
 The PhpCollective sniff takes a branch as exiting when one of those keywords is anywhere in its last statement, as in
 `$b = $c ?: exit(1);`, which only exits when `$c` is empty. Its fix then makes the `else` branch always run. The
-subclass checks that the keyword starts the statement.
+subclass checks that the keyword starts the statement. It reports an `else` with a comment before its `{` without a fix,
+which would delete the comment.
 
 **Good:**
 
@@ -1279,6 +1282,7 @@ The Slevomat sniff's fix can change what the code does, even in the statement be
   unfixed, such as `!$a === $b`, or one with `??`.
 - **Reports without a fix** a ternary followed by anything but the end of a statement or list item, or a bracket, such
   as a `match` arm's `=>`, which the fix deleted.
+- **Reports without a fix** a ternary with a comment after its condition, which the fix deleted.
 - **Skips** one that gives the same value either way, as in `? true : true` or `?: true`.
 
 **Good:**

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\ControlStructures;
 
+use Jumbo\Helpers\TernaryHelper;
+use Jumbo\Helpers\UnfixableMessageHelper;
 use Jumbo\Helpers\VariableScopeHelper;
 use PHP_CodeSniffer\Files\File;
 use SlevomatCodingStandard\Helpers\ScopeHelper;
@@ -24,6 +26,8 @@ use SlevomatCodingStandard\Sniffs\Exceptions\RequireNonCapturingCatchSniff as Sl
  *
  * And one inside a loop that reads the variable anywhere, as before the `try` it may be reading the value the `catch`
  * set on the pass before.
+ *
+ * One with a comment next to the variable is reported without a fix, as the parent's would delete the comment.
  */
 class RequireNonCapturingCatchSniff extends SlevomatSniff
 {
@@ -51,9 +55,23 @@ class RequireNonCapturingCatchSniff extends SlevomatSniff
         $isSkipped = $variable !== null
             && (self::hasIndirectAccess($phpcsFile, $catchPointer)
                 || self::isReadInLoop($phpcsFile, $catchPointer, $tokens[$variable]['content']));
-        if (!$isSkipped) {
-            parent::process($phpcsFile, $catchPointer);
+        if ($isSkipped) {
+            return;
         }
+
+        $type = $variable === null ? null : SlevomatTokenHelper::findPreviousEffective($phpcsFile, $variable - 1);
+        if ($type === null || !TernaryHelper::hasComment($phpcsFile, $type, (int) $closer)) {
+            parent::process($phpcsFile, $catchPointer);
+
+            return;
+        }
+
+        UnfixableMessageHelper::processWithoutFixing(
+            $phpcsFile,
+            fn(File $file) => parent::process($file, $catchPointer),
+            [$tokens[$catchPointer]['line']],
+            self::CODE_NON_CAPTURING_CATCH_REQUIRED,
+        );
     }
 
     /**

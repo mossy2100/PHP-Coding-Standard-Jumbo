@@ -390,8 +390,7 @@ class ExtraRulesUnitTest extends TestCase
                 }
 
                 PHP,
-            'SlevomatCodingStandard.ControlStructures.DisallowContinueWithoutIntegerOperandInSwitch.DisallowedContinueW'
-                . 'ithoutIntegerOperandInSwitch',
+            'Jumbo.ControlStructures.SwitchContinue.Found',
             'error',
         ],
         'an if that returns true, then a return of false' => [
@@ -437,7 +436,7 @@ class ExtraRulesUnitTest extends TestCase
         ],
         'isset() in a ternary for ??' => [
             "<?php\n\n\$a = isset(\$b) ? \$b : 1;\n",
-            'SlevomatCodingStandard.ControlStructures.RequireNullCoalesceOperator.NullCoalesceOperatorNotUsed',
+            'Jumbo.ControlStructures.RequireNullCoalesceOperator.NullCoalesceOperatorNotUsed',
             'error',
         ],
         'an if and else that assign one variable' => [

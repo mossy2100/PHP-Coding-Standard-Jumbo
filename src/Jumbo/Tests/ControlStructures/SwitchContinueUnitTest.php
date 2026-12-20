@@ -7,9 +7,9 @@ namespace Jumbo\Tests\ControlStructures;
 use PHP_CodeSniffer\Tests\Standards\AbstractSniffTestCase;
 
 /**
- * Unit tests for Jumbo.ControlStructures.BodyOnNextLine sniff.
+ * Unit tests for Jumbo.ControlStructures.SwitchContinue sniff.
  */
-class BodyOnNextLineUnitTest extends AbstractSniffTestCase
+class SwitchContinueUnitTest extends AbstractSniffTestCase
 {
     /**
      * Returns the lines where errors should occur.
@@ -19,13 +19,15 @@ class BodyOnNextLineUnitTest extends AbstractSniffTestCase
     protected function getErrorList(): array
     {
         return [
-            // The body on the brace's line: an if, a foreach, a do, and a try, catch and finally.
-            35 => 1,
-            38 => 1,
-            40 => 1,
-            43 => 1,
+            // In the case itself, in an if and an else, with a level of 1, and in a catch and a finally.
+            41 => 1,
             44 => 1,
-            45 => 1,
+            46 => 1,
+            52 => 1,
+            55 => 1,
+            // A level that counts out to the outer switch, past a switch and a loop, and past a switch.
+            61 => 1,
+            69 => 1,
         ];
     }
 

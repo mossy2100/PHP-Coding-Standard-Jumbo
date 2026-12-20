@@ -28,7 +28,7 @@ class EmptyBodyHelper
 
     /**
      * The control structures with a body in braces, whose empty body may be written as `{}`. These are the tokens
-     * Squiz.ControlStructures.ControlSignature registers.
+     * Jumbo.ControlStructures.ControlSignature registers.
      *
      * @var list<int|string>
      */

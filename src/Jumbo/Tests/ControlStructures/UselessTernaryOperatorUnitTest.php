@@ -39,6 +39,10 @@ class UselessTernaryOperatorUnitTest extends AbstractSniffTestCase
             // gives the same value either way.
             32 => 1,
             33 => 1,
+            // Not fixed: a comment in the ternary. Fixed: a comment after it.
+            45 => 1,
+            47 => 1,
+            48 => 1,
         ];
     }
 

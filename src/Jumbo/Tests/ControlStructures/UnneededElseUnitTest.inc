@@ -47,3 +47,22 @@ function a($a, $c)
 
     return $b;
 }
+
+function comments(int $a): int
+{
+    // Not fixed: a comment between the else and its brace.
+    if ($a > 1) {
+        return 1;
+    } else /* Small. */ {
+        return 2;
+    }
+}
+
+function commentInBody(int $a): int
+{
+    if ($a > 1) {
+        return 1;
+    } else { // Small.
+        return 2;
+    }
+}

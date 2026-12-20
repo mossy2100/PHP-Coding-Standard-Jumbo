@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\ControlStructures;
 
+use Jumbo\Helpers\TernaryHelper;
+use Jumbo\Helpers\UnfixableMessageHelper;
 use PHP_CodeSniffer\Files\File;
 use PhpCollective\Sniffs\ControlStructures\UnneededElseSniff as PhpCollectiveSniff;
 use SlevomatCodingStandard\Helpers\TokenHelper as SlevomatTokenHelper;
@@ -13,10 +15,39 @@ use SlevomatCodingStandard\Helpers\TokenHelper as SlevomatTokenHelper;
  * starts with `return`, `throw`, `exit`, `die`, `continue`, or `break`.
  *
  * The parent takes a branch as exiting when one of those keywords is anywhere in its last statement, as in
- * `$b = $c ?: exit(1);`, which only exits when `$c` is empty. Its fix then makes the `else` branch always run.
+ * `$b = $c ?: exit(1);`, which only exits when `$c` is empty. Its fix then makes the `else` branch always run. The fix
+ * also deletes a comment between the `else` and its `{`, so this sniff reports that one without a fix.
  */
 class UnneededElseSniff extends PhpCollectiveSniff
 {
+    /**
+     * Processes this test, when one of its tokens is encountered.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the `else` or `elseif`.
+     */
+    // phpcs:ignore Jumbo.TypeHints.ParameterTypeHint.MissingNativeTypeHint -- The parent has no type, so int is a fatal.
+    public function process(File $phpcsFile, $stackPtr): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $opener = $tokens[$stackPtr]['scope_opener'] ?? null;
+        if (
+            $tokens[$stackPtr]['code'] !== T_ELSE || !is_int($opener)
+            || !TernaryHelper::hasComment($phpcsFile, $stackPtr, $opener)
+        ) {
+            parent::process($phpcsFile, $stackPtr);
+
+            return;
+        }
+
+        UnfixableMessageHelper::processWithoutFixing(
+            $phpcsFile,
+            fn(File $file) => parent::process($file, $stackPtr),
+            [$tokens[$stackPtr]['line']],
+            'UnneededElse',
+        );
+    }
+
     /**
      * Check whether every branch before an `else` or `elseif` ends with a statement that exits.
      *

@@ -233,11 +233,6 @@ class InheritedRulesUnitTest extends TestCase
         'a statement on the opening tag\'s line' => ["<?php echo 1;\n", 'PSR12.Files.OpenTag.NotAlone', 'error'],
         'a space before a return type\'s colon'
             => ["<?php\n\nfunction a() : void {}\n", 'PSR12.Functions.ReturnTypeDeclaration.SpaceBeforeColon', 'error'],
-        'no space after if' => [
-            "<?php\n\nif(\$a) {\n    run();\n}\n",
-            'Squiz.ControlStructures.ControlSignature.SpaceAfterKeyword',
-            'error',
-        ],
         'no space after a for loop\'s first semicolon' => [
             "<?php\n\nfor (\$i = 0;\$i < 1; \$i++) {\n    run();\n}\n",
             'Squiz.ControlStructures.ForLoopDeclaration.NoSpaceAfterFirst',

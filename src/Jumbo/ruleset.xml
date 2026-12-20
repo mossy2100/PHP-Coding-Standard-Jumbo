@@ -70,8 +70,9 @@
         <exclude name="Squiz.Functions.LowercaseFunctionKeywords"/>
         <!-- Replaced by a Jumbo version that finds the end of a body with a match or an anonymous class in it (5) -->
         <exclude name="Generic.ControlStructures.InlineControlStructure"/>
-        <!-- Replaced by Jumbo.ControlStructures.BodyOnNextLine, which allows an empty body as {} (5) -->
-        <exclude name="Squiz.ControlStructures.ControlSignature.NewlineAfterOpenBrace"/>
+        <!-- Replaced by a Jumbo version that allows an empty body as {}, and sees a { on the line after else and a
+             comment (5) -->
+        <exclude name="Squiz.ControlStructures.ControlSignature"/>
         <!-- Replaced by Jumbo.Classes.TraitUseLayout, as this takes a closure's use in a property hook for a trait's,
              and a comment before a conflict block's brace makes its fix loop (4.2) -->
         <exclude name="PSR12.Traits.UseDeclaration"/>
@@ -797,8 +798,9 @@
     <!-- Braces on a structure with no body, as in while (next($items)) {}, not while (next($items)); (5) -->
     <rule ref="Jumbo.ControlStructures.ControlStructureEmptyStatement"/>
 
-    <!-- A structure's body on the line after its opening brace, allowing an empty body as {} (5) -->
-    <rule ref="Jumbo.ControlStructures.BodyOnNextLine"/>
+    <!-- One space after a structure's keyword, before its { and after its }, and its body on the line after the {,
+         allowing an empty body as {} (5) -->
+    <rule ref="Jumbo.ControlStructures.ControlSignature"/>
 
     <!-- A control structure's parentheses (5, 5.2, 5.5). Extra rules: no blank line before a split header's closing
          parenthesis, as BlankLineBeforeCloseParenthesis, where 5.1 to 5.4 only put the ) and the { together on their
@@ -829,7 +831,7 @@
         <exclude name="Jumbo.ControlStructures.SwitchDeclaration.defaultNotLower"/>
         <!-- Reported on a throw or exit expression in a case, as in $a ?? throw $e, which PHP_CodeSniffer takes for
              the case's terminating statement. A terminating statement that shares a line is still reported, by
-             BodyOnNextLine, Jumbo.Formatting.DisallowMultipleStatements or Jumbo.Formatting.AfterClosingBrace. -->
+             ControlSignature, Jumbo.Formatting.DisallowMultipleStatements or Jumbo.Formatting.AfterClosingBrace. -->
         <exclude name="Jumbo.ControlStructures.SwitchDeclaration.BreakNotNewLine"/>
     </rule>
 
@@ -879,7 +881,10 @@
     <!-- A warning for goto -->
     <rule ref="Generic.PHP.DiscourageGoto"/>
 
-    <rule ref="SlevomatCodingStandard.ControlStructures.DisallowContinueWithoutIntegerOperandInSwitch"/>
+    <!-- No continue that applies to a switch, which does the same as break. Replaces
+         SlevomatCodingStandard.ControlStructures.DisallowContinueWithoutIntegerOperandInSwitch, which misses one in an
+         if or a catch. -->
+    <rule ref="Jumbo.ControlStructures.SwitchContinue"/>
 
     <!-- The Jumbo version of UselessIfConditionWithReturn, which doesn't fix a condition it can't safely return or
          negate, such as !$a === $b, or a branch with code after its return, and skips one that returns the same value
@@ -1013,14 +1018,17 @@
     <!-- The Jumbo version of RequireNullCoalesceEqualOperator, which skips $a = $a ?? $b ? 'yes' : 'no', a variable
          variable, and a call in the variable, whose fix to ??= changes what the code does -->
     <rule ref="Jumbo.ControlStructures.RequireNullCoalesceEqualOperator"/>
-    <rule ref="SlevomatCodingStandard.ControlStructures.RequireNullCoalesceOperator"/>
+    <!-- ??, not a ternary that tests isset() or null. Replaces
+         SlevomatCodingStandard.ControlStructures.RequireNullCoalesceOperator, whose fix deletes comments, and changes
+         what 'x' . isset($a) ? $a : 1 does. -->
+    <rule ref="Jumbo.ControlStructures.RequireNullCoalesceOperator"/>
     <!-- The Jumbo version of RequireNullSafeObjectOperator, which skips a method call that makes a closure, $a->b(...)
          or $a->b(?), as the parent's fix to ?-> is one PHP rejects -->
     <rule ref="Jumbo.ControlStructures.RequireNullSafeObjectOperator"/>
     <!-- A long ternary is split by Jumbo.Formatting.ExpressionFormat, in place of
          SlevomatCodingStandard.ControlStructures.RequireMultiLineTernaryOperator -->
     <!-- The Jumbo version of RequireShortTernaryOperator, which skips the ? in set(?int $value), as the parent crashes on
-         it -->
+         it, and doesn't fix foo() ? foo() : 1, which would call foo() once, not twice -->
     <rule ref="Jumbo.ControlStructures.RequireShortTernaryOperator"/>
     <!-- The Jumbo version of RequireTernaryOperator, which doesn't fix an if-else whose condition has an assignment or
          ternary, or with a comment the fix would delete, and skips one with return; or a loose operator in a branch,

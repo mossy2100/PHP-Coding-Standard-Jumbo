@@ -25,6 +25,9 @@ class UnneededElseUnitTest extends AbstractSniffTestCase
             16 => 1,
             // The elseif after a return, but not the else after the elseif, which only exits sometimes (44).
             42 => 1,
+            // Not fixed: a comment between the else and its brace. Fixed: a comment after the brace.
+            56 => 1,
+            65 => 1,
         ];
     }
 

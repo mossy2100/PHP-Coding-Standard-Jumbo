@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\ControlStructures;
 
+use Jumbo\Helpers\TernaryHelper;
 use Jumbo\Helpers\TokenHelper;
+use Jumbo\Helpers\UnfixableMessageHelper;
 use PHP_CodeSniffer\Files\File;
 use SlevomatCodingStandard\Helpers\IdentificatorHelper;
 use SlevomatCodingStandard\Helpers\TokenHelper as SlevomatTokenHelper;
@@ -20,6 +22,7 @@ use SlevomatCodingStandard\Sniffs\ControlStructures\RequireNullCoalesceEqualOper
  * - A variable variable on the left, as in `$$a = $a ?? 1`, which the parent read as `$a`.
  * - A call in the variable, as in `$a[next($b)] = $a[next($b)] ?? 1`, which `??=` calls once, not twice.
  *
+ * An assignment with a comment before the `??` is reported without a fix, as the parent's would delete the comment.
  * Everything else is left to the parent. This can be removed once Slevomat fixes these.
  */
 class RequireNullCoalesceEqualOperatorSniff extends SlevomatSniff
@@ -32,9 +35,23 @@ class RequireNullCoalesceEqualOperatorSniff extends SlevomatSniff
      */
     public function process(File $phpcsFile, int $equalPointer): void
     {
-        if (!self::isSkipped($phpcsFile, $equalPointer)) {
-            parent::process($phpcsFile, $equalPointer);
+        if (self::isSkipped($phpcsFile, $equalPointer)) {
+            return;
         }
+
+        $coalesce = $phpcsFile->findNext([T_COALESCE, T_SEMICOLON], $equalPointer + 1);
+        if ($coalesce === false || !TernaryHelper::hasComment($phpcsFile, $equalPointer, $coalesce)) {
+            parent::process($phpcsFile, $equalPointer);
+
+            return;
+        }
+
+        UnfixableMessageHelper::processWithoutFixing(
+            $phpcsFile,
+            fn(File $file) => parent::process($file, $equalPointer),
+            [$phpcsFile->getTokens()[$equalPointer]['line']],
+            self::CODE_REQUIRED_NULL_COALESCE_EQUAL_OPERATOR,
+        );
     }
 
     /**

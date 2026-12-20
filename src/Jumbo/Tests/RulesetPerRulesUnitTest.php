@@ -403,7 +403,7 @@ class RulesetPerRulesUnitTest extends TestCase
             unlink($invalid);
         }
 
-        $this->assertSame(1, substr_count($invalidResult['output'], 'BodyOnNextLine.NewlineAfterOpenBrace'));
+        $this->assertSame(1, substr_count($invalidResult['output'], 'ControlSignature.NewlineAfterOpenBrace'));
         $this->assertSame(1, substr_count($invalidResult['output'], 'EmptyBody.NotAbbreviated'));
     }
 

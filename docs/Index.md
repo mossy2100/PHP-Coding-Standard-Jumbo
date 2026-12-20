@@ -151,8 +151,8 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
 - **PSR2.Classes.PropertyDeclaration** and **Generic.WhiteSpace.ScopeIndent**, by
   [`Jumbo.NamingConventions.ValidPropertyName`](NamingConventions.md#jumbonamingconventionsvalidpropertyname) and [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent), which support property hooks (PHP
   8.4).
-- **Squiz.ControlStructures.ControlSignature** is kept, but its `NewlineAfterOpenBrace` code is replaced by
-  [`Jumbo.ControlStructures.BodyOnNextLine`](ControlStructures.md#jumbocontrolstructuresbodyonnextline), which allows an empty body as `{}`.
+- **Squiz.ControlStructures.ControlSignature**, by [`Jumbo.ControlStructures.ControlSignature`](ControlStructures.md#jumbocontrolstructurescontrolsignature), which allows an
+  empty body as `{}`, and sees a `{` on the line after `else` and a comment.
 - **PSR2.ControlStructures.SwitchDeclaration**, by [`Jumbo.ControlStructures.SwitchDeclaration`](ControlStructures.md#jumbocontrolstructuresswitchdeclaration), which adds PER's
   `switch` rules.
 - **Squiz.ControlStructures.ForEachLoopDeclaration**, by [`Jumbo.ControlStructures.ForEachSpacing`](ControlStructures.md#jumbocontrolstructuresforeachspacing), which allows a line

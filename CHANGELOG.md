@@ -1339,6 +1339,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.ControlStructures.ControlSignature`** is new, and replaces `Squiz.ControlStructures.ControlSignature` and
+  `Jumbo.ControlStructures.BodyOnNextLine`. It reports a `{` on the line after `else // Why.`, and no longer stops on an
+  unbraced `while` after a block on its own. Its `requiredSpacesBeforeColon` is `0`, so `if ($a):` passes where a
+  ruleset allows the alternative syntax.
+- **`Jumbo.ControlStructures.SwitchContinue`** is new, and replaces
+  `SlevomatCodingStandard.ControlStructures.DisallowContinueWithoutIntegerOperandInSwitch`. It also reports a `continue`
+  in an `if`, a `catch`, or the like inside a `switch`, and one whose level counts out to a `switch`.
+- **`Jumbo.ControlStructures.RequireNullCoalesceOperator`** is new, and replaces the Slevomat sniff. It skips `'x' .
+  isset($a) ? $a : 1`, a cast, and a call, whose fix changed the result, and reports `null !== $a->b ? $a->b : 1` too.
+- **`Jumbo.ControlStructures.RequireShortTernaryOperator`** doesn't fix `foo() ? foo() : 1`, as `foo() ?: 1` calls it
+  once.
+- **Comments:** `Jumbo.ControlStructures`' `RequireNonCapturingCatch`, `RequireNullCoalesceEqualOperator`,
+  `RequireNullSafeObjectOperator`, `UnneededElse`, and `UselessTernaryOperator` report code without a fix where the fix
+  would delete a comment.
+- **`Jumbo.ControlStructures.ControlStructureSpacing`** doesn't check the indent of a line in a `for` header that starts
+  with `;`, which stopped `phpcbf` from fixing the file.
 - **`Jumbo.Commenting.ThrowsTag`** is new, and replaces `Squiz.Commenting.FunctionCommentThrowTag`. Each exception a
   function throws itself needs an `@throws` tag that names it, alone or in a union, unless the function catches it.
 - **`Jumbo.Commenting.PhpDocTags`** has two new codes. `ReturnThis` replaces

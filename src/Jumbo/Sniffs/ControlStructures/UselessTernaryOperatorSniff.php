@@ -6,6 +6,7 @@ namespace Jumbo\Sniffs\ControlStructures;
 
 use Jumbo\Helpers\BooleanConditionHelper;
 use Jumbo\Helpers\ExpressionHelper;
+use Jumbo\Helpers\TernaryHelper;
 use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use SlevomatCodingStandard\Helpers\ConditionHelper;
@@ -26,6 +27,7 @@ use SlevomatCodingStandard\Sniffs\ControlStructures\UselessTernaryOperatorSniff 
  *   `$a ?? $c > 1`, which may be `$a`. See BooleanConditionHelper.
  * - A ternary followed by anything but the end of a statement, a list item, or a bracket, such as a `match` arm's `=>`,
  *   which the fix deleted, or an operator that the fix would leave applying to the condition.
+ * - A comment after the condition, which the fix deleted.
  *
  * And it skips one whose values are the same, as in `? true : true`, or `?: true`, which is always `true`, so the
  * condition isn't the result.
@@ -78,7 +80,8 @@ class UselessTernaryOperatorSniff extends SlevomatSniff
         $after = SlevomatTokenHelper::findNextEffective($phpcsFile, $elseValue + 1);
         $isSafe = self::isWholeCondition($phpcsFile, $start, $inlineThenPointer)
             && BooleanConditionHelper::canRewrite($phpcsFile, $start, $end) && $after !== null
-            && in_array($tokens[$after]['code'], self::SAFE_AFTER, true);
+            && in_array($tokens[$after]['code'], self::SAFE_AFTER, true)
+            && !TernaryHelper::hasComment($phpcsFile, $end, $elseValue);
         $isBoolean = $this->assumeAllConditionExpressionsAreAlreadyBoolean
             || ConditionHelper::conditionReturnsBoolean($phpcsFile, $start, $end);
         if ($isSafe || !$isBoolean) {

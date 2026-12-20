@@ -181,23 +181,48 @@ class ControlStructureSpacingSniff extends Psr12Sniff
         $first = is_int($opener) && is_int($closer) && $tokens[$opener]['line'] !== $tokens[$closer]['line']
             ? $phpcsFile->findNext(T_WHITESPACE, $opener + 1, $closer, true)
             : false;
-        if (
-            $first !== false && isset(Tokens::COMMENT_TOKENS[$tokens[$first]['code']])
-            && $tokens[$first]['line'] === $tokens[$opener]['line']
-        ) {
+        $isCommentFirst = $first !== false && isset(Tokens::COMMENT_TOKENS[$tokens[$first]['code']])
+            && $tokens[$first]['line'] === $tokens[$opener]['line'];
+        $ignored = $first === false ? [] : self::findSemicolonLines($phpcsFile, (int) $opener, (int) $closer);
+        if ($isCommentFirst) {
             // The parent takes a comment on the `(` line for the first expression.
             $source = 'Jumbo.ControlStructures.ControlStructureSpacing.' . self::CODE_FIRST_EXPRESSION_LINE;
-            UnfixableMessageHelper::processIgnoring(
-                $phpcsFile,
-                fn(File $file) => parent::process($file, $stackPtr),
-                [['source' => $source, 'line' => $tokens[$first]['line']]],
-            );
+            $ignored[] = ['source' => $source, 'line' => $tokens[$first]['line']];
+        }
+
+        UnfixableMessageHelper::processIgnoring(
+            $phpcsFile,
+            fn(File $file) => parent::process($file, $stackPtr),
+            $ignored,
+        );
+        if ($isCommentFirst) {
             self::checkExpressionAfterComment($phpcsFile, (int) $opener, (int) $closer);
-        } else {
-            parent::process($phpcsFile, $stackPtr);
         }
 
         self::checkCloseParenthesis($phpcsFile, $stackPtr);
+    }
+
+    /**
+     * Find the lines of a split `for` header that start with a `;`, whose indent isn't checked. The `;` belongs on the
+     * line before, and Squiz.WhiteSpace.SemicolonSpacing moves it there, where an indent would undo that.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the header's `(`.
+     * @param int $closer The position of the header's `)`.
+     * @return list<array{source: string, line: int}> The lines, with the code the parent reports their indent as.
+     */
+    private static function findSemicolonLines(File $phpcsFile, int $opener, int $closer): array
+    {
+        $tokens = $phpcsFile->getTokens();
+        $lines = [];
+        for ($i = $opener + 1; $i < $closer; $i++) {
+            if ($tokens[$i]['code'] === T_SEMICOLON && $phpcsFile->findFirstOnLine(T_WHITESPACE, $i, true) === $i) {
+                $source = 'Jumbo.ControlStructures.ControlStructureSpacing.LineIndent';
+                $lines[] = ['source' => $source, 'line' => $tokens[$i]['line']];
+            }
+        }
+
+        return $lines;
     }
 
     /**

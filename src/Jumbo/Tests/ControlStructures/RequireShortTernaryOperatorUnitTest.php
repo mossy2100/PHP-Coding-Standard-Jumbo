@@ -24,6 +24,12 @@ class RequireShortTernaryOperatorUnitTest extends AbstractSniffTestCase
             // The same, after a set hook's nullable type, and after a partial function application's placeholder.
             14 => 1,
             18 => 1,
+            // Not fixed: a call in the condition, and a comment in the ternary. Fixed: isset().
+            21 => 1,
+            22 => 1,
+            23 => 1,
+            24 => 1,
+            28 => 1,
         ];
     }
 

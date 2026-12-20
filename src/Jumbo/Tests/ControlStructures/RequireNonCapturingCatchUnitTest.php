@@ -25,6 +25,9 @@ class RequireNonCapturingCatchUnitTest extends AbstractSniffTestCase
             7 => 1,
             20 => 1,
             26 => 1,
+            // Not fixed: a comment on either side of the variable.
+            135 => 1,
+            141 => 1,
         ];
     }
 

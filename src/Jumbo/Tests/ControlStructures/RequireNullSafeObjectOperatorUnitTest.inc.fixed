@@ -20,3 +20,12 @@ $i = null === $object->find() ? null : $object->find()->id;
 
 // Invalid: the mirror, with the default null.
 $j = $object?->name;
+
+// Invalid, but not fixed: a comment in the ternary, or in a condition.
+$k = $object !== null // Has one.
+    ? $object->name
+    : null;
+$l = $object !== null /* Has one. */ && $object->name !== null;
+
+// Invalid: the comment isn't in the ternary.
+$m = $object?->name; // Has one.

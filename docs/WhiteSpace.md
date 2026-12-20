@@ -686,7 +686,7 @@ class or function. See [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformatt
 
 It also skips:
 
-- **A control structure's empty body** written as `{}`, which [`Jumbo.ControlStructures.BodyOnNextLine`](ControlStructures.md#jumbocontrolstructuresbodyonnextline) allows.
+- **A control structure's empty body** written as `{}`, which [`Jumbo.ControlStructures.ControlSignature`](ControlStructures.md#jumbocontrolstructurescontrolsignature) allows.
 - **`case` and `default`,** which have no braces. The parent treats a case's terminating statement, such as `break`, as
   its closing brace. Where that statement goes is checked by [`Jumbo.ControlStructures.SwitchDeclaration`](ControlStructures.md#jumbocontrolstructuresswitchdeclaration),
   [`Jumbo.Formatting.DisallowMultipleStatements`](Formatting.md#jumboformattingdisallowmultiplestatements), and [`Jumbo.Formatting.AfterClosingBrace`](Formatting.md#jumboformattingafterclosingbrace).

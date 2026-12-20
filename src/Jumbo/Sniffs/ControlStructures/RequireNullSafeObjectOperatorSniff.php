@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\ControlStructures;
 
 use Jumbo\Helpers\OperatorHelper;
+use Jumbo\Helpers\TernaryHelper;
 use Jumbo\Helpers\TokenHelper;
+use Jumbo\Helpers\UnfixableMessageHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
 use SlevomatCodingStandard\Helpers\TernaryOperatorHelper;
@@ -23,6 +25,7 @@ use SlevomatCodingStandard\Sniffs\ControlStructures\RequireNullSafeObjectOperato
  * - A ternary whose default isn't `null`, as in `$a !== null ? $a->name : 'none'`. The fix, `$a?->name ?? 'none'`,
  *   gives `'none'` where `$a->name` is `null`, and hides the warning for an undefined property.
  *
+ * A ternary or condition with a comment in it is reported without a fix, as the parent's would delete the comment.
  * Everything else is left to the parent.
  */
 class RequireNullSafeObjectOperatorSniff extends SlevomatSniff
@@ -43,7 +46,24 @@ class RequireNullSafeObjectOperatorSniff extends SlevomatSniff
             return $identicalPointer + 1;
         }
 
-        return parent::process($phpcsFile, $identicalPointer);
+        $start = TernaryHelper::findStart($phpcsFile, $identicalPointer);
+        $end = TernaryHelper::findEnd($phpcsFile, $identicalPointer);
+        if (!TernaryHelper::hasComment($phpcsFile, $start, $end)) {
+            return parent::process($phpcsFile, $identicalPointer);
+        }
+
+        $tokens = $phpcsFile->getTokens();
+        $next = $identicalPointer + 1;
+        UnfixableMessageHelper::processWithoutFixing(
+            $phpcsFile,
+            function (File $file) use ($identicalPointer, &$next): void {
+                $next = parent::process($file, $identicalPointer);
+            },
+            range($tokens[$start]['line'], $tokens[$end]['line']),
+            self::CODE_REQUIRED_NULL_SAFE_OBJECT_OPERATOR,
+        );
+
+        return $next;
     }
 
     /**

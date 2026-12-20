@@ -26,6 +26,10 @@ class RequireNullSafeObjectOperatorUnitTest extends AbstractSniffTestCase
             13 => 1,
             // After the skipped default that isn't null, and tested calls: the mirror, with the default null.
             22 => 1,
+            // Not fixed: a comment in the ternary, or in a condition. Fixed: a comment after the ternary.
+            25 => 1,
+            28 => 1,
+            31 => 1,
         ];
     }
 

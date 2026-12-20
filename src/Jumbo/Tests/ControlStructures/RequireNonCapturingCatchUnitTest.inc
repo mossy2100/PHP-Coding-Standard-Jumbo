@@ -127,3 +127,21 @@ function evaluates($code)
         eval($code);
     }
 }
+
+function comments()
+{
+    try {
+        run();
+    } catch (RuntimeException /* Why. */ $e) {
+        stop();
+    }
+
+    try {
+        run();
+    } catch (
+        RuntimeException
+        | LogicException $e // Why.
+    ) {
+        stop();
+    }
+}
