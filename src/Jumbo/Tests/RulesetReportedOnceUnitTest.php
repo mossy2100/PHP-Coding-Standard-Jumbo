@@ -136,6 +136,14 @@ class RulesetReportedOnceUnitTest extends TestCase
                 PHP,
             ['8 Jumbo.Commenting.Todo.Format'],
         ],
+        "a line break before an arrow function's =>" => [
+            <<<'PHP'
+                $func = static fn(int $x, int $y): int
+                    => $x + $y;
+
+                PHP,
+            ['5 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine'],
+        ],
     ];
 
     #region Reported once tests.

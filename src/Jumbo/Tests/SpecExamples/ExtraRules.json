@@ -445,9 +445,7 @@
     "70-7.1.inc": [
         "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
         "5 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine",
-        "5 Jumbo.Formatting.RequireSingleLineStatement.ShouldBeSingleLine",
         "8 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine",
-        "8 Jumbo.Formatting.RequireSingleLineStatement.ShouldBeSingleLine",
         "8 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine"
     ],
     "71-8.inc": [

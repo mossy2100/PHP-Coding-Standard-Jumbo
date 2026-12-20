@@ -17,7 +17,7 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * PER Coding Style 3.1, section 6.4, says a statement MAY be split at an operator, so this is an extra rule. It's the
  * catch-all for line breaks no other sniff lays out. Jumbo.Formatting.ExpressionFormat lays out an expression it reads,
- * at its operators, assignment, ternary, grouping parentheses, calls, arrays, chain or `echo` list;
+ * at its operators, assignment, ternary, grouping parentheses, calls, arrays, chain, `echo` list or arrow function;
  * Jumbo.TypeHints.CompoundType joins a split type; Jumbo.WhiteSpace.IncrementDecrementSpacing a break beside `++`
  * or `--`; and other sniffs a method signature, a condition and a loop header. This sniff covers the rest, such as a
  * break after a comma in a `global` or `static` list, in a `case` label's condition, and in an expression

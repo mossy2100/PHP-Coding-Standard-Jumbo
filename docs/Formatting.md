@@ -714,7 +714,7 @@ agree. These keep their own messages, so this sniff doesn't report them:
 
 - [`Jumbo.Formatting.ExpressionFormat`](#jumboformattingexpressionformat) lays out an
   expression it reads: at its operators, an assignment, a ternary's `?` or `:`, grouping parentheses, a call's or
-  array's brackets, a chain, or an `echo` list.
+  array's brackets, a chain, an `echo` list, or an arrow function's `=>`.
 - [`Jumbo.TypeHints.CompoundType`](TypeHints.md#jumbotypehintscompoundtype) joins a split type.
 - `Jumbo.WhiteSpace.IncrementDecrementSpacing` reports a break beside `++` or `--`.
 - [`FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout),

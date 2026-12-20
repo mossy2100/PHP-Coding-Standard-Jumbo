@@ -313,3 +313,22 @@ $counts = array_map(static function (array $row): int {
 
     return count($row);
 }, $rows);
+
+// A break before an arrow function's =>. Jumbo.Formatting.ExpressionFormat reads the first three, from the assignment, an
+// operator, and a call, but not the rest.
+$double = fn(int $x): int
+    => $x;
+
+function arrowFunctions()
+{
+    yield fn(int $x): int
+        => $x + 1;
+    yield fn(int $x): int
+        => foo($x);
+    yield fn(int $x): int
+        => $x;
+    yield fn(int $x): int
+        => throw new Exception();
+    $a = $b ?: fn(int $x): int
+        => $x;
+}

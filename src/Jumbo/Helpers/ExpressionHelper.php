@@ -980,8 +980,8 @@ class ExpressionHelper
 
     /**
      * Check whether a line break between two tokens is part of an expression's layout, which
-     * Jumbo.Formatting.ExpressionFormat checks: next to a binary operator, or just inside grouping parentheses next to
-     * or holding one.
+     * Jumbo.Formatting.ExpressionFormat checks: next to a binary operator, just inside grouping parentheses next to or
+     * holding one, or before an arrow function's `=>`.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $before The position of the code before the line break.
@@ -995,6 +995,10 @@ class ExpressionHelper
             if (in_array($tokens[$ptr]['code'], [T_INLINE_THEN, T_INLINE_ELSE], true)) {
                 return self::readsOperator($phpcsFile, $ptr);
             }
+        }
+
+        if ($tokens[$after]['code'] === T_FN_ARROW) {
+            return self::readsArrowFunction($phpcsFile, $after);
         }
 
         $operator = self::findOperatorBeside($phpcsFile, $before, $after);
@@ -1037,6 +1041,53 @@ class ExpressionHelper
         $region = self::findOutermostExpression($phpcsFile, $ptr, true);
 
         return $region !== null && self::read($phpcsFile, $ptr, $region) !== null;
+    }
+
+    /**
+     * Check whether ExpressionFormat, in strict mode, reads the expression an arrow function is in. It finds one from
+     * its assignment, or an operator, call, or array in it, so it leaves `return fn($x) => $x;` alone. It also leaves
+     * an arrow function that's a value of a ternary.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $arrow The position of the arrow function's `=>`.
+     * @return bool True if it does.
+     */
+    private static function readsArrowFunction(File $phpcsFile, int $arrow): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $fn = $tokens[$arrow]['scope_condition'] ?? null;
+        $region = is_int($fn) ? self::findOutermostExpression($phpcsFile, $fn, true) : null;
+        if ($region === null || self::read($phpcsFile, (int) $fn, $region) === null) {
+            return false;
+        }
+
+        $before = $phpcsFile->findPrevious([...Tokens::EMPTY_TOKENS, T_STATIC], (int) $fn - 1, null, true);
+        if ($before !== false && in_array($tokens[$before]['code'], [T_INLINE_THEN, T_INLINE_ELSE], true)) {
+            return false;
+        }
+
+        $operators = Tokens::ASSIGNMENT_TOKENS + [T_INLINE_THEN => T_INLINE_THEN];
+        unset($operators[T_DOUBLE_ARROW]);
+        for ($i = $region[0]; $i <= $region[1]; $i++) {
+            if ($tokens[$i]['code'] === T_FN) {
+                $i = $tokens[$i]['scope_opener'] ?? $i;
+                continue;
+            }
+
+            $isOperator = isset($operators[$tokens[$i]['code']]) || self::isBinary($phpcsFile, $i);
+            if ($isOperator || self::isCallOpener($phpcsFile, $i)) {
+                return true;
+            }
+
+            // What a `throw` throws is an expression of its own.
+            if ($tokens[$i]['code'] === T_THROW) {
+                return false;
+            }
+
+            $i = self::isGrouping($phpcsFile, $i) ? $i : self::findNestedEnd($tokens[$i], $i);
+        }
+
+        return false;
     }
 
     /**

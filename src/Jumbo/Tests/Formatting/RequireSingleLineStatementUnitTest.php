@@ -39,6 +39,10 @@ class RequireSingleLineStatementUnitTest extends AbstractSniffTestCase
             // A statement and a case label in a closure that's an argument.
             298 => 1,
             302 => 1,
+            // A break before an arrow function's => that ExpressionFormat doesn't read.
+            328 => 1,
+            330 => 1,
+            332 => 1,
         ];
     }
 
