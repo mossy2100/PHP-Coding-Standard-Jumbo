@@ -617,6 +617,49 @@ class RulesetReportedOnceUnitTest extends TestCase
         $this->assertSame($fixedSource, $fixed);
     }
 
+    /**
+     * Test that each of these problems, which two sniffs once reported, is reported once. DuplicateSpaces reports the
+     * second of two spaces too, as it does anywhere.
+     */
+    public function testEachProblemIsReportedOnce(): void
+    {
+        $cases = [
+            'a comma on the line after an array element' => [
+                <<<'PHP'
+                    $messages = [
+                        'greeting' => 'Hello, and welcome to the application. We hope you enjoy your stay here with us.'
+                        ,
+                        'farewell' => 'Goodbye, and thank you for using the application. Please come back again soon.',
+                    ];
+
+                    PHP,
+                ['7 Universal.WhiteSpace.CommaSpacing.SpaceBefore'],
+            ],
+        ];
+        $files = [];
+        try {
+            foreach ($cases as $name => [$source]) {
+                $files[$name] = $this->copyToTempFile(null, "<?php\n\ndeclare(strict_types=1);\n\n{$source}");
+            }
+
+            $result = $this->runTool('phpcs', [...self::CHECK_ARGS, ...array_values($files)]);
+        } finally {
+            array_map(unlink(...), $files);
+        }
+
+        foreach ($cases as $name => [, $expected]) {
+            $path = preg_quote(basename($files[$name]), '/');
+            preg_match_all(
+                "/{$path}:(\\d+):\\d+: \\w+ - .*\\(([\\w.]+)\\)$/m",
+                $result['output'],
+                $matches,
+                PREG_SET_ORDER,
+            );
+            $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
+            $this->assertSame($expected, $reports, "{$name}\n{$result['output']}");
+        }
+    }
+
     #endregion
 
     /**

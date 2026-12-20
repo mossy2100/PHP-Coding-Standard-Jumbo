@@ -1143,7 +1143,7 @@
         <!-- Covered by Generic.Arrays.DisallowLongArraySyntax, which reports every array () (11) -->
         <exclude name="Squiz.Arrays.ArrayDeclaration.SpaceAfterKeyword"/>
         <!-- Where an element's comma goes isn't a PER rule, and this check gets a heredoc element wrong.
-             Jumbo.Arrays.ElementComma, an extra rule, checks it instead. -->
+             Universal.WhiteSpace.CommaSpacing, above, reports a comma on the line after its element instead. -->
         <exclude name="Squiz.Arrays.ArrayDeclaration.NoComma"/>
         <!-- A multi-line array's trailing comma is checked by SlevomatCodingStandard.Arrays.TrailingArrayComma -->
         <exclude name="Squiz.Arrays.ArrayDeclaration.NoCommaAfterLast"/>
@@ -1188,10 +1188,6 @@
     <rule ref="Universal.Arrays.DuplicateArrayKey"/>
 
     <!-- An array split over lines that fits on one is joined by Jumbo.Formatting.ExpressionFormat -->
-
-    <!-- The comma after a multi-line array's element on the element's last line, replacing Squiz's NoComma, which
-         only checks a keyed element and gets a heredoc element wrong -->
-    <rule ref="Jumbo.Arrays.ElementComma"/>
 
     <!-- ====== ATTRIBUTES (12) ====== -->
 

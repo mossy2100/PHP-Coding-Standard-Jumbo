@@ -151,6 +151,9 @@ Requires no space before a comma and one after, in an attribute block, as in `#[
 as an array, a compound namespace, `match` conditions, or `clone()`. It also covers lists with no example, such as
 `echo 1, 2;` and `global $a, $b;`.
 
+A comma at the start of the line after its item is reported too. A heredoc's comma goes after its closing marker, as in
+`EOT,`.
+
 Its codes ending in `InFunctionCall` check a comma inside a call's parentheses. They replace
 `Generic.Functions.FunctionCallArgumentSpacing`, which misses a comma on the line after a heredoc's closing marker, and
 one in an array or a `match` inside the call, as in `foo([1,2])`. Those ending in `InFunctionDeclaration` and
@@ -169,6 +172,10 @@ echo max($a, $b);
 ```php
 $point = [1 ,2];
 echo max($a,$b);
+$messages = [
+    'greeting' => 'Hello, and welcome to the application. We hope you enjoy your stay here with us.'
+    , 'farewell' => 'Goodbye, and thank you for using the application. Please come back again soon.',
+];
 ```
 
 **Codes:**
