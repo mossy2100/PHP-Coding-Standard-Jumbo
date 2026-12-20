@@ -64,6 +64,9 @@ use PHPCSUtils\Utils\AttributeBlock;
  * before a short hook, or one with no body, on the blocks' line. Everywhere else, two blocks on one line are reported
  * as BlocksOnOneLine, and the target goes on the line after the blocks.
  *
+ * Section 12.1 says the name follows the `#[`, and the `]` the name or its arguments, so a comment in either place is
+ * reported, as CommentInsideBrackets. Universal.Attributes.BracketSpacing only looks for white space there.
+ *
  * Section 12.3 allows several attributes in one block, e.g. `#[Attribute, Deprecated]`, but says that if the list is
  * split into multiple lines, the attributes MUST be in separate blocks. That's reported as Joined.
  * SlevomatCodingStandard.Attributes.DisallowAttributesJoining disallows joining altogether, and its fix leaves a block
@@ -81,6 +84,7 @@ class AttributeLayoutSniff implements Sniff
     public const string CODE_BLANK_LINE_BEFORE = 'BlankLineBefore';
     public const string CODE_BLANK_LINE_AFTER = 'BlankLineAfter';
     public const string CODE_COMMENT_BEFORE_TARGET = 'CommentBeforeTarget';
+    public const string CODE_COMMENT_INSIDE_BRACKETS = 'CommentInsideBrackets';
     public const string CODE_PARAMETER_SPACING = 'ParameterSpacing';
     public const string CODE_CLOSURE_INDENT = 'ClosureIndent';
     public const string CODE_SAME_LINE_SPACING = 'SameLineSpacing';
@@ -118,6 +122,7 @@ class AttributeLayoutSniff implements Sniff
             return;
         }
 
+        self::checkCommentInsideBrackets($phpcsFile, $stackPtr);
         self::checkJoined($phpcsFile, $stackPtr);
         self::checkBlankLineBefore($phpcsFile, $stackPtr);
         $closerPtr = $tokens[$stackPtr]['attribute_closer'];
@@ -476,9 +481,9 @@ class AttributeLayoutSniff implements Sniff
      * target, so it's reported too. A comment at the end of an attribute's line is allowed, as the next block or the
      * target still follows on the next line.
      *
-     * A docblock there is reported by SlevomatCodingStandard.Attributes.RequireAttributeAfterDocComment, and a blank
-     * line before a parameter by Jumbo.Functions.MultiLineFunctionDeclaration, so both are left alone. A comment before
-     * a parameter is reported, as for the other targets.
+     * A docblock there is reported by Jumbo.Attributes.RequireAttributeAfterDocComment, and a blank line before a
+     * parameter by Jumbo.Functions.MultiLineFunctionDeclaration, so both are left alone. A comment before a parameter
+     * is reported, as for the other targets.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the attribute block's opener.
@@ -547,7 +552,8 @@ class AttributeLayoutSniff implements Sniff
     private static function checkBlankLineBefore(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $stackPtr - 1, null, true);
+        $skipped = Tokens::PHPCS_ANNOTATION_TOKENS + [T_WHITESPACE => T_WHITESPACE, T_COMMENT => T_COMMENT];
+        $previous = $phpcsFile->findPrevious($skipped, $stackPtr - 1, null, true);
         if (
             $previous === false
             || !in_array($tokens[$previous]['code'], [T_DOC_COMMENT_CLOSE_TAG, T_ATTRIBUTE_END], true)
@@ -564,8 +570,36 @@ class AttributeLayoutSniff implements Sniff
             return;
         }
 
-        $indent = str_repeat(' ', $tokens[$stackPtr]['column'] - 1);
-        FixerHelper::replaceBetween($phpcsFile, $previous, $stackPtr, "{$phpcsFile->eolChar}{$indent}");
+        // Remove only the blank lines, keeping any comment.
+        $blankLines = array_filter(
+            range($previous + 1, $stackPtr - 1),
+            static fn(int $ptr): bool => LayoutHelper::isBlankLine($phpcsFile, $ptr),
+        );
+        FixerHelper::removeTokens($phpcsFile, array_values($blankLines));
+    }
+
+    /**
+     * Report a comment straight after an attribute block's `#[`, or straight before its `]`. Section 12.1 says the name
+     * follows the `#[`, and the `]` follows the name or its arguments. Where the comment goes is left to a person.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the attribute block's opener.
+     */
+    private static function checkCommentInsideBrackets(File $phpcsFile, int $stackPtr): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $closer = $tokens[$stackPtr]['attribute_closer'];
+        $first = (int) $phpcsFile->findNext(T_WHITESPACE, $stackPtr + 1, null, true);
+        if (isset(Tokens::COMMENT_TOKENS[$tokens[$first]['code']])) {
+            $error = 'There must be no comment between an attribute block\'s "#[" and the attribute\'s name';
+            $phpcsFile->addError($error, $first, self::CODE_COMMENT_INSIDE_BRACKETS);
+        }
+
+        $last = (int) $phpcsFile->findPrevious(T_WHITESPACE, $closer - 1, null, true);
+        if (isset(Tokens::COMMENT_TOKENS[$tokens[$last]['code']]) && $last !== $first) {
+            $error = 'There must be no comment before an attribute block\'s "]"';
+            $phpcsFile->addError($error, $last, self::CODE_COMMENT_INSIDE_BRACKETS);
+        }
     }
 
     /**

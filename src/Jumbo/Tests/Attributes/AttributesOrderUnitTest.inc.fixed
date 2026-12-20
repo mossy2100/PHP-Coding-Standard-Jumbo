@@ -1,0 +1,57 @@
+<?php
+
+// phpcs:set Jumbo.Attributes.AttributesOrder orderAlphabetically true
+// phpcs:set Jumbo.Attributes.AttributesOrder order[]
+// === VALID ===
+
+#[Alpha] // Why Alpha.
+#[Beta(
+    1,
+)]
+#[Zed]
+final class A {}
+
+#[Zed]
+final class B {}
+
+// === INVALID ===
+
+#[Alpha(
+    1,
+)]
+#[Beta]
+#[Zed]
+final class C {}
+
+// A comment that ends a block's line goes with the block.
+#[Alpha] // Why Alpha.
+#[Zed]
+final class D
+{
+    #[Alpha] /* Why Alpha. */ // And why.
+    #[Beta]
+    #[Zed] // Why Zed.
+    public int $a = 1;
+
+    #[Alpha] // Why Alpha.
+    #[Zed] /* Why Zed. */
+    public int $b = 1;
+
+    public function e(#[Alpha] #[Zed] int $x): void {}
+}
+
+// A comment on a line of its own, or before code on its line: not fixable.
+#[Zed]
+// Why Alpha.
+#[Alpha]
+final class F {}
+
+#[Zed] /* Why. */ #[Alpha]
+final class G {}
+
+#[Zed] #[Alpha] // Why.
+final class H {}
+
+#[Zed] // Why Zed.
+#[Beta] #[Alpha]
+final class I {}

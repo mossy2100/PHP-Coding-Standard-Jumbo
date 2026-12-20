@@ -48,34 +48,6 @@ final class Session {}
 
 ---
 
-## Universal.Attributes.DisallowAttributeParentheses
-
-- **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **PER-CS:** [12.1 Basics](https://www.php-fig.org/per/coding-style/#121-basics): "If an attribute has no arguments, the `()` MUST be omitted"
-- **Fixable:** yes
-
-Disallows `()` after an attribute with no arguments.
-
-**Good:**
-
-```php
-#[Marker]
-final class Session {}
-```
-
-**Bad:**
-
-```php
-#[Marker()]
-final class Session {}
-```
-
-**Codes:**
-
-- `Found`: an empty `()` after an attribute.
-
----
-
 ## Universal.Attributes.TrailingComma
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
@@ -120,14 +92,46 @@ final class Report {}
 
 ---
 
-## SlevomatCodingStandard.Attributes.RequireAttributeAfterDocComment
+## Jumbo.Attributes.DisallowAttributeParentheses
 
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **From:** Jumbo, replacing `Universal.Attributes.DisallowAttributeParentheses`, from PHPCSExtra
+- **PER-CS:** [12.1 Basics](https://www.php-fig.org/per/coding-style/#121-basics): "If an attribute has no arguments, the `()` MUST be omitted"
+- **Fixable:** yes, unless a comment is in the parentheses
+
+Disallows `()` after an attribute with no arguments. The PHPCSExtra sniff's fix leaves a comment in the parentheses
+after the attribute's name, as in `#[Marker/* Why. */]`, so this one reports those without a fix.
+
+**Good:**
+
+```php
+#[Marker]
+final class Session {}
+```
+
+**Bad:**
+
+```php
+#[Marker()]
+final class Session {}
+```
+
+**Codes:**
+
+- `Found`: an empty `()` after an attribute.
+
+---
+
+## Jumbo.Attributes.RequireAttributeAfterDocComment
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Attributes.RequireAttributeAfterDocComment`
 - **PER-CS:** [12.2 Placement](https://www.php-fig.org/per/coding-style/#122-placement): "the comment block MUST come first, followed by any attributes, followed by the structure
   itself"
-- **Fixable:** yes
+- **Fixable:** yes, unless the docblock or the attribute shares a line with code
 
 Requires a docblock to come before the attributes, not between them and their target.
+
+The Slevomat sniff misses a docblock after a comment, as in `#[Marker] // Why.`, and its fix moves the docblock's lines
+whole, with any code on them, which could delete a function. This one does neither.
 
 **Good:**
 
@@ -155,14 +159,17 @@ final class Session {}
 
 ---
 
-## SlevomatCodingStandard.Attributes.AttributesOrder
+## Jumbo.Attributes.AttributesOrder
 
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Attributes.AttributesOrder`
 - **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
+- **Fixable:** yes, unless a comment is between two blocks, other than one that ends a block's line
 
 Requires attribute blocks in alphabetical order of their first attribute's name, so a reader finds them in the same
 order everywhere. The attributes inside one block, as in `#[Marker, Label]`, aren't sorted.
+
+A comment that ends a block's line, as in `#[Marker] // Why.`, moves with its block. The Slevomat sniff left it on the
+line, where it would describe another attribute, and didn't sort the blocks after it.
 
 **Good:**
 
@@ -200,7 +207,7 @@ not in the list goes last.
 > To put `#[Override]` first and leave the rest alone, turn `orderAlphabetically` off, and set `order`:
 >
 > ```xml
-> <rule ref="SlevomatCodingStandard.Attributes.AttributesOrder">
+> <rule ref="Jumbo.Attributes.AttributesOrder">
 >     <properties>
 >         <property name="orderAlphabetically" value="false"/>
 >         <property name="order" type="array">
@@ -215,10 +222,12 @@ not in the list goes last.
 ## Jumbo.Attributes.AttributeLayout
 
 - **From:** Jumbo, new
-- **PER-CS:** [12.2 Placement](https://www.php-fig.org/per/coding-style/#122-placement): "Attributes on classes, methods, functions, constants and properties MUST be placed on
+- **PER-CS:** [12.1 Basics](https://www.php-fig.org/per/coding-style/#121-basics): the name follows the `#[`, and the `]` the name or its arguments,
+  [12.2 Placement](https://www.php-fig.org/per/coding-style/#122-placement): "Attributes on classes, methods, functions, constants and properties MUST be placed on
   their own line, immediately prior to the structure being described", [12.3 Compound Attributes](https://www.php-fig.org/per/coding-style/#123-compound-attributes), and
   [8. Anonymous Classes](https://www.php-fig.org/per/coding-style/#8-anonymous-classes)
-- **Fixable:** yes, unless a comment is between the attribute and its target, or in a joined block
+- **Fixable:** yes, unless a comment is between the attribute and its target, in a joined block, or just inside a
+  block's brackets
 
 Checks where each attribute block goes, that separate blocks are on separate lines, and that a block split over lines
 holds one attribute.
@@ -275,6 +284,12 @@ No blank line between a docblock and the attributes after it, between two attrib
 attribute and its target. No comment between an attribute and its target, or between two blocks, as the attributes go
 "immediately prior" to the structure. A comment at the end of an attribute's line, as in `#[Override] // Stringable`, is
 fine.
+
+### Just Inside a Block's Brackets
+
+No comment after the `#[` or before the `]`, as in `#[/* Why. */ Marker]`. Section 12.1 says the attribute's name
+follows the `#[`, and the `]` follows the name or its arguments. Where the comment goes is left to you.
+[`Universal.Attributes.BracketSpacing`](#universalattributesbracketspacing) checks for white space there.
 
 ### Several Attributes in One Block
 
@@ -378,6 +393,7 @@ $items->each(callback: #[Marker] static function (int $x): int {
 - `BlankLineBefore`: a blank line between a docblock and the attributes, or between two blocks.
 - `BlankLineAfter`: a blank line between the last attribute and its target.
 - `CommentBeforeTarget`: a comment between an attribute and its target.
+- `CommentInsideBrackets`: a comment after a block's `#[`, or before its `]`.
 - `Joined`: several attributes in a block split over lines.
 - `BlocksOnOneLine`: two blocks on one line, where they and their target aren't all on it.
 

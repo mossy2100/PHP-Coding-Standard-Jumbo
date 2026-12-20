@@ -1179,13 +1179,13 @@
     <!-- ====== ATTRIBUTES (12) ====== -->
 
     <!-- No () on an attribute without arguments (12.1) -->
-    <rule ref="Universal.Attributes.DisallowAttributeParentheses"/>
+    <rule ref="Jumbo.Attributes.DisallowAttributeParentheses"/>
 
     <!-- No space after #[ or before ] (12.1) -->
     <rule ref="Universal.Attributes.BracketSpacing"/>
 
     <!-- A doc comment before the attributes, not after (12.2) -->
-    <rule ref="SlevomatCodingStandard.Attributes.RequireAttributeAfterDocComment"/>
+    <rule ref="Jumbo.Attributes.RequireAttributeAfterDocComment"/>
 
     <!-- An attribute on its own line, before its target, except on a parameter in a single-line list, with no blank
          line or comment between them, and the layout of an anonymous class's attributes (8, 12.2). Separate attribute
@@ -1202,7 +1202,7 @@
 
     <!-- === Extra rules === -->
 
-    <rule ref="SlevomatCodingStandard.Attributes.AttributesOrder">
+    <rule ref="Jumbo.Attributes.AttributesOrder">
         <properties>
             <property name="orderAlphabetically" value="true"/>
         </properties>

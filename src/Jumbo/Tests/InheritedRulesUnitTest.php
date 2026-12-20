@@ -178,7 +178,7 @@ class InheritedRulesUnitTest extends TestCase
         ],
         'empty parentheses on an attribute' => [
             "<?php\n\n#[Foo()]\nfunction a(): void {}\n",
-            'Universal.Attributes.DisallowAttributeParentheses.Found',
+            'Jumbo.Attributes.DisallowAttributeParentheses.Found',
             'error',
         ],
         'a space inside an attribute block\'s brackets' => [
@@ -188,7 +188,7 @@ class InheritedRulesUnitTest extends TestCase
         ],
         'an attribute before a doc comment' => [
             "<?php\n\n#[Foo]\n/**\n * Does a thing.\n */\nfunction a(): void {}\n",
-            'SlevomatCodingStandard.Attributes.RequireAttributeAfterDocComment.AttributeBeforeDocComment',
+            'Jumbo.Attributes.RequireAttributeAfterDocComment.AttributeBeforeDocComment',
             'error',
         ],
         // The sniffs below come in through PSR-12, and aren't named in the ruleset.

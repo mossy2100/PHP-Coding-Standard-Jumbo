@@ -1322,6 +1322,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **Comments in and around attributes.** `Jumbo.Attributes.AttributeLayout` reports a comment just inside a block's
+  brackets, as `CommentInsideBrackets`, and a blank line that follows a comment after an attribute. A comment between an
+  attribute and its target is no longer moved above the attribute as a docblock.
+- **Attribute fixes that moved or deleted code and comments.** `Jumbo.Attributes.RequireAttributeAfterDocComment`,
+  `Jumbo.Attributes.AttributesOrder`, and `Jumbo.Attributes.DisallowAttributeParentheses` replace the Slevomat and
+  PHPCSExtra sniffs of the same names. Moving a docblock above an attribute could delete code on the docblock's line,
+  and sorting attributes left a comment beside the wrong one. Both also missed an attribute with a comment after it.
 - **A `protected` member of an enum** is reported once, by `Jumbo.Classes.MemberVisibility`.
   `Jumbo.Classes.MemberModifiers` reported it too, and fixing a `final protected` constant left `final private`, which
   is a fatal error.

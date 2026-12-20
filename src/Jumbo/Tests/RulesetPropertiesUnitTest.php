@@ -596,11 +596,11 @@ class RulesetPropertiesUnitTest extends TestCase
 
     /**
      * Test that Jumbo wants a declaration's attributes in alphabetical order, from the orderAlphabetically property of
-     * SlevomatCodingStandard.Attributes.AttributesOrder.
+     * Jumbo.Attributes.AttributesOrder.
      */
     public function testAttributesAreOrderedAlphabetically(): void
     {
-        $sniff = 'SlevomatCodingStandard.Attributes.AttributesOrder';
+        $sniff = 'Jumbo.Attributes.AttributesOrder';
         $ordered = "<?php\n\n#[Alpha]\n#[Zebra]\nfunction run(): void {}\n";
         $unordered = "<?php\n\n#[Zebra]\n#[Alpha]\nfunction run(): void {}\n";
 

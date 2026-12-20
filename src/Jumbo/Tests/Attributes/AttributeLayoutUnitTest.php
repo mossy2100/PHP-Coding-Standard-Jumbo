@@ -149,6 +149,13 @@ class AttributeLayoutUnitTest extends AbstractSniffTestCase
             492 => 1,
             497 => 2,
             501 => 2,
+            // A comment after a block's #[, before its ], and both.
+            507 => 1,
+            510 => 1,
+            513 => 2,
+            // A blank line after a comment, between two blocks, and between a docblock and the attributes.
+            524 => 1,
+            533 => 1,
         ];
     }
 

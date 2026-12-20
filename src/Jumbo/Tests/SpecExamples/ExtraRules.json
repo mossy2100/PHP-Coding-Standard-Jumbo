@@ -497,12 +497,12 @@
     ],
     "80-12.4.inc": [
         "1 Jumbo.Files.DeclareStatement.MissingStrictTypes",
-        "3 SlevomatCodingStandard.Attributes.AttributesOrder.IncorrectOrder",
+        "3 Jumbo.Attributes.AttributesOrder.IncorrectOrder",
         "5 Jumbo.Commenting.RequireDocBlock.Missing",
         "5 Squiz.Classes.ClassFileName.NoMatch",
         "8 Jumbo.Commenting.RequireDocBlock.Missing",
         "10 Jumbo.Commenting.RequireDocBlock.Missing",
-        "27 SlevomatCodingStandard.Attributes.AttributesOrder.IncorrectOrder",
+        "27 Jumbo.Attributes.AttributesOrder.IncorrectOrder",
         "33 Jumbo.Commenting.RequireDocBlock.Missing"
     ]
 }

@@ -542,3 +542,31 @@ class TwoBlocksOnHooks
     #[B]
     public int $d = 2;
 }
+
+// === COMMENTS INSIDE A BLOCK'S BRACKETS ===
+
+#[/* Why. */ A]
+class CommentAfterOpener {}
+
+#[A /* Why. */]
+class CommentBeforeCloser {}
+
+#[ /* Why. */ A(1) /* And why. */ ]
+class CommentAtBothEnds {}
+
+// Valid: a comment between two attributes, or in an argument list.
+#[A, /* Why. */ B(/* Why. */ 1)]
+class CommentBetween {}
+
+// === BLANK LINES AFTER A COMMENT ===
+
+#[A] // Why.
+#[B]
+class BlankLineBetweenBlocks {}
+
+/**
+ * A box.
+ */
+// Why.
+#[A]
+class BlankLinesAfterDocBlock {}

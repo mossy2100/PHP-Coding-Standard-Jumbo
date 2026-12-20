@@ -436,6 +436,11 @@ class DocBlockSniff implements Sniff
             return;
         }
 
+        // Jumbo.Attributes.AttributeLayout reports a comment between an attribute and its target.
+        if ($before !== false && $tokens[$before]['code'] === T_ATTRIBUTE_END) {
+            return;
+        }
+
         // The comment's tokens: the lines of a block comment, or a run of // lines.
         $parts = [$comment];
         $end = $isBlock ? self::findBlockCommentEnd($phpcsFile, $comment) : $comment;

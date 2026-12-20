@@ -158,3 +158,16 @@ class Hooked
         }
     }
 }
+
+// Valid: a comment between an attribute and its target, which Jumbo.Attributes.AttributeLayout reports.
+
+#[Marker]
+// Why.
+final class AfterAttribute
+{
+    #[Marker]
+    /* Why. */
+    #[Label]
+    // And why.
+    public int $total = 0;
+}
