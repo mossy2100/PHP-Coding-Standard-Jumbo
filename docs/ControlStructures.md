@@ -271,8 +271,9 @@ while (next($items));
 - **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "There MUST NOT be a space after the opening parenthesis", and "before the closing
   parenthesis", and [5.1](https://www.php-fig.org/per/coding-style/#51-if-elseif-else) to [5.4](https://www.php-fig.org/per/coding-style/#54-for): expressions split over lines start on the line after the `(`, and "The closing
   parenthesis and opening brace MUST be placed together on their own line"
-- **Extra rule:** no blank line before a split header's `)` (`BlankLineBeforeCloseParenthesis`), and a split `foreach`
-  or `match` header laid out like the other headers, so every split list and header has the same layout.
+- **Extra rule:** no blank line before a split header's `)` (`BlankLineBeforeCloseParenthesis`), and a split `foreach`,
+  `match`, or `catch` header, and the `)` of a split `do`-`while`, laid out like the other headers, so every split list
+  and header has the same layout.
 - **Fixable:** yes
 
 Checks the layout of a control structure's parentheses: no space just inside them, and for a header split over lines,
@@ -284,6 +285,10 @@ may follow a split header's `(` on its line, as in `if ( // Both must be ready.`
 gives both the layout the other control structures have, as an extra rule: the first expression on the line after the
 `(`, and `) {` on a line of their own. A `foreach`'s `as` starts a line too, level with the expression, with the loop's
 variables after it. A header that fits on one line is still joined, by [`Jumbo.ControlStructures.HeaderLayout`](#jumbocontrolstructuresheaderlayout).
+
+**A `catch`, and a `do`-`while`'s `)`.** Section 5.6 has no rule for a split `catch`, and section 5.3 puts a split
+`do`-`while`'s first condition on the next line, but doesn't say where the `)` goes. Both get the other headers' layout,
+as an extra rule.
 
 **An array that starts a `foreach` or `match` header** goes on the line after the `(` if it fits there, indented once.
 If it doesn't, it has to be split, and section 11 says "the opening bracket MUST NOT be placed on its own line". So the

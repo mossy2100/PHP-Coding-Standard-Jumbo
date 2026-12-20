@@ -78,6 +78,9 @@ class ControlStructureSpacingUnitTest extends AbstractSniffTestCase
             // The first expression on the ( line after a comment, and a blank line after one.
             96 => 1,
             104 => 1,
+            // A split catch with its first type on the ( line, and its ) on the last type's.
+            123 => 1,
+            124 => 1,
         ];
     }
 
