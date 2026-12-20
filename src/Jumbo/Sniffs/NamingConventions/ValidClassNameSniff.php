@@ -19,9 +19,10 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * It replaces Squiz.Classes.ValidClassName, from PSR-1, which allows a name with no lower-case letter.
  *
- * With checkImportAlias on, as in Jumbo, an import's alias, as in `use Foo\Bar as Baz;`, must be in PascalCase too, as
- * ImportAliasNotPascalCase. An import doesn't say whether it names a class or a namespace, and both are PascalCase. PER
- * has no rule for an alias, so it's off by default.
+ * With checkImportAlias on, as in Jumbo, an import's alias, as in `use Foo\Bar as Baz;`, must be in PascalCase or all
+ * capitals, as ImportAliasNotPascalCase. All capitals is allowed as an alias may be for a namespace, as in Doctrine's
+ * `use Doctrine\ORM\Mapping as ORM;`, and AcronymCasing warns about it. PER has no rule for an alias, so it's off by
+ * default.
  */
 class ValidClassNameSniff implements Sniff
 {
@@ -58,9 +59,15 @@ class ValidClassNameSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         if ($tokens[$stackPtr]['code'] === T_AS) {
             $aliasPtr = $this->checkImportAlias ? NamingHelper::findImportAlias($phpcsFile, $stackPtr, 'name') : false;
-            if ($aliasPtr !== false && !NamingHelper::isPascalCase($tokens[$aliasPtr]['content'])) {
-                $error = 'Import alias "%s" must be in PascalCase';
-                $data = [$tokens[$aliasPtr]['content']];
+            if ($aliasPtr === false) {
+                return;
+            }
+
+            // PascalCase, or all capitals, with any digits.
+            $alias = $tokens[$aliasPtr]['content'];
+            if (!NamingHelper::isPascalCase($alias) && preg_match('/^[A-Z][A-Z0-9]*$/', $alias) !== 1) {
+                $error = 'Import alias "%s" must be in PascalCase, or all capitals';
+                $data = [$alias];
                 $phpcsFile->addError($error, $aliasPtr, self::CODE_IMPORT_ALIAS_NOT_PASCAL_CASE, $data);
             }
 

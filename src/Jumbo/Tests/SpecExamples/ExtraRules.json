@@ -1,10 +1,7 @@
 {
     "01-0.inc": [
         "7 Jumbo.Namespaces.OneImportPerStatement.CompoundNamespace",
-        "7 Jumbo.NamingConventions.ValidClassName.ImportAliasNotPascalCase",
-        "7 Jumbo.NamingConventions.ValidClassName.ImportAliasNotPascalCase",
         "8 Jumbo.Namespaces.UnusedUses.UnusedUse",
-        "8 Jumbo.NamingConventions.ValidClassName.ImportAliasNotPascalCase",
         "10 Jumbo.Namespaces.OneImportPerStatement.CompoundNamespace",
         "12 Jumbo.Namespaces.OneImportPerStatement.CompoundNamespace",
         "14 Jumbo.Commenting.RequireDocBlock.Missing",
@@ -47,12 +44,8 @@
     ],
     "04-3.inc": [
         "11 Jumbo.Namespaces.OneImportPerStatement.CompoundNamespace",
-        "11 Jumbo.NamingConventions.ValidClassName.ImportAliasNotPascalCase",
-        "11 Jumbo.NamingConventions.ValidClassName.ImportAliasNotPascalCase",
         "12 Jumbo.Namespaces.UnusedUses.UnusedUse",
-        "12 Jumbo.NamingConventions.ValidClassName.ImportAliasNotPascalCase",
         "13 Jumbo.Namespaces.UnusedUses.UnusedUse",
-        "13 Jumbo.NamingConventions.ValidClassName.ImportAliasNotPascalCase",
         "14 Jumbo.Namespaces.UnusedUses.UnusedUse",
         "16 Jumbo.Namespaces.OneImportPerStatement.CompoundNamespace",
         "17 Jumbo.Namespaces.UnusedUses.UnusedUse",

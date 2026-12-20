@@ -280,7 +280,7 @@
     <rule ref="Jumbo.NamingConventions.AcronymCasing"/>
 
     <!-- Classes, interfaces, traits, and enums in PascalCase, which needs a lower-case letter (PSR-1, 2.1, 4). Extra
-         rule: an import's alias in PascalCase too, as the class or namespace it names must be (checkImportAlias). -->
+         rule: an import's alias in PascalCase or all capitals, as in `as ORM` (checkImportAlias). -->
     <rule ref="Jumbo.NamingConventions.ValidClassName">
         <properties>
             <property name="checkImportAlias" value="true"/>

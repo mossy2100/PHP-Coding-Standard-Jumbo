@@ -76,8 +76,8 @@ enum OK {}
 // An import's alias isn't checked by default.
 use Foo\Bar as fooBar;
 
-// With checkImportAlias on: PascalCase passes, anything else doesn't, in a group use too. A function or constant alias
-// isn't this sniff's, and nor is a trait method's.
+// With checkImportAlias on: PascalCase and all capitals pass, anything else doesn't, in a group use too. A function or
+// constant alias isn't this sniff's, and nor is a trait method's.
 // phpcs:set Jumbo.NamingConventions.ValidClassName checkImportAlias true
 use Foo\Bar as Baz;
 use Foo\Qux as qux_alias;
@@ -85,6 +85,10 @@ use Foo\Models as M;
 use Foo\{Alpha as AlphaAlias, Beta as betaAlias};
 use function Foo\run as Run_Now;
 use const Foo\LIMIT as limit;
+use Doctrine\ORM\Mapping as ORM;
+use Foo\Encoding as UTF8;
+use Foo\Mapping as FOO_ORM;
+use Foo\Other as _ORM;
 
 trait Walks
 {

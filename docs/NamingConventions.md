@@ -108,8 +108,8 @@ class HTTPClient
 - **From:** Jumbo, replacing `Squiz.Classes.ValidClassName`, from PHP_CodeSniffer
 - **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard): "The term "StudlyCaps" in PSR-1 MUST be interpreted as PascalCase where the
   first letter of each word is capitalized including the very first letter."
-- **Extra rule:** an import's alias in PascalCase too (`checkImportAlias` set to `true`); a personal preference, not
-  required by PER Coding Style 3.1.
+- **Extra rule:** an import's alias in PascalCase or all capitals (`checkImportAlias` set to `true`), as it's used like
+  a class name or a namespace. PER Coding Style 3.1 has no rule for it.
 - **Fixable:** no, as renaming a class would break references to it in other files
 
 Requires class, interface, trait, and enum names in PascalCase. PSR-1 says class names MUST be in `StudlyCaps`, and
@@ -120,6 +120,10 @@ letter, and this one reports it.
 - **Fails:** `FOO`, `HTTP`, `A`, `C2`, `B2B`, `HTTP2`, `client`, and `Foo_Bar`.
 
 An acronym, as in `HTTPClient`, passes here, and gets a warning from [`Jumbo.NamingConventions.AcronymCasing`](#jumbonamingconventionsacronymcasing).
+
+With `checkImportAlias` on, an import's alias, as in `use Foo\Bar as Baz;`, must be in PascalCase or all capitals. All
+capitals is allowed as an alias may be for a namespace, as in Doctrine's `use Doctrine\ORM\Mapping as ORM;`. It gets the
+acronym warning too. An alias with an underscore, such as `FOO_ORM`, is reported.
 
 **Good:**
 
@@ -137,13 +141,10 @@ class http_client {}
 interface JSON {}
 ```
 
-PER has no rule for an alias, but Jumbo checks an import's alias, as in `use Foo\Bar as Baz;`, too, with
-`checkImportAlias` on. An import doesn't say whether it names a class or a namespace, and both are PascalCase.
-
 **Codes:**
 
 - `NotPascalCase`: a name not in PascalCase.
-- `ImportAliasNotPascalCase`: an import's alias not in PascalCase, with `checkImportAlias` on.
+- `ImportAliasNotPascalCase`: an import's alias in neither PascalCase nor all capitals, with `checkImportAlias` on.
 
 **Settings:**
 

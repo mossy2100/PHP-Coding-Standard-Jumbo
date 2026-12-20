@@ -968,6 +968,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **`Jumbo.NamingConventions.ValidClassName` allows an import's alias in all capitals,** as in Doctrine's `use
+  Doctrine\ORM\Mapping as ORM;`, which was an `ImportAliasNotPascalCase` error. `Jumbo.NamingConventions.AcronymCasing`
+  still warns about it.
 - **`Jumbo.Formatting.ExpressionFormat`**: the `=` after a destructuring list split over lines goes on the line of its
   `]`, as in `] = $value;`, not on the next line.
 - **`php_version` is set to 8.4 (breaking).** A legacy octal literal, such as `0755`, is now reported without a project

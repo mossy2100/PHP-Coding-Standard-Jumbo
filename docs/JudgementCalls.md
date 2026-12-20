@@ -119,11 +119,12 @@ The traits are named `A`, `B`, and `C`. This contradicts PSR-1, which says:
 [Section 2.1](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard) reads StudlyCaps as PascalCase, and [section 4](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods) says the term "class" "refers to all classes, interfaces,
 traits, and enums". A name with no lower-case letter is UPPER_CASE, not PascalCase. See [PascalCase (PSR-1)](#pascalcase-psr-1).
 
-The example only uses the traits, so Jumbo reports nothing in it for the names. A trait declared with one of these
-names is reported.
+The example only uses the traits, so Jumbo reports nothing in it for the names. A trait declared with one of these names
+is reported.
 
 The overview's example and section 3's also give classes single-letter aliases, as in `ClassA as A` and `ClassD as D`.
-An alias isn't a declared class name, so PSR-1's rule doesn't cover it, and it isn't checked.
+An alias isn't a declared class name, so PSR-1's rule doesn't cover it. Jumbo's extra rule for an alias allows all
+capitals, so nothing is reported.
 
 #### 4.9 Property Hooks
 
