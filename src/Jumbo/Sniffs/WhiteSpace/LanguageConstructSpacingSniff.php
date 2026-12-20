@@ -27,7 +27,7 @@ use PHPCSUtils\Utils\UseStatements;
  *
  * It also checks `global`, which the parent doesn't register, and which nothing else in Jumbo checks the space after.
  *
- * A closure's `use` is left to Jumbo.Functions.MultiLineFunctionDeclaration, which checks both sides of it.
+ * A closure's `use` is left to Jumbo.Functions.FunctionDeclaration, which checks both sides of it.
  */
 class LanguageConstructSpacingSniff extends GenericSniff
 {

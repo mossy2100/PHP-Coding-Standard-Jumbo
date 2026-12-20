@@ -105,7 +105,7 @@ class RulesetFixerUnitTest extends TestCase
 
         $this->assertStringNotContainsString('FAILED TO FIX', $fixer['output']);
         $this->assertStringContainsString('PropertyHooks.TooComplex', $result['output']);
-        $this->assertStringNotContainsString('MultiLineFunctionDeclaration.Indent', $result['output']);
+        $this->assertStringNotContainsString('Jumbo.Functions.FunctionDeclaration.Indent', $result['output']);
     }
 
     /**
@@ -382,8 +382,8 @@ class RulesetFixerUnitTest extends TestCase
         $this->assertSame(0, $result['exitCode'], $result['output']);
         $this->assertStringNotContainsString('FAILED TO FIX', $fixer['output']);
         $this->assertSame($source, $fixed);
-        $this->assertSame(3, substr_count($wrong['output'], 'MultiLineFunctionDeclaration.ParameterIndent'));
-        $this->assertStringNotContainsString('MultiLineFunctionDeclaration.Indent', $wrong['output']);
+        $this->assertSame(3, substr_count($wrong['output'], 'Jumbo.Functions.FunctionDeclaration.ParameterIndent'));
+        $this->assertStringNotContainsString('Jumbo.Functions.FunctionDeclaration.Indent', $wrong['output']);
     }
 
     /**

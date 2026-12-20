@@ -145,8 +145,8 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
   - Its four comma spacing codes are replaced by `Universal.WhiteSpace.CommaSpacing`, which reports the same.
   - Its six codes for the layout of the argument list are excluded, as [`Jumbo.Functions.FunctionCallLayout`](Functions.md#jumbofunctionsfunctioncalllayout) reports the
     same problems.
-- **Squiz.Functions.FunctionDeclaration** is excluded, as [`Jumbo.Functions.MultiLineFunctionDeclaration`](Functions.md#jumbofunctionsmultilinefunctiondeclaration) reports the
-  space after `function` and before the opening parenthesis, with a fix.
+- **Squiz.Functions.FunctionDeclaration** is excluded, as [`Jumbo.Functions.FunctionDeclaration`](Functions.md#jumbofunctionsfunctiondeclaration) reports the space after
+  `function` and before the opening parenthesis, with a fix.
 - **PSR12.Properties.ConstantVisibility**, by [`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility), which reports a constant with no
   visibility as an error, not a warning, as [Section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants) says MUST, and adds `public`.
 - **PSR2.Classes.ClassDeclaration**, **Squiz.Functions.MultiLineFunctionDeclaration**, and

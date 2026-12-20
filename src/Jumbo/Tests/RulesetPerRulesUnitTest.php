@@ -626,7 +626,7 @@ class RulesetPerRulesUnitTest extends TestCase
         $fixture = self::FIXTURES . '/AttributesExample.inc';
         $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $fixture]);
 
-        $this->assertStringNotContainsString('MultiLineFunctionDeclaration', $result['output']);
+        $this->assertStringNotContainsString('Jumbo.Functions.FunctionDeclaration', $result['output']);
         $this->assertStringNotContainsString('AttributeLayout', $result['output']);
     }
 

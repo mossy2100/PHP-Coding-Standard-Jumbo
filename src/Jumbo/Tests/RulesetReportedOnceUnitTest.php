@@ -72,7 +72,7 @@ class RulesetReportedOnceUnitTest extends TestCase
 
                 PHP,
             [
-                '5 Jumbo.Functions.MultiLineFunctionDeclaration.SpaceAfterUse',
+                '5 Jumbo.Functions.FunctionDeclaration.SpaceAfterUse',
                 '5 Jumbo.WhiteSpace.DuplicateSpaces.DuplicateSpaces',
             ],
         ],

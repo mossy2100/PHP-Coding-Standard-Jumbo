@@ -48,8 +48,8 @@ class SpecExamplesUnitTest extends TestCase
             '13 SlevomatCodingStandard.Functions.RequireTrailingCommaInDeclaration.MissingTrailingComma',
             '14 Jumbo.TypeHints.CompoundType.ShortNullable',
             '26 SlevomatCodingStandard.Functions.RequireTrailingCommaInDeclaration.MissingTrailingComma',
-            '26 Jumbo.Functions.MultiLineFunctionDeclaration.CloseBracketLine',
-            '27 Jumbo.Functions.MultiLineFunctionDeclaration.NewlineBeforeOpenBrace',
+            '26 Jumbo.Functions.FunctionDeclaration.CloseBracketLine',
+            '27 Jumbo.Functions.FunctionDeclaration.NewlineBeforeOpenBrace',
         ],
         // Not allowed: too many namespace segments in a group.
         '06-3.inc' => ['5 PSR12.Namespaces.CompoundNamespaceDepth.TooDeep'],

@@ -472,8 +472,8 @@ class AttributeLayoutSniff implements Sniff
      * target still follows on the next line.
      *
      * A docblock there is reported by Jumbo.Attributes.RequireAttributeAfterDocComment, and a blank line before a
-     * parameter by Jumbo.Functions.MultiLineFunctionDeclaration, so both are left alone. A comment before a parameter
-     * is reported, as for the other targets.
+     * parameter by Jumbo.Functions.FunctionDeclaration, so both are left alone. A comment before a parameter is
+     * reported, as for the other targets.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the attribute block's opener.

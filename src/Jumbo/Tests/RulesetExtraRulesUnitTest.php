@@ -806,7 +806,7 @@ class RulesetExtraRulesUnitTest extends TestCase
     public function testBlankLinesInDeclaration(): void
     {
         $fixture = dirname(__DIR__, 2) . '/Jumbo/Tests/Ruleset/BlankLinesInDeclaration.inc';
-        $sniff = '--sniffs=Jumbo.Functions.MultiLineFunctionDeclaration';
+        $sniff = '--sniffs=Jumbo.Functions.FunctionDeclaration';
         $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', $sniff, '--report=emacs', $fixture]);
 
         preg_match_all('/:(\\d+):\\d+: error - .*\\.BlankLine\\)/', $result['output'], $matches);

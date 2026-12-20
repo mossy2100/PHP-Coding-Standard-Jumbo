@@ -59,7 +59,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * and joins it to the parenthesis's line. The parent's checks run on the next pass. This is a workaround for an
  * upstream bug, in PEAR.Functions.FunctionDeclaration, to remove once it's fixed there.
  */
-class MultiLineFunctionDeclarationSniff extends SquizSniff
+class FunctionDeclarationSniff extends SquizSniff
 {
     /**
      * The error codes this sniff reports.
@@ -71,7 +71,7 @@ class MultiLineFunctionDeclarationSniff extends SquizSniff
     /**
      * The code the parent reports content after the opening brace as.
      */
-    private const string SOURCE_CONTENT_AFTER_BRACE = 'Jumbo.Functions.MultiLineFunctionDeclaration.ContentAfterBrace';
+    private const string SOURCE_CONTENT_AFTER_BRACE = 'Jumbo.Functions.FunctionDeclaration.ContentAfterBrace';
 
     /**
      * Returns an array of tokens this test wants to listen for: the parent's, and an arrow function's `fn`.

@@ -686,8 +686,8 @@ These aren't reported:
 - **Any construct followed straight by a `(`,** as in `echo('x')`, whose parentheses [`Jumbo.PHP.RemoveUnnecessaryCode`](PHP.md#jumbophpremoveunnecessarycode)
   removes. The ones in `new($class)()` can't go, so that is reported.
 
-A comment after a construct isn't reported. A closure's `use` is left to [`Jumbo.Functions.MultiLineFunctionDeclaration`](Functions.md#jumbofunctionsmultilinefunctiondeclaration),
-which checks the space on each side of it.
+A comment after a construct isn't reported. A closure's `use` is left to [`Jumbo.Functions.FunctionDeclaration`](Functions.md#jumbofunctionsfunctiondeclaration), which
+checks the space on each side of it.
 
 **Good:**
 

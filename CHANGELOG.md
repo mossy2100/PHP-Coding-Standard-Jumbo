@@ -968,6 +968,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- `Jumbo.Functions.MultiLineFunctionDeclaration` is now `Jumbo.Functions.FunctionDeclaration`, as it checks every
+  declaration, not only a split one.
 - `Jumbo.Files.ClosingTag`'s `checkFilesWithMarkup` and `Jumbo.Files.DeclareStatement`'s `requireStrictTypes` default to
   `true`, and `minLinesCountBeforeWithoutComment` to `1` in `Jumbo.Classes.EnumCaseSpacing` and
   `Jumbo.Classes.PropertySpacing`, as Jumbo sets them.

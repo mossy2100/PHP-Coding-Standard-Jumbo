@@ -23,7 +23,7 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * A signature split across lines that fits on one line is joined, unless it has a comment, a heredoc, a multi-line
  * string, or a `{`, as of a promoted property's hook. A function's or method's `{` stays where it is, and
- * Jumbo.Functions.MultiLineFunctionDeclaration moves it to the next line, as PER requires.
+ * Jumbo.Functions.FunctionDeclaration moves it to the next line, as PER requires.
  *
  * A signature on one line that's too long is split: each item of its parameter list on its own line, indented once,
  * with a trailing comma, then `)` with the rest of the signature, and a function's or method's `{` moved up after it,
@@ -33,8 +33,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * other one, if every line then fits, and otherwise both. One with a comment or a `{` in it is reported, not fixed, and
  * one with no items to split is left to Jumbo.Files.LineLength.
  *
- * A split signature too long for one line is left as it is, as its layout is
- * Jumbo.Functions.MultiLineFunctionDeclaration's. A property hook's parameter list is Jumbo.Classes.PropertyHooks'.
+ * A split signature too long for one line is left as it is, as its layout is Jumbo.Functions.FunctionDeclaration's.
+ * A property hook's parameter list is Jumbo.Classes.PropertyHooks'.
  */
 class FunctionSignatureLayoutSniff implements Sniff
 {

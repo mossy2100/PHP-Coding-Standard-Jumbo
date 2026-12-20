@@ -131,7 +131,7 @@
         <exclude name="PSR12.Classes.AnonClassDeclaration.Indent"/>
         <exclude name="PSR12.Classes.AnonClassDeclaration.OneParamPerLine"/>
         <exclude name="PSR12.Classes.AnonClassDeclaration.CloseBracketLine"/>
-        <!-- Covered by Jumbo.Functions.MultiLineFunctionDeclaration, which reports the space after function and
+        <!-- Covered by Jumbo.Functions.FunctionDeclaration, which reports the space after function and
              before the opening parenthesis, with a fix (4.4) -->
         <exclude name="Squiz.Functions.FunctionDeclaration"/>
         <!-- Replaced by Jumbo.Files.LineEndings, which checks every line, not only the first (2.2) -->
@@ -240,12 +240,12 @@
     <!-- Extra rule: no blank line before a parameter list's or a closure use list's closing parenthesis, as
          BlankLineBeforeCloseBracket, so no multi-line list starts or ends with one. PER only forbids one at the start
          (2.3, 4.5, 7). -->
-    <rule ref="Jumbo.Functions.MultiLineFunctionDeclaration">
+    <rule ref="Jumbo.Functions.FunctionDeclaration">
         <!-- Replaced by the sniff's own BlankLine check, which allows a blank line between two items (2.3, 12.4) -->
-        <exclude name="Jumbo.Functions.MultiLineFunctionDeclaration.EmptyLine"/>
+        <exclude name="Jumbo.Functions.FunctionDeclaration.EmptyLine"/>
         <!-- Replaced by the sniff's own ParameterIndent check, which leaves a default value wrapped at an operator to
              the sniffs for 6.4 -->
-        <exclude name="Jumbo.Functions.MultiLineFunctionDeclaration.Indent"/>
+        <exclude name="Jumbo.Functions.FunctionDeclaration.Indent"/>
     </rule>
     <rule ref="Jumbo.WhiteSpace.ScopeClosingBrace">
         <!-- Covered by Jumbo.WhiteSpace.ScopeIndent, which reports the same closing brace indented wrongly, without
@@ -947,7 +947,7 @@
 
     <!-- One space after a language construct, such as new, return, echo, namespace, and throw, with no line break, as
          every example shows. Skips new before an anonymous class's attributes on the next line (8), a yield with no
-         value before ), ] or , and a closure's use, which Jumbo.Functions.MultiLineFunctionDeclaration checks -->
+         value before ), ] or , and a closure's use, which Jumbo.Functions.FunctionDeclaration checks -->
     <rule ref="Jumbo.WhiteSpace.LanguageConstructSpacing"/>
 
     <!-- No space between an increment or decrement operator and its operand, whatever the operand starts or ends

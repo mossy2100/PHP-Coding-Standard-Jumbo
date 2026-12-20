@@ -7,9 +7,9 @@ namespace Jumbo\Tests\Functions;
 use PHP_CodeSniffer\Tests\Standards\AbstractSniffTestCase;
 
 /**
- * Unit tests for Jumbo.Functions.MultiLineFunctionDeclaration sniff.
+ * Unit tests for Jumbo.Functions.FunctionDeclaration sniff.
  */
-class MultiLineFunctionDeclarationUnitTest extends AbstractSniffTestCase
+class FunctionDeclarationUnitTest extends AbstractSniffTestCase
 {
     /**
      * Returns the lines where errors should occur.
@@ -19,12 +19,12 @@ class MultiLineFunctionDeclarationUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(string $testFile = ''): array
     {
-        if ($testFile === 'MultiLineFunctionDeclarationUnitTest.2.inc') {
+        if ($testFile === 'FunctionDeclarationUnitTest.2.inc') {
             // With the indent set to 2: two parameters indented 6, each reported as Indent and ParameterIndent.
             return [6 => 2, 7 => 2];
         }
 
-        if ($testFile === 'MultiLineFunctionDeclarationUnitTest.3.inc') {
+        if ($testFile === 'FunctionDeclarationUnitTest.3.inc') {
             // Code after the brace, past a comment, and two parameters on a line of a split list, but not a comment
             // alone, or a list on one line beside it.
             return [38 => 1, 42 => 1];
