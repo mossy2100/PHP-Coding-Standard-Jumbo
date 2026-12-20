@@ -160,11 +160,40 @@ class RequireCloneParenthesesSniff implements Sniff
             $end = TokenHelper::findNewExpressionEnd($phpcsFile, $start);
         } elseif (in_array($tokens[$start]['code'], TokenHelper::CLASS_REFERENCE, true)) {
             $end = $start;
+        } elseif ($tokens[$start]['code'] === T_MATCH) {
+            $end = $tokens[$start]['scope_closer'] ?? null;
+        } elseif ($tokens[$start]['code'] === T_CLONE) {
+            return self::findCloneEnd($phpcsFile, $start);
         } else {
             return null;
         }
 
         return $end === null ? null : self::findChainEnd($phpcsFile, $end);
+    }
+
+    /**
+     * Find the end of a `clone` that's another clone's operand, as in `clone clone $a`: where its own operand ends, or
+     * its parentheses, as in `clone clone($a)`. Null where a chain follows those parentheses, as in `clone($a)->b`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $clonePtr The position of the inner `clone`.
+     * @return ?int The position of its last token, or null if it can't be found.
+     */
+    private static function findCloneEnd(File $phpcsFile, int $clonePtr): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $clonePtr + 1, null, true);
+        if ($next === false) {
+            return null;
+        }
+
+        if ($tokens[$next]['code'] !== T_OPEN_PARENTHESIS) {
+            return self::findOperandEnd($phpcsFile, $next);
+        }
+
+        $closer = $tokens[$next]['parenthesis_closer'] ?? null;
+
+        return is_int($closer) && self::findChainEnd($phpcsFile, $closer) === $closer ? $closer : null;
     }
 
     /**

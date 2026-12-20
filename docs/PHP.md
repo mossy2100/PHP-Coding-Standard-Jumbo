@@ -1419,8 +1419,8 @@ echo($total);
 - **From:** Jumbo, new
 - **PER-CS:** [4.7 Method and Function Calls](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls), which says `clone()` SHOULD always be called with parentheses, as it's a
   function as of PHP 8.5
-- **Fixable:** yes, when the operand is a variable, variable variable, name, or `new` expression, followed by any `->`,
-  `?->`, `::`, `[]`, or call, unless a comment is between `clone` and what it clones
+- **Fixable:** yes, when the operand is a variable, variable variable, name, `new` expression, `match`, or another
+  `clone`, followed by any `->`, `?->`, `::`, `[]`, or call, unless a comment is between `clone` and what it clones
 
 A warning for `clone` without parentheses, such as `clone $a`, or with parentheses that hold only part of what's cloned,
 such as `clone($a)->b`. As it's a SHOULD, it's a warning. No inherited sniff checks it.

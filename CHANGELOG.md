@@ -1381,6 +1381,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- `Jumbo.PHP.RequireCloneParentheses` fixes `clone clone $a` and `clone match (...) {...}`, which kept a warning with no
+  fix.
 - `Jumbo.ControlStructures.ForEachSpacing` accepts a line break that ends a `//` comment before `as` or `=>`, in place
   of fixing it to one space.
 - An over-indented class member, control structure, or statement in a block of PHP in markup is reported once, not by

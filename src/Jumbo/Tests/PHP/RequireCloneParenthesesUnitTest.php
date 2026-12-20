@@ -68,6 +68,11 @@ class RequireCloneParenthesesUnitTest extends AbstractSniffTestCase
             // A readonly anonymous class, and one with an attribute.
             43 => 1,
             45 => 1,
+            // A clone of a clone, with and without parentheses, three clones, and a clone of a match.
+            48 => 2,
+            49 => 1,
+            50 => 3,
+            51 => 1,
         ];
     }
 }
