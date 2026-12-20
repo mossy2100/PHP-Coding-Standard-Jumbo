@@ -1369,6 +1369,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- `Jumbo.NamingConventions.RequireAsciiNames` calls a property hook's parameter a parameter, and a variable in a hook a
+  variable, not a property.
 - `Jumbo.Functions.RequireTrailingCommaInCall` and `DisallowTrailingCommaInCall` no longer check the parameters of a
   function that returns by reference, or of a `set` hook, as a call's arguments. `Jumbo.Formatting.TrailingComma` checks
   a `set` hook's parameters, and both call sniffs' messages are worded as its are.

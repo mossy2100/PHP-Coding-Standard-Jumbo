@@ -57,3 +57,14 @@ const GLOBAL_É = 1;
 define('DEFINE_É', 1);
 $fileÉ = 1;
 echo $fileÉ, vendorFunctionÉ();
+
+// A parameter and a local variable in a property hook.
+final class Price
+{
+    public string $label {
+        set(string $valeurÉ) {
+            $prixÉ = $valeurÉ;
+            $this->label = $prixÉ;
+        }
+    }
+}

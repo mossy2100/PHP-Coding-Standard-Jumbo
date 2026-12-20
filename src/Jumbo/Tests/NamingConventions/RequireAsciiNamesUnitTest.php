@@ -50,6 +50,9 @@ class RequireAsciiNamesUnitTest extends AbstractSniffTestCase
                 56 => 1,
                 57 => 1,
                 58 => 1,
+                // A hook's parameter and local variable.
+                65 => 1,
+                66 => 1,
             ],
             default => [],
         };

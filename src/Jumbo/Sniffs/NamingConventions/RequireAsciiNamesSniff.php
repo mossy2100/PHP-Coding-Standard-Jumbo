@@ -6,8 +6,10 @@ namespace Jumbo\Sniffs\NamingConventions;
 
 use Jumbo\Helpers\ClassMembersHelper;
 use Jumbo\Helpers\NamingHelper;
+use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
+use PHPCSUtils\Utils\Parentheses;
 use PHPCSUtils\Utils\Scopes;
 use PHPCSUtils\Utils\TextStrings;
 
@@ -144,15 +146,23 @@ class RequireAsciiNamesSniff implements Sniff
      */
     private static function findVariableKind(File $phpcsFile, int $stackPtr): string
     {
+        // A hook's braces and its parameter list's parentheses have no owner, so a variable in a hook isn't found as a
+        // parameter or a local by the checks below.
+        if (PropertyHookHelper::isInsidePropertyHook($phpcsFile, $stackPtr)) {
+            $opener = Parentheses::getLastOpener($phpcsFile, $stackPtr);
+
+            return $opener !== false && PropertyHookHelper::isHookParameterList($phpcsFile, $opener)
+                ? 'Parameter name'
+                : 'Variable name';
+        }
+
         if (
             Scopes::isOOProperty($phpcsFile, $stackPtr) || ClassMembersHelper::isPropertyVariable($phpcsFile, $stackPtr)
         ) {
             return 'Property name';
         }
 
-        $owner = self::findParenthesisOwner($phpcsFile, $stackPtr);
-        $isParameter
-            = $owner !== null && in_array($phpcsFile->getTokens()[$owner]['code'], [T_FUNCTION, T_CLOSURE, T_FN], true);
+        $isParameter = Parentheses::lastOwnerIn($phpcsFile, $stackPtr, [T_FUNCTION, T_CLOSURE, T_FN]) !== false;
 
         return $isParameter ? 'Parameter name' : 'Variable name';
     }
@@ -192,12 +202,12 @@ class RequireAsciiNamesSniff implements Sniff
     private static function findScope(File $phpcsFile, int $stackPtr): int
     {
         $tokens = $phpcsFile->getTokens();
-        $owner = self::findParenthesisOwner($phpcsFile, $stackPtr);
-        if ($owner !== null && in_array($tokens[$owner]['code'], [T_FUNCTION, T_CLOSURE], true)) {
+        $owner = Parentheses::getLastOwner($phpcsFile, $stackPtr);
+        if ($owner !== false && in_array($tokens[$owner]['code'], [T_FUNCTION, T_CLOSURE], true)) {
             return $owner;
         }
 
-        if ($owner !== null && $tokens[$owner]['code'] === T_USE) {
+        if ($owner !== false && $tokens[$owner]['code'] === T_USE) {
             $closure = $phpcsFile->findPrevious(T_CLOSURE, $owner - 1);
             if ($closure !== false) {
                 return $closure;
@@ -211,25 +221,5 @@ class RequireAsciiNamesSniff implements Sniff
         }
 
         return 0;
-    }
-
-    /**
-     * Find the owner of the innermost parentheses a token is in, such as a function whose parameter it is.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the token.
-     * @return ?int The owner's position, or null if the parentheses have none, or there are none.
-     */
-    private static function findParenthesisOwner(File $phpcsFile, int $stackPtr): ?int
-    {
-        $tokens = $phpcsFile->getTokens();
-        if (!isset($tokens[$stackPtr]['nested_parenthesis'])) {
-            return null;
-        }
-
-        $opener = array_key_last($tokens[$stackPtr]['nested_parenthesis']);
-        $owner = $tokens[$opener]['parenthesis_owner'] ?? null;
-
-        return is_int($owner) ? $owner : null;
     }
 }
