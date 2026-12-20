@@ -1,8 +1,8 @@
 # Classes
 
 The sniffs that check classes, interfaces, traits, and enums: their declarations, members, modifiers, and spacing, for
-[Section 4](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods) of PER Coding Style 3.1, and for anonymous classes and enums, [Section 8](https://www.php-fig.org/per/coding-style/#8-anonymous-classes) and
-[Section 9](https://www.php-fig.org/per/coding-style/#9-enumerations). Methods are in [Functions and Methods](Functions.md), and constants' modifiers in [Constants](Constants.md).
+[Section 4](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods) of PER Coding Style 3.1, and for anonymous classes and enums, [Section 8](https://www.php-fig.org/per/coding-style/#8-anonymous-classes) and [Section 9](https://www.php-fig.org/per/coding-style/#9-enumerations). Methods are in
+[Functions and Methods](Functions.md), and constants' modifiers in [Constants](Constants.md).
 
 As in the spec, "class" here means a class, interface, trait, or enum.
 
@@ -24,6 +24,8 @@ Requires each class, interface, trait, and enum to be in a file of its own, and 
 ```php
 <?php
 
+declare(strict_types=1);
+
 namespace App;
 
 final class Session {}
@@ -33,6 +35,8 @@ final class Session {}
 
 ```php
 <?php
+
+declare(strict_types=1);
 
 final class Session {}
 
@@ -53,10 +57,10 @@ final class Cookie {}
   following the last interface"
 - **Fixable:** yes
 
-Checks the space after an anonymous class's `class`, and before each name, and where its `{` goes after a wrapped list
-of interfaces. Jumbo excludes its codes for the space before `extends` and `implements`, commas, and the argument list,
-which [`Jumbo.Classes.AnonClassLayout`](#jumboclassesanonclasslayout), `Universal.WhiteSpace.CommaSpacing`, and `Jumbo.Functions.FunctionCallLayout`
-check.
+Checks the space after an anonymous class's `class`, and before each name, the layout of a wrapped list of interfaces,
+and the lines its braces go on. Jumbo excludes its codes for the space before `extends` and `implements`, commas, and
+the argument list, which [`Jumbo.Classes.AnonClassLayout`](#jumboclassesanonclasslayout), `Universal.WhiteSpace.CommaSpacing`, and
+`Jumbo.Functions.FunctionCallLayout` check.
 
 **Good:**
 
@@ -66,8 +70,10 @@ $counter = new class ($start) extends Base {
 };
 
 $logger = new class implements
-    LoggerInterface,
-    Countable
+    ConfigurableLoggerInterface,
+    ContextAwareLoggerInterface,
+    FormattableLoggerInterface,
+    RotatingLoggerInterface
 {
     // ...
 };
@@ -81,8 +87,10 @@ $counter = new class  ($start) extends  Base {
 };
 
 $logger = new class implements
-    LoggerInterface,
-    Countable {
+    ConfigurableLoggerInterface,
+    ContextAwareLoggerInterface,
+    FormattableLoggerInterface,
+    RotatingLoggerInterface {
     // ...
 };
 ```
@@ -91,7 +99,12 @@ $logger = new class implements
 
 - `SpaceAfterKeyword`: not one space after `class`, before the arguments or `extends`.
 - `SpaceBeforeName`: not one space before the name after `extends` or `implements`.
+- `FirstInterfaceSameLine`: the first interface of a split list on the `implements` line.
+- `InterfaceSameLine`: an interface on the same line as the one before, in a split list.
+- `InterfaceWrongIndent`: an interface in a split list not indented once.
 - `OpenBraceSameLine`: the `{` on the last interface's line, when the list wraps.
+- `OpenBraceLine`: a blank line before the `{`.
+- `CloseBraceAfterBody`: the `}` not on the line after the body, as with a blank line before it.
 
 **Settings:**
 
@@ -168,9 +181,9 @@ final class Session {}
 ## Squiz.Classes.ClassFileName
 
 - **From:** PHP_CodeSniffer, Squiz standard
-- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "Namespaces and classes MUST
-  follow an 'autoloading' PSR", and so [PSR-4](https://www.php-fig.org/psr/psr-4/): "The terminating class name corresponds to a file name
-  ending in `.php`. The file name MUST match the case of the terminating class name."
+- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "Namespaces and classes MUST follow an 'autoloading'
+  PSR", and so [PSR-4](https://www.php-fig.org/psr/psr-4/): "The terminating class name corresponds to a file name ending in `.php`. The file name MUST match
+  the case of the terminating class name."
 - **Fixable:** no
 
 Requires a file to be named after the class, interface, trait, or enum it declares, so the autoloader can find it. It
@@ -252,8 +265,8 @@ $counter = new class () {
 ## SlevomatCodingStandard.Classes.ClassKeywordOrder
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): the inheritance modifier, `abstract` or `final`, comes before the mutation
-  modifier, `readonly`
+- **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): "When present, they MUST be in the following order", with the inheritance modifier,
+  `abstract` or `final`, before the mutation modifier, `readonly`
 - **Fixable:** yes
 
 Requires `abstract` or `final` before `readonly` on a class.
@@ -279,11 +292,10 @@ readonly final class Point {}
 ## SlevomatCodingStandard.Classes.ClassLength
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** a longer class is usually doing several jobs. PER Coding Style 3.1 has no limit.
 - **Fixable:** no
 
-Limits a class to 1000 lines of code, not counting comments and blank lines. A longer class is usually doing several
-jobs.
+Limits a class to 1000 lines of code, not counting comments and blank lines.
 
 **Codes:**
 
@@ -305,7 +317,8 @@ jobs.
 ## SlevomatCodingStandard.Classes.ClassMemberSpacing
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** a blank line marks where one kind of member ends and the next begins. PER Coding Style 3.1 has no rule
+  for it.
 - **Fixable:** yes
 
 Requires one blank line between two groups of members, as where the constants end and the properties begin, or the
@@ -357,7 +370,7 @@ final class Counter
 ## SlevomatCodingStandard.Classes.DisallowStringExpressionPropertyFetch
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** the plain name is shorter, and tools can find and rename it. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes
 
 Disallows a string in braces as a property name, as in `$this->{'count'}`, where the plain name would do.
@@ -383,7 +396,8 @@ $total = $this->{'count'};
 ## SlevomatCodingStandard.Classes.MethodSpacing
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** methods are easier to tell apart with one blank line between them, and more only waste space. PER
+  Coding Style 3.1 has no rule for it.
 - **Fixable:** yes
 
 Requires exactly one blank line between two methods.
@@ -431,7 +445,8 @@ public function second(): int
 ## SlevomatCodingStandard.Classes.ReadonlyClass
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** `readonly class` says once what every property would say, and no property can be left out. PER Coding
+  Style 3.1 doesn't cover it.
 - **Fixable:** yes
 
 Requires `readonly class` when every property of a final class is readonly, and disallows `readonly` on a property of a
@@ -468,10 +483,10 @@ final readonly class Size
 
 **Settings:**
 
-| Property               | Default | Description                        |
-| ---------------------- | ------- | ---------------------------------- |
-| `allowNonFinalClasses` | `false` | Check a class that isn't final too |
-| `ignoreTraits`         | `false` | Skip a class that uses a trait     |
+| Property               | Default | Description                         |
+| ---------------------- | ------- | ----------------------------------- |
+| `allowNonFinalClasses` | `false` | Check a class that isn't final too  |
+| `ignoreTraits`         | `false` | Check a class that uses a trait too |
 
 ---
 
@@ -485,9 +500,9 @@ Checks the space before an anonymous class's `extends` and `implements`, and its
 
 - **On the declaration's line**, the `{` goes after one space, as section 8's examples show.
 - **On a line of its own**, which section 8 allows, it lines up with the line the declaration starts on.
-- **After split arguments**, with no `extends` or `implements` after them, it goes on the `)`'s line. Section 7 says that
-  when a closure's ending list is split, "the closing parenthesis and opening brace MUST be placed together on their own
-  line with one space between them".
+- **After split arguments**, with no `extends` or `implements` after them, it goes on the `)`'s line. Section 7 says
+  that when a closure's ending list is split, "the closing parenthesis and opening brace MUST be placed together on
+  their own line with one space between them".
 - **Nothing goes after it** on its line. A comment there isn't moved, as on the next line it would describe the class's
   first member.
 
@@ -501,8 +516,9 @@ $counter = new class ($start) extends Base {
 };
 
 $logger = new class (
-    $path,
-    $level,
+    path: $this->config->logFilePath,
+    level: $this->config->minimumLogLevel,
+    dateFormat: $this->config->logDateFormat,
 ) {
     public int $lines = 0;
 };
@@ -574,9 +590,11 @@ codes for them.
 **Good:**
 
 ```php
-final class Session extends Base implements
+final class Session extends AbstractPersistentSession implements
     Countable,
-    Stringable
+    IteratorAggregate,
+    JsonSerializable,
+    SessionHandlerInterface
 {
     public int $count = 0;
 }
@@ -644,13 +662,8 @@ one `new` expression, are reported, so `make(new Foo())->bar()` and `($cached ?:
 - **`clone(new Foo())->bar`** is a clone of `bar`, so its parentheses group `new Foo()` too. They're
   [`Jumbo.PHP.RequireCloneParentheses`](PHP.md#jumbophprequirecloneparentheses)'s, whose fix keeps a pair for `clone`, giving `clone(new Foo()->bar)`.
 
-`SlevomatCodingStandard.PHP.UselessParentheses` has a similar check, but it misses `::`, and its fix removes the
-parentheses from `(new Foo() ?: new Bar())->baz()`, which changes what it does.
-
 **An argument list after `new (expression)`,** as in `new (className())()`. `PSR12.Classes.ClassInstantiation` takes the
-expression's parentheses for the argument list, so it misses this. Slevomat's `NewWithParentheses` catches it, but its
-fix turns `new Foo instanceof Bar` into `new Foo instanceof Bar()`, which PHP rejects. This check only looks at a `new`
-followed by `(`, so the PSR-12 sniff still checks every other form.
+expression's parentheses for the argument list, so it misses this. It still checks every other form.
 
 **Good:**
 
@@ -684,7 +697,7 @@ $handler = new ($this->handlerClass($request));
   statement", and [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): "All keywords MUST be on a single line, and MUST be separated by a single
   space"
 - **Extra rule:** the same for a global `const`, one constant per statement and one space after `const`
-  (`checkGlobalConstants`); a personal preference, as section 4 is only about classes.
+  (`checkGlobalConstants`), so the two are laid out alike. Section 4 is only about classes.
 - **Fixable:** yes, unless a comment is in the way
 
 Requires one constant per constant statement, a single space after `const` and between a constant's type and its name,
@@ -699,10 +712,6 @@ Section 9's example writes `case Hearts = 'H';`, so the same goes for `case`. Se
 Each new statement gets a copy of the docblock, attributes, modifiers, and type, as they belong to every constant in the
 statement. A comment at the end of a comma's line stays there. With a comment anywhere else among them, the statement is
 reported without a fix.
-
-No inherited sniff checks a constant's spacing alone. Slevomat's `DisallowMultiConstantDefinition` checks for one
-constant per statement, but its fix leaves the attributes on the first constant only, and deletes a comment after a
-comma. It also has no setting to skip a global `const`.
 
 **Good:**
 
@@ -750,9 +759,9 @@ enum Suit
 
 ## Jumbo.Classes.ConstantSpacing
 
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.ConstantSpacing`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.ConstantSpacing`, from [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a blank line makes each constant easy to pick out, and keeps a docblock with its own constant. PER
+  Coding Style 3.1 has no rule for it.
 - **Fixable:** yes
 
 Requires one blank line before a class constant with a docblock, when another constant comes before it. A constant
@@ -798,8 +807,8 @@ public const int LIMIT = 10;
 | ------------- | ------- | ----------------------------------------------------------------------------------- |
 | `allowGroups` | `true`  | Let a constant without its own docblock follow the one before it with no blank line |
 
-The settings shared with [`EnumCaseSpacing`](#jumboclassesenumcasespacing) work too, at their defaults in Jumbo.
-`allowGroups` off raises `minLinesCountBeforeWithoutComment` to at least `1`.
+The settings shared with [`EnumCaseSpacing`](#jumboclassesenumcasespacing) work too, at their defaults in Jumbo. `allowGroups` off raises
+`minLinesCountBeforeWithoutComment` to at least `1`.
 
 ---
 
@@ -843,9 +852,9 @@ private string $password = '', $token = '';
 
 ## Jumbo.Classes.EnumCaseSpacing
 
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.EnumCaseSpacing`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.EnumCaseSpacing`, from [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a blank line makes each case easy to pick out, and keeps a docblock with its own case. PER Coding
+  Style 3.1 has no rule for it.
 - **Fixable:** yes
 
 Requires one blank line after each enum case, when another case follows. The subclass skips a case on the file's last
@@ -878,8 +887,8 @@ enum Suit
 
 **Settings:**
 
-These are shared by `ConstantSpacing`, `EnumCaseSpacing`, and `PropertySpacing`. The Jumbo column is for
-`EnumCaseSpacing` and `PropertySpacing`; `ConstantSpacing` keeps the defaults. Each counts the blank lines before a
+These are shared by `ConstantSpacing`, `EnumCaseSpacing`, and `PropertySpacing`. The value marked "in Jumbo" is for
+`EnumCaseSpacing` and `PropertySpacing`; `ConstantSpacing` keeps the default. Each counts the blank lines before a
 member, and the right number depends on whether the member has a comment before it, or is written over several lines.
 
 | Property                            | Default            | Description                                            |
@@ -892,20 +901,20 @@ member, and the right number depends on whether the member has a comment before 
 | `maxLinesCountBeforeMultiline`      | `null`             | The most blank lines before a multi-line member        |
 
 > [!TIP]
-> To allow a group of one-line members with no blank lines between them, set `minLinesCountBeforeWithoutComment` back
-> to `0`.
+> To allow a group of one-line members with no blank lines between them, set `minLinesCountBeforeWithoutComment` back to
+> `0`.
 
 ---
 
 ## Jumbo.Classes.InterfaceOrder
 
 - **From:** Jumbo, new. It replaces `Universal.OOStructures.AlphabeticExtendsImplements`.
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** a reader finds the names in the same order everywhere, and a diff shows only real changes. PER Coding
+  Style 3.1 has no rule for it.
 - **Fixable:** yes, unless a comment is in the list
 
-Requires the names in an `implements` list, or an interface's `extends` list, in alphabetical order, so a reader finds
-them in the same order everywhere. The fix keeps the list's layout, where the Universal sniff's fix joins a split list
-into one line.
+Requires the names in an `implements` list, or an interface's `extends` list, in alphabetical order. The fix keeps the
+list's layout, where the Universal sniff's fix joins a split list into one line.
 
 **Good:**
 
@@ -934,21 +943,19 @@ final class Counter implements Stringable, Countable {}
 ## Jumbo.Classes.MagicMethods
 
 - **From:** Jumbo, new
-- **Extra rule:** `__sleep()` and `__wakeup()` are deprecated by PHP 8.5's deprecations RFC, for removal in PHP 9, in
-  favour of `__serialize()` and `__unserialize()`. Declaring `Stringable` is a personal preference, as PHP adds it
-  anyway. PER Coding Style 3.1 covers neither.
+- **Extra rule:** PHP 8.5 discourages `__sleep()` and `__wakeup()`, in favour of `__serialize()` and `__unserialize()`,
+  and a class that can be a string should say so. PER Coding Style 3.1 covers neither.
 - **Fixable:** `MissingStringable` only
 
 Checks what a class's magic methods imply:
 
 - **A class with `__toString()`** says it implements `Stringable`, which PHP adds anyway. Only a class that neither
   extends a class nor implements an interface is reported, as `Stringable` may already be inherited.
-- **`__sleep()` and `__wakeup()`** get a warning, as `__serialize()` and `__unserialize()` supersede them. The
-  [PHP 8.5 deprecations RFC](https://wiki.php.net/rfc/deprecations_php_8_5) deprecates them, for removal in PHP 9. It
-  isn't fixed, as `__sleep()` returns property names, where `__serialize()` returns the data.
+- **`__sleep()` and `__wakeup()`** get a warning, as `__serialize()` and `__unserialize()` supersede them. PHP 8.5
+  [soft-deprecates them](https://wiki.php.net/rfc/soft-deprecate-sleep-wakeup), so its manual advises against them, but PHP gives no notice. It isn't fixed, as `__sleep()`
+  returns property names, where `__serialize()` returns the data.
 
-A class that can be a string says so, and the newer serialization methods work with the data itself. These are
-php-cs-fixer's `stringable_for_to_string` and `modern_serialization_methods`.
+These are php-cs-fixer's `stringable_for_to_string` and `modern_serialization_methods`.
 
 **Good:**
 
@@ -999,7 +1006,8 @@ final class Price
 ## Jumbo.Classes.MemberModifiers
 
 - **From:** Jumbo, new
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** a member's modifiers say what the code already does, so a reader doesn't have to work it out. PER
+  Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes, apart from a trait alias of only `as final;`, as `as` needs something after it
 
 Checks a member's modifiers against what its class allows or needs. Each says what the code already does: a member
@@ -1009,12 +1017,12 @@ overridden.
 - **`protected` becomes `private`** where nothing else can see the member: in a final class that extends no class and
   uses no trait. A constant, property, method, or set-visibility, as in `protected(set)`, is checked. In an enum, it's a
   PER rule, which [`Jumbo.Classes.MemberVisibility`](#jumboclassesmembervisibility) checks.
-- **A private method whose body never uses `$this` becomes `static`,** and its `$this->name()` calls in the class
-  become `self::name()`. It's left alone if it calls a method of the class that isn't static, or one the sniff can't
-  see, such as `Base::id()` in a class with a parent, or uses `parent::`, a closure that isn't static, `get_class()`
-  with no argument, or `include`, `require`, or `eval()`, whose code can use `$this`. A method that calls one made
-  static qualifies on `phpcbf`'s next pass. A magic method is never made static. A trait's methods aren't checked, nor
-  are those of a class that uses a trait, as the trait may need the method as it is.
+- **A private method whose body never uses `$this` becomes `static`,** and its `$this->name()` calls in the class become
+  `self::name()`. It's left alone if it calls a method of the class that isn't static, or one the sniff can't see, such
+  as `Base::id()` in a class with a parent, or uses `parent::`, a closure that isn't static, `get_class()` with no
+  argument, or `include`, `require`, or `eval()`, whose code can use `$this`. A method that calls one made static
+  qualifies on `phpcbf`'s next pass. A magic method is never made static. A trait's methods aren't checked, nor are
+  those of a class that uses a trait, as the trait may need the method as it is.
 - **`final` on a member of a final class** gets a warning, as it has no effect. That includes `final` in a trait alias.
   The `final` is removed, or becomes `public` if it's a property's only modifier, as a property needs one.
 
@@ -1085,11 +1093,8 @@ The fix adds `public`, which is PHP's default, after `final` or `abstract`, as s
 `public`. In an enum, `protected` becomes `private`, which changes nothing, as nothing can extend an enum, and `final`
 is removed, as PHP rejects a final private constant.
 
-It replaces four inherited checks, none of which can be fixed: `Squiz.Scope.MethodScope`,
-`PSR12.Properties.ConstantVisibility`, which was only a warning, and `PSR2.Classes.PropertyDeclaration`'s `ScopeMissing`
-and `VarUsed`, which missed a promoted constructor parameter. `SlevomatCodingStandard.Classes.ClassConstantVisibility`
-reports a constant the same way, with the same fix, but the check is kept here so one sniff covers every member's
-visibility.
+It replaces `Squiz.Scope.MethodScope`, `PSR12.Properties.ConstantVisibility`, and `PSR2.Classes.PropertyDeclaration`'s
+`ScopeMissing` and `VarUsed`, which have no fix.
 
 **Good:**
 
@@ -1136,7 +1141,7 @@ enum Suit
 ## Jumbo.Classes.ModernClassNameReference
 
 - **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.ModernClassNameReference`
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** `::class` is the same everywhere, and needs no function call. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes
 
 Requires `::class` instead of `__CLASS__`, `get_class()`, `get_parent_class()`, and `get_called_class()`.
@@ -1167,9 +1172,9 @@ $parent = get_parent_class();
 
 **Settings:**
 
-| Property          | Default | Description                                                               |
-| ----------------- | ------- | ------------------------------------------------------------------------- |
-| `enableOnObjects` | `null`  | Report `get_class($object)` too. `null` turns it on for PHP 8.0 and later |
+| Property          | Default | Description                                                      |
+| ----------------- | ------- | ---------------------------------------------------------------- |
+| `enableOnObjects` | `null`  | Report `get_class($object)` too. `null` means yes, as of PHP 8.0 |
 
 ---
 
@@ -1193,14 +1198,16 @@ The Slevomat sniff's fix for the order deletes a comment between two modifiers, 
 
 ```php
 public static int $total = 0;
-final protected private(set) string $name;
+
+final public private(set) string $name;
 ```
 
 **Bad:**
 
 ```php
 static public int  $total = 0;
-protected final private(set) string$name;
+
+public final private(set) string$name;
 ```
 
 **Codes:**
@@ -1211,24 +1218,25 @@ protected final private(set) string$name;
 
 **Settings:**
 
-| Property         | Default                   | Description                                     |
-| ---------------- | ------------------------- | ----------------------------------------------- |
-| `checkPromoted`  | `false` (`true` in Jumbo) | Check a promoted constructor parameter too      |
-| `modifiersOrder` | `[]`                      | A different order, as a list of modifier groups |
+| Property         | Default                   | Description                                                                       |
+| ---------------- | ------------------------- | --------------------------------------------------------------------------------- |
+| `checkPromoted`  | `false` (`true` in Jumbo) | Check a promoted constructor parameter too                                        |
+| `modifiersOrder` | `[]`                      | A different order, as a list of modifier groups. Any but section 4.6's breaks PER |
 
 ---
 
 ## Jumbo.Classes.PropertyHooks
 
 - **From:** Jumbo, new
-- **PER-CS:** [4.9 Property Hooks](https://www.php-fig.org/per/coding-style/#49-property-hooks) and [4.10 Interface and Abstract Properties](https://www.php-fig.org/per/coding-style/#410-interface-and-abstract-properties)
+- **PER-CS:** [4.9 Property Hooks](https://www.php-fig.org/per/coding-style/#49-property-hooks): "The opening brace MUST be on the same line as the property", and
+  [4.10 Interface and Abstract Properties](https://www.php-fig.org/per/coding-style/#410-interface-and-abstract-properties): "The `get` operation MUST be listed before the `set` operation"
 - **Fixable:** yes, except `TooComplex`, or with a comment in the way
 
 Checks a property's hooks: the layout of the hook list, its braces and a short hook's `=>`, `get` before `set`, and
 which hooks a promoted constructor parameter may have. No inherited sniff knows about property hooks.
 
-Indentation is checked by [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent), and a blank line just inside the braces of a hook list
-or a hook's body by [`Jumbo.WhiteSpace.BlockBlankLines`](WhiteSpace.md#jumbowhitespaceblockblanklines), as for every other block.
+Indentation is checked by [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent), and a blank line just inside the braces of a hook list or a
+hook's body by [`Jumbo.WhiteSpace.BlockBlankLines`](WhiteSpace.md#jumbowhitespaceblockblanklines), as for every other block.
 
 ### The Hook List
 
@@ -1261,6 +1269,8 @@ Section 4.9's text doesn't say these, but its examples show them.
 Section 4.9 says its hooks "MUST be only a single hook, with a short-syntax body, defined on a single line". Anything
 else is reported as `TooComplex`. It isn't fixed, as moving the property and its hooks into the class body is too big a
 rewrite for a fixer.
+
+### Examples and Codes
 
 **Good:**
 
@@ -1356,17 +1366,13 @@ interface Named
 
 ## Jumbo.Classes.PropertySpacing
 
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.PropertySpacing`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.PropertySpacing`, from [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a blank line makes each property easy to pick out, and keeps a docblock with its own property. PER
+  Coding Style 3.1 has no rule for it.
 - **Fixable:** yes
 
-Requires one blank line after each property, when another property follows. The subclass skips a property on the
-file's last line, which crashes the parent, and the whole `phpcs` run with it.
-
-> [!WARNING]
-> At present this sniff misses every property in a file that ends with a `final`, `readonly`, or `abstract` class. A
-> fix is coming.
+Requires one blank line after each property, when another property follows. The subclass skips a property on the file's
+last line, which crashes the parent, and the whole `phpcs` run with it.
 
 **Good:**
 
@@ -1395,15 +1401,16 @@ private int $height = 0;
 
 - **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.RequireConstructorPropertyPromotion`, from
   [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** each property is named once, not four times, so there's less to keep in step. PER Coding Style 3.1
+  doesn't require it.
 - **Fixable:** yes, unless it would lose something
 
 Requires a promoted constructor parameter where the constructor only assigns a parameter to a property of the same name
 and type. A property with hooks, an attribute, or a doc comment that says more than its type is skipped.
 
 The subclass has its own fix, as Slevomat's can declare the property twice, or delete a comment. It doesn't give the
-parameter the property's default value, as the constructor always sets the property. A property is reported without a fix
-where:
+parameter the property's default value, as the constructor always sets the property. A property is reported without a
+fix where:
 
 - A comment is in, beside, or straight above its declaration or its assignment.
 - Its `@var` type says more than its native type, as in `list<int>` for an `array`, and the constructor's `@param`
@@ -1439,10 +1446,10 @@ public function __construct(int $x, int $y)
 ## Jumbo.Classes.RequireSelfReference
 
 - **From:** Jumbo, replacing `SlevomatCodingStandard.Classes.RequireSelfReference`
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** renaming the class can't miss a reference. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes
 
-Requires `self::` instead of the class's own name, inside the class. A rename then only changes one place.
+Requires `self::` instead of the class's own name, inside the class.
 
 A name in an attribute is left alone, where the Slevomat sniff changes it. An attribute class may be used on its own
 members, and `#[self]` is an attribute called `self`, which doesn't exist.
@@ -1484,13 +1491,13 @@ final class Counter
 ## Jumbo.Classes.RequireSingleLineClassHeader
 
 - **From:** Jumbo, new
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** one right layout for each header, so it reads the same everywhere. PER Coding Style 3.1 allows a list
+  of interfaces to be split.
 - **Fixable:** yes
 
-Requires a class, interface, or enum header that's split over lines to be joined, if it fits on one. PER allows a list
-of interfaces to be split, so this is an extra rule. It gives each header one right layout, as
-[`Jumbo.Functions.FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout) does for a signature. The whole joined
-line must fit, so the fix can't make a line that's too long.
+Requires a class, interface, or enum header that's split over lines to be joined, if it fits on one, as
+[`Jumbo.Functions.FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout) does for a signature. The whole joined line must fit, so the fix can't make a
+line that's too long.
 
 **Good:**
 
@@ -1523,19 +1530,19 @@ final class Header
 ## Jumbo.Classes.TraitUseLayout
 
 - **From:** Jumbo, new
-- **PER-CS:** [4.2 Using Traits](https://www.php-fig.org/per/coding-style/#42-using-traits): the `use` keyword "MUST be declared on the next line after the opening
-  brace", "each inclusion MUST have its own `use` import statement", "it MUST have a blank line after the `use` import
-  statement", and `insteadof` and `as` "MUST be used as follows taking note of indentation, spacing, and new lines"
+- **PER-CS:** [4.2 Using Traits](https://www.php-fig.org/per/coding-style/#42-using-traits): the `use` keyword "MUST be declared on the next line after the opening brace", "each
+  inclusion MUST have its own `use` import statement", "it MUST have a blank line after the `use` import statement", and
+  `insteadof` and `as` "MUST be used as follows taking note of indentation, spacing, and new lines"
 - **Extra rule:** no blank line in a conflict block, and none between two trait `use` statements (`BlankLine` and
-  `BlankLineBetweenUses`); a personal preference.
+  `BlankLineBetweenUses`), so the traits read as one list.
 - **Fixable:** yes, unless a comment is in the way. `UseAfterBrace` is only fixable for a blank line, `MultipleTraits`
   only without a conflict block, and `NotGrouped` never.
 
 Checks a class's trait `use` statements: where they go, one trait in each, the blank lines around them, and the conflict
 block, the `{ ... }` after `use`.
 
-**Where they go.** The first trait `use` goes straight after the class's `{`, and the others straight after it. A comment
-may come before one. See [A Comment Before the First `use`](JudgementCalls.md#a-comment-before-the-first-use).
+**Where they go.** The first trait `use` goes straight after the class's `{`, and the others straight after it. A
+comment may come before one. See [A Comment Before the First `use`](JudgementCalls.md#a-comment-before-the-first-use).
 
 **The conflict block.** The `{` goes on the `use` line, and each statement on a line of its own between the braces, as
 section 4.2's example shows. There's one space each side of `as` and `insteadof`, and one after a visibility or `final`,
@@ -1545,15 +1552,13 @@ as in `sayBye as private myBye;`.
 otherwise the class's `}` goes on the next line. A comment at the end of the `use` line belongs to it, so
 `use A; // Why.` followed by the `}` passes.
 
-A blank line in the conflict block, and one between two trait `use` statements, are reported too, with their own
-codes. Section 2.3 allows blank lines where nothing forbids them, and section 4.2 only shows a conflict block with none,
-and only requires a blank line after the last `use`. With no blank line between the `use` statements, there's exactly
-one after the last, as `Jumbo.WhiteSpace.EmptyLines` allows no more than one. See
-[Blank Lines Around `use`](JudgementCalls.md#blank-lines-around-use).
+A blank line in the conflict block, and one between two trait `use` statements, are reported too, with their own codes.
+Section 2.3 allows blank lines where nothing forbids them, and section 4.2 only shows a conflict block with none, and
+only requires a blank line after the last `use`. With no blank line between the `use` statements, there's exactly one
+after the last, as `Jumbo.WhiteSpace.EmptyLines` allows no more than one. See [Blank Lines Around `use`](JudgementCalls.md#blank-lines-around-use).
 
 It replaces `PSR12.Traits.UseDeclaration` and `SlevomatCodingStandard.Classes.TraitUseDeclaration`, which take a
-closure's `use` in a property hook for a trait's. The Slevomat sniff also rejects two traits after `insteadof`, and its
-fix deletes a comment between two traits.
+closure's `use` in a property hook for a trait's.
 
 **Good:**
 
@@ -1612,7 +1617,8 @@ class Talker
 ## Jumbo.Classes.TraitUseOrder
 
 - **From:** Jumbo, new. It replaces `SlevomatCodingStandard.Classes.TraitUseOrder`.
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** a reader finds the traits in the same order everywhere, and a diff shows only real changes. PER Coding
+  Style 3.1 has no rule for it.
 - **Fixable:** yes, unless a comment is among the names of one statement
 
 Requires a class's trait `use` statements in alphabetical order, and the names in each statement.
