@@ -182,8 +182,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   from `Jumbo.Commenting.PhpDocTags` (`ParamOrder`, `ParamsNotTogether`, `ReturnNotAfterParams` and
   `ThrowsNotAfterReturn`, now `Jumbo.Commenting.PhpDocTagOrder.*`), and fixes them. It adds the `@template` group first
   (`TemplateNotFirst`), keeps the `@return` and `@throws` groups together (`ReturnNotTogether`, `ThrowsNotTogether`) and
-  the block whole (`BlockNotTogether`), with no blank line inside a group (`BlankLineInGroup`) and one around the block
-  (`BlankLineAroundBlock`). A line among the tags that isn't blank, a tag or a continuation is reported (`StrayText`).
+  the block whole (`BlockNotTogether`), with no blank line inside a group (`BlankLineInGroup`) and one between it and
+  any other tag (`BlankLineAroundBlock`). A line among the tags that isn't blank, a tag or a continuation is reported
+  (`StrayText`).
 - **Each parameter's tags together (breaking).** `Jumbo.Commenting.PhpDocTagOrder` now puts `@param-out`,
   `@param-closure-this`, `@param-immediately-invoked-callable` and `@param-later-invoked-callable`, with their
   `phpstan-` and `psalm-` forms, in the `@param` group. Each parameter's tags go together, in the order of the

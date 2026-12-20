@@ -593,11 +593,13 @@ class PhpDocTagOrderSniff implements Sniff
             $previous = $entry;
         }
 
+        // Jumbo.Commenting.DocBlock reports a missing blank line before the first tag.
         $first = reset($block);
         $last = end($block);
+        $isAfterTag = array_key_first($block) !== array_key_first($entries);
         $error = 'The function\'s block of tags must have a blank line before it, and after it unless it ends the '
             . 'docblock';
-        if ($first['start'] > 1 && !self::isBlank($lines[$first['start'] - 1])) {
+        if ($isAfterTag && !self::isBlank($lines[$first['start'] - 1])) {
             if ($report($first['start'], $error, self::CODE_BLANK_LINE_AROUND_BLOCK, $isFixable)) {
                 $isFixing = true;
                 $insertBefore[] = $first['start'];

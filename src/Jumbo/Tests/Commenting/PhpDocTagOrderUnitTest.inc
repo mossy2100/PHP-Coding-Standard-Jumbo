@@ -81,7 +81,7 @@ class TagOrder
     public function six(int $a, int $b): void {}
 
     /**
-     * No blank line around the block.
+     * No blank line after the block. One before its first tag is Jumbo.Commenting.DocBlock's.
      * @param int $a The value.
      * @return int The result.
      * @since 2.0.0
@@ -215,6 +215,14 @@ class ParamTags
      * @return int The result.
      */
     public function nine(array $args): int {}
+
+    /**
+     * No blank line before the block, after another tag.
+     *
+     * @since 2.0.0
+     * @param int $a The value.
+     */
+    public function ten(int $a): void {}
 }
 
 /**

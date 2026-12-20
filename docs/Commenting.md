@@ -611,7 +611,8 @@ function matching(array $items): array {}
 - `ThrowsNotTogether`: another tag between the `@throws` tags.
 - `BlockNotTogether`: another tag inside the block, between two of its groups.
 - `BlankLineInGroup`: a blank line inside a group.
-- `BlankLineAroundBlock`: no blank line before the block, or after it when it doesn't end the docblock.
+- `BlankLineAroundBlock`: no blank line between the block and another tag before it, or after it when it doesn't end the
+  docblock. One missing between the description and the first tag is `Jumbo.Commenting.DocBlock`'s `SpacingBeforeTags`.
 - `StrayText`: a line among the tags that isn't blank, a tag, or the continuation of one. Not fixed.
 
 ---

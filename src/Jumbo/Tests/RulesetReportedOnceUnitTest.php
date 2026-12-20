@@ -105,6 +105,17 @@ class RulesetReportedOnceUnitTest extends TestCase
                 PHP,
             ['5 Jumbo.Formatting.ExpressionFormat.IncorrectStringFormat'],
         ],
+        'no blank line before the first tag' => [
+            <<<'PHP'
+                /**
+                 * Runs.
+                 * @param int $a The value.
+                 */
+                function run(int $a): void {}
+
+                PHP,
+            ['7 Jumbo.Commenting.DocBlock.SpacingBeforeTags'],
+        ],
     ];
 
     #region Reported once tests.

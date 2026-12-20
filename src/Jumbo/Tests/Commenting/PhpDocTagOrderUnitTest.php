@@ -28,8 +28,7 @@ class PhpDocTagOrderUnitTest extends AbstractSniffTestCase
             // Blank lines inside groups.
             76 => 1,
             79 => 1,
-            // No blank line before or after the block.
-            85 => 1,
+            // No blank line after the block.
             86 => 1,
             // A static analysis tag away from its @param.
             96 => 1,
@@ -49,8 +48,10 @@ class PhpDocTagOrderUnitTest extends AbstractSniffTestCase
             // Out of order, after a brace in the text, and after a block with braces in its lines.
             199 => 1,
             215 => 1,
+            // No blank line before the block, after another tag.
+            223 => 1,
             // Out of order, with a blank line and a line that looks like a tag in a fenced code block.
-            224 => 1,
+            232 => 1,
         ];
     }
 
