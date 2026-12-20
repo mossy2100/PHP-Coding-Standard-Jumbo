@@ -72,7 +72,8 @@ class FileHeaderHelper
      *
      * White space is markup, as PHP outputs it: before the first opening tag, between two blocks, or after the last
      * closing tag. The line break straight after a closing tag is part of the tag, so `?>` at the end of a file's last
-     * line isn't followed by markup. What follows `__halt_compiler();` is data, which PHP never outputs.
+     * line isn't followed by markup. What follows `__halt_compiler();` is data, which PHP never outputs. A byte order
+     * mark that starts the file isn't counted, as Generic.Files.ByteOrderMark reports it.
      *
      * @param File $phpcsFile The file being scanned.
      * @return bool True if it has.
@@ -86,7 +87,7 @@ class FileHeaderHelper
                 continue;
             }
 
-            if ($i === 0 && FileInfo::hasSheBang($phpcsFile)) {
+            if ($i === 0 && ($tokens[$i]['content'] === "\u{FEFF}" || FileInfo::hasSheBang($phpcsFile))) {
                 continue;
             }
 

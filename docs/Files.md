@@ -155,8 +155,9 @@ headers or a download.
 
 A file contains only PHP when nothing is outside its PHP tags, apart from a shebang line. White space outside the tags
 is markup, as PHP outputs it: before the first opening tag, between two blocks, or after the last `?>`. So a file with
-any is one with markup, and may keep its closing tags. The line break straight after a `?>` is part of the tag, so a
-file that ends with `?>` and a line break contains only PHP.
+any is one with markup, and may keep its closing tags. A byte order mark before the first opening tag isn't counted, as
+[`Generic.Files.ByteOrderMark`](#genericfilesbyteordermark) reports it. The line break straight after a `?>` is part of the tag, so a file that ends
+with `?>` and a line break contains only PHP.
 
 With `checkFilesWithMarkup`, a file with markup may not end with a `?>` either. A file that ends in markup has no `?>`
 at its end, so it passes.

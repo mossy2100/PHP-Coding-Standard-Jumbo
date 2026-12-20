@@ -68,6 +68,8 @@ class RequireStrictTypesUnitTest extends TestCase
         23 => [1 => 1],
         // strict_types=0, after another directive.
         24 => [3 => 1],
+        // A byte order mark before the opening tag, which isn't markup.
+        25 => [1 => 1],
     ];
 
     /**
@@ -108,6 +110,19 @@ class RequireStrictTypesUnitTest extends TestCase
         ksort($found);
         ksort($expected);
         $this->assertSame($expected, $found);
+    }
+
+    /**
+     * Test that a file with a byte order mark is asked for the PHP form of the declaration, not the one for a file with
+     * markup.
+     */
+    public function testByteOrderMarkIsNotMarkup(): void
+    {
+        $fixture = self::FIXTURES . '/RequireStrictTypes.25.inc';
+        $output = $this->runTool('phpcs', [...self::OPTIONS, '--report=emacs', $fixture])['output'];
+
+        $this->assertStringContainsString('error - Missing declare(strict_types=1)', $output);
+        $this->assertStringNotContainsString('markup', $output);
     }
 
     /**
