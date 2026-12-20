@@ -116,7 +116,7 @@ class ExpressionHelper
 
     /**
      * Tokens that show a `=>` isn't in an array, when walking back from it to the bracket it's in: an unmatched opener
-     * of another kind, or the start of a `foreach` value, `yield` or statement.
+     * of another kind, or the start of a `foreach` value or statement.
      *
      * @var list<int|string>
      */
@@ -127,7 +127,6 @@ class ExpressionHelper
         T_ATTRIBUTE,
         T_SEMICOLON,
         T_AS,
-        T_YIELD,
         T_YIELD_FROM,
         T_OPEN_TAG,
         T_OPEN_TAG_WITH_ECHO,
@@ -191,11 +190,11 @@ class ExpressionHelper
     }
 
     /**
-     * Check whether a `=>` joins a `key => value` pair that's laid out as one expression: an array element's, or a
-     * `match` arm's with one condition, or `default`.
+     * Check whether a `=>` joins a `key => value` pair that's laid out as one expression: an array element's, a
+     * `yield`'s, or a `match` arm's with one condition, or `default`.
      *
-     * A `foreach` or `yield` `=>` isn't one, and neither is the `=>` of a `match` arm with several conditions, whose
-     * place Jumbo.ControlStructures.MatchArmWrapIndent sets, so each of those ends an expression.
+     * A `foreach` `=>` isn't one, and neither is the `=>` of a `match` arm with several conditions, whose place
+     * Jumbo.ControlStructures.MatchArmWrapIndent sets, so each of those ends an expression.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the `=>`.
