@@ -38,9 +38,6 @@ use PHP_CodeSniffer\Util\Tokens;
  * - A condition on one line that fits on the `case` line isn't multi-line, though `case` or the colon is on another
  *   line, as in `case` then `0:`. It isn't wrapped: the SpacingAfterCase and SpaceBeforeColon fixes join it, as
  *   `case 0:`. The SpacingAfterCase fix removes a line break and its indent in one pass.
- * - Code on a label's line, after its colon, is reported as StatementOnLabelLine. A comment there is allowed. The
- *   original's BodyOnNextLine codes report that, and a blank line after the label too, which section 5.2 doesn't
- *   forbid. The Jumbo ruleset uses them in place of StatementOnLabelLine, as that blank line is an extra rule.
  * - Two codes are renamed. The original's WrongOpener, for a body wrapped in braces, is CaseBodyInBraces, and its
  *   message follows section 5.2's words. Its WrongOpenercase and WrongOpenerdefault, for a label that ends in `;` or
  *   `?>`, are MissingColon.
@@ -64,7 +61,6 @@ class SwitchDeclarationSniff implements Sniff
     public const string CODE_TERMINATING_COMMENT = 'TerminatingComment';
     public const string CODE_CASE_BODY_IN_BRACES = 'CaseBodyInBraces';
     public const string CODE_MISSING_COLON = 'MissingColon';
-    public const string CODE_STATEMENT_ON_LABEL_LINE = 'StatementOnLabelLine';
     public const string CODE_SPACING_AFTER_CASE = 'SpacingAfterCase';
     public const string CODE_BREAK_NOT_NEW_LINE = 'BreakNotNewLine';
     public const string CODE_BREAK_INDENT = 'BreakIndent';
@@ -184,7 +180,6 @@ class SwitchDeclarationSniff implements Sniff
 
         $this->checkColonAndBody($phpcsFile, $case, $colon, $end, $type);
         $this->checkTerminatorLayout($phpcsFile, $case, $opener, $end);
-        $this->checkStatementOnLabelLine($phpcsFile, $case, $colon);
         if ($type === 'case') {
             $this->checkMultiLineCondition($phpcsFile, $case, $colon);
         }
@@ -483,33 +478,6 @@ class SwitchDeclarationSniff implements Sniff
         }
 
         return $cases;
-    }
-
-    /**
-     * Report code on the line of a `case` or `default` label, after its colon. A comment there is allowed.
-     *
-     * The BodyOnNextLine codes report this, and a blank line after the label too, which section 5.2 doesn't forbid. So
-     * this check has its own code. The Jumbo ruleset uses those codes in its place, as that blank line is an extra
-     * rule.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $case The position of the `case` or `default` keyword.
-     * @param int $colon The position of the label's colon.
-     */
-    private function checkStatementOnLabelLine(File $phpcsFile, int $case, int $colon): void
-    {
-        $tokens = $phpcsFile->getTokens();
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $colon + 1, null, true);
-        if ($next === false || $tokens[$next]['line'] !== $tokens[$colon]['line']) {
-            return;
-        }
-
-        $error = 'The %s body must start on the line following the statement';
-        $data = [strtolower((string) $tokens[$case]['content'])];
-        if ($phpcsFile->addFixableError($error, $case, self::CODE_STATEMENT_ON_LABEL_LINE, $data)) {
-            $padding = str_repeat(' ', $tokens[$case]['column'] - 1 + $this->indent);
-            $phpcsFile->fixer->addContentBefore($next, "{$phpcsFile->eolChar}{$padding}");
-        }
     }
 
     /**

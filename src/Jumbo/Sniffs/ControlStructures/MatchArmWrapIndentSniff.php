@@ -10,22 +10,18 @@ use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Requires a `match` arm to be on one line up to its value, if it fits, and otherwise sets where its `=>` goes and how
- * its lines are indented.
+ * Sets how the lines of a `match` arm that's wrapped before its value are indented.
  *
  * PER Coding Style 3.1 doesn't say how a wrapped arm is laid out, so this is an extra rule, to keep each arm distinct.
  *
- * If the arm's conditions, `=>` and the first line of its value fit within maxLineLength, they must be on one line. A
- * comment among them is left to a person.
- *
- * Otherwise:
  * - A line starting with the `=>`, or with the value after the `=>`, is indented one level past the arm's first line.
- * - If the conditions are split over lines, one per line as Jumbo requires, each is level with the first. The `=>`
- *   then starts the next line, indented once, so adding a condition changes one line:
+ * - If the conditions are split over lines, one per line as Jumbo requires, each is level with the first:
  *
  *       $first,
  *       $second,
  *           => 'value',
+ *
+ * Jumbo.Formatting.ExpressionFormat sets where an arm's lines break.
  *
  * A line starting with an operator is left to Jumbo.Operators.OperatorPlacement, and the lines inside brackets to the
  * sniffs for those.
@@ -36,19 +32,12 @@ class MatchArmWrapIndentSniff implements Sniff
      * The error codes this sniff reports.
      */
     public const string CODE_INDENT = 'Indent';
-    public const string CODE_SHOULD_BE_SINGLE_LINE = 'ShouldBeSingleLine';
     public const string CODE_CONDITION_INDENT = 'ConditionIndent';
-    public const string CODE_ARROW_NOT_ON_OWN_LINE = 'ArrowNotOnOwnLine';
 
     /**
      * The number of spaces in one indent.
      */
     public int $indent = 4;
-
-    /**
-     * The longest a line can be, to bring a wrapped arm onto one line.
-     */
-    public int $maxLineLength = 120;
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -77,86 +66,15 @@ class MatchArmWrapIndentSniff implements Sniff
 
         foreach (MatchHelper::findArms($phpcsFile, $opener, $closer) as $arm) {
             $value = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $arm['arrow'] + 1, $closer, true);
-            if ($value === false) {
-                continue;
-            }
-
-            if (!$this->checkFitsOnOneLine($phpcsFile, $arm['start'], $value)) {
+            if ($value !== false) {
                 $this->checkLines($phpcsFile, $arm, $value);
             }
         }
     }
 
     /**
-     * Report an arm that's split before its value, but would fit on one line, and fix it by joining the lines.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $armStart The position of the arm's first token.
-     * @param int $value The position of the first token of the arm's value.
-     * @return bool True if it was reported.
-     */
-    private function checkFitsOnOneLine(File $phpcsFile, int $armStart, int $value): bool
-    {
-        $tokens = $phpcsFile->getTokens();
-        if (
-            $tokens[$armStart]['line'] === $tokens[$value]['line']
-            || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $armStart + 1, $value) !== false
-        ) {
-            return false;
-        }
-
-        // The arm's start to its value, with each line break as one space, then the rest of the value's first line.
-        $joined = $tokens[$armStart]['column'] - 1;
-        for ($i = $armStart; $i < $value; $i++) {
-            $isBreak = $tokens[$i]['code'] === T_WHITESPACE && str_contains($tokens[$i]['content'], "\n");
-            $isIndent = $tokens[$i]['code'] === T_WHITESPACE && $tokens[$i]['column'] === 1;
-            if ($isIndent) {
-                continue;
-            }
-
-            $joined += $isBreak ? 1 : $tokens[$i]['length'];
-        }
-
-        for ($i = $value; isset($tokens[$i]) && $tokens[$i]['line'] === $tokens[$value]['line']; $i++) {
-            if ($tokens[$i]['content'] !== "\n") {
-                $joined += $tokens[$i]['length'];
-            }
-        }
-
-        if ($joined > $this->maxLineLength) {
-            return false;
-        }
-
-        $fix = $phpcsFile->addFixableError(
-            'A match arm that fits within %s characters must be on one line up to its value',
-            $armStart,
-            self::CODE_SHOULD_BE_SINGLE_LINE,
-            [$this->maxLineLength],
-        );
-        if (!$fix) {
-            return true;
-        }
-
-        $phpcsFile->fixer->beginChangeset();
-        for ($i = $armStart + 1; $i < $value; $i++) {
-            if ($tokens[$i]['code'] !== T_WHITESPACE) {
-                continue;
-            }
-
-            $phpcsFile->fixer->replaceToken($i, '');
-            if ($tokens[$i - 1]['code'] !== T_WHITESPACE) {
-                $phpcsFile->fixer->addContent($i - 1, ' ');
-            }
-        }
-
-        $phpcsFile->fixer->endChangeset();
-
-        return true;
-    }
-
-    /**
      * Check a wrapped arm's lines: the `=>` and the value indented once, and, if the conditions are split over lines,
-     * each condition level with the first and the `=>` on a line of its own.
+     * each condition level with the first.
      *
      * @param File $phpcsFile The file being scanned.
      * @param array{start: int, arrow: int, end: ?int} $arm The arm, as MatchHelper::findArms() returns it.
@@ -168,46 +86,10 @@ class MatchArmWrapIndentSniff implements Sniff
             foreach (MatchHelper::findConditions($phpcsFile, $arm) as $condition) {
                 self::checkLine($phpcsFile, $condition, $arm['start'], 0);
             }
-
-            $this->checkArrowStartsLine($phpcsFile, $arm);
         }
 
         self::checkLine($phpcsFile, $arm['arrow'], $arm['start'], $this->indent);
         self::checkLine($phpcsFile, $value, $arm['start'], $this->indent);
-    }
-
-    /**
-     * Report a `=>` that shares a line with the last of an arm's split conditions, and fix it by moving it to the next
-     * line, indented once.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param array{start: int, arrow: int, end: ?int} $arm The arm, as MatchHelper::findArms() returns it.
-     */
-    private function checkArrowStartsLine(File $phpcsFile, array $arm): void
-    {
-        $arrow = $arm['arrow'];
-        $before = $phpcsFile->findPrevious(T_WHITESPACE, $arrow - 1, $arm['start'], true);
-        if ($before === false || $phpcsFile->findFirstOnLine(T_WHITESPACE, $arrow, true) === $arrow) {
-            return;
-        }
-
-        $error = 'The "=>" of a match arm whose conditions are split over lines must start the next line';
-        if (!$phpcsFile->addFixableError($error, $arrow, self::CODE_ARROW_NOT_ON_OWN_LINE)) {
-            return;
-        }
-
-        $tokens = $phpcsFile->getTokens();
-        $firstOfArm = $phpcsFile->findFirstOnLine(T_WHITESPACE, $arm['start'], true);
-        assert(is_int($firstOfArm));
-        $indent = str_repeat(' ', ($tokens[$firstOfArm]['column'] - 1) + $this->indent);
-
-        $phpcsFile->fixer->beginChangeset();
-        for ($i = $before + 1; $i < $arrow; $i++) {
-            $phpcsFile->fixer->replaceToken($i, '');
-        }
-
-        $phpcsFile->fixer->addContentBefore($arrow, "{$phpcsFile->eolChar}{$indent}");
-        $phpcsFile->fixer->endChangeset();
     }
 
     /**

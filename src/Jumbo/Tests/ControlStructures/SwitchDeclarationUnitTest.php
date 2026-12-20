@@ -29,9 +29,9 @@ class SwitchDeclarationUnitTest extends AbstractSniffTestCase
                 36 => 1,
                 39 => 1,
                 // Code on the label's line.
-                47 => 2,
+                47 => 1,
                 // Code after a comment on the label's line.
-                58 => 2,
+                58 => 1,
                 // A blank line after a comment on the label's line.
                 60 => 1,
             ];

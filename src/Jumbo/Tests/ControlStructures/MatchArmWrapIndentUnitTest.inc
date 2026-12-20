@@ -1,13 +1,11 @@
 <?php
 
-// phpcs:set Jumbo.ControlStructures.MatchArmWrapIndent maxLineLength 40
-
 // === VALID ===
 
 $a = match ($x) {
     1 => 2,
     3, 4 => 5,
-    // Too long for one line, so the conditions are split, level with the first, and the => starts the next line.
+    // The conditions are split, level with the first, and the => starts the next line, indented once.
     100000000000,
     200000000000,
     300000000000,
@@ -57,5 +55,3 @@ $b = match ($x) {
     => 14,
     default => 15,
 };
-
-// phpcs:set Jumbo.ControlStructures.MatchArmWrapIndent maxLineLength 120

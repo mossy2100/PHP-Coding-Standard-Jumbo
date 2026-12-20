@@ -529,24 +529,6 @@ class RulesetPropertiesUnitTest extends TestCase
     }
 
     /**
-     * Test that Jumbo leaves where a match arm's lines break to Jumbo.Formatting.ExpressionFormat: the
-     * ShouldBeSingleLine and ArrowNotOnOwnLine codes of Jumbo.ControlStructures.MatchArmWrapIndent, which it reports by
-     * default, are excluded.
-     */
-    public function testMatchArmLineBreaksAreExpressionFormats(): void
-    {
-        $long = str_repeat('a', 60);
-        $source
-            = "<?php\n\n\$a = match (\$b) {\n    1,\n    2 => 'two',\n    '{$long}1',\n    '{$long}2' => 'long',\n};\n";
-        $sniff = 'Jumbo.ControlStructures.MatchArmWrapIndent';
-        $default = $this->runSniff($sniff, $source, false);
-
-        $this->assertStringContainsString('MatchArmWrapIndent.ShouldBeSingleLine', $default);
-        $this->assertStringContainsString('MatchArmWrapIndent.ArrowNotOnOwnLine', $default);
-        $this->assertSame('', $this->runSniff($sniff, $source, true));
-    }
-
-    /**
      * Test that Jumbo wants a declaration's attributes in alphabetical order, from the orderAlphabetically property of
      * Jumbo.Attributes.AttributesOrder.
      */

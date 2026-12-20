@@ -542,10 +542,8 @@ keeps the PSR-2 sniff's codes, apart from `CaseBodyInBraces`, which was `WrongOp
 - A case's body isn't wrapped in braces. A block followed by more of the body, even just `break`, passes, as section 5.2
   only forbids wrapping the body. See [A Block in a `case`](JudgementCalls.md#a-block-in-a-case).
 
-Jumbo excludes four of its codes:
+Jumbo excludes three of its codes:
 
-- `StatementOnLabelLine`, which reports code on a label's line, as `BodyOnNextLineCase` and `BodyOnNextLineDefault`
-  report that, and a blank line straight after the label too. See [Blank Line After a `case` Label](JudgementCalls.md#blank-line-after-a-case-label).
 - `caseNotLower` and `defaultNotLower`, as [`Jumbo.PHP.LowerCaseKeyword`](PHP.md#jumbophplowercasekeyword) reports an upper-case `CASE` or `DEFAULT`
   already.
 - `BreakNotNewLine`, as PHP_CodeSniffer takes a `throw` or `exit` in an expression, as in `$b = foo() ?? throw $e;`, for
@@ -599,8 +597,7 @@ switch (true) {
 - `SpaceBeforeColonCase` and `SpaceBeforeColonDefault`: white space before a label's `:`, including a line break.
 - `MissingColon`: a label that ends with `;`, not `:`.
 - `BodyOnNextLineCase` and `BodyOnNextLineDefault`: code after a label's `:` on its line, or a blank line straight after
-  the label.
-- `StatementOnLabelLine`: code after a label's `:` on its line. A comment is allowed. Excluded in Jumbo.
+  the label. See [Blank Line After a `case` Label](JudgementCalls.md#blank-line-after-a-case-label).
 - `CaseBodyInBraces`: a case's body wrapped in braces.
 - `BreakIndent`: a terminating statement not at the body's indent.
 - `TerminatingComment`: a case with a body that falls through with no comment saying so.
@@ -769,8 +766,7 @@ Sets the indent of a `match` arm that's wrapped over lines.
   requires. Each is level with the first, and the `=>` starts the next line, where `Jumbo.Formatting.ExpressionFormat`
   puts it, indented once. That makes the trailing comma useful: adding a condition then changes one line.
 
-The sniff also has two codes for where an arm's lines break, which Jumbo excludes, as that's
-[`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat)'s job.
+[`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat) sets where an arm's lines break.
 
 **Good:**
 
@@ -803,15 +799,12 @@ $label = match ($code) {
 
 - `Indent`: a wrapped line of an arm not indented one level past its first line.
 - `ConditionIndent`: a split condition not level with the first.
-- `ShouldBeSingleLine`: an arm that's wrapped, but fits on one line. Excluded in Jumbo.
-- `ArrowNotOnOwnLine`: the `=>` on the last condition's line, when the conditions are split. Excluded in Jumbo.
 
 **Settings:**
 
-| Property        | Default | Description                                   |
-| --------------- | ------- | --------------------------------------------- |
-| `indent`        | `4`     | The number of spaces in one indent level      |
-| `maxLineLength` | `120`   | The longest line an arm's first line may make |
+| Property | Default | Description                              |
+| -------- | ------- | ---------------------------------------- |
+| `indent` | `4`     | The number of spaces in one indent level |
 
 ---
 

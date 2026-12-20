@@ -804,11 +804,9 @@
     <rule ref="Jumbo.ControlStructures.ForEachSpacing"/>
 
     <!-- switch rules, including a terminating statement in the last case, and parentheses around a multi-line case
-         condition (5.2). Extra rule: no blank line after a case or default label, which PER doesn't forbid (2.3). The
-         parent's BodyOnNextLineCase and BodyOnNextLineDefault report that, and a statement on the label's line, so the
-         sniff's own StatementOnLabelLine, which reports the statement alone, is excluded. -->
+         condition (5.2). Extra rule: no blank line after a case or default label, which PER doesn't forbid (2.3).
+         BodyOnNextLineCase and BodyOnNextLineDefault report that, and a statement on the label's line. -->
     <rule ref="Jumbo.ControlStructures.SwitchDeclaration">
-        <exclude name="Jumbo.ControlStructures.SwitchDeclaration.StatementOnLabelLine"/>
         <!-- Covered by Jumbo.PHP.LowerCaseKeyword, which reports the same keywords (2.5) -->
         <exclude name="Jumbo.ControlStructures.SwitchDeclaration.caseNotLower"/>
         <exclude name="Jumbo.ControlStructures.SwitchDeclaration.defaultNotLower"/>
@@ -887,11 +885,8 @@
     <rule ref="Jumbo.ControlStructures.HeaderLayout"/>
 
     <!-- A wrapped match arm's lines indented one level past its first line, and split conditions level with each other.
-         Where an arm's lines break is Jumbo.Formatting.ExpressionFormat's, so the two layout codes are excluded. -->
-    <rule ref="Jumbo.ControlStructures.MatchArmWrapIndent">
-        <exclude name="Jumbo.ControlStructures.MatchArmWrapIndent.ShouldBeSingleLine"/>
-        <exclude name="Jumbo.ControlStructures.MatchArmWrapIndent.ArrowNotOnOwnLine"/>
-    </rule>
+         Jumbo.Formatting.ExpressionFormat sets where an arm's lines break. -->
+    <rule ref="Jumbo.ControlStructures.MatchArmWrapIndent"/>
 
     <!-- A split statement or class header on one line if it fits. PER allows the split. -->
     <rule ref="Jumbo.Formatting.RequireSingleLineStatement"/>

@@ -1259,6 +1259,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Removed
 
+- The codes `ShouldBeSingleLine` and `ArrowNotOnOwnLine` of `Jumbo.ControlStructures.MatchArmWrapIndent`, with its
+  `maxLineLength` setting, and `StatementOnLabelLine` of `Jumbo.ControlStructures.SwitchDeclaration`. Jumbo excluded all
+  three, as other sniffs report the same problems.
 - **The naming settings (breaking).** `checkImportAlias`, `checkGlobalConstants`, `checkMethods`,
   `checkGlobalFunctions`, `checkFunctionAlias`, `checkTraitAlias`, and `checkCamelCase` are gone from the
   `Jumbo.NamingConventions` sniffs, and each check always runs, as it did in Jumbo. Exclude a check's code instead, such
