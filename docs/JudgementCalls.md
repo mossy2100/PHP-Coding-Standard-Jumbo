@@ -350,7 +350,7 @@ extra rule, and each sniff's entry says which of its checks are which.
 | ---------------------------- | ----------------------------------------------------------- |
 | MUST, MUST NOT, REQUIRED     | An error, unless the rule defines a soft limit              |
 | SHOULD, SHOULD NOT           | A severity 5 warning, or severity 4 where noted on the page |
-| RECOMMENDED, NOT RECOMMENDED | A severity 5 warning                                        |
+| RECOMMENDED, NOT RECOMMENDED | The same as SHOULD                                          |
 | MAY, OPTIONAL                | Never reported; only the MUST in a conditional MAY is       |
 
 **Why:** Errors and warnings map naturally to MUST and SHOULD. RFC 2119 defines RECOMMENDED as SHOULD.
@@ -3321,8 +3321,8 @@ doesn't, as the attributes start "on the next line after the `new` keyword".
 > Constants in Enumerations MAY use either PascalCase or UPPER_CASE capitalization. PascalCase is RECOMMENDED, so that
 > it is consistent with case declarations.
 
-**Decision:** PascalCase passes, UPPER_CASE gets a severity 5 warning, and anything else, such as `camelCase` or
-`Foo_Bar`, is an error.
+**Decision:** PascalCase passes, UPPER_CASE gets a severity 4 warning, which is hidden by default, and anything else,
+such as `camelCase` or `Foo_Bar`, is an error.
 
 ```php
 enum Suit
@@ -3330,13 +3330,14 @@ enum Suit
     case Hearts;
 
     public const Wild = self::Hearts;  // Right.
-    public const WILD = self::Hearts;  // A warning.
+    public const WILD = self::Hearts;  // A hidden warning.
     public const wild = self::Hearts;  // An error.
 }
 ```
 
 **Why:** Section 9 is more specific than PSR-1. RECOMMENDED is a SHOULD (see [Keywords](#keywords)), so not following it is a
-warning.
+warning. It's hidden because Jumbo prefers UPPER_CASE for every constant, and section 9 allows it. Run
+`phpcs --warning-severity=4` to see it.
 
 ---
 
