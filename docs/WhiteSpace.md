@@ -565,8 +565,8 @@ final class Batch
 - **Fixable:** yes
 
 Disallows a run of spaces in code, other than an indent, as a safety net for the sniffs that check each construct's
-spacing. Comments after code may be lined up in a column, with `ignoreSpacesBeforeComment` on.
-[`Jumbo.Commenting.LineComment`](Commenting.md#jumbocommentinglinecomment) still requires at least one.
+spacing. Comments after code may be lined up in a column, and so may the text in a docblock.
+[`Jumbo.Commenting.LineComment`](Commenting.md#jumbocommentinglinecomment) still requires at least one before a comment.
 
 **Good:**
 
@@ -588,14 +588,16 @@ foo($a,  $b);
 
 **Settings:**
 
-| Property                       | Default                   | Description                                                  |
-| ------------------------------ | ------------------------- | ------------------------------------------------------------ |
-| `ignoreSpacesBeforeComment`    | `false` (`true` in Jumbo) | Allow spaces between code and a comment after it on the line |
-| `ignoreSpacesInComment`        | `false` (`true` in Jumbo) | Allow spaces in a comment                                    |
-| `ignoreSpacesInAnnotation`     | `false` (`true` in Jumbo) | Allow spaces in a docblock's tags                            |
-| `ignoreSpacesBeforeAssignment` | `false`                   | Allow spaces before `=`, to line assignments up              |
-| `ignoreSpacesInParameters`     | `false`                   | Allow spaces in a function's parameters                      |
-| `ignoreSpacesInMatch`          | `false`                   | Allow spaces in a `match` arm                                |
+| Property                       | Default | Description                                                                          |
+| ------------------------------ | ------- | ------------------------------------------------------------------------------------ |
+| `ignoreSpacesBeforeComment`    | `true`  | Allow spaces between code and a comment after it on the line                         |
+| `ignoreSpacesInComment`        | `true`  | Allow spaces in a docblock                                                           |
+| `ignoreSpacesInAnnotation`     | `false` | Allow spaces in a docblock's tags. No effect with `ignoreSpacesInComment` on.        |
+| `ignoreSpacesBeforeAssignment` | `false` | Allow spaces before `=`, to line assignments up                                      |
+| `ignoreSpacesInParameters`     | `false` | Allow spaces in a function's parameters                                              |
+| `ignoreSpacesInMatch`          | `false` | Allow spaces in a `match` arm                                                        |
+
+The spaces inside a `//` or `/* */` comment are never checked.
 
 ---
 

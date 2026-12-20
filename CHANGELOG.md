@@ -968,6 +968,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **`Jumbo.WhiteSpace.DuplicateSpaces` allows lined-up comments by default.** `ignoreSpacesBeforeComment` and
+  `ignoreSpacesInComment` are now `true` without the ruleset setting them, so Jumbo reports the same as before.
 - **The message for a class or enum case name such as `A` or `HTTP` says what's wrong.** It now ends "which needs a
   lower-case letter".
 - **`Jumbo.NamingConventions.ValidClassName` allows an import's alias in all capitals,** as in Doctrine's `use

@@ -326,13 +326,7 @@
     <!-- No run of spaces in code, as a safety net for the sniffs that check each construct's spacing. Aligned text in a
          comment or docblock is allowed, and so are the spaces that line up comments after code. Replaces
          SlevomatCodingStandard.Whitespaces.DuplicateSpaces, which has no setting for the last. -->
-    <rule ref="Jumbo.WhiteSpace.DuplicateSpaces">
-        <properties>
-            <property name="ignoreSpacesInComment" value="true"/>
-            <property name="ignoreSpacesInAnnotation" value="true"/>
-            <property name="ignoreSpacesBeforeComment" value="true"/>
-        </properties>
-    </rule>
+    <rule ref="Jumbo.WhiteSpace.DuplicateSpaces"/>
 
     <!-- No space inside grouping parentheses, as in ($a + $b) * 2. A line break is left to
          Jumbo.Formatting.ExpressionFormat and Jumbo.Operators.OperatorPlacement. -->

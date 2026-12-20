@@ -19,13 +19,13 @@ class DuplicateSpacesUnitTest extends AbstractSniffTestCase
     protected function getErrorList(): array
     {
         return [
-            // The default: the spaces before a comment after code, and a run in code.
-            4 => 1,
+            // With ignoreSpacesBeforeComment off: the spaces before a comment after code, and a run in code.
             5 => 1,
             6 => 1,
-            // With ignoreSpacesBeforeComment on: a run in code, before a comment and in a call.
-            16 => 1,
+            7 => 1,
+            // The default: a run in code, before a comment and in a call.
             17 => 1,
+            18 => 1,
         ];
     }
 
