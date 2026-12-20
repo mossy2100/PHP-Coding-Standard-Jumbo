@@ -22,8 +22,8 @@ class RegionUnitTest extends AbstractSniffTestCase
         return match ($testFile) {
             // Markers in the wrong form.
             'RegionUnitTest.1.inc' => [37 => 1, 39 => 1, 41 => 1, 43 => 1, 45 => 1, 47 => 1, 49 => 1, 51 => 1],
-            // Unmatched markers, and markers in a function, a closure, an anonymous class, a hook, an array (with no
-            // blank line next to the bracket) and split across blocks.
+            // Unmatched markers, and markers in a function, a closure, an anonymous class, a hook and an array, and
+            // split across blocks. Then one before a trait use statement, and two in a call.
             'RegionUnitTest.2.inc' => [
                 3 => 1,
                 7 => 1,
@@ -34,10 +34,13 @@ class RegionUnitTest extends AbstractSniffTestCase
                 23 => 1,
                 30 => 1,
                 34 => 1,
-                39 => 2,
-                43 => 2,
+                39 => 1,
+                43 => 1,
                 51 => 1,
-                54 => 1,
+                56 => 1,
+                72 => 1,
+                74 => 1,
+                77 => 1,
             ],
             // Blank lines before and after markers.
             'RegionUnitTest.3.inc' => [2 => 2, 6 => 2, 12 => 1, 16 => 1, 22 => 1],

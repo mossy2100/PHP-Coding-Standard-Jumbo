@@ -38,7 +38,7 @@ class TodoUnitTest extends AbstractSniffTestCase
             ],
             // Docblocks: at the end of the description, in the summary, before more description, in the middle of a
             // paragraph (not fixed), and in a tag's description.
-            'TodoUnitTest.2.inc' => [28 => 1, 33 => 2, 42 => 1, 54 => 2, 65 => 1],
+            'TodoUnitTest.2.inc' => [41 => 1, 46 => 2, 55 => 1, 67 => 2, 78 => 1],
             default => [],
         };
     }

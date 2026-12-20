@@ -6,6 +6,7 @@ namespace Jumbo\Sniffs\Commenting;
 
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
+use PHP_CodeSniffer\Util\Tokens;
 
 /**
  * Checks `#region` and `#endregion` comments, which mark code that editors can fold.
@@ -14,16 +15,19 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * off. A marker is a comment on a line of its own:
  *
  * - After `#`, with or without spaces, `region` or `endregion` in any case, then a space or the end of the line.
- * - After `//`, the same words in lower case only, so `// Region lookups` and `// regional prices` are ordinary
- *   comments.
+ * - After `//`, the same words in lower case only, and only where it has a match, so `// Region lookups`,
+ *   `// regional prices` and `// region names are in the settings.` are ordinary comments.
  *
  * Its form is `#region`, then a space and a description or the end of the line, or `#endregion`. Every `#region` has an
  * `#endregion` after it, and each `#endregion` closes the last `#region` still open. Both are directly in the file, a
  * namespace, or the body of a named class, interface, trait or enum, and in the same one. Exactly one blank line comes
  * before and after each, except next to an opening brace before it or a closing brace after it, and after one that ends
- * the file, where none does.
+ * the file, where none does. A marker can't come before a trait use statement, as PER wants the first on the line after
+ * the opening brace. The blank lines around a marker in the wrong place aren't checked.
  *
  * Its indent is checked by Jumbo.WhiteSpace.ConsistentIndent, with `checkComments` on in Jumbo.
+ *
+ * @phpstan-type Marker array{int, bool, bool}
  */
 class RegionSniff implements Sniff
 {
@@ -60,44 +64,122 @@ class RegionSniff implements Sniff
      */
     public function process(File $phpcsFile, int $stackPtr): int
     {
-        /** @var list<array{int, false|int|null}> $open */
-        $open = [];
-        $comment = $phpcsFile->findNext(T_COMMENT, $stackPtr);
+        [$pairs, $unmatched] = self::pairMarkers(self::findMarkers($phpcsFile, $stackPtr));
+        foreach ($pairs as [$region, $endregion]) {
+            $block = self::checkPlacement($phpcsFile, $region);
+            $endBlock = self::checkPlacement($phpcsFile, $endregion);
+            if ($block !== false && $endBlock !== false && $block !== $endBlock) {
+                $error = 'An #endregion must be in the same block as its #region';
+                $phpcsFile->addError($error, $endregion, self::CODE_PLACEMENT);
+            }
+        }
+
+        foreach ($unmatched as [$marker, $isEnd]) {
+            self::checkPlacement($phpcsFile, $marker);
+            $error = $isEnd
+                ? 'An #endregion must close a #region before it'
+                : 'A #region must have an #endregion after it';
+            $phpcsFile->addError($error, $marker, self::CODE_UNMATCHED);
+        }
+
+        return $phpcsFile->numTokens;
+    }
+
+    /**
+     * Find the comments that may be markers.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position to start at.
+     * @return list<Marker> The markers: the position of each, whether it's an `#endregion`, and whether it starts with
+     *     `//`.
+     */
+    private static function findMarkers(File $phpcsFile, int $start): array
+    {
+        $tokens = $phpcsFile->getTokens();
+        $markers = [];
+        $comment = $phpcsFile->findNext(T_COMMENT, $start);
         while ($comment !== false) {
             $marker = self::readMarker($phpcsFile, $comment);
             if ($marker !== null) {
-                [$isEnd, $canonical] = $marker;
-                self::checkMarker($phpcsFile, $comment, $canonical);
-                $block = self::findBlock($phpcsFile, $comment);
-                if ($block === false) {
-                    $error = 'A %s must be directly in the file, a namespace, or a class, interface, trait or enum';
-                    $phpcsFile->addError($error, $comment, self::CODE_PLACEMENT, [$isEnd ? '#endregion' : '#region']);
-                }
-
-                if (!$isEnd) {
-                    $open[] = [$comment, $block];
-                } elseif ($open === []) {
-                    $error = 'An #endregion must close a #region before it';
-                    $phpcsFile->addError($error, $comment, self::CODE_UNMATCHED);
-                } else {
-                    [, $regionBlock] = array_pop($open);
-                    if ($block !== false && $regionBlock !== false && $regionBlock !== $block) {
-                        $error = 'An #endregion must be in the same block as its #region';
-                        $phpcsFile->addError($error, $comment, self::CODE_PLACEMENT);
-                    }
-                }
-
-                self::checkBlankLines($phpcsFile, $comment);
+                $markers[] = [$comment, $marker[0], str_starts_with($tokens[$comment]['content'], '//')];
             }
 
             $comment = $phpcsFile->findNext(T_COMMENT, $comment + 1);
         }
 
-        foreach ($open as [$region]) {
-            $phpcsFile->addError('A #region must have an #endregion after it', $region, self::CODE_UNMATCHED);
+        return $markers;
+    }
+
+    /**
+     * Match each `#region` to its `#endregion`. A `//` comment with no match is an ordinary comment, such as
+     * `// region names are in the settings.`, so it's left out.
+     *
+     * @param list<Marker> $markers The markers.
+     * @return array{list<array{int, int}>, list<Marker>} The positions of each pair, and the `#` markers with no match.
+     */
+    private static function pairMarkers(array $markers): array
+    {
+        $open = [];
+        $pairs = [];
+        $unmatched = [];
+        foreach ($markers as $marker) {
+            if (!$marker[1]) {
+                $open[] = $marker;
+            } elseif ($open !== []) {
+                $pairs[] = [array_pop($open), $marker];
+            } elseif (!$marker[2]) {
+                $unmatched[] = $marker;
+            }
         }
 
-        return $phpcsFile->numTokens;
+        // An ordinary comment in a region took the region's #endregion.
+        foreach (array_reverse($open) as $region) {
+            $isTaken = static fn(array $pair): bool => $pair[0][2] && $pair[0][0] > $region[0];
+            $index = $region[2] ? null : array_find_key($pairs, $isTaken);
+            if ($index !== null) {
+                $pairs[$index] = [$region, $pairs[$index][1]];
+            } elseif (!$region[2]) {
+                $unmatched[] = $region;
+            }
+        }
+
+        return [array_map(static fn(array $pair): array => [$pair[0][0], $pair[1][0]], $pairs), $unmatched];
+    }
+
+    /**
+     * Check a marker's form, its place, and the blank lines around it, which are only checked where it's allowed, as
+     * other sniffs remove the blank lines in an array or a call.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $comment The position of the marker.
+     * @return false|int|null The block it's directly in, as for findBlock().
+     */
+    private static function checkPlacement(File $phpcsFile, int $comment): false|int|null
+    {
+        self::checkMarker($phpcsFile, $comment);
+        $block = self::findBlock($phpcsFile, $comment);
+        if ($block === false) {
+            $error = 'A region marker must be directly in the file, a namespace, or a class, interface, trait or enum';
+            $phpcsFile->addError($error, $comment, self::CODE_PLACEMENT);
+
+            return false;
+        }
+
+        // PER wants a class's first trait use statement on the line after its opening brace.
+        $tokens = $phpcsFile->getTokens();
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $comment + 1, null, true);
+        $isInNamespace = $block === null || $tokens[$tokens[$block]['scope_condition']]['code'] === T_NAMESPACE;
+        if ($next !== false && $tokens[$next]['code'] === T_USE && !$isInNamespace) {
+            $error = 'A region marker can\'t come before a trait use statement, which starts on the line after the '
+                . 'opening brace';
+            $phpcsFile->addError($error, $comment, self::CODE_PLACEMENT);
+
+            return $block;
+        }
+
+        self::checkBlankLines($phpcsFile, $comment);
+
+        return $block;
     }
 
     /**
@@ -136,10 +218,11 @@ class RegionSniff implements Sniff
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $comment The position of the marker.
-     * @param string $canonical Its canonical form.
      */
-    private static function checkMarker(File $phpcsFile, int $comment, string $canonical): void
+    private static function checkMarker(File $phpcsFile, int $comment): void
     {
+        $canonical = self::readMarker($phpcsFile, $comment)[1] ?? '';
+
         // The original content, as the tab width setting replaces a tab in the comment's text with spaces.
         $token = $phpcsFile->getTokens()[$comment];
         if (($token['orig_content'] ?? $token['content']) === $canonical) {

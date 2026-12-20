@@ -217,3 +217,16 @@ class ParamTags
      */
     public function nine(array $args): int {}
 }
+
+/**
+ * A fenced code block with a blank line in it, then tags out of order.
+ *
+ * @param list<int> $items The items, as in:
+ * ```php
+ * $items = [1, 2];
+ *
+ * @countItems($items);
+ * ```
+ * @return int The count.
+ */
+function countItems(array $items): int {}

@@ -167,11 +167,14 @@ class PhpDocTagOrderSniff implements Sniff
         $isInFence = false;
         for ($i = 1; $i < $last; $i++) {
             $rest = preg_replace('/^[ \t]*\*?[ \t]?/', '', $lines[$i]) ?? '';
+            $wasInFence = $isInFence;
             if (str_starts_with(ltrim($rest), '```')) {
                 $isInFence = !$isInFence;
             }
 
+            // A blank line in a fenced code block is part of it.
             $kind = match (true) {
+                $wasInFence => 'text',
                 trim($rest) === '' => 'blank',
                 !$isInFence && preg_match('/^[ \t]*@([A-Za-z][\w-]*)/', $rest, $matches) === 1 => 'tag',
                 default => 'text',

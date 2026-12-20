@@ -1339,6 +1339,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **Code examples in a docblock:** `Jumbo.Commenting.Todo` doesn't read one indented by four or more spaces, and
+  `Jumbo.Commenting.PhpDocTagOrder` no longer reports the text after a blank line in a fenced one, under a tag, as
+  `StrayText`.
 - **`Jumbo.Commenting.RequireDocBlock`** adds an override's docblock before any comments and phpcs annotations above it,
   as a `phpcs:ignore` applies to the line after it, and before an attribute with a comment after it. A private member
   with the name of its parent's needs a summary, not `@inheritDoc`.

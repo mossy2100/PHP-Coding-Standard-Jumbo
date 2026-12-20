@@ -49,6 +49,8 @@ class PhpDocTagOrderUnitTest extends AbstractSniffTestCase
             // Out of order, after a brace in the text, and after a block with braces in its lines.
             199 => 1,
             215 => 1,
+            // Out of order, with a blank line and a line that looks like a tag in a fenced code block.
+            224 => 1,
         ];
     }
 

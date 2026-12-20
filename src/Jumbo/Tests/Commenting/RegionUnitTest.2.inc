@@ -51,4 +51,27 @@ class Split
     #endregion
 }
 
+class Basket
+{
+    #region Traits
+
+    use HasItems;
+
+    #endregion
+
+    #region A region with an ordinary comment in it
+
+    // region names are in the settings, and must be unique.
+    public int $a = 0;
+
+    #endregion
+}
+
+// region names are in the settings, and must be unique.
+$names = loadNames(
+    #region In a call
+    $a,
+    #endregion
+);
+
 #region Never closed

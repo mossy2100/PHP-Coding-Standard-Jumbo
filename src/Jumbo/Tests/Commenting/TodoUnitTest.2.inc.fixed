@@ -20,6 +20,19 @@ function valid(string $label): void {}
  */
 function inFence(): void {}
 
+/**
+ * Nor is one in an indented code block.
+ *
+ * Each task is printed in this form:
+ *
+ *     TODO: Buy the milk.
+ *
+ *     TODO: Sell the eggs.
+ *
+ * The closed tasks are left out.
+ */
+function inIndentedCode(): void {}
+
 // === INVALID ===
 
 /**

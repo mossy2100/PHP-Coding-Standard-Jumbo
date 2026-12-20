@@ -722,8 +722,8 @@ every tag.
   docblock has one, its tags aren't moved, as where the tag belongs depends on the name it should have.
 - **Other tags** may go before or after the block, in any order. A fix moves the block's tags to where its first tag
   is, with any other tag inside it moved after it, each with the lines that continue it.
-- **Stray text** is checked in every docblock. Lines in a `{ ... }` block, such as WordPress's hash notation, are
-  continuations. While a docblock has a stray line, its tags aren't moved.
+- **Stray text** is checked in every docblock. Lines in a `{ ... }` block, such as WordPress's hash notation, and in a
+  fenced code block are continuations. While a docblock has a stray line, its tags aren't moved.
 - **A function** includes a closure and an arrow function with the docblock straight before it.
 
 **Good:**
@@ -999,17 +999,18 @@ that doesn't use regions can turn it off. No inherited sniff checks regions: the
 report every `#region` as a `#` comment.
 
 A marker is a comment on a line of its own. After `#`, with or without spaces, it's `region` or `endregion` in any case,
-then a space or the end of the line. After `//`, it's the same words in lower case only, so `// Region lookups` and
-`// regional prices` are ordinary comments.
+then a space or the end of the line. After `//`, it's the same words in lower case only, and only where it has a match,
+so `// Region lookups`, `// regional prices`, and `// region names are in the settings.` are ordinary comments.
 
 - **The form:** `// region Static methods`, `#Region Static methods`, and `# region Static methods` become
   `#region Static methods`, and `//endregion` becomes `#endregion`. The description is kept.
 - **Pairs:** regions may nest, and each `#endregion` closes the last `#region` still open. An unmatched marker isn't
   fixed.
 - **Placement:** a marker inside a function, method, closure, property hook, anonymous class, or array, at any depth, or
-  an `#endregion` in a different block from its `#region`, is reported. Not fixed.
+  an `#endregion` in a different block from its `#region`, is reported. So is one before a trait's `use`, as PER says
+  that the first "MUST be declared on the next line after the opening brace". Not fixed.
 - **Blank lines:** none comes between a marker and an opening brace straight before it or a closing brace straight after
-  it, and none after a marker that ends the file.
+  it, and none after a marker that ends the file. They aren't checked around a marker in the wrong place.
 - **The indent** of a marker is checked by
   [`Jumbo.WhiteSpace.ConsistentIndent`](WhiteSpace.md#jumbowhitespaceconsistentindent), with
   `checkComments` on in Jumbo.
@@ -1049,8 +1050,8 @@ final class Basket
 
 - `Marker`: a marker not written `#region`, a space, and a description, or `#endregion`.
 - `Unmatched`: a `#region` with no `#endregion` after it, or an `#endregion` with no `#region` before it.
-- `Placement`: a marker not directly in the file, a namespace, or a named class, interface, trait, or enum, or a split
-  pair.
+- `Placement`: a marker not directly in the file, a namespace, or a named class, interface, trait, or enum, one before a
+  trait's `use`, or a split pair.
 - `BlankLines`: not exactly one blank line before and after a marker.
 
 ---
@@ -1141,7 +1142,8 @@ warning for each note, with no fix.
   of the tags. That's the smallest move. It's only moved when the line after it is blank, a tag, or the end of the
   docblock, so where the note ends is clear. Otherwise it's reported, and the form isn't fixed either.
 - **The note** may be as short as an issue number. A missing one isn't fixed.
-- A line in a fenced code block in a docblock isn't read.
+- A line in a fenced code block in a docblock isn't read, nor is one in an indented code block, as in Markdown: after a
+  blank line, with four or more spaces after the star.
 
 **Good:**
 

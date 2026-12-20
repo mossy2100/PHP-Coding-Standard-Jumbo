@@ -20,7 +20,8 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  *
  * In a docblock, a marker in the summary or description is moved, with its note, to the start of the tags, as a tag
  * line there would end the description. It's only moved when the line after it is blank, a tag, or the end of the
- * docblock, so where the note ends is clear. A line in a fenced code block isn't read.
+ * docblock, so where the note ends is clear. A line in a fenced code block isn't read, nor is one in an indented code
+ * block, as in Markdown: after a blank line, with four or more spaces after the star.
  */
 class TodoSniff implements Sniff
 {
@@ -131,13 +132,23 @@ class TodoSniff implements Sniff
         $markers = [];
         $firstTag = null;
         $isInFence = false;
+        $isInIndentedCode = false;
         $last = count($lines) - 1;
         for ($i = 1; $i < $last; $i++) {
-            if (preg_match('/^[ \t]*\*?[ \t]*(.*)$/', $lines[$i], $matches) !== 1) {
+            if (preg_match('/^[ \t]*\*?([ \t]*)(.*)$/', $lines[$i], $matches) !== 1) {
                 continue;
             }
 
-            $rest = $matches[1];
+            [, $indent, $rest] = $matches;
+            if (!self::isBlank($lines[$i])) {
+                $isIndented = strlen(str_replace("\t", '    ', $indent)) >= 4;
+                $isInIndentedCode = $isIndented && ($isInIndentedCode || self::isBlank($lines[$i - 1]));
+            }
+
+            if ($isInIndentedCode && !$isInFence) {
+                continue;
+            }
+
             if (str_starts_with($rest, '```')) {
                 $isInFence = !$isInFence;
 
