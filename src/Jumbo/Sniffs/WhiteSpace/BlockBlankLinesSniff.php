@@ -18,10 +18,11 @@ use PHP_CodeSniffer\Util\Tokens;
  * PER Coding Style 3.1 only rules these blank lines out for a class (4.1) and a control structure (5), and the end of a
  * function's body (4.4, 7). It has no rule for a block declare or a property hook, and section 8 gives an anonymous
  * class the closure rules, which have none for these lines, and section 2.3 allows a blank line wherever nothing
- * forbids one. So this is an extra rule, so that every block in braces starts and ends the same way. A
- * blank line between two statements, or between two hooks, isn't reported. A comment that ends the opening brace's line
- * is part of that line, so a blank line after it is reported. PSR12.Classes.AnonClassDeclaration already reports a
- * blank line before an anonymous class's closing brace, as CloseBraceAfterBody.
+ * forbids one. So this is an extra rule, so that every block in braces starts and ends the same way. A blank line
+ * between two statements isn't reported, and Jumbo.Classes.PropertyHooks checks those between two hooks. A comment that
+ * ends the opening brace's line is part of that line, so a blank line after it is reported.
+ * PSR12.Classes.AnonClassDeclaration already reports a blank line before an anonymous class's closing brace, as
+ * CloseBraceAfterBody.
  *
  * Squiz.WhiteSpace.ControlStructureSpacing checks a control structure, but skips a body that starts with a function, a
  * class, an interface, a trait, an enum, or a docblock, or ends with one of the first five. Section 5 says "The body

@@ -834,8 +834,8 @@ class's closing brace is `PSR12.Classes.AnonClassDeclaration`'s.
 
 It does the same in a control structure whose body starts with a function, a class, an interface, a trait, an enum, or a
 docblock, or ends with one of the first five, as in `if (!function_exists('greet')) { ... }`.
-[`Squiz.WhiteSpace.ControlStructureSpacing`](#squizwhitespacecontrolstructurespacing) skips those, and checks the rest. A blank line between two statements, or between two
-hooks, isn't reported.
+[`Squiz.WhiteSpace.ControlStructureSpacing`](#squizwhitespacecontrolstructurespacing) skips those, and checks the rest. A blank line between two statements isn't
+reported. The blank lines between two hooks are checked by [`Jumbo.Classes.PropertyHooks`](Classes.md#jumboclassespropertyhooks).
 
 A comment that ends the opening brace's line, as in `get { // Why.`, is part of that line, so a blank line after it is
 reported. One after a comment on a line of its own isn't.

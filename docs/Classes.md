@@ -989,8 +989,10 @@ protected final private(set) string$name;
 - **Fixable:** yes, except `TooComplex`, or with a comment in the way
 
 Checks a property's hooks: the layout of the hook list, its braces and a short hook's `=>`, `get` before `set`, and
-which hooks a promoted constructor parameter may have. No inherited sniff knows about property hooks. Indentation is
-checked by [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent).
+which hooks a promoted constructor parameter may have. No inherited sniff knows about property hooks.
+
+Indentation is checked by [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent), and a blank line just inside the braces of a hook list
+or a hook's body by [`Jumbo.WhiteSpace.BlockBlankLines`](WhiteSpace.md#jumbowhitespaceblockblanklines), as for every other block.
 
 ### The Hook List
 
