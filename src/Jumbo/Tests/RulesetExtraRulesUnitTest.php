@@ -170,7 +170,7 @@ class RulesetExtraRulesUnitTest extends TestCase
 
             TEXT;
         $file = $this->copyToTempFile(null, $source);
-        $ignored = '--exclude=PSR1.Files.SideEffects';
+        $ignored = '--exclude=Jumbo.Files.SideEffects';
 
         try {
             $this->runTool('phpcbf', ['--standard=Jumbo', $ignored, $file]);
@@ -241,7 +241,7 @@ class RulesetExtraRulesUnitTest extends TestCase
         $file = $this->copyToTempFile(null, $source);
         $declareFile = $this->copyToTempFile(null, $declare);
         // The closure stays a closure, so its body's blank lines can be checked.
-        $ignored = '--exclude=PSR1.Files.SideEffects,Jumbo.Functions.RequireArrowFunction';
+        $ignored = '--exclude=Jumbo.Files.SideEffects,Jumbo.Functions.RequireArrowFunction';
 
         try {
             $jumbo = $this->runTool('phpcs', ['-s', '--standard=Jumbo', $ignored, '--report=emacs', $file]);
@@ -271,7 +271,7 @@ class RulesetExtraRulesUnitTest extends TestCase
         $argument = "    'an argument long enough that the call cannot be joined onto a single line by Jumbo',\n";
         $call = "send(\n    \$text,\n%s{$argument}{$argument});\n";
         $file = $this->copyToTempFile(null, "{$header}{$kept}\n\n" . sprintf($call, "\n\n\n"));
-        $ignored = '--exclude=PSR1.Files.SideEffects';
+        $ignored = '--exclude=Jumbo.Files.SideEffects';
 
         try {
             $jumbo = $this->runTool('phpcs', ['-s', '--standard=Jumbo', $ignored, '--report=emacs', $file]);

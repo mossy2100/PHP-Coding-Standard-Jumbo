@@ -1360,6 +1360,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- `Jumbo.Files.SideEffects` replaces `PSR1.Files.SideEffects`, and also warns about a file with a `const` and a side
+  effect.
 - **`Jumbo.Formatting.ExpressionFormat` reads every arrow function.** One whose body ends in a bracket, such as
   `fn($row) => $row['id']`, wasn't read as an arrow function, so a call that hugs one over two lines wasn't reported.
 - **`Jumbo.Files.LineEndings` fixes a CR in a string in a file whose first line ends in a CR.** It was reported as one

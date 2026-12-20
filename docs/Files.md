@@ -10,55 +10,6 @@ Back to [Jumbo](Index.md).
 
 ---
 
-## PSR1.Files.SideEffects
-
-- **From:** PHP_CodeSniffer, PSR-1 standard
-- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "A file SHOULD declare new symbols ... or it SHOULD
-  execute logic with side effects, but SHOULD NOT do both"
-- **Fixable:** no
-
-A warning for a file that both declares something, such as a class, function, or constant, and does something when it's
-loaded, such as output, `ini_set()`, or a `require`. A file that's only included for its declarations then can't change
-anything by being loaded.
-
-**Good:**
-
-```php
-<?php
-
-declare(strict_types=1);
-
-namespace App;
-
-function greet(): string
-{
-    return 'Hello';
-}
-```
-
-**Bad:**
-
-```php
-<?php
-
-declare(strict_types=1);
-
-namespace App;
-
-ini_set('display_errors', '1');
-
-function greet(): string
-{
-    return 'Hello';
-}
-```
-
-**Codes:**
-
-- `FoundWithSymbols`: a warning for a file with both declarations and side effects.
-
----
-
 ## PSR12.Files.OpenTag
 
 - **From:** PHP_CodeSniffer, PSR-12 standard
@@ -621,3 +572,53 @@ The Generic sniff's `absoluteLineLimit` is set from `maxLineLength`, so setting 
 > ```
 >
 > To turn off the 80-character check, exclude `Jumbo.Files.LineLength.TooLong`.
+
+---
+
+## Jumbo.Files.SideEffects
+
+- **From:** Jumbo, a subclass of `PSR1.Files.SideEffects`, from PHP_CodeSniffer, which doesn't count a `const` as a
+  declaration
+- **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "A file SHOULD declare new symbols ... or it SHOULD
+  execute logic with side effects, but SHOULD NOT do both"
+- **Fixable:** no
+
+A warning for a file that both declares something, such as a class, function, or constant, and does something when it's
+loaded, such as output, `ini_set()`, or a `require`. A file that's only included for its declarations then can't change
+anything by being loaded.
+
+**Good:**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace App;
+
+function greet(): string
+{
+    return 'Hello';
+}
+```
+
+**Bad:**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace App;
+
+ini_set('display_errors', '1');
+
+function greet(): string
+{
+    return 'Hello';
+}
+```
+
+**Codes:**
+
+- `FoundWithSymbols`: a warning for a file with both declarations and side effects.

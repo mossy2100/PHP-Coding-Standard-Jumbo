@@ -256,7 +256,7 @@ class InheritedRulesUnitTest extends TestCase
             => ["<?php\n\nclass Demo\n{\n}\n", 'PSR1.Classes.ClassDeclaration.MissingNamespace', 'error'],
         'a function and a statement with a side effect in one file' => [
             "<?php\n\nnamespace A;\n\nfunction a(): void\n{\n}\n\necho 1;\n",
-            'PSR1.Files.SideEffects.FoundWithSymbols',
+            'Jumbo.Files.SideEffects.FoundWithSymbols',
             'warning',
         ],
         'a trait use after a property' => [

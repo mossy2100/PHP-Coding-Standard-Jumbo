@@ -19,7 +19,7 @@ class RulesetReportedOnceUnitTest extends TestCase
      * Sniffs that have nothing to do with these tests, whose reports a short snippet can't avoid.
      */
     private const string EXCLUDE_UNRELATED
-        = '--exclude=Jumbo.Commenting.RequireDocBlock,PSR1.Files.SideEffects,Squiz.Classes.ClassFileName';
+        = '--exclude=Jumbo.Commenting.RequireDocBlock,Jumbo.Files.SideEffects,Squiz.Classes.ClassFileName';
 
     /**
      * The phpcs arguments for every check.
@@ -743,7 +743,7 @@ class RulesetReportedOnceUnitTest extends TestCase
                 $files[] = $this->copyToTempFile(null, "<?php\n\ndeclare(strict_types=1);\n\n{$source}");
             }
 
-            $exclude = '--exclude=PSR1.Files.SideEffects,PSR1.Classes.ClassDeclaration,Squiz.Classes.ClassFileName';
+            $exclude = '--exclude=Jumbo.Files.SideEffects,PSR1.Classes.ClassDeclaration,Squiz.Classes.ClassFileName';
             $args = ['-s', '--standard=Jumbo', '--report=emacs', $exclude, ...$files];
             $result = $this->runTool('phpcs', $args);
         } finally {

@@ -115,7 +115,7 @@ class SpecExamplesUnitTest extends TestCase
             'phpcs',
             [
                 '--standard=Jumbo',
-                '--exclude=PSR1.Classes.ClassDeclaration,PSR1.Files.SideEffects',
+                '--exclude=PSR1.Classes.ClassDeclaration,Jumbo.Files.SideEffects',
                 '--extensions=inc',
                 '--no-cache',
                 '--report=json',

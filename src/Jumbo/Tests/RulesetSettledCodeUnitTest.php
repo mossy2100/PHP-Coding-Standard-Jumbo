@@ -20,7 +20,7 @@ class RulesetSettledCodeUnitTest extends TestCase
      * Rules that a short file of snippets can't follow, such as one class to a file, named as the file is.
      */
     private const string EXCLUDE_UNRELATED = '--exclude=Jumbo.Commenting.RequireDocBlock,PSR1.Classes.ClassDeclaration,'
-        . 'PSR1.Files.SideEffects,Squiz.Classes.ClassFileName,Universal.Files.SeparateFunctionsFromOO';
+        . 'Jumbo.Files.SideEffects,Squiz.Classes.ClassFileName,Universal.Files.SeparateFunctionsFromOO';
 
     /**
      * Test that phpcbf turns each `.inc` file into its `.inc.fixed` file, and that phpcs then reports no error.

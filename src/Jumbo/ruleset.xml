@@ -59,6 +59,8 @@
         <!-- Replaced by Jumbo.ControlStructures.ForEachSpacing, which allows a line break before or after as and =>
              (5.5) -->
         <exclude name="Squiz.ControlStructures.ForEachLoopDeclaration"/>
+        <!-- Replaced by a Jumbo version that counts a const as a symbol (2.1) -->
+        <exclude name="PSR1.Files.SideEffects"/>
         <!-- Replaced by a Jumbo version that also covers a set hook's parameter (4.5) -->
         <exclude name="PSR12.Functions.NullableTypeDeclaration"/>
         <!-- Replaced by Jumbo.Functions.DefaultValuesLast, which also reports a null default on a type that allows
@@ -470,6 +472,9 @@
     <!-- A file named after the class, interface, trait or enum it declares, as PSR-1 requires an autoloading PSR, and
          PSR-4 a file name that matches the class name (2.1). The namespace isn't checked against the directory. -->
     <rule ref="Squiz.Classes.ClassFileName"/>
+
+    <!-- A warning for a file that both declares symbols and has side effects, as PSR-1 requires (2.1) -->
+    <rule ref="Jumbo.Files.SideEffects"/>
 
     <!-- === Extra rules === -->
 
