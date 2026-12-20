@@ -65,6 +65,18 @@ class ValidVariableNameUnitTest extends AbstractSniffTestCase
             158 => 1,
             161 => 1,
             166 => 1,
+            // Not renamed: a function that calls extract(), get_defined_vars(), or eval(), or has a variable variable,
+            // an include, include_once, require, or require_once, or an escaped `$` before the name in a string.
+            173 => 1,
+            179 => 1,
+            185 => 1,
+            191 => 1,
+            197 => 1,
+            203 => 1,
+            209 => 1,
+            215 => 1,
+            221 => 1,
+            223 => 1,
         ];
     }
 

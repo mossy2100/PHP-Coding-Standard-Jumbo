@@ -24,6 +24,9 @@ class RequireTrailingCommaInCallUnitTest extends AbstractSniffTestCase
             20 => 1,
             // A spread argument.
             38 => 1,
+            // A comment after the last argument, and a heredoc as the last argument.
+            53 => 1,
+            59 => 1,
         ];
     }
 

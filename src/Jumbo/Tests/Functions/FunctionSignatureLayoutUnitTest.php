@@ -54,9 +54,10 @@ class FunctionSignatureLayoutUnitTest extends AbstractSniffTestCase
     {
         if ($testFile === 'FunctionSignatureLayoutUnitTest.2.inc') {
             // At a line length of 40: a function, an abstract method, an interface method, an arrow function, items
-            // with commas in them, six closures, then a comment and a promoted property's hook, not fixed.
+            // with commas in them, six closures, then a comment and a promoted property's hook, not fixed, and a
+            // parameter with an attribute block with commas in it.
             return [21 => 1, 27 => 1, 31 => 1, 33 => 1, 34 => 1]
-                + [39 => 1, 42 => 1, 45 => 1, 48 => 1, 51 => 1, 54 => 1] + [59 => 1, 65 => 1];
+                + [39 => 1, 42 => 1, 45 => 1, 48 => 1, 51 => 1, 54 => 1] + [59 => 1, 65 => 1, 71 => 1];
         }
 
         if ($testFile === 'FunctionSignatureLayoutUnitTest.3.inc') {

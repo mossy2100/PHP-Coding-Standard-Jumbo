@@ -67,4 +67,10 @@ class Named
     }
 }
 
+// Invalid: the commas in an attribute block don't start a new item.
+function check(#[A, B(1, 2)] string $alpha): bool
+{
+    return true;
+}
+
 // phpcs:set Jumbo.Functions.FunctionSignatureLayout maxLineLength 120

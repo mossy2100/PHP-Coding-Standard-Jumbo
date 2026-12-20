@@ -167,3 +167,58 @@ function fullyQualifiedDefinedVars(): array
 
     return \get_defined_vars();
 }
+
+function extracts(array $data): void
+{
+    $page_title = 'Home';
+    extract($data);
+}
+
+function definedVars(): void
+{
+    $page_title = 'Home';
+    run(get_defined_vars());
+}
+
+function evaluates(): void
+{
+    $page_title = 'Home';
+    eval('echo 1;');
+}
+
+function variableVariable(string $name): void
+{
+    $page_title = 'Home';
+    run($$name);
+}
+
+function includes(): void
+{
+    $page_title = 'Home';
+    include 'page.php';
+}
+
+function includesOnce(): void
+{
+    $page_title = 'Home';
+    include_once 'page.php';
+}
+
+function requires(): void
+{
+    $page_title = 'Home';
+    require 'page.php';
+}
+
+function requiresOnce(): void
+{
+    $page_title = 'Home';
+    require_once 'page.php';
+}
+
+function escapedInString(): string
+{
+    $page_title = 'Home';
+
+    return "\$page_title is {$page_title}";
+}

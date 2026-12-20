@@ -532,3 +532,10 @@ class BlankLineBetweenBlocks {}
 
 #[A]
 class BlankLinesAfterDocBlock {}
+
+// === GLOBAL CONSTANTS ===
+
+#[A]
+const OLD = 1;
+
+#[A] const OLDER = 2;

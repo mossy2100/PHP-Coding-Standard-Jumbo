@@ -38,11 +38,13 @@ class RulesetExtraRulesUnitTest extends TestCase
     }
 
     /**
-     * Test that Jumbo reports more than one space around an operator, which PER allows.
+     * Test that Jumbo reports more than one space around an operator, including before an assignment's `=`, which PER
+     * allows.
      */
     public function testOperatorSpacingRequiresExactlyOneSpace(): void
     {
-        $file = $this->copyToTempFile(null, "<?php\n\n\$total = \$price  +  \$tax;\n\$valid = \$a  &&  \$b;\n");
+        $source = "<?php\n\n\$total = \$price  +  \$tax;\n\$valid = \$a  &&  \$b;\n\$count  = 1;\n";
+        $file = $this->copyToTempFile(null, $source);
         $args = ['-s', '--sniffs=Jumbo.Operators.OperatorSpacing', '--report=emacs', $file];
 
         try {
@@ -51,7 +53,8 @@ class RulesetExtraRulesUnitTest extends TestCase
             unlink($file);
         }
 
-        $this->assertSame(4, substr_count($jumbo['output'], 'Jumbo.Operators.OperatorSpacing.Spacing'));
+        $this->assertSame(5, substr_count($jumbo['output'], 'Jumbo.Operators.OperatorSpacing.Spacing'));
+        $this->assertMatchesRegularExpression('/:5:\d+: error - .*SpacingBefore/', $jumbo['output']);
     }
 
     /**

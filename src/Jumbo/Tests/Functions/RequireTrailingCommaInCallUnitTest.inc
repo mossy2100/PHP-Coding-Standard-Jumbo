@@ -37,3 +37,24 @@ $a = F::g(
 $a = max(
     ...$b
 );
+
+// Valid: one argument split over lines doesn't split the list.
+$app->get('/hello', function ($name) {
+    return $name;
+});
+foo([
+    1,
+    2,
+]);
+
+// The comma goes before a comment, and after a heredoc's closing marker.
+$a = max(
+    $b,
+    $c // Why.
+);
+$a = max(
+    $b,
+    <<<'EOT'
+        Text.
+        EOT
+);

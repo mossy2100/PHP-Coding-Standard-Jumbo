@@ -35,6 +35,8 @@ class DeclareStatementUnitTest extends AbstractSniffTestCase
                 // A duplicate, then a conflicting declaration, each with a comment inside its parentheses, so neither
                 // is fixed. The space before the second comment is reported too.
                 'DeclareStatementUnitTest.7.inc' => [4 => 1, 5 => 2],
+                // A closing tag on the line after the statement, in a file with markup.
+                'DeclareStatementUnitTest.9.inc' => [1 => 1],
                 // No declaration (1), and strict_types=0 (2), which are allowed unless requireStrictTypes is set, as
                 // RequireStrictTypesUnitTest tests. A declaration after the namespace (8), which PHP rejects, isn't
                 // one of the file's.

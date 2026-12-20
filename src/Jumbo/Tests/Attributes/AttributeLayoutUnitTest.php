@@ -156,6 +156,8 @@ class AttributeLayoutUnitTest extends AbstractSniffTestCase
             // A blank line after a comment, between two blocks, and between a docblock and the attributes.
             524 => 1,
             533 => 1,
+            // A global constant on its attribute's line.
+            541 => 1,
         ];
     }
 
