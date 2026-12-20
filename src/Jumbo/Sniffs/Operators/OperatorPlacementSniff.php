@@ -41,8 +41,9 @@ use SlevomatCodingStandard\Helpers\TernaryOperatorHelper;
  * once more than the outer one's.
  *
  * A control structure's condition follows section 5 instead: each line is indented at least once past the line with the
- * opening parenthesis. Set requireExactConditionIndent to require exactly once for a line starting with a boolean
- * operator, and exactly once past the line its operand starts on for any other operator, as the Jumbo standard does.
+ * opening parenthesis. With requireExactConditionIndent, on by default, a line starting with a boolean operator must be
+ * indented exactly once, and one starting with any other operator exactly once past the line its operand starts on, an
+ * extra rule.
  * An expression nested in the condition, such as a call's argument, follows the general rule. A multi-line `case`
  * condition isn't checked, as section 5.2's example lines its operators up with the first condition.
  *
@@ -98,9 +99,9 @@ class OperatorPlacementSniff implements Sniff
 
     /**
      * Whether a line in a control structure's condition must be indented exactly as described, rather than at least
-     * once past the line with the opening parenthesis. Section 5 only says "at least once", so it's off by default.
+     * once past the line with the opening parenthesis. Section 5 only says "at least once", so this is an extra rule.
      */
-    public bool $requireExactConditionIndent = false;
+    public bool $requireExactConditionIndent = true;
 
     /**
      * Control structures whose condition can be indented more than once, so its indent isn't checked.
@@ -510,8 +511,7 @@ class OperatorPlacementSniff implements Sniff
             return;
         }
 
-        // One level past the indentation of the line the ternary starts on. A level is always 4 spaces, as PER Coding
-        // Style 3.1, section 2.4, requires, so ScopeIndent's indent property isn't used.
+        // One level past the indentation of the line the ternary starts on.
         $indentation = str_repeat(' ', LayoutHelper::lineIndent($phpcsFile, $startPointer) + $this->indent);
 
         if (

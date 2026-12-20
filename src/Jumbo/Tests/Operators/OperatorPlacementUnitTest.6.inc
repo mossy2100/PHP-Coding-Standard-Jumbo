@@ -1,5 +1,5 @@
 <?php
-
+// phpcs:set Jumbo.Operators.OperatorPlacement requireExactConditionIndent false
 // === VALID: AT LEAST ONCE PAST THE ( LINE ===
 
 if (

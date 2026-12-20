@@ -968,6 +968,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- `Jumbo.Operators.OperatorPlacement`'s `requireExactConditionIndent` defaults to `true`, as Jumbo sets it.
 - `Jumbo.Operators.UnaryOperatorSpacing` checks the space after `+`, `-`, `!`, `~`, and `@` by default, as Jumbo sets
   it.
 - `Jumbo.Operators.OperatorSpacing`'s `ignoreNewlines` defaults to `true`, and `ignoreSpacingBeforeAssignments` and

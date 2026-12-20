@@ -46,7 +46,7 @@ $ok = $isValid and $isSaved;
   each subsequent line is indented once. When doing so, the operator MUST be placed at the beginning of the new line;
   ternaries MUST occupy 3 lines, never 2." [7.1](https://www.php-fig.org/per/coding-style/#71-short-closures) says the same of an arrow function's `=>`.
 - **Extra rule:** a wrapped line in a control structure's condition indented exactly as needed, not at least once
-  (`requireExactConditionIndent` set to `true`), so a condition is laid out one way. PER only says "at least once".
+  (`requireExactConditionIndent`), so a condition is laid out one way. PER only says "at least once".
 - **Fixable:** yes, unless a comment follows an operator at the end of a line, or is next to a full ternary's `?` or `:`
 
 Requires a binary operator to start the next line when a statement wraps at it, not end this one, and that line to be
@@ -191,7 +191,7 @@ $this->expectOutputString(
 
 | Property                      | Default                   | Description                                           |
 | ----------------------------- | ------------------------- | ----------------------------------------------------- |
-| `requireExactConditionIndent` | `false` (`true` in Jumbo) | Require the exact condition indent, not at least once |
+| `requireExactConditionIndent` | `true` | Require the exact condition indent, not at least once |
 | `indent`                      | `4`                       | The number of spaces in one indent level              |
 
 ---

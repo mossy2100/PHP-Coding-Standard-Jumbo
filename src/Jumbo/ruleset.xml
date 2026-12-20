@@ -949,11 +949,7 @@
          structure's condition is indented exactly as needed, once past the ( line for a boolean operator, and once past
          its operand's line for any other operator, where at least once satisfies PER (5)
          (requireExactConditionIndent). -->
-    <rule ref="Jumbo.Operators.OperatorPlacement">
-        <properties>
-            <property name="requireExactConditionIndent" value="true"/>
-        </properties>
-    </rule>
+    <rule ref="Jumbo.Operators.OperatorPlacement"/>
 
     <!-- A warning, TooLong, for an expression written on one line that's over the soft line length, fixed by splitting
          it before its loosest operators (2.3, 6.4). Extra rules: an expression is on one line if it fits, and otherwise
