@@ -25,6 +25,10 @@ class ArrowFunctionSpacingUnitTest extends AbstractSniffTestCase
             17 => 1,
             // A blank line before a wrapped =>.
             23 => 1,
+            // Not one space before a =>, without and with a comment before it.
+            33 => 1,
+            34 => 1,
+            35 => 1,
         ];
     }
 

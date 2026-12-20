@@ -1322,6 +1322,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A comment before an arrow function's wrapped `=>`.** It was reported as a wrong space before the `=>`, and `phpcbf`
+  failed on the file. `Jumbo.Functions.ArrowFunctionSpacing` now checks that space, as `SpaceBeforeArrow`, in place of
+  `SlevomatCodingStandard.Functions.ArrowFunctionDeclaration`'s `IncorrectSpacesBeforeArrow`.
 - **`Jumbo.ControlStructures.HeaderLayout` no longer counts a comment after the `{`** when it measures a header on one
   line, so `phpcbf` no longer joins and splits it forever.
 - **A `case` condition that can't go on one line,** as it holds a closure, a `match`, or a comment, is no longer joined

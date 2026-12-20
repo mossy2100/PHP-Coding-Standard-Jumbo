@@ -151,8 +151,8 @@ function wave(string $name='you'): void {}
   preceded and succeeded by a space"
 - **Fixable:** yes
 
-Requires no space after `fn`, and one space each side of `=>`. The expression may be on the next line, with `=>`
-starting it, as section 7.1 allows.
+Requires no space after `fn`, and one space after `=>`. The expression may be on the next line, with `=>` starting it,
+as section 7.1 allows.
 
 **Good:**
 
@@ -163,13 +163,14 @@ $double = fn($x) => $x * 2;
 **Bad:**
 
 ```php
-$double = fn ($x)=>$x * 2;
+$double = fn ($x) =>$x * 2;
 ```
 
 **Codes:**
 
 - `IncorrectSpacesAfterKeyword`: a space after `fn`.
-- `IncorrectSpacesBeforeArrow` and `IncorrectSpacesAfterArrow`: not one space each side of `=>`.
+- `IncorrectSpacesAfterArrow`: not one space after `=>`.
+- `IncorrectSpacesBeforeArrow`: not used, as [`Jumbo.Functions.ArrowFunctionSpacing`](#jumbofunctionsarrowfunctionspacing) checks it.
 
 **Settings:**
 
@@ -432,16 +433,18 @@ $found = in_array($value, $values, false);
 ## Jumbo.Functions.ArrowFunctionSpacing
 
 - **From:** Jumbo, new
-- **PER-CS:** [7.1 Short Closures](https://www.php-fig.org/per/coding-style/#71-short-closures): "The `fn` keyword MUST NOT be succeeded by a space", and when the expression is split,
-  "the `=>` MUST be included on the second line"
+- **PER-CS:** [7.1 Short Closures](https://www.php-fig.org/per/coding-style/#71-short-closures): "The `fn` keyword MUST NOT be succeeded by a space", "The `=>` symbol MUST be
+  preceded and succeeded by a space", and when the expression is split, "the `=>` MUST be included on the second line"
 - **Fixable:** yes, unless a comment follows `fn` on its line
 
-Checks two things about an arrow function that [`SlevomatCodingStandard.Functions.ArrowFunctionDeclaration`](#slevomatcodingstandardfunctionsarrowfunctiondeclaration) doesn't. The
+Checks three things about an arrow function that [`SlevomatCodingStandard.Functions.ArrowFunctionDeclaration`](#slevomatcodingstandardfunctionsarrowfunctiondeclaration) doesn't. The
 space before the `;` that ends it is [`Squiz.WhiteSpace.SemicolonSpacing`](WhiteSpace.md#squizwhitespacesemicolonspacing)'s.
 
 - **No line break after `fn`.** The Slevomat sniff reports a space there, but its `allowMultiLine` setting, which lets
   `=>` start the next line, turns that check off for a line break.
 - **No blank line before a wrapped `=>`**, as it goes on the second line.
+- **One space before any other `=>`.** The Slevomat sniff's check never settles on a `=>` that starts the line after a
+  comment, so Jumbo excludes it.
 
 **Good:**
 
@@ -461,12 +464,15 @@ $double = fn(int $x): int
 
 $triple = fn
 (int $x): int => $x * 3;
+
+$half = fn(int $x): float=> $x / 2;
 ```
 
 **Codes:**
 
 - `LineBreakAfterFn`: a line break after `fn`.
 - `BlankLineBeforeArrow`: a blank line before a wrapped `=>`.
+- `SpaceBeforeArrow`: not one space before a `=>` on its line.
 
 ---
 

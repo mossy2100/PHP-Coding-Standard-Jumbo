@@ -11,12 +11,16 @@ use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Disallows a line break after `fn`, and a blank line before a wrapped `=>`.
+ * Disallows a line break after `fn`, and a blank line before a wrapped `=>`, and requires one space before any other
+ * `=>`.
  *
  * PER Coding Style 3.1, section 7.1, says the `fn` keyword MUST NOT be succeeded by a space.
  * SlevomatCodingStandard.Functions.ArrowFunctionDeclaration checks that, but not when a line break follows `fn`, as its
  * allowMultiLine property turns that check off, and Jumbo needs the property on so that `=>` may start the next line.
  * So this sniff reports a line break after `fn`, and the fix removes it.
+ *
+ * Section 7.1 says the `=>` MUST be preceded by a space, which the Slevomat sniff checks too. But it takes the indent
+ * of a wrapped `=>` for that space when a comment ends the line before, so its fix never settles.
  *
  * The space before the semicolon that ends the expression, which section 7.1 also forbids, is
  * Squiz.WhiteSpace.SemicolonSpacing's.
@@ -31,6 +35,7 @@ class ArrowFunctionSpacingSniff implements Sniff
      */
     public const string CODE_LINE_BREAK_AFTER_FN = 'LineBreakAfterFn';
     public const string CODE_BLANK_LINE_BEFORE_ARROW = 'BlankLineBeforeArrow';
+    public const string CODE_SPACE_BEFORE_ARROW = 'SpaceBeforeArrow';
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -51,7 +56,26 @@ class ArrowFunctionSpacingSniff implements Sniff
     public function process(File $phpcsFile, int $stackPtr): void
     {
         self::checkLineBreakAfterFn($phpcsFile, $stackPtr);
+        self::checkSpaceBeforeArrow($phpcsFile, $stackPtr);
         self::checkBlankLineBeforeArrow($phpcsFile, $stackPtr);
+    }
+
+    /**
+     * Report anything but a single space before a `=>` that doesn't start its line, and fix it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of `fn`.
+     */
+    private static function checkSpaceBeforeArrow(File $phpcsFile, int $stackPtr): void
+    {
+        $arrow = $phpcsFile->getTokens()[$stackPtr]['scope_opener'] ?? null;
+        if (!is_int($arrow) || LayoutHelper::startsLine($phpcsFile, $arrow)) {
+            return;
+        }
+
+        $previous = (int) $phpcsFile->findPrevious(T_WHITESPACE, $arrow - 1, null, true);
+        $error = 'There must be one space before an arrow function\'s "=>"';
+        FixerHelper::requireSingleSpace($phpcsFile, $previous, $arrow, $error, self::CODE_SPACE_BEFORE_ARROW);
     }
 
     /**

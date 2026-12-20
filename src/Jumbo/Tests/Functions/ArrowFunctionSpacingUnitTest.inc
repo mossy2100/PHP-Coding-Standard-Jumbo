@@ -21,3 +21,15 @@ $i = fn // Why.
 $j = fn(int $x): int
 
     => $x;
+
+// Valid: a wrapped => after a comment.
+$k = fn(int $x): int // Doubles.
+    => $x * 2;
+$l = fn(int $x): int
+    // Doubles.
+    => $x * 2;
+
+// Not one space before a =>, without and with a comment before it.
+$m = fn($x)=> $x;
+$n = fn($x)   => $x;
+$o = fn($x) /* Why. */=> $x;

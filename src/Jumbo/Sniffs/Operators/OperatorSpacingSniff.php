@@ -62,7 +62,8 @@ use PHPCSUtils\Utils\Parentheses;
  * - An array: Jumbo.WhiteSpace.ArrowSpacing.
  * - `foreach`: Jumbo.ControlStructures.ForEachSpacing.
  * - A `match` arm: Jumbo.WhiteSpace.ArrowSpacing.
- * - An arrow function: SlevomatCodingStandard.Functions.ArrowFunctionDeclaration.
+ * - An arrow function: SlevomatCodingStandard.Functions.ArrowFunctionDeclaration and
+ *   Jumbo.Functions.ArrowFunctionSpacing.
  * - A property hook: Jumbo.Classes.PropertyHooks.
  * - `yield`: Jumbo.WhiteSpace.ArrowSpacing.
  */

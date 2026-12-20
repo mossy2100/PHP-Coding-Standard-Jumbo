@@ -1041,8 +1041,10 @@
 
     <!-- ====== CLOSURES AND ANONYMOUS CLASSES (7, 8) ====== -->
 
-    <!-- No space after fn, and the expression may be on the next line (7.1) -->
+    <!-- No space after fn, and one after =>. The expression may be on the next line (7.1). -->
     <rule ref="SlevomatCodingStandard.Functions.ArrowFunctionDeclaration">
+        <!-- Jumbo.Functions.ArrowFunctionSpacing checks it, as this one's fix loops on a comment before a wrapped => -->
+        <exclude name="SlevomatCodingStandard.Functions.ArrowFunctionDeclaration.IncorrectSpacesBeforeArrow"/>
         <properties>
             <property name="spacesCountAfterKeyword" value="0"/>
             <property name="allowMultiLine" value="true"/>
@@ -1058,7 +1060,7 @@
         </properties>
     </rule>
 
-    <!-- No line break after fn, and no blank line before a wrapped => (7.1) -->
+    <!-- No line break after fn, no blank line before a wrapped =>, and one space before any other (7.1) -->
     <rule ref="Jumbo.Functions.ArrowFunctionSpacing"/>
 
     <!-- No () on an anonymous class without arguments (8) -->
