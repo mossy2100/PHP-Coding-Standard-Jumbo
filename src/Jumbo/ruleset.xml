@@ -286,6 +286,9 @@
 
     <!-- === Extra rules === -->
 
+    <!-- Every declared name in ASCII, so no two names look the same -->
+    <rule ref="Jumbo.NamingConventions.RequireAsciiNames"/>
+
     <rule ref="SlevomatCodingStandard.PHP.UselessSemicolon"/>
 
     <!-- No merge conflict marker left in a comment, heredoc, nowdoc or inline HTML, where PHP accepts it -->
@@ -500,8 +503,6 @@
         <!-- Covered by Jumbo.WhiteSpace.LanguageConstructSpacing -->
         <exclude name="Jumbo.Namespaces.NamespaceDeclaration.InvalidWhitespaceAfterNamespace"/>
     </rule>
-    <!-- Every declared name in ASCII, so no two names look the same -->
-    <rule ref="Jumbo.NamingConventions.RequireAsciiNames"/>
     <!-- Every class name imported, in code and in docblocks, as in @param Collection $items and @throws NotFound. The
          Jumbo version waits while the file has a compound namespace, fixes #[\Override] in a file with no namespace,
          and doesn't import a function or constant whose short name the file uses for a global one (Slevomat bugs) -->
@@ -511,7 +512,7 @@
         </properties>
     </rule>
     <rule ref="SlevomatCodingStandard.Namespaces.RequireOneNamespaceInFile"/>
-    <!-- Replaced by Jumbo.Namespaces.UnusedUses, which waits while a use keyword is miscased (Slevomat bug) -->
+    <!-- The Jumbo version of UnusedUses, which waits while a use keyword is miscased (Slevomat bug) -->
     <rule ref="Jumbo.Namespaces.UnusedUses">
         <properties>
             <property name="searchAnnotations" value="true"/>
@@ -669,13 +670,14 @@
     <rule ref="Jumbo.PHP.RequireCloneParentheses"/>
 
     <!-- A call's argument list, including clone()'s, but not a set hook's parameter list (4.7). The parent's EmptyLine
-         is replaced by the sniff's own BlankLine check, which allows a blank line between two arguments (2.3). PSR-12
-         turns off the parent's SpaceAfterCloseBracket and OpeningIndent codes. Extra rule: no blank line before the
-         closing parenthesis, as BlankLineBeforeCloseBracket, which PER doesn't forbid (2.3, 4.7). -->
+         is replaced by the sniff's own BlankLine check, which allows a blank line between two arguments (2.3). Extra
+         rule: no blank line before the closing parenthesis, as BlankLineBeforeCloseBracket, which PER doesn't forbid
+         (2.3, 4.7). -->
     <rule ref="Jumbo.Functions.FunctionCallLayout">
         <!-- Covered by the sniff's own BlankLine, which reports the same blank line after the opening parenthesis -->
         <exclude name="Jumbo.Functions.FunctionCallLayout.FirstArgumentPosition"/>
         <exclude name="Jumbo.Functions.FunctionCallLayout.EmptyLine"/>
+        <!-- Turned off, as PSR-12 turns them off for the parent -->
         <exclude name="Jumbo.Functions.FunctionCallLayout.SpaceAfterCloseBracket"/>
         <exclude name="Jumbo.Functions.FunctionCallLayout.OpeningIndent"/>
     </rule>
@@ -933,8 +935,9 @@
          with (6.1) -->
     <rule ref="Jumbo.WhiteSpace.IncrementDecrementSpacing"/>
 
-    <!-- No white space before a semicolon, including a line break, as every example shows. In a for header,
-         Squiz.ControlStructures.ForLoopDeclaration reports the same space, and both fixes agree -->
+    <!-- No white space before a semicolon, including a line break, as every example shows (Spacing Shown by Example, in
+         docs/JudgementCalls.md). In a for header, Squiz.ControlStructures.ForLoopDeclaration reports the same space,
+         and both fixes agree -->
     <rule ref="Jumbo.WhiteSpace.SemicolonSpacing"/>
 
     <!-- A wrapped binary operator, and an arrow function's =>, at the start of the line (5.1, 6.4, 7.1). A ternary
