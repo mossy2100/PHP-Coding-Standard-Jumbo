@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\NamingConventions;
 
 use Exception;
+use Jumbo\Helpers\ClassMembersHelper;
 use Jumbo\Helpers\NamingHelper;
 use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
@@ -89,7 +90,7 @@ class ValidPropertyNameSniff extends AbstractVariableSniff
         // A promoted constructor parameter is a property, so its name is checked.
         if (
             isset($tokens[$stackPtr]['nested_parenthesis'])
-            && PropertyHookHelper::isPropertyVariable($phpcsFile, $stackPtr)
+            && ClassMembersHelper::isPropertyVariable($phpcsFile, $stackPtr)
         ) {
             self::checkName($phpcsFile, $stackPtr);
         }

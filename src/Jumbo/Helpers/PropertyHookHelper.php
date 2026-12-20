@@ -6,7 +6,6 @@ namespace Jumbo\Helpers;
 
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
-use PHPCSUtils\Utils\Scopes;
 use WeakReference;
 
 /**
@@ -29,47 +28,6 @@ use WeakReference;
  */
 class PropertyHookHelper
 {
-    /**
-     * Tokens that can come directly before a property's variable: modifiers and type declaration tokens.
-     *
-     * @var array<int|string, true>
-     */
-    private const array PROPERTY_PREFIX_TOKENS = [
-        T_PUBLIC => true,
-        T_PROTECTED => true,
-        T_PRIVATE => true,
-        T_STATIC => true,
-        T_READONLY => true,
-        T_VAR => true,
-        T_STRING => true,
-        T_ARRAY => true,
-        T_CALLABLE => true,
-        T_SELF => true,
-        T_PARENT => true,
-        T_NULLABLE => true,
-        T_TYPE_UNION => true,
-        T_TYPE_INTERSECTION => true,
-        T_TYPE_CLOSE_PARENTHESIS => true,
-        T_NS_SEPARATOR => true,
-        T_NAME_FULLY_QUALIFIED => true,
-        T_NAME_QUALIFIED => true,
-        T_NAME_RELATIVE => true,
-        T_FALSE => true,
-        T_TRUE => true,
-        T_NULL => true,
-        T_PUBLIC_SET => true,
-        T_PROTECTED_SET => true,
-        T_PRIVATE_SET => true,
-    ];
-
-    /**
-     * Modifiers that make a constructor parameter a promoted property. PHP 8.5 promotes a `final` parameter too.
-     *
-     * @var list<int|string>
-     */
-    private const array PROMOTION_MODIFIERS
-        = [T_PUBLIC, T_PROTECTED, T_PRIVATE, T_READONLY, T_FINAL, T_PUBLIC_SET, T_PROTECTED_SET, T_PRIVATE_SET];
-
     /**
      * The tokens PHP_CodeSniffer gives a `&`.
      *
@@ -263,7 +221,7 @@ class PropertyHookHelper
         }
         self::$cachedStackPtr = $stackPtr;
 
-        $start = $ofOwnClass ? self::findClassOpener($phpcsFile, $stackPtr) : 0;
+        $start = $ofOwnClass ? ClassMembersHelper::findClassOpener($phpcsFile, $stackPtr) : 0;
         foreach (self::$cachedScopes as $opener => $closer) {
             if ($opener > $start && $opener < $stackPtr && $stackPtr < $closer) {
                 return true;
@@ -288,7 +246,7 @@ class PropertyHookHelper
         $scopes = [];
 
         for ($i = 0; $i < $phpcsFile->numTokens; $i++) {
-            if (!self::isPropertyVariable($phpcsFile, $i)) {
+            if (!ClassMembersHelper::isPropertyVariable($phpcsFile, $i)) {
                 continue;
             }
 
@@ -457,7 +415,7 @@ class PropertyHookHelper
 
         $lists = [];
         for ($i = $opener + 1; $i < $closer; $i++) {
-            if ($tokens[$i]['code'] !== T_VARIABLE || !self::isPropertyVariable($phpcsFile, $i)) {
+            if ($tokens[$i]['code'] !== T_VARIABLE || !ClassMembersHelper::isPropertyVariable($phpcsFile, $i)) {
                 continue;
             }
 
@@ -469,116 +427,6 @@ class PropertyHookHelper
         }
 
         return $lists;
-    }
-
-    /**
-     * Check whether a token is the variable of a property declaration or a promoted constructor parameter.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the token to check.
-     * @return bool True if the token is a property's variable.
-     */
-    public static function isPropertyVariable(File $phpcsFile, int $stackPtr): bool
-    {
-        $tokens = $phpcsFile->getTokens();
-
-        if ($tokens[$stackPtr]['code'] !== T_VARIABLE) {
-            return false;
-        }
-
-        // Must be directly inside a class, trait or interface, not in a method body.
-        if (Scopes::validDirectScope($phpcsFile, $stackPtr, Tokens::OO_SCOPE_TOKENS) === false) {
-            return false;
-        }
-
-        // In a parameter list, only a promoted constructor parameter is a property. Without this check, a typed method
-        // parameter would match, and the forward scan could reach an unrelated brace such as a closure's.
-        if (self::isInOwnParentheses($phpcsFile, $stackPtr) && !self::isPromotedParameter($phpcsFile, $stackPtr)) {
-            return false;
-        }
-
-        $prev = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
-        return $prev !== false && isset(self::PROPERTY_PREFIX_TOKENS[$tokens[$prev]['code']]);
-    }
-
-    /**
-     * Check whether a variable is a promoted constructor parameter, i.e. whether it's in a parameter list, and its
-     * declaration includes a visibility or readonly modifier.
-     *
-     * A property of an anonymous class that's an argument is inside the call's parentheses, but isn't a parameter.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $varPtr The position of the T_VARIABLE token.
-     * @return bool True if the variable is a promoted parameter.
-     */
-    public static function isPromotedParameter(File $phpcsFile, int $varPtr): bool
-    {
-        $tokens = $phpcsFile->getTokens();
-        $nestedParenthesis = $tokens[$varPtr]['nested_parenthesis'] ?? [];
-        $opener = self::findInnerParenthesis($phpcsFile, $varPtr);
-        if ($opener === null) {
-            return false;
-        }
-
-        // Find the start of this parameter: the previous comma at the same nesting level, or the opening parenthesis.
-        $start = $opener;
-        for ($j = $varPtr - 1; $j > $opener; $j--) {
-            if ($tokens[$j]['code'] === T_COMMA && ($tokens[$j]['nested_parenthesis'] ?? []) === $nestedParenthesis) {
-                $start = $j;
-                break;
-            }
-        }
-
-        return $phpcsFile->findPrevious(self::PROMOTION_MODIFIERS, $varPtr - 1, $start) !== false;
-    }
-
-    /**
-     * Check whether a token is in parentheses, not counting any around its class, such as those of a call that an
-     * anonymous class is an argument of.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the token.
-     * @return bool True if it is.
-     */
-    public static function isInOwnParentheses(File $phpcsFile, int $stackPtr): bool
-    {
-        return self::findInnerParenthesis($phpcsFile, $stackPtr) !== null;
-    }
-
-    /**
-     * Find the opening parenthesis of the innermost pair a token is in, not counting any around its class.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the token.
-     * @return ?int The position of the parenthesis, or null if there's none.
-     */
-    private static function findInnerParenthesis(File $phpcsFile, int $stackPtr): ?int
-    {
-        $opener = array_key_last($phpcsFile->getTokens()[$stackPtr]['nested_parenthesis'] ?? []);
-
-        return is_int($opener) && $opener > self::findClassOpener($phpcsFile, $stackPtr) ? $opener : null;
-    }
-
-    /**
-     * Find the opening brace of the innermost class, interface, trait, or enum a token is in.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the token.
-     * @return int The position of the brace, or 0 if the token isn't in one.
-     */
-    private static function findClassOpener(File $phpcsFile, int $stackPtr): int
-    {
-        $tokens = $phpcsFile->getTokens();
-        $class = null;
-        foreach ($tokens[$stackPtr]['conditions'] ?? [] as $ptr => $code) {
-            if (isset(Tokens::OO_SCOPE_TOKENS[$code])) {
-                $class = $ptr;
-            }
-        }
-
-        $opener = $class === null ? null : ($tokens[$class]['scope_opener'] ?? null);
-
-        return is_int($opener) ? $opener : 0;
     }
 
     /**

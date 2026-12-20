@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Classes;
 
+use Jumbo\Helpers\ClassMembersHelper;
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\PropertyHookHelper;
@@ -95,7 +96,7 @@ class PropertyHooksSniff implements Sniff
      */
     public function process(File $phpcsFile, int $stackPtr): void
     {
-        if (!PropertyHookHelper::isPropertyVariable($phpcsFile, $stackPtr)) {
+        if (!ClassMembersHelper::isPropertyVariable($phpcsFile, $stackPtr)) {
             return;
         }
 
@@ -126,7 +127,7 @@ class PropertyHooksSniff implements Sniff
         self::checkBodilessSemicolons($phpcsFile, $opener, $closer);
         $tokens = $phpcsFile->getTokens();
 
-        $isPromoted = PropertyHookHelper::isPromotedParameter($phpcsFile, $stackPtr);
+        $isPromoted = ClassMembersHelper::isPromotedParameter($phpcsFile, $stackPtr);
         $hasHookBodies = !$isPromoted && $this->checkHookBodies($phpcsFile, $opener, $closer);
 
         // A list on one line with a `{}` body is long form too. Its closing brace moves in the same pass as the rest,
@@ -160,7 +161,7 @@ class PropertyHooksSniff implements Sniff
     private static function checkPromoted(File $phpcsFile, int $stackPtr, int $opener, int $closer): void
     {
         $tokens = $phpcsFile->getTokens();
-        if (!PropertyHookHelper::isPromotedParameter($phpcsFile, $stackPtr)) {
+        if (!ClassMembersHelper::isPromotedParameter($phpcsFile, $stackPtr)) {
             return;
         }
 

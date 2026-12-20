@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\PHP;
 
+use Jumbo\Helpers\ClassMembersHelper;
 use Jumbo\Helpers\DescriptionWordHelper;
 use Jumbo\Helpers\DocTypeHelper;
 use Jumbo\Helpers\PropertyHookHelper;
@@ -218,7 +219,7 @@ class CanonicalTypesSniff implements Sniff
 
             if ($code === T_CONST) {
                 self::processConstant($phpcsFile, $i);
-            } elseif ($code === T_VARIABLE && PropertyHookHelper::isPropertyVariable($phpcsFile, $i)) {
+            } elseif ($code === T_VARIABLE && ClassMembersHelper::isPropertyVariable($phpcsFile, $i)) {
                 self::processProperty($phpcsFile, $i);
             }
         }

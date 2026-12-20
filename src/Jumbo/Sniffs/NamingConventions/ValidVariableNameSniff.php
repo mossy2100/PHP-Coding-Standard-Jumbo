@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\NamingConventions;
 
+use Jumbo\Helpers\ClassMembersHelper;
 use Jumbo\Helpers\NamingHelper;
 use Jumbo\Helpers\PropertyHookHelper;
 use Jumbo\Helpers\VariableScopeHelper;
@@ -84,7 +85,7 @@ class ValidVariableNameSniff extends AbstractVariableSniff
         $previous = $phpcsFile->findPrevious(T_WHITESPACE, $stackPtr - 1, null, true);
         $isStaticProperty = $previous !== false && $tokens[$previous]['code'] === T_DOUBLE_COLON;
         $isPromoted = isset($tokens[$stackPtr]['nested_parenthesis'])
-            && PropertyHookHelper::isPropertyVariable($phpcsFile, $stackPtr);
+            && ClassMembersHelper::isPropertyVariable($phpcsFile, $stackPtr);
         if ($isStaticProperty || $isPromoted) {
             return;
         }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\Classes;
 
 use Exception;
+use Jumbo\Helpers\ClassMembersHelper;
 use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
@@ -144,13 +145,13 @@ class MemberVisibilitySniff implements Sniff
             return;
         }
 
-        if (PropertyHookHelper::isPromotedParameter($phpcsFile, $stackPtr)) {
+        if (ClassMembersHelper::isPromotedParameter($phpcsFile, $stackPtr)) {
             self::checkPromoted($phpcsFile, $stackPtr);
             return;
         }
 
         // Any other variable in parentheses of the class's own is a parameter.
-        if (PropertyHookHelper::isInOwnParentheses($phpcsFile, $stackPtr)) {
+        if (ClassMembersHelper::isInOwnParentheses($phpcsFile, $stackPtr)) {
             return;
         }
 

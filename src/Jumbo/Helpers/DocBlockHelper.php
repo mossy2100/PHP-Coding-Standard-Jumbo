@@ -266,7 +266,7 @@ class DocBlockHelper
             }
 
             if (
-                $tokens[$target]['code'] === T_VARIABLE && PropertyHookHelper::isPropertyVariable($phpcsFile, $target)
+                $tokens[$target]['code'] === T_VARIABLE && ClassMembersHelper::isPropertyVariable($phpcsFile, $target)
             ) {
                 return [$phpcsFile->getMemberProperties($target)['type'], true];
             }

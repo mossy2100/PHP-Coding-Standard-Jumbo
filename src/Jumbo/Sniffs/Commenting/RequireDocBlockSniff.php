@@ -7,7 +7,6 @@ namespace Jumbo\Sniffs\Commenting;
 use Jumbo\Helpers\ClassMembersHelper;
 use Jumbo\Helpers\DeclarationCommentHelper;
 use Jumbo\Helpers\DocBlockHelper;
-use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -198,7 +197,7 @@ class RequireDocBlockSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         if (
             ($tokens[$stackPtr]['nested_parenthesis'] ?? []) !== []
-            || !PropertyHookHelper::isPropertyVariable($phpcsFile, $stackPtr)
+            || !ClassMembersHelper::isPropertyVariable($phpcsFile, $stackPtr)
         ) {
             return false;
         }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\WhiteSpace;
 
+use Jumbo\Helpers\ClassMembersHelper;
 use Jumbo\Helpers\DocBlockHelper;
-use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
 use PhpCollective\Sniffs\WhiteSpace\DocBlockSpacingSniff as PhpCollectiveSniff;
 use PHPCSUtils\Utils\Scopes;
@@ -79,6 +79,6 @@ class DocBlockSpacingSniff extends PhpCollectiveSniff
         $previous = $phpcsFile->findPrevious([T_VARIABLE, T_FUNCTION], $varPtr - 1);
 
         return $previous !== false && $tokens[$previous]['line'] !== $tokens[$varPtr]['line']
-            && PropertyHookHelper::isPromotedParameter($phpcsFile, $varPtr);
+            && ClassMembersHelper::isPromotedParameter($phpcsFile, $varPtr);
     }
 }

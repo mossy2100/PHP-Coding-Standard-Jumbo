@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Formatting;
 
+use Jumbo\Helpers\ClassMembersHelper;
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
@@ -150,7 +151,7 @@ class AfterClosingBraceSniff implements Sniff
      */
     private static function processHooks(File $phpcsFile, int $varPtr): void
     {
-        if (!PropertyHookHelper::isPropertyVariable($phpcsFile, $varPtr)) {
+        if (!ClassMembersHelper::isPropertyVariable($phpcsFile, $varPtr)) {
             return;
         }
 

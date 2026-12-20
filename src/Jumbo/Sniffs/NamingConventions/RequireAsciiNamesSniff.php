@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\NamingConventions;
 
+use Jumbo\Helpers\ClassMembersHelper;
 use Jumbo\Helpers\NamingHelper;
-use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHPCSUtils\Utils\Scopes;
@@ -145,7 +145,7 @@ class RequireAsciiNamesSniff implements Sniff
     private static function findVariableKind(File $phpcsFile, int $stackPtr): string
     {
         if (
-            Scopes::isOOProperty($phpcsFile, $stackPtr) || PropertyHookHelper::isPropertyVariable($phpcsFile, $stackPtr)
+            Scopes::isOOProperty($phpcsFile, $stackPtr) || ClassMembersHelper::isPropertyVariable($phpcsFile, $stackPtr)
         ) {
             return 'Property name';
         }
