@@ -19,10 +19,9 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * It replaces Squiz.Classes.ValidClassName, from PSR-1, which allows a name with no lower-case letter.
  *
- * With checkImportAlias on, as in Jumbo, an import's alias, as in `use Foo\Bar as Baz;`, must be in PascalCase or all
- * capitals, as ImportAliasNotPascalCase. All capitals is allowed as an alias may be for a namespace, as in Doctrine's
- * `use Doctrine\ORM\Mapping as ORM;`, and AcronymCasing warns about it. PER has no rule for an alias, so it's off by
- * default.
+ * An import's alias, as in `use Foo\Bar as Baz;`, must be in PascalCase or all capitals, as ImportAliasNotPascalCase.
+ * All capitals is allowed as an alias may be for a namespace, as in Doctrine's `use Doctrine\ORM\Mapping as ORM;`, and
+ * AcronymCasing warns about it. PER has no rule for an alias, so this is an extra rule.
  */
 class ValidClassNameSniff implements Sniff
 {
@@ -85,11 +84,10 @@ class ValidClassNameSniff implements Sniff
             return;
         }
 
-        $phpcsFile->addError(
-            '%s name "%s" must be in PascalCase',
-            $namePtr,
-            self::CODE_NOT_PASCAL_CASE,
-            [ucfirst((string) $tokens[$stackPtr]['content']), $name],
-        );
+        $error = preg_match('/[a-z]/', $name) === 1
+            ? '%s name "%s" must be in PascalCase'
+            : '%s name "%s" must be in PascalCase, which needs a lower-case letter';
+        $data = [ucfirst((string) $tokens[$stackPtr]['content']), $name];
+        $phpcsFile->addError($error, $namePtr, self::CODE_NOT_PASCAL_CASE, $data);
     }
 }

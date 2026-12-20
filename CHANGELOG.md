@@ -968,6 +968,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **The message for a class or enum case name such as `A` or `HTTP` says what's wrong.** It now ends "which needs a
+  lower-case letter".
 - **`Jumbo.NamingConventions.ValidClassName` allows an import's alias in all capitals,** as in Doctrine's `use
   Doctrine\ORM\Mapping as ORM;`, which was an `ImportAliasNotPascalCase` error. `Jumbo.NamingConventions.AcronymCasing`
   still warns about it.

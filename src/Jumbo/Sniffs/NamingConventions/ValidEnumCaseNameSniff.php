@@ -58,6 +58,9 @@ class ValidEnumCaseNameSniff implements Sniff
             return;
         }
 
-        $phpcsFile->addError('Enum case "%s" must be in PascalCase', $namePtr, self::CODE_NOT_PASCAL_CASE, [$name]);
+        $error = preg_match('/[a-z]/', $name) === 1
+            ? 'Enum case "%s" must be in PascalCase'
+            : 'Enum case "%s" must be in PascalCase, which needs a lower-case letter';
+        $phpcsFile->addError($error, $namePtr, self::CODE_NOT_PASCAL_CASE, [$name]);
     }
 }
