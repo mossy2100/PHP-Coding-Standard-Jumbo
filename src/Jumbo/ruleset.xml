@@ -683,8 +683,8 @@
     <!-- No space before a named argument's colon, one after (4.7) -->
     <rule ref="Jumbo.Functions.NamedArgumentSpacing"/>
 
-    <!-- A method chain split across lines: each object operator starts a line, indented once past the line the chain
-         starts on, and the first method is on the next line (4.7) -->
+    <!-- A method chain split across lines: the first method is on the next line, no object operator ends a line, and
+         each line that starts with one is indented once past the line the chain starts on (4.7) -->
     <rule ref="Jumbo.Formatting.MethodChaining"/>
 
     <!-- exit() and die() with parentheses; a warning, as 4.7 says SHOULD -->
