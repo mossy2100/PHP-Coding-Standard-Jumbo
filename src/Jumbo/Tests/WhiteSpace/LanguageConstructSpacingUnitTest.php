@@ -35,11 +35,8 @@ class LanguageConstructSpacingUnitTest extends AbstractSniffTestCase
             58 => 1,
             60 => 1,
             62 => 1,
-            // Use in a closure, with two spaces.
-            64 => 1,
             // Two spaces after new, before a class and an anonymous class, and after the other constructs. A line
             // break after new.
-            72 => 1,
             73 => 1,
             74 => 1,
             75 => 1,
@@ -47,12 +44,13 @@ class LanguageConstructSpacingUnitTest extends AbstractSniffTestCase
             77 => 1,
             78 => 1,
             79 => 1,
-            81 => 1,
+            80 => 1,
+            82 => 1,
             // Two spaces, and a line break, after global.
-            93 => 1,
             94 => 1,
+            95 => 1,
             // No space after new, before a parenthesis.
-            99 => 1,
+            100 => 1,
         ];
     }
 

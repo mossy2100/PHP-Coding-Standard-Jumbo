@@ -99,9 +99,9 @@ class ExtraRulesUnitTest extends TestCase
             'Universal.Files.SeparateFunctionsFromOO.Mixed',
             'error',
         ],
-        'two spaces after namespace' => [
-            "<?php\n\nnamespace  Vendor\\Package;\n",
-            'Jumbo.Namespaces.NamespaceDeclaration.InvalidWhitespaceAfterNamespace',
+        'a space before the ; of a namespace' => [
+            "<?php\n\nnamespace Vendor\\Package ;\n",
+            'Jumbo.Namespaces.NamespaceDeclaration.DisallowedContentBetweenNamespaceNameAndSemicolon',
             'error',
         ],
         'two namespaces in one file' => [

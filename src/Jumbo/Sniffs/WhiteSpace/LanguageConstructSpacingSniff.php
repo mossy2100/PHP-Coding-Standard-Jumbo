@@ -7,6 +7,7 @@ namespace Jumbo\Sniffs\WhiteSpace;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Standards\Generic\Sniffs\WhiteSpace\LanguageConstructSpacingSniff as GenericSniff;
 use PHP_CodeSniffer\Util\Tokens;
+use PHPCSUtils\Utils\UseStatements;
 
 /**
  * Requires a single space after a language construct, such as `new`, `return`, `echo`, or `throw`, with no line break.
@@ -25,6 +26,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * Jumbo.PHP.RemoveUnnecessaryCode removes. The ones in `new($class)()` can't go, so this sniff reports that itself.
  *
  * It also checks `global`, which the parent doesn't register, and which nothing else in Jumbo checks the space after.
+ *
+ * A closure's `use` is left to Jumbo.Functions.MultiLineFunctionDeclaration, which checks both sides of it.
  */
 class LanguageConstructSpacingSniff extends GenericSniff
 {
@@ -52,6 +55,10 @@ class LanguageConstructSpacingSniff extends GenericSniff
         $endsExpression
             = in_array($next, [T_CLOSE_PARENTHESIS, T_CLOSE_SQUARE_BRACKET, T_CLOSE_SHORT_ARRAY, T_COMMA], true);
         if ($tokens[$stackPtr]['code'] === T_YIELD && $endsExpression) {
+            return null;
+        }
+
+        if ($tokens[$stackPtr]['code'] === T_USE && UseStatements::isClosureUse($phpcsFile, $stackPtr)) {
             return null;
         }
 

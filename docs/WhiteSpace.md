@@ -545,7 +545,8 @@ The Generic sniff gets two cases wrong, which this subclass skips:
 It also skips any construct followed straight by a `(`, as in `echo('x')`, whose parentheses
 [`Jumbo.PHP.RemoveUnnecessaryCode`](PHP.md#jumbophpremoveunnecessarycode) removes. The ones in `new($class)()` can't go, so this subclass reports that.
 
-A comment after a construct isn't reported, as the parent leaves it alone.
+A comment after a construct isn't reported, as the parent leaves it alone. A closure's `use` is left to
+[`Jumbo.Functions.MultiLineFunctionDeclaration`](Functions.md#jumbofunctionsmultilinefunctiondeclaration), which checks the space on each side of it.
 
 **Good:**
 

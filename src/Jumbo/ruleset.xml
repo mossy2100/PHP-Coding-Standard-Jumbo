@@ -263,8 +263,11 @@
     <rule ref="Universal.Constants.LowercaseClassResolutionKeyword"/>
     <rule ref="Universal.UseStatements.LowercaseFunctionConst"/>
 
-    <!-- One space after use, function, and const, and each side of as, in an import (3) -->
-    <rule ref="Universal.UseStatements.KeywordSpacing"/>
+    <!-- One space after function and const, and each side of as, in an import (3) -->
+    <rule ref="Universal.UseStatements.KeywordSpacing">
+        <!-- Covered by Jumbo.WhiteSpace.LanguageConstructSpacing, which checks the space after every use -->
+        <exclude name="Universal.UseStatements.KeywordSpacing.SpaceAfterUse"/>
+    </rule>
 
     <!-- No leading backslash on any name in an import, wherever the statement is (3) -->
     <rule ref="Universal.UseStatements.NoLeadingBackslash"/>
@@ -502,7 +505,10 @@
     <rule ref="Jumbo.Namespaces.OneImportPerStatement"/>
     <!-- The Jumbo version of NamespaceDeclaration, which doesn't fix a global namespace block, or a statement with a
          comment in it (Slevomat bugs) -->
-    <rule ref="Jumbo.Namespaces.NamespaceDeclaration"/>
+    <rule ref="Jumbo.Namespaces.NamespaceDeclaration">
+        <!-- Covered by Jumbo.WhiteSpace.LanguageConstructSpacing -->
+        <exclude name="Jumbo.Namespaces.NamespaceDeclaration.InvalidWhitespaceAfterNamespace"/>
+    </rule>
     <!-- Every declared name in ASCII, so no two names look the same -->
     <rule ref="Jumbo.NamingConventions.RequireAsciiNames"/>
     <!-- Every class name imported, in code and in docblocks, as in @param Collection $items and @throws NotFound. The
@@ -957,8 +963,8 @@
     <rule ref="Jumbo.WhiteSpace.ObjectOperatorSpacing"/>
 
     <!-- One space after a language construct, such as new, return, echo, namespace, and throw, with no line break, as
-         every example shows. Skips new before an anonymous class's attributes on the next line (8), and a yield with
-         no value before ), ] or , -->
+         every example shows. Skips new before an anonymous class's attributes on the next line (8), a yield with no
+         value before ), ] or , and a closure's use, which Jumbo.Functions.MultiLineFunctionDeclaration checks -->
     <rule ref="Jumbo.WhiteSpace.LanguageConstructSpacing"/>
 
     <!-- No space between an increment or decrement operator and its operand, whatever the operand starts or ends

@@ -1340,6 +1340,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A space after `namespace` or `use` is reported once.** `Jumbo.WhiteSpace.LanguageConstructSpacing` reports it after
+  `namespace` and an import's `use`, so `Jumbo.Namespaces.NamespaceDeclaration.InvalidWhitespaceAfterNamespace` and
+  `Universal.UseStatements.KeywordSpacing.SpaceAfterUse` are excluded. `Jumbo.Functions.MultiLineFunctionDeclaration`
+  reports it after a closure's `use`.
 - **`Jumbo.WhiteSpace.IncrementDecrementSpacing`** is new, and replaces the Generic sniff. It also checks an operand
   such as `$order->{$name}`, `self::$count`, or one in parentheses.
 - **`Jumbo.WhiteSpace.LanguageConstructSpacing`** reports `new($class)()`, with no space after `new`.

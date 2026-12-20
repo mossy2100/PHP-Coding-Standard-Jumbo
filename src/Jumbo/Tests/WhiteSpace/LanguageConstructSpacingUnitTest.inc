@@ -61,6 +61,7 @@ function invalid()
         $a;
     include
         'a.php';
+    // Two spaces after a closure's use are left to Jumbo.Functions.MultiLineFunctionDeclaration.
     $c = function () use  ($a) {
         return 1;
     };

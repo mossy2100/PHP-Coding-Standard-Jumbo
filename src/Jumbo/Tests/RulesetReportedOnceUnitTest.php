@@ -31,6 +31,53 @@ class RulesetReportedOnceUnitTest extends TestCase
      */
     private const array FIX_ARGS = ['--standard=Jumbo', self::EXCLUDE_UNRELATED];
 
+    /**
+     * Problems that two sniffs once reported: the code, after the declare statement, and the reports it should get.
+     *
+     * DuplicateSpaces reports the second of two spaces too, as it does anywhere.
+     */
+    private const array REPORTED_ONCE = [
+        'a comma on the line after an array element' => [
+            <<<'PHP'
+                $messages = [
+                    'greeting' => 'Hello, and welcome to the application. We hope you enjoy your stay here with us.'
+                    ,
+                    'farewell' => 'Goodbye, and thank you for using the application. Please come back again soon.',
+                ];
+
+                PHP,
+            ['7 Universal.WhiteSpace.CommaSpacing.SpaceBefore'],
+        ],
+        'a space after namespace' => [
+            "namespace  App;\n",
+            [
+                '5 Jumbo.WhiteSpace.LanguageConstructSpacing.IncorrectSingle',
+                '5 Jumbo.WhiteSpace.DuplicateSpaces.DuplicateSpaces',
+            ],
+        ],
+        'a space after use in an import' => [
+            "use  Foo\\Bar;\n\nnew Bar();\n",
+            [
+                '5 Jumbo.WhiteSpace.LanguageConstructSpacing.IncorrectSingle',
+                '5 Jumbo.WhiteSpace.DuplicateSpaces.DuplicateSpaces',
+            ],
+        ],
+        "a space after a closure's use" => [
+            <<<'PHP'
+                $f = static function () use  ($b): int {
+                    $b++;
+
+                    return $b;
+                };
+
+                PHP,
+            [
+                '5 Jumbo.Functions.MultiLineFunctionDeclaration.SpaceAfterUse',
+                '5 Jumbo.WhiteSpace.DuplicateSpaces.DuplicateSpaces',
+            ],
+        ],
+    ];
+
     #region Reported once tests.
 
     /**
@@ -618,37 +665,26 @@ class RulesetReportedOnceUnitTest extends TestCase
     }
 
     /**
-     * Test that each of these problems, which two sniffs once reported, is reported once. DuplicateSpaces reports the
-     * second of two spaces too, as it does anywhere.
+     * Test that each problem in REPORTED_ONCE gets only the reports it should.
      */
     public function testEachProblemIsReportedOnce(): void
     {
-        $cases = [
-            'a comma on the line after an array element' => [
-                <<<'PHP'
-                    $messages = [
-                        'greeting' => 'Hello, and welcome to the application. We hope you enjoy your stay here with us.'
-                        ,
-                        'farewell' => 'Goodbye, and thank you for using the application. Please come back again soon.',
-                    ];
-
-                    PHP,
-                ['7 Universal.WhiteSpace.CommaSpacing.SpaceBefore'],
-            ],
-        ];
         $files = [];
         try {
-            foreach ($cases as $name => [$source]) {
-                $files[$name] = $this->copyToTempFile(null, "<?php\n\ndeclare(strict_types=1);\n\n{$source}");
+            foreach (self::REPORTED_ONCE as [$source]) {
+                $files[] = $this->copyToTempFile(null, "<?php\n\ndeclare(strict_types=1);\n\n{$source}");
             }
 
-            $result = $this->runTool('phpcs', [...self::CHECK_ARGS, ...array_values($files)]);
+            $exclude = '--exclude=PSR1.Files.SideEffects,PSR1.Classes.ClassDeclaration,Squiz.Classes.ClassFileName';
+            $args = ['-s', '--standard=Jumbo', '--report=emacs', $exclude, ...$files];
+            $result = $this->runTool('phpcs', $args);
         } finally {
             array_map(unlink(...), $files);
         }
 
-        foreach ($cases as $name => [, $expected]) {
-            $path = preg_quote(basename($files[$name]), '/');
+        foreach (array_keys(self::REPORTED_ONCE) as $index => $name) {
+            $expected = self::REPORTED_ONCE[$name][1];
+            $path = preg_quote(basename($files[$index]), '/');
             preg_match_all(
                 "/{$path}:(\\d+):\\d+: \\w+ - .*\\(([\\w.]+)\\)$/m",
                 $result['output'],

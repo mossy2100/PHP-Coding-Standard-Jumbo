@@ -64,7 +64,8 @@ use Vendor\Package\SomeNamespace\{
   keyword
 - **Fixable:** yes
 
-Requires one space after `use`, `function`, and `const`, and each side of `as`, in an import.
+Requires one space after `function` and `const`, and each side of `as`, in an import. The space after `use` is checked
+by [`Jumbo.WhiteSpace.LanguageConstructSpacing`](WhiteSpace.md#jumbowhitespacelanguageconstructspacing).
 
 **Good:**
 
@@ -84,7 +85,8 @@ use function  Vendor\Package\helper;
 
 **Codes:**
 
-- `SpaceAfterUse`, `SpaceAfterFunction`, and `SpaceAfterConst`: not one space after the keyword.
+- `SpaceAfterFunction` and `SpaceAfterConst`: not one space after the keyword.
+- `SpaceAfterUse`: turned off, as `Jumbo.WhiteSpace.LanguageConstructSpacing` reports the same space.
 - `SpaceBeforeAs` and `SpaceAfterAs`: not one space each side of `as`.
 
 ---
@@ -330,7 +332,8 @@ use Vendor\Other\{ClassC,
 - **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes, unless a comment or a global block is in the way
 
-Requires one space after `namespace`, nothing between the name and the `;`, and the `;` form, not the bracketed one.
+Requires nothing between a namespace's name and the `;`, and the `;` form, not the bracketed one. The space after
+`namespace` is checked by [`Jumbo.WhiteSpace.LanguageConstructSpacing`](WhiteSpace.md#jumbowhitespacelanguageconstructspacing).
 
 The Slevomat sniff's fix deleted a comment between the name and the `;`, and turned a global `namespace { ... }` block
 into `namespace ;`, a parse error. The subclass reports both without a fix. PHP doesn't allow both forms in one file, so
@@ -345,14 +348,14 @@ namespace App\Models;
 **Bad:**
 
 ```php
-namespace  App\Models ;
+namespace App\Models ;
 ```
 
 **Codes:**
 
-- `InvalidWhitespaceAfterNamespace`: not one space after `namespace`.
 - `DisallowedContentBetweenNamespaceNameAndSemicolon`: anything between the name and the `;`.
 - `DisallowedBracketedSyntax`: `namespace App { ... }`, fixed by making it `namespace App;`.
+- `InvalidWhitespaceAfterNamespace`: turned off, as `Jumbo.WhiteSpace.LanguageConstructSpacing` reports the same space.
 
 ---
 

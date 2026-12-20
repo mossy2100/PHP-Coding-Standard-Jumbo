@@ -54,7 +54,8 @@ function invalid()
     throw new E();
     yield $a;
     include 'a.php';
-    $c = function () use ($a) {
+    // Two spaces after a closure's use are left to Jumbo.Functions.MultiLineFunctionDeclaration.
+    $c = function () use  ($a) {
         return 1;
     };
 }
