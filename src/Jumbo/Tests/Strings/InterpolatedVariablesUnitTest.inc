@@ -32,12 +32,15 @@ $a = "{$b}";
 foo("{$b}");
 $a = ["{$b}", 'x'];
 $a = $c ? "{$b}" : 'x';
-$a = $x + "{$b}" . 'c';
-$a = 'c' . "{$b}" + 1;
-$a = (int) "{$b}" . 'c';
-$a = -"{$b}" . 'c';
-$a = "{$b}"[0] . 'c';
-$a = 'c' . "{$b}"::create();
+$a = $x + "{$b}";
+$a = (int) "{$b}";
+$a = "{$b}"[0];
+$a = "{$b}"::create();
+// An operand of `.` is left to Jumbo.Formatting.ExpressionFormat.
+$a = 'Hi ' . "{$name}";
+$a = "{$user->name}" . '!';
+$a .= "{$b}" . 'c';
+echo "{$b}" . 'c';
 $s .= "{$b}" ?: 'x';
 echo foo("{$b}"), 'x';
 echo "{$b}" ?: 'x';
@@ -50,14 +53,11 @@ $a = <<<EOT
     EOT;
 
 // Invalid: a string that's just a variable, where it's converted to a string anyway.
-$a = 'Hi ' . "{$name}";
-$a = "{$user->name}" . '!';
-$a = $x . "{$obj->get()}" . $y;
-$a = 'Row ' . "$row[id]";
-$a = 'Row ' . "$row[01]" . "$row[-1]";
-$a = 'Age ' . "$user?->age";
-$a = $x === "{$b}" . 'c';
 $s .= "{$b}";
+$s .= "$row[id]";
+$s .= "$row[01]";
+$s .= "$user?->age";
+$s .= "{$obj->get()}";
 echo "{$b}";
 echo 'x', "{$b}", 'y';
 print "{$b}";
@@ -71,11 +71,11 @@ echo match ($x) {
 
 // Each check turned off.
 // phpcs:set Jumbo.Strings.InterpolatedVariables removeUnnecessaryQuotes false
-$a = 'Hi ' . "$name";
+$a .= "$name";
 // phpcs:set Jumbo.Strings.InterpolatedVariables removeUnnecessaryQuotes true
 // phpcs:set Jumbo.Strings.InterpolatedVariables requireBraces false
 $a = "Hi $name";
-$a = 'Hi ' . "$name";
+$a .= "$name";
 // phpcs:set Jumbo.Strings.InterpolatedVariables requireBraces true
 
 // ${...}: a name, a name with a key, a variable variable, an expression, in a heredoc, and with another variable.
@@ -95,6 +95,3 @@ $a = "Name:	$name";
 $a = <<<EOT
     x	$name
     EOT;
-// Valid: a shift binds more tightly than the `.`, so it takes the string.
-$a = 1 << "$name" . 'x';
-$a = 'x' . "$name" >> 1;

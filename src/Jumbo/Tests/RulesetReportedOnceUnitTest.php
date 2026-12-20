@@ -98,6 +98,13 @@ class RulesetReportedOnceUnitTest extends TestCase
             "\$i = \$i + 1;\n",
             ['5 Jumbo.Operators.RequireCombinedAssignmentOperator.RequiredCombinedAssignmentOperator'],
         ],
+        'a quoted variable in a concatenation' => [
+            <<<'PHP'
+                $greeting = 'Hi ' . "{$name}";
+
+                PHP,
+            ['5 Jumbo.Formatting.ExpressionFormat.IncorrectStringFormat'],
+        ],
     ];
 
     #region Reported once tests.

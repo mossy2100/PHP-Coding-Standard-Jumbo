@@ -790,10 +790,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`Jumbo.Strings.InterpolatedVariables` (breaking).** Checks variables interpolated in double-quoted strings and
   heredocs. Requires braces around each one, so `"Hi $name"` becomes `"Hi {$name}"`, and `"$row[id]"` becomes
   `"{$row['id']}"` (`MissingBraces`). Removes the quotes around a string that's just one variable where it's converted
-  to a string anyway, as an operand of `.`, after `.=`, or in `echo`, `print` or `<?=`, so `'Hi ' . "{$name}"` becomes
-  `'Hi ' . $name` (`UnnecessaryQuotes`). Fixes `${name}`, which PHP 8.2 deprecated, to `{$name}` (`DollarBraces`),
-  replacing `SlevomatCodingStandard.Strings.DisallowVariableParsing`, which has no fix. Each check can be turned off,
-  with `requireBraces`, `removeUnnecessaryQuotes` or `disallowDollarBraces`. Auto-fixable.
+  to a string anyway, after `.=`, or in `echo`, `print` or `<?=`, so `$a .= "{$name}"` becomes `$a .= $name`
+  (`UnnecessaryQuotes`). An operand of `.` is left to `Jumbo.Formatting.ExpressionFormat`. Fixes `${name}`, which PHP
+  8.2 deprecated, to `{$name}` (`DollarBraces`), replacing `SlevomatCodingStandard.Strings.DisallowVariableParsing`,
+  which has no fix. Each check can be turned off, with `requireBraces`, `removeUnnecessaryQuotes` or
+  `disallowDollarBraces`. Auto-fixable.
 - **More extra rules (breaking).** Jumbo now includes 12 more sniffs from PHP_CodeSniffer, Slevomat and PHPCSExtra:
   - `Generic.Metrics.NestingLevel`: blocks nested no more than 5 deep.
   - `Generic.WhiteSpace.ArbitraryParenthesesSpacing`: no space inside grouping parentheses. Auto-fixable.

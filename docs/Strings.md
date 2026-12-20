@@ -178,18 +178,18 @@ expression inside is a variable variable, and becomes `{${expression}}`, which m
 
 ### No Quotes Around One Variable
 
-`"{$name}"` on its own is just `$name`, converted to a string. Where it's converted anyway, the quotes do nothing.
-[`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat) can leave such a
-string when it splits a long one. The quotes are removed only where that can't change what the code does:
+`"{$name}"` on its own is just `$name`, converted to a string. Where it's converted anyway, the quotes do nothing. They
+are removed only where that can't change what the code does:
 
-- An operand of `.`, unless the operator on its other side binds more tightly and takes the string instead, as in
-  `$x + "{$a}" . 'b'`, `(int) "{$a}" . 'b'`, or `'b' . "{$a}"[0]`.
 - The whole value after `.=`.
 - The whole of a value `echo`, `print`, or `<?=` writes.
 
 Anywhere else, as in `$a = "{$b}";` or `foo("{$b}")`, the quotes make a string of a value that may not be one, so
-they're kept. A heredoc that's just one variable is left alone. Where both checks apply, as to `'Hi ' . "$name"`, only
-the quotes are reported.
+they're kept. A heredoc that's just one variable is left alone. Where both checks apply, as to `$a .= "$name"`, only the
+quotes are reported.
+
+An operand of `.`, as in `'Hi ' . "{$name}"`, is left to [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat), which
+writes the whole expression as `"Hi {$name}"`.
 
 **Good:**
 

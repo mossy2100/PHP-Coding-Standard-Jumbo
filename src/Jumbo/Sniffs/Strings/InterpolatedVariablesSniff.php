@@ -20,8 +20,9 @@ use PHP_CodeSniffer\Util\Tokens;
  *   `{${expression}}`, which means the same. It replaces SlevomatCodingStandard.Strings.DisallowVariableParsing's
  *   DisallowedDollarCurlySyntax, which has no fix.
  * - `removeUnnecessaryQuotes`: no quotes around a string that's just one variable, as in `"{$name}"` or `"$name"`,
- *   where it's converted to a string anyway: an operand of `.`, the value after `.=`, or what `echo`, `print` or `<?=`
- *   writes. So `$a . "{$b}"` becomes `$a . $b`.
+ *   where it's converted to a string anyway: the value after `.=`, or what `echo`, `print` or `<?=` writes. So
+ *   `$a .= "{$b}"` becomes `$a .= $b`. An operand of `.` is left to Jumbo.Formatting.ExpressionFormat, which joins it
+ *   to the strings beside it.
  */
 class InterpolatedVariablesSniff implements Sniff
 {
@@ -31,49 +32,6 @@ class InterpolatedVariablesSniff implements Sniff
     public const string CODE_MISSING_BRACES = 'MissingBraces';
     public const string CODE_UNNECESSARY_QUOTES = 'UnnecessaryQuotes';
     public const string CODE_DOLLAR_BRACES = 'DollarBraces';
-
-    /**
-     * Tokens before a string that bind more tightly than a `.` after it, so take the string instead.
-     */
-    private const array TIGHTER_BEFORE = [
-        T_POW,
-        T_MULTIPLY,
-        T_DIVIDE,
-        T_MODULUS,
-        T_PLUS,
-        T_MINUS,
-        T_SL,
-        T_SR,
-        T_INSTANCEOF,
-        T_BOOLEAN_NOT,
-        T_BITWISE_NOT,
-        T_ASPERAND,
-        T_INC,
-        T_DEC,
-        ...Tokens::CAST_TOKENS,
-    ];
-
-    /**
-     * Tokens after a string that bind more tightly than a `.` before it, so take the string instead.
-     */
-    private const array TIGHTER_AFTER = [
-        T_POW,
-        T_MULTIPLY,
-        T_DIVIDE,
-        T_MODULUS,
-        T_PLUS,
-        T_MINUS,
-        T_SL,
-        T_SR,
-        T_INSTANCEOF,
-        T_INC,
-        T_DEC,
-        T_OPEN_SQUARE_BRACKET,
-        T_OPEN_PARENTHESIS,
-        T_DOUBLE_COLON,
-        T_OBJECT_OPERATOR,
-        T_NULLSAFE_OBJECT_OPERATOR,
-    ];
 
     /**
      * Whether to require braces around every variable in a string.
@@ -342,8 +300,8 @@ class InterpolatedVariablesSniff implements Sniff
     }
 
     /**
-     * Check whether a string is converted to a string anyway: it's an operand of `.`, the value after `.=`, or what
-     * `echo`, `print` or `<?=` writes.
+     * Check whether a string is converted to a string anyway: it's the value after `.=`, or what `echo`, `print` or
+     * `<?=` writes.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $first The position of the string's first token.
@@ -357,12 +315,6 @@ class InterpolatedVariablesSniff implements Sniff
         $next = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $last + 1, null, true);
         $previousCode = $tokens[$previous]['code'];
         $nextCode = $tokens[$next]['code'];
-
-        // An operand of `.`, unless the operator on its other side binds more tightly, and takes it instead.
-        if ($previousCode === T_STRING_CONCAT || $nextCode === T_STRING_CONCAT) {
-            return !in_array($previousCode, self::TIGHTER_BEFORE, true)
-                && !in_array($nextCode, self::TIGHTER_AFTER, true);
-        }
 
         // The whole of the value after `.=`, or of what `echo`, `print` or `<?=` writes.
         $isEcho = self::isEchoArgument($phpcsFile, $first);
