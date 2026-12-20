@@ -2615,8 +2615,21 @@ pattern everywhere it shows one.
 **Issue:** [Section 5.2](https://www.php-fig.org/per/coding-style/#52-switch-case-match) gives `switch` the rule for an expression split inside the parentheses: "the first condition MUST
 be on the next line". Of a `match`, it only says it "looks like" its example.
 
-**Decision:** The split rule isn't applied to a `match`. Only the spacing just inside the parentheses is checked. So
-this passes:
+**Decision:** PER doesn't require the split layout for a `match`, but Jumbo applies it as an extra rule, as it does to
+every other split header. So the subject starts on the line after the `(`, each line is indented at least once, and the
+`)` and `{` are on a line of their own:
+
+```php
+$result = match (
+    $this->lookup($theFirstKey)
+    + $this->lookup($theSecondKey)
+) {
+    1 => 'one',
+    default => 'other',
+};
+```
+
+These are both reported:
 
 ```php
 $result = match ($this->lookup([
@@ -2626,12 +2639,7 @@ $result = match ($this->lookup([
     1 => 'one',
     default => 'other',
 };
-```
 
-Each arm is indented once past the line with the `match`'s `(`, wherever the subject's split leaves the opening brace.
-So this passes too, with the arms at one level, not two:
-
-```php
 $result = match ($first
     + $second) {
     1 => 'one',
@@ -2639,10 +2647,11 @@ $result = match ($first
 };
 ```
 
-**Why:** The rule applies where the spec states it, which is how [Spacing](#spacing) reads it for `foreach`. Nothing else in section
-5.2 rules this layout out. A structure that has the rule, such as `switch`, would put the call on the line after `(`, as
-in [A Condition Split Only Inside a Call](#a-condition-split-only-inside-a-call). The spec's example has its arms one level past the statement, with the closing
-brace level with it, and a body after a split `foreach` is measured the same way.
+A subject that fits on one line goes on one, and an array too long for a line of its own is hugged, as in `match ([` ...
+`]) {`, as in a `foreach`.
+
+**Why:** Every split header then reads the same way. A `switch` puts a call on the line after `(`, as in
+[A Condition Split Only Inside a Call](#a-condition-split-only-inside-a-call), and a `match` with the same subject does too. Nothing in section 5.2 rules the layout out.
 
 ---
 

@@ -948,6 +948,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **The judgement call "A `match`'s Subject Split Over Lines"** now says that Jumbo gives a `match` the layout of every
+  other split header, as an extra rule, which is what it already did.
 - **`Jumbo.Classes.PropertyDeclaration` replaces `SlevomatCodingStandard.Classes.PropertyDeclaration` (breaking):** it
   no longer deletes a comment between modifiers out of order, which are reported without a fix. -
   **`Jumbo.WhiteSpace.ScopeKeywordSpacing` replaces `Squiz.WhiteSpace.ScopeKeywordSpacing` (breaking):** it also reports
