@@ -37,14 +37,17 @@ class DeclareStatementUnitTest extends AbstractSniffTestCase
                 'DeclareStatementUnitTest.7.inc' => [4 => 1, 5 => 2],
                 // A closing tag on the line after the statement, in a file with markup.
                 'DeclareStatementUnitTest.9.inc' => [1 => 1],
-                // No declaration (1), and strict_types=0 (2), which are allowed unless requireStrictTypes is set, as
-                // RequireStrictTypesUnitTest tests. A declaration after the namespace (8), which PHP rejects, isn't
-                // one of the file's.
+                // No declaration, and strict_types=0. RequireStrictTypesUnitTest tests more of these.
+                'DeclareStatementUnitTest.1.inc' => [1 => 1],
+                'DeclareStatementUnitTest.2.inc' => [3 => 1],
+                // A declaration after the namespace (8), which PHP rejects, isn't one of the file's.
                 default => [],
             };
         }
 
         return [
+            // No strict_types declaration.
+            1 => 1,
             // A space after the comma.
             11 => 1,
             // A space after declare.

@@ -21,6 +21,8 @@ class EnumCaseSpacingUnitTest extends AbstractSniffTestCase
         return [
             // Too many blank lines after it. The parent still checks it.
             5 => 1,
+            // No blank line after it.
+            8 => 1,
         ];
     }
 

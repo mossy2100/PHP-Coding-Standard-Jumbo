@@ -168,11 +168,7 @@
     <!-- No closing tag in a file containing only PHP, including one followed by another opening tag (2.2). Extra rule:
          none at the end of a file with markup either, which PER allows (checkFilesWithMarkup). Replaces
          Zend.Files.ClosingTag. -->
-    <rule ref="Jumbo.Files.ClosingTag">
-        <properties>
-            <property name="checkFilesWithMarkup" value="true"/>
-        </properties>
-    </rule>
+    <rule ref="Jumbo.Files.ClosingTag"/>
 
     <!-- Line length (2.3): a warning over 120 characters, no hard limit, and a severity 4 warning over 80, which phpcs
          only shows with warning-severity set to 4. The sniff has one warning limit, so 80 is its lineLimit, and 120 is
@@ -466,9 +462,6 @@
         <!-- Covered by Jumbo.WhiteSpace.ScopeIndent, which reports the same block declare's closing brace indented
              wrongly (2.4) -->
         <exclude name="Jumbo.Files.DeclareStatement.CloseBracketNotAligned"/>
-        <properties>
-            <property name="requireStrictTypes" value="true"/>
-        </properties>
     </rule>
 
     <!-- A file named after the class, interface, trait or enum it declares, as PSR-1 requires an autoloading PSR, and
@@ -602,16 +595,8 @@
          last line, as the parents crash the whole run on one. Constants without their own docblock may be grouped
          under the one before (allowGroups, on by default) -->
     <rule ref="Jumbo.Classes.ConstantSpacing"/>
-    <rule ref="Jumbo.Classes.EnumCaseSpacing">
-        <properties>
-            <property name="minLinesCountBeforeWithoutComment" value="1"/>
-        </properties>
-    </rule>
-    <rule ref="Jumbo.Classes.PropertySpacing">
-        <properties>
-            <property name="minLinesCountBeforeWithoutComment" value="1"/>
-        </properties>
-    </rule>
+    <rule ref="Jumbo.Classes.EnumCaseSpacing"/>
+    <rule ref="Jumbo.Classes.PropertySpacing"/>
     <rule ref="SlevomatCodingStandard.Classes.DisallowStringExpressionPropertyFetch"/>
     <rule ref="SlevomatCodingStandard.Classes.MethodSpacing"/>
     <!-- The Jumbo version leaves get_parent_class() alone where there may be no parent, and __CLASS__ outside a class -->

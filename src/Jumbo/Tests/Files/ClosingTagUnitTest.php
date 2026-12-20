@@ -9,8 +9,8 @@ use PHP_CodeSniffer\Tests\Standards\AbstractSniffTestCase;
 /**
  * Unit tests for Jumbo.Files.ClosingTag sniff.
  *
- * Each case is a file of its own, as the sniff judges a whole file. The checkFilesWithMarkup property is tested in
- * RulesetExtraRulesUnitTest, as the sniff has finished with a file before it reads a `phpcs:set` comment in it.
+ * Each case is a file of its own, as the sniff judges a whole file. Turning checkFilesWithMarkup off is tested in
+ * RulesetPropertiesUnitTest, as the sniff has finished with a file before it reads a `phpcs:set` comment in it.
  */
 class ClosingTagUnitTest extends AbstractSniffTestCase
 {
@@ -32,10 +32,12 @@ class ClosingTagUnitTest extends AbstractSniffTestCase
                 => [4 => 1, 5 => 1, 6 => 1, 7 => 1, 8 => 1, 9 => 1, 10 => 1, 12 => 1] + [13 => 1, 14 => 1, 17 => 1],
             // After a shebang line.
             'ClosingTagUnitTest.7.inc' => [2 => 1],
-            // ClosingTagUnitTest.4.inc has white space between its PHP blocks, which is markup,
-            // ClosingTagUnitTest.5.inc has no closing tag, ClosingTagUnitTest.6.inc has markup, and
-            // ClosingTagUnitTest.8.inc has white space before its first opening tag and after its last closing tag,
-            // which is markup too.
+            // At the end of a file with markup: white space between its PHP blocks, then HTML, then white space before
+            // its first opening tag and after its last closing tag, which isn't fixed.
+            'ClosingTagUnitTest.4.inc' => [8 => 1],
+            'ClosingTagUnitTest.6.inc' => [3 => 1],
+            'ClosingTagUnitTest.8.inc' => [6 => 1],
+            // ClosingTagUnitTest.5.inc has no closing tag.
             default => [],
         };
     }

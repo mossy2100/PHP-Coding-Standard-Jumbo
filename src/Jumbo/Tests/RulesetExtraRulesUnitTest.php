@@ -289,7 +289,7 @@ class RulesetExtraRulesUnitTest extends TestCase
 
     /**
      * Test that a closing tag at the end of a file mixing PHP and HTML is an error, though PER only requires omitting
-     * it from a file containing only PHP: Jumbo sets checkFilesWithMarkup on Jumbo.Files.ClosingTag.
+     * it from a file containing only PHP.
      */
     public function testClosingTagInMixedFileIsAnError(): void
     {

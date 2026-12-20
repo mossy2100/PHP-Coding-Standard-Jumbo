@@ -887,22 +887,20 @@ enum Suit
 
 **Settings:**
 
-These are shared by `ConstantSpacing`, `EnumCaseSpacing`, and `PropertySpacing`. The value marked "in Jumbo" is for
-`EnumCaseSpacing` and `PropertySpacing`; `ConstantSpacing` keeps the default. Each counts the blank lines before a
+These are shared by `ConstantSpacing`, `EnumCaseSpacing`, and `PropertySpacing`. Each counts the blank lines before a
 member, and the right number depends on whether the member has a comment before it, or is written over several lines.
 
-| Property                            | Default            | Description                                            |
-| ----------------------------------- | ------------------ | ------------------------------------------------------ |
-| `minLinesCountBeforeWithComment`    | `1`                | The fewest blank lines before a member with a comment  |
-| `maxLinesCountBeforeWithComment`    | `1`                | The most blank lines before a member with a comment    |
-| `minLinesCountBeforeWithoutComment` | `0` (`1` in Jumbo) | The fewest blank lines before a member with no comment |
-| `maxLinesCountBeforeWithoutComment` | `1`                | The most blank lines before a member with no comment   |
-| `minLinesCountBeforeMultiline`      | `null`             | The fewest blank lines before a multi-line member      |
-| `maxLinesCountBeforeMultiline`      | `null`             | The most blank lines before a multi-line member        |
+| Property                            | Default                    | Description                                            |
+| ----------------------------------- | -------------------------- | ------------------------------------------------------ |
+| `minLinesCountBeforeWithComment`    | `1`                        | The fewest blank lines before a member with a comment  |
+| `maxLinesCountBeforeWithComment`    | `1`                        | The most blank lines before a member with a comment    |
+| `minLinesCountBeforeWithoutComment` | `1`, or `0` for a constant | The fewest blank lines before a member with no comment |
+| `maxLinesCountBeforeWithoutComment` | `1`                        | The most blank lines before a member with no comment   |
+| `minLinesCountBeforeMultiline`      | `null`                     | The fewest blank lines before a multi-line member      |
+| `maxLinesCountBeforeMultiline`      | `null`                     | The most blank lines before a multi-line member        |
 
 > [!TIP]
-> To allow a group of one-line members with no blank lines between them, set `minLinesCountBeforeWithoutComment` back to
-> `0`.
+> To allow a group of one-line members with no blank lines between them, set `minLinesCountBeforeWithoutComment` to `0`.
 
 ---
 

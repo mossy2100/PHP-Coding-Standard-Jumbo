@@ -738,8 +738,7 @@ class RulesetPerRulesUnitTest extends TestCase
 
     /**
      * Test that strict types are required, which is an extra rule, as PER doesn't require them: a file with no
-     * strict_types declaration is reported, and so is one with strict_types=0. It's Jumbo.Files.DeclareStatement's
-     * requireStrictTypes setting, which the ruleset turns on.
+     * strict_types declaration is reported, and so is one with strict_types=0.
      */
     public function testStrictTypesAreRequired(): void
     {

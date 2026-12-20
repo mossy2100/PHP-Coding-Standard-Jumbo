@@ -13,4 +13,9 @@ use SlevomatCodingStandard\Sniffs\Classes\PropertySpacingSniff as SlevomatSniff;
 class PropertySpacingSniff extends SlevomatSniff
 {
     use SkipsMemberOnLastLineTrait;
+
+    /**
+     * The fewest blank lines before a member with no comment. The parent's default is 0.
+     */
+    public int $minLinesCountBeforeWithoutComment = 1;
 }

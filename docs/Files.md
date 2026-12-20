@@ -146,8 +146,8 @@ final class Thing {}
 
 - **From:** Jumbo, new. It replaces `PSR2.Files.ClosingTag`, which only checks a file's last closing tag.
 - **PER-CS:** [2.2 Files](https://www.php-fig.org/per/coding-style/#22-files): "The closing `?>` tag MUST be omitted from files containing only PHP"
-- **Extra rule:** no `?>` at the end of a file with markup either, which PER allows (`checkFilesWithMarkup` set to
-  `true`), so a file never ends with output that's easy to miss, such as a blank line after the last `?>`.
+- **Extra rule:** no `?>` at the end of a file with markup either, which PER allows (`checkFilesWithMarkup`), so a file
+  never ends with output that's easy to miss, such as a blank line after the last `?>`.
 - **Fixable:** yes, unless blank lines follow a `?>` that ends a file with markup, as PHP outputs them
 
 Disallows every `?>` in a file containing only PHP. Anything after a `?>`, even a line break, is output, which can break
@@ -194,9 +194,9 @@ echo $body;
 
 **Settings:**
 
-| Property               | Default                   | Description                                     |
-| ---------------------- | ------------------------- | ----------------------------------------------- |
-| `checkFilesWithMarkup` | `false` (`true` in Jumbo) | Also report a `?>` that ends a file with markup |
+| Property               | Default | Description                                     |
+| ---------------------- | ------- | ----------------------------------------------- |
+| `checkFilesWithMarkup` | `true`  | Also report a `?>` that ends a file with markup |
 
 ---
 
@@ -206,8 +206,8 @@ echo $body;
   the original's checks are in one method that assumes one directive.
 - **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements): "Declare statements MUST NOT contain any spaces
   inside the parentheses", and "Block declare statements are allowed and MUST be formatted as below"
-- **Extra rule:** `declare(strict_types=1)` in every file (`requireStrictTypes` set to `true`), so PHP doesn't silently
-  coerce scalar types. PER Coding Style 3.1 doesn't require it.
+- **Extra rule:** `declare(strict_types=1)` in every file (`requireStrictTypes`), so PHP doesn't silently coerce scalar
+  types. PER Coding Style 3.1 doesn't require it.
 - **Fixable:** yes, apart from a missing `strict_types=1`, as adding it can make working code throw
 
 Checks the format of a declare statement: no spaces inside the parentheses or before the `;`, a lower-case directive,
@@ -234,8 +234,8 @@ The `strict_types` directive is checked in the declare statements that start a f
   - Only the directive is removed from a statement with others, so a second `declare(strict_types=1,ticks=1);` becomes
     `declare(ticks=1);`. A PHP block left empty is removed too.
   - One with a comment inside its parentheses isn't fixed.
-- **`requireStrictTypes`**, on in Jumbo, makes `declare(strict_types=1)` required in every file. PER doesn't require it,
-  so with the setting off, a file may have no declaration, or `strict_types=0`.
+- **`requireStrictTypes`**, on by default, makes `declare(strict_types=1)` required in every file. PER doesn't require
+  it, so with the setting off, a file may have no declaration, or `strict_types=0`.
   - `strict_types=0` is reported as `DisabledStrictTypes`, and no declaration as `MissingStrictTypes`. In a file with
     markup, the message says the declaration goes on the first line, as `<?php declare(strict_types=1) ?>`.
   - Neither is fixed. Strict types stop PHP coercing scalars in calls and returns, so code that ran before can throw a
@@ -289,9 +289,9 @@ declare(strict_types=1,ticks=1);
 
 **Settings:**
 
-| Property             | Default                   | Description                                 |
-| -------------------- | ------------------------- | ------------------------------------------- |
-| `requireStrictTypes` | `false` (`true` in Jumbo) | Require `declare(strict_types=1)` in a file |
+| Property             | Default | Description                                 |
+| -------------------- | ------- | ------------------------------------------- |
+| `requireStrictTypes` | `true`  | Require `declare(strict_types=1)` in a file |
 
 ---
 

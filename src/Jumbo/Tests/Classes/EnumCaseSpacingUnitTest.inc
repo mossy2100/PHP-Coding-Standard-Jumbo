@@ -6,5 +6,6 @@ enum Example
 
 
     case B;
+    case C;
 
-    case C; }
+    case D; }

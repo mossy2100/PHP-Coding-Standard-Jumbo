@@ -968,6 +968,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- `Jumbo.Files.ClosingTag`'s `checkFilesWithMarkup` and `Jumbo.Files.DeclareStatement`'s `requireStrictTypes` default to
+  `true`, and `minLinesCountBeforeWithoutComment` to `1` in `Jumbo.Classes.EnumCaseSpacing` and
+  `Jumbo.Classes.PropertySpacing`, as Jumbo sets them.
 - **`Jumbo.WhiteSpace.DuplicateSpaces` allows lined-up comments by default.** `ignoreSpacesBeforeComment` and
   `ignoreSpacesInComment` are now `true` without the ruleset setting them, so Jumbo reports the same as before.
 - **The message for a class or enum case name such as `A` or `HTTP` says what's wrong.** It now ends "which needs a

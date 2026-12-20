@@ -31,7 +31,7 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * With `checkFilesWithMarkup`, a closing tag that ends a file with markup is reported too, and removed. One with blank
  * lines after it is reported without a fix, as PHP outputs them, and wouldn't with the tag gone. PER allows the tag, so
- * the setting is off by default. This replaces Zend.Files.ClosingTag.
+ * this is an extra rule. It replaces Zend.Files.ClosingTag.
  */
 class ClosingTagSniff implements Sniff
 {
@@ -42,11 +42,9 @@ class ClosingTagSniff implements Sniff
     public const string CODE_ENDS_FILE_WITH_MARKUP = 'EndsFileWithMarkup';
 
     /**
-     * Whether to report a closing tag that ends a file with markup. PER Coding Style allows it, so it's off by default.
-     *
-     * The Jumbo standard turns it on.
+     * Whether to report a closing tag that ends a file with markup, which PER Coding Style allows.
      */
-    public bool $checkFilesWithMarkup = false;
+    public bool $checkFilesWithMarkup = true;
 
     /**
      * Returns the token types that this sniff is interested in.

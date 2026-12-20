@@ -9,10 +9,10 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests of Jumbo.Files.DeclareStatement's requireStrictTypes setting, as Jumbo's ruleset sets it.
+ * Tests of Jumbo.Files.DeclareStatement's requireStrictTypes setting, which is on by default.
  *
  * The sniff checks the file's strict_types declarations when it reaches the first opening tag, before any `phpcs:set`
- * comment, so the setting can't be turned on in a sniff test's `.inc` file. These run phpcs and phpcbf as a user would,
+ * comment, so the setting can't be changed in a sniff test's `.inc` file. These run phpcs and phpcbf as a user would,
  * with that one sniff, on the fixtures in the RequireStrictTypes directory.
  */
 #[CoversNothing]

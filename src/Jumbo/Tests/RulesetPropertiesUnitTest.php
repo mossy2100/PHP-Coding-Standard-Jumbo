@@ -491,38 +491,41 @@ class RulesetPropertiesUnitTest extends TestCase
     }
 
     /**
-     * Test that Jumbo wants a blank line between two enum cases, and between two properties, with no comment, from the
-     * minLinesCountBeforeWithoutComment property of Jumbo.Classes.EnumCaseSpacing and Jumbo.Classes.PropertySpacing,
-     * which is 0 by default.
+     * Test that the two extra rules for a file's start and end can be turned off, for a project that only wants PER:
+     * Jumbo.Files.DeclareStatement's requireStrictTypes, and Jumbo.Files.ClosingTag's checkFilesWithMarkup. Both sniffs
+     * check a file before they read a `phpcs:set` comment in it.
      */
-    public function testEnumCasesAndPropertiesNeedABlankLineBetweenThem(): void
+    public function testExtraRulesForFilesCanBeTurnedOff(): void
     {
-        $source = <<<'PHP'
-            <?php
+        $file = $this->copyToTempFile(null, "<?php\n\n\$a = 1;\n\n?>\n<p>Hi</p>\n<?php\n\n\$b = 2;\n\n?>\n");
+        $ruleset = $this->copyToTempFile(null, <<<'XML'
+            <?xml version="1.0"?>
+            <ruleset name="OnlyPer">
+                <rule ref="Jumbo.Files.DeclareStatement">
+                    <properties>
+                        <property name="requireStrictTypes" value="false"/>
+                    </properties>
+                </rule>
+                <rule ref="Jumbo.Files.ClosingTag">
+                    <properties>
+                        <property name="checkFilesWithMarkup" value="false"/>
+                    </properties>
+                </rule>
+            </ruleset>
+            XML, '.xml');
+        $sniffs = '--sniffs=Jumbo.Files.DeclareStatement,Jumbo.Files.ClosingTag';
 
-            declare(strict_types=1);
-
-            enum Suit
-            {
-                case Hearts;
-                case Spades;
-            }
-
-            final class Point
-            {
-                public int $x = 0;
-                public int $y = 0;
-            }
-
-            PHP;
-
-        foreach (
-            ['Jumbo.Classes.EnumCaseSpacing' => ':7:', 'Jumbo.Classes.PropertySpacing' => ':13:']
-            as $sniff => $line
-        ) {
-            $this->assertSame('', $this->runSniff($sniff, $source, false));
-            $this->assertStringContainsString($line, $this->runSniff($sniff, $source, true));
+        try {
+            $on = $this->runTool('phpcs', ['-s', '--report=emacs', '--standard=Jumbo', $sniffs, $file]);
+            $off = $this->runTool('phpcs', ['-s', '--report=emacs', "--standard={$ruleset}", $file]);
+        } finally {
+            unlink($file);
+            unlink($ruleset);
         }
+
+        $this->assertStringContainsString('DeclareStatement.MissingStrictTypes', $on['output']);
+        $this->assertStringContainsString('ClosingTag.EndsFileWithMarkup', $on['output']);
+        $this->assertSame('', trim($off['output']));
     }
 
     /**

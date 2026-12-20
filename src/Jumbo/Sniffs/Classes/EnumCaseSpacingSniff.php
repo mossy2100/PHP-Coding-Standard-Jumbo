@@ -13,4 +13,9 @@ use SlevomatCodingStandard\Sniffs\Classes\EnumCaseSpacingSniff as SlevomatSniff;
 class EnumCaseSpacingSniff extends SlevomatSniff
 {
     use SkipsMemberOnLastLineTrait;
+
+    /**
+     * The fewest blank lines before a member with no comment. The parent's default is 0.
+     */
+    public int $minLinesCountBeforeWithoutComment = 1;
 }

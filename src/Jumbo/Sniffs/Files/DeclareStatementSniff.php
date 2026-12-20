@@ -33,10 +33,10 @@ use PHP_CodeSniffer\Util\Tokens;
  *   the first's value is reported as DuplicateStrictTypes, and removed. One with a different value is reported as
  *   ConflictingStrictTypes, and removed, with the first set to 1, which keeps the file strict. Only the directive is
  *   removed from a statement with others, so `declare(ticks=1,strict_types=1);` becomes `declare(ticks=1);`.
- * - With `requireStrictTypes`, a file must declare `strict_types=1`. PER Coding Style doesn't require it, so the
- *   setting is off by default. A missing declaration, or one that sets 0, is reported but not fixed: strict types stop
- *   PHP coercing scalars in calls and returns, so code that worked can throw a TypeError. In a file with markup, the
- *   message gives the first-line form, `<?php declare(strict_types=1) ?>`. This replaces
+ * - With `requireStrictTypes`, a file must declare `strict_types=1`. PER Coding Style doesn't require it, so this is an
+ *   extra rule. A missing declaration, or one that sets 0, is reported but not fixed: strict types stop PHP coercing
+ *   scalars in calls and returns, so code that worked can throw a TypeError. In a file with markup, the message gives
+ *   the first-line form, `<?php declare(strict_types=1) ?>`. This replaces
  *   SlevomatCodingStandard.TypeHints.DeclareStrictTypes.
  *
  * Jumbo.Files.FileHeader checks where the declaration is: the blank lines around the declare statements, and in a file
@@ -121,9 +121,9 @@ class DeclareStatementSniff implements Sniff
     public const string CODE_DISABLED_STRICT_TYPES = 'DisabledStrictTypes';
 
     /**
-     * Whether a file must declare `strict_types=1`.
+     * Whether a file must declare `strict_types=1`, which PER Coding Style doesn't require.
      */
-    public bool $requireStrictTypes = false;
+    public bool $requireStrictTypes = true;
 
     /**
      * Returns the tokens this sniff wants to listen for.
