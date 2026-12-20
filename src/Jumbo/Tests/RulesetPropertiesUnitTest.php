@@ -650,6 +650,66 @@ class RulesetPropertiesUnitTest extends TestCase
         $this->assertStringContainsString("\$either = \$double ?? (static fn() => null);\n", $fixed);
     }
 
+    /**
+     * Test that Jumbo sets `php_version` to 8.4, so nothing is reported that only matters before it, and that a
+     * project's own `php_version` overrides it, before or after the standard.
+     */
+    public function testPhpVersionIs84UnlessTheProjectSetsIt(): void
+    {
+        $sources = [
+            'octal' => <<<'PHP'
+                <?php
+
+                $mode = 0755;
+
+                PHP,
+            'key' => <<<'PHP'
+                <?php
+
+                $a = [-5 => 'a', 'b', 0 => 'c'];
+
+                PHP,
+            'constructor' => <<<'PHP'
+                <?php
+
+                class Report
+                {
+                    public function report(): int
+                    {
+                        return 1;
+                    }
+                }
+
+                PHP,
+        ];
+        $codes = [
+            'octal' => 'error Jumbo.PHP.IntegerLiteral.OctalPrefix',
+            'key' => 'error Universal.Arrays.DuplicateArrayKey.FoundForPHPlt80',
+            'constructor' => 'warning Universal.CodeAnalysis.ConstructorDestructorReturn.ReturnValueFound',
+        ];
+        $config = '<config name="php_version" value="70400"/>';
+
+        $default = $this->collectReports('Jumbo', $sources);
+        $this->assertContains($codes['octal'], $default['octal']);
+        $this->assertNotContains($codes['key'], $default['key']);
+        $this->assertNotContains($codes['constructor'], $default['constructor']);
+
+        foreach (["{$config}<rule ref=\"Jumbo\"/>", "<rule ref=\"Jumbo\"/>{$config}"] as $rules) {
+            $xml = "<?xml version=\"1.0\"?>\n<ruleset name=\"OlderPhp\">{$rules}</ruleset>\n";
+            $ruleset = $this->copyToTempFile(null, $xml, '.xml');
+
+            try {
+                $older = $this->collectReports($ruleset, $sources);
+            } finally {
+                unlink($ruleset);
+            }
+
+            $this->assertNotContains($codes['octal'], $older['octal'], $rules);
+            $this->assertContains($codes['key'], $older['key'], $rules);
+            $this->assertContains($codes['constructor'], $older['constructor'], $rules);
+        }
+    }
+
     #endregion
 
     /**

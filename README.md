@@ -177,6 +177,21 @@ every sniff in the standard that has one. For example, for an indent of 2 spaces
 </rule>
 ```
 
+### Setting the PHP Version
+
+Some sniffs read PHP_CodeSniffer's `php_version` setting to tell which PHP features your code can use. Jumbo sets it to
+8.4. To change it, set it in your `phpcs.xml`. For example, for PHP 8.5:
+
+```xml
+<config name="php_version" value="80500"/>
+```
+
+[`Jumbo.PHP.FunctionCalls`](docs/PHP.md#jumbophpfunctioncalls) then also asks for `array_first()` and `array_last()`.
+
+An older version turns off most of what needs a later one, but not all. For example,
+[`Jumbo.Classes.ClassInstantiationParentheses`](docs/Classes.md#jumboclassesclassinstantiationparentheses) still asks for
+`new Session()->start()`, which needs PHP 8.4.
+
 ---
 
 ## Included Sniffs

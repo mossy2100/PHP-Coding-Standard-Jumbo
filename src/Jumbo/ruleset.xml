@@ -6,6 +6,10 @@
          that PER requires come first, each with its PER section in brackets. The extra rules, which PER doesn't
          require, come after them, under "Extra rules". A rule that does both says which part is the extra rule. -->
 
+    <!-- The oldest PHP version that Jumbo supports, which some sniffs read to tell what the code can use. A project's own
+         php_version overrides it. -->
+    <config name="php_version" value="80400"/>
+
     <!-- ====== PSR-12 ====== -->
 
     <!-- PER Coding Style extends PSR-12 -->

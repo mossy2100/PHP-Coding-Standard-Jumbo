@@ -968,6 +968,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **`php_version` is set to 8.4 (breaking).** A legacy octal literal, such as `0755`, is now reported without a project
+  setting it. An array key that's only repeated before PHP 8.0, and a method with its class's name that returns a value,
+  no longer are. A project's own `php_version` overrides it, as the README's new "Setting the PHP Version" section
+  shows.
 - **The judgement call "A `match`'s Subject Split Over Lines"** now says that Jumbo gives a `match` the layout of every
   other split header, as an extra rule, which is what it already did.
 - **`Jumbo.Classes.PropertyDeclaration` replaces `SlevomatCodingStandard.Classes.PropertyDeclaration` (breaking):** it

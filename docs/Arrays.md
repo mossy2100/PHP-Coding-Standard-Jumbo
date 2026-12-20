@@ -137,16 +137,18 @@ $config = ['host' => 'localhost', 'port' => 3306, 'host' => 'db.example.com'];
 
 **Codes:**
 
-- `Found`: a key already used in the array.
-- `FoundForPHPlt80` and `FoundForPHPgte80`: a key that's a duplicate in only some PHP versions, as PHP 8.0 changed how
-  some keys are read. These only show when the PHP versions you support span 8.0.
+- `Found`: a string key already used in the array.
+- `FoundForPHPgte80`: an integer key already used in the array.
+- `FoundForPHPlt80`: an integer key already used, as PHP reads it before 8.0, which changed the key after a negative
+  one. It only shows if a project sets [`php_version`](../README.md#setting-the-php-version) below 8.0.
 
 ---
 
 ## SlevomatCodingStandard.Arrays.ArrayAccess
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** keeps an index attached to what it indexes, as every example in the spec writes it. PER Coding Style
+  3.1 has no rule for it.
 - **Fixable:** yes
 
 Disallows white space before the `[` of an array access, after a variable or between two accesses.

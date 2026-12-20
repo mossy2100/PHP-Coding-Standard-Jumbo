@@ -1042,10 +1042,10 @@ fix.
   concatenation, a call to one of PHP's functions that always returns a string, such as `trim()`, or a parameter typed
   `string` that the function doesn't change. Any other may be `null` or `false`, whose `strlen()` is 0, but which isn't
   `=== ''`.
-- **`array_first()` and `array_last()`** need PHP 8.5, so phpcs's `php_version` must be set, as in
-  `<config name="php_version" value="80500"/>`. Only an element that's read is reported, not one that's assigned to,
-  unset, checked with `isset()` or `empty()`, or taken by reference. As an argument of a method or of a function that
-  isn't PHP's, it's reported without a fix, as the parameter may be by reference.
+- **`array_first()` and `array_last()`** need PHP 8.5, so they're only checked when
+  [`php_version`](../README.md#setting-the-php-version) is 8.5 or later. Only an element that's read is reported, not
+  one that's assigned to, unset, checked with `isset()` or `empty()`, or taken by reference. As an argument of a method
+  or of a function that isn't PHP's, it's reported without a fix, as the parameter may be by reference.
 - **`pow()`:** an operand that isn't simple gets parentheses, as `**` binds tighter than nearly everything: `pow(-2, 2)`
   becomes `(-2) ** 2`. `pow($a, $b) ** $c` keeps its order, as `($a ** $b) ** $c`.
 - **`call_user_func()`:** a string callable becomes a call to that function, fully qualified in a namespace, an array of
@@ -1106,9 +1106,8 @@ digits, as in `0xDEADBEEF`, and `0o755` can't be mistaken for a decimal number. 
 
 - **The case:** the prefix in lower case and hex digits in upper case: `0XFF` and `0xff` become `0xFF`, `0B101` becomes
   `0b101`, and `0O17` becomes `0o17`.
-- **The octal prefix:** a legacy octal literal, `0755`, becomes `0o755`, the explicit prefix PHP 8.1 added. That's only
-  done when phpcs's `php_version` is 8.1 or later, as in `<config name="php_version" value="80100"/>`, as the project
-  may support an older PHP.
+- **The octal prefix:** a legacy octal literal, `0755`, becomes `0o755`, the explicit prefix PHP 8.1 added. It isn't
+  reported if a project sets [`php_version`](../README.md#setting-the-php-version) to an older one.
 
 **Good:**
 
@@ -1127,7 +1126,7 @@ $mode = 0755;
 **Codes:**
 
 - `LiteralCase`: a prefix not in lower case, or hex digits not in upper case.
-- `OctalPrefix`: a legacy octal literal, with `php_version` 8.1 or later.
+- `OctalPrefix`: a legacy octal literal, unless `php_version` is set to one before 8.1.
 
 ---
 
