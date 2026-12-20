@@ -281,7 +281,7 @@ class ExtraRulesUnitTest extends TestCase
             'Generic.Metrics.NestingLevel.TooHigh',
             'warning',
         ],
-        'the backtick operator' => ["<?php\n\n\$a = `ls`;\n", 'Generic.PHP.BacktickOperator.Found', 'error'],
+        'the backtick operator' => ["<?php\n\n\$a = `ls`;\n", 'Jumbo.PHP.BacktickOperator.Found', 'error'],
         'a call to a deprecated function'
             => ["<?php\n\n\$a = utf8_encode(\$b);\n", 'Generic.PHP.DeprecatedFunctions.Deprecated', 'error'],
         'eval()' => ["<?php\n\neval('\$a = 1;');\n", 'Squiz.PHP.Eval.Discouraged', 'warning'],

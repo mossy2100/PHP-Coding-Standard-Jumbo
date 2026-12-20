@@ -10,32 +10,6 @@ Back to [Jumbo](Index.md).
 
 ---
 
-## Generic.PHP.BacktickOperator
-
-- **From:** PHP_CodeSniffer, Generic standard
-- **Extra rule:** PHP 8.5 deprecates it. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** no
-
-Disallows the backtick operator, as in `` `ls -la` ``, which PHP 8.5 deprecates. Call `shell_exec()` instead.
-
-**Good:**
-
-```php
-$files = shell_exec('ls -la');
-```
-
-**Bad:**
-
-```php
-$files = `ls -la`;
-```
-
-**Codes:**
-
-- `Found`: a backtick operator.
-
----
-
 ## Generic.PHP.DeprecatedFunctions
 
 - **From:** PHP_CodeSniffer, Generic standard
@@ -711,6 +685,35 @@ if (($user = $repository->find($id)) !== null && $user->isActive()) {
 | `checkInWhileCondition` | `true`  | Report `InWhileCondition` |
 | `checkInStatement`      | `true`  | Report `InStatement`      |
 | `checkInExpression`     | `true`  | Report `InExpression`     |
+
+---
+
+## Jumbo.PHP.BacktickOperator
+
+- **From:** Jumbo, a subclass of `Generic.PHP.BacktickOperator`, from PHP_CodeSniffer
+- **Extra rule:** PHP 8.5 deprecates it. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** no
+
+Disallows the backtick operator, as in `` `ls -la` ``, which PHP 8.5 deprecates. Call `shell_exec()` instead.
+
+The Generic sniff reports both backticks of a command, and its message doesn't say what to use. This one reports the
+opening backtick only, and names `shell_exec()`.
+
+**Good:**
+
+```php
+$files = shell_exec('ls -la');
+```
+
+**Bad:**
+
+```php
+$files = `ls -la`;
+```
+
+**Codes:**
+
+- `Found`: a backtick operator.
 
 ---
 
