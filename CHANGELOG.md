@@ -1320,6 +1320,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.ControlStructures.HeaderLayout` no longer counts a comment after the `{`** when it measures a header on one
+  line, so `phpcbf` no longer joins and splits it forever.
 - **A `case` condition that can't go on one line,** as it holds a closure, a `match`, or a comment, is no longer joined
   by `Jumbo.Formatting.RequireSingleLineStatement`, which made `phpcbf` fail. -
   **`Jumbo.ControlStructures.SwitchDeclaration`** checks a label whose condition holds a `match`, and reports a case

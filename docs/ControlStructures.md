@@ -740,8 +740,8 @@ For a header that doesn't fit, PER shows the layout, but no other sniff makes it
 often left over after [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat) joins an
 array in it.
 
-- **A header split over lines** is joined if the whole line, up to and including ` {`, fits. A header with a comment,
-  heredoc, multi-line string, or closure body is left alone. A multi-catch's types are joined with no space around the
+- **A header split over lines** is joined if the whole line, up to and including ` {`, fits. A comment after the `{`
+  isn't counted. A header with a comment, heredoc, multi-line string, or closure body is left alone. A multi-catch's types are joined with no space around the
   `|`.
 - **A header on one line that's too long** is split. Its condition goes on its own line after the `(`, indented once,
   and `) {` on the next line, level with the keyword. A `for` header's expressions go on a line each, and so do a

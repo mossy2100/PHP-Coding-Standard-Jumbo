@@ -8,6 +8,7 @@ use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\SingleLineHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
+use PHP_CodeSniffer\Util\Tokens;
 use PHPCSUtils\Utils\PassedParameters;
 
 /**
@@ -198,7 +199,9 @@ class HeaderLayoutSniff implements Sniff
     }
 
     /**
-     * Get the length of the line a token is on, without trailing whitespace.
+     * Get the length of the line a token is on, without trailing whitespace or comments.
+     *
+     * Splitting a header can't shorten a comment after its `{`, and the fix that joins a header doesn't count one.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $ptr The position of the token.
@@ -213,11 +216,16 @@ class HeaderLayoutSniff implements Sniff
             $text = "{$tokens[$i]['content']}{$text}";
         }
 
+        $trailing = '';
         for ($i = $ptr + 1; isset($tokens[$i]) && $tokens[$i]['line'] === $line; $i++) {
-            $text .= $tokens[$i]['content'];
+            $trailing .= $tokens[$i]['content'];
+            if (!isset(Tokens::EMPTY_TOKENS[$tokens[$i]['code']])) {
+                $text .= $trailing;
+                $trailing = '';
+            }
         }
 
-        return mb_strlen(rtrim($text));
+        return mb_strlen($text);
     }
 
     /**

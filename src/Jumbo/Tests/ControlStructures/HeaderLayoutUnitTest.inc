@@ -158,3 +158,10 @@ try {
 ) {
     run();
 }
+
+// Split but fits, with a comment after its brace that doesn't: joined, and not split again.
+if (
+    $aVeryLongVariableName > $anotherVeryLongVariableName
+) { // A comment long enough to push this line past the limit, really, if it counted.
+    run();
+}

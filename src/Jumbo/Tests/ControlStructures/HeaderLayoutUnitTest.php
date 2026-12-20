@@ -46,6 +46,8 @@ class HeaderLayoutUnitTest extends AbstractSniffTestCase
             // catch: split but fits, twice.
             140 => 1,
             144 => 1,
+            // Split but fits, with a comment after its brace that doesn't.
+            163 => 1,
         ];
     }
 
