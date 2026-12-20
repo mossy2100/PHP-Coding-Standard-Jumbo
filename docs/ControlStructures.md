@@ -121,8 +121,7 @@ endif;
 
 > [!TIP]
 > In a template, where PHP and HTML mix, turn `allowWithInlineHTML` on. The alternative syntax is easier to follow
-> there. [`Jumbo.ControlStructures.ControlSignature`](#jumbocontrolstructurescontrolsignature) wants no space before
-> its colon, as in `if ($a):`.
+> there. [`Jumbo.ControlStructures.ControlSignature`](#jumbocontrolstructurescontrolsignature) wants no space before its colon, as in `if ($a):`.
 
 ---
 
@@ -131,16 +130,11 @@ endif;
 - **From:** Jumbo, new
 - **PER-CS:** [5.6 `try`, `catch`, `finally`](https://www.php-fig.org/per/coding-style/#56-try-catch-finally): `catch (FirstThrowableType $e)`, "Note the placement of parentheses,
   spaces, and braces"
-- **Fixable:** yes, unless a comment is in the way
+- **Fixable:** yes
 
 Requires one space between a `catch`'s type and its variable. A line break before the variable is reported too, and
 fixed to one space. A multi-catch's types may be split over lines, but before each `|`, so the variable stays on the
-last type's line.
-
-A catch's parentheses are laid out like a parameter list with one parameter. But the inherited sniffs that check the
-space between a parameter's type and its name, `Squiz.Functions.FunctionDeclarationArgumentSpacing` and
-`SlevomatCodingStandard.TypeHints.ParameterTypeHintSpacing`, read the parameters with a function's own parser, which
-doesn't accept a `catch`.
+last type's line. A `catch` with a comment next to its variable isn't checked.
 
 **Good:**
 
@@ -148,7 +142,7 @@ doesn't accept a `catch`.
 try {
     $order->submit();
 } catch (PaymentException $exception) {
-    $order->cancel();
+    $order->cancel($exception->getMessage());
 }
 ```
 
@@ -158,7 +152,7 @@ try {
 try {
     $order->submit();
 } catch (PaymentException  $exception) {
-    $order->cancel();
+    $order->cancel($exception->getMessage());
 }
 ```
 
@@ -171,23 +165,19 @@ try {
 ## Jumbo.ControlStructures.ControlSignature
 
 - **From:** Jumbo, replacing `Squiz.ControlStructures.ControlSignature`
-- **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "There MUST be one space after the control structure keyword", "one space
-  between the closing parenthesis and the opening brace", and "The body MUST be on the next line after the opening
-  brace"
+- **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "There MUST be one space after the control structure keyword", "one space between
+  the closing parenthesis and the opening brace", and "The body MUST be on the next line after the opening brace"
 - **Fixable:** yes, unless a comment is between a `}` and the keyword after it
 
 Checks the spacing around a control structure's keyword and braces: one space after the keyword, after the `)`, and
-after a `}` that a keyword follows, as in `} else {`. A `do`-`while`'s `;` has no space before it. The body starts on the
-line after the `{`, but a comment after the `{` on its line is allowed.
+after a `}` that a keyword follows, as in `} else {`. A `do`-`while`'s `;` has no space before it. The body starts on
+the line after the `{`, but a comment after the `{` on its line is allowed.
 
 Nothing but a space goes before the `{`, so the fix moves the `{` before a comment there: `else // Why.` with the `{` on
 the next line becomes `else { // Why.`
 
 Section 5 has no rule for an empty body, which has nothing to put on the next line, so it may be `{}`.
 [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody) requires that, an extra rule.
-
-The Squiz sniff reports `{}`, misses the `{` on the line after `else // Why.`, and stops the file being checked with an
-error on a `while` with no braces straight after a block on its own.
 
 **Good:**
 
@@ -204,7 +194,9 @@ do {
 
 try {
     run();
-} catch (Exception $e) {}
+} catch (TimeoutException) {
+    stop();
+}
 ```
 
 **Bad:**
@@ -252,12 +244,8 @@ braces, skips one with no body at all.
 The fix gives a structure with parentheses its braces on two lines, and turns `else;` into `else {}`.
 [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody) then asks for `{}` on one line.
 
-The parent checks `if`, `elseif`, `for`, `foreach`, and `while`. The subclass changes two things:
-
-- **It adds `else`.** The parent looks for the `;` after a structure's `)`, so it can't see `else;`, which has none.
-- **It skips a `do` loop's `while`, when the loop has no braces,** as in `do $i++; while ($i < 10);`. The parent only
-  knows that `while` by the `}` before it, so it reported it, and its fix replaced the `;` with `{}`, which PHP rejects.
-  `Jumbo.ControlStructures.InlineControlStructure` reports the loop instead, and its fix gives it braces.
+It checks `if`, `elseif`, `else`, `for`, `foreach`, and `while`. It skips a `do` loop with no braces, as in
+`do $i++; while ($i < 10);`, which `Jumbo.ControlStructures.InlineControlStructure` reports.
 
 **Good:**
 
@@ -284,7 +272,7 @@ while (next($items));
   parenthesis", and [5.1](https://www.php-fig.org/per/coding-style/#51-if-elseif-else) to [5.4](https://www.php-fig.org/per/coding-style/#54-for): expressions split over lines start on the line after the `(`, and "The closing
   parenthesis and opening brace MUST be placed together on their own line"
 - **Extra rule:** no blank line before a split header's `)` (`BlankLineBeforeCloseParenthesis`), and a split `foreach`
-  or `match` header laid out like the other headers; a personal preference.
+  or `match` header laid out like the other headers, so every split list and header has the same layout.
 - **Fixable:** yes
 
 Checks the layout of a control structure's parentheses: no space just inside them, and for a header split over lines,
@@ -295,15 +283,14 @@ may follow a split header's `(` on its line, as in `if ( // Both must be ready.`
 `if`, `switch`, `while`, `do`-`while`, and `for`. Section 5.2 gives the rule to `switch`, and not to `match`. Jumbo
 gives both the layout the other control structures have, as an extra rule: the first expression on the line after the
 `(`, and `) {` on a line of their own. A `foreach`'s `as` starts a line too, level with the expression, with the loop's
-variables after it. A header that fits on one line is still joined, by
-[`Jumbo.ControlStructures.HeaderLayout`](#jumbocontrolstructuresheaderlayout).
+variables after it. A header that fits on one line is still joined, by [`Jumbo.ControlStructures.HeaderLayout`](#jumbocontrolstructuresheaderlayout).
 
 **An array that starts a `foreach` or `match` header** goes on the line after the `(` if it fits there, indented once.
 If it doesn't, it has to be split, and section 11 says "the opening bracket MUST NOT be placed on its own line". So the
-header hugs it: the `[` stays on the `(` line, and the rest of the header follows the `]` on its line, as in `] as
-$value) {` or `]) {`. The same goes for an array that only starts the expression, as in `[...] + $defaults`, and for
-one with a comment or closure in it, which can't be put on one line. Section 4.7 treats a split array argument the same
-way: "A single argument being split across multiple lines (as might be the case with a closure or array) does not
+header hugs it: the `[` stays on the `(` line, and the rest of the header follows the `]` on its line, as in
+`] as $value) {` or `]) {`. The same goes for an array that only starts the expression, as in `[...] + $defaults`, and
+for one with a comment or closure in it, which can't be put on one line. Section 4.7 treats a split array argument the
+same way: "A single argument being split across multiple lines (as might be the case with a closure or array) does not
 constitute splitting the argument list itself."
 
 **A condition split only inside a call.** For every other control structure, a condition that spans lines is split, even
@@ -313,8 +300,8 @@ is only for a call's argument list. See [A Condition Split Only Inside a Call](J
 **The `)` of a split header.** Sections 5.1 to 5.4 put it and the `{` "together on their own line", so a `)` on the last
 expression's line is reported, as `CloseParenthesisNotOnOwnLine`. PER doesn't forbid a blank line before the `)`, so it
 has its own code, `BlankLineBeforeCloseParenthesis`, an extra rule, as no multi-line list in Jumbo ends with a blank
-line. See [Blank Lines in a List](JudgementCalls.md#blank-lines-in-a-list). Both replace the parent's
-`CloseParenthesisLine`, which reports either, and which Jumbo excludes.
+line. See [Blank Lines in a List](JudgementCalls.md#blank-lines-in-a-list). Both replace the parent's `CloseParenthesisLine`, which reports either, and which Jumbo
+excludes.
 
 **Good:**
 
@@ -327,10 +314,11 @@ foreach (
 }
 
 if (
-    in_array($code, [
-        'gold',
-        'silver',
-    ], true)
+    in_array(
+        $order->customer->membershipLevel,
+        ['gold', 'silver', 'platinum', 'diamond', 'founding-member', 'lifetime'],
+        true,
+    )
 ) {
     $order->upgrade();
 }
@@ -384,6 +372,7 @@ foreach (
 - `FirstExpressionLine`: the first expression of a split header on the `(` line.
 - `LineIndent`: a line of a split header not indented at least once.
 - `CloseParenthesisNotOnOwnLine`: the `)` of a split header on the last expression's line.
+- `CloseParenthesisIndent`: the `)` of a split header not level with the line the structure starts on.
 - `BlankLineBeforeCloseParenthesis`: a blank line before the `)` of a split header.
 - `AsNotOnOwnLine`, `AsIndent`, and `VariablesNotOnAsLine`: a split `foreach`'s `as` not starting a line, level with the
   expression, with the loop's variables after it.
@@ -409,10 +398,7 @@ foreach (
 Requires one space, or a line break, before and after a `foreach`'s `as` and `=>`. Section 5.5 has no rule for a
 `foreach` split inside its parentheses, so a line break may take a space's place.
 
-The Squiz sniff, which PSR-12 includes, reports an `as` or `=>` that starts a line, and its fix leaves the line indented
-by one space. It also checks the `=>` of a key in `as ['key' => $value]`, which [`Jumbo.WhiteSpace.ArrowSpacing`](WhiteSpace.md#jumbowhitespacearrowspacing) checks
-as a list's. It has no setting for either. This is a new sniff, not a subclass, as PSR-12 turns the Squiz sniff's other
-checks off, so nothing of it would be left to call.
+The `=>` of a key in `as ['key' => $value]` is checked by [`Jumbo.WhiteSpace.ArrowSpacing`](WhiteSpace.md#jumbowhitespacearrowspacing), as a list's.
 
 **Good:**
 
@@ -422,8 +408,8 @@ foreach ($customers as $id => $customer) {
 }
 
 foreach (
-    $this->repository->findActiveCustomers($region)
-    as $id => $customer
+    $this->customerRepository->findActiveCustomersByRegion($region, $includeArchived, $sortOrder)
+    as $customerId => $customer
 ) {
     echo $customer->name;
 }
@@ -452,9 +438,6 @@ foreach ($customers  as  $id=>$customer) {
 
 Requires braces around a control structure's body. A structure with no body at all, as in `while (next($items));`, is
 left to [`Jumbo.ControlStructures.ControlStructureEmptyStatement`](#jumbocontrolstructurescontrolstructureemptystatement).
-
-The parent's fix puts the closing brace before the `;` of a statement that ends with a `match` or an anonymous class,
-as in `if ($a) $b = match ($c) { ... };`, which is a parse error. The subclass puts it after the whole statement.
 
 **Good:**
 
@@ -487,7 +470,8 @@ while ($a) echo 1;
 ## Jumbo.ControlStructures.MatchArmPlacement
 
 - **From:** Jumbo, new
-- **PER-CS:** [5.2 `switch`, `case`, `match`](https://www.php-fig.org/per/coding-style/#52-switch-case-match): a `match` expression looks like the example, which has one arm per line
+- **PER-CS:** [5.2 `switch`, `case`, `match`](https://www.php-fig.org/per/coding-style/#52-switch-case-match): "Similarly, a `match` expression looks like the following", with one arm
+  per line
 - **Fixable:** yes, unless a comment is in the way
 
 Requires each `match` arm to start on a new line. Several conditions in one arm, as in `1, 2, 3 => 'a',`, are one arm.
@@ -497,17 +481,18 @@ an array's values, and interfaces. So if an arm has several conditions, and they
 each starts a line. That includes a list with a condition that spans lines, such as an array.
 [`Jumbo.Formatting.TrailingComma`](Formatting.md#jumboformattingtrailingcomma) requires the comma after the last one.
 
-In Jumbo, conditions that fit on one line are joined instead, by
-[`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat).
+In Jumbo, conditions that fit on one line are joined instead, by [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat).
 
 **Good:**
 
 ```php
 $label = match ($code) {
-    200, 201 => 'OK',
-    301,
-    302,
-    307, => 'Redirect',
+    Response::HTTP_OK, Response::HTTP_CREATED => 'OK',
+    Response::HTTP_MOVED_PERMANENTLY,
+    Response::HTTP_FOUND,
+    Response::HTTP_TEMPORARY_REDIRECT,
+    Response::HTTP_PERMANENTLY_REDIRECT,
+        => 'Redirect',
     default => 'Error',
 };
 ```
@@ -536,14 +521,16 @@ $label = match ($code) {
 ## Jumbo.ControlStructures.SwitchDeclaration
 
 - **From:** Jumbo, a fork of `PSR2.ControlStructures.SwitchDeclaration`, from PHP_CodeSniffer 4.0.4
-- **PER-CS:** [5.2 `switch`, `case`, `match`](https://www.php-fig.org/per/coding-style/#52-switch-case-match)
+- **PER-CS:** [5.2 `switch`, `case`, `match`](https://www.php-fig.org/per/coding-style/#52-switch-case-match): "The `case` statements line MUST consist only of the `case` keyword, a
+  single space, the case condition (an expression), and a colon"
 - **Extra rule:** no blank line straight after a `case` or `default` label (`BodyOnNextLineCase` and
-  `BodyOnNextLineDefault`), which section 5.2 doesn't forbid; a personal preference.
+  `BodyOnNextLineDefault`), as a label belongs with the body it starts. Section 5.2 doesn't forbid one.
 - **Fixable:** yes, apart from a `default` that falls through, or with a comment in the way, as in `case // Why.` with
   the condition on the next line
 
 Checks `switch` statements: the `case` and `default` labels, their bodies, and the statement that ends each one. It
-keeps the PSR-2 sniff's codes and messages, apart from two renamed for clarity, and adds these rules from section 5.2:
+keeps the PSR-2 sniff's codes, apart from `CaseBodyInBraces`, which was `WrongOpener`, and `MissingColon`, which was
+`WrongOpenercase` and `WrongOpenerdefault`, and adds these rules from section 5.2:
 
 - The last case with a body ends with a terminating statement, such as `break`, `return`, or `throw`.
 - A `default` with a body that falls through to the next case has a comment saying so, as a `case` must.
@@ -555,10 +542,6 @@ keeps the PSR-2 sniff's codes and messages, apart from two renamed for clarity, 
   [A One-Line `case` Condition](JudgementCalls.md#a-one-line-case-condition).
 - A case's body isn't wrapped in braces. A block followed by more of the body, even just `break`, passes, as section 5.2
   only forbids wrapping the body. See [A Block in a `case`](JudgementCalls.md#a-block-in-a-case).
-
-It's a fork, not a subclass, as two of the PSR-2 sniff's problems are in the middle of its one long check. It reported
-every block straight after a label, and it crashed after a braced body, so the rest of the file wasn't checked, and
-`phpcbf` stopped.
 
 Jumbo excludes four of its codes:
 
@@ -576,8 +559,8 @@ Jumbo excludes four of its codes:
 ```php
 switch (true) {
     case (
-        $total > 100
-        && $isMember
+        $order->totalIncludingTax() > $this->config->discountThreshold
+        && $order->customer->isMemberOfLoyaltyProgramme()
     ):
         applyDiscount();
         break;
@@ -594,8 +577,8 @@ switch (true) {
 
 ```php
 switch (true) {
-    case $total > 100
-        && $isMember:
+    case $order->totalIncludingTax() > $this->config->discountThreshold
+        && $order->customer->isMemberOfLoyaltyProgramme():
         applyDiscount();
         break;
     case 2: run();
@@ -616,8 +599,8 @@ switch (true) {
 - `SpacingAfterCase`: not one space after `case`, including a line break.
 - `SpaceBeforeColonCase` and `SpaceBeforeColonDefault`: white space before a label's `:`, including a line break.
 - `MissingColon`: a label that ends with `;`, not `:`.
-- `BodyOnNextLineCase` and `BodyOnNextLineDefault`: code after a label's `:` on its line, or a blank line straight
-  after the label.
+- `BodyOnNextLineCase` and `BodyOnNextLineDefault`: code after a label's `:` on its line, or a blank line straight after
+  the label.
 - `StatementOnLabelLine`: code after a label's `:` on its line. A comment is allowed. Excluded in Jumbo.
 - `CaseBodyInBraces`: a case's body wrapped in braces.
 - `BreakIndent`: a terminating statement not at the body's indent.
@@ -641,30 +624,28 @@ switch (true) {
 ## Jumbo.ControlStructures.HeaderLayout
 
 - **From:** Jumbo, new
-- **Extra rule:** a personal preference. PER Coding Style 3.1 allows either layout for a header that fits on one line.
+- **Extra rule:** one right layout for each header, so it reads the same everywhere. PER Coding Style 3.1 allows either
+  layout for a header that fits on one line.
 - **Fixable:** yes
 
 Requires a control structure's header on one line if it fits, and split over lines if it doesn't. It covers `if`,
 `elseif`, `while`, a `do`-`while`'s `while`, `foreach`, `for`, `switch`, `match`, and `catch`.
 
 For a header that doesn't fit, PER shows the layout, but no other sniff makes it. A header split over lines is also
-often left over after [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat) joins an
-array in it.
+often left over after [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat) joins an array in it.
 
 - **A header split over lines** is joined if the whole line, up to and including ` {`, fits. A comment after the `{`
-  isn't counted. A header with a comment, heredoc, multi-line string, or closure body is left alone. A multi-catch's types are joined with no space around the
-  `|`.
+  isn't counted. A header with a comment, heredoc, multi-line string, or closure body is left alone. A multi-catch's
+  types are joined with no space around the `|`.
 - **A header on one line that's too long** is split. Its condition goes on its own line after the `(`, indented once,
   and `) {` on the next line, level with the keyword. A `for` header's expressions go on a line each, and so do a
   multi-catch's types, each after the first starting with its `|`, and the variable on the last type's line.
 - **A `foreach` or `match` header that starts with an array** too long for a line of its own hugs it instead: the array
-  is split, one value per line with a trailing comma, and the header stays on its first and last lines, as in `foreach
-  ([` ... `] as $value) {`. See
-  [`Jumbo.ControlStructures.ControlStructureSpacing`](#jumbocontrolstructurescontrolstructurespacing).
+  is split, one value per line with a trailing comma, and the header stays on its first and last lines, as in
+  `foreach ([` ... `] as $value) {`.
 
 The condition itself isn't changed. If it's still too long on its own line, `ExpressionFormat` splits it, and
-[`Jumbo.ControlStructures.ControlStructureSpacing`](ControlStructures.md#jumbocontrolstructurescontrolstructurespacing)
-puts a `foreach`'s `as` on its own line.
+[`Jumbo.ControlStructures.ControlStructureSpacing`](#jumbocontrolstructurescontrolstructurespacing) puts a `foreach`'s `as` on its own line.
 
 **Good:**
 
@@ -682,9 +663,10 @@ if (
 try {
     $this->run();
 } catch (
-    InvalidArgumentException
-    |UnexpectedValueException
-    |Vendor\Package\Exceptions\VeryLongExceptionNameThatPushesTheLinePastTheLimit $e
+    CustomerAddressValidationException
+    |CustomerPaymentAuthorisationException
+    |InvalidArgumentException
+    |UnexpectedValueException $e
 ) {
     $this->log($e);
 }
@@ -732,9 +714,9 @@ if (is_int($caseCloser) && $caseCloser < $endOfScope && in_array($tokens[$caseCl
 - **Extra rule:** catches a likely bug. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** no
 
-Disallows a type in a `catch` that an earlier `catch` in the same `try` already catches: `Throwable`, the same class,
-or a parent class or interface of it, alone or in a union. The type never reaches the later `catch`, and when every
-type in a `catch` is masked, the `catch` can never run.
+Disallows a type in a `catch` that an earlier `catch` in the same `try` already catches: `Throwable`, the same class, or
+a parent class or interface of it, alone or in a union. The type never reaches the later `catch`, and when every type in
+a `catch` is masked, the `catch` can never run.
 
 Only PHP's own classes have a parent that can be known, as a sniff can't load the code that declares the rest.
 
@@ -776,17 +758,17 @@ try {
 ## Jumbo.ControlStructures.MatchArmWrapIndent
 
 - **From:** Jumbo, new
-- **Extra rule:** a personal preference, which keeps each arm distinct. PER doesn't say how a wrapped arm is laid out.
+- **Extra rule:** each arm is easy to tell from the next. PER Coding Style 3.1 doesn't say how a wrapped arm is laid
+  out.
 - **Fixable:** yes, unless a comment is among the arm's parts
 
 Sets the indent of a `match` arm that's wrapped over lines.
 
 - **The conditions stay on one line.** A line that starts with the `=>`, or with the value after it, is indented one
   level past the arm's first line.
-- **The conditions are split,** one per line with a trailing comma, as
-  [`Jumbo.ControlStructures.MatchArmPlacement`](#jumbocontrolstructuresmatcharmplacement) requires. Each is level with the first,
-  and the `=>` starts the next line, indented once. That makes the trailing comma useful: adding a condition then
-  changes one line.
+- **The conditions are split,** one per line with a trailing comma, as [`Jumbo.ControlStructures.MatchArmPlacement`](#jumbocontrolstructuresmatcharmplacement)
+  requires. Each is level with the first, and the `=>` starts the next line, where `Jumbo.Formatting.ExpressionFormat`
+  puts it, indented once. That makes the trailing comma useful: adding a condition then changes one line.
 
 The sniff also has two codes for where an arm's lines break, which Jumbo excludes, as that's
 [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat)'s job.
@@ -888,8 +870,8 @@ Requires `??=` where a variable is assigned its own value `??` another.
 
 The Slevomat sniff's fix to `??=` can change what the code does. The subclass skips:
 
-- **A ternary after the `??`,** as in `$a = $a ?? $b ? 'yes' : 'no'`. `??` binds more tightly, so `$a` is always
-  `'yes'` or `'no'`, but `$a ??= $b ? 'yes' : 'no'` leaves `$a` as it was if it's set. The same for `?:`.
+- **A ternary after the `??`,** as in `$a = $a ?? $b ? 'yes' : 'no'`. `??` binds more tightly, so `$a` is always `'yes'`
+  or `'no'`, but `$a ??= $b ? 'yes' : 'no'` leaves `$a` as it was if it's set. The same for `?:`.
 - **A variable variable,** as in `$$a = $a ?? 1`, which the Slevomat sniff reads as `$a`.
 - **A call in the variable,** as in `$a[next($b)] = $a[next($b)] ?? 1`, as `??=` calls it once, not twice.
 
@@ -913,9 +895,9 @@ $options['limit'] = $options['limit'] ?? 10;
 
 **Settings:**
 
-| Property            | Default | Description                                                  |
-| ------------------- | ------- | ------------------------------------------------------------ |
-| `checkIfConditions` | `false` | Report `if (!isset($a)) { $a = 'x'; }` and similar `if`s too |
+| Property            | Default | Description                                 |
+| ------------------- | ------- | ---------------------------------------------- |
+| `checkIfConditions` | `false` | Report `if ($a === null) { $a = 'x'; }` too |
 
 ---
 
@@ -931,8 +913,8 @@ Requires `??` in place of a ternary that tests `isset()` or `null`, as in `$a !=
 
 The Slevomat sniff's fix deletes comments, and can change what the code does. This sniff skips:
 
-- **A condition that's more than the test,** as in `'x' . isset($a) ? $a : 1`, which means
-  `('x' . isset($a)) ? $a : 1`. The same for a cast or a `??` before the test.
+- **A condition that's more than the test,** as in `'x' . isset($a) ? $a : 1`, which means `('x' . isset($a)) ? $a : 1`.
+  The same for a cast or a `??` before the test.
 - **A variable with a call in it,** as in `$a->next() !== null ? $a->next() : 1`, as `??` calls it once, not twice.
 
 **Good:**
@@ -965,8 +947,8 @@ Requires `?->` in place of a ternary that tests for `null` before using an objec
 
 The Slevomat sniff's fix can make code PHP rejects, or change what it does. The subclass skips:
 
-- **A method call that makes a closure:** a first-class callable, as in `$a->b(...)`, or a partial function
-  application, as in `$a->b(?)`, as PHP doesn't allow `?->` on one.
+- **A method call that makes a closure:** a first-class callable, as in `$a->b(...)`, or a partial function application,
+  as in `$a->b(?)`, as PHP doesn't allow `?->` on one.
 - **A tested expression with a call,** as in `$c->find() !== null ? $c->find()->id : null`, as `$c->find()?->id` calls
   it once, not twice.
 - **A default that isn't `null`,** as in `$a !== null ? $a->name : 'none'`. The fix, `$a?->name ?? 'none'`, gives
@@ -1003,8 +985,8 @@ $country = $user !== null ? $user->getCountry() : null;
 Requires `$a ?: $b` in place of `$a ? $a : $b`.
 
 PHP_CodeSniffer reads two other `?`s as a ternary's: the one in `set(?int $value)`, as it doesn't know about property
-hooks, and a partial function application's placeholder, as in `foo(1, ?)`. The Slevomat sniff then looks for a `:`
-that isn't there, and the error stops the file being checked. The subclass skips those `?`s.
+hooks, and a partial function application's placeholder, as in `foo(1, ?)`. The Slevomat sniff then looks for a `:` that
+isn't there, and the error stops the file being checked. The subclass skips those `?`s.
 
 It reports a ternary without a fix where a comment is in it, or where the condition has a call, as in
 `foo() ? foo() : 1`. `foo() ?: 1` calls it once, not twice, and only a person knows whether that's the same.
@@ -1085,9 +1067,9 @@ if ($value >= 0) {
   3.1 doesn't cover it.
 - **Fixable:** yes, unless a comment is in a part the fix would remove
 
-Requires a `while` loop where a `for` loop has only a condition, or none. A `for` loop with nothing to set up or step
-is a `while` loop, written less plainly. A condition of several expressions, as in `for (; $a, $b;)`, can't be a
-`while` loop's, so it's left alone.
+Requires a `while` loop where a `for` loop has only a condition, or none. A `for` loop with nothing to set up or step is
+a `while` loop, written less plainly. A condition of several expressions, as in `for (; $a, $b;)`, can't be a `while`
+loop's, so it's left alone.
 
 It replaces `Generic.CodeAnalysis.ForLoopShouldBeWhileLoop`, which only warned, and adds php-cs-fixer's
 `empty_loop_condition`.
@@ -1125,8 +1107,7 @@ for (;;) {
 
 ## Jumbo.ControlStructures.SwitchContinue
 
-- **From:** Jumbo, replacing
-  `SlevomatCodingStandard.ControlStructures.DisallowContinueWithoutIntegerOperandInSwitch`
+- **From:** Jumbo, replacing `SlevomatCodingStandard.ControlStructures.DisallowContinueWithoutIntegerOperandInSwitch`
 - **Extra rule:** catches a likely bug. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes
 
@@ -1175,8 +1156,7 @@ foreach ($items as $item) {
 
 ## Jumbo.ControlStructures.UnneededElse
 
-- **From:** Jumbo, a subclass of `PhpCollective.ControlStructures.UnneededElse`, from
-  [php-collective/code-sniffer](https://github.com/php-collective/code-sniffer)
+- **From:** Jumbo, a subclass of `PhpCollective.ControlStructures.UnneededElse`, from [php-collective/code-sniffer](https://github.com/php-collective/code-sniffer)
 - **Extra rule:** writes the same logic in the shorter form PHP has for it, which is quicker to read. PER Coding Style
   3.1 doesn't cover it.
 - **Fixable:** yes
@@ -1277,9 +1257,8 @@ The Slevomat sniff's fix can change what the code does, even in the statement be
 
 - **Reports without a fix** a ternary after `echo`, `yield`, or a compound assignment such as `.=`, as the Slevomat
   sniff read the statement before as part of the condition, and negated it too.
-- **Reports without a fix** the conditions that
-  [`Jumbo.ControlStructures.UselessIfConditionWithReturn`](#jumbocontrolstructuresuselessifconditionwithreturn) leaves
-  unfixed, such as `!$a === $b`, or one with `??`.
+- **Reports without a fix** the conditions that [`Jumbo.ControlStructures.UselessIfConditionWithReturn`](#jumbocontrolstructuresuselessifconditionwithreturn) leaves unfixed,
+  such as `!$a === $b`, or one with `??`.
 - **Reports without a fix** a ternary followed by anything but the end of a statement or list item, or a bracket, such
   as a `match` arm's `=>`, which the fix deleted.
 - **Reports without a fix** a ternary with a comment after its condition, which the fix deleted.

@@ -19,8 +19,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * read the parameters with a function's own parser, which doesn't accept a `catch`. So this is a sniff of its own.
  *
  * A line break before the variable is reported too, and fixed to one space. A multi-catch's types may be split over
- * lines, but before each `|`, so the variable stays on the last type's line. A comment before the variable is left
- * alone.
+ * lines, but before each `|`, so the variable stays on the last type's line. A `catch` with a comment next to its
+ * variable isn't checked.
  */
 class CatchVariableSpacingSniff implements Sniff
 {

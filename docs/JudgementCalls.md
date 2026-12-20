@@ -987,10 +987,12 @@ split.
 - Conditions split over lines go one per line, and the last ends in a comma, before the `=>`:
 
 ```php
-$label = match ($code) {
-    301,
-    302,
-    307, => 'Redirect',
+$label = match ($httpStatusCode) {
+    Response::HTTP_MOVED_PERMANENTLY,
+    Response::HTTP_FOUND,
+    Response::HTTP_TEMPORARY_REDIRECT,
+    Response::HTTP_PERMANENTLY_REDIRECT,
+        => 'Redirect',
     default => 'Other',
 };
 ```
@@ -999,27 +1001,30 @@ A list of several conditions is split when it doesn't start and end on the same 
 condition that spans lines, such as an array:
 
 ```php
-$label = match ($code) {
-    $other,
+$label = match ($routeAndMethod) {
+    $defaultRoute,
     [
-        307,
-    ], => 'Redirect',
+        $this->config->administrationRoutePrefix,
+        $this->config->administrationMethod,
+        $this->config->administrationLocale,
+    ],
+        => 'Admin',
     default => 'Other',
 };
 ```
 
-One condition is never a split list, however many lines it takes, so it has no trailing comma:
+One condition is never a split list, however many lines its arm takes, so it has no trailing comma:
 
 ```php
 $label = match (true) {
-    $balance > $limit
-        && $isOverdue => 'Blocked',
+    $customer->outstandingBalance() > $customer->agreedCreditLimit() && $customer->daysSinceLastPayment() > $maximumDays
+        => 'Blocked',
     default => 'Open',
 };
 ```
 
-A line break before the `=>` isn't in the list, so it doesn't split it. The `=>` may follow the last comma, as above, or
-start the next line.
+A line break before the `=>` isn't in the list, so it doesn't split it. After split conditions, the
+`=>` starts the next line, which `Jumbo.Formatting.ExpressionFormat` requires, as an extra rule.
 
 **Why:** The rule says "If the list is split across multiple lines, then the last item MUST have a trailing comma", and
 makes no exception for this list. One condition per line follows every other list the spec splits: arguments,
@@ -2680,8 +2685,9 @@ same PSR-12 rule this way.
 
 **Issue:** [Section 5.2](https://www.php-fig.org/per/coding-style/#52-switch-case-match) says:
 
-> If the case condition is sufficiently complex to warrant being multi-line, it MUST be wrapped in parentheses and
-> structured the same way as an `if`/`elseif`/`else` condition.
+> If the case condition is sufficiently complex to warrant being multi-line, it MUST be wrapped in parentheses, MUST have
+> the opening parenthesis on the same line as the `case` keyword, and MUST end with a line containing only the closing
+> parenthesis and colon, with no space between them.
 
 It doesn't say what "sufficiently complex" is. A condition on one line, with a line break after `case` or before the
 colon, isn't on the `case` line, and isn't multi-line either:
