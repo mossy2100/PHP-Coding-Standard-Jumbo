@@ -6,6 +6,7 @@ namespace Jumbo\Sniffs\TypeHints;
 
 use Jumbo\Helpers\DescriptionWordHelper;
 use Jumbo\Helpers\OverrideHelper;
+use Jumbo\Helpers\ReturnThisHelper;
 use Jumbo\Helpers\UnfixableMessageHelper;
 use Jumbo\Sniffs\Functions\RequireArrowFunctionSniff;
 use Jumbo\Sniffs\PHP\CanonicalTypesSniff;
@@ -42,7 +43,8 @@ use SlevomatCodingStandard\Sniffs\TypeHints\ReturnTypeHintSniff as SlevomatSniff
  * function on phpcbf's next pass.
  *
  * It waits too while Jumbo.Commenting.PhpDocTags reads the `@return`'s first word as the start of its description, not
- * a type, as in `@return True on success, false on failure.`, where the parent took `True` for the type.
+ * a type, as in `@return True on success, false on failure.`, where the parent took `True` for the type, or fixes
+ * `@return self` to `@return $this`, where the parent deleted the tag.
  *
  * The parent's LessSpecificNativeTypeHint fix changes a native `bool` to the `@return`'s `true` or `false`, and `void`
  * to `never`, which makes the function throw a TypeError if the doc type is wrong. A fix never changes what code does
@@ -100,7 +102,10 @@ class ReturnTypeHintSniff extends SlevomatSniff
         $isSuppressed = SuppressHelper::isSniffSuppressed($phpcsFile, $pointer, self::PARENT_NAME);
         if ($value instanceof ReturnTagValueNode) {
             $start = $annotation->getStartPointer();
-            if (DescriptionWordHelper::isUntypedReturn($phpcsFile, $start, $value, $nativeType?->getTypeHint() ?? '')) {
+            if (
+                DescriptionWordHelper::isUntypedReturn($phpcsFile, $start, $value, $nativeType?->getTypeHint() ?? '')
+                || ReturnThisHelper::findFix($phpcsFile, $pointer, (string) $value->type) !== null
+            ) {
                 return;
             }
 

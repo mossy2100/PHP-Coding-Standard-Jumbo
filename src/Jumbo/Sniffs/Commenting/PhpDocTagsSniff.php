@@ -7,9 +7,11 @@ namespace Jumbo\Sniffs\Commenting;
 use Jumbo\Helpers\DescriptionWordHelper;
 use Jumbo\Helpers\DocBlockHelper;
 use Jumbo\Helpers\DocTypeMatchHelper;
+use Jumbo\Helpers\DocTypeSpacingHelper;
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\ImportHelper;
 use Jumbo\Helpers\PhpDocTagNames;
+use Jumbo\Helpers\ReturnThisHelper;
 use Jumbo\Helpers\SeeTagHelper;
 use PHP_CodeSniffer\Exceptions\RuntimeException;
 use PHP_CodeSniffer\Files\File;
@@ -48,6 +50,8 @@ use Throwable;
  *   describe, such as a `@param` on a property. Not fixed.
  * - Spacing: exactly one space after every tag, and between the parts of the tags whose parts are known.
  * - MissingDeprecated: an element with a `#[\Deprecated]` attribute and no `@deprecated` tag, which is added.
+ * - TypeSpacing: a generic type, in any tag, with no space or several after a comma, or any inside its brackets, such
+ *   as `array< string,int >`. Only the type is read, not the tag's description or a string in the type.
  * - ExampleTarget: a warning for an `@example` that points to neither a file nor a URL, and isn't code.
  *
  * - The `@param` and `@return` tags of a function or method, each read by its main name, so `@returns` is checked as
@@ -63,6 +67,7 @@ use Throwable;
  *   - Spacing: more than one space, or none, between the tag, its type, the variable and the description. The
  *     description itself isn't touched.
  *   - SelfReference: `this` or `@this` in a `@return`, fixed to `$this`, and `$self` or `@self`, fixed to `self`.
+ *   - ReturnThis: `self` or the class's name in a `@return`, where every `return` is `return $this;`, fixed to `$this`.
  *   - ReturnVariable: a `@return` description that starts with a variable, usually a copied `@param` line, as in
  *     `@return int $count The count.` The variable is removed when the rest is empty or starts with a capital, and
  *     otherwise reported. It replaces PhpCollective.Commenting.DocBlockReturnTag, which has no fix.
@@ -109,6 +114,8 @@ class PhpDocTagsSniff implements Sniff
     public const string CODE_MISSING_TYPE = 'MissingType';
     public const string CODE_SPACING = 'Spacing';
     public const string CODE_SELF_REFERENCE = 'SelfReference';
+    public const string CODE_RETURN_THIS = 'ReturnThis';
+    public const string CODE_TYPE_SPACING = 'TypeSpacing';
     public const string CODE_RETURN_VARIABLE = 'ReturnVariable';
     public const string CODE_VAR_TYPE_MISMATCH = 'VarTypeMismatch';
     public const string CODE_VAR_NAME = 'VarName';
@@ -290,6 +297,7 @@ class PhpDocTagsSniff implements Sniff
             }
         }
 
+        DocTypeSpacingHelper::check($phpcsFile, $stackPtr, self::CODE_TYPE_SPACING);
         self::checkInheritDocInTags($phpcsFile, $stackPtr, $closer);
         self::checkDeprecated($phpcsFile, $stackPtr, $closer);
     }
@@ -554,7 +562,11 @@ class PhpDocTagsSniff implements Sniff
                 continue;
             }
 
-            if ($name === 'return' && $hasValue && self::checkSelfReference($phpcsFile, $stringPtr, $value)) {
+            if (
+                $name === 'return' && $hasValue
+                && (self::checkSelfReference($phpcsFile, $stringPtr, $value)
+                    || self::checkReturnThis($phpcsFile, $function, $stringPtr, $value))
+            ) {
                 continue;
             }
 
@@ -644,6 +656,32 @@ class PhpDocTagsSniff implements Sniff
         if ($phpcsFile->addFixableError($error, $stringPtr, self::CODE_SELF_REFERENCE, [$expected, $match[1]])) {
             $content = $phpcsFile->getTokens()[$stringPtr]['content'];
             $phpcsFile->fixer->replaceToken($stringPtr, $expected . substr($content, strlen($match[1])));
+        }
+
+        return true;
+    }
+
+    /**
+     * Report a `@return` with `self` or the class's name, on a method that always returns `$this`, and fix it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $function The position of the `function` keyword.
+     * @param int $stringPtr The position of the tag's value.
+     * @param string $value The value.
+     * @return bool True if it was reported.
+     */
+    private static function checkReturnThis(File $phpcsFile, int $function, int $stringPtr, string $value): bool
+    {
+        $fix = ReturnThisHelper::findFix($phpcsFile, $function, $value);
+        if ($fix === null) {
+            return false;
+        }
+
+        [$type, $expected] = $fix;
+        $error = 'The method always returns $this, so write @return %s, not @return %s';
+        if ($phpcsFile->addFixableError($error, $stringPtr, self::CODE_RETURN_THIS, [$expected, $type])) {
+            $content = $phpcsFile->getTokens()[$stringPtr]['content'];
+            $phpcsFile->fixer->replaceToken($stringPtr, $expected . substr($content, strlen($type)));
         }
 
         return true;

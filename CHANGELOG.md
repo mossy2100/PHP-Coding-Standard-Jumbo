@@ -1339,6 +1339,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Commenting.ThrowsTag`** is new, and replaces `Squiz.Commenting.FunctionCommentThrowTag`. Each exception a
+  function throws itself needs an `@throws` tag that names it, alone or in a union, unless the function catches it.
+- **`Jumbo.Commenting.PhpDocTags`** has two new codes. `ReturnThis` replaces
+  `PhpCollective.Commenting.DocBlockReturnSelf`, and finds the class's short name too. `TypeSpacing` replaces
+  `PhpCollective.Commenting.DocBlockTagIterable`, checks every generic type in any tag, and leaves descriptions alone.
+- **`Jumbo.TypeHints.ReturnTypeHint`** no longer deletes a `@return self` that should be `@return $this`.
 - **`Jumbo.Commenting.Region`** no longer adds blank lines around a marker in an array or a call, or before a trait's
   `use`, which stopped `phpcbf` from fixing the file. The last is now reported as `Placement`. A `//` comment with no
   match, such as `// region names are in the settings.`, is an ordinary comment.

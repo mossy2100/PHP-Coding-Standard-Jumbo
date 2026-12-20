@@ -103,166 +103,6 @@ try {
 
 ---
 
-## Squiz.Commenting.FunctionCommentThrowTag
-
-- **From:** PHP_CodeSniffer, Squiz standard
-- **Extra rule:** documents what a caller must handle. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** no
-
-Requires an `@throws` tag for each exception a function throws itself, with `throw new` in its own body, or by
-rethrowing what it catches. A throw in a closure or anonymous class inside the function isn't counted. Only the
-`Missing` code is used: `WrongNumber` also wants no more `@throws` tags than exceptions thrown, but an exception passed
-up from a function it calls should be documented too.
-
-**Good:**
-
-```php
-/**
- * Read a positive count.
- *
- * @param int $count The count.
- * @return int The count.
- * @throws DomainException If the count is negative.
- */
-function readCount(int $count): int
-{
-    if ($count < 0) {
-        throw new DomainException("Invalid count: {$count}.");
-    }
-
-    return $count;
-}
-```
-
-**Bad:**
-
-```php
-/**
- * Read a positive count.
- *
- * @param int $count The count.
- * @return int The count.
- */
-function readCount(int $count): int
-{
-    if ($count < 0) {
-        throw new DomainException("Invalid count: {$count}.");
-    }
-
-    return $count;
-}
-```
-
-**Codes:**
-
-- `Missing`: a function that throws an exception with no `@throws` tag for it.
-
-> [!NOTE]
-> A throw in an arrow function inside the function is counted, unlike one in a closure, so it may need a
-> `phpcs:ignore`.
-
----
-
-## PhpCollective.Commenting.DocBlockReturnSelf
-
-- **From:** [PhpCollective](https://github.com/php-collective/code-sniffer)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Requires `@return $this`, not `@return self` or the class's name, where every `return` in the method is
-`return $this;`. `$this` tells the reader the method returns the same object, not a new one.
-
-Jumbo uses `SelfVsThis` and `ClassVsThis` only, not `InvalidChainable`, which can't tell when a called method returns
-`$this`.
-
-**Good:**
-
-```php
-final class User
-{
-    private string $name = '';
-
-    /**
-     * Sets the name.
-     *
-     * @return $this
-     */
-    public function setName(string $name): self
-    {
-        $this->name = $name;
-
-        return $this;
-    }
-}
-```
-
-**Bad:**
-
-```php
-final class User
-{
-    private string $name = '';
-
-    /**
-     * Sets the name.
-     *
-     * @return self
-     */
-    public function setName(string $name): self
-    {
-        $this->name = $name;
-
-        return $this;
-    }
-}
-```
-
-**Codes:**
-
-- `SelfVsThis`: `@return self` where every return is `return $this;`.
-- `ClassVsThis`: `@return` and the class's name, likewise.
-- `InvalidChainable`: excluded in Jumbo.
-
----
-
-## PhpCollective.Commenting.DocBlockTagIterable
-
-- **From:** [PhpCollective](https://github.com/php-collective/code-sniffer)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Requires one space after each comma in a generic doc type, and none inside the brackets, as in `array<string, int>`.
-
-**Good:**
-
-```php
-function total(): int
-{
-    /** @var array<string, int> $counts */
-    $counts = [];
-
-    return array_sum($counts);
-}
-```
-
-**Bad:**
-
-```php
-function total(): int
-{
-    /** @var array< string,int > $counts */
-    $counts = [];
-
-    return array_sum($counts);
-}
-```
-
-**Codes:**
-
-- `Definition`: the wrong spacing in a generic type.
-
----
-
 ## Jumbo.Commenting.BlockComment
 
 - **From:** Jumbo, new
@@ -783,16 +623,16 @@ function matching(array $items): array {}
   self-reference checks are adapted from its `phpdoc_inline_tag_normalizer`, `phpdoc_single_line_var_spacing`, and
   `phpdoc_return_self_reference`.
 - **Extra rule:** catches documentation that doesn't match the code. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** partly: the names, inline tags, `{@inheritDoc}` alone, spacing, self-references, missing types, identical
-  repeats, `@deprecated`, and the `@see` and `@link` codes but an unclear target
+- **Fixable:** partly: the names, inline tags, `{@inheritDoc}` alone, spacing, self-references, `@return $this`, missing
+  types, identical repeats, `@deprecated`, and the `@see` and `@link` codes but an unclear target
 
 Checks the tags in a docblock: their names, the format of inline tags, a function's `@param` and `@return` tags, every
 `@var` tag, and `@see` and `@link`. A type that doesn't match the code is a bug in the documentation.
 
 It replaces `SlevomatCodingStandard.Commenting.AnnotationName`, whose block tag check skips every tag in a file with a
-`namespace` statement, so it hardly ever ran. It also replaces `PhpCollective.Commenting.InlineDocBlock`,
-`PhpCollective.Commenting.DocBlockParamNotJustNull`'s `EmptyType`, and `PhpCollective.Commenting.DocBlockReturnTag`,
-which has no fix. The order of the tags is checked by [`Jumbo.Commenting.PhpDocTagOrder`](#jumbocommentingphpdoctagorder).
+`namespace` statement, so it hardly ever ran. It also replaces five sniffs of `PhpCollective.Commenting`:
+`InlineDocBlock`, `DocBlockParamNotJustNull`'s `EmptyType`, `DocBlockReturnTag`, which has no fix, `DocBlockReturnSelf`,
+which misses the class's short name, and `DocBlockTagIterable`, which takes a tag's description for its type. The order of the tags is checked by [`Jumbo.Commenting.PhpDocTagOrder`](#jumbocommentingphpdoctagorder).
 
 ### Names
 
@@ -856,6 +696,9 @@ it's renamed.
 - **An unknown `@param`** isn't fixed, as its description may be worth keeping, or the parameter may be what's missing.
 - **A `@return` variable** is removed when the rest of the description is empty or starts with a capital, so reads as
   a sentence.
+- **`@return $this`** is wanted, not `@return self` or the class's name, where every `return` in the method is
+  `return $this;`. It tells the reader that the method returns the same object, not a new one. A
+  `return parent::setName($name);` in `setName()` is ignored.
 - **A tag isn't required,** and one that only repeats the native type is removed by the `UselessAnnotation` codes of
   `Jumbo.TypeHints.ParameterTypeHint` and `Jumbo.TypeHints.ReturnTypeHint`.
 
@@ -880,6 +723,9 @@ Exactly one space after the tag, for every tag. Also:
 - in a `@param`, `@return`, or `@var`, between its type, its variable, and its description
 - in a `@throws`, `@see`, `@link`, `@uses`, or `@used-by`, between its first part and its description
 - in a `@since`, `@deprecated`, or `@version` that starts with a version, the same
+
+A generic type, in any tag, has one space after each comma, and none before a comma or inside its brackets, as in
+`array<string, int>`. One over several lines isn't checked.
 
 The description itself isn't touched.
 
@@ -967,6 +813,8 @@ final class Basket
 - `MissingType`: a `@param`, `@return`, or `@var` with no type, as in `@param $x The value.`
 - `Spacing`: a tag without exactly one space between its parts.
 - `SelfReference`: a `@return` with `this` or `@this` for `$this`, or `$self` or `@self` for `self`.
+- `ReturnThis`: a `@return` with `self` or the class's name, where every `return` is `return $this;`.
+- `TypeSpacing`: the wrong spacing in a generic type, as in `array< string,int >`.
 - `ReturnVariable`: a `@return` description that starts with a variable, as in `@return int $count The count.`
 - `VarTypeMismatch`: a property's or constant's `@var` type that doesn't match its native type. Not fixed.
 - `VarName`: a property's or constant's `@var` that names the variable.
@@ -1117,6 +965,71 @@ final class Child extends Base
 **Codes:**
 
 - `Missing`: a declaration with no docblock.
+
+---
+
+## Jumbo.Commenting.ThrowsTag
+
+- **From:** Jumbo, replacing `Squiz.Commenting.FunctionCommentThrowTag`
+- **Extra rule:** documents what a caller must handle. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** no
+
+Requires an `@throws` tag for each exception a function throws itself. It checks a function that has a docblock:
+
+- **`throw new Foo()`** needs a tag that names `Foo`, on its own or in a union, as in `@throws Foo|Bar`. So does
+  `throw $e;` for each type in the `catch` it's in, if `$e` is what it caught.
+- **A `throw` of anything else,** such as `throw $this->fail();`, needs an `@throws` tag, whatever its type.
+- **An exception caught in the same function** needs none.
+- **A `throw` in a closure, an arrow function, or a class or function** inside the function isn't the function's own.
+- **`@inheritDoc`:** a docblock with it, and no `@throws`, passes, as the parent's may have the tag.
+
+A tag for an exception passed up from a call is allowed, but not required.
+
+The Squiz sniff only looks for a missing tag where there are as many tags as exceptions, and takes the name in
+`throw ExceptionFactory::make();` for a class.
+
+**Good:**
+
+```php
+/**
+ * Read a positive count.
+ *
+ * @param int $count The count.
+ * @return int The count.
+ * @throws DomainException If the count is negative.
+ */
+function readCount(int $count): int
+{
+    if ($count < 0) {
+        throw new DomainException("Invalid count: {$count}.");
+    }
+
+    return $count;
+}
+```
+
+**Bad:**
+
+```php
+/**
+ * Read a positive count.
+ *
+ * @param int $count The count.
+ * @return int The count.
+ */
+function readCount(int $count): int
+{
+    if ($count < 0) {
+        throw new DomainException("Invalid count: {$count}.");
+    }
+
+    return $count;
+}
+```
+
+**Codes:**
+
+- `Missing`: a function that throws an exception with no `@throws` tag for it.
 
 ---
 

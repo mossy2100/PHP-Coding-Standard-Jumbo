@@ -1233,9 +1233,10 @@
     <rule ref="Jumbo.Commenting.BlockComment"/>
 
     <!-- Docblock tag names in their usual case, with no aliases, and inline tags as {@name description}, and a
-         function's @param and @return tags and every @var checked against the code. Replaces
+         function's @param and @return tags and every @var checked against the code, with @return $this where every
+         return is return $this, and one space after each comma in a generic type. Replaces
          SlevomatCodingStandard.Commenting.AnnotationName, which skips block tags in a namespaced file, and
-         PhpCollective.Commenting.InlineDocBlock -->
+         PhpCollective.Commenting's InlineDocBlock, DocBlockReturnSelf and DocBlockTagIterable -->
     <rule ref="Jumbo.Commenting.PhpDocTags"/>
 
     <!-- A function's @template, @param, @return and @throws tags in that order, together, with a blank line before and
@@ -1269,21 +1270,14 @@
          orders a function's @template, @param, @return and @throws tags, so a tag such as @see or @todo can be before
          or after them -->
 
-    <!-- An @throws for each exception a function throws itself, with throw new. Missing only: WrongNumber also wants no
-         more @throws than throw statements, but an exception passed up from a call is documented too. -->
-    <rule ref="Squiz.Commenting.FunctionCommentThrowTag.Missing"/>
+    <!-- An @throws for each exception a function throws itself, and doesn't catch. One for an exception passed up from a
+         call is allowed, but not required. Replaces Squiz.Commenting.FunctionCommentThrowTag, which only looks for a
+         missing tag where there are as many tags as exceptions. -->
+    <rule ref="Jumbo.Commenting.ThrowsTag"/>
 
     <!-- No blank line between a doc comment and its declaration: a class, interface, trait, enum, function, property,
          constant or enum case -->
     <rule ref="Jumbo.WhiteSpace.DocBlockSpacing"/>
-
-    <!-- One space after each comma in a generic doc type, as in array<string, int>, and none inside the brackets -->
-    <rule ref="PhpCollective.Commenting.DocBlockTagIterable"/>
-
-    <!-- @return $this, not self or the class's name, where every return is return $this. A @return description that
-         starts with a variable is Jumbo.Commenting.PhpDocTags.ReturnVariable's. -->
-    <rule ref="PhpCollective.Commenting.DocBlockReturnSelf.SelfVsThis"/>
-    <rule ref="PhpCollective.Commenting.DocBlockReturnSelf.ClassVsThis"/>
 
     <!-- An inline @var on an assignment as an assert() after it -->
     <rule ref="SlevomatCodingStandard.PHP.RequireExplicitAssertion"/>

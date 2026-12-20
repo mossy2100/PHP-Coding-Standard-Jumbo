@@ -24,6 +24,21 @@ class PhpDocTagsUnitTest extends AbstractSniffTestCase
             'PhpDocTagsUnitTest.3.inc' => self::varTagErrors(),
             'PhpDocTagsUnitTest.5.inc' => self::moreTagErrors(),
             'PhpDocTagsUnitTest.6.inc' => self::seeTagErrors(),
+            // The spaces in generic types, then a @return with self, or the class's short or full name.
+            'PhpDocTagsUnitTest.7.inc' => [
+                67 => 1,
+                68 => 1,
+                69 => 1,
+                70 => 1,
+                71 => 1,
+                72 => 1,
+                79 => 1,
+                80 => 1,
+                84 => 1,
+                90 => 1,
+                100 => 1,
+                118 => 1,
+            ],
             default => self::tagNameErrors(),
         };
     }

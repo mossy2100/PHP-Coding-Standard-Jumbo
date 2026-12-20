@@ -556,7 +556,7 @@ class ExtraRulesUnitTest extends TestCase
                 function foo(array $a): void {}
 
                 PHP,
-            'PhpCollective.Commenting.DocBlockTagIterable.Definition',
+            'Jumbo.Commenting.PhpDocTags.TypeSpacing',
             'error',
         ],
         '@return self on a method that returns $this' => [
@@ -577,7 +577,7 @@ class ExtraRulesUnitTest extends TestCase
                 }
 
                 PHP,
-            'PhpCollective.Commenting.DocBlockReturnSelf.SelfVsThis',
+            'Jumbo.Commenting.PhpDocTags.ReturnThis',
             'error',
         ],
         'an @var where assert() would do' => [
