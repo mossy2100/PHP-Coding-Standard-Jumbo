@@ -213,8 +213,8 @@ class AttributeLayoutSniff implements Sniff
         }
 
         $error = $listOpener === null
-            ? 'An attribute must be on the line before its target.'
-            : 'In a multi-line parameter list, an attribute must be on the line before its parameter.';
+            ? 'An attribute must be on the line before its target'
+            : 'In a multi-line parameter list, an attribute must be on the line before its parameter';
 
         // A comment between the attribute and its target would have to move too, so leave that to a person.
         $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $closerPtr + 1, $targetPtr) === false;
@@ -254,7 +254,7 @@ class AttributeLayoutSniff implements Sniff
             return;
         }
 
-        $error = 'An attribute must be on its own line, with no code before it.';
+        $error = 'An attribute must be on its own line, with no code before it';
         if (!$phpcsFile->addFixableError($error, $stackPtr, self::CODE_NOT_ON_OWN_LINE)) {
             return;
         }
@@ -353,7 +353,7 @@ class AttributeLayoutSniff implements Sniff
     ): void {
         $error = $canShareLine
             ? 'Each attribute block must be on a line of its own, unless they and their target are all on one line'
-            : 'Each attribute block must be on a line of its own.';
+            : 'Each attribute block must be on a line of its own';
 
         // A comment between the blocks would have to move too, so leave that to a person.
         $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $closerPtr + 1, $nextPtr) === false;
@@ -424,7 +424,7 @@ class AttributeLayoutSniff implements Sniff
      */
     private static function reportTargetOnSameLine(File $phpcsFile, int $stackPtr, int $closerPtr, int $targetPtr): void
     {
-        $error = 'With two or more attribute blocks, the target must be on the line after them.';
+        $error = 'With two or more attribute blocks, the target must be on the line after them';
         $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $closerPtr + 1, $targetPtr) === false;
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $stackPtr, self::CODE_SAME_LINE)) {
             return;
@@ -823,7 +823,7 @@ class AttributeLayoutSniff implements Sniff
         int $indent,
     ): void {
         // A comment between the attribute and the closure would have to move too, so leave that to a person.
-        $error = 'An attribute must be on the line before its target.';
+        $error = 'An attribute must be on the line before its target';
         $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $closerPtr + 1, $targetPtr) === false;
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $stackPtr, self::CODE_SAME_LINE)) {
             return;
@@ -863,7 +863,7 @@ class AttributeLayoutSniff implements Sniff
     private function reportClosureAfterCode(File $phpcsFile, int $firstPtr, int $targetPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        $error = 'An attribute must be on its own line, with no code before it.';
+        $error = 'An attribute must be on its own line, with no code before it';
         $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $firstPtr - 1, null, true);
         $endPtr = TokenHelper::findClosureEnd($phpcsFile, $targetPtr);
         if ($previous === false || $endPtr === null) {
@@ -887,6 +887,10 @@ class AttributeLayoutSniff implements Sniff
         $hasCommentAfter
             = $ownCloser !== null && $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $endPtr + 1, $ownCloser) !== false;
         $isFixable = !$hasCommentBefore && !$hasCommentAfter;
+        if (!$isListItem && $ownCloser === null) {
+            $error .= ', so the closure and its attributes must go in parentheses';
+        }
+
         if (!FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $firstPtr, self::CODE_NOT_ON_OWN_LINE)) {
             return;
         }

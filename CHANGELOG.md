@@ -968,6 +968,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- `Jumbo.Attributes.AttributeLayout`'s `NotOnOwnLine` message says when a closure and its attributes must go in
+  parentheses.
 - `Jumbo.WhiteSpace.ScopeIndent` reports a comment between a multi-line array's elements that isn't indented once past
   the line the array opens on, as the elements are.
 - `Jumbo.WhiteSpace.ScopeIndent`'s `ignoreIndentationTokens` is empty by default, as in the original and in Jumbo, so a
