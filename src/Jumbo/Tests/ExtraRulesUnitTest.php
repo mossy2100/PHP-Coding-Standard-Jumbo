@@ -604,7 +604,7 @@ class ExtraRulesUnitTest extends TestCase
         ],
         'a variable variable' => [
             "<?php\n\n\$a = \$\$b;\n",
-            'SlevomatCodingStandard.Variables.DisallowVariableVariable.DisallowedVariableVariable',
+            'Jumbo.CodeAnalysis.DisallowVariableVariable.DisallowedVariableVariable',
             'error',
         ],
         'one variable assigned twice in a statement' => [

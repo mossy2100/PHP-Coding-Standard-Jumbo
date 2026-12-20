@@ -273,33 +273,6 @@ final class Thing
 
 ---
 
-## SlevomatCodingStandard.Variables.DisallowVariableVariable
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** tools can't follow a variable variable. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** no
-
-Disallows a variable variable, as in `$$name`. Its name is only known when the code runs, so tools can't follow it, and
-an array is almost always clearer.
-
-**Good:**
-
-```php
-$value = $values[$name];
-```
-
-**Bad:**
-
-```php
-$value = $$name;
-```
-
-**Codes:**
-
-- `DisallowedVariableVariable`: a variable variable.
-
----
-
 ## SlevomatCodingStandard.Variables.DuplicateAssignmentToVariable
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -325,6 +298,37 @@ $total = $total = 0;
 **Codes:**
 
 - `DuplicateAssignment`: the same variable assigned twice in a row.
+
+---
+
+## Jumbo.CodeAnalysis.DisallowVariableVariable
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Variables.DisallowVariableVariable`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** tools can't follow a variable variable. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** no
+
+Disallows a variable variable, as in `$$name`. Its name is only known when the code runs, so tools can't follow it, and
+an array is almost always clearer.
+
+One in a string, as in `"{$$name}"`, is reported too, which the Slevomat sniff misses. `"${name}"` reads `$name`, so
+it's left to [`Jumbo.Strings.InterpolatedVariables`](Strings.md#jumbostringsinterpolatedvariables), which reports the deprecated syntax.
+
+**Good:**
+
+```php
+$value = $values[$name];
+```
+
+**Bad:**
+
+```php
+$value = $$name;
+```
+
+**Codes:**
+
+- `DisallowedVariableVariable`: a variable variable.
 
 ---
 
