@@ -69,3 +69,39 @@ final class Single
     {
     }
 }
+
+// A hook that uses $this outside a call: skipped.
+class PromotedGetHook
+{
+    public function __construct(public string $name { get => $this->name; })
+    {
+    }
+}
+
+// Not fixed: a doc type PHP rejects as a native one.
+/**
+ * @param value-of<Status> $status The status.
+ */
+function setStatus($status): void {}
+
+/**
+ * @param object|Order $order The order.
+ * @param string $note The note.
+ */
+function setOrder($order, $note): void {}
+
+/**
+ * @param true|false $a The first.
+ * @param iterable<int>|\Traversable<int> $b The second.
+ * @param never $c The third.
+ * @param int&string $d The fourth.
+ * @param static $e The fifth.
+ */
+function rejected($a, $b, $c, $d, $e): void {}
+
+// Fixed.
+/**
+ * @param non-empty-string|null $a The first.
+ * @param \Countable&\Traversable $b The second.
+ */
+function accepted(?string $a, \Countable&\Traversable $b): void {}

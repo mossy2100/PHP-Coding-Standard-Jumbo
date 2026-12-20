@@ -20,7 +20,8 @@ use SlevomatCodingStandard\Sniffs\TypeHints\ClassConstantTypeHintSniff as Slevom
  * constant is only fixed where it can't be overridden: where it's private or final, or its class is final. Everything
  * else is reported without a fix, as is a statement that declares more than one constant.
  *
- * The `@var` checks are left to the parent.
+ * The `@var` checks are left to the parent, once the constant has a native type. Until then, the parent takes any
+ * `@var` for useless, and deletes it, even `@var array<string, int>`, or the only type of a constant that isn't fixed.
  */
 class ClassConstantTypeHintSniff extends SlevomatSniff
 {
@@ -57,9 +58,28 @@ class ClassConstantTypeHintSniff extends SlevomatSniff
         }
 
         // The parent then only checks the docblock.
+        if (!self::hasNativeType($phpcsFile, $constantPointer)) {
+            return;
+        }
+
         $this->enableNativeTypeHint = false;
         parent::process($phpcsFile, $constantPointer);
         $this->enableNativeTypeHint = $enable;
+    }
+
+    /**
+     * Check whether a constant has a native type: something other than its name between its `const` and its `=`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $constantPointer The position of the `const` keyword.
+     * @return bool True if it has.
+     */
+    private static function hasNativeType(File $phpcsFile, int $constantPointer): bool
+    {
+        $equal = (int) SlevomatTokenHelper::findNext($phpcsFile, T_EQUAL, $constantPointer + 1);
+        $name = (int) SlevomatTokenHelper::findPreviousEffective($phpcsFile, $equal - 1);
+
+        return SlevomatTokenHelper::findPreviousEffective($phpcsFile, $name - 1) !== $constantPointer;
     }
 
     /**
@@ -71,12 +91,13 @@ class ClassConstantTypeHintSniff extends SlevomatSniff
      */
     private function checkNativeType(File $phpcsFile, int $constantPointer, int $classPointer): void
     {
+        if (self::hasNativeType($phpcsFile, $constantPointer)) {
+            return;
+        }
+
         $tokens = $phpcsFile->getTokens();
         $equal = (int) SlevomatTokenHelper::findNext($phpcsFile, T_EQUAL, $constantPointer + 1);
         $name = (int) SlevomatTokenHelper::findPreviousEffective($phpcsFile, $equal - 1);
-        if (SlevomatTokenHelper::findPreviousEffective($phpcsFile, $name - 1) !== $constantPointer) {
-            return;
-        }
 
         $error = sprintf('Constant %s does not have native type hint.', $tokens[$name]['content']);
         $type = self::findType($phpcsFile, $equal);

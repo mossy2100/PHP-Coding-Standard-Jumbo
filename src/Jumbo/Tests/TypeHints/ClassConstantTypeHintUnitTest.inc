@@ -37,3 +37,27 @@ abstract class AlreadyTyped
 {
     public const int A = 10;
 }
+
+// A @var is only compared with a native type, so it stays until there's one.
+final class WithVar
+{
+    /**
+     * The status codes, by name.
+     *
+     * @var array<string, int>
+     */
+    public const CODES = ['ok' => 200];
+
+    /** @var float */
+    public const RATIO = 1 / 3;
+
+    /** @var int */
+    public const int MAX = 10;
+
+    /**
+     * The limit.
+     *
+     * @var int
+     */
+    public const int LIMIT = 10;
+}

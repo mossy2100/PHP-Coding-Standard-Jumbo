@@ -76,3 +76,21 @@ final class Untyped
 {
     public $title = 'Untitled';
 }
+
+final class Rejected
+{
+    /**
+     * @var value-of<Status>
+     */
+    private $status = 'open';
+
+    /**
+     * @var ?int
+     */
+    private $count = null;
+
+    /**
+     * @var bool|false
+     */
+    private $isOpen = true;
+}

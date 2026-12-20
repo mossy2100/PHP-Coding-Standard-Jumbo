@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\TypeHints;
 
 use Jumbo\Helpers\DocTypeHelper;
+use Jumbo\Helpers\NativeTypeHelper;
 use Jumbo\Helpers\OverrideHelper;
 use Jumbo\Sniffs\PHP\CanonicalTypesSniff;
 use PHP_CodeSniffer\Files\File;
@@ -30,6 +31,7 @@ use SlevomatCodingStandard\Sniffs\TypeHints\PropertyTypeHintSniff as SlevomatSni
  *   final, isn't fixed.
  * - A property with no default, or a `null` one, whose `@var` doesn't allow `null`. An untyped property with no value
  *   is `null`, but a typed one can't be read until it's set, and `string $a = null` is a fatal error.
+ * - A property whose `@var` type isn't one PHP accepts as a native type, such as `value-of<Status>` or `object|Order`.
  *
  * Those are reported without a fix, with the parent's message. The parent's methods are private, so to learn whether it
  * would report the missing type, it's run first on a copy of the file, with fixing off. Everything else is left to the
@@ -144,7 +146,8 @@ class PropertyTypeHintSniff extends SlevomatSniff
 
         $type = $value->type;
         $canBeOverridden = self::canBeOverridden($phpcsFile, $property);
-        $isUnsafe = $canBeOverridden || !self::keepsNullDefault($phpcsFile, $property, $type);
+        $isUnsafe = $canBeOverridden || !self::keepsNullDefault($phpcsFile, $property, $type)
+            || !NativeTypeHelper::isAccepted($type);
 
         return $isUnsafe ? [$property, $type] : null;
     }

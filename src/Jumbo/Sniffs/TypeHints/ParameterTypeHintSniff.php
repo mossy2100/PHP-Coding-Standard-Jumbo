@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\TypeHints;
 
+use Jumbo\Helpers\NativeTypeHelper;
 use Jumbo\Helpers\OverrideHelper;
 use Jumbo\Helpers\PropertyHookHelper;
 use Jumbo\Helpers\UnfixableMessageHelper;
 use Jumbo\Sniffs\PHP\CanonicalTypesSniff;
 use PHP_CodeSniffer\Files\File;
 use PHPCSUtils\Utils\FunctionDeclarations;
+use PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode;
 use SlevomatCodingStandard\Helpers\DocCommentHelper;
+use SlevomatCodingStandard\Helpers\FunctionHelper;
 use SlevomatCodingStandard\Sniffs\TypeHints\ParameterTypeHintSniff as SlevomatSniff;
 
 /**
@@ -30,7 +33,11 @@ use SlevomatCodingStandard\Sniffs\TypeHints\ParameterTypeHintSniff as SlevomatSn
  * no native type, adding one is a fatal error. The class it overrides may be in another file, or another package, so
  * the missing type is reported without a fix on a method that may override another: one that isn't private or a
  * constructor, in a trait, or in a class, interface, or enum that extends, implements, or uses another. The parent only
- * skips a method with `#[\Override]` or `@inheritDoc`. Everything else is left to the parent.
+ * skips a method with `#[\Override]` or `@inheritDoc`.
+ *
+ * The parent's fix also writes a doc type that PHP rejects as a native one, such as `value-of<Status>` or
+ * `object|Order`, so the missing types of a function with one are reported without a fix too. Everything else is left
+ * to the parent.
  */
 class ParameterTypeHintSniff extends SlevomatSniff
 {
@@ -58,8 +65,18 @@ class ParameterTypeHintSniff extends SlevomatSniff
         $line = $phpcsFile->getTokens()[$functionPointer]['line'];
         $code = self::CODE_MISSING_NATIVE_TYPE_HINT;
         $mayOverride = OverrideHelper::mayOverride($phpcsFile, $functionPointer);
-        $errors = $mayOverride ? UnfixableMessageHelper::findErrors($phpcsFile, $process, [$line], $code) : [];
-        if ($errors === []) {
+        $rejected = self::findRejectedParameters($phpcsFile, $functionPointer);
+        $errors = $mayOverride || $rejected !== []
+            ? UnfixableMessageHelper::findErrors($phpcsFile, $process, [$line], $code)
+            : [];
+        $isRejected = array_any(
+            $errors,
+            static fn(array $error): bool => array_any(
+                $rejected,
+                static fn(string $name): bool => str_contains($error['message'], " parameter {$name} "),
+            ),
+        );
+        if (!$isRejected && (!$mayOverride || $errors === [])) {
             $process($phpcsFile);
 
             return;
@@ -67,6 +84,26 @@ class ParameterTypeHintSniff extends SlevomatSniff
 
         UnfixableMessageHelper::processIgnoring($phpcsFile, $process, $errors);
         UnfixableMessageHelper::report($phpcsFile, $errors);
+    }
+
+    /**
+     * Find the parameters whose doc type isn't one PHP accepts as a native type.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $functionPointer The position of the function keyword.
+     * @return list<string> Their names, such as `$status`.
+     */
+    private static function findRejectedParameters(File $phpcsFile, int $functionPointer): array
+    {
+        $rejected = [];
+        foreach (FunctionHelper::getParametersAnnotations($phpcsFile, $functionPointer) as $annotation) {
+            $value = $annotation->getValue();
+            if ($value instanceof ParamTagValueNode && !NativeTypeHelper::isAccepted($value->type)) {
+                $rejected[] = $value->parameterName;
+            }
+        }
+
+        return $rejected;
     }
 
     /**

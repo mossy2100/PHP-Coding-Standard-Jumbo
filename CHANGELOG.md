@@ -1339,6 +1339,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.TypeHints.ParameterTypeHint`**, **`PropertyTypeHint`**, and **`ReturnTypeHint`** report a missing native type
+  without a fix where the doc type isn't one that PHP accepts, such as `value-of<Status>`, `object|Order`, or
+  `true|false`.
+- **`Jumbo.TypeHints.ReturnTypeHint`** no longer stops the run on a function with a heredoc or nowdoc as a parameter's
+  default.
+- **`Jumbo.TypeHints.ClassConstantTypeHint`** keeps the `@var` of a constant with no native type.
 - **`Jumbo.PHP.BuiltInNameCase`** checks an attribute with arguments, several in one `#[ ]`, and a short echo tag before
   the first `<?php`.
 - **`Jumbo.PHP.IntegerLiteral`** fixes `0_755` to `0o755`, not `0o_755`, which PHP rejects.

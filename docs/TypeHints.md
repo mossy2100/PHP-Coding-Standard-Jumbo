@@ -133,7 +133,7 @@ function find(int $id = null): void {}
   class could override
 
 Requires a native type on a class constant, which PHP 8.3 added, and removes a `@var` that only repeats it, with no
-description.
+description. A constant with no native type keeps its `@var`.
 
 The Slevomat sniff takes the type from the first token of the value, so it typed `1 / 3` as `int`, which PHP rejects.
 It typed `false` as `false` too, so a child class couldn't set the constant to `true`. The subclass only adds a type
@@ -378,20 +378,16 @@ Any other `nullPosition` stops the run with an error.
 - **Extra rule:** a native type lets PHP check the value. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** partly, as the parent
 
-Requires a native type on each parameter, a doc type for what's in an array or other iterable, and removes a `@param`
-that only repeats the native type, with no description.
+Requires a native type on each parameter of a function or method, a doc type for what's in an array or other iterable,
+and removes a `@param` that only repeats the native type, with no description.
 
-The subclass fixes two problems in the parent:
+Closures and arrow functions aren't checked. The subclass fixes four problems in the parent:
 
 - **A hook on a promoted constructor parameter:** the parent treats every variable between a function's parentheses as
   a parameter, so `$value` or `$this` in the hook is reported as a parameter with no type. The other parameters of that
   function aren't checked either. [Section 4.9](https://www.php-fig.org/per/coding-style/#49-property-hooks) allows a
   single short hook there, so the subclass skips a function with one. See
   [`Jumbo.Classes.PropertyHooks`](Classes.md#jumboclassespropertyhooks).
-- **Line breaks in the fix:** the parent's fix replaces every line break in the signature with a space, even one inside
-  a token. A `//` comment then hides the rest of the code, a heredoc or nowdoc no longer parses, and a string written
-  over several lines changes its value. So the subclass skips a signature with a comment, string, heredoc, or nowdoc
-  that has a line break in it.
 - **A long or miscased doc type:** the parent copies the `@param` type as it's written, so `@param double $a` gave
   `double $a`, which PHP reads as a class name. The subclass waits while the doc comment has a type that
   [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes) fixes, and checks the function on phpcbf's next pass.
@@ -400,6 +396,8 @@ The subclass fixes two problems in the parent:
   reports the missing type without a fix on a method that may override another: one that isn't private or a
   constructor, in a trait, or in a class, interface, or enum that extends, implements, or uses another. The parent
   only skips a method with `#[\Override]` or `@inheritDoc`.
+- **A doc type PHP rejects as a native one:** the parent copies `value-of<Status>` as `value - of`, a parse error, and
+  `object|Order` as it is, a fatal one. The subclass reports the missing types of a function with one without a fix.
 
 **Good:**
 
@@ -430,7 +428,18 @@ function total($prices): int
 - `MissingNativeTypeHint`: a parameter with a doc type that could be native.
 - `MissingTraversableTypeHintSpecification`: an iterable type with no doc type saying what's in it.
 - `UselessAnnotation`: a `@param` that only repeats the native type.
-- `UselessSuppress`: a `@phpcsSuppress` for a code that isn't reported.
+- `UselessSuppress`: a `@phpcsSuppress` for a code that isn't reported. The tag needs the parent's name, as in
+  `@phpcsSuppress SlevomatCodingStandard.TypeHints.ParameterTypeHint.MissingAnyTypeHint`. A `phpcs:ignore` takes the
+  Jumbo one.
+
+**Settings:**
+
+The `enable*` properties, such as `enableUnionTypeHint`, are unset by default, which turns each on from the PHP version
+that added it, going by phpcs's `php_version`.
+
+| Property               | Default | Description                                             |
+| ---------------------- | ------- | ------------------------------------------------------- |
+| `traversableTypeHints` | `[]`    | More classes that need a doc type saying what's in them |
 
 ---
 
@@ -453,6 +462,7 @@ without a fix:
 - **A property that's `null` until it's set:** an untyped property with no value is `null`, but a typed one can't be
   read until it's set, and `string $title = null` is a fatal error. A property with no default, or a `null` one, is
   only fixed where its `@var` allows `null`, as in `?Formatter $formatter = null`.
+- **A doc type PHP rejects as a native one,** such as `value-of<Status>` or `object|Order`.
 
 It also waits while the doc comment has a type that [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes)
 fixes, as the Slevomat sniff copies the `@var` type as it's written: `@var double` gave `double $rate`, a class name.
@@ -486,7 +496,9 @@ final class Basket
 - `MissingNativeTypeHint`: a property with a doc type that could be native.
 - `MissingTraversableTypeHintSpecification`: an iterable type with no doc type saying what's in it.
 - `UselessAnnotation`: a `@var` that only repeats the native type.
-- `UselessSuppress`: a `@phpcsSuppress` for a code that isn't reported.
+- `UselessSuppress`: a `@phpcsSuppress` for a code that isn't reported. The tag needs the parent's name, as in
+  `@phpcsSuppress SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingAnyTypeHint`. A `phpcs:ignore` takes the
+  Jumbo one.
 
 **Settings:**
 
@@ -535,6 +547,10 @@ The parent's fix for a missing native type is also reported without a fix where 
   that returns a value further down was given `void`, and a bare `return;` can't be in a function with any other
   type. With no `@return`, it's reported as `MissingAnyTypeHint`, as `return;` must become `return null;` first. A
   closure with both isn't reported, as it's only asked for `void`.
+- **A doc type PHP rejects as a native one,** such as `value-of<Status>` or `object|Order`.
+
+A function with a heredoc or nowdoc as a parameter's default is skipped, as PHP_CodeSniffer doesn't find its body, and
+the parent could stop the run there.
 
 An empty closure that an arrow function can replace isn't reported, as
 [`Jumbo.Functions.RequireArrowFunction`](Functions.md#jumbofunctionsrequirearrowfunction) asks for `fn() => null`, which
@@ -575,7 +591,9 @@ function ids()
   `never`. Not fixed.
 - `MissingTraversableTypeHintSpecification`: an iterable return type with no doc type saying what's in it.
 - `UselessAnnotation`: a `@return` that only repeats the native type.
-- `UselessSuppress`: a `@phpcsSuppress` for a code that isn't reported.
+- `UselessSuppress`: a `@phpcsSuppress` for a code that isn't reported. The tag needs the parent's name, as in
+  `@phpcsSuppress SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingAnyTypeHint`. A `phpcs:ignore` takes the
+  Jumbo one.
 
 **Settings:**
 

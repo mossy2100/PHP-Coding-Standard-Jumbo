@@ -42,6 +42,11 @@ class ClassConstantTypeHintUnitTest extends AbstractSniffTestCase
             28 => 1,
             // Fixed: a null in a final class.
             33 => 1,
+            // Beside a @var, which stays until there's a native type: fixed, and not fixed. Then a useless @var.
+            49 => 1,
+            52 => 1,
+            54 => 1,
+            60 => 1,
         ];
     }
 

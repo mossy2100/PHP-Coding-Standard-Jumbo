@@ -38,6 +38,10 @@ class PropertyTypeHintUnitTest extends AbstractSniffTestCase
             72 => 1,
             // No type at all, which the parent reports.
             77 => 1,
+            // Not fixed, then fixed, then not fixed: a doc type PHP rejects as a native one, and one it accepts.
+            85 => 1,
+            90 => 1,
+            95 => 1,
         ];
     }
 

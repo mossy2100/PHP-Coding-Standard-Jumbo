@@ -170,3 +170,37 @@ abstract class Shape
 $empty = function () {};
 $handlers = [static function (int $a) use ($b) {}];
 $byReference = function () use (&$a) {};
+
+// === DOC TYPES PHP REJECTS AS A NATIVE TYPE: not fixed ===
+
+/**
+ * @return value-of<Status> The status.
+ */
+function status()
+{
+    return 'open';
+}
+
+/**
+ * @return object|Order The order.
+ */
+function order()
+{
+    return new Order();
+}
+
+/**
+ * @return never
+ */
+function stop()
+{
+    exit();
+}
+
+// === A BODY THAT PHP_CODESNIFFER DOESN'T FIND: skipped ===
+
+function heredocDefault(
+    string $message = <<<'TXT'
+        Hello
+        TXT,
+) {}

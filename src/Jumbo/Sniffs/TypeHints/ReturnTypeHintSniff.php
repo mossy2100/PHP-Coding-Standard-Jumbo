@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\TypeHints;
 
 use Jumbo\Helpers\DescriptionWordHelper;
+use Jumbo\Helpers\NativeTypeHelper;
 use Jumbo\Helpers\OverrideHelper;
 use Jumbo\Helpers\ReturnThisHelper;
 use Jumbo\Helpers\UnfixableMessageHelper;
@@ -58,6 +59,11 @@ use SlevomatCodingStandard\Sniffs\TypeHints\ReturnTypeHintSniff as SlevomatSniff
  *   function that also returns a value further down was given `void`. With no `@return`, that's reported as missing
  *   any type, as `return;` must become `return null;` before it can have one. A closure with both isn't reported.
  *
+ * - Where the doc type isn't one PHP accepts as a native type, such as `value-of<Status>` or `object|Order`.
+ *
+ * A function with no body that PHP_CodeSniffer finds is skipped where it has one, as one with a heredoc in its
+ * parameters has. The parent took it for an abstract method, and stopped the run where no `;` came after it.
+ *
  * An empty closure that an arrow function can replace isn't reported. Jumbo.Functions.RequireArrowFunction asks for
  * `fn() => null`, which can't return `void`, so the result would depend on which of the two fixes came first.
  *
@@ -88,7 +94,10 @@ class ReturnTypeHintSniff extends SlevomatSniff
         $lower = strtolower($name);
         $docComment = DocCommentHelper::findDocCommentOpenPointer($phpcsFile, $pointer);
         $isWaiting = $docComment !== null && CanonicalTypesSniff::hasNonCanonicalDocType($phpcsFile, $docComment);
-        if ($isWaiting || ($name !== $lower && in_array($lower, self::WITHOUT_VOID, true))) {
+        if (
+            $isWaiting || ($name !== $lower && in_array($lower, self::WITHOUT_VOID, true))
+            || self::hasUnreadBody($phpcsFile, $pointer)
+        ) {
             return;
         }
 
@@ -128,8 +137,31 @@ class ReturnTypeHintSniff extends SlevomatSniff
     }
 
     /**
+     * Check whether a function has a body that PHP_CodeSniffer doesn't find, as with a heredoc or nowdoc as a
+     * parameter's default.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $pointer The position of the `function` or closure keyword.
+     * @return bool True if it has.
+     */
+    private static function hasUnreadBody(File $phpcsFile, int $pointer): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $closer = $tokens[$pointer]['parenthesis_closer'] ?? null;
+        if (isset($tokens[$pointer]['scope_opener']) || !is_int($closer)) {
+            return false;
+        }
+
+        $end = $phpcsFile->findNext([T_OPEN_CURLY_BRACKET, T_SEMICOLON], $closer + 1);
+
+        return $end !== false && $tokens[$end]['code'] === T_OPEN_CURLY_BRACKET;
+    }
+
+    /**
      * Check a function with no native return type, without adding one where it would break the code:
      * - A method that may be overridden, as the override would then need the same type.
+     *
+     * - A function whose `@return` type isn't one PHP accepts as a native type.
      *
      * - A function with a bare `return;`, unless it's only `void`. One that also returns a value can't be typed until
      *   the bare `return;` is `return null;`, so with no `@return`, it's reported as missing any type. A closure is
@@ -150,7 +182,9 @@ class ReturnTypeHintSniff extends SlevomatSniff
         $isVoid = $value instanceof ReturnTagValueNode && $value->type instanceof IdentifierTypeNode
             && strtolower($value->type->name) === 'void';
         $isVoidOnly = !$hasValueReturn && ($value === null || $isVoid);
-        $isUnsafe = ($hasBareReturn && !$isVoidOnly) || OverrideHelper::mayBeOverridden($phpcsFile, $pointer);
+        $isAccepted = !$value instanceof ReturnTagValueNode || NativeTypeHelper::isAccepted($value->type, true);
+        $isUnsafe
+            = !$isAccepted || ($hasBareReturn && !$isVoidOnly) || OverrideHelper::mayBeOverridden($phpcsFile, $pointer);
         if (!$isUnsafe) {
             $process($phpcsFile);
 

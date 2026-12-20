@@ -34,6 +34,9 @@ class ReturnTypeHintUnitTest extends AbstractSniffTestCase
             165 => 1,
             // An empty closure with a by-reference use variable, which can't be an arrow function.
             172 => 1,
+            // Not fixed: doc types PHP rejects as native ones.
+            179 => 1,
+            187 => 1,
         ];
     }
 

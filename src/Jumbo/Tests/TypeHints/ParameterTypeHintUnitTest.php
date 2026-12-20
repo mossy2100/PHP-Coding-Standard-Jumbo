@@ -27,6 +27,12 @@ class ParameterTypeHintUnitTest extends AbstractSniffTestCase
             47 => 1,
             57 => 1,
             68 => 1,
+            // Not fixed: doc types PHP rejects as native ones.
+            85 => 1,
+            91 => 2,
+            100 => 4,
+            // Fixed.
+            107 => 2,
         ];
     }
 
