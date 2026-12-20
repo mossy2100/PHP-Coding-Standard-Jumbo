@@ -609,42 +609,6 @@ class RulesetPropertiesUnitTest extends TestCase
     }
 
     /**
-     * Test that the space after a docblock's star is Jumbo.Commenting.DocBlock's in Jumbo: the SpaceAfterStar code of
-     * Squiz.Commenting.DocCommentAlignment, which it reports by default, is excluded.
-     */
-    public function testSpaceAfterDocBlockStarIsDocBlocks(): void
-    {
-        $source = <<<'PHP'
-            <?php
-
-            declare(strict_types=1);
-
-            /**
-             * Run.
-             *
-             *  @param int $a The value.
-             */
-            function run(int $a): void {}
-
-            PHP;
-        $sniff = 'Squiz.Commenting.DocCommentAlignment';
-        $file = $this->copyToTempFile(null, $source);
-
-        try {
-            $result = $this->runTool('phpcs', ['-s', '--standard=Jumbo', '--report=emacs', $file]);
-        } finally {
-            unlink($file);
-        }
-
-        $this->assertStringContainsString(
-            'DocCommentAlignment.SpaceAfterStar',
-            $this->runSniff($sniff, $source, false),
-        );
-        $this->assertSame('', $this->runSniff($sniff, $source, true));
-        $this->assertStringContainsString('Jumbo.Commenting.DocBlock.StarSpacing', $result['output']);
-    }
-
-    /**
      * Test that T|null written for ?T is an error, from the type the ruleset sets on the ShortNullable code of
      * Jumbo.TypeHints.CompoundType, which is a warning by default.
      */

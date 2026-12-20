@@ -68,6 +68,36 @@ class DocBlockHelper
     }
 
     /**
+     * Check whether a comment that starts with `/***` is a heading or a divider, not a docblock with a star too many.
+     *
+     * PHP takes it for a block comment, but PHP_CodeSniffer gives it a docblock's tokens. It's only likely to be meant
+     * as a docblock on the line before a declaration that has no other.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the comment's opening marker.
+     * @return bool True if it is.
+     */
+    public static function isHeading(File $phpcsFile, int $opener): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $closer = $tokens[$opener]['comment_closer'] ?? null;
+        if (!is_int($closer) || !str_starts_with($tokens[$opener]['content'], '/***')) {
+            return false;
+        }
+
+        $previous = $phpcsFile->findPrevious(T_WHITESPACE, $opener - 1, null, true);
+        $next = $phpcsFile->findNext(T_WHITESPACE, $closer + 1, null, true);
+        $hasText = $phpcsFile->findNext([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], $opener + 1, $closer) !== false;
+        $isBeforeDeclaration = $next !== false && $tokens[$next]['line'] === $tokens[$closer]['line'] + 1
+            && self::findTargetKind($phpcsFile, $opener) !== 'other';
+        $hasDocBlock = $previous !== false && $tokens[$previous]['code'] === T_DOC_COMMENT_CLOSE_TAG
+            && !str_starts_with($tokens[$tokens[$previous]['comment_opener']]['content'], '/***');
+
+        return !$hasText || !$isBeforeDeclaration || $hasDocBlock
+            || ($tokens[$opener]['nested_parenthesis'] ?? []) !== [];
+    }
+
+    /**
      * Find the kind of thing a docblock documents.
      *
      * @param File $phpcsFile The file being scanned.

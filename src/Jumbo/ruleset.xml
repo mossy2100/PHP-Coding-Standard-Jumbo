@@ -1212,10 +1212,6 @@
 
     <!-- ====== COMMENTS (EXTRA RULES) ====== -->
 
-    <!-- A space after //, as in // Text. More are allowed, for an indented list or other layout, so SpacingBefore is
-         left out. So is TabBefore, as a tab anywhere is Jumbo.PHP.DisallowInvisibleCharacters's. -->
-    <rule ref="Squiz.Commenting.InlineComment.NoSpaceBefore"/>
-
     <!-- // for a comment, not #, except #region and #endregion, which editors fold code on -->
     <rule ref="Jumbo.Commenting.DisallowHashComments"/>
 
@@ -1227,11 +1223,13 @@
          docblock's summary or description to the start of its tags -->
     <rule ref="Jumbo.Commenting.Todo"/>
 
-    <!-- A space between code and a // comment after it. More are allowed, to line comments up in a column. -->
-    <rule ref="Jumbo.Commenting.TrailingComment"/>
+    <!-- A space between code and a // comment after it, and between the // and its text. More are allowed, to line
+         comments up in a column, or for an indented list. Replaces Squiz.Commenting.InlineComment.NoSpaceBefore, which
+         deletes a line of slashes. -->
+    <rule ref="Jumbo.Commenting.LineComment"/>
 
-    <!-- A block comment's lines indented at least as far as its /*, its */ lined up, and the spaces around one on a
-         single line -->
+    <!-- A block comment's lines indented at least as far as its /*, its stars and */ lined up, and the spaces inside and
+         before one on a single line -->
     <rule ref="Jumbo.Commenting.BlockComment"/>
 
     <!-- Docblock tag names in their usual case, with no aliases, and inline tags as {@name description}, and a
@@ -1248,24 +1246,20 @@
          an override, but not an enum case, a promoted property, a constant in a run, or an anonymous class's members -->
     <rule ref="Jumbo.Commenting.RequireDocBlock"/>
 
-    <!-- No empty comment. Empty // lines between two paragraphs of // lines are allowed. -->
-    <rule ref="SlevomatCodingStandard.Commenting.EmptyComment"/>
-
-    <!-- A docblock's stars lined up, with a space after each. SpaceAfterStar is replaced by
-         Jumbo.Commenting.DocBlock's StarSpacing, which allows the lines of a { ... } block to be indented further. -->
-    <rule ref="Squiz.Commenting.DocCommentAlignment">
-        <exclude name="Squiz.Commenting.DocCommentAlignment.SpaceAfterStar"/>
-    </rule>
+    <!-- No empty comment. Empty // lines between two paragraphs of // lines are allowed. The Jumbo version leaves a line
+         of stars alone, and never joins two words. -->
+    <rule ref="Jumbo.Commenting.EmptyComment"/>
 
     <!-- A docblock's layout and text, apart from its tags: a declaration's over several lines and one tag before a
-         statement on one, its markers, the space after each star, comments and docblocks in the wrong place, one
-         docblock per declaration, the blank line before the tags, the summary, and fenced code. Replaces
-         SlevomatCodingStandard.Commenting.RequireOneLineDocComment and RequireOneDocComment. -->
+         statement on one, its markers, its stars and the space after each, comments and docblocks in the wrong place,
+         one docblock per declaration, the blank line before the tags, the summary, and fenced code. Replaces
+         SlevomatCodingStandard.Commenting.RequireOneLineDocComment and RequireOneDocComment,
+         Squiz.Commenting.DocCommentAlignment and PhpCollective.Commenting.DocBlockStructure. -->
     <rule ref="Jumbo.Commenting.DocBlock"/>
 
     <!-- A doc comment's layout: these codes by name, so codes added upstream stay out. The case of a summary's or
          description's first letter isn't checked, a doc comment needn't start with a summary, and an empty one is
-         SlevomatCodingStandard.Commenting.EmptyComment's. -->
+         Jumbo.Commenting.EmptyComment's. -->
     <rule ref="Generic.Commenting.DocComment.SpacingAfter"/>
     <rule ref="Generic.Commenting.DocComment.SpacingBetween"/>
     <!-- SpacingBeforeTags is replaced by Jumbo.Commenting.DocBlock's, which leaves an @see or @link straight after the
@@ -1278,9 +1272,6 @@
     <!-- An @throws for each exception a function throws itself, with throw new. Missing only: WrongNumber also wants no
          more @throws than throw statements, but an exception passed up from a call is documented too. -->
     <rule ref="Squiz.Commenting.FunctionCommentThrowTag.Missing"/>
-
-    <!-- /** and */, not /*** or **/, and nothing after the /** of a multi-line doc comment -->
-    <rule ref="PhpCollective.Commenting.DocBlockStructure"/>
 
     <!-- No blank line between a doc comment and its declaration: a class, interface, trait, enum, function, property,
          constant or enum case -->

@@ -238,7 +238,10 @@ class PhpDocTagsSniff implements Sniff
         }
 
         $closer = $tokens[$stackPtr]['comment_closer'];
-        if (self::checkInheritDocAlone($phpcsFile, $stackPtr, $closer)) {
+        if (
+            DocBlockHelper::isHeading($phpcsFile, $stackPtr)
+            || self::checkInheritDocAlone($phpcsFile, $stackPtr, $closer)
+        ) {
             return;
         }
 

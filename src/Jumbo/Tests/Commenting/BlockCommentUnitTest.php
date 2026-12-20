@@ -27,6 +27,16 @@ class BlockCommentUnitTest extends AbstractSniffTestCase
             65 => 1,
             69 => 1,
             70 => 1,
+            // Stars too far in, lines that move together, a closer not under the stars, and no space before a comment
+            // at the end of a line.
+            74 => 1,
+            75 => 1,
+            76 => 1,
+            80 => 1,
+            82 => 1,
+            94 => 1,
+            96 => 1,
+            97 => 1,
         ];
     }
 

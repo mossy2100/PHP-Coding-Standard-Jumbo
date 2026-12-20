@@ -10,6 +10,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.Commenting.LineComment` (breaking).** Replaces `Jumbo.Commenting.TrailingComment` and
+  `Squiz.Commenting.InlineComment`, for the space on each side of `//`. The Squiz sniff's fix deleted a line of slashes,
+  and it skipped a comment after a `}`. `///Text` is now fixed to `// /Text`.
+- **`Jumbo.Commenting.EmptyComment` (breaking).** Replaces the Slevomat sniff of the same name, whose fix deleted a line
+  of stars, and turned `return/**/9` into `return9`. Its code now starts with `Jumbo.Commenting`.
+- **`Jumbo.Commenting.DocBlock` checks a docblock's markers and stars (breaking).** It replaces
+  `Squiz.Commenting.DocCommentAlignment`, which skipped a docblock before an attribute, a trait, or a global constant,
+  and `PhpCollective.Commenting.DocBlockStructure`, which made a heading in a box of stars, `/*** ... ***/`, part of the
+  next function's docblock. New codes: `StarAlignment`, `InvalidOpening`, `InvalidClosing`, and `ContentAfterOpen`.
+- **`Jumbo.Commenting.BlockComment` lines up stars.** In a comment with a star on each line, the stars and the `*/` line
+  up under the first, as `StarNotAligned`. Other lines move together when one is indented too little, so commented-out
+  code keeps its own indent. A comment at the end of a line of code needs a space before it, as `NoSpaceBefore`.
 - **`Jumbo.Classes.ModernClassNameReference` and `RequireSelfReference` (breaking).** Replace the Slevomat sniffs of the
   same names. `get_parent_class()` is left alone in a trait, or a class with no parent, as is `__CLASS__` outside a
   class, where the fix was a fatal error. So is a class's own name in an attribute, where `#[self]` isn't a class. Their

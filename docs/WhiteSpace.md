@@ -950,7 +950,7 @@ final class Batch
 Disallows a run of spaces in code, other than an indent, as a safety net for the sniffs that check each construct's
 spacing. Comments after code may be lined up in a column, and the Slevomat sniff has no setting to allow the spaces that
 do it, so this subclass adds `ignoreSpacesBeforeComment`.
-[`Jumbo.Commenting.TrailingComment`](Commenting.md#jumbocommentingtrailingcomment) still requires at least one.
+[`Jumbo.Commenting.LineComment`](Commenting.md#jumbocommentinglinecomment) still requires at least one.
 
 **Good:**
 

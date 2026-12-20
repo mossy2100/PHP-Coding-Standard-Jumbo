@@ -19,10 +19,14 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  *
  * - A declaration's docblock, and the file docblock, are over several lines. A docblock holding only one tag, before
  *   a statement that isn't a declaration, is on one line if it fits.
+ * - A docblock starts with `/**` and ends with `*\/`, with no more stars. PHP takes a comment that starts with `/***`
+ *   for a block comment, so it's left alone, as a heading in a box of stars, except straight before a declaration with
+ *   no docblock, where it's fixed.
  * - In a docblock over several lines, `/**` and `*\/` are on lines of their own, with no blank line straight after
- *   `/**`. A docblock on one line has no `*` besides its markers.
+ *   `/**`. The stars and the `*\/` line up under the first `*` of the `/**`. A docblock on one line has no `*` besides
+ *   its markers.
  * - Exactly one space comes after the `*` on a tag's line, and on the first line of the summary and of the
- *   description. Lines in a `{ ... }` block may be indented further.
+ *   description, and at least one on any other line with text. Lines in a `{ ... }` block may be indented further.
  * - A docblock with no tag inside a function's body is a block comment. One in an anonymous class's body isn't.
  * - A block or `//` comment straight before a declaration is a docblock, unless it's commented-out code or for a
  *   tool, or the declaration has a docblock. One with `*\/` in it isn't fixed.
@@ -55,6 +59,10 @@ class DocBlockSniff implements Sniff
     public const string CODE_BLANK_LINE_AT_START = 'BlankLineAtStart';
     public const string CODE_ONE_LINE_STARS = 'OneLineStars';
     public const string CODE_STAR_SPACING = 'StarSpacing';
+    public const string CODE_STAR_ALIGNMENT = 'StarAlignment';
+    public const string CODE_INVALID_OPENING = 'InvalidOpening';
+    public const string CODE_INVALID_CLOSING = 'InvalidClosing';
+    public const string CODE_CONTENT_AFTER_OPEN = 'ContentAfterOpen';
     public const string CODE_TEXT_ONLY_IN_BODY = 'TextOnlyInBody';
     public const string CODE_COMMENT_BEFORE_DECLARATION = 'CommentBeforeDeclaration';
     public const string CODE_MULTIPLE = 'Multiple';
@@ -119,6 +127,11 @@ class DocBlockSniff implements Sniff
         $isDeclaration
             = in_array($kind, self::DECLARATIONS, true) || DocBlockHelper::isFileDocBlock($phpcsFile, $stackPtr);
         $isInParentheses = ($tokens[$stackPtr]['nested_parenthesis'] ?? []) !== [];
+        if (DocBlockHelper::isHeading($phpcsFile, $stackPtr)) {
+            return;
+        }
+
+        $this->checkMarkers($phpcsFile, $stackPtr, $closer);
         if ($tokens[$stackPtr]['line'] === $tokens[$closer]['line']) {
             $this->checkOneLine($phpcsFile, $stackPtr, $closer, $isDeclaration && !$isInParentheses);
         } else {
@@ -205,8 +218,31 @@ class DocBlockSniff implements Sniff
     #region Layout of a docblock over several lines
 
     /**
-     * Check the layout of a docblock over several lines: its markers, the blank line after `/**`, the space after each
-     * star, and a docblock with one tag before a statement, which goes on one line.
+     * Report a docblock that starts with more than two stars, or ends with more than one.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @param int $closer The position of its `*\/`.
+     */
+    private function checkMarkers(File $phpcsFile, int $opener, int $closer): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $markers = [
+            [$opener, '/**', 'A docblock must start with /**, not %s', self::CODE_INVALID_OPENING],
+            [$closer, '*/', 'A docblock must end with */, not %s', self::CODE_INVALID_CLOSING],
+        ];
+        foreach ($markers as [$pointer, $marker, $error, $code]) {
+            $content = $tokens[$pointer]['content'];
+            if ($content !== $marker && $phpcsFile->addFixableError($error, $pointer, $code, [$content])) {
+                $phpcsFile->fixer->replaceToken($pointer, $marker);
+                $this->hasFixed = true;
+            }
+        }
+    }
+
+    /**
+     * Check the layout of a docblock over several lines: its markers, the blank line after `/**`, its stars and the
+     * space after each, and a docblock with one tag before a statement, which goes on one line.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the docblock's `/**`.
@@ -216,6 +252,7 @@ class DocBlockSniff implements Sniff
     private function checkLayout(File $phpcsFile, int $opener, int $closer, bool $isStatement): void
     {
         $tokens = $phpcsFile->getTokens();
+        $this->checkContentAfterOpen($phpcsFile, $opener, $closer);
         $last = $phpcsFile->findPrevious([T_DOC_COMMENT_WHITESPACE, T_DOC_COMMENT_STAR], $closer - 1, $opener, true);
         if ($last !== false && $last !== $opener && $tokens[$last]['line'] === $tokens[$closer]['line']) {
             $error = 'The */ of a docblock over several lines must be on a line of its own';
@@ -261,7 +298,80 @@ class DocBlockSniff implements Sniff
             $this->checkOneTagOnOneLine($phpcsFile, $opener, $closer);
         }
 
+        $this->checkStarAlignment($phpcsFile, $opener, $closer);
         $this->checkStarSpacing($phpcsFile, $opener, $closer);
+    }
+
+    /**
+     * Report text on the same line as the `/**`, or on the line after it with no star, and put it after a star on a
+     * line of its own.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @param int $closer The position of its `*\/`.
+     */
+    private function checkContentAfterOpen(File $phpcsFile, int $opener, int $closer): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $first = $phpcsFile->findNext(T_DOC_COMMENT_WHITESPACE, $opener + 1, $closer, true);
+        if ($first === false || $tokens[$first]['code'] === T_DOC_COMMENT_STAR) {
+            return;
+        }
+
+        $error = 'The text of a docblock over several lines must start on the line after the /**, with a * before it';
+        if (!$this->report($phpcsFile, $first, $error, self::CODE_CONTENT_AFTER_OPEN)) {
+            return;
+        }
+
+        $phpcsFile->fixer->beginChangeset();
+        for ($i = $opener + 1; $i < $first; $i++) {
+            $phpcsFile->fixer->replaceToken($i, '');
+        }
+
+        $indent = str_repeat(' ', $tokens[$opener]['column']);
+        $phpcsFile->fixer->addContentBefore($first, "\n{$indent}* ");
+        $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
+     * Report each star that starts a line, and a `*\/` on a line of its own, that doesn't line up under the first `*`
+     * of the `/**`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the docblock's `/**`.
+     * @param int $closer The position of its `*\/`.
+     */
+    private function checkStarAlignment(File $phpcsFile, int $opener, int $closer): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $column = $tokens[$opener]['column'];
+        $mayFix = !$this->hasFixed;
+        for ($i = $opener + 1; $i <= $closer; $i++) {
+            $isMarker = $tokens[$i]['code'] === T_DOC_COMMENT_STAR || $i === $closer;
+            if (!$isMarker || $tokens[$i]['column'] === $column + 1) {
+                continue;
+            }
+
+            $previous = $phpcsFile->findPrevious(T_DOC_COMMENT_WHITESPACE, $i - 1, $opener, true);
+            if ($previous !== false && $tokens[$previous]['line'] === $tokens[$i]['line']) {
+                continue;
+            }
+
+            $error = 'The stars of a docblock must line up under the first * of its /**; expected an indent of %s, '
+                . 'found %s';
+            $data = [$column, $tokens[$i]['column'] - 1];
+            if (!$phpcsFile->addFixableError($error, $i, self::CODE_STAR_ALIGNMENT, $data) || !$mayFix) {
+                continue;
+            }
+
+            $this->hasFixed = true;
+            $indent = str_repeat(' ', $column);
+            if ($tokens[$i]['column'] === 1) {
+                $phpcsFile->fixer->addContentBefore($i, $indent);
+            } else {
+                $phpcsFile->fixer->replaceToken($i - 1, $indent);
+            }
+        }
     }
 
     /**
@@ -305,7 +415,7 @@ class DocBlockSniff implements Sniff
 
     /**
      * Report a line without exactly one space after its `*`: a tag's line, and the first line of the summary and of the
-     * description. Lines in a `{ ... }` block or a fenced code block aren't checked.
+     * description. Lines in a `{ ... }` block or a fenced code block may have more, as may any other line.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $opener The position of the docblock's `/**`.
@@ -347,7 +457,20 @@ class DocBlockSniff implements Sniff
             }
 
             $isNewParagraph = false;
-            if (!$isChecked || ($gap !== null && $tokens[$gap]['content'] === ' ') || $gap === null) {
+            if ($gap === null) {
+                // Another star is part of a divider, or of text in bold.
+                $error = 'At least one space must come between the * of a docblock\'s line and its text';
+                if (
+                    !str_starts_with($tokens[$content]['content'], '*')
+                    && $this->report($phpcsFile, $i, $error, self::CODE_STAR_SPACING)
+                ) {
+                    $phpcsFile->fixer->addContent($i, ' ');
+                }
+
+                continue;
+            }
+
+            if (!$isChecked || $tokens[$gap]['content'] === ' ') {
                 continue;
             }
 
@@ -613,7 +736,7 @@ class DocBlockSniff implements Sniff
         }
 
         $first = $tokens[$previous]['comment_opener'];
-        if (DocBlockHelper::isFileDocBlock($phpcsFile, $first)) {
+        if (DocBlockHelper::isFileDocBlock($phpcsFile, $first) || DocBlockHelper::isHeading($phpcsFile, $first)) {
             return;
         }
 

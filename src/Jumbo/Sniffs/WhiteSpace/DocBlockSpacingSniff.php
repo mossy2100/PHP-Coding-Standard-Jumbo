@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\WhiteSpace;
 
+use Jumbo\Helpers\DocBlockHelper;
 use PHP_CodeSniffer\Files\File;
 use PhpCollective\Sniffs\WhiteSpace\DocBlockSpacingSniff as PhpCollectiveSniff;
 use PHPCSUtils\Utils\Scopes;
@@ -20,7 +21,8 @@ use PHPCSUtils\Utils\Scopes;
  * end must be on the line before.
  *
  * With an attribute between the doc comment and the declaration, the attribute's line is the one checked. A blank line
- * between a doc comment and an attribute is left to the attribute sniffs.
+ * between a doc comment and an attribute is left to the attribute sniffs. A heading that starts with `/***` isn't a doc
+ * comment, so it's left alone.
  */
 class DocBlockSpacingSniff extends PhpCollectiveSniff
 {
@@ -44,6 +46,14 @@ class DocBlockSpacingSniff extends PhpCollectiveSniff
     public function process(File $phpcsFile, $stackPtr): void
     {
         if ($phpcsFile->getTokens()[$stackPtr]['code'] === T_VARIABLE && !Scopes::isOOProperty($phpcsFile, $stackPtr)) {
+            return;
+        }
+
+        $closer = $phpcsFile->findPrevious(T_DOC_COMMENT_CLOSE_TAG, $stackPtr - 1);
+        if (
+            $closer !== false
+            && DocBlockHelper::isHeading($phpcsFile, $phpcsFile->getTokens()[$closer]['comment_opener'])
+        ) {
             return;
         }
 

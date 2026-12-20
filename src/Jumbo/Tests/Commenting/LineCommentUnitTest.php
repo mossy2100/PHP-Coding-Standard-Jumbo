@@ -7,9 +7,9 @@ namespace Jumbo\Tests\Commenting;
 use PHP_CodeSniffer\Tests\Standards\AbstractSniffTestCase;
 
 /**
- * Unit tests for Jumbo.Commenting.TrailingComment sniff.
+ * Unit tests for Jumbo.Commenting.LineComment sniff.
  */
-class TrailingCommentUnitTest extends AbstractSniffTestCase
+class LineCommentUnitTest extends AbstractSniffTestCase
 {
     /**
      * Returns the lines where errors should occur.
@@ -20,10 +20,16 @@ class TrailingCommentUnitTest extends AbstractSniffTestCase
     {
         return [
             // No space before a comment after a statement, an argument and a brace.
-            18 => 1,
-            19 => 1,
-            21 => 1,
-            23 => 1,
+            27 => 1,
+            28 => 1,
+            30 => 1,
+            32 => 1,
+            // No space after the slashes: two of them, three, a heading, after a closing brace, and after a statement.
+            35 => 1,
+            36 => 1,
+            37 => 1,
+            40 => 1,
+            41 => 2,
         ];
     }
 

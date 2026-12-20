@@ -501,7 +501,7 @@ class ExtraRulesUnitTest extends TestCase
                 $a = 1;
 
                 PHP,
-            'SlevomatCodingStandard.Commenting.EmptyComment.EmptyComment',
+            'Jumbo.Commenting.EmptyComment.EmptyComment',
             'error',
         ],
         'a docblock star out of line' => [
@@ -514,7 +514,7 @@ class ExtraRulesUnitTest extends TestCase
                 function foo(): void {}
 
                 PHP,
-            'Squiz.Commenting.DocCommentAlignment.SpaceBeforeStar',
+            'Jumbo.Commenting.DocBlock.StarAlignment',
             'error',
         ],
         'a blank line before a docblock\'s end' => [
@@ -541,7 +541,7 @@ class ExtraRulesUnitTest extends TestCase
                 function foo(): void {}
 
                 PHP,
-            'PhpCollective.Commenting.DocBlockStructure.InvalidOpening',
+            'Jumbo.Commenting.DocBlock.InvalidOpening',
             'error',
         ],
         'no space after the comma in a doc comment type' => [

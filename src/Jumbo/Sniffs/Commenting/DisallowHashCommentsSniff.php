@@ -12,7 +12,7 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  *
  * PER Coding Style 3.1 has no rule for comments, so this is an extra rule. `# Text` is reported, and fixed to
  * `// Text`. Only the marker changes, never the comment's text; a space is added after `//` when the text starts
- * straight after the `#`, as Squiz.Commenting.InlineComment requires one.
+ * straight after the `#`, as Jumbo.Commenting.LineComment requires one.
  *
  * An exception is a whole word after the `#` and any spaces, matched in any case, then a space or the end of the line.
  * With the default, `#region Constants`, `#endregion`, `#Region` and `# region` are allowed, as editors fold code on

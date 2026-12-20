@@ -1271,8 +1271,8 @@ class RulesetExtraRulesUnitTest extends TestCase
         $expected = [
             ':7:' => 'Jumbo.WhiteSpace.ScopeIndent',
             ':9:' => 'Jumbo.Commenting.BlockComment.ContentIndent',
-            ':11:' => 'Jumbo.Commenting.TrailingComment.NoSpaceBefore',
-            ':12:' => 'Squiz.Commenting.InlineComment.NoSpaceBefore',
+            ':11:' => 'Jumbo.Commenting.LineComment.NoSpaceBefore',
+            ':12:' => 'Jumbo.Commenting.LineComment.NoSpaceAfter',
         ];
         foreach ($expected as $line => $code) {
             $pattern = "/{$line}\\d+: error - .*" . preg_quote($code, '/') . '/';

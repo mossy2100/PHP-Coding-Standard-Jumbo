@@ -76,7 +76,10 @@ class PhpDocTagOrderSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $closer = $tokens[$stackPtr]['comment_closer'] ?? null;
-        if (!is_int($closer) || $tokens[$closer]['line'] === $tokens[$stackPtr]['line']) {
+        if (
+            !is_int($closer) || $tokens[$closer]['line'] === $tokens[$stackPtr]['line']
+            || DocBlockHelper::isHeading($phpcsFile, $stackPtr)
+        ) {
             return;
         }
 

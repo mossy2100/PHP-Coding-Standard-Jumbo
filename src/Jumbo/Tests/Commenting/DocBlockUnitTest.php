@@ -72,6 +72,26 @@ class DocBlockUnitTest extends AbstractSniffTestCase
             // Comments that contain the end of a docblock, one before a promoted property, stars in one-line docblocks,
             // and block comments over several lines.
             'DocBlockUnitTest.5.inc' => [5 => 1, 8 => 1, 63 => 1, 83 => 1, 86 => 2, 92 => 1, 100 => 1, 105 => 1],
+            // Markers with too many stars, text on the opener's line, and on the next with no star, and stars out of
+            // line: a trait's docblock, a property's, a constant's with no space after the star, and an array item's.
+            // Then a line with no space after its star, and its summary.
+            'DocBlockUnitTest.6.inc' => [
+                38 => 1,
+                40 => 1,
+                41 => 1,
+                44 => 2,
+                50 => 1,
+                55 => 1,
+                56 => 1,
+                60 => 1,
+                61 => 1,
+                67 => 2,
+                68 => 1,
+                73 => 1,
+                76 => 1,
+                81 => 1,
+                85 => 1,
+            ],
             default => [],
         };
     }

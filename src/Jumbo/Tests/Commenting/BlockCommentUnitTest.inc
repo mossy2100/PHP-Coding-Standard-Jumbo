@@ -16,13 +16,14 @@ and on the closer's line. */
  * A star on each line.
  */
 
-/*
- * A star on each line, with the closer under the opener.
-*/
-
 /* On one line. */
 
 /** A docblock isn't checked.*/
+
+/*
+* A list,
+    * with another inside it.
+*/
 
 /**
    * Nor is one over several lines.
@@ -37,8 +38,7 @@ if ($a) {
     $d = $c; /* After a statement. */
 }
 
-// The space between a comment and the code beside it isn't checked.
-$f = 1;/* No space before. */
+// Where there's code after a comment, the space each side of it isn't checked. More than one may come before it.
 $g = 2;    /* Four spaces before. */
 $h = $a/* No space before or after. */->b;
 $i = $a   /* Three spaces either side. */   ->b;
@@ -68,3 +68,32 @@ if ($a) {
 
 /*No space inside.*/
 /*  Two spaces inside.  */
+
+if ($a) {
+    /*
+         * Stars further in than the opener,
+         * as when the opener has moved.
+    */
+    $f = 5;
+
+    /*
+foreach ($b as $c) {
+    foo($c);
+}
+    */
+    $g = 6;
+
+    /* Stars that don't line up,
+    * one way
+      * or the other. */
+    $h = 7;
+}
+
+/*
+ * A star on each line, with the closer under the opener.
+*/
+
+$i = 8;/* No space before. */
+$j = foo(/* No space before. */
+    1,/* After a comma. */
+);

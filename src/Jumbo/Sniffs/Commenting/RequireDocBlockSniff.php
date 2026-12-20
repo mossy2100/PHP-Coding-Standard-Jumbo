@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\Commenting;
 
 use Jumbo\Helpers\ClassMembersHelper;
+use Jumbo\Helpers\DocBlockHelper;
 use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
@@ -112,7 +113,10 @@ class RequireDocBlockSniff implements Sniff
 
         $start = self::findStart($phpcsFile, $stackPtr);
         $before = self::findBefore($phpcsFile, $start);
-        if ($before !== false && $tokens[$before]['code'] === T_DOC_COMMENT_CLOSE_TAG) {
+        if (
+            $before !== false && $tokens[$before]['code'] === T_DOC_COMMENT_CLOSE_TAG
+            && !DocBlockHelper::isHeading($phpcsFile, $tokens[$before]['comment_opener'])
+        ) {
             return;
         }
 

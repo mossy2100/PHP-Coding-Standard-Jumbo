@@ -29,7 +29,7 @@ The rest are left out, or replaced:
   checked here.
 - **`MissingShort`:** a doc comment needn't start with a summary, as an inline `@var` doesn't.
 - **`Empty`:** an empty doc comment is
-  [`SlevomatCodingStandard.Commenting.EmptyComment`](#slevomatcodingstandardcommentingemptycomment)'s.
+  [`Jumbo.Commenting.EmptyComment`](#jumbocommentingemptycomment)'s.
 
 A one-line doc comment isn't checked.
 
@@ -65,44 +65,6 @@ function format(string $label): string {}
 
 - `SpacingBetween`: not exactly one blank line between the summary and the description.
 - `SpacingAfter`: a blank line before the `*/`.
-
----
-
-## Squiz.Commenting.DocCommentAlignment
-
-- **From:** PHP_CodeSniffer, Squiz standard
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Requires a docblock's stars to line up under the first `*` of the `/**`, with a space after each star that has text
-after it. Only a docblock before a declaration, or at the top of a file, is checked, so an inline `/** @var */` isn't.
-
-`SpaceAfterStar`, which wants exactly one space on a tag's line, is left out, as it reports the lines of a `{ ... }`
-block. [`Jumbo.Commenting.DocBlock`](#jumbocommentingdocblock)'s `StarSpacing` replaces it.
-
-**Good:**
-
-```php
-/**
- * Formats the label.
- */
-function format(string $label): string {}
-```
-
-**Bad:**
-
-```php
-/**
-  * Formats the label.
-*/
-function format(string $label): string {}
-```
-
-**Codes:**
-
-- `SpaceBeforeStar`: a star not lined up under the first.
-- `NoSpaceAfterStar`: no space between a star and the text after it.
-- `SpaceAfterStar`: more than one space after a tag line's star. Excluded in Jumbo.
 
 ---
 
@@ -201,68 +163,6 @@ function readCount(int $count): int
 
 ---
 
-## Squiz.Commenting.InlineComment
-
-- **From:** PHP_CodeSniffer, Squiz standard
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Requires a space after `//`, as in `// Text`. Jumbo only uses one of its codes, so `//Text` is reported. More than one
-space is allowed, for an indented list or other layout, so `SpacingBefore` is left out. A tab after `//` is reported by
-[`Jumbo.PHP.DisallowInvisibleCharacters`](PHP.md#jumbophpdisallowinvisiblecharacters), as a tab anywhere is. A `#`
-comment isn't checked, as [`Jumbo.Commenting.DisallowHashComments`](#jumbocommentingdisallowhashcomments) turns it into a
-`//` one.
-
-**Good:**
-
-```php
-// Not moving.
-$speed = 0;
-```
-
-**Bad:**
-
-```php
-//Not moving.
-$speed = 0;
-```
-
-**Codes:**
-
-- `NoSpaceBefore`: no space after `//`.
-
----
-
-## SlevomatCodingStandard.Commenting.EmptyComment
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Disallows an empty comment, of any kind. An empty `//` line between two paragraphs of `//` lines is allowed.
-
-**Good:**
-
-```php
-// Seconds in a day.
-//
-// Leap seconds aren't counted.
-$day = 86400;
-```
-
-**Bad:**
-
-```php
-/** */
-$day = 86400;
-```
-
-**Codes:**
-
-- `EmptyComment`: an empty comment.
-
----
-
 ## PhpCollective.Commenting.DocBlockReturnSelf
 
 - **From:** [PhpCollective](https://github.com/php-collective/code-sniffer)
@@ -325,41 +225,6 @@ final class User
 
 ---
 
-## PhpCollective.Commenting.DocBlockStructure
-
-- **From:** [PhpCollective](https://github.com/php-collective/code-sniffer)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Requires `/**` and `*/`, not `/***` or `**/`, and moves text on the `/**` line of a docblock over several lines to the
-next line. A one-line doc comment is left alone.
-
-**Good:**
-
-```php
-/**
- * Formats the label.
- */
-function format(string $label): string {}
-```
-
-**Bad:**
-
-```php
-/** Formats the label.
- *
- **/
-function format(string $label): string {}
-```
-
-**Codes:**
-
-- `InvalidOpening`: `/***`, or more stars.
-- `InvalidClosing`: `**/`, or more stars.
-- `Invalid`: text on the `/**` line of a docblock over several lines.
-
----
-
 ## PhpCollective.Commenting.DocBlockTagIterable
 
 - **From:** [PhpCollective](https://github.com/php-collective/code-sniffer)
@@ -410,10 +275,13 @@ Checks the layout of a block comment, `/* ... */`. A docblock, `/** ... */`, isn
 
 ### A Comment Over Several Lines
 
-- Each line after the first is indented at least as far as the line the `/*` is on. A blank line is allowed.
+- Each line after the first is indented at least as far as the line the `/*` is on. A blank line is allowed. The fix
+  moves every line by the same number of columns, so the text keeps its own layout.
 - A `*/` on a line by itself lines up with the `/*`.
 - Text may share a line with the `/*` or the `*/`.
-- A comment with a `*` starting each line is allowed, and its `*/` may be one column to the right, under the stars.
+- In a comment with a `*` starting each line, the stars and the `*/` line up under the `*` of the `/*`, as in a
+  docblock. Where one star is two or more columns further in than another, they're the bullets of a list, so they're
+  checked as any other text.
 
 Where the `/*` itself goes is checked by
 [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent), as for a statement.
@@ -421,7 +289,8 @@ Where the `/*` itself goes is checked by
 ### A Comment on One Line
 
 - One space after `/*`, and one before `*/`, as in `/* Text */`.
-- The space between the comment and the code beside it on its line isn't checked.
+- At least one space before a comment at the end of a line of code, as for a `//` comment.
+- The space between a comment and code after it on its line isn't checked.
 
 **Good:**
 
@@ -450,6 +319,8 @@ if ($ready) {
 
 - `ContentIndent`: a line indented less than the `/*`'s line.
 - `CloserNotAligned`: a `*/` on its own line that doesn't line up with the `/*`.
+- `NoSpaceBefore`: no space between code and a comment on one line at the end of it.
+- `StarNotAligned`: a star that doesn't line up with the `/*`'s.
 - `SpacingInside`: not one space inside the markers of a comment on one line.
 
 ---
@@ -465,7 +336,7 @@ Requires `//` for a single-line comment, not `#`, apart from `#region` and `#end
 every `#` comment, `#region` included.
 
 `# Text` is fixed to `// Text`, and `#Text` to `// Text`, adding the space
-[`Squiz.Commenting.InlineComment`](#squizcommentinginlinecomment) requires. Only the marker changes, never the comment's
+[`Jumbo.Commenting.LineComment`](#jumbocommentinglinecomment) requires. Only the marker changes, never the comment's
 text.
 
 - **An exception** is a whole word after the `#` and any spaces, then a space or the end of the line. Matching ignores
@@ -520,8 +391,9 @@ method, property, constant, or enum case.
 
 It replaces `SlevomatCodingStandard.Commenting.RequireOneLineDocComment`, which also put a declaration's docblock on one
 line, and `RequireOneDocComment`, which had no fix and reported a file docblock followed by a class's. It also replaces
-`Generic.Commenting.DocComment.SpacingBeforeTags`, its `SpacingAfterTagGroup`, and
-`Squiz.Commenting.DocCommentAlignment.SpaceAfterStar`, which reported cases these rules allow.
+`Generic.Commenting.DocComment.SpacingBeforeTags` and its `SpacingAfterTagGroup`, which reported cases these rules allow,
+`Squiz.Commenting.DocCommentAlignment`, which skipped a docblock before an attribute, a trait, or a global constant, and
+`PhpCollective.Commenting.DocBlockStructure`, which made a heading in a box of stars a docblock.
 
 Each pass fixes one problem in a docblock, as the fixes rewrite its lines. phpcbf fixes the rest in the passes after.
 
@@ -531,11 +403,20 @@ A declaration's docblock, and the file docblock, are over several lines, even wh
 only one tag, before any other statement, is on one line if it fits in `maxLineLength`. A one-line `/** @var type */`
 before a promoted constructor property is left alone.
 
-### Star Spacing
+### Markers
 
-A tag's line, and the first line of the summary and of the description, have exactly one space after the `*`. Other
-lines have at least one, as `Squiz.Commenting.DocCommentAlignment` requires. Lines in a `{ ... }` block or a fenced code
-block aren't checked.
+A docblock starts with `/**` and ends with `*/`, with no more stars. In one over several lines, the text starts on the
+line after the `/**`, with a star before it, and the `*/` is on a line of its own.
+
+PHP takes a comment that starts with `/***` for a block comment, not a docblock, so a heading in a box of stars is left
+alone. One with text in it, on the line before a declaration with no docblock, is likely to be a docblock with a star too
+many, so it's reported and fixed.
+
+### Stars
+
+- The stars of a docblock over several lines, and its `*/`, line up under the first `*` of the `/**`.
+- A tag's line, and the first line of the summary and of the description, have exactly one space after the `*`. Other
+  lines with text have at least one, as do lines in a `{ ... }` block or a fenced code block.
 
 ### Comments in the Wrong Place
 
@@ -697,11 +578,16 @@ final class Indenter
 
 - `MultiLine`: a declaration's docblock, or the file docblock, on one line.
 - `OneLine`: a docblock holding only one tag, before a statement, over several lines when it fits on one.
+- `InvalidOpening`: `/***`, or more stars.
+- `InvalidClosing`: `**/`, or more stars.
+- `ContentAfterOpen`: text on the `/**` line of a docblock over several lines, or on the next line with no star.
 - `OneLineStars`: a docblock on one line with a `*` besides those in its markers.
 - `ContentBeforeClose`: text before the `*/` of a docblock over several lines.
 - `ContentAfterClose`: code after the `*/` of a docblock over several lines. Not fixed.
 - `BlankLineAtStart`: a blank line straight after the `/**`.
-- `StarSpacing`: not exactly one space after the `*` on a tag's line, or the summary's or description's first.
+- `StarAlignment`: a star, or the `*/`, that doesn't line up under the first `*` of the `/**`.
+- `StarSpacing`: not exactly one space after the `*` on a tag's line, or the summary's or description's first, or none
+  on any other line with text.
 - `TextOnlyInBody`: a docblock with no tag inside a function's body.
 - `CommentBeforeDeclaration`: a block or `//` comment straight before a declaration. Not fixed if it contains `*/`.
 - `Multiple`: a declaration with two docblocks. Not fixed with a comment between them.
@@ -721,6 +607,92 @@ final class Indenter
 | Property        | Default | Description                               |
 | --------------- | ------- | ----------------------------------------- |
 | `maxLineLength` | `120`   | The line length a docblock's lines fit in |
+
+---
+
+## Jumbo.Commenting.EmptyComment
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Commenting.EmptyComment`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes
+
+Disallows an empty comment, of any kind. An empty `//` line between two paragraphs of `//` lines is allowed.
+
+The subclass stops two of the Slevomat sniff's fixes that lose something:
+
+- **A line of stars,** as above and below a heading, isn't an empty comment, so it's left alone. `/** */` still is one.
+- **A comment between two words,** as in `return/**/9`, is replaced with a space, so the words aren't joined.
+
+**Good:**
+
+```php
+/*****************/
+/* Opening times */
+/*****************/
+
+// Seconds in a day.
+//
+// Leap seconds aren't counted.
+$day = 86400;
+```
+
+**Bad:**
+
+```php
+/** */
+$day = 86400;
+```
+
+**Codes:**
+
+- `EmptyComment`: an empty comment.
+
+---
+
+## Jumbo.Commenting.LineComment
+
+- **From:** Jumbo, replacing `Squiz.Commenting.InlineComment`
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes
+
+Requires a space on each side of a comment's `//`, as in `$a = 1; // Text`.
+
+- **Before it,** where it comes after code on the same line. This applies to a `#` comment too. After a comma, the space
+  is [`Universal.WhiteSpace.CommaSpacing`](WhiteSpace.md#universalwhitespacecommaspacing)'s.
+- **After it,** before the text. `///Text` becomes `// /Text`, so no slash is lost. A line of only slashes, which divides
+  one part of a file from the next, is left alone. So is a `#` comment, as
+  [`Jumbo.Commenting.DisallowHashComments`](#jumbocommentingdisallowhashcomments) makes it a `//` one.
+
+More than one space is allowed on each side, to line comments up in a column, or for an indented list. A tab after `//`
+is reported by [`Jumbo.PHP.DisallowInvisibleCharacters`](PHP.md#jumbophpdisallowinvisiblecharacters), as a tab anywhere
+is. Where a comment on a line of its own goes is checked by
+[`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent).
+
+The Squiz sniff's fix deletes every slash from a line of them, and it skips a comment after a `}`.
+
+**Good:**
+
+```php
+////////////////////
+// Opening times
+////////////////////
+
+$opens = 9;   // On weekdays.
+$closes = 17; // Every day.
+```
+
+**Bad:**
+
+```php
+//Opening times
+$opens = 9;// On weekdays.
+```
+
+**Codes:**
+
+- `NoSpaceBefore`: no space between code and a comment after it.
+- `NoSpaceAfter`: no space between `//` and the comment's text.
 
 ---
 
@@ -1207,36 +1179,3 @@ function format(string $label): string {}
 - `Format`: a marker not written `@todo` or `@fixme`, then one space and the note.
 - `NotInTags`: a marker in a docblock's summary or description.
 - `MissingNote`: a marker with no note after it.
-
----
-
-## Jumbo.Commenting.TrailingComment
-
-- **From:** Jumbo, new
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Requires a space between code and a `//` or `#` comment after it on the same line. More than one space is allowed, so
-comments after lines of different lengths can be lined up in a column, and
-[`Jumbo.WhiteSpace.DuplicateSpaces`](WhiteSpace.md#jumbowhitespaceduplicatespaces) leaves those spaces alone.
-
-A comment on a line of its own isn't checked here, nor is a block comment, or a comment after a PHP open tag. No
-inherited sniff checks this: the Squiz and Slevomat sniffs for a comment after code disallow it altogether.
-
-**Good:**
-
-```php
-$speed = 0; // Not moving.
-$count = 10;    // Lined up.
-$total = 120;   // Lined up.
-```
-
-**Bad:**
-
-```php
-$speed = 0;// Not moving.
-```
-
-**Codes:**
-
-- `NoSpaceBefore`: no space between code and a comment after it.

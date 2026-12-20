@@ -14,13 +14,16 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  *
  * In a block comment over several lines, each line after the first is indented at least as far as the line the `/*`
  * is on. A blank line is allowed. A `*\/` on a line by itself lines up with the `/*`. Text may share a line with the
- * `/*` or the `*\/`. Where the `/*` itself goes is checked by Jumbo.WhiteSpace.ScopeIndent, as for a statement. A
- * comment with a `*` starting each line is allowed, and its `*\/` may be one column to the right, under the stars.
+ * `/*` or the `*\/`. Where the `/*` itself goes is checked by Jumbo.WhiteSpace.ScopeIndent, as for a statement. The fix
+ * moves every line by the number of columns that the furthest out needs, so the text keeps its own layout.
  *
- * A block comment on one line has one space after `/*` and one before `*\/`, as in `/* Text *\/`. The space between the
- * comment and the code beside it on its line isn't checked.
+ * In a comment with a `*` starting each line, the stars and the `*\/` line up under the `*` of the `/*`, as in a
+ * docblock. Where one star is two or more columns further in than another, they're the bullets of a list, so it's
+ * checked as any other text.
  *
- * The fix corrects the spaces and the indents.
+ * A block comment on one line has one space after `/*` and one before `*\/`, as in `/* Text *\/`. One at the end of a
+ * line of code has at least one space before it, as for a `//` comment. The space between a comment and code after it
+ * on its line isn't checked.
  */
 class BlockCommentSniff implements Sniff
 {
@@ -29,6 +32,8 @@ class BlockCommentSniff implements Sniff
      */
     public const string CODE_CLOSER_NOT_ALIGNED = 'CloserNotAligned';
     public const string CODE_CONTENT_INDENT = 'ContentIndent';
+    public const string CODE_NO_SPACE_BEFORE = 'NoSpaceBefore';
+    public const string CODE_STAR_NOT_ALIGNED = 'StarNotAligned';
     public const string CODE_SPACING_INSIDE = 'SpacingInside';
 
     /**
@@ -57,6 +62,7 @@ class BlockCommentSniff implements Sniff
 
         if (str_contains($content, '*/')) {
             self::checkOneLine($phpcsFile, $stackPtr);
+            self::checkSpaceBefore($phpcsFile, $stackPtr);
 
             return;
         }
@@ -88,44 +94,152 @@ class BlockCommentSniff implements Sniff
         $lineStart = $phpcsFile->findFirstOnLine(T_WHITESPACE, $first, true);
         assert(is_int($lineStart));
 
-        // The stars of a comment with one on each line are a column to the right of the /*, and its closer may be too.
+        // The indent of each line with text after the first.
         $column = $tokens[$lineStart]['column'];
-        $hasStars = true;
-        for ($i = $first + 1; $i < $last; $i++) {
-            $text = trim($tokens[$i]['content']);
-            $hasStars = $hasStars && ($text === '' || $text[0] === '*');
-        }
-
         $isCloserAlone = trim($tokens[$last]['content']) === '*/';
-        $end = $isCloserAlone ? $last : ($last + 1);
+        $end = $isCloserAlone ? $last : $last + 1;
+        $indents = [];
+        $hasStars = true;
         for ($i = $first + 1; $i < $end; $i++) {
-            $line = $tokens[$i]['content'];
-            $indent = strlen($line) - strlen(ltrim($line, ' '));
-            if (trim($line) === '' || $indent >= ($column - 1)) {
-                continue;
-            }
-
-            $error = 'Block comment line indented incorrectly; expected at least %s spaces, found %s';
-            $data = [$column - 1, $indent];
-            if ($phpcsFile->addFixableError($error, $i, self::CODE_CONTENT_INDENT, $data)) {
-                $phpcsFile->fixer->replaceToken($i, str_repeat(' ', $column - 1) . ltrim($line, ' '));
+            $text = trim($tokens[$i]['content']);
+            if ($text !== '') {
+                $indents[$i] = self::findIndent($tokens[$i]['content']);
+                $hasStars = $hasStars && $text[0] === '*';
             }
         }
 
+        $hasStars = $hasStars && $indents !== [];
+        if ($hasStars && $lineStart === $first && max($indents) - min($indents) < 2) {
+            self::checkStars($phpcsFile, $indents, $isCloserAlone ? $last : null, $column);
+
+            return;
+        }
+
+        self::checkIndents($phpcsFile, $indents, $column - 1);
         if (!$isCloserAlone) {
             return;
         }
 
-        $closer = $tokens[$last]['content'];
-        $indent = strlen($closer) - strlen(ltrim($closer, ' '));
-        $expected = $column - 1;
-        if ($indent === $expected || ($hasStars && $last > ($first + 1) && $indent === $column)) {
+        // The closer may be under the stars, one column further in.
+        $indent = self::findIndent($tokens[$last]['content']);
+        if ($indent !== $column - 1 && (!$hasStars || $indent !== $column)) {
+            $error = 'The */ of a block comment must line up with its /*; expected an indent of %s, found %s';
+            $data = [$column - 1, $indent];
+            if ($phpcsFile->addFixableError($error, $last, self::CODE_CLOSER_NOT_ALIGNED, $data)) {
+                self::setIndent($phpcsFile, $last, $column - 1);
+            }
+        }
+    }
+
+    /**
+     * Check that the lines of a block comment are indented far enough, and move them together if one isn't.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param array<int, int> $indents The indent of each line with text after the first, by the line's position.
+     * @param int $expected The least indent a line may have.
+     */
+    private static function checkIndents(File $phpcsFile, array $indents, int $expected): void
+    {
+        $isFix = false;
+        foreach ($indents as $line => $indent) {
+            if ($indent < $expected) {
+                $error = 'Block comment line indented incorrectly; expected at least %s spaces, found %s';
+                $data = [$expected, $indent];
+                $isFix = $phpcsFile->addFixableError($error, $line, self::CODE_CONTENT_INDENT, $data) || $isFix;
+            }
+        }
+
+        if (!$isFix) {
             return;
         }
 
-        $error = 'The */ of a block comment must line up with its /*; expected %s spaces, found %s';
-        if ($phpcsFile->addFixableError($error, $last, self::CODE_CLOSER_NOT_ALIGNED, [$expected, $indent])) {
-            $phpcsFile->fixer->replaceToken($last, str_repeat(' ', $expected) . ltrim($closer, ' '));
+        $shift = $expected - min($indents);
+        $phpcsFile->fixer->beginChangeset();
+        foreach ($indents as $line => $indent) {
+            self::setIndent($phpcsFile, $line, $indent + $shift);
+        }
+
+        $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
+     * Check that the stars of a block comment with one on each line, and its `*\/`, line up.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param array<int, int> $indents The indent of each line with a star after the first, by the line's position.
+     * @param ?int $closer The position of the line with the `*\/`, if it's on a line of its own.
+     * @param int $expected The indent they must have.
+     */
+    private static function checkStars(File $phpcsFile, array $indents, ?int $closer, int $expected): void
+    {
+        $error = 'The stars of a block comment must line up; expected an indent of %s, found %s';
+        foreach ($indents as $line => $indent) {
+            if (
+                $indent !== $expected
+                && $phpcsFile->addFixableError($error, $line, self::CODE_STAR_NOT_ALIGNED, [$expected, $indent])
+            ) {
+                self::setIndent($phpcsFile, $line, $expected);
+            }
+        }
+
+        $indent = $closer === null ? $expected : self::findIndent($phpcsFile->getTokens()[$closer]['content']);
+        $error = 'The */ of a block comment must line up with its stars; expected an indent of %s, found %s';
+        if (
+            $closer !== null && $indent !== $expected
+            && $phpcsFile->addFixableError($error, $closer, self::CODE_CLOSER_NOT_ALIGNED, [$expected, $indent])
+        ) {
+            self::setIndent($phpcsFile, $closer, $expected);
+        }
+    }
+
+    /**
+     * Find the number of spaces at the start of a comment's line.
+     *
+     * @param string $line The line.
+     * @return int The number of spaces.
+     */
+    private static function findIndent(string $line): int
+    {
+        return strlen($line) - strlen(ltrim($line, ' '));
+    }
+
+    /**
+     * Set the number of spaces at the start of a comment's line.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $line The position of the line.
+     * @param int $indent The number of spaces.
+     */
+    private static function setIndent(File $phpcsFile, int $line, int $indent): void
+    {
+        $content = ltrim($phpcsFile->getTokens()[$line]['content'], ' ');
+        $phpcsFile->fixer->replaceToken($line, str_repeat(' ', $indent) . $content);
+    }
+
+    /**
+     * Check that a block comment at the end of a line of code has a space before it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the comment.
+     */
+    private static function checkSpaceBefore(File $phpcsFile, int $stackPtr): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $line = $tokens[$stackPtr]['line'];
+        $next = $phpcsFile->findNext(T_WHITESPACE, $stackPtr + 1, null, true);
+        $previous = $tokens[$stackPtr - 1];
+
+        // Universal.WhiteSpace.CommaSpacing adds the space after a comma.
+        if (
+            ($next !== false && $tokens[$next]['line'] === $line) || $previous['line'] !== $line
+            || in_array($previous['code'], [T_WHITESPACE, T_OPEN_TAG, T_COMMA], true)
+        ) {
+            return;
+        }
+
+        $error = 'Expected a space before a comment after code; found none';
+        if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_NO_SPACE_BEFORE)) {
+            $phpcsFile->fixer->addContentBefore($stackPtr, ' ');
         }
     }
 
