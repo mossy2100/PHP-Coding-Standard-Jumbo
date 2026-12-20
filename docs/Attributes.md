@@ -1,7 +1,8 @@
 # Attributes
 
 The sniffs that check attributes, for [Section 12](https://www.php-fig.org/per/coding-style/#12-attributes) of PER Coding Style 3.1, and for an attribute block's trailing comma,
-[Section 2.6](https://www.php-fig.org/per/coding-style/#26-trailing-commas). One more, which PER has no rule for, sorts the attribute blocks.
+[Section 2.6](https://www.php-fig.org/per/coding-style/#26-trailing-commas). One more, which PER has no rule for, sorts the attribute blocks. The space around a comma in a block is
+checked by [`Universal.WhiteSpace.CommaSpacing`](WhiteSpace.md#universalwhitespacecommaspacing).
 
 The spec calls `#[...]` an **attribute block**. One block can hold several attributes, as in `#[A, B]`.
 
@@ -55,9 +56,9 @@ final class Session {}
   trailing comma"
 - **Fixable:** yes
 
-Disallows a trailing comma in an attribute block. A block's list of attributes is never split over lines, as
-[12.3](https://www.php-fig.org/per/coding-style/#123-compound-attributes) puts split attributes in separate blocks. So a trailing comma is never allowed, even after one attribute whose
-arguments are split over lines.
+Disallows a trailing comma in an attribute block. A block's list of attributes is never split over lines, as [12.3](https://www.php-fig.org/per/coding-style/#123-compound-attributes) puts
+split attributes in separate blocks. So a trailing comma is never allowed, even after one attribute whose arguments are
+split over lines.
 
 **Good:**
 
@@ -162,11 +163,12 @@ final class Session {}
 ## Jumbo.Attributes.AttributesOrder
 
 - **From:** Jumbo, a subclass of `SlevomatCodingStandard.Attributes.AttributesOrder`
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** attribute blocks in alphabetical order, so a reader finds them in the same order everywhere. PER has
+  no rule for their order, and its own example in 12.4 isn't sorted.
 - **Fixable:** yes, unless a comment is between two blocks, other than one that ends a block's line
 
-Requires attribute blocks in alphabetical order of their first attribute's name, so a reader finds them in the same
-order everywhere. The attributes inside one block, as in `#[Marker, Label]`, aren't sorted.
+Requires attribute blocks in alphabetical order of their first attribute's name. The attributes inside one block, as in
+`#[Marker, Label]`, aren't sorted.
 
 A comment that ends a block's line, as in `#[Marker] // Why.`, moves with its block. The Slevomat sniff left it on the
 line, where it would describe another attribute, and didn't sort the blocks after it.
@@ -222,22 +224,19 @@ not in the list goes last.
 ## Jumbo.Attributes.AttributeLayout
 
 - **From:** Jumbo, new
-- **PER-CS:** [12.1 Basics](https://www.php-fig.org/per/coding-style/#121-basics): the name follows the `#[`, and the `]` the name or its arguments,
-  [12.2 Placement](https://www.php-fig.org/per/coding-style/#122-placement): "Attributes on classes, methods, functions, constants and properties MUST be placed on
-  their own line, immediately prior to the structure being described", [12.3 Compound Attributes](https://www.php-fig.org/per/coding-style/#123-compound-attributes), and
-  [8. Anonymous Classes](https://www.php-fig.org/per/coding-style/#8-anonymous-classes)
+- **PER-CS:** [12.1 Basics](https://www.php-fig.org/per/coding-style/#121-basics): the name follows the `#[`, and the `]` the name or its arguments, [12.2 Placement](https://www.php-fig.org/per/coding-style/#122-placement): "Attributes
+  on classes, methods, functions, constants and properties MUST be placed on their own line, immediately prior to the
+  structure being described", [12.3 Compound Attributes](https://www.php-fig.org/per/coding-style/#123-compound-attributes): "If the attribute list is split into multiple lines for any
+  reason, then the attributes MUST be placed in separate attribute blocks", and [8. Anonymous Classes](https://www.php-fig.org/per/coding-style/#8-anonymous-classes): "they MUST be
+  placed starting on the next line after the `new` keyword, indented once"
 - **Fixable:** yes, unless a comment is between the attribute and its target, in a joined block, or just inside a
   block's brackets
 
 Checks where each attribute block goes, that separate blocks are on separate lines, and that a block split over lines
 holds one attribute.
 
-`SlevomatCodingStandard.Attributes.AttributeAndTargetSpacing`, `DisallowAttributesJoining`, and
-`DisallowMultipleAttributesPerLine` cover some of this, so Jumbo doesn't use them. The first can only allow or
-disallow an attribute on its target's line everywhere, and its fix for a blank line deletes a comment between the
-attribute and its target. The second disallows several attributes in one block, which 12.3 allows, and its fix leaves a
-block written over lines in a poor layout. The third reports two blocks in a single-line list, which 12.2 allows, and
-misses a property hook.
+It replaces Slevomat's `AttributeAndTargetSpacing`, `DisallowAttributesJoining`, and
+`DisallowMultipleAttributesPerLine`, which report layouts that 12.2 and 12.3 allow.
 
 ### Where an Attribute Goes
 
@@ -260,7 +259,8 @@ before it on that line, so:
 - After a named argument's `name:`, an operator such as `=`, or `return`, the attribute blocks and the closure go in
   parentheses: each on a line of its own, indented once, with the closing parenthesis level with the line of the opening
   one. This includes a parameter's default value, a constant's value and a property's.
-- After an associative array's `=>`, either the parentheses or a line break after the `=>`.
+- After an associative array's `=>`, the same. Section 12.2 would allow a line break after the `=>` too, but Jumbo's
+  layout for a pair never breaks there.
 - A closure already in parentheses of its own, as one called where it's written, needs no more.
 
 The fix splits the list or adds the parentheses. See [Closures and Arrow Functions](JudgementCalls.md#closures-and-arrow-functions).
@@ -296,6 +296,8 @@ follows the `#[`, and the `]` follows the name or its arguments. Where the comme
 Allowed on one line, as in `#[Marker, Label]`. A block split over lines must hold only one attribute, as 12.3 says. The
 fix puts each attribute in its own block, on its own line.
 
+### Examples and Codes
+
 **Good:**
 
 ```php
@@ -310,8 +312,11 @@ final class Session
 
     public function connect(
         string $host,
+        string $username,
         #[SensitiveParameter]
         string $password,
+        int $timeoutInSeconds = 30,
+        bool $isPersistent = false,
     ): void {}
 }
 
@@ -330,16 +335,18 @@ $doubled = array_map(
     $items,
 );
 $tripled = (
-    #[Pure]
     #[Label]
+    #[Pure]
     static fn($x) => $x * 3
 );
-$items->each(callback: (
-    #[Marker]
-    static function (int $x): int {
-        return $x * 4;
-    }
-));
+$items->each(
+    callback: (
+        #[Marker]
+        static function (int $x): void {
+            echo $x * 4;
+        }
+    ),
+);
 ```
 
 **Bad:**
@@ -374,9 +381,9 @@ $handler = new #[Marker] class {
 final class Audit {}
 
 $doubled = array_map(#[Pure] static fn($x) => $x * 2, $items);
-$tripled = #[Pure] #[Label] static fn($x) => $x * 3;
-$items->each(callback: #[Marker] static function (int $x): int {
-    return $x * 4;
+$tripled = #[Label] #[Pure] static fn($x) => $x * 3;
+$items->each(callback: #[Marker] static function (int $x): void {
+    echo $x * 4;
 });
 ```
 
