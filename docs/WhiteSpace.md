@@ -88,7 +88,7 @@ $count = ( int ) $input;
 
 - **From:** PHP_CodeSniffer, Squiz standard, by way of PSR-12
 - **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures), whose examples put the body on the line after the opening brace, and the closing
-  brace on brace on the line after the body
+  brace on the line after the body
 - **Fixable:** yes
 
 Disallows a blank line at the start or end of a control structure's body. It skips a body that starts or ends with a
@@ -500,14 +500,14 @@ missed a space after a property named by an expression, as in `$order->{$name} +
 
 ```php
 $count++;
---$count;
+$items[$key]--;
 ```
 
 **Bad:**
 
 ```php
 $count ++;
--- $count;
+$items[$key] --;
 ```
 
 **Codes:**
@@ -559,9 +559,10 @@ return
 
 **Codes:**
 
-- `IncorrectSingle`: not one space after a construct, or a line break after it.
-- `Incorrect`: no space after a construct, as in `new($class)()`.
-- `IncorrectYieldFrom` and `IncorrectYieldFromWithComment`: the same, in the forms the parent reports for `yield from`.
+- `IncorrectSingle`: more than one space, a tab, or a line break after a construct.
+- `Incorrect`: no space after a construct, as in `echo'x'` or `new($class)()`.
+- `IncorrectYieldFrom` and `IncorrectYieldFromWithComment`: the same between `yield` and `from`. The second, with a
+  comment between them, isn't fixed.
 
 ---
 
