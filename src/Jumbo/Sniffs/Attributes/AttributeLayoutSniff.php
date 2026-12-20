@@ -243,20 +243,9 @@ class AttributeLayoutSniff implements Sniff
             return;
         }
 
-        // The target follows the last block of the group.
-        $tokens = $phpcsFile->getTokens();
-        $targetPtr = $stackPtr;
-        while ($targetPtr !== false && $tokens[$targetPtr]['code'] === T_ATTRIBUTE) {
-            $closerPtr = $tokens[$targetPtr]['attribute_closer'] ?? null;
-            if (!is_int($closerPtr)) {
-                return;
-            }
-
-            $targetPtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closerPtr + 1, null, true);
-        }
-
+        $targetPtr = self::findGroupTarget($phpcsFile, $stackPtr);
         if (
-            $targetPtr === false || self::isHookWithoutBlock($phpcsFile, $targetPtr)
+            $targetPtr === null || self::isHookWithoutBlock($phpcsFile, $targetPtr)
             || AttributeHelper::findParameterListOpener($phpcsFile, $stackPtr) !== null
         ) {
             return;
@@ -268,6 +257,7 @@ class AttributeLayoutSniff implements Sniff
         }
 
         // When the target shares the attribute's line too, SameLine moves it, to this line's indent.
+        $tokens = $phpcsFile->getTokens();
         $isTargetOnLine = $tokens[$targetPtr]['line'] === $tokens[$stackPtr]['line'];
         $indent = LayoutHelper::lineIndent($phpcsFile, $isTargetOnLine ? $stackPtr : $targetPtr);
         $phpcsFile->fixer->beginChangeset();
@@ -977,22 +967,10 @@ class AttributeLayoutSniff implements Sniff
      */
     private static function findAnonClass(File $phpcsFile, int $attributePtr): ?int
     {
-        $tokens = $phpcsFile->getTokens();
-        $next = $attributePtr;
-        while ($tokens[$next]['code'] === T_ATTRIBUTE && isset($tokens[$next]['attribute_closer'])) {
-            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $tokens[$next]['attribute_closer'] + 1, null, true);
-            if ($next === false) {
-                return null;
-            }
-        }
+        $declaration = AttributeBlock::appliesTo($phpcsFile, $attributePtr);
+        $isAnonClass = $declaration !== false && $phpcsFile->getTokens()[$declaration]['code'] === T_ANON_CLASS;
 
-        // `readonly` is the only modifier an anonymous class can have.
-        $class = $next;
-        if ($tokens[$class]['code'] === T_READONLY) {
-            $class = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $class + 1, null, true);
-        }
-
-        return $class !== false && $tokens[$class]['code'] === T_ANON_CLASS ? $next : null;
+        return $isAnonClass ? self::findGroupTarget($phpcsFile, $attributePtr) : null;
     }
 
     /**
