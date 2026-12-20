@@ -352,7 +352,7 @@ class MultiLineFunctionDeclarationSniff extends SquizSniff
      */
     public function processSingleLineDeclaration(File $phpcsFile, int $stackPtr, array $tokens): void
     {
-        if (EmptyBodyHelper::isOnOneLine($phpcsFile, $stackPtr)) {
+        if (EmptyBodyHelper::isEmpty($phpcsFile, $stackPtr)) {
             return;
         }
 

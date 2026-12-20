@@ -140,6 +140,28 @@ class RulesetReportedOnceUnitTest extends TestCase
                 PHP,
             ['5 Jumbo.Commenting.DocBlock.CommentBeforeDeclaration'],
         ],
+        'an empty function body over two lines' => [
+            <<<'PHP'
+                /**
+                 * Does nothing.
+                 */
+                function skip(): void {
+                }
+
+                PHP,
+            ['8 Jumbo.Formatting.EmptyBody.NotAbbreviated'],
+        ],
+        'an empty class body over two lines' => [
+            <<<'PHP'
+                /**
+                 * A crate.
+                 */
+                class Crate {
+                }
+
+                PHP,
+            ['8 Jumbo.Formatting.EmptyBody.NotAbbreviated'],
+        ],
         'a @TODO tag' => [
             <<<'PHP'
                 /**

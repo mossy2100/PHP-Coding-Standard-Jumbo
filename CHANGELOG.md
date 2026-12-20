@@ -1360,6 +1360,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- An empty class or function body over several lines only gets the `Jumbo.Formatting.EmptyBody` error, not one that asks
+  for its `{` on a new line.
 - Code after a class's closing brace is no longer reported twice, as `Jumbo.Classes.ClassDeclaration.CloseBraceSameLine`
   is excluded.
 - `Jumbo.Files.DeclareStatement` reports a block declare's body with no braces as `BodyNotInBraces`, not as a space
