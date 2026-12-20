@@ -57,8 +57,10 @@ error, see [Customising](../README.md#customising).
 
 The sniffs are grouped as they are in PHP_CodeSniffer, by the second part of their name, so
 `SlevomatCodingStandard.Arrays.TrailingArrayComma` is in Arrays. A few are on the page where a reader looks for their
-construct instead: `PSR2.Methods.FunctionClosingBrace` and `PSR2.Methods.MethodDeclaration` in Functions, and
-`Universal.UseStatements.KeywordSpacing` and `Universal.UseStatements.LowercaseFunctionConst` in Namespaces. Each page
+construct instead: `PSR2.Methods.FunctionClosingBrace`, `PSR2.Methods.MethodDeclaration`,
+`Modernize.FunctionCalls.Dirname`, and `Universal.FunctionDeclarations.NoLongClosures` in Functions,
+`Universal.UseStatements.KeywordSpacing` and `Universal.UseStatements.LowercaseFunctionConst` in Namespaces, and the
+`Jumbo.PhpUnit` sniffs in Testing. Each page
 covers one group:
 
 1. **Inherited sniffs** first, from the most fundamental standards: PSR-1, PSR-2, PSR-12, Generic, and PEAR, then Squiz,
