@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests of the full Jumbo ruleset, and of sniff properties that can only be set in a ruleset.
+ * Tests of the full Jumbo ruleset.
  *
  * The per-sniff tests run each sniff alone. These run phpcs and phpcbf as a user would, so they catch conflicts between
  * sniffs, such as two fixers undoing each other's changes.
