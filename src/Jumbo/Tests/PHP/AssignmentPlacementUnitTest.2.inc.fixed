@@ -46,3 +46,7 @@ switch ($x) {
 }
 $a = $b += 1;
 for ($i = $j = 0; $i < 10; $i++) {}
+
+// Not fixed: a variable assigned to twice, probably a typo for another.
+$total = $total = 1;
+$a = $b = $a = 2;

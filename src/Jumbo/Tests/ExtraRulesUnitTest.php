@@ -212,7 +212,7 @@ class ExtraRulesUnitTest extends TestCase
                 }
 
                 PHP,
-            'Generic.CodeAnalysis.UselessOverridingMethod.Found',
+            'Jumbo.CodeAnalysis.UselessOverridingMethod.Found',
             'warning',
         ],
         'a constructor that returns a value' => [
@@ -318,8 +318,7 @@ class ExtraRulesUnitTest extends TestCase
             'error',
         ],
         'is_null()' => ["<?php\n\n\$a = is_null(\$b);\n", 'Jumbo.PHP.NoIsNull.NoIsNull', 'error'],
-        'echo sprintf()'
-            => ["<?php\n\necho sprintf('%s', \$a);\n", 'Universal.CodeAnalysis.NoEchoSprintf.Found', 'error'],
+        'echo sprintf()' => ["<?php\n\necho sprintf('%s', \$a);\n", 'Jumbo.CodeAnalysis.NoEchoSprintf.Found', 'error'],
         'dirname(__FILE__)'
             => ["<?php\n\n\$a = dirname(__FILE__);\n", 'Modernize.FunctionCalls.Dirname.FileConstant', 'error'],
         'if (true)' => [
@@ -360,7 +359,7 @@ class ExtraRulesUnitTest extends TestCase
                 }
 
                 PHP,
-            'Universal.CodeAnalysis.ForeachUniqueAssignment.NotUnique',
+            'Jumbo.CodeAnalysis.ForeachUniqueAssignment.NotUnique',
             'error',
         ],
         'goto' => [

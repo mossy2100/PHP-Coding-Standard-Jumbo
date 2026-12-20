@@ -26,7 +26,9 @@ class AssignmentPlacementUnitTest extends AbstractSniffTestCase
             'AssignmentPlacementUnitTest.2.inc'
                 => [11 => 1, 12 => 2, 13 => 1, 14 => 1] + [20 => 1, 21 => 1, 22 => 1, 23 => 1, 24 => 1, 28 => 1]
                 // After a label, then in a for loop.
-                + [33 => 1, 36 => 1, 39 => 1],
+                + [33 => 1, 36 => 1, 39 => 1]
+                // A variable assigned to twice.
+                + [42 => 1, 43 => 2],
             // InStatement: fixed, with InExpression for the chain on line 15, then not fixed.
             'AssignmentPlacementUnitTest.3.inc' => [6 => 1, 7 => 1, 8 => 1, 9 => 1, 10 => 1, 12 => 1, 15 => 2]
                 + [22 => 1, 23 => 1, 24 => 1, 25 => 1, 26 => 1, 27 => 1, 49 => 1]

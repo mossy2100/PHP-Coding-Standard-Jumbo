@@ -1339,6 +1339,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.CodeAnalysis.ForeachUniqueAssignment`** is new, and replaces the PHPCSExtra sniff. It reports the same
+  variable as a `foreach` loop's key and value, but doesn't fix it, as the fix hid a likely typo.
+- **`Jumbo.CodeAnalysis.NoEchoSprintf`** is new, and replaces the PHPCSExtra sniff. It leaves a `sprintf()` that the
+  file imports or declares.
+- **`Jumbo.CodeAnalysis.UselessOverridingMethod`** is new, and replaces the PHP_CodeSniffer sniff. It leaves a
+  constructor that promotes a parameter.
+- **`Jumbo.PHP.AssignmentPlacement`** doesn't split a chain that assigns to one variable twice, as in `$total = $total =
+  1;`.
 - **`Jumbo.PhpUnit.TestClass`** reports an annotation with a description without a fix, and keeps `@coversDefaultClass`
   while a `@covers ::name` or `@uses ::name` still needs it. Its message for `@coversDefaultClass` says what to write
   instead.

@@ -641,8 +641,9 @@
          Universal.OOStructures.AlphabeticExtendsImplements, whose fix joins a split list into one line. -->
     <rule ref="Jumbo.Classes.InterfaceOrder"/>
 
-    <!-- A warning for a method that only calls its parent -->
-    <rule ref="Generic.CodeAnalysis.UselessOverridingMethod"/>
+    <!-- A warning for a method that only calls its parent. The Jumbo version skips a constructor that promotes a
+         parameter, as that declares a property. -->
+    <rule ref="Jumbo.CodeAnalysis.UselessOverridingMethod"/>
 
     <!-- A warning for returning a value from a constructor or destructor -->
     <rule ref="Universal.CodeAnalysis.ConstructorDestructorReturn.ReturnValueFound"/>
@@ -781,9 +782,11 @@
          parentheses, as in ($a ?? $b) === null, and doesn't fix a named argument, a spread, or a trailing comma. -->
     <rule ref="Jumbo.PHP.NoIsNull"/>
 
-    <!-- printf(), not echo sprintf(), and __DIR__ or dirname()'s levels argument, not dirname(__FILE__) or nested
-         dirname() calls -->
-    <rule ref="Universal.CodeAnalysis.NoEchoSprintf"/>
+    <!-- printf(), not echo sprintf(). Replaces Universal.CodeAnalysis.NoEchoSprintf, which swaps a sprintf() that the
+         file imports too. -->
+    <rule ref="Jumbo.CodeAnalysis.NoEchoSprintf"/>
+
+    <!-- __DIR__ or dirname()'s levels argument, not dirname(__FILE__) or nested dirname() calls -->
     <rule ref="Modernize.FunctionCalls.Dirname"/>
 
     <!-- ====== CONTROL STRUCTURES (5) ====== -->
@@ -871,8 +874,9 @@
          the exit, not $b = $c ?: exit(1); -->
     <rule ref="Jumbo.ControlStructures.UnneededElse"/>
 
-    <!-- No foreach with the same variable as its key and value -->
-    <rule ref="Universal.CodeAnalysis.ForeachUniqueAssignment"/>
+    <!-- No foreach with the same variable as its key and value. Replaces Universal.CodeAnalysis.ForeachUniqueAssignment,
+         whose fix removes the key, and so hides the likely typo. -->
+    <rule ref="Jumbo.CodeAnalysis.ForeachUniqueAssignment"/>
 
     <!-- A while loop, not a for loop with only a condition or none. Replaces
          Generic.CodeAnalysis.ForLoopShouldBeWhileLoop, which has no fix. -->

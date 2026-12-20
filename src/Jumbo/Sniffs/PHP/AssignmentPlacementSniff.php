@@ -782,6 +782,15 @@ class AssignmentPlacementSniff implements Sniff
             $equal = $after;
         }
 
+        // A variable assigned to twice is probably a typo for another, which splitting the chain would hide.
+        $names = array_map(
+            static fn(array $target): string => $phpcsFile->getTokensAsString($target[0], $target[1] - $target[0] + 1),
+            $targets,
+        );
+        if (array_unique($names) !== $names) {
+            return null;
+        }
+
         $valueStart = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $equal + 1, null, true);
         $valueEnd = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $semicolon - 1, null, true);
         if (

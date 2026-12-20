@@ -78,54 +78,6 @@ if (true) {
 
 ---
 
-## Generic.CodeAnalysis.UselessOverridingMethod
-
-- **From:** PHP_CodeSniffer, Generic standard
-- **Extra rule:** finds dead code. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** no
-
-A warning for a method that only calls the parent method of the same name, with the same arguments, so it could be
-removed. It doesn't compare signatures, so an override that only widens the visibility or narrows a type needs a
-`// phpcs:ignore`.
-
-**Good:**
-
-```php
-final class Admin extends User
-{
-    /**
-     * Returns the user's name, marked as an admin.
-     */
-    #[\Override]
-    public function name(): string
-    {
-        return parent::name() . ' (admin)';
-    }
-}
-```
-
-**Bad:**
-
-```php
-final class Admin extends User
-{
-    /**
-     * Returns the user's name.
-     */
-    #[\Override]
-    public function name(): string
-    {
-        return parent::name();
-    }
-}
-```
-
-**Codes:**
-
-- `Found`: a warning for a method that only calls its parent.
-
----
-
 ## Generic.Metrics.NestingLevel
 
 - **From:** PHP_CodeSniffer, Generic standard
@@ -174,21 +126,6 @@ public function __construct()
 
 ---
 
-## Universal.CodeAnalysis.ForeachUniqueAssignment
-
-- **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **Extra rule:** catches a likely bug. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** yes
-
-Disallows the same variable as a `foreach` loop's key and value, as in `foreach ($items as $k => $k)`. The value
-overwrites the key, so it's always a mistake.
-
-**Codes:**
-
-- `NotUnique`: the same variable as the key and the value.
-
----
-
 ## Universal.CodeAnalysis.NoDoubleNegative
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
@@ -213,32 +150,6 @@ $isSet = !!$value;
 
 - `FoundDouble`: `!!`.
 - `FoundTriple`: `!!!`.
-
----
-
-## Universal.CodeAnalysis.NoEchoSprintf
-
-- **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Requires `printf()` in place of `echo sprintf()`, and `vprintf()` in place of `echo vsprintf()`.
-
-**Good:**
-
-```php
-printf('%d items', $count);
-```
-
-**Bad:**
-
-```php
-echo sprintf('%d items', $count);
-```
-
-**Codes:**
-
-- `Found`: `echo` of `sprintf()` or `vsprintf()`.
 
 ---
 
@@ -316,9 +227,123 @@ $value = $$name;
 - **Extra rule:** catches a likely typo. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** no
 
-Disallows assigning to the same variable twice in one statement, as in `$total = $total = 1;`. It's usually a typo for
-another variable.
+Disallows assigning to a variable, and then straight away to the same variable again, as in `$total = $total = 1;`. It's
+usually a typo for another variable. [`Jumbo.PHP.AssignmentPlacement`](PHP.md#jumbophpassignmentplacement) reports any
+other chain.
 
 **Codes:**
 
-- `DuplicateAssignment`: the same variable assigned twice in a statement.
+- `DuplicateAssignment`: the same variable assigned twice in a row.
+
+---
+
+## Jumbo.CodeAnalysis.ForeachUniqueAssignment
+
+- **From:** Jumbo, replacing `Universal.CodeAnalysis.ForeachUniqueAssignment`, from
+  [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra)
+- **Extra rule:** catches a likely bug. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** no, as only the developer knows which variable was meant
+
+Disallows the same variable as a `foreach` loop's key and value, as in `foreach ($items as $k => $k)`. The value
+overwrites the key, so it's always a mistake. The PHPCSExtra sniff's fix removes the key, which hides the typo.
+
+**Good:**
+
+```php
+foreach ($prices as $name => $price) {
+    echo "{$name}: {$price}";
+}
+```
+
+**Bad:**
+
+```php
+foreach ($prices as $price => $price) {
+    echo $price;
+}
+```
+
+**Codes:**
+
+- `NotUnique`: the same variable as the key and the value.
+
+---
+
+## Jumbo.CodeAnalysis.NoEchoSprintf
+
+- **From:** Jumbo, replacing `Universal.CodeAnalysis.NoEchoSprintf`, from
+  [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes
+
+Requires `printf()` in place of `echo sprintf()`, and `vprintf()` in place of `echo vsprintf()`.
+
+A `sprintf()` that the file imports from a namespace, or declares, is left alone, as it isn't PHP's. The PHPCSExtra
+sniff swaps that one for `printf()` too.
+
+**Good:**
+
+```php
+printf('%d items', $count);
+```
+
+**Bad:**
+
+```php
+echo sprintf('%d items', $count);
+```
+
+**Codes:**
+
+- `Found`: `echo` of `sprintf()` or `vsprintf()`.
+
+---
+
+## Jumbo.CodeAnalysis.UselessOverridingMethod
+
+- **From:** Jumbo, a subclass of `Generic.CodeAnalysis.UselessOverridingMethod`, from PHP_CodeSniffer
+- **Extra rule:** finds dead code. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** no
+
+A warning for a method that only calls the parent method of the same name, with the same arguments, so it could be
+removed. It doesn't compare signatures, so an override that only widens the visibility, narrows a type, or changes a
+default value needs a `// phpcs:ignore`.
+
+A constructor that promotes a parameter is left alone, as removing it would remove the property. The PHP_CodeSniffer
+sniff reports it.
+
+**Good:**
+
+```php
+final class Admin extends User
+{
+    /**
+     * Returns the user's name, marked as an admin.
+     */
+    #[Override]
+    public function name(): string
+    {
+        return parent::name() . ' (admin)';
+    }
+}
+```
+
+**Bad:**
+
+```php
+final class Admin extends User
+{
+    /**
+     * Returns the user's name.
+     */
+    #[Override]
+    public function name(): string
+    {
+        return parent::name();
+    }
+}
+```
+
+**Codes:**
+
+- `Found`: a warning for a method that only calls its parent.
