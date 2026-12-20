@@ -1,9 +1,8 @@
 # White Space
 
 The sniffs for indentation, trailing whitespace, blank lines, and the space around commas, casts, parentheses, `->`,
-`::`, `=>`, keywords, and the spread operator. The space around binary and unary operators is on the
-[Operators](Operators.md) page, and the space in a function's declaration or call on the
-[Functions and Methods](Functions.md) page.
+`::`, `=>`, keywords, and the spread operator. The space around binary and unary operators is on the [Operators](Operators.md) page, and
+the space in a function's declaration or call on the [Functions and Methods](Functions.md) page.
 
 PER Coding Style allows extra spaces and blank lines in many places, for readability. Jumbo's extra rules take most of
 that freedom away, so code reads the same whoever wrote it.
@@ -15,12 +14,11 @@ Back to [Jumbo](Index.md).
 ## Generic.WhiteSpace.ArbitraryParenthesesSpacing
 
 - **From:** PHP_CodeSniffer, Generic standard
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** one layout, so code reads the same whoever wrote it. PER Coding Style 3.1 allows more.
 - **Fixable:** yes
 
 Disallows a space just inside grouping parentheses, as in `( $a + $b ) * 2`. A line break inside them is allowed, with
-`ignoreNewlines` on, as the layout of a split expression is left to
-[`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat) and
+`ignoreNewlines` on, as the layout of a split expression is left to [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat) and
 [`Jumbo.Operators.OperatorPlacement`](Operators.md#jumbooperatorsoperatorplacement).
 
 **Good:**
@@ -39,8 +37,7 @@ $total = ( $price + $tax ) * 2;
 
 - `SpaceAfterOpen`: a space after the `(`.
 - `SpaceBeforeClose`: a space before the `)`.
-- `FoundEmpty`: empty grouping parentheses. Not used in Jumbo, as PHP rejects them, and it reports
-  `__halt_compiler();`.
+- `FoundEmpty`: empty grouping parentheses. Not used in Jumbo, as PHP rejects them, and it reports `__halt_compiler();`.
 
 **Settings:**
 
@@ -54,7 +51,7 @@ $total = ( $price + $tax ) * 2;
 ## Generic.WhiteSpace.HereNowdocIdentifierSpacing
 
 - **From:** PHP_CodeSniffer, Generic standard
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** one layout, so code reads the same whoever wrote it. PER Coding Style 3.1 allows more.
 - **Fixable:** yes
 
 Disallows a space between `<<<` and a heredoc's or nowdoc's identifier, as in `<<< 'EOT'`.
@@ -84,12 +81,13 @@ $text = <<< 'EOT'
 ## Generic.WhiteSpace.SpreadOperatorSpacingAfter
 
 - **From:** PHP_CodeSniffer, Generic standard
-- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters), which disallows a space after a variadic parameter's `...`
+- **PER-CS:** [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters): "There MUST NOT be a space between the variadic three dot operator and
+  the argument name"
 - **Fixable:** yes, unless a comment follows the `...`
 
 Disallows white space, including a line break, after a spread `...`, wherever it's used: a variadic parameter, as in
 `int ...$rest`, a call's arguments, as in `foo(...$args)`, and an array, as in `[...$a]`. Section 4.5 states the rule
-for a parameter, and it's read as the rule for the operator, as PSR-12's own sniff only checks a parameter.
+for a parameter, and it's read as the rule for every spread. See [The Spread Operator Outside a Parameter List](JudgementCalls.md#the-spread-operator-outside-a-parameter-list).
 
 A first-class callable's `...`, as in `foo(...)`, isn't a spread, so it's skipped, and
 [`Universal.WhiteSpace.FirstClassCallableSpacing`](#universalwhitespacefirstclasscallablespacing) checks it.
@@ -156,13 +154,13 @@ $count = ( int ) $input;
 ## Squiz.WhiteSpace.ControlStructureSpacing
 
 - **From:** PHP_CodeSniffer, Squiz standard, by way of PSR-12
-- **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures), whose examples put the body on the line after the opening brace, and the closing
-  brace on the line after the body
+- **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "The body MUST be on the next line after the opening brace" and "The closing brace
+  MUST be on the next line after the body"
 - **Fixable:** yes
 
 Disallows a blank line at the start or end of a control structure's body. It skips a body that starts or ends with a
-function or a class, which [`Jumbo.WhiteSpace.BlockBlankLines`](#jumbowhitespaceblockblanklines) checks. PSR-12 only uses these two of its codes. The
-space inside a control structure's parentheses is [`Jumbo.ControlStructures.ControlStructureSpacing`](ControlStructures.md#jumbocontrolstructurescontrolstructurespacing)'s.
+function or a class, which [`Jumbo.WhiteSpace.BlockBlankLines`](#jumbowhitespaceblockblanklines) checks. PSR-12 only uses these two of its codes. The space
+inside a control structure's parentheses is [`Jumbo.ControlStructures.ControlStructureSpacing`](ControlStructures.md#jumbocontrolstructurescontrolstructurespacing)'s.
 
 **Good:**
 
@@ -193,12 +191,11 @@ if ($ready) {
 ## Squiz.WhiteSpace.FunctionOpeningBraceSpace
 
 - **From:** PHP_CodeSniffer, Squiz standard
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** one layout, so code reads the same whoever wrote it. PER Coding Style 3.1 allows more.
 - **Fixable:** yes
 
-Disallows a blank line straight after the opening brace of a function, method, or closure. PER only rules one out
-before the closing brace, which [`PSR2.Methods.FunctionClosingBrace`](Functions.md#psr2methodsfunctionclosingbrace)
-reports. Only the `SpacingAfter` code runs.
+Disallows a blank line straight after the opening brace of a function, method, or closure. PER only rules one out before
+the closing brace, which [`PSR2.Methods.FunctionClosingBrace`](Functions.md#psr2methodsfunctionclosingbrace) reports. Only the `SpacingAfter` code runs.
 
 **Good:**
 
@@ -296,7 +293,8 @@ $messages = [
 ## Universal.WhiteSpace.FirstClassCallableSpacing
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **PER-CS:** [4.8 Function Callable References](https://www.php-fig.org/per/coding-style/#48-function-callable-references), whose examples write `foo(...)`
+- **PER-CS:** [4.8 Function Callable References](https://www.php-fig.org/per/coding-style/#48-function-callable-references): "the `...` MUST NOT include any whitespace before or after. That is, the
+  correct format is `foo(...)`."
 - **Fixable:** yes
 
 Requires a first-class callable written as `foo(...)`, with no white space or line break inside the parentheses.
@@ -330,13 +328,13 @@ $trim = trim( ... );
 
 - **From:** Jumbo, new
 - **PER-CS:** [5.2 `switch`, `case`, `match`](https://www.php-fig.org/per/coding-style/#52-switch-case-match) and [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays), whose examples have one space each side of `=>`
-- **Extra rule:** exactly one space, not at least one (`allowSeveralSpaces` set to `false`); a personal preference.
+- **Extra rule:** exactly one space, not at least one (`allowSeveralSpaces` set to `false`), so arrows aren't lined up,
+  and changing one key doesn't change the lines around it.
 - **Fixable:** yes
 
-Requires exactly one space before and after the `=>` in a `match` arm, an array element, and a `yield`, so arrows
-aren't lined up. By default it requires at least one, so they can be. No inherited sniff checks a `match` arm, which
-has its own token. It replaces `Squiz.Arrays.ArrayDeclaration`'s arrow spacing checks, which cover only a single-line
-array.
+Requires exactly one space before and after the `=>` in a `match` arm, an array element, and a `yield`, so arrows aren't
+lined up. By default it requires at least one, so they can be. It replaces `Squiz.Arrays.ArrayDeclaration`'s arrow
+spacing checks, which cover only a single-line array.
 
 Section 5.2 shows a `match` expression with one space each side of `=>`, and says to "note the placement of parentheses,
 spaces, and braces". Section 11's example, which "shows correct array usage", has one space each side of an array's `=>`
@@ -386,15 +384,15 @@ $label = match ($size) {
 ## Jumbo.WhiteSpace.BlockBlankLines
 
 - **From:** Jumbo, new
-- **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "The body MUST be on the next line after the opening brace" and "The closing
-  brace MUST be on the next line after the body"
+- **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "The body MUST be on the next line after the opening brace" and "The closing brace
+  MUST be on the next line after the body"
 - **Extra rule:** the other blocks, so every block in braces starts and ends the same way. PER Coding Style 3.1 doesn't
   cover them.
 - **Fixable:** yes
 
 Disallows a blank line straight after the opening brace, or straight before the closing brace, of a block `declare`, a
 property's hook list, and a hook's body, and straight after an anonymous class's opening brace. One before an anonymous
-class's closing brace is `PSR12.Classes.AnonClassDeclaration`'s.
+class's closing brace is checked by [`PSR12.Classes.AnonClassDeclaration`](Classes.md#psr12classesanonclassdeclaration).
 
 It does the same in a control structure whose body starts with a function, a class, an interface, a trait, an enum, or a
 docblock, or ends with one of the first five, as in `if (!function_exists('greet')) { ... }`.
@@ -404,14 +402,11 @@ reported. The blank lines between two hooks are checked by [`Jumbo.Classes.Prope
 A comment that ends the opening brace's line, as in `get { // Why.`, is part of that line, so a blank line after it is
 reported. One after a comment on a line of its own isn't.
 
-PER only rules these blank lines out for a class and a control structure, and at the end of a function's body. It has
-no rule for a block `declare` or a property hook, and section 8 gives an anonymous class the closure rules, which have
-none for these lines. See [Blank Lines in a Block `declare`](JudgementCalls.md#blank-lines-in-a-block-declare) and
-[Blank Lines Inside a Hook's Braces](JudgementCalls.md#blank-lines-inside-a-hooks-braces).
+PER only rules these blank lines out for a class and a control structure, and at the end of a function's body. It has no
+rule for a block `declare` or a property hook, and section 8 gives an anonymous class the closure rules, which have none
+for these lines. See [Blank Lines in a Block `declare`](JudgementCalls.md#blank-lines-in-a-block-declare) and [Blank Lines Inside a Hook's Braces](JudgementCalls.md#blank-lines-inside-a-hooks-braces).
 
-No inherited sniff covers the other blocks. `Squiz.WhiteSpace.ControlStructureSpacing` has a fixed list of control
-structures, without `declare`, and PHP_CodeSniffer doesn't read a hook's braces as a scope. The start of a function's
-body is [`Squiz.WhiteSpace.FunctionOpeningBraceSpace`](#squizwhitespacefunctionopeningbracespace)'s.
+The start of a function's body is [`Squiz.WhiteSpace.FunctionOpeningBraceSpace`](#squizwhitespacefunctionopeningbracespace)'s.
 
 **Good:**
 
@@ -459,31 +454,23 @@ final class User
 - **From:** Jumbo, a subclass of `PhpCollective.WhiteSpace.ConsistentIndent`, from [PhpCollective](https://github.com/php-collective/code-sniffer)
 - **PER-CS:** [2.4 Indenting](https://www.php-fig.org/per/coding-style/#24-indenting): "Code MUST use an indent of 4 spaces for each indent level". Section 5 says a structure's
   body is indented once.
-- **Extra rule:** a comment or docblock indented further than its scope (`checkComments` set to `true`); a personal
-  preference.
+- **Extra rule:** a comment or docblock indented further than its scope (`checkComments` set to `true`), so a comment
+  lines up with the code it's about.
 - **Fixable:** yes
 
 Reports a line indented further than its scope, when the line before it ends a statement. [`Jumbo.WhiteSpace.ScopeIndent`](#jumbowhitespacescopeindent)
 reports too little indent, and too much on a body's first line. This sniff reports a later line indented too far.
 
-### What the Subclass Changes
+It skips a line it can't judge safely:
 
-The PhpCollective sniff skips continuation lines and arrays, which it can't judge safely. This subclass changes it:
+- **A continuation line,** and an array's. Any binary operator section 6.4 allows a statement to be split at may start
+  one, and so may `::`, and the `=>` of an arrow function or a `match` arm.
+- **A line under a PHP open tag that isn't at the start of its line,** as in a template. In a block, either 0 or 1
+  levels past the tags is allowed, as PER doesn't say, and its example in section 3 uses 1.
 
-- **Closures, anonymous classes, and `switch` bodies:** the original skips them, as it counts levels from column 0, so
-  this sniff checks them itself, measuring from the line each one opens on.
-- **Continuation lines:** every binary operator section 6.4 allows a statement to be split at may start one, and those
-  lines are skipped. The original's list predates `|>`, so it reported section 6.4's own example. It also missed `%`,
-  `**`, `instanceof`, bitwise, comparison, and assignment operators, `::`, and the `=>` of an arrow function or a
-  `match` arm.
-- **PHP in markup:** the lines under a PHP open tag that isn't at the start of its line, as in a template, are skipped.
-  The original measures from column 1, so it reported PHP indented to match the markup around it. So in a block, either
-  0 or 1 levels past the tags is allowed, as PER doesn't say, and its example in section 3 uses 1.
-- **Counting spaces:** the original counts whole levels, rounding down, so a line indented 1 to 3 spaces too far passed.
-  This sniff makes the original's check itself, copied from PhpCollective 0.6.10, counting spaces, and gives the real
-  number in its message.
-- **One more line** is checked, indented exactly: dead code in a `switch` after the statement that ends a case, level
-  with that statement. A value wrapped after an array's `=>` is checked by [`Jumbo.Arrays.MultiLineArrayLayout`](Arrays.md#jumboarraysmultilinearraylayout).
+Unlike the PhpCollective sniff, it checks closures, anonymous classes, and `switch` bodies, measured from the line each
+one opens on, and reports a line indented only 1 to 3 spaces too far. Dead code in a `switch`, after the statement that
+ends a case, must be level with that statement.
 
 A comment's indent isn't checked by default, as PER has no rule for it. With `checkComments` on, as in Jumbo, a comment
 or docblock indented further than its scope after a complete statement is reported, at the top level too, as with a
@@ -493,9 +480,10 @@ fixed.
 **Good:**
 
 ```php
-function total(array $items): int
+function total(int $price, int $tax): int
 {
-    $sum = array_sum($items);
+    $sum = $price + $tax;
+
     return $sum;
 }
 ```
@@ -503,9 +491,10 @@ function total(array $items): int
 **Bad:**
 
 ```php
-function total(array $items): int
+function total(int $price, int $tax): int
 {
-    $sum = array_sum($items);
+    $sum = $price + $tax;
+
         return $sum;
 }
 ```
@@ -526,18 +515,16 @@ function total(array $items): int
 
 ## Jumbo.WhiteSpace.DocBlockSpacing
 
-- **From:** Jumbo, a subclass of `PhpCollective.WhiteSpace.DocBlockSpacing`, from
-  [PhpCollective](https://github.com/php-collective/code-sniffer)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **From:** Jumbo, a subclass of `PhpCollective.WhiteSpace.DocBlockSpacing`, from [PhpCollective](https://github.com/php-collective/code-sniffer)
+- **Extra rule:** one layout, so code reads the same whoever wrote it. PER Coding Style 3.1 allows more.
 - **Fixable:** yes
 
 Disallows a blank line between a doc comment and the declaration it's for: a class, interface, trait, enum, function,
-method, property (promoted or not), constant, or enum case. The fix removes it. A local variable's inline `@var`
-isn't checked.
+method, property (promoted or not), constant, or enum case. The fix removes it. A local variable's inline `@var` isn't
+checked.
 
-The PhpCollective sniff only checks a class, interface, trait, or function. Its tokens are set in code, which a ruleset
-can't change, so this subclass only adds the others. With an attribute between the doc comment and the declaration, the
-attribute's line is the one checked.
+The PhpCollective sniff only checks a class, interface, trait, or function. With an attribute between the doc comment
+and the declaration, the attribute's line is the one checked.
 
 **Good:**
 
@@ -572,14 +559,13 @@ final class Batch
 
 ## Jumbo.WhiteSpace.DuplicateSpaces
 
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Whitespaces.DuplicateSpaces`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference. PER Coding Style 3.1 allows extra spaces for readability.
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Whitespaces.DuplicateSpaces`, from [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** nothing is lined up, so changing one line doesn't change the lines around it. PER Coding Style 3.1
+  allows extra spaces, for readability.
 - **Fixable:** yes
 
 Disallows a run of spaces in code, other than an indent, as a safety net for the sniffs that check each construct's
-spacing. Comments after code may be lined up in a column, and the Slevomat sniff has no setting to allow the spaces that
-do it, so this subclass adds `ignoreSpacesBeforeComment`.
+spacing. Comments after code may be lined up in a column, with `ignoreSpacesBeforeComment` on.
 [`Jumbo.Commenting.LineComment`](Commenting.md#jumbocommentinglinecomment) still requires at least one.
 
 **Good:**
@@ -615,18 +601,13 @@ foo($a,  $b);
 
 ## Jumbo.WhiteSpace.EmptyLines
 
-- **From:** Jumbo, a subclass of `PhpCollective.WhiteSpace.EmptyLines`, from
-  [PhpCollective](https://github.com/php-collective/code-sniffer)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **From:** Jumbo, a subclass of `PhpCollective.WhiteSpace.EmptyLines`, from [PhpCollective](https://github.com/php-collective/code-sniffer)
+- **Extra rule:** one layout, so code reads the same whoever wrote it. PER Coding Style 3.1 allows more.
 - **Fixable:** yes
 
-Disallows more than one blank line in a row, anywhere in PHP code.
-[Section 2.3](https://www.php-fig.org/per/coding-style/#23-lines) allows blank lines wherever they aren't forbidden, so
-PER allows any number. A blank line inside a heredoc, a nowdoc, or a block comment is part of that string or
-comment, so it's left alone, as is HTML outside the PHP tags.
-
-The PhpCollective sniff missed two blank lines after a `//` or `#` comment, as PHP_CodeSniffer keeps that line's break
-in the comment. The subclass reports those too.
+Disallows more than one blank line in a row, anywhere in PHP code. [Section 2.3](https://www.php-fig.org/per/coding-style/#23-lines) allows blank lines wherever they aren't
+forbidden, so PER allows any number. A blank line inside a heredoc, a nowdoc, or a block comment is part of that string
+or comment, so it's left alone, as is HTML outside the PHP tags.
 
 **Good:**
 
@@ -654,15 +635,14 @@ $b = 2;
 ## Jumbo.WhiteSpace.IncrementDecrementSpacing
 
 - **From:** Jumbo, a subclass of `Generic.WhiteSpace.IncrementDecrementSpacing`, from PHP_CodeSniffer
-- **PER-CS:** [6.1 Unary Operators](https://www.php-fig.org/per/coding-style/#61-unary-operators): "The increment/ decrement operators MUST NOT have any space between the operator and
+- **PER-CS:** [6.1 Unary Operators](https://www.php-fig.org/per/coding-style/#61-unary-operators): "The increment/decrement operators MUST NOT have any space between the operator and
   operand."
 - **Fixable:** yes, unless a comment is in the way
 
 Disallows a space between `++` or `--` and its operand.
 
-The Generic sniff only knows an operand that starts with a variable or a name, or ends with one of those or a `]`. So it
-missed a space after a property named by an expression, as in `$order->{$name} ++`, and one before `self::$count`,
-`static::$count`, `parent::$count`, or an expression in parentheses. The subclass adds those.
+That includes an operand the Generic sniff misses: a property named by an expression, as in `$order->{$name} ++`, a
+static property, as in `++ self::$count`, or an expression in parentheses.
 
 **Good:**
 
@@ -693,21 +673,19 @@ $items[$key] --;
 - **Fixable:** yes
 
 Requires a single space after a language construct, with no line break: `new`, `echo`, `print`, `return`, `include`,
-`include_once`, `require`, `require_once`, `yield`, `yield from`, `throw`, `namespace`, `use`, `goto`, and `global`.
-Nobody means to write `new  Foo()`. The Generic sniff doesn't check `global`, so this subclass adds it. See
+`include_once`, `require`, `require_once`, `yield`, `yield from`, `throw`, `namespace`, `use`, `goto`, and `global`. See
 [Spacing Shown by Example](JudgementCalls.md#spacing-shown-by-example).
 
-The Generic sniff gets two cases wrong, which this subclass skips:
+These aren't reported:
 
-- **`new` before an anonymous class's attributes:** [section 8](https://www.php-fig.org/per/coding-style/#8-anonymous-classes) says "If an anonymous class has attributes, they MUST be
-  placed starting on the next line after the `new` keyword", but the Generic sniff reports the line break.
-- **A `yield` with no value** before `)`, `]`, or `,`: the Generic sniff's fix turns `(yield)` into `(yield )`.
+- **`new` before an anonymous class's attributes,** as [section 8](https://www.php-fig.org/per/coding-style/#8-anonymous-classes) says "If an anonymous class has attributes, they MUST
+  be placed starting on the next line after the `new` keyword".
+- **A `yield` with no value** before `)`, `]`, or `,`, as in `(yield)`.
+- **Any construct followed straight by a `(`,** as in `echo('x')`, whose parentheses [`Jumbo.PHP.RemoveUnnecessaryCode`](PHP.md#jumbophpremoveunnecessarycode)
+  removes. The ones in `new($class)()` can't go, so that is reported.
 
-It also skips any construct followed straight by a `(`, as in `echo('x')`, whose parentheses
-[`Jumbo.PHP.RemoveUnnecessaryCode`](PHP.md#jumbophpremoveunnecessarycode) removes. The ones in `new($class)()` can't go, so this subclass reports that.
-
-A comment after a construct isn't reported, as the parent leaves it alone. A closure's `use` is left to
-[`Jumbo.Functions.MultiLineFunctionDeclaration`](Functions.md#jumbofunctionsmultilinefunctiondeclaration), which checks the space on each side of it.
+A comment after a construct isn't reported. A closure's `use` is left to [`Jumbo.Functions.MultiLineFunctionDeclaration`](Functions.md#jumbofunctionsmultilinefunctiondeclaration),
+which checks the space on each side of it.
 
 **Good:**
 
@@ -750,9 +728,7 @@ no rule for them, not that no other section may. Section 4.7's calls, and sectio
 which "MUST be used as follows taking note of indentation, spacing, and new lines", are templates, which makes each a
 rule. Every other example agrees, such as `self::Spades` in section 9. See [Operators Not Listed](JudgementCalls.md#operators-not-listed).
 
-The Squiz sniff's `ignoreNewlines` property allows a line break around all three, or none. A split chain needs one
-before `->` and `?->`, but `::` takes none, so this subclass turns the property on by default, and off for `::`. A `->`
-at the end of a line is reported by [`Jumbo.Formatting.MethodChaining`](Formatting.md#jumboformattingmethodchaining).
+A `->` at the end of a line is reported by [`Jumbo.Formatting.MethodChaining`](Formatting.md#jumboformattingmethodchaining).
 
 White space or a line break around a comment beside a `::` is reported without a fix, as joining the lines would move
 the comment.
@@ -764,9 +740,13 @@ $user = $repository->find($id);
 $name = $user?->name;
 $limit = self::LIMIT;
 
-$repository
+$report = $repository
     ->query()
-    ->run();
+    ->where('status', 'active')
+    ->where('region', $customer->region)
+    ->orderBy('created_at')
+    ->limit(50)
+    ->get();
 ```
 
 **Bad:**
@@ -796,7 +776,8 @@ $limit = self
 ## Jumbo.WhiteSpace.ScopeClosingBrace
 
 - **From:** Jumbo, a subclass of `Squiz.WhiteSpace.ScopeClosingBrace`, from PHP_CodeSniffer
-- **PER-CS:** [4. Classes, Properties, and Methods](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods), [4.4](https://www.php-fig.org/per/coding-style/#44-methods-and-functions), and [7. Closures](https://www.php-fig.org/per/coding-style/#7-closures), which allow an empty body as `{}` on one line
+- **PER-CS:** [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "the closing brace MUST go on the next line following the body", and
+  [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "The closing brace MUST be on the next line after the body"
 - **Fixable:** yes, unless markup comes before the brace's `<?php` on its line, as in `<hr><?php } ?>`, where a line
   break would be output
 
@@ -811,7 +792,7 @@ It also skips:
   its closing brace. Where that statement goes is checked by [`Jumbo.ControlStructures.SwitchDeclaration`](ControlStructures.md#jumbocontrolstructuresswitchdeclaration),
   [`Jumbo.Formatting.DisallowMultipleStatements`](Formatting.md#jumboformattingdisallowmultiplestatements), and [`Jumbo.Formatting.AfterClosingBrace`](Formatting.md#jumboformattingafterclosingbrace).
 - **The closing brace of a class, interface, trait, enum, or anonymous class,** and of a trait's conflict block, as code
-  before one of those is already reported, by [`Jumbo.Classes.ClassDeclaration`](Classes.md#jumboclassesclassdeclaration), `PSR12.Classes.AnonClassDeclaration`, or
+  before one of those is already reported, by [`Jumbo.Classes.ClassDeclaration`](Classes.md#jumboclassesclassdeclaration), [`PSR12.Classes.AnonClassDeclaration`](Classes.md#psr12classesanonclassdeclaration), or
   [`Jumbo.Classes.TraitUseLayout`](Classes.md#jumboclassestraituselayout).
 
 **Good:**
@@ -834,23 +815,21 @@ if ($ready) {
 **Codes:**
 
 - `ContentBefore`: code before a closing brace on its line.
-- `Indent`: a closing brace not level with its opener's line. Excluded, as [`Jumbo.WhiteSpace.ScopeIndent`](#jumbowhitespacescopeindent)
-  reports the same brace, and doesn't take a brace inside a PHP block in markup for an indented one.
+- `Indent`: a closing brace not level with its opener's line. Excluded, as [`Jumbo.WhiteSpace.ScopeIndent`](#jumbowhitespacescopeindent) reports the
+  same brace, and doesn't take a brace inside a PHP block in markup for an indented one.
 
 ---
 
 ## Jumbo.WhiteSpace.ScopeIndent
 
-- **From:** Jumbo, a fork of `Generic.WhiteSpace.ScopeIndent`, from PHP_CodeSniffer 4.0.4. It isn't a subclass, as every
-  change is inside `process()`, one long method with no smaller one to override.
+- **From:** Jumbo, a fork of `Generic.WhiteSpace.ScopeIndent`, from PHP_CodeSniffer 4.0.4
 - **PER-CS:** [2.4 Indenting](https://www.php-fig.org/per/coding-style/#24-indenting): "Code MUST use an indent of 4 spaces for each indent level, and MUST NOT use tabs for
   indenting."
-- **Extra rule:** a comment or docblock on its own line is indented as a statement would be
-  (`ignoreIndentationTokens` set to an empty list); a personal preference.
+- **Extra rule:** a comment or docblock on its own line is indented as a statement would be (`ignoreIndentationTokens`
+  set to an empty list), so it lines up with the code it's about.
 - **Fixable:** yes
 
-Checks that code is indented correctly, including property hooks and an anonymous class with attributes. Every change is
-marked with a `Jumbo:` comment in the source, so a diff against the original shows only these.
+Checks that code is indented correctly, including property hooks and an anonymous class with attributes.
 
 ### What the Fork Changes
 
@@ -870,20 +849,15 @@ marked with a `Jumbo:` comment in the source, so a diff against the original sho
   PHP outputs it, and between a `switch` and its first `case` it's a parse error. The code after the tag is measured
   from it.
 - **The file's first opening tag:** its indent is rounded up to a whole level, as a later tag's is. So code after a tag
-  indented by 1 to 3 spaces must be indented by at least 4, in the file's first PHP block too. The original only
-  rounded for later tags, so the same code passed in the first block and was reported in the next. See
+  indented by 1 to 3 spaces must be indented by at least 4, in the file's first PHP block too. See
   [A Tag Indented by Part of a Level](JudgementCalls.md#a-tag-indented-by-part-of-a-level).
 - **`phpcs:set`:** a `phpcs:set` comment for this sniff's own code sets its `exact` property, as one for the original's
   code does there.
-- **A braced `case` body:** after one, the original never finished on `} default:`, as its jump over a scope on one line
-  could move back. The fork's jump never does.
-- **A fall-through into a braced `case` body:** the original wanted the braced `case`, its body, and its `}` indented
-  once more, and its fix never finished. The fork places that label as it places any label after a fall-through.
+- **A fall-through into a braced `case` body:** the braced `case` is placed as any label after a fall-through is.
 - **A block comment's later lines:** a line inside a block comment, after its first, isn't checked. Only the comment's
   first line is placed like code.
-- **A block in a `case`, with statements after it:** its `}` isn't checked. PHP_CodeSniffer reads the block as the
-  case's whole body, so the original wanted the `}` level with `case`, and its fix left the statements after it indented
-  wrongly. PER doesn't forbid the braces, but [`Jumbo.PHP.RemoveUnnecessaryCode`](PHP.md#jumbophpremoveunnecessarycode) reports them.
+- **A block in a `case`, with statements after it:** its `}` isn't checked. PER doesn't forbid the braces, but
+  [`Jumbo.PHP.RemoveUnnecessaryCode`](PHP.md#jumbophpremoveunnecessarycode) reports them.
 
 A comment's or docblock's indent is checked as a statement's is. PER has no rule for it.
 
@@ -919,13 +893,14 @@ class User
 **Codes:**
 
 - `Incorrect`: a line indented less than it should be.
-- `IncorrectExact`: a line not indented exactly as it should be, where that's required: a body's first line, a `match`
-  arm, or any line with `exact` on.
+- `IncorrectExact`: a line not indented exactly as it should be, where that's required: a line starting with a scope
+  keyword, such as `if`, `function`, or `class`, or with `else`, a closing brace, a declaration starting with a
+  modifier, a body's first line, a `match` arm, an anonymous class with attributes, or any line with `exact` on.
 
 **Settings:**
 
-These are the original's properties. Only `ignoreIndentationTokens`'s default differs from the original's, which is
-empty, and Jumbo sets it to an empty list.
+These are the original's properties. By default, this sniff skips comments and docblocks, as PSR-12 sets the original
+to. Jumbo sets `ignoreIndentationTokens` to an empty list, so they're checked.
 
 | Property                  | Default                                                | Description                         |
 | ------------------------- | ------------------------------------------------------ | ----------------------------------- |
@@ -935,18 +910,7 @@ empty, and Jumbo sets it to an empty list.
 | `ignoreIndentationTokens` | `T_COMMENT`, `T_DOC_COMMENT_OPEN_TAG` (empty in Jumbo) | Tokens whose indent isn't checked   |
 
 > [!TIP]
-> PER requires 4 spaces. For another indent, set `indent` on the whole standard, in your `phpcs.xml`. PHP_CodeSniffer
-> passes it to every sniff in the standard that measures an indent:
->
-> ```xml
-> <rule ref="Jumbo">
->     <properties>
->         <property name="indent" value="2"/>
->     </properties>
-> </rule>
-> ```
->
-> Setting it on one sniff leaves the others at 4, so they report each other's indents.
+> To change the indent, set it on the whole standard, not on this sniff alone. See [Changing the Indent](../README.md#changing-the-indent).
 
 ---
 
@@ -957,8 +921,8 @@ empty, and Jumbo sets it to an empty list.
 - **Fixable:** yes, unless a comment is in the way
 
 Requires one space after a modifier, such as `public`, `static`, `readonly`, `final`, or `abstract`, on a class, a
-member, or a promoted constructor parameter. The Squiz sniff passes a comment after a modifier with the next keyword on
-a later line, so this one reports it.
+member, or a promoted constructor parameter. A set-visibility, as in `private(set)`, is a modifier too. The Squiz sniff
+passes a comment after a modifier with the next keyword on a later line, so this one reports it.
 
 **Good:**
 
@@ -996,8 +960,7 @@ final  class Order
 Disallows white space before a semicolon, including a line break. In a `for` header,
 [`Squiz.ControlStructures.ForLoopDeclaration`](ControlStructures.md#squizcontrolstructuresforloopdeclaration) reports the same space, and both fixes agree.
 
-The Squiz sniff's fix moves a comment, so `foo() /* Done. */;` becomes `foo(); /* Done. */`. The subclass reports that
-one without a fix.
+A semicolon after a comment, as in `foo() /* Done. */;`, is reported without a fix.
 
 **Good:**
 
