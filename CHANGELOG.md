@@ -968,6 +968,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **`Jumbo.Formatting.ExpressionFormat`**: the `=` after a destructuring list split over lines goes on the line of its
+  `]`, as in `] = $value;`, not on the next line.
 - **`php_version` is set to 8.4 (breaking).** A legacy octal literal, such as `0755`, is now reported without a project
   setting it. An array key that's only repeated before PHP 8.0, and a method with its class's name that returns a value,
   no longer are. A project's own `php_version` overrides it, as the README's new "Setting the PHP Version" section

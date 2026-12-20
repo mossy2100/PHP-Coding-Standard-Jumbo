@@ -76,7 +76,10 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
                 // A partial function application's placeholder: a call too long, and a split call that fits.
                 + [175 => 1, 176 => 1]
                 // A pair split after its `=>`: in an array, a yield and a match arm.
-                + [181 => 1, 187 => 1, 191 => 1];
+                + [181 => 1, 187 => 1, 191 => 1]
+                // Destructuring lists: too long, split with the `=` on the next line, with a value that fits after the
+                // closing bracket and one that doesn't, and one that fits on its line.
+                + [207 => 1, 208 => 1, 215 => 1, 216 => 1, 217 => 1];
         }
 
         if ($testFile === 'ExpressionFormatUnitTest.6.inc') {

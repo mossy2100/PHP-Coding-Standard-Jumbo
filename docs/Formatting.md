@@ -360,7 +360,8 @@ constant's value. The first preference is always the key and the value each on a
 one line is laid out by the first of these that applies:
 
 1. A key too long for its line is split, at its operators or as a string, and `=>` or `=` goes on a line of its own,
-   indented once.
+   indented once. The `=` after a split destructuring list follows its closing bracket instead, as in `] = $pair`, the
+   mirror of `$a = [`.
 2. A value that fits on a line of its own goes there, starting with the `=>` or `=`, indented once. A string expression
    that becomes one string, such as `'a ' . 'b'`, counts as one value.
 3. Otherwise, the value stays after `key =>`, as breaking before `=>` would save nothing, and is split there: at its

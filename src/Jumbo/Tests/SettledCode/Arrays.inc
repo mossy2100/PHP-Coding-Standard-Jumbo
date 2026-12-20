@@ -31,3 +31,6 @@ $comma = [
     'first value that is fairly long so that this array will never fit on one line' // Note.
     , 'second',
 ];
+
+// A destructuring list too long for one line, whose `=` follows the closing bracket.
+['customerName' => $customerName, 'customerEmail' => $customerEmail, 'customerPhoneNumber' => $customerPhoneNumber, 'customerAddress' => $customerAddress] = $this->customerRepository->findContactDetails($customerId);

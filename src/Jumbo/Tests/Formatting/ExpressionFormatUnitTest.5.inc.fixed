@@ -296,5 +296,37 @@ $name .= 'Hemsworth-Smithington-Featherstonehaugh';
 $names = [
     'surname' => 'Hemsworth-Smithington-Featherstonehaugh',
 ];
+// Valid: a destructuring list too long for one line, with the `=` after its closing bracket.
+[
+    'customerName' => $customerName,
+    'customerEmail' => $customerEmail,
+] = $contactDetails;
+// A destructuring list too long for one line: the `=` follows the closing bracket, and a value too long for that line is
+// split after it. One that fits on a line keeps the `=` with the value on the next.
+[
+    $firstName,
+    $middleName,
+    $lastName,
+    $title,
+] = $names;
+[
+    $firstName,
+    $middleName,
+    $lastName,
+    $title,
+] = $names;
+[
+    'customerName' => $customerName,
+    'email' => $email,
+] = $this->findContact($customerId);
+[
+    'customerName' => $customerName,
+    'email' => $email,
+] = $this->findContactDetails(
+    $customerId,
+    $orderId,
+);
+[$firstName, $lastName]
+    = $names->findAll();
 // phpcs:set Jumbo.Formatting.ExpressionFormat strict false
 // phpcs:set Jumbo.Formatting.ExpressionFormat maxLineLength 120

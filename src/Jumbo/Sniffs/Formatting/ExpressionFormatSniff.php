@@ -1220,7 +1220,8 @@ class ExpressionFormatSniff implements Sniff
      *
      * The key and the value each on a line of their own come first:
      *
-     * - A key too long for its line is split, at its operators or as a string, and `=>` goes on a line of its own.
+     * - A key too long for its line is split, at its operators or as a string, and `=>` goes on a line of its own. The
+     *   `=` after a split destructuring list follows its closing bracket instead, as in `] = $pair`.
      * - A value that fits on a line of its own goes there, starting with the `=>`.
      * - Otherwise there's no break before `=>`, as it would save nothing: the value is split after `key =>`, at its
      *   operators, as a call or array, or as a string. Only when `key =>` leaves no room for even the start of the
@@ -1250,8 +1251,7 @@ class ExpressionFormatSniff implements Sniff
         $arrowLength = mb_strlen($phpcsFile->getTokens()[$arrow]['content']);
         $keyEnd = $this->delegateString($phpcsFile, $key, $column, $indent, 0, true)
             ?? $this->layout($phpcsFile, $key, $column, $lineIndent, $indent, 0, false, $breaks);
-        // An arrow function's split signature, a body, is a key the `=>` can follow on its last line.
-        $isKeySplit = $key->kind !== ExpressionNode::BODY && $keyEnd !== $column + $key->flatLength;
+        $isKeySplit = $keyEnd !== $column + $key->flatLength && !$node->operatorFollowsSplitKey($phpcsFile);
 
         // A string expression that becomes one string is one operand.
         $string = null;

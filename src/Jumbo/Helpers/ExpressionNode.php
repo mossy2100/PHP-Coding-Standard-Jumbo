@@ -190,4 +190,22 @@ readonly class ExpressionNode
             default => self::OTHER,
         };
     }
+
+    /**
+     * Check whether a pair's operator follows its key's last line when the key is split over lines. It does after an
+     * arrow function's signature, as in `): int => $a`, which is a body, and after a destructuring list, as in
+     * `] = $pair`, the mirror of `$a = [`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @return bool True if it does, or false if the operator goes on a line of its own.
+     */
+    public function operatorFollowsSplitKey(File $phpcsFile): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $key = $this->children[0];
+
+        return $key->kind === self::BODY
+            || ($tokens[$this->operators[0]]['code'] === T_EQUAL
+                && $tokens[$key->start]['code'] === T_OPEN_SHORT_ARRAY);
+    }
 }
