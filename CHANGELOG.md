@@ -1339,6 +1339,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.WhiteSpace.IncrementDecrementSpacing`** is new, and replaces the Generic sniff. It also checks an operand
+  such as `$order->{$name}`, `self::$count`, or one in parentheses.
+- **`Jumbo.WhiteSpace.LanguageConstructSpacing`** reports `new($class)()`, with no space after `new`.
+- **`Jumbo.WhiteSpace.ObjectOperatorSpacing`** reports white space around a comment beside a `::` without a fix.
 - **`Jumbo.WhiteSpace.EmptyLines`** is new, and replaces the PhpCollective sniff. It also reports more than one blank
   line after a `//` or `#` comment.
 - **`Jumbo.WhiteSpace.BlockBlankLines`** also reports a blank line at the start or end of a control structure whose body

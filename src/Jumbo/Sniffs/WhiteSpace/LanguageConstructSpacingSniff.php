@@ -21,6 +21,9 @@ use PHP_CodeSniffer\Util\Tokens;
  * The parent also wants a space after a `yield` with no value before `)`, `]` or `,`, so its fix writes `(yield )`.
  * This sniff skips those, and leaves everything else to the parent.
  *
+ * The parent skips any construct followed straight by a `(`, as in `echo('x')`, whose parentheses
+ * Jumbo.PHP.RemoveUnnecessaryCode removes. The ones in `new($class)()` can't go, so this sniff reports that itself.
+ *
  * It also checks `global`, which the parent doesn't register, and which nothing else in Jumbo checks the space after.
  */
 class LanguageConstructSpacingSniff extends GenericSniff
@@ -57,6 +60,15 @@ class LanguageConstructSpacingSniff extends GenericSniff
             $attribute = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
             $isLineBreak = $next === T_WHITESPACE && str_contains($tokens[$stackPtr + 1]['content'], "\n");
             if ($isLineBreak && $attribute !== false && $tokens[$attribute]['code'] === T_ATTRIBUTE) {
+                return null;
+            }
+
+            if ($next === T_OPEN_PARENTHESIS) {
+                $error = 'Language constructs must be followed by a single space; expected "new (" but found "new("';
+                if ($phpcsFile->addFixableError($error, $stackPtr, 'Incorrect')) {
+                    $phpcsFile->fixer->addContent($stackPtr, ' ');
+                }
+
                 return null;
             }
         }

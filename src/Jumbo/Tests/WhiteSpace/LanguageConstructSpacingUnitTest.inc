@@ -94,3 +94,8 @@ function globals()
     global
         $c;
 }
+
+// No space between new and a class name in parentheses.
+$list = new($class)();
+$list = new ($class)();
+echo('x');

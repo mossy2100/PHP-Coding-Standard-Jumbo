@@ -50,3 +50,13 @@ class Chatter
         B :: bigTalk insteadof A;
     }
 }
+
+// A comment beside ::, which isn't fixed. One with no white space around it is left alone.
+$date = DateTimeImmutable // The clock.
+    ::createFromFormat('Y', '2026');
+$date = DateTimeImmutable /* The clock. */ ::createFromFormat('Y', '2026');
+$date = DateTimeImmutable:: // The year.
+    createFromFormat('Y', '2026');
+$date = DateTimeImmutable/* The clock. */::createFromFormat('Y', '2026');
+$order // The order.
+    ->run();

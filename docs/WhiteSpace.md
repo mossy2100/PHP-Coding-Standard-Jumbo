@@ -12,36 +12,6 @@ Back to [Jumbo](Index.md).
 
 ---
 
-## Generic.WhiteSpace.IncrementDecrementSpacing
-
-- **From:** PHP_CodeSniffer, Generic standard, by way of PSR-12
-- **PER-CS:** [6.1 Unary Operators](https://www.php-fig.org/per/coding-style/#61-unary-operators): "The increment/ decrement operators MUST NOT have any space between the operator and
-  operand."
-- **Fixable:** yes, unless a comment is in the way
-
-Disallows a space between `++` or `--` and its variable.
-
-**Good:**
-
-```php
-$count++;
---$count;
-```
-
-**Bad:**
-
-```php
-$count ++;
--- $count;
-```
-
-**Codes:**
-
-- `SpaceAfterIncrement` and `SpaceAfterDecrement`: a space after a prefix `++` or `--`.
-- `SpaceAfterVariable` (and the like for a property or array element): a space before a postfix `++` or `--`.
-
----
-
 ## Generic.WhiteSpace.SpreadOperatorSpacingAfter
 
 - **From:** PHP_CodeSniffer, Generic standard
@@ -513,6 +483,40 @@ function total(array $items): int
 
 ---
 
+## Jumbo.WhiteSpace.IncrementDecrementSpacing
+
+- **From:** Jumbo, a subclass of `Generic.WhiteSpace.IncrementDecrementSpacing`, from PHP_CodeSniffer
+- **PER-CS:** [6.1 Unary Operators](https://www.php-fig.org/per/coding-style/#61-unary-operators): "The increment/ decrement operators MUST NOT have any space between the operator and
+  operand."
+- **Fixable:** yes, unless a comment is in the way
+
+Disallows a space between `++` or `--` and its operand.
+
+The Generic sniff only knows an operand that starts with a variable or a name, or ends with one of those or a `]`. So it
+missed a space after a property named by an expression, as in `$order->{$name} ++`, and one before `self::$count`,
+`static::$count`, `parent::$count`, or an expression in parentheses. The subclass adds those.
+
+**Good:**
+
+```php
+$count++;
+--$count;
+```
+
+**Bad:**
+
+```php
+$count ++;
+-- $count;
+```
+
+**Codes:**
+
+- `SpaceAfterIncrement`: a space between a `++` and its operand, on either side.
+- `SpaceAfterDecrement`: a space between a `--` and its operand, on either side.
+
+---
+
 ## Jumbo.WhiteSpace.LanguageConstructSpacing
 
 - **From:** Jumbo, a subclass of `Generic.WhiteSpace.LanguageConstructSpacing`, from PHP_CodeSniffer
@@ -530,6 +534,9 @@ The Generic sniff gets two cases wrong, which this subclass skips:
 - **`new` before an anonymous class's attributes:** [section 8](https://www.php-fig.org/per/coding-style/#8-anonymous-classes) says "If an anonymous class has attributes, they MUST be
   placed starting on the next line after the `new` keyword", but the Generic sniff reports the line break.
 - **A `yield` with no value** before `)`, `]`, or `,`: the Generic sniff's fix turns `(yield)` into `(yield )`.
+
+It also skips any construct followed straight by a `(`, as in `echo('x')`, whose parentheses
+[`Jumbo.PHP.RemoveUnnecessaryCode`](PHP.md#jumbophpremoveunnecessarycode) removes. The ones in `new($class)()` can't go, so this subclass reports that.
 
 A comment after a construct isn't reported, as the parent leaves it alone.
 
@@ -553,8 +560,8 @@ return
 **Codes:**
 
 - `IncorrectSingle`: not one space after a construct, or a line break after it.
-- `Incorrect`, `IncorrectYieldFrom`, and `IncorrectYieldFromWithComment`: the same, in the forms the parent reports for
-  `yield from`.
+- `Incorrect`: no space after a construct, as in `new($class)()`.
+- `IncorrectYieldFrom` and `IncorrectYieldFromWithComment`: the same, in the forms the parent reports for `yield from`.
 
 ---
 
@@ -576,6 +583,9 @@ rule. Every other example agrees, such as `self::Spades` in section 9. See [Oper
 The Squiz sniff's `ignoreNewlines` property allows a line break around all three, or none. A split chain needs one
 before `->` and `?->`, but `::` takes none, so this subclass turns the property on by default, and off for `::`. A `->`
 at the end of a line is reported by [`Jumbo.Formatting.MethodChaining`](Formatting.md#jumboformattingmethodchaining).
+
+White space or a line break around a comment beside a `::` is reported without a fix, as joining the lines would move
+the comment.
 
 **Good:**
 

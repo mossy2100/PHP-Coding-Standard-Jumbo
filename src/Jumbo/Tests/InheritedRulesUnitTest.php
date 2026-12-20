@@ -187,7 +187,7 @@ class InheritedRulesUnitTest extends TestCase
         'a byte order mark' => ["\u{FEFF}<?php\n\n\$a = 1;\n", 'Generic.Files.ByteOrderMark.Found', 'error'],
         'TRUE in upper case' => ["<?php\n\n\$a = TRUE;\n", 'Generic.PHP.LowerCaseConstant.Found', 'error'],
         'a space before ++'
-            => ["<?php\n\n\$i ++;\n", 'Generic.WhiteSpace.IncrementDecrementSpacing.SpaceAfterIncrement', 'error'],
+            => ["<?php\n\n\$i ++;\n", 'Jumbo.WhiteSpace.IncrementDecrementSpacing.SpaceAfterIncrement', 'error'],
         'a space after a spread in a call' => [
             "<?php\n\n\$a = foo(... \$b);\n",
             'Generic.WhiteSpace.SpreadOperatorSpacingAfter.TooMuchSpace',

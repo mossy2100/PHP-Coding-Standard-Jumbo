@@ -92,6 +92,8 @@
         <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingBeforePropertyModifier"/>
         <!-- Replaced by a Jumbo version that also reports a comment and a line break after a modifier (4.6) -->
         <exclude name="Squiz.WhiteSpace.ScopeKeywordSpacing"/>
+        <!-- Replaced by Jumbo.WhiteSpace.IncrementDecrementSpacing, which checks every operand -->
+        <exclude name="Generic.WhiteSpace.IncrementDecrementSpacing"/>
         <!-- Replaced by Jumbo.Operators.UnaryOperatorSpacing, which reports a space after every reference &, and
              Generic.WhiteSpace.SpreadOperatorSpacingAfter, which reports one after every spread ..., not only a
              parameter's (4.5) -->
@@ -958,6 +960,10 @@
          every example shows. Skips new before an anonymous class's attributes on the next line (8), and a yield with
          no value before ), ] or , -->
     <rule ref="Jumbo.WhiteSpace.LanguageConstructSpacing"/>
+
+    <!-- No space between an increment or decrement operator and its operand, whatever the operand starts or ends
+         with (6.1) -->
+    <rule ref="Jumbo.WhiteSpace.IncrementDecrementSpacing"/>
 
     <!-- No white space before a semicolon, including a line break, as every example shows. In a for header,
          Squiz.ControlStructures.ForLoopDeclaration reports the same space, and both fixes agree -->

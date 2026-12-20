@@ -36,6 +36,10 @@ class ObjectOperatorSpacingUnitTest extends AbstractSniffTestCase
             43 => 1,
             // A space around :: in a trait use block.
             50 => 2,
+            // A comment beside ::, which isn't fixed.
+            56 => 1,
+            57 => 1,
+            58 => 1,
         ];
     }
 

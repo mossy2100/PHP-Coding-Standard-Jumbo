@@ -309,7 +309,7 @@ skipped, as [`Jumbo.Operators.OperatorSpacing`](#jumbooperatorsoperatorspacing) 
 PHP reads `--` or `++`.
 
 Section 4.5 has the same rule for the spread operator `...`, which [`Generic.WhiteSpace.SpreadOperatorSpacingAfter`](WhiteSpace.md#genericwhitespacespreadoperatorspacingafter)
-checks. `Generic.WhiteSpace.IncrementDecrementSpacing` checks `++` and `--`, and a cast keeps the single space after it
+checks. `Jumbo.WhiteSpace.IncrementDecrementSpacing` checks `++` and `--`, and a cast keeps the single space after it
 that section 6.1 requires.
 
 It replaces `Squiz.Functions.FunctionDeclarationArgumentSpacing`'s `SpacingAfterReference`, which only checks a

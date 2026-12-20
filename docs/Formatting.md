@@ -716,7 +716,7 @@ agree. These keep their own messages, so this sniff doesn't report them:
   expression it reads: at its operators, an assignment, a ternary's `?` or `:`, grouping parentheses, a call's or
   array's brackets, a chain, or an `echo` list.
 - [`Jumbo.TypeHints.CompoundType`](TypeHints.md#jumbotypehintscompoundtype) joins a split type.
-- `Generic.WhiteSpace.IncrementDecrementSpacing` reports a break beside `++` or `--`.
+- `Jumbo.WhiteSpace.IncrementDecrementSpacing` reports a break beside `++` or `--`.
 - [`FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout),
   [`RequireSingleLineClassHeader`](Classes.md#jumboclassesrequiresinglelineclassheader), and
   [`HeaderLayout`](ControlStructures.md#jumbocontrolstructuresheaderlayout) join a signature, a class header, and a

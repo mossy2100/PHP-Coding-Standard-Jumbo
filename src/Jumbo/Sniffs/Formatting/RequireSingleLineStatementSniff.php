@@ -18,7 +18,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * PER Coding Style 3.1, section 6.4, says a statement MAY be split at an operator, so this is an extra rule. It's the
  * catch-all for line breaks no other sniff lays out. Jumbo.Formatting.ExpressionFormat lays out an expression it reads,
  * at its operators, assignment, ternary, grouping parentheses, calls, arrays, chain or `echo` list;
- * Jumbo.TypeHints.CompoundType joins a split type; Generic.WhiteSpace.IncrementDecrementSpacing a break beside `++`
+ * Jumbo.TypeHints.CompoundType joins a split type; Jumbo.WhiteSpace.IncrementDecrementSpacing a break beside `++`
  * or `--`; and other sniffs a method signature, a condition and a loop header. This sniff covers the rest, such as a
  * break after a comma in a `global` or `static` list, in a `case` label's condition, and in an expression
  * ExpressionFormat leaves alone. A break after a keyword, such as `return`, is LanguageConstructSpacing's too.
@@ -514,7 +514,7 @@ class RequireSingleLineStatementSniff implements Sniff
 
             if ($tokens[$i]['line'] !== $line) {
                 // A break in a compound type is Jumbo.TypeHints.CompoundType's, and one beside `++` or `--` is
-                // Generic.WhiteSpace.IncrementDecrementSpacing's.
+                // Jumbo.WhiteSpace.IncrementDecrementSpacing's.
                 $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $i - 1, null, true);
                 $others = [T_TYPE_UNION, T_TYPE_INTERSECTION, T_INC, T_DEC];
                 $isOthers = $previous !== false

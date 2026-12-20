@@ -27,7 +27,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * Jumbo.Operators.OperatorSpacing checks them.
  *
  * Section 4.5 has the same rule for the spread operator `...`. Generic.WhiteSpace.SpreadOperatorSpacingAfter checks
- * that, wherever a spread is used, so it isn't checked here. Generic.WhiteSpace.IncrementDecrementSpacing checks `++`
+ * that, wherever a spread is used, so it isn't checked here. Jumbo.WhiteSpace.IncrementDecrementSpacing checks `++`
  * and `--`. A cast keeps the single space after it that section 6.1 requires.
  *
  * It replaces Squiz.Functions.FunctionDeclarationArgumentSpacing's SpacingAfterReference, which only checks a
