@@ -1375,6 +1375,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- A blank line between a docblock and an attribute on its declaration's line is reported once, by
+  `Jumbo.Attributes.AttributeLayout`, not also by `Jumbo.WhiteSpace.DocBlockSpacing`.
 - The new `Jumbo.PHP.BacktickOperator` replaces `Generic.PHP.BacktickOperator`, and reports each command once, with a
   message that says to use `shell_exec()`.
 - The new `Jumbo.CodeAnalysis.DisallowVariableVariable` replaces

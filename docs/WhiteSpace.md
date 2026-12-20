@@ -523,8 +523,8 @@ Disallows a blank line between a doc comment and the declaration it's for: a cla
 method, property (promoted or not), constant, or enum case. The fix removes it. A local variable's inline `@var` isn't
 checked.
 
-The PhpCollective sniff only checks a class, interface, trait, or function. With an attribute between the doc comment
-and the declaration, the attribute's line is the one checked.
+The PhpCollective sniff only checks a class, interface, trait, or function. A blank line between a doc comment and an
+attribute is [`Jumbo.Attributes.AttributeLayout`](Attributes.md#jumboattributesattributelayout)'s.
 
 **Good:**
 

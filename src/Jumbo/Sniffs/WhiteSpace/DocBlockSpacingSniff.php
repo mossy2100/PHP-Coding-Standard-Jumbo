@@ -21,9 +21,8 @@ use PHPCSUtils\Utils\Scopes;
  * variable's inline `@var` is left alone. The check itself is the parent's: from the start of the declaration's line,
  * the doc comment's end must be on the line before.
  *
- * With an attribute between the doc comment and the declaration, the attribute's line is the one checked. A blank line
- * between a doc comment and an attribute is left to the attribute sniffs. A heading that starts with `/***` isn't a doc
- * comment, so it's left alone.
+ * A blank line between a doc comment and an attribute is Jumbo.Attributes.AttributeLayout's, so a declaration whose
+ * line starts with an attribute is skipped. A heading that starts with `/***` isn't a doc comment, so it's left alone.
  */
 class DocBlockSpacingSniff extends PhpCollectiveSniff
 {
@@ -47,6 +46,11 @@ class DocBlockSpacingSniff extends PhpCollectiveSniff
     public function process(File $phpcsFile, $stackPtr): void
     {
         if ($phpcsFile->getTokens()[$stackPtr]['code'] === T_VARIABLE && !self::isProperty($phpcsFile, $stackPtr)) {
+            return;
+        }
+
+        $first = $phpcsFile->findFirstOnLine(T_WHITESPACE, $stackPtr, true);
+        if ($first !== false && $phpcsFile->getTokens()[$first]['code'] === T_ATTRIBUTE) {
             return;
         }
 

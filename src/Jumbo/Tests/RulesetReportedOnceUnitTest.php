@@ -191,6 +191,23 @@ class RulesetReportedOnceUnitTest extends TestCase
                 PHP,
             ['5 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine'],
         ],
+        'a blank line before an attribute on its declaration\'s line' => [
+            <<<'PHP'
+                /**
+                 * A batch of items.
+                 */
+                final class Batch
+                {
+                    /**
+                     * The size.
+                     */
+
+                    #[Tagged] public int $size = 1;
+                }
+
+                PHP,
+            ['14 Jumbo.Attributes.AttributeLayout.BlankLineBefore', '14 Jumbo.Attributes.AttributeLayout.SameLine'],
+        ],
     ];
 
     #region Reported once tests.
