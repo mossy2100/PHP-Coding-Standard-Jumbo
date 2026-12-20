@@ -1,8 +1,10 @@
 # Commenting
 
 The comment and docblock sniffs. All are extra rules, as PER Coding Style 3.1 has no rule for comments or docblocks.
-Several of the Jumbo sniffs are their own sniff, so a project that doesn't want them, such as
-`Jumbo.Commenting.RequireDocBlock` or `Jumbo.Commenting.Region`, can turn them off without losing the rest.
+Some checks, such as `Jumbo.Commenting.RequireDocBlock` and `Jumbo.Commenting.Region`, have a sniff of their own, so a
+project can turn one off without losing the rest. See [Customising](../README.md#customising).
+
+An example leaves out a docblock that `Jumbo.Commenting.RequireDocBlock` would ask for, where it isn't the point.
 
 Back to [Jumbo](Index.md).
 
@@ -11,7 +13,8 @@ Back to [Jumbo](Index.md).
 ## Generic.Commenting.DocComment
 
 - **From:** PHP_CodeSniffer, Generic standard
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** the same blank lines in every docblock make its parts easy to tell apart. PER Coding Style 3.1 doesn't
+  cover it.
 - **Fixable:** yes
 
 Checks the blank lines in a docblock: one between the summary and the description, and none before the `*/`. Jumbo
@@ -19,17 +22,15 @@ includes two of its codes, each by name, so codes added upstream stay out.
 
 The rest are left out, or replaced:
 
-- **`SpacingBeforeTags`** is replaced by [`Jumbo.Commenting.DocBlock`](#jumbocommentingdocblock)'s, which leaves an
-  `@see` or `@link` straight after the description for `Jumbo.Commenting.PhpDocTags` to make inline.
+- **`SpacingBeforeTags`** is replaced by [`Jumbo.Commenting.DocBlock`](#jumbocommentingdocblock)'s, which leaves an `@see` or `@link` straight after
+  the description for `Jumbo.Commenting.PhpDocTags` to make inline.
 - **`SpacingAfterTagGroup`** is replaced by its `SpacingBetweenTags`, which leaves a fenced code block alone.
-- **`ParamNotFirst`, `ParamGroup`, and `TagsNotGrouped`** are replaced by
-  [`Jumbo.Commenting.PhpDocTagOrder`](#jumbocommentingphpdoctagorder), which only orders a function's `@template`,
-  `@param`, `@return`, and `@throws` tags.
+- **`ParamNotFirst`, `ParamGroup`, and `TagsNotGrouped`** are replaced by [`Jumbo.Commenting.PhpDocTagOrder`](#jumbocommentingphpdoctagorder), which only
+  orders a function's `@template`, `@param`, `@return`, and `@throws` tags.
 - **`ShortNotCapital` and `LongNotCapital`:** the case of the first letter of the summary or the description isn't
   checked here.
 - **`MissingShort`:** a doc comment needn't start with a summary, as an inline `@var` doesn't.
-- **`Empty`:** an empty doc comment is
-  [`Jumbo.Commenting.EmptyComment`](#jumbocommentingemptycomment)'s.
+- **`Empty`:** an empty doc comment is [`Jumbo.Commenting.EmptyComment`](#jumbocommentingemptycomment)'s.
 
 A one-line doc comment isn't checked.
 
@@ -75,8 +76,7 @@ function format(string $label): string {}
 - **Fixable:** no
 
 Requires a comment in an empty `catch` block, saying why the exception is ignored. It takes the place of
-[`Generic.CodeAnalysis.EmptyStatement`](CodeAnalysis.md#genericcodeanalysisemptystatement)'s `DetectedCatch`, which
-reports every empty `catch`.
+[`Generic.CodeAnalysis.EmptyStatement`](CodeAnalysis.md#genericcodeanalysisemptystatement)'s `DetectedCatch`, which reports every empty `catch`.
 
 **Good:**
 
@@ -106,12 +106,11 @@ try {
 ## Jumbo.Commenting.BlockComment
 
 - **From:** Jumbo, new
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** a comment's text and markers are easy to tell from the code around them. PER Coding Style 3.1 doesn't
+  cover it.
 - **Fixable:** yes
 
 Checks the layout of a block comment, `/* ... */`. A docblock, `/** ... */`, isn't checked.
-
-`Squiz.Commenting.BlockComment` wants the text indented four spaces past the `/*`, which isn't this layout.
 
 ### A Comment Over Several Lines
 
@@ -123,14 +122,15 @@ Checks the layout of a block comment, `/* ... */`. A docblock, `/** ... */`, isn
   docblock. Where one star is two or more columns further in than another, they're the bullets of a list, so they're
   checked as any other text.
 
-Where the `/*` itself goes is checked by
-[`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent), as for a statement.
+Where the `/*` itself goes is checked by [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent), as for a statement.
 
 ### A Comment on One Line
 
 - One space after `/*`, and one before `*/`, as in `/* Text */`.
 - At least one space before a comment at the end of a line of code, as for a `//` comment.
 - The space between a comment and code after it on its line isn't checked.
+
+### Examples and Codes
 
 **Good:**
 
@@ -168,20 +168,18 @@ if ($ready) {
 ## Jumbo.Commenting.DisallowHashComments
 
 - **From:** Jumbo, new
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** `//` is the usual marker, and one marker is easier to read and search for. PER Coding Style 3.1
+  doesn't cover it.
 - **Fixable:** yes
 
 Requires `//` for a single-line comment, not `#`, apart from `#region` and `#endregion`, which editors fold code on.
-`//` is the usual marker, and one marker is easier to read and search for. The Squiz and PEAR sniffs for this report
-every `#` comment, `#region` included.
 
-`# Text` is fixed to `// Text`, and `#Text` to `// Text`, adding the space
-[`Jumbo.Commenting.LineComment`](#jumbocommentinglinecomment) requires. Only the marker changes, never the comment's
-text.
+`# Text` is fixed to `// Text`, and `#Text` to `// Text`, adding the space [`Jumbo.Commenting.LineComment`](#jumbocommentinglinecomment) requires. Only
+the marker changes, never the comment's text.
 
 - **An exception** is a whole word after the `#` and any spaces, then a space or the end of the line. Matching ignores
-  case, so `#region Constants`, `#endregion`, `#Region`, and `# region` are allowed, and
-  [`Jumbo.Commenting.Region`](#jumbocommentingregion) fixes their form. `#regional` isn't an exception.
+  case, so `#region Constants`, `#endregion`, `#Region`, and `# region` are allowed, and [`Jumbo.Commenting.Region`](#jumbocommentingregion) fixes
+  their form. `#regional` isn't an exception.
 - **Not comments:** an attribute (`#[...]`), a shebang line before `<?php`, and a `#` in a string or block comment
   aren't checked.
 
@@ -222,18 +220,16 @@ $day = 86400;
 
 - **From:** Jumbo, new. The comment and summary checks are adapted from PHP-CS-Fixer's `phpdoc_to_comment`,
   `comment_to_phpdoc`, and `phpdoc_summary`.
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** docblocks in one form are easy to read, and tools read every one of them the same way. PER Coding
+  Style 3.1 doesn't cover it.
 - **Fixable:** mostly: all but `ContentAfterClose`, `MissingSummary`, and `UntaggedFence`, and a `Multiple`,
   `SummaryFormat`, or `VarBeforeSummary` whose fix isn't clear
 
 Checks a docblock's layout and text, apart from its tags. A declaration is a class, interface, trait, enum, function,
 method, property, constant, or enum case.
 
-It replaces `SlevomatCodingStandard.Commenting.RequireOneLineDocComment`, which also put a declaration's docblock on one
-line, and `RequireOneDocComment`, which had no fix and reported a file docblock followed by a class's. It also replaces
-`Generic.Commenting.DocComment.SpacingBeforeTags` and its `SpacingAfterTagGroup`, which reported cases these rules allow,
-`Squiz.Commenting.DocCommentAlignment`, which skipped a docblock before an attribute, a trait, or a global constant, and
-`PhpCollective.Commenting.DocBlockStructure`, which made a heading in a box of stars a docblock.
+It replaces Slevomat's `RequireOneLineDocComment` and `RequireOneDocComment`, `Squiz.Commenting.DocCommentAlignment`,
+`PhpCollective.Commenting.DocBlockStructure`, and two codes of `Generic.Commenting.DocComment`.
 
 Each pass fixes one problem in a docblock, as the fixes rewrite its lines. phpcbf fixes the rest in the passes after.
 
@@ -249,8 +245,8 @@ A docblock starts with `/**` and ends with `*/`, with no more stars. In one over
 line after the `/**`, with a star before it, and the `*/` is on a line of its own.
 
 PHP takes a comment that starts with `/***` for a block comment, not a docblock, so a heading in a box of stars is left
-alone. One with text in it, on the line before a declaration with no docblock, is likely to be a docblock with a star too
-many, so it's reported and fixed.
+alone. One with text in it, on the line before a declaration with no docblock, is likely to be a docblock with a star
+too many, so it's reported and fixed.
 
 ### Stars
 
@@ -309,9 +305,9 @@ checks or changes it.
   last space that fits. The tag, its type and variable, and the description's first word stay on the tag's line.
 - **Text broken before its line is full** is refilled: where a line ends in a lower-case letter or `,`, and the next is
   `*`, one space, and a letter, in either case, as many words move up as fit, and a line left empty is removed. This
-  applies to the summary, the description, and a tag's description. A line ending in anything else, such as `.`, `:`,
-  or `-`, which may split a hyphenated word, or a next line starting with anything else, such as `@`, a digit, or a
-  second space, isn't joined.
+  applies to the summary, the description, and a tag's description. A line ending in anything else, such as `.`, `:`, or
+  `-`, which may split a hyphenated word, or a next line starting with anything else, such as `@`, a digit, or a second
+  space, isn't joined.
 - **Left as they are:** lines in a fenced code block or a `{ ... }` block, a backtick span (one word, however many
   spaces it holds), and the summary and description when too long, which `Jumbo.Files.LineLength` reports.
 
@@ -327,6 +323,8 @@ Only tags whose layout is known are wrapped and refilled:
 
 The `phpstan-` and `psalm-` forms of the first row and of `@return` count too. Any other tag, such as `@method`,
 `@template`, or `@phpstan-type`, is left whole, as a break could make it invalid.
+
+### Examples and Codes
 
 **Good,** with `maxLineLength` set to 40:
 
@@ -452,9 +450,8 @@ final class Indenter
 
 ## Jumbo.Commenting.EmptyComment
 
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Commenting.EmptyComment`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Commenting.EmptyComment`, from [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** an empty comment says nothing, and is usually left behind. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes
 
 Disallows an empty comment, of any kind. An empty `//` line between two paragraphs of `//` lines is allowed.
@@ -493,21 +490,21 @@ $day = 86400;
 ## Jumbo.Commenting.LineComment
 
 - **From:** Jumbo, replacing `Squiz.Commenting.InlineComment`
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** a comment is easier to read, and to tell from the code, with a space on each side of its `//`. PER
+  Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes
 
 Requires a space on each side of a comment's `//`, as in `$a = 1; // Text`.
 
 - **Before it,** where it comes after code on the same line. This applies to a `#` comment too. After a comma, the space
   is [`Universal.WhiteSpace.CommaSpacing`](WhiteSpace.md#universalwhitespacecommaspacing)'s.
-- **After it,** before the text. `///Text` becomes `// /Text`, so no slash is lost. A line of only slashes, which divides
-  one part of a file from the next, is left alone. So is a `#` comment, as
+- **After it,** before the text. `///Text` becomes `// /Text`, so no slash is lost. A line of only slashes, which
+  divides one part of a file from the next, is left alone. So is a `#` comment, as
   [`Jumbo.Commenting.DisallowHashComments`](#jumbocommentingdisallowhashcomments) makes it a `//` one.
 
 More than one space is allowed on each side, to line comments up in a column, or for an indented list. A tab after `//`
-is reported by [`Jumbo.PHP.DisallowInvisibleCharacters`](PHP.md#jumbophpdisallowinvisiblecharacters), as a tab anywhere
-is. Where a comment on a line of its own goes is checked by
-[`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent).
+is reported by [`Jumbo.PHP.DisallowInvisibleCharacters`](PHP.md#jumbophpdisallowinvisiblecharacters), as a tab anywhere is. Where a comment on a line of its own goes
+is checked by [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent).
 
 The Squiz sniff's fix deletes every slash from a line of them, and it skips a comment after a `}`.
 
@@ -539,29 +536,27 @@ $opens = 9;// On weekdays.
 ## Jumbo.Commenting.PhpDocTagOrder
 
 - **From:** Jumbo, new
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** a reader finds a function's tags in the same order everywhere. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** mostly: everything but `StrayText`
 
 Checks the order of a function's `@template`, `@param`, `@return`, and `@throws` tags, which together make up its block
 of tags. It's a sniff of its own, as coding standards disagree on the order of tags, so a project can turn it off.
 
 The `@param`, `@return`, and `@throws` order follows the Symfony and Laravel coding standards, and `@template` first
-follows PHPStan and Psalm. `Generic.Commenting.DocComment`'s `ParamNotFirst`, `ParamGroup`, and `TagsNotGrouped` put the
-`@param` tags first and every tag with the others of its name, and `PhpCollective.Commenting.DocBlockTagOrder` orders
-every tag.
+follows PHPStan and Psalm.
 
 - **The block:** the `@template` tags, with their variants and `phpstan-` and `psalm-` forms, then the `@param` group,
-  then the `@return` tag and its static analysis forms, then the `@throws` tags, with no other tag between them. A
-  blank line may separate two groups.
+  then the `@return` tag and its static analysis forms, then the `@throws` tags, with no other tag between them. A blank
+  line may separate two groups.
 - **The `@param` group:** the tags about a parameter: `@param`, `@param-out`, `@param-closure-this`,
   `@param-immediately-invoked-callable`, and `@param-later-invoked-callable`, with their `phpstan-` and `psalm-` forms.
   Each parameter's tags are together, in the order of the parameters, with its `@param` first, if it has one, and the
-  others in any order. So when a redundant `@param` is removed, the parameter's other tags keep their place. A tag
-  that names no parameter, such as `@param-out int`, goes last.
-- **A name that matches no parameter** is reported by `Jumbo.Commenting.PhpDocTags` as `UnknownParam`. While a
-  docblock has one, its tags aren't moved, as where the tag belongs depends on the name it should have.
-- **Other tags** may go before or after the block, in any order. A fix moves the block's tags to where its first tag
-  is, with any other tag inside it moved after it, each with the lines that continue it.
+  others in any order. So when a redundant `@param` is removed, the parameter's other tags keep their place. A tag that
+  names no parameter, such as `@param-out int`, goes last.
+- **A name that matches no parameter** is reported by `Jumbo.Commenting.PhpDocTags` as `UnknownParam`. While a docblock
+  has one, its tags aren't moved, as where the tag belongs depends on the name it should have.
+- **Other tags** may go before or after the block, in any order. A fix moves the block's tags to where its first tag is,
+  with any other tag inside it moved after it, each with the lines that continue it.
 - **Stray text** is checked in every docblock. Lines in a `{ ... }` block, such as WordPress's hash notation, and in a
   fenced code block are continuations. While a docblock has a stray line, its tags aren't moved.
 - **A function** includes a closure and an arrow function with the docblock straight before it.
@@ -630,10 +625,9 @@ function matching(array $items): array {}
 Checks the tags in a docblock: their names, the format of inline tags, a function's `@param` and `@return` tags, every
 `@var` tag, and `@see` and `@link`. A type that doesn't match the code is a bug in the documentation.
 
-It replaces `SlevomatCodingStandard.Commenting.AnnotationName`, whose block tag check skips every tag in a file with a
-`namespace` statement, so it hardly ever ran. It also replaces five sniffs of `PhpCollective.Commenting`:
-`InlineDocBlock`, `DocBlockParamNotJustNull`'s `EmptyType`, `DocBlockReturnTag`, which has no fix, `DocBlockReturnSelf`,
-which misses the class's short name, and `DocBlockTagIterable`, which takes a tag's description for its type. The order of the tags is checked by [`Jumbo.Commenting.PhpDocTagOrder`](#jumbocommentingphpdoctagorder).
+It replaces `SlevomatCodingStandard.Commenting.AnnotationName`, and `InlineDocBlock`, `DocBlockParamNotJustNull`,
+`DocBlockReturnTag`, `DocBlockReturnSelf`, and `DocBlockTagIterable` of `PhpCollective.Commenting`. The order of the
+tags is checked by [`Jumbo.Commenting.PhpDocTagOrder`](#jumbocommentingphpdoctagorder).
 
 ### Names
 
@@ -680,11 +674,10 @@ Left alone:
 Checked in the docblock of a function or method, each by its main name, so `@returns` is checked as `@return` before
 it's renamed.
 
-- **A type matches** if each of its members is the native type or a more specific form of it, going by
-  [PHPStan's types](https://phpstan.org/writing-php-code/phpdoc-types): `list<int>` or `array<string, int>` for `array`,
-  `positive-int` for `int`, `true` for `bool`, `int|null` for `?int`, and `$this` for `self` or `static`. A class, a
-  template type, or a type alias can't be compared without loading code, so a type with one isn't reported, and nor is
-  a variadic parameter's.
+- **A type matches** if each of its members is the native type or a more specific form of it, going by [PHPStan's types](https://phpstan.org/writing-php-code/phpdoc-types):
+  `list<int>` or `array<string, int>` for `array`, `positive-int` for `int`, `true` for `bool`, `int|null` for `?int`,
+  and `$this` for `self` or `static`. A class, a template type, or a type alias can't be compared without loading code,
+  so a type with one isn't reported, and nor is a variadic parameter's.
 - **A missing type:** the native type is added, or `mixed` when there's none, as in `@param int $x The value.` A
   `@return` whose first word is followed by more and isn't a type, as in `@return The total.`, has no type. A word
   counts as a type if it's in the native type, one of PHPStan's, imported, a class in the file or a file in its
@@ -696,8 +689,8 @@ it's renamed.
 - **A repeated `@param`** identical to the first, on one line, is removed. Another is reported, as either may be the
   right one.
 - **An unknown `@param`** isn't fixed, as its description may be worth keeping, or the parameter may be what's missing.
-- **A `@return` variable** is removed when the rest of the description is empty or starts with a capital, so reads as
-  a sentence.
+- **A `@return` variable** is removed when the rest of the description is empty or starts with a capital, so reads as a
+  sentence.
 - **`@return $this`** is wanted, not `@return self` or the class's name, where every `return` in the method is
   `return $this;`. It tells the reader that the method returns the same object, not a new one. A
   `return parent::setName($name);` in `setName()` is ignored.
@@ -715,8 +708,7 @@ On a property, a constant, or an inline variable.
 - An inline `@var` with its name first is reordered, and one in a `/* */` comment becomes a doc comment. The type is
   moved whole, as in `@var $map array<int, string>`, and isn't moved if it can't be read. A word after the name that
   isn't a type, as in `@var $count The number of users.`, starts the description, so the type is reported as missing.
-- An inline `@var` on an assignment becomes an `assert()`, by `Jumbo.PHP.RequireExplicitAssertion`,
-  where it can be.
+- An inline `@var` on an assignment becomes an `assert()`, by `Jumbo.PHP.RequireExplicitAssertion`, where it can be.
 
 ### Spacing
 
@@ -746,10 +738,10 @@ An `@see` points to an element, a file, a quoted hook name, or a `doc://` page, 
 `http://` or `https://` URL. The same rules apply to `{@see ...}` and `{@link ...}`.
 
 - **A qualified name:** a class is shortened as the file's code would refer to it, importing it if needed, as in
-  `@see \App\Models\Basket::total()` to `@see Basket::total()`. A global function loses its backslash. A name that
-  can't be imported without a clash, or a namespaced function, is reported. A clash is an import or a class declared
-  with the same short name, or the short name used in the code or a doc type for a class in the file's own namespace,
-  as `new Logger()` would then make the imported one. A file with no namespace isn't checked. Every other name in a
+  `@see \App\Models\Basket::total()` to `@see Basket::total()`. A global function loses its backslash. A name that can't
+  be imported without a clash, or a namespaced function, is reported. A clash is an import or a class declared with the
+  same short name, or the short name used in the code or a doc type for a class in the file's own namespace, as
+  `new Logger()` would then make the imported one. A file with no namespace isn't checked. Every other name in a
   docblock is shortened by `Jumbo.Namespaces.ReferenceUsedNamesOnly`, which doesn't read `@see`.
 - **A member of the same class:** a bare name that only a method, property, constant, or enum case of the class matches
   gets `self::`, as in `@see self::total()`. The class's parent and traits count when they're in the same file. A name
@@ -761,6 +753,8 @@ An `@see` points to an element, a file, a quoted hook name, or a `doc://` page, 
   before it. One over several lines isn't fixed.
 - **`@example`** points to a file or URL. One followed by code, on its line or the next, is left to
   [`Jumbo.Commenting.DocBlock`](#jumbocommentingdocblock), which makes the code a fenced block.
+
+### Examples and Codes
 
 **Good:**
 
@@ -807,8 +801,7 @@ final class Basket
 - `InlineFormat`: an inline tag not written `{@name description}`, such as `@{see Foo}`.
 - `InheritDocAlone`: a docblock holding only `{@inheritDoc}`, which becomes the `@inheritDoc` tag.
 - `InheritDocInTags`: an inline `{@inheritDoc}` among the tags. Not fixed.
-- `UnknownParam`: a tag about a parameter, such as `@param` or `@param-out`, whose name matches no parameter. Not
-  fixed.
+- `UnknownParam`: a tag about a parameter, such as `@param` or `@param-out`, whose name matches no parameter. Not fixed.
 - `DuplicateParam`: a `@param` that repeats one before it. Removed if it's identical.
 - `ParamTypeMismatch`: a `@param` type that doesn't match the parameter's native type. Not fixed.
 - `ReturnTypeMismatch`: a `@return` type that doesn't match the native return type. Not fixed.
@@ -841,12 +834,12 @@ final class Basket
 ## Jumbo.Commenting.Region
 
 - **From:** Jumbo, new
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** editors fold code on `#region`, and can't fold a region that's unmatched or crosses a block. PER
+  Coding Style 3.1 doesn't cover it.
 - **Fixable:** mostly: the form and the blank lines
 
 Checks `#region` and `#endregion` comments, which mark code that editors can fold. It's a sniff of its own, so a project
-that doesn't use regions can turn it off. No inherited sniff checks regions: the Squiz, PEAR, and Drupal comment sniffs
-report every `#region` as a `#` comment.
+that doesn't use regions can turn it off.
 
 A marker is a comment on a line of its own. After `#`, with or without spaces, it's `region` or `endregion` in any case,
 then a space or the end of the line. After `//`, it's the same words in lower case only, and only where it has a match,
@@ -860,11 +853,10 @@ so `// Region lookups`, `// regional prices`, and `// region names are in the se
 - **Placement:** a marker inside a function, method, closure, property hook, anonymous class, or array, at any depth, or
   an `#endregion` in a different block from its `#region`, is reported. So is one before a trait's `use`, as PER says
   that the first "MUST be declared on the next line after the opening brace". Not fixed.
-- **Blank lines:** none comes between a marker and an opening brace straight before it or a closing brace straight after
-  it, and none after a marker that ends the file. They aren't checked around a marker in the wrong place.
-- **The indent** of a marker is checked by
-  [`Jumbo.WhiteSpace.ConsistentIndent`](WhiteSpace.md#jumbowhitespaceconsistentindent), with
-  `checkComments` on in Jumbo.
+- **Blank lines:** one before each marker and one after it, except that none comes between a marker and an opening brace
+  straight before it or a closing brace straight after it, or after a marker that ends the file. They aren't checked
+  around a marker in the wrong place.
+- **The indent** of a marker is checked by [`Jumbo.WhiteSpace.ConsistentIndent`](WhiteSpace.md#jumbowhitespaceconsistentindent), with `checkComments` on in Jumbo.
 
 **Good:**
 
@@ -903,29 +895,26 @@ final class Basket
 - `Unmatched`: a `#region` with no `#endregion` after it, or an `#endregion` with no `#region` before it.
 - `Placement`: a marker not directly in the file, a namespace, or a named class, interface, trait, or enum, one before a
   trait's `use`, or a split pair.
-- `BlankLines`: not exactly one blank line before and after a marker.
+- `BlankLines`: not exactly one blank line before and after a marker, or one beside a brace.
 
 ---
 
 ## Jumbo.Commenting.RequireDocBlock
 
 - **From:** Jumbo, new
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** a docblock says what a name and a type can't, and it's what editors and documentation tools show. PER
+  Coding Style 3.1 doesn't cover it.
 - **Fixable:** partly: an override's `@inheritDoc`
 
 Requires a docblock on every class, interface, trait, enum, property, constant, method, and function. Constants include
 global ones. It's a sniff of its own, as many projects don't want a docblock on everything.
-
-`Squiz.Commenting.ClassComment`, `FunctionComment`, and `VariableComment` require docblocks with none of these
-exemptions, and `PhpCollective.Commenting.DocBlock` only asks for one where types are missing.
 
 - **An override:** a method that overrides a parent's or implements an interface's, and a property that redeclares a
   parent's, gets a docblock holding `@inheritDoc`, which phpDocumentor fills in from the parent's. It counts as an
   override when the parent class, interface, or trait is in the same file, and the member isn't private, or the member
   has an `#[Override]` attribute. The docblock goes before the member's attributes, and any comments and phpcs
   annotations above it, so an annotation still applies to the member.
-- **Anything else** needs a summary written, which says something its name and type don't, so it's reported, not
-  fixed.
+- **Anything else** needs a summary written, which says something its name and type don't, so it's reported, not fixed.
 - **Not required:**
   - an enum case, whose name usually says it all
   - a promoted constructor property, which the constructor's `@param` documents
@@ -1041,15 +1030,13 @@ function readCount(int $count): int
 ## Jumbo.Commenting.Todo
 
 - **From:** Jumbo, new
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** one form is easy to search for, and PhpStorm's TODO window finds both tags. PER Coding Style 3.1
+  doesn't cover it.
 - **Fixable:** mostly: the form, and a marker in the summary or description where the note's end is clear
 
 Requires a note of work still to do to be written `@todo`, and a note of something broken `@fixme`, in lower case, then
 one space and the note. It checks `//`, `#`, and block comments, and docblocks. It's a sniff of its own, so a project
 with another convention can turn it off.
-
-One form is easy to search for, and PhpStorm's TODO window finds both. `Generic.Commenting.Todo` and `Fixme` only give a
-warning for each note, with no fix.
 
 - **A marker** starts the comment's text, or a line of it. It's `TODO` or `FIXME` in upper case, either word in any case
   followed by a colon, as in `Todo:`, or the `@` form in any case, as in `@TODO` or `@FixMe`. So
