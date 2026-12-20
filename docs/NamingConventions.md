@@ -20,8 +20,8 @@ Back to [Jumbo](Index.md).
 - **Fixable:** no, as references to the name elsewhere wouldn't change
 
 A warning for an acronym in capitals in a name: a class, interface, trait, enum, enum case, enum constant, namespace,
-function, method, property, parameter, variable, import alias, or trait alias. See [Acronyms](JudgementCalls.md#acronyms) for why
-only this part of section 2.7 is checked.
+function, method, property, parameter, variable, import alias, or trait alias. See [Acronyms](JudgementCalls.md#acronyms) for why only this part of
+section 2.7 is checked.
 
 ### Finding the Words
 
@@ -42,8 +42,7 @@ An acronym is a word with no lower-case letter and at least two capitals. So `HT
 
 - **A single capital,** with or without digits, which is an initial, not an acronym, as in `ClassA`, `EDayOfWeek`,
   `getX`, `getTType`, `sizeA1`, or `useV8Engine`. So `getIDs` passes, as it's `get`, `I`, and `Ds`.
-- **A constant, or the alias of one,** as
-  [`Jumbo.NamingConventions.ValidConstantName`](#jumbonamingconventionsvalidconstantname) requires UPPER_CASE, so
+- **A constant, or the alias of one,** as [`Jumbo.NamingConventions.ValidConstantName`](#jumbonamingconventionsvalidconstantname) requires UPPER_CASE, so
   `const maxID` is reported once, for its case.
 - **An enum's constant with no lower-case letter,** such as `HTTP_OK` or `ID`. An enum's constant can be in PascalCase,
   so `HTTPStatus` is reported. Every other name in capitals is reported too, such as `$ID`, `ID()`, and `class HTTP`.
@@ -162,7 +161,9 @@ interface JSON {}
   single underscore to indicate protected or private visibility." [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations) says constants in an enum MAY use
   either PascalCase or UPPER_CASE, and recommends PascalCase.
 - **Extra rule:** a global constant, and an alias of a constant, in UPPER_CASE with no stray underscores
-  (`checkGlobalConstants` set to `true`); a personal preference, not required by PER Coding Style 3.1.
+  (`checkGlobalConstants` set to `true`), so every constant outside an enum is written the same way. The warning for an
+  enum constant in UPPER_CASE is hidden, at severity 4, as Jumbo prefers UPPER_CASE for every constant. PER Coding Style
+  3.1 has no rule for a global constant.
 - **Fixable:** no, as renaming a constant is a refactor, not a fix
 
 Checks constant names: class constants in UPPER_CASE, except in an enum, where PascalCase is also allowed. No constant
@@ -175,8 +176,8 @@ every constant. For an enum constant:
 
 - PascalCase passes.
 - UPPER_CASE gets a warning, as PER recommends PascalCase. A name with no lower-case letter, such as `OK` or `A`, is
-  UPPER_CASE. Jumbo gives the warning a severity of 4, so it's hidden by default, as Jumbo prefers UPPER_CASE for
-  every constant. Run `phpcs --warning-severity=4` to see it.
+  UPPER_CASE. Jumbo gives the warning a severity of 4, so it's hidden by default, as Jumbo prefers UPPER_CASE for every
+  constant. Run `phpcs --warning-severity=4` to see it.
 - Anything else, such as camelCase or `Default_Colour`, gets an error.
 
 Other class, interface, and trait constants are left to the parent.
@@ -271,6 +272,7 @@ capitals, such as `hearts`, and allows a single capital, such as `A`.
 enum Suit
 {
     case Hearts;
+
     case BigJoker;
 }
 ```
@@ -297,8 +299,8 @@ enum Suit
 - **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "Method names MUST be declared in `camelCase`", and
   [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "Method names MUST NOT be prefixed with a single underscore"
 - **Extra rule:** a function's name in camelCase too, and a function import's or trait method's alias
-  (`checkGlobalFunctions`, `checkFunctionAlias`, and `checkTraitAlias` set to `true`); a personal preference, not
-  required by PER Coding Style 3.1.
+  (`checkGlobalFunctions`, `checkFunctionAlias`, and `checkTraitAlias` set to `true`), so every function is named as a
+  method is. PER Coding Style 3.1 has no rule for them.
 - **Fixable:** no, as renaming a method breaks the code that calls it
 
 Requires method names in camelCase: a lower-case first letter, then only letters and digits. A name of one word, such as
@@ -316,8 +318,8 @@ Nor has PER one for an alias. A function import's alias, as in `use function Foo
 `checkFunctionAlias` on, and a trait method's alias, as in `go as goNow;` or `go as protected goNow;`, with
 `checkTraitAlias` on. A trait alias that's a magic method's name is skipped, and `go as protected;` gives no alias.
 
-It replaces `PSR1.Methods.CamelCapsMethodName` and `PSR2.Methods.MethodDeclaration`'s `Underscore`. Both strip leading
-underscores before checking camelCase, then check for exactly one or two, so `___get()` passed.
+It replaces `PSR1.Methods.CamelCapsMethodName` and `PSR2.Methods.MethodDeclaration`'s `Underscore`, which both allow
+`___get()`.
 
 **Good:**
 
@@ -368,18 +370,16 @@ class User
 - **From:** Jumbo, new. It replaces `PSR2.Classes.PropertyDeclaration`.
 - **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "Property or constant names MUST NOT be prefixed with a single underscore to
   indicate protected or private visibility. That is, an underscore prefix explicitly has no meaning."
-- **Extra rule:** a property's name in camelCase where it's declared (`checkCamelCase` set to `true`); a personal
-  preference, not required by PER Coding Style 3.1.
-- **Fixable:** no, as renaming a property breaks the code that uses it.
+- **Extra rule:** a property's name in camelCase where it's declared (`checkCamelCase` set to `true`), as a variable's
+  is. See [Why camelCase](#why-camelcase). PER Coding Style 3.1 has no rule for its case.
+- **Fixable:** no, as renaming a property breaks the code that uses it
 
 Disallows a leading underscore, one or more, on a property's name, so `$__a` fails too. See [A Leading Underscore](JudgementCalls.md#a-leading-underscore). Every
 property in a statement that declares several is checked, and a promoted constructor parameter.
 
-The PSR-2 sniff read variables in a property hook's body, such as `$value` and `$this`, as property declarations, and
-reported them. It also read a hook list as a second property, and only warned about a leading underscore, which is a
-MUST. This sniff skips hook bodies, reports an error, and checks a promoted constructor parameter too. The PSR-2 sniff's
-other checks are made elsewhere: visibility and `var` by [`MemberVisibility`](Classes.md#jumboclassesmembervisibility), and modifier order, the space after the
-type, and several properties in a statement by Slevomat sniffs.
+A variable in a property hook's body, such as `$value` or `$this`, isn't a property, so it isn't checked here. The PSR-2
+sniff's other checks are made elsewhere: visibility and `var` by [`MemberVisibility`](Classes.md#jumboclassesmembervisibility), and modifier order, the space after
+the type, and several properties in a statement by Slevomat sniffs.
 
 PER has no case rule for a property's name, but Jumbo checks camelCase, with `checkCamelCase` on. Leading underscores
 are left out of that check, so `$_a` gets only `LeadingUnderscore`, and `$_snake_case` gets both. Only a declaration is
@@ -433,8 +433,8 @@ be different. An accent can also be one character, or a letter and a combining m
 
 It checks a namespace, class, interface, trait, enum, enum case, function, method, property, parameter, variable,
 constant, `define()` name, import alias, trait method alias, and goto label, where it's declared. A name that's only
-used, such as a vendor's function, isn't checked, as it can't be renamed here. A variable is reported once in its
-scope, at its first use: its function, method, or closure, or the file. An arrow function shares its parent's scope.
+used, such as a vendor's function, isn't checked, as it can't be renamed here. A variable is reported once in its scope,
+at its first use: its function, method, or closure, or the file. An arrow function shares its parent's scope.
 
 A name that a case check also reports, such as `$prixCafé`, gets both.
 
@@ -469,14 +469,14 @@ function prixCafé(int $totalÉ): int
 ## Jumbo.NamingConventions.ValidVariableName
 
 - **From:** Jumbo, a fork of `Squiz.NamingConventions.ValidVariableName`, from PHP_CodeSniffer
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** camelCase, the common choice in object-oriented PHP. See [Why camelCase](#why-camelcase). PER Coding Style 3.1 has no
+  rule for it.
 - **Fixable:** partly: a local variable, where it's safe
 
 Requires variables and parameters in camelCase, with no leading underscore. A camelCase name starts with a lower-case
-letter, then has only letters and digits, so `$count` passes, and `$HTTPCode` doesn't. The Squiz sniff allows a name
-that starts with an acronym, has no fix, and strips a leading underscore inside a class before checking, because its
-convention prefixes private members with one. Its `PublicHasUnderscore` and `PrivateNoUnderscore` codes are gone, as
-they were Squiz's own convention.
+letter, then has only letters and digits, so `$count` passes, and `$HTTPCode` doesn't. It's a fork, not a subclass, as
+the Squiz sniff has no fix, allows a name that starts with an acronym, and expects a private member to start with an
+underscore.
 
 ### Which Sniff Checks Each Name
 
@@ -491,9 +491,9 @@ parameters, local variables, closure and arrow function parameters, a property h
 | Variable or parameter anywhere else                             | Error     | Error              |
 | Superglobal, such as `$_GET`                                    | Allowed   | Allowed            |
 
-A property's name is [`Jumbo.NamingConventions.ValidPropertyName`](#jumbonamingconventionsvalidpropertyname)'s, with
-`checkCamelCase` on, and the rest are this sniff's. A property that's only used, as in `$this->count` or `self::$count`,
-isn't checked. An acronym in any of these names, such as `$userID`, gets a warning from [`Jumbo.NamingConventions.AcronymCasing`](#jumbonamingconventionsacronymcasing).
+A property's name is [`Jumbo.NamingConventions.ValidPropertyName`](#jumbonamingconventionsvalidpropertyname)'s, with `checkCamelCase` on, and the rest are this
+sniff's. A property that's only used, as in `$this->count` or `self::$count`, isn't checked. An acronym in any of these
+names, such as `$userID`, gets a warning from [`Jumbo.NamingConventions.AcronymCasing`](#jumbonamingconventionsacronymcasing).
 
 ### The Fix
 
@@ -511,8 +511,8 @@ the variable in strings, heredocs, and `@var` tags. It's done only when:
 
 ### Why camelCase
 
-PSR-1, PSR-12, and PER Coding Style 3.1 don't set a naming convention for variables or properties.
-[PSR-1, Section 4.2](https://www.php-fig.org/psr/psr-1/#42-properties) only asks for consistency:
+PSR-1, PSR-12, and PER Coding Style 3.1 don't set a naming convention for variables or properties. [PSR-1, Section 4.2](https://www.php-fig.org/psr/psr-1/#42-properties)
+only asks for consistency:
 
 > This guide intentionally avoids any recommendation regarding the use of \$StudlyCaps, \$camelCase, or \$under_score
 > property names. Whatever naming convention is used SHOULD be applied consistently within a reasonable scope. That
@@ -521,12 +521,9 @@ PSR-1, PSR-12, and PER Coding Style 3.1 don't set a naming convention for variab
 `$camelCase` is now the common choice in object-oriented PHP, and matches most major conventions:
 
 - [Symfony](https://symfony.com/doc/current/contributing/code/standards.html#naming-conventions) requires `$camelCase`.
-- [Spatie's Laravel guidelines](https://spatie.be/guidelines/laravel-php#content-general-php-rules) require
-  `$camelCase`. Laravel itself has no official rule.
-- [Drupal](https://project.pages.drupalcode.org/coding_standards/php/coding/#functions-and-variables) allows `$camelCase`
-  or `$snake_case` for variables, if consistent.
-  [Drupal properties](https://project.pages.drupalcode.org/coding_standards/php/coding/#classes-methods-and-properties)
-  use `$camelCase`, with no underscore prefix.
+- [Spatie's Laravel guidelines](https://spatie.be/guidelines/laravel-php#content-general-php-rules) require `$camelCase`. Laravel itself has no official rule.
+- [Drupal](https://project.pages.drupalcode.org/coding_standards/php/coding/#functions-and-variables) allows `$camelCase` or `$snake_case` for variables, if consistent. [Drupal properties](https://project.pages.drupalcode.org/coding_standards/php/coding/#classes-methods-and-properties) use `$camelCase`, with no
+  underscore prefix.
 - WordPress is the exception. It requires `$snake_case` for variables, and either style for properties.
 
 > [!TIP]
