@@ -71,3 +71,10 @@ foreach (
 ) {
     foo();
 }
+// A line break that ends a comment before "as" counts as one.
+foreach ([
+    'a' => 1,
+] // The handlers.
+as $event => $handler) {
+    run($event, $handler);
+}

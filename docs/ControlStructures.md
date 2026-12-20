@@ -401,7 +401,8 @@ foreach (
 - **Fixable:** yes
 
 Requires one space, or a line break, before and after a `foreach`'s `as` and `=>`. Section 5.5 has no rule for a
-`foreach` split inside its parentheses, so a line break may take a space's place.
+`foreach` split inside its parentheses, so a line break may take a space's place, including one that ends a `//`
+comment.
 
 The `=>` of a key in `as ['key' => $value]` is checked by [`Jumbo.WhiteSpace.ArrowSpacing`](WhiteSpace.md#jumbowhitespacearrowspacing), as a list's.
 

@@ -8,6 +8,7 @@ use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
+use PHP_CodeSniffer\Util\Tokens;
 
 /**
  * Requires one space, or a line break, before and after a `foreach`'s `as` and `=>`.
@@ -100,8 +101,10 @@ class ForEachSpacingSniff implements Sniff
         $sidePtr = $isBefore ? ($ptr - 1) : ($ptr + 1);
         $isWhitespace = $tokens[$sidePtr]['code'] === T_WHITESPACE;
 
-        // One space is correct, and so is a line break.
-        if (FixerHelper::hasSingleSpaceBeside($phpcsFile, $ptr, $isBefore)) {
+        // One space is correct, and so is a line break, including one that ends a `//` comment before.
+        $isAfterLineComment = $isBefore && isset(Tokens::COMMENT_TOKENS[$tokens[$sidePtr]['code']])
+            && str_ends_with($tokens[$sidePtr]['content'], "\n");
+        if ($isAfterLineComment || FixerHelper::hasSingleSpaceBeside($phpcsFile, $ptr, $isBefore)) {
             return;
         }
 
