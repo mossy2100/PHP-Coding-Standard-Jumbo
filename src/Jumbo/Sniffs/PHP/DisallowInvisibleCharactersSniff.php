@@ -22,6 +22,10 @@ use PHP_CodeSniffer\Util\Tokens;
  * the file is left to Generic.Files.ByteOrderMark. A carriage return is left to Jumbo.Files.LineEndings, which checks
  * every one, as PHP reads it as a line break.
  *
+ * The joiners (U+200C and U+200D) and the tag characters (U+E0020 to U+E007F) are part of many emoji, of flags, and of
+ * words in languages such as Persian and Hindi, so they're allowed in a comment, a string, and inline HTML. One in a
+ * name is reported, as it can make two names look the same.
+ *
  * The fix depends on where the character is:
  * - In a string's value, it's rewritten as an escape (`\t`, `\v`, `\f`, `\e`, `\0`, `\x1F` or `\u{00A0}`), which keeps
  *   the value and makes the character visible. A single-quoted string becomes double-quoted, and a nowdoc a heredoc,
@@ -30,15 +34,17 @@ use PHP_CodeSniffer\Util\Tokens;
  *   spaces to the next tab stop, as Generic.WhiteSpace.DisallowTabIndent's fix does. In a string, that's a heredoc's
  *   indent, which PHP strips from each line of its value, and the whitespace in an interpolated expression.
  * - In a name, such as a variable's, or in inline HTML, it's reported only, as a fix would change the name or the
- *   output. So is one interpolated in a string, as in `"$name<U+00A0>"`, where PHP reads it as part of the name.
+ *   output. So is one interpolated in a string, as in `"$name<U+00A0>"`, where PHP reads it as part of the name, and
+ *   one in a shell command in backticks.
  * - In a string with another string inside an interpolated expression, as in `"{$a["$b"]}"`, it's reported only, as
- *   the string can't be read.
+ *   the string can't be read. So is one straight after a heredoc's marker at the start of a line of its text, where
+ *   an escape would leave the marker to end the heredoc.
  *
  * The string helper, StringLiteralHelper, is shared with Jumbo.Files.LineEndings, which escapes a carriage return in a
  * string's value the same way.
  *
- * Set allowTabs to allow a tab outside a string's value, for a project that indents with tabs. A tab in a string's
- * value is always reported, as it's invisible content in the value.
+ * Set allowTabs to allow a tab outside a string's value, markup included, for a project that indents with tabs. A tab
+ * in a string's value is always reported, as it's invisible content in the value.
  */
 class DisallowInvisibleCharactersSniff implements Sniff
 {
@@ -76,6 +82,27 @@ class DisallowInvisibleCharactersSniff implements Sniff
     ];
 
     /**
+     * The tokens a name is, or a character PHP can't read.
+     *
+     * @var list<int|string>
+     */
+    private const array NAME_TOKENS = [
+        T_STRING,
+        T_VARIABLE,
+        T_NAME_QUALIFIED,
+        T_NAME_FULLY_QUALIFIED,
+        T_NAME_RELATIVE,
+        T_PARAM_NAME,
+        T_GOTO_LABEL,
+        T_BAD_CHARACTER,
+    ];
+
+    /**
+     * A joiner or a tag character, which emoji and the words of some languages need.
+     */
+    private const string JOINER_PATTERN = '/^[\x{200C}\x{200D}\x{E0020}-\x{E007F}]$/u';
+
+    /**
      * Whether a tab is allowed outside a string's value.
      */
     public bool $allowTabs = false;
@@ -90,6 +117,7 @@ class DisallowInvisibleCharactersSniff implements Sniff
         return [
             ...self::COMMENT_TOKENS,
             ...array_keys(Tokens::PHPCS_ANNOTATION_TOKENS),
+            ...self::NAME_TOKENS,
             T_OPEN_TAG,
             T_OPEN_TAG_WITH_ECHO,
             T_CLOSE_TAG,
@@ -100,12 +128,7 @@ class DisallowInvisibleCharactersSniff implements Sniff
             T_DOUBLE_QUOTED_STRING,
             T_START_HEREDOC,
             T_START_NOWDOC,
-            T_STRING,
-            T_VARIABLE,
-            T_NAME_QUALIFIED,
-            T_NAME_FULLY_QUALIFIED,
-            T_NAME_RELATIVE,
-            T_BAD_CHARACTER,
+            T_ENCAPSED_AND_WHITESPACE,
         ];
     }
 
@@ -126,7 +149,9 @@ class DisallowInvisibleCharactersSniff implements Sniff
         }
 
         $content = self::content($phpcsFile, $stackPtr);
-        $characters = StringLiteralHelper::findInvisible($content);
+        $characters = in_array($phpcsFile->getTokens()[$stackPtr]['code'], self::NAME_TOKENS, true)
+            ? StringLiteralHelper::findInvisible($content)
+            : self::findDisallowed($content);
         if ($stackPtr === 0 && str_starts_with($content, "\u{FEFF}")) {
             unset($characters[0]);
         }
@@ -151,9 +176,11 @@ class DisallowInvisibleCharactersSniff implements Sniff
         $code = $phpcsFile->getTokens()[$stackPtr]['code'];
         $isCode = $code === T_WHITESPACE || $code === T_COMMENT || in_array($code, self::COMMENT_TOKENS, true)
             || isset(Tokens::PHPCS_ANNOTATION_TOKENS[$code]);
+        // The text of a shell command is a value.
+        $allowsTabs = $this->allowTabs && $code !== T_ENCAPSED_AND_WHITESPACE;
         $fix = false;
         foreach ($characters as $character) {
-            if (!$isCode || !$this->allowTabs || $character !== "\t") {
+            if (!$allowsTabs || $character !== "\t") {
                 $fix = self::report($phpcsFile, $stackPtr, $character, $isCode) || $fix;
             }
         }
@@ -189,13 +216,20 @@ class DisallowInvisibleCharactersSniff implements Sniff
             return;
         }
 
-        $rewritten = StringLiteralHelper::rewriteLiteral(
+        // The first reading finds the kind of part each character is in. The second leaves the joiners as they are.
+        $fixCode = fn(string $text, int $column): string => $this->fixCode($text, $column, self::tabWidth($phpcsFile));
+        $column = $phpcsFile->getTokens()[$start]['column'];
+        $kinds = StringLiteralHelper::rewriteLiteral(
             $code,
             StringLiteralHelper::findInvisible(...),
-            fn(string $text, int $column): string => $this->fixCode($text, $column, self::tabWidth($phpcsFile)),
-            $phpcsFile->getTokens()[$start]['column'],
-        );
-        $kinds = $rewritten[1] ?? [];
+            $fixCode,
+            $column,
+        )[1] ?? [];
+        $rewritten = StringLiteralHelper::rewriteLiteral($code, self::findDisallowed(...), $fixCode, $column);
+        if ($rewritten !== null && self::endsHeredocEarly($rewritten[0])) {
+            $rewritten = null;
+        }
+
         $fix = false;
         foreach ($found as [$ptr, $offset, $character]) {
             $kind = $kinds[$offset] ?? null;
@@ -203,13 +237,48 @@ class DisallowInvisibleCharactersSniff implements Sniff
                 continue;
             }
 
-            $canFix = $kind === StringLiteralHelper::VALUE || $kind === StringLiteralHelper::CODE;
+            if ($kind !== StringLiteralHelper::NAME && preg_match(self::JOINER_PATTERN, $character) === 1) {
+                continue;
+            }
+
+            $canFix
+                = $rewritten !== null && ($kind === StringLiteralHelper::VALUE || $kind === StringLiteralHelper::CODE);
             $fix = self::report($phpcsFile, $ptr, $character, $canFix) || $fix;
         }
 
         if ($fix && $rewritten !== null) {
             FixerHelper::replaceRange($phpcsFile, $start, $end, $rewritten[0]);
         }
+    }
+
+    /**
+     * Find the invisible characters in text, other than a joiner or a tag character.
+     *
+     * @param string $text The text.
+     * @return array<int, string> Each character, by its byte offset.
+     */
+    private static function findDisallowed(string $text): array
+    {
+        return array_filter(
+            StringLiteralHelper::findInvisible($text),
+            static fn(string $character): bool => preg_match(self::JOINER_PATTERN, $character) !== 1,
+        );
+    }
+
+    /**
+     * Check whether a rewritten heredoc has its marker on its own at the start of a line of its text, which ends it
+     * there. An invisible character after the marker, such as a no-break space, makes it a longer name.
+     *
+     * @param string $code The literal's code.
+     * @return bool True if it has.
+     */
+    private static function endsHeredocEarly(string $code): bool
+    {
+        if (preg_match('/^[bB]?<<<[ \t]*["\']?(\w+)/', $code, $match) !== 1) {
+            return false;
+        }
+
+        return preg_match_all("/^[ \t]*{$match[1]}(?![\\w\\x80-\\xFF])/m", $code) > 1;
     }
 
     /**
@@ -252,7 +321,7 @@ class DisallowInvisibleCharactersSniff implements Sniff
             $replacement = $char;
             if ($char === "\t" && !$this->allowTabs) {
                 $replacement = str_repeat(' ', $tabWidth - (($column - 1) % $tabWidth));
-            } elseif ($char !== "\t" && StringLiteralHelper::findInvisible($char) !== []) {
+            } elseif ($char !== "\t" && self::findDisallowed($char) !== []) {
                 $replacement = preg_match('/\p{Cf}/u', $char) === 1 ? '' : ' ';
             }
 

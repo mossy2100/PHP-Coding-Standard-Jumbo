@@ -19,7 +19,8 @@ class DisallowInvisibleCharactersUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(string $testFile = ''): array
     {
-        // With allowTabs, only the tabs in a string's value, not in a heredoc's indent.
+        // With allowTabs, only the tabs in a string's value, not in a heredoc's indent or
+        // markup.
         if ($testFile === 'DisallowInvisibleCharactersUnitTest.2.inc') {
             return [6 => 1, 10 => 1];
         }
@@ -27,6 +28,11 @@ class DisallowInvisibleCharactersUnitTest extends AbstractSniffTestCase
         // A carriage return, which Jumbo.Files.LineEndings checks.
         if ($testFile === 'DisallowInvisibleCharactersUnitTest.3.inc') {
             return [];
+        }
+
+        // Names, a shell command, and a heredoc's marker, then a joiner in a name, and a no-break space beside one.
+        if ($testFile === 'DisallowInvisibleCharactersUnitTest.4.inc') {
+            return [4 => 1, 5 => 1, 6 => 1, 7 => 1, 11 => 1, 23 => 1, 24 => 1, 25 => 1];
         }
 
         // Strings, code, comments, a nowdoc, a heredoc, a name and inline HTML: one character each. Then strings that

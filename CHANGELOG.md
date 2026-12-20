@@ -1339,6 +1339,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.PHP.DisallowInvisibleCharacters`** allows a zero-width joiner or non-joiner, or a tag character, in a
+  comment, a string, and markup, as emoji, flags, and some languages need them. It reads a named argument, a label, and
+  a shell command in backticks too. With `allowTabs`, a tab in markup is allowed. It no longer fixes a character
+  straight after a heredoc's marker at the start of a line, as the fix ended the heredoc there.
 - **`Jumbo.Formatting.DisallowMultipleStatements`** keeps a comment between two statements on the first one's line, and
   leaves `;;` to `SlevomatCodingStandard.PHP.UselessSemicolon`.
 - **`Jumbo.Operators.IncrementStyle`** doesn't fix `$n -= 1` for a parameter that's null by default, a variable that

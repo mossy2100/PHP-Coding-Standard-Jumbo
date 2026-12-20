@@ -943,8 +943,10 @@ never a space, so it's reported anywhere, which covers the tab indent PER rules 
 By Unicode category, it reports:
 
 - **Control characters** (`Cc`) but a line feed and a carriage return: a tab, form feed, NUL, and the rest.
-- **Format characters** (`Cf`): a zero-width space, joiner, or non-joiner, a soft hyphen, a byte order mark inside the
-  file, and the bidirectional controls.
+- **Format characters** (`Cf`): a zero-width space, a soft hyphen, a byte order mark inside the file, and the
+  bidirectional controls. A joiner, a non-joiner, or a tag character (U+E0020 to U+E007F) is only reported in a name.
+  Many emoji and flags need them, and words in languages such as Persian and Hindi, so they're allowed in a comment, a
+  string, and markup.
 - **Separators** (`Zs`, `Zl`, `Zp`) but a space: a no-break, thin, or em space, and the line and paragraph separators.
 
 A byte order mark at the very start of the file is left to
@@ -959,10 +961,12 @@ A byte order mark at the very start of the file is left to
 - **Code or a comment:** a space, or nothing for a character with no width. A tab becomes spaces to the next tab stop,
   so the code keeps its layout. A string has code too: a heredoc's or nowdoc's indent, which PHP strips from each line of its value, and the whitespace in an
   interpolated expression, as in `"{$a[ 0]}"`.
-- **A name or inline HTML:** reported only, as a fix would change the name, or the output. That includes a name in a
+- **A name, inline HTML, or a shell command in backticks:** reported only, as a fix would change the name, or the output. That includes a name in a
   string, as PHP reads a character such as a no-break space straight after `"$name` as part of the name.
 - **A string with interpolation inside an interpolated expression,** as in `"{$a["$b"]}"`: reported only, as the
   string can't be read.
+- **Straight after a heredoc's marker, at the start of a line of its text:** reported only, as an escape there would
+  leave the marker to end the heredoc.
 
 [`Jumbo.Files.LineEndings`](Files.md#jumbofileslineendings) escapes a carriage return in a string's value the same way.
 
@@ -985,9 +989,9 @@ $label = "Total: {$total}";
 
 **Settings:**
 
-| Property    | Default | Description                                                                     |
-| ----------- | ------- | ------------------------------------------------------------------------------- |
-| `allowTabs` | `false` | Allow a tab outside a string's value, to indent with tabs. One in a value isn't |
+| Property    | Default | Description                                                                              |
+| ----------- | ------- | ---------------------------------------------------------------------------------------- |
+| `allowTabs` | `false` | Allow a tab outside a string's value, markup included. One in a value is still reported. |
 
 > [!WARNING]
 > `allowTabs` also turns off the PER check of a tab indent (2.4), as no other sniff in Jumbo reports one.

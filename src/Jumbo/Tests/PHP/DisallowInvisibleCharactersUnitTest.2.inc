@@ -10,4 +10,10 @@ $b = "tab	here";
 			second
 		TXT;
 
+?>
+<ul>
+	<li><?= $a ?></li>
+</ul>
+<?php
+
 // phpcs:set Jumbo.PHP.DisallowInvisibleCharacters allowTabs false
