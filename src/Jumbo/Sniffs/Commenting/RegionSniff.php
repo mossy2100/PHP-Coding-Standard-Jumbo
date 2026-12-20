@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Commenting;
 
+use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -276,8 +277,8 @@ class RegionSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         for ($i = $position - 1; $i >= 0; $i--) {
-            $closer = $tokens[$i]['bracket_closer'] ?? $tokens[$i]['parenthesis_closer'] ?? null;
-            if (is_int($closer) && $closer !== $i) {
+            $closer = TokenHelper::findCloser($tokens[$i]);
+            if ($closer !== null && $closer !== $i) {
                 if ($closer > $position) {
                     return $i;
                 }
@@ -285,10 +286,7 @@ class RegionSniff implements Sniff
                 continue;
             }
 
-            $opener = $tokens[$i]['bracket_opener'] ?? $tokens[$i]['parenthesis_opener'] ?? null;
-            if (is_int($opener) && $opener < $i) {
-                $i = $opener;
-            }
+            $i = TokenHelper::findOpener($tokens[$i]) ?? $i;
         }
 
         return null;

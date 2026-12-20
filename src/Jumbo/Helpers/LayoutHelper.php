@@ -192,9 +192,7 @@ class LayoutHelper
             $afterComma = $tokens[$i]['code'] === T_COMMA;
             if (!$afterComma) {
                 // Skip what's nested, such as a closure's parameters and body, or an array.
-                $nestedCloser = $tokens[$i]['parenthesis_closer'] ?? $tokens[$i]['bracket_closer']
-                    ?? $tokens[$i]['attribute_closer'] ?? $i;
-                $i = max($i, $nestedCloser);
+                $i = TokenHelper::findCloser($tokens[$i]) ?? $i;
                 $previous = $i;
             }
         }

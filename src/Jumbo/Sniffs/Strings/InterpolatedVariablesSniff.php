@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\Strings;
 
 use Jumbo\Helpers\FixerHelper;
+use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -346,13 +347,13 @@ class InterpolatedVariablesSniff implements Sniff
             }
 
             // Brackets before it are skipped. Brackets around it mean it's not one of the values.
-            $opener = $tokens[$i]['parenthesis_opener'] ?? $tokens[$i]['bracket_opener'] ?? null;
-            if ($opener !== null && $opener < $i) {
+            $opener = TokenHelper::findOpener($tokens[$i]);
+            if ($opener !== null) {
                 $i = $opener;
                 continue;
             }
 
-            $closer = $tokens[$i]['parenthesis_closer'] ?? $tokens[$i]['bracket_closer'] ?? null;
+            $closer = TokenHelper::findCloser($tokens[$i]);
             if ($closer !== null && $closer > $stackPtr) {
                 return false;
             }

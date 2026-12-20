@@ -6,6 +6,7 @@ namespace Jumbo\Sniffs\Functions;
 
 use Jumbo\Helpers\AttributeHelper;
 use Jumbo\Helpers\EmptyBodyHelper;
+use Jumbo\Helpers\TokenHelper;
 use Jumbo\Helpers\VariableScopeHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
@@ -454,7 +455,7 @@ class RequireArrowFunctionSniff extends SlevomatSniff
 
             // Skip a whole group before the closure in the same expression, such as an earlier argument or element.
             if (in_array($code, [T_CLOSE_PARENTHESIS, T_CLOSE_SQUARE_BRACKET, T_CLOSE_SHORT_ARRAY], true)) {
-                $i = (int) ($tokens[$i]['parenthesis_opener'] ?? $tokens[$i]['bracket_opener'] ?? $i);
+                $i = TokenHelper::findOpener($tokens[$i]) ?? $i;
                 continue;
             }
 

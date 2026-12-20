@@ -447,8 +447,8 @@ class AssignmentPlacementSniff implements Sniff
                 return null;
             }
 
-            $closer = $tokens[$i]['parenthesis_closer'] ?? $tokens[$i]['bracket_closer'] ?? $tokens[$i]['scope_closer']
-                ?? null;
+            // A heredoc and an arrow function's `=>` aren't brackets, so they only have a scope's end.
+            $closer = TokenHelper::findCloser($tokens[$i]) ?? $tokens[$i]['scope_closer'] ?? null;
             if (is_int($closer) && $closer > $i) {
                 $i = $closer;
             }
@@ -711,14 +711,9 @@ class AssignmentPlacementSniff implements Sniff
                 return null;
             }
 
-            $opener = $tokens[$i]['parenthesis_opener'] ?? null;
-            if (is_int($opener) && $opener < $i) {
+            $opener = TokenHelper::findOpener($tokens[$i]);
+            if ($opener !== null) {
                 $i = $opener;
-                continue;
-            }
-
-            if (isset($tokens[$i]['bracket_opener']) && is_int($tokens[$i]['bracket_opener'])) {
-                $i = $tokens[$i]['bracket_opener'];
                 continue;
             }
 

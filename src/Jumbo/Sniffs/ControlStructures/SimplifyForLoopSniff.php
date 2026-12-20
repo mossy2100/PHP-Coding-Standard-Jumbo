@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\ControlStructures;
 
+use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -67,8 +68,7 @@ class SimplifyForLoopSniff implements Sniff
             } else {
                 $hasCode[$part] = true;
                 $hasComma = $hasComma || $code === T_COMMA;
-                $nestedCloser = $tokens[$i]['parenthesis_closer'] ?? $tokens[$i]['bracket_closer'] ?? null;
-                $i = is_int($nestedCloser) && $nestedCloser > $i ? $nestedCloser : $i;
+                $i = TokenHelper::findCloser($tokens[$i]) ?? $i;
             }
         }
 

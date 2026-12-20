@@ -419,7 +419,7 @@ class RemoveUnnecessaryCodeSniff implements Sniff
                 return;
             }
 
-            $i = max($i, $tokens[$i]['parenthesis_closer'] ?? 0, $tokens[$i]['bracket_closer'] ?? 0);
+            $i = TokenHelper::findCloser($tokens[$i]) ?? $i;
         }
 
         $error = 'These parentheses are unnecessary, as they hold a whole value';

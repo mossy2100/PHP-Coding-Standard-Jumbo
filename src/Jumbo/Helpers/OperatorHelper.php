@@ -270,10 +270,7 @@ class OperatorHelper
                 return false;
             }
 
-            $closer = $tokens[$i]['parenthesis_closer'] ?? $tokens[$i]['bracket_closer'] ?? null;
-            if (is_int($closer) && $closer > $i) {
-                $i = $closer;
-            }
+            $i = TokenHelper::findCloser($tokens[$i]) ?? $i;
         }
 
         return true;

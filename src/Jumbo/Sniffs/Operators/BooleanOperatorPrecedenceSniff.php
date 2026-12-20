@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Operators;
 
+use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -213,7 +214,7 @@ class BooleanOperatorPrecedenceSniff implements Sniff
                 $hasAnd = true;
             }
 
-            $i = self::skipBrackets($tokens, $i);
+            $i = self::findPartner($tokens[$i], $i, 1) ?? $i;
         }
 
         $operands[] = [$operandStart, $end, $hasAnd];
@@ -249,7 +250,7 @@ class BooleanOperatorPrecedenceSniff implements Sniff
 
             // A bracket that opens before the operator when walking back, or closes after it when walking on, is
             // around the expression. One that opens after it, or closes before it, is skipped whole.
-            $match = ($step === 1) ? self::findCloser($tokens, $i) : self::findOpener($tokens, $i);
+            $match = self::findPartner($tokens[$i], $i, $step);
             if ($match !== null) {
                 $i = $match;
                 continue;
@@ -271,52 +272,20 @@ class BooleanOperatorPrecedenceSniff implements Sniff
     }
 
     /**
-     * Get the closing bracket of an opening bracket.
+     * Find the other end of a bracketed part of the expression, such as a call's arguments. A heredoc and an arrow
+     * function's `=>` aren't brackets, so they only have a scope's ends.
      *
-     * @param array<int, array<string, mixed>> $tokens The token stack.
-     * @param int $pointer The position of the token.
-     * @return ?int The position of its closing bracket, or null if it isn't an opening bracket.
+     * @param array<string, mixed> $token The token.
+     * @param int $ptr The position of the token.
+     * @param int $step 1 to find the end of what the token opens, -1 to find the start of what it closes.
+     * @return ?int The position, or null if the token doesn't open anything, or close anything.
      */
-    private static function findCloser(array $tokens, int $pointer): ?int
+    private static function findPartner(array $token, int $ptr, int $step): ?int
     {
-        foreach (['parenthesis_closer', 'bracket_closer', 'scope_closer'] as $key) {
-            $closer = $tokens[$pointer][$key] ?? null;
-            if (is_int($closer) && $closer > $pointer) {
-                return $closer;
-            }
-        }
+        $partner = $step === 1
+            ? TokenHelper::findCloser($token) ?? $token['scope_closer'] ?? null
+            : TokenHelper::findOpener($token) ?? $token['scope_opener'] ?? null;
 
-        return null;
-    }
-
-    /**
-     * Get the opening bracket of a closing bracket.
-     *
-     * @param array<int, array<string, mixed>> $tokens The token stack.
-     * @param int $pointer The position of the token.
-     * @return ?int The position of its opening bracket, or null if it isn't a closing bracket.
-     */
-    private static function findOpener(array $tokens, int $pointer): ?int
-    {
-        foreach (['parenthesis_opener', 'bracket_opener', 'scope_opener'] as $key) {
-            $opener = $tokens[$pointer][$key] ?? null;
-            if (is_int($opener) && $opener < $pointer) {
-                return $opener;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Skip past a bracketed part of the expression.
-     *
-     * @param array<int, array<string, mixed>> $tokens The token stack.
-     * @param int $pointer The position of the token.
-     * @return int The position of its closing bracket, or the token's own position if it isn't an opening bracket.
-     */
-    private static function skipBrackets(array $tokens, int $pointer): int
-    {
-        return self::findCloser($tokens, $pointer) ?? $pointer;
+        return is_int($partner) && ($partner <=> $ptr) === $step ? $partner : null;
     }
 }

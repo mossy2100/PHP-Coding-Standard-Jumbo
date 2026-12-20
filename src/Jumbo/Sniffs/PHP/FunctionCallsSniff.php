@@ -884,7 +884,7 @@ class FunctionCallsSniff implements Sniff
             }
 
             if (!isset(Tokens::EMPTY_TOKENS[$code])) {
-                $end = $tokens[$i]['parenthesis_closer'] ?? $tokens[$i]['bracket_closer'] ?? $i;
+                $end = TokenHelper::findCloser($tokens[$i]) ?? $i;
                 $i = $end;
             }
         }
@@ -984,8 +984,7 @@ class FunctionCallsSniff implements Sniff
                 continue;
             }
 
-            $opener = $tokens[$i]['bracket_opener'] ?? $tokens[$i]['parenthesis_opener'] ?? null;
-            $from = is_int($opener) && $opener < $i ? $opener : $i;
+            $from = TokenHelper::findOpener($tokens[$i]) ?? $i;
             $text = "{$this->normalize($phpcsFile->getTokensAsString($from, ($i - $from + 1)))}{$text}";
             $i = $from;
             if ($text === $array) {
