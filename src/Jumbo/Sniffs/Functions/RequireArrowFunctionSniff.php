@@ -116,6 +116,12 @@ class RequireArrowFunctionSniff extends SlevomatSniff
     ];
 
     /**
+     * The message for a closure that only returns, which Jumbo's ruleset gives the parent's own report too.
+     */
+    private const string ONLY_RETURNS_MESSAGE
+        = 'A closure that only returns should be an arrow function, as in fn($x) => $x * 2';
+
+    /**
      * Whether only an empty closure is checked, as PER Coding Style 3.1 says nothing about a closure that only returns.
      *
      * Turn it off to require an arrow function for that one too, an extra rule.
@@ -175,7 +181,7 @@ class RequireArrowFunctionSniff extends SlevomatSniff
         $hasComment = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $parametersCloser + 1, $first) !== false
             || $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $semicolon + 1, $closer) !== false;
         if ($hasComment) {
-            $phpcsFile->addError('Use arrow function.', $closurePointer, self::CODE_REQUIRED_ARROW_FUNCTION);
+            $phpcsFile->addError(self::ONLY_RETURNS_MESSAGE, $closurePointer, self::CODE_REQUIRED_ARROW_FUNCTION);
 
             return;
         }
@@ -187,7 +193,9 @@ class RequireArrowFunctionSniff extends SlevomatSniff
         }
 
         // Once it's in parentheses, the parent converts it on the fixer's next pass.
-        if ($phpcsFile->addFixableError('Use arrow function.', $closurePointer, self::CODE_REQUIRED_ARROW_FUNCTION)) {
+        if (
+            $phpcsFile->addFixableError(self::ONLY_RETURNS_MESSAGE, $closurePointer, self::CODE_REQUIRED_ARROW_FUNCTION)
+        ) {
             self::addParentheses($phpcsFile, $closurePointer);
         }
     }
@@ -402,7 +410,10 @@ class RequireArrowFunctionSniff extends SlevomatSniff
                 continue;
             }
 
-            if ($code === T_VARIABLE && !in_array($tokens[$i]['content'], $own, true)) {
+            if (
+                $code === T_VARIABLE && !in_array($tokens[$i]['content'], $own, true)
+                && !self::isStaticProperty($phpcsFile, $i)
+            ) {
                 return false;
             }
 
@@ -413,6 +424,24 @@ class RequireArrowFunctionSniff extends SlevomatSniff
         }
 
         return true;
+    }
+
+    /**
+     * Check whether a variable is the name of a static property, as in `self::$items`, not a variable of that name, as
+     * in `self::$method()`, which calls the method it names.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the variable.
+     * @return bool True if it is.
+     */
+    private static function isStaticProperty(File $phpcsFile, int $stackPtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
+
+        return $previous !== false && $tokens[$previous]['code'] === T_DOUBLE_COLON
+            && ($next === false || $tokens[$next]['code'] !== T_OPEN_PARENTHESIS);
     }
 
     /**

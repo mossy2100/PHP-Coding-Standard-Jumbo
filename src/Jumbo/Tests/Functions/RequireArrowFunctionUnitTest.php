@@ -59,6 +59,9 @@ class RequireArrowFunctionUnitTest extends AbstractSniffTestCase
             174 => 1,
             // Only its own variables in a string.
             269 => 1,
+            // A static property.
+            274 => 1,
+            277 => 1,
         ];
     }
 

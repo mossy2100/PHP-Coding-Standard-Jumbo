@@ -666,7 +666,10 @@ class RulesetPropertiesUnitTest extends TestCase
             unlink($file);
         }
 
-        $this->assertStringContainsString(':7:18: error - Use arrow function.', $result);
+        $this->assertStringContainsString(
+            ':7:18: error - A closure that only returns should be an arrow function',
+            $result,
+        );
         $this->assertStringContainsString(
             'warning - An empty closure should be replaced with an arrow function',
             $result,

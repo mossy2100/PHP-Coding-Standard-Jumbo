@@ -213,3 +213,20 @@ $am = static function (int $x): int {
 
 // Invalid: only its own variables in a string.
 $an = static fn (string $greeting): string => "{$greeting}, $name \$other";
+
+// Invalid: a static property isn't a variable from outside.
+$ao = static fn (): array => self::$items;
+$ap = static fn (string $class): array => $class::$items + Foo::$items;
+
+// Valid: the class of a static property, and a variable static property, are.
+$aq = static function (): array {
+    return $class::$items;
+};
+$ar = static function (): array {
+    return Foo::$$name;
+};
+
+// Valid: a method named by a variable.
+$as = static function (): array {
+    return Foo::$method();
+};

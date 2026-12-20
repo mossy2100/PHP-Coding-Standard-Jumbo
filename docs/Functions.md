@@ -955,10 +955,10 @@ That's an error. The Slevomat sniff converts any such closure, which can change 
 - A bare `return;` becomes `fn() =>`, which PHP rejects.
 
 So the subclass only converts one whose `return` has an expression and nothing after it, where every variable in the
-expression, strings included, is a parameter, a `use` variable, `$this`, or a superglobal. A closure nested in the
-expression counts only its `use` list. An expression that can reach a variable by its name, with `compact()`,
-`extract()`, `get_defined_vars()`, `eval()`, `include`, `require`, or a variable variable, or with a nested arrow
-function, is never treated as safe.
+expression, strings included, is a parameter, a `use` variable, `$this`, a superglobal, or a static property's name, as
+in `self::$items`. A closure nested in the expression counts only its `use` list. An expression that can reach a
+variable by its name, with `compact()`, `extract()`, `get_defined_vars()`, `eval()`, `include`, `require`, or a variable
+variable, or with a nested arrow function, is never treated as safe.
 
 **Good:**
 

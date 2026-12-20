@@ -1367,6 +1367,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- `Jumbo.Functions.RequireArrowFunction` no longer takes a static property, as in `self::$items`, for an outer variable,
+  and its message for a closure that only returns gives an example.
 - The new `Jumbo.Functions.StrictCall` replaces `SlevomatCodingStandard.Functions.StrictCall`, and reports `strict:
   false`, and a call with a `match` in an argument.
 - `Jumbo.Formatting.AfterClosingBrace` reports a statement after the `}` of a block on its own, in a `case` or anywhere

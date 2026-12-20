@@ -1058,6 +1058,9 @@
             <property name="checkEmptyOnly" value="false"/>
         </properties>
     </rule>
+    <rule ref="Jumbo.Functions.RequireArrowFunction.RequiredArrowFunction">
+        <message>A closure that only returns should be an arrow function, as in fn($x) => $x * 2</message>
+    </rule>
 
     <!-- No line break after fn, no blank line before a wrapped =>, and one space before any other (7.1) -->
     <rule ref="Jumbo.Functions.ArrowFunctionSpacing"/>
