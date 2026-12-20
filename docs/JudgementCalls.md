@@ -1,7 +1,8 @@
 # PER-CS 3.1 Judgement Calls
 
 [PER Coding Style 3.1](https://www.php-fig.org/per/coding-style/) and [PSR-1](https://www.php-fig.org/psr/psr-1/) leave some points unclear, contradict themselves in places, and say nothing about others.
-A coding standard still has to do something in each case. This page lists the calls the [Jumbo](Index.md) standard makes for the PER rules, and why.
+A coding standard still has to do something in each case. This page lists the calls the [Jumbo](Index.md) standard makes for the PER
+rules, and why.
 
 Each item has three parts:
 
@@ -279,8 +280,8 @@ between a keyword and the name after it, or after a language construct such as `
 no line break. This is different from a blank line, which is allowed wherever the text doesn't explicitly forbid one
 (see [Blank Lines](#blank-lines)). So Jumbo infers a spacing rule from the examples, but never a ban on a blank line.
 
-**Why:** Nothing in the spec permits irregular spacing, as it permits blank lines, and nobody means to write
-`case Hearts`. These patterns are obvious, and a standard that left them unchecked would miss plain slips.
+**Why:** Nothing in the spec permits irregular spacing, as it permits blank lines, and nobody means to write two spaces
+after `case`. These patterns are obvious, and a standard that left them unchecked would miss plain slips.
 
 ---
 
@@ -311,10 +312,9 @@ It's unclear whether the same goes for other lists and parentheses, such as a pa
 structure's condition or an array's one value.
 
 **Decision:** The exemption covers argument lists: a call's, an attribute's, an anonymous class's, and those of
-`clone()`, `exit()`, and `die()`. It also covers a `match` arm with one condition (see [`match`
-Conditions](#match-conditions)). Anywhere else, a list or condition that spans lines is split, wherever the line breaks
-fall. PER allows any one argument to span lines this way, though its fix for a call over the line length hugs only some
-(see [A Call Over the Line Length](#a-call-over-the-line-length)).
+`clone()`, `exit()`, and `die()`. It also covers a `match` arm with one condition (see [`match` Conditions](#match-conditions)). Anywhere
+else, a list or condition that spans lines is split, wherever the line breaks fall. PER allows any one argument to span
+lines this way, though its fix for a call over the line length hugs only some (see [A Call Over the Line Length](#a-call-over-the-line-length)).
 
 ```php
 // An argument list: not split, so the closure may start on the call's line.
@@ -429,16 +429,15 @@ one also covers [Section 4.3](https://www.php-fig.org/per/coding-style/#43-prope
 **Issue:** PSR-1 says "Class constants MUST be declared in all upper case with underscore separators". It says nothing
 about global constants.
 
-**Decision:** Only class constants are checked for upper case, and for their underscores. A global constant, from
-`const` or `define()`, is only checked by `Jumbo.NamingConventions.AcronymCasing`, and only if it has a lower-case
-letter.
+**Decision:** PER has no rule for a global constant's name. Jumbo checks one, from `const` or `define()`, as an extra
+rule: it must be in UPPER_CASE, with no stray underscores, as a class constant must.
 
 ```php
-const maxSize = 10; // Passes.
+const maxSize = 10; // PER allows it. Reported, as an extra rule.
 
 class Limits
 {
-    public const maxSize = 10; // Reported.
+    public const maxSize = 10; // Reported, as PSR-1 forbids it.
 }
 ```
 
@@ -521,16 +520,16 @@ echo $body;
 
 **Why:** The rule omits the tag from the file, with no mention of the file's end, so it covers every closing tag. PHP
 reads `?>` as a `;`, and takes the line break after it as part of the tag, so nothing is output between two such blocks,
-and joining them changes nothing the file does. [Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements)'s first-line form,
-`<?php declare(strict_types=1) ?>`, is only for "a file containing markup", so this file can't use it either.
+and joining them changes nothing the file does. [Section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements)'s first-line form, `<?php declare(strict_types=1) ?>`, is only
+for "a file containing markup", so this file can't use it either.
 
 ---
 
 ### White Space Outside the PHP Tags
 
-**Issue:** [Section 2.2](https://www.php-fig.org/per/coding-style/#22-files) omits the closing tag from "files containing only PHP", and [section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements)
-gives a different header to "a file containing markup outside of PHP opening and closing tags". Neither says whether
-white space outside the tags is markup.
+**Issue:** [Section 2.2](https://www.php-fig.org/per/coding-style/#22-files) omits the closing tag from "files containing only PHP", and [section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements) gives a different header to
+"a file containing markup outside of PHP opening and closing tags". Neither says whether white space outside the tags is
+markup.
 
 **Decision:** It is, wherever it comes. The line break straight after a `?>` isn't, as PHP takes it as part of the tag.
 
@@ -578,12 +577,12 @@ The 120-character rule is a MUST that only requires a soft limit. The 80-charact
 
 - A line over 120 characters is a severity 5 warning. There's no hard limit.
 - A line over 80 characters is a severity 4 warning, hidden by default.
-- A comment counts as code, even one whose last word, such as a URL, can't be broken. A `phpcs:` annotation on a line
-  of its own doesn't count.
+- A comment counts as code, even one whose last word, such as a URL, can't be broken. A `phpcs:` annotation on a line of
+  its own doesn't count.
 
 **Why:** A soft limit is a warning by definition. The 80-character SHOULD is kept, but out of sight unless asked for.
-Section 2.3 makes no exception for comments; a line that can't be shortened can take a `phpcs:ignore`.
-See [Changing the Line Length](../README.md#changing-the-line-length) to change the limit.
+Section 2.3 makes no exception for comments; a line that can't be shortened can take a `phpcs:ignore`. See
+[Changing the Line Length](../README.md#changing-the-line-length) to change the limit.
 
 ---
 
@@ -612,7 +611,9 @@ PHP_CodeSniffer reads the same PSR-12 wording this way.
 
 **Issue:** The indent rule is written for code, and doesn't say how a PHP block inside HTML or other markup is indented.
 
-**Decision:** Code in a PHP block may be level with its tags, or one level past them. The indent of `?>` isn't checked.
+**Decision:** Code in a PHP block may be level with its tags, or one level past them, and PER has no rule for the indent
+of `?>`. Jumbo requires one layout, as an extra rule: the code level with a tag on a line of its own, and `?>` level
+with the line `<?php` is on.
 
 **Why:** Both styles are common, and the spec shows both:
 
@@ -665,9 +666,8 @@ or with markup before the tag on its line, the next whole level past that line's
 
 **Why:** PER has no rule for a comment's indent, or for its layout.
 
-Jumbo checks both, as extra rules: [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) and
-[`Jumbo.WhiteSpace.ConsistentIndent`](WhiteSpace.md#jumbowhitespaceconsistentindent) the indent, and the
-[Commenting](Commenting.md) sniffs the layout.
+Jumbo checks both, as extra rules: [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) and [`Jumbo.WhiteSpace.ConsistentIndent`](WhiteSpace.md#jumbowhitespaceconsistentindent) the indent,
+and the [Commenting](Commenting.md) sniffs the layout.
 
 ---
 
@@ -818,8 +818,8 @@ includes `__halt_compiler()`, which is often written `__HALT_COMPILER();`, as in
 
 **Decision:** It's a keyword like any other, so `__HALT_COMPILER();` is reported, and fixed to `__halt_compiler();`.
 
-**Why:** The PHP manual documents it in lower case, as it does every built-in function. The magic constants, which are on
-the same list, are documented in upper case. See [Magic Constants](#magic-constants).
+**Why:** The PHP manual documents it in lower case, as it does every built-in function. The magic constants, which are
+on the same list, are documented in upper case. See [Magic Constants](#magic-constants).
 
 ---
 
@@ -1024,8 +1024,8 @@ $label = match (true) {
 };
 ```
 
-A line break before the `=>` isn't in the list, so it doesn't split it. After split conditions, the
-`=>` starts the next line, which `Jumbo.Formatting.ExpressionFormat` requires, as an extra rule.
+A line break before the `=>` isn't in the list, so it doesn't split it. After split conditions, the `=>` starts the next
+line, which `Jumbo.Formatting.ExpressionFormat` requires, as an extra rule.
 
 **Why:** The rule says "If the list is split across multiple lines, then the last item MUST have a trailing comma", and
 makes no exception for this list. One condition per line follows every other list the spec splits: arguments,
@@ -1159,7 +1159,7 @@ neither can be the file's. A docblock that does neither, in the header, can only
 **Issue:** The header has "One or more class-based `use` import statements", but the spec doesn't say whether one
 statement may import several names.
 
-**Decision:** `use A, B;` is allowed.
+**Decision:** PER allows `use A, B;`. Jumbo reports it, as an extra rule, and gives each import its own statement.
 
 **Why:** PSR-2 required one `use` keyword per declaration. PSR-12 dropped that rule when it added compound namespaces,
 and PER doesn't have it either.
@@ -1278,11 +1278,11 @@ an import after that block's header is reported, as is one after markup or a `<?
 ### The Header in a File With Markup
 
 **Issue:** The header's blocks "MUST be in the order listed", starting with the opening tag and the file docblock, then
-"One or more declare statements". But in a file with markup, the strict types declaration "MUST be on the first line
-of the file", in its own tags, before the file docblock. The spec doesn't say how the two fit together.
+"One or more declare statements". But in a file with markup, the strict types declaration "MUST be on the first line of
+the file", in its own tags, before the file docblock. The spec doesn't say how the two fit together.
 
-**Decision:** The first-line declaration isn't one of the header's blocks. The header follows it, in the next PHP
-block, in the usual order, with one blank line between its blocks:
+**Decision:** The first-line declaration isn't one of the header's blocks. The header follows it, in the next PHP block,
+in the usual order, with one blank line between its blocks:
 
 ```php
 <?php declare(strict_types=1) ?>
@@ -1302,17 +1302,16 @@ use Vendor\Package\Bar;
 <html>
 ```
 
-- The first line may be missing, or set `strict_types=0`, as PER doesn't require strict types. Then the header starts
-  at the first opening tag, as in a PHP file.
+- The first line may be missing, or set `strict_types=0`, as PER doesn't require strict types. Then the header starts at
+  the first opening tag, as in a PHP file.
 - The header's `declare` statements don't include `strict_types`, which is on the first line.
-- No markup comes between the first line and the header. PHP rejects a `namespace` after any markup, and an import
-  after markup is reported (see [Imports After Code](#imports-after-code)).
-- A next block with only code has no header, so nothing is checked. Nor are the blank lines after a tag that shares
-  its line, as in `<?php require 'header.php'; ?>`.
+- No markup comes between the first line and the header. PHP rejects a `namespace` after any markup, and an import after
+  markup is reported (see [Imports After Code](#imports-after-code)).
+- A next block with only code has no header, so nothing is checked. Nor are the blank lines after a tag that shares its
+  line, as in `<?php require 'header.php'; ?>`.
 - A block with only a comment isn't skipped. The header is in the block straight after the first line, so a comment
   before the header goes in that block.
-- A `declare(ticks=1);` may also go in the rest of the code (see
-  [A `declare` After the Header](#a-declare-after-the-header)).
+- A `declare(ticks=1);` may also go in the rest of the code (see [A `declare` After the Header](#a-declare-after-the-header)).
 
 **Why:** It's the only reading that meets both rules. The sections "MUST be present at the top of the file", and the
 block straight after the first line is as near the top as they can be.
@@ -1421,7 +1420,7 @@ say whether `declare(strict_types=0)`, which turns strict types off, counts.
 <html>
 ```
 
-`strict_types=0` is otherwise allowed, as PER doesn't require strict types.
+PER otherwise allows `strict_types=0`, as it doesn't require strict types. Jumbo reports it, as an extra rule.
 
 **Why:** The rule is about where the statement goes, and it's the same statement with either value.
 
@@ -1429,9 +1428,9 @@ say whether `declare(strict_types=0)`, which turns strict types off, counts.
 
 ### A Repeated `strict_types` Declaration
 
-**Issue:** PHP accepts more than one `strict_types` declaration in the `declare` statements that start a file, and
-turns strict types on if any of them sets 1. The spec speaks of "the declaration", and doesn't say whether a file may
-repeat it.
+**Issue:** PHP accepts more than one `strict_types` declaration in the `declare` statements that start a file, and turns
+strict types on if any of them sets 1. The spec speaks of "the declaration", and doesn't say whether a file may repeat
+it.
 
 **Decision:** A file has one `strict_types` declaration at most. Any after the first is reported, and removed:
 
@@ -1448,25 +1447,25 @@ declare(ticks=1);
 ```
 
 - One with the first's value is `DuplicateStrictTypes`.
-- One with a different value is `ConflictingStrictTypes`, whether it's `0` then `1`, or `1` then `0`. The fix also
-  sets the first to 1.
+- One with a different value is `ConflictingStrictTypes`, whether it's `0` then `1`, or `1` then `0`. The fix also sets
+  the first to 1.
 - Only the directive is removed from a statement with other directives.
 
-**Why:** A repeat does nothing, or says the opposite of what the file does. In a file with markup, "the declaration
-MUST be on the first line", and a second one can't be. With `0` and `1` in one file, strict types are on, so setting
-the one that's left to 1 keeps the file working as it did.
+**Why:** A repeat does nothing, or says the opposite of what the file does. In a file with markup, "the declaration MUST
+be on the first line", and a second one can't be. With `0` and `1` in one file, strict types are on, so setting the one
+that's left to 1 keeps the file working as it did.
 
 ---
 
 ### Moving `strict_types` to the First Line
 
-**Issue:** In a file with markup, the declaration "MUST be on the first line of the file and include an opening PHP
-tag, the strict types declaration and closing tag". The spec doesn't say what happens to the rest of a statement such
-as `declare(ticks=1,strict_types=1);`, or count a declaration in a later PHP block, which PHP accepts when the blocks
+**Issue:** In a file with markup, the declaration "MUST be on the first line of the file and include an opening PHP tag,
+the strict types declaration and closing tag". The spec doesn't say what happens to the rest of a statement such as
+`declare(ticks=1,strict_types=1);`, or count a declaration in a later PHP block, which PHP accepts when the blocks
 before it hold only comments.
 
-**Decision:** A declaration below the first line is reported wherever PHP accepts it, in the first PHP block or a
-later one. The fix moves the directive alone, and the rest of its statement stays where it is:
+**Decision:** A declaration below the first line is reported wherever PHP accepts it, in the first PHP block or a later
+one. The fix moves the directive alone, and the rest of its statement stays where it is:
 
 ```php
 <?php
@@ -1491,8 +1490,8 @@ declare(ticks=1);
 <html>
 ```
 
-**Why:** A `ticks` directive applies to the code after it, so moving the whole statement above `declare(ticks=5);`
-would change what the code does. `strict_types` applies to the whole file, wherever it's declared.
+**Why:** A `ticks` directive applies to the code after it, so moving the whole statement above `declare(ticks=5);` would
+change what the code does. `strict_types` applies to the whole file, wherever it's declared.
 
 ---
 
@@ -2156,9 +2155,21 @@ $this->em
 Foo::create()
     ->run();
 
-// Reported: the first method is on the first line.
+// Not PER: the first method is on the first line.
 $this->em->persist($user)
     ->flush();
+```
+
+Jumbo has one layout for a chain, as an extra rule. A chain that fits on one line is joined, as both of the "Right" ones
+are. One that doesn't is split before every `->`, a property access's included:
+
+```php
+$this
+    ->entityManager
+    ->persist($customerRegistration)
+    ->flushPendingChanges($unitOfWork)
+    ->clearIdentityMap($unitOfWork)
+    ->close();
 ```
 
 **Why:** The rule is about methods. A property access or a static call is the object the chain starts from.
@@ -2174,15 +2185,23 @@ chain starts on a continuation line, as a ternary's branch does, or an operand a
 
 ```php
 // Right.
-$user = $useCache
-    ? $cache
-        ->get($id)
+$report = $configuration->isEnabled('customer-reports')
+    ? $reportBuilder
+        ->create($configuration)
+        ->forRegion($customer->region)
+        ->withStatus(Status::Active)
+        ->between($startDate, $endDate)
+        ->run()
     : null;
 
-// Reported: `->get` is level with `? $cache`.
-$user = $useCache
-    ? $cache
-    ->get($id)
+// Reported: each `->` is level with `? $reportBuilder`.
+$report = $configuration->isEnabled('customer-reports')
+    ? $reportBuilder
+    ->create($configuration)
+    ->forRegion($customer->region)
+    ->withStatus(Status::Active)
+    ->between($startDate, $endDate)
+    ->run()
     : null;
 ```
 
@@ -2252,8 +2271,8 @@ $items->each(callback: (
 ```
 
 **Why:** [Section 12.2](https://www.php-fig.org/per/coding-style/#122-placement) says a function's attribute "MUST be placed on their own line, immediately prior to the structure
-being described", and a closure is a function (see [Closures and Arrow Functions](#closures-and-arrow-functions)). A positional closure's attribute
-can't start a line inside a list that isn't split. A named argument's parentheses give the attribute its line, and the
+being described", and a closure is a function (see [Closures and Arrow Functions](#closures-and-arrow-functions)). A positional closure's attribute can't
+start a line inside a list that isn't split. A named argument's parentheses give the attribute its line, and the
 exemption says a single argument split across lines "does not constitute splitting the argument list itself".
 
 ---
@@ -2280,17 +2299,20 @@ string's.
 
 ```php
 // One argument, too long for a line of its own: hugged.
-$customer = Customer::create([
-    'name' => 'Alice',
-    'nationality' => 'Spanish',
+$customer = createCustomer([
+    'name' => $request->customerName(),
+    'email' => $request->primaryEmailAddress(),
+    'phone' => $request->primaryPhoneNumber(),
 ]);
 
-$x = sqr($a + $b + $containerSize * $miscVariable * $monkeysPerRoom
-    - sqrt($buffaloAvgMass));
+$deviation = sqrt($averageElephantMass + $standardDeviation
+    + $containerSize * $miscellaneousVariable * $monkeysPerEnclosure - $averageBuffaloMass * $buffaloCount);
 
 // A closure, or an argument among others: chopped down.
 $names = $users->map(
-    function (User $user) {
+    static function (User $user) use ($logger): string {
+        $logger->info($user->name);
+
         return $user->name;
     },
 );
@@ -2661,7 +2683,8 @@ A subject that fits on one line goes on one, and an array too long for a line of
 `]) {`, as in a `foreach`.
 
 **Why:** Every split header then reads the same way. A `switch` puts a call on the line after `(`, as in
-[A Condition Split Only Inside a Call](#a-condition-split-only-inside-a-call), and a `match` with the same subject does too. Nothing in section 5.2 rules the layout out.
+[A Condition Split Only Inside a Call](#a-condition-split-only-inside-a-call), and a `match` with the same subject does too. Nothing in section 5.2 rules the
+layout out.
 
 ---
 
@@ -2686,9 +2709,9 @@ same PSR-12 rule this way.
 
 **Issue:** [Section 5.2](https://www.php-fig.org/per/coding-style/#52-switch-case-match) says:
 
-> If the case condition is sufficiently complex to warrant being multi-line, it MUST be wrapped in parentheses, MUST have
-> the opening parenthesis on the same line as the `case` keyword, and MUST end with a line containing only the closing
-> parenthesis and colon, with no space between them.
+> If the case condition is sufficiently complex to warrant being multi-line, it MUST be wrapped in parentheses, MUST
+> have the opening parenthesis on the same line as the `case` keyword, and MUST end with a line containing only the
+> closing parenthesis and colon, with no space between them.
 
 It doesn't say what "sufficiently complex" is. A condition on one line, with a line break after `case` or before the
 colon, isn't on the `case` line, and isn't multi-line either:
@@ -2702,9 +2725,9 @@ switch ($size) {
 }
 ```
 
-**Decision:** A condition on one line that fits on the `case` line isn't complex enough to be multi-line. The line
-break is reported, as not one space after `case`, or as white space before the colon, and the fix joins it, as
-`case 0:`. It isn't wrapped in parentheses. A condition too long for the `case` line, or one over several lines, is.
+**Decision:** A condition on one line that fits on the `case` line isn't complex enough to be multi-line. The line break
+is reported, as not one space after `case`, or as white space before the colon, and the fix joins it, as `case 0:`. It
+isn't wrapped in parentheses. A condition too long for the `case` line, or one over several lines, is.
 
 **Why:** The `case` line "MUST consist only of the `case` keyword, a single space, the case condition (an expression),
 and a colon", and this condition fits on it. Wrapping it in parentheses gives three lines where one does.
@@ -2831,7 +2854,8 @@ and `::`, though it's debatable whether those are operators at all: PHP's operat
     where only the line break and the indent come before it.
 - A reference `&` and a spread `...` have no white space after them, by the parameter rules. See
   [A Reference `&` Outside a Parameter List](#a-reference--outside-a-parameter-list) and [The Spread Operator Outside a Parameter List](#the-spread-operator-outside-a-parameter-list).
-- Unary `+`, `-`, `!`, `~`, and `@` aren't checked, as no section has a rule for them. Jumbo checks them.
+- Unary `+`, `-`, `!`, `~`, and `@` have no PER rule, as no section gives them one. Jumbo checks them, as an extra rule:
+  no white space after them.
 
 **Why:** "Left undefined" means section 6 has no rule for an operator, not that no other section may have one. The spec
 presents these examples as templates, which makes each one a rule (see [Rule Text and Examples](#rule-text-and-examples)):
@@ -2997,8 +3021,8 @@ A statement that no split brings within the limit is left as written, with only 
 `$a = '...';` with a string too long for any line isn't broken before the `=`.
 
 **Why:** Splitting before operators is the way the spec gives to bring a statement within the limit. Splitting before
-the loosest operators first keeps the parts that bind most tightly together on a line. A break that leaves the line
-too long changes the layout and gains nothing.
+the loosest operators first keeps the parts that bind most tightly together on a line. A break that leaves the line too
+long changes the layout and gains nothing.
 
 ---
 
@@ -3120,8 +3144,8 @@ $noOpFunction = fn() => null;
 
 It doesn't say when it's possible.
 
-**Decision:** It's possible unless the closure has a `void` or `never` return type, returns by reference, has a
-variable by reference in its `use` list, or is in a constant expression. So `function () {}` gets a warning, and
+**Decision:** It's possible unless the closure has a `void` or `never` return type, returns by reference, has a variable
+by reference in its `use` list, or is in a constant expression. So `function () {}` gets a warning, and
 `function (): void {}` passes.
 
 **Why:** An arrow function always returns a value, so `fn(): void => null` is a fatal error. `function () {}` and
@@ -3179,9 +3203,9 @@ work out the precedence. Listing what isn't an operator, not the operators, cove
 Its additions cover the space after `fn`, around `=>` and before the `;`, and a wrapped `=>` "on the second line". They
 don't cover a nested arrow function's wrapped `=>`.
 
-**Decision:** A split parameter list follows the closure rules. No space before the closing semicolon. A wrapped `=>` is indented
-once past the line its own `fn` starts on, so each nested arrow function's wrapped `=>` is indented once more than the one
-before it, as shown in [Operators in Grouping Parentheses](#operators-in-grouping-parentheses).
+**Decision:** A split parameter list follows the closure rules. No space before the closing semicolon. A wrapped `=>` is
+indented once past the line its own `fn` starts on, so each nested arrow function's wrapped `=>` is indented once more
+than the one before it, as shown in [Operators in Grouping Parentheses](#operators-in-grouping-parentheses).
 
 **Why:** An arrow function is a closure, so the closure rules fill the gaps. The wrapped `=>` "MUST be indented once",
 and for a nested one, the line it's indented from is its own `fn`'s.
@@ -3357,7 +3381,7 @@ warning. It's hidden because Jumbo prefers UPPER_CASE for every constant, and se
 **Issue:** [Section 9](https://www.php-fig.org/per/coding-style/#9-enumerations) doesn't say how many spaces go between an enum case's `case` keyword and its name. Its example
 writes `case Hearts = 'H';`.
 
-**Decision:** Exactly one, so `case Hearts` is reported. A line break counts as more than one space.
+**Decision:** Exactly one, so two spaces after `case` are reported. A line break counts as more than one space.
 
 **Why:** The example shows it, and it's the pattern for every keyword before a name, such as `const`, `function`, and
 `class`. See [Spacing Shown by Example](#spacing-shown-by-example).
