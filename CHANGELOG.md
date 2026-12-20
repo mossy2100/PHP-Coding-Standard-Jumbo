@@ -1339,6 +1339,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.PhpUnit.TestClass`** reports an annotation with a description without a fix, and keeps `@coversDefaultClass`
+  while a `@covers ::name` or `@uses ::name` still needs it. Its message for `@coversDefaultClass` says what to write
+  instead.
+- **`Jumbo.PhpUnit.RequireDedicatedAssertions`** doesn't fix `assertTrue(is_int /* Why. */ ($a))`, or an `assertSame()`
+  with a comment after its first comma.
 - **`Jumbo.NamingConventions.AcronymCasing`** doesn't check a global constant, or the alias of one, as
   `ValidConstantName` reports its case.
 - **`Jumbo.Functions.NamedArgumentSpacing`** is new, and replaces the Slevomat sniff. A comment before a named

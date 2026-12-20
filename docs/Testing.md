@@ -13,7 +13,7 @@ Back to [Jumbo](Index.md).
 - **From:** Jumbo, new, after `PhpCollective.Testing.AssertPrimitives`, from
   [PhpCollective](https://github.com/php-collective/code-sniffer), and PHP-CS-Fixer's `php_unit_dedicate_assert`
 - **Extra rule:** a dedicated assertion fails with a clearer message. PER Coding Style 3.1 doesn't cover tests.
-- **Fixable:** yes, apart from an `assertSame()` with a comment before its second argument
+- **Fixable:** yes, unless a comment is in the part the fix would remove
 
 Requires PHPUnit's dedicated assertions. A dedicated assertion fails with a clearer message: "Failed asserting that
 'abc' is of type int", not "Failed asserting that false is true". Both checks cover `$this->`, `self::`, and
@@ -76,7 +76,7 @@ final class CounterTest extends TestCase
 - **From:** Jumbo, new. The attribute fix is PHP-CS-Fixer's `php_unit_attributes`.
 - **Extra rule:** catches a likely bug, as PHPUnit 12 ignores annotations. Protected hooks are a personal preference,
   matching how PHPUnit's `TestCase` declares them. PER Coding Style 3.1 doesn't cover tests.
-- **Fixable:** mostly: all but an annotation with no attribute where it is, or whose value can't be read
+- **Fixable:** mostly: all but an annotation with no attribute where it is, or whose value can't be read, or with a description
 
 Checks a test class's declarations. An annotation PHPUnit ignores is a bug waiting to be found, and no inherited sniff
 checks for one.
@@ -94,8 +94,9 @@ PHPUnit 12 reads attributes only, so an annotation is silently ignored. A method
   `#[RequiresPhp('>= 8.4')]`, and so on. A class name in an annotation is fully qualified, with or without its leading
   `\`, so `@covers Vendor\Calculator` becomes `#[CoversClass(\Vendor\Calculator::class)]`.
 - **`@coversDefaultClass`** has no attribute, so it's removed, and a class-level `@covers ::method` names that class.
+  It's kept while a `@covers ::method` or `@uses ::method` that needs it isn't fixed, as on a method.
 - **One with no attribute where it is,** such as `@covers` on a method, or whose value can't be read, is reported but
-  not fixed.
+  not fixed. Nor is one with a description, which the attribute has no place for.
 - **`@author`,** which PHPUnit also reads as a group, is left alone, as it's a general doc tag.
 
 ### Protected Hooks

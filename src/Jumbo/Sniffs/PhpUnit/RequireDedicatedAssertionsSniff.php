@@ -152,7 +152,7 @@ class RequireDedicatedAssertionsSniff implements Sniff
         $opener = self::findOwnCallOpener($phpcsFile, $methodPtr);
         $value = $opener === null ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $opener + 1, null, true);
         $comma = $value === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $value + 1, null, true);
-        $second = $comma === false ? false : $phpcsFile->findNext(T_WHITESPACE, $comma + 1, null, true);
+        $second = $comma === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $comma + 1, null, true);
 
         // The value must be the whole first argument.
         if (
@@ -222,6 +222,14 @@ class RequireDedicatedAssertionsSniff implements Sniff
 
         $error = 'Use %s(), not %s(%s())';
         $data = [$assertion, $tokens[$methodPtr]['content'], $tokens[$check]['content']];
+
+        // The fix removes everything from the check's name to its opening parenthesis.
+        if ($phpcsFile->findNext(Tokens::COMMENT_TOKENS, $check + 1, $checkOpener) !== false) {
+            $phpcsFile->addError($error, $methodPtr, self::CODE_DEDICATED_ASSERTION, $data);
+
+            return;
+        }
+
         if (!$phpcsFile->addFixableError($error, $methodPtr, self::CODE_DEDICATED_ASSERTION, $data)) {
             return;
         }

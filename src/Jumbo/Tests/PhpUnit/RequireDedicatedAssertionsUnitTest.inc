@@ -39,6 +39,11 @@ class CalculatorTest extends TestCase
         );
         $this->assertSame(null /* nothing */, $a);
         self::assertSame(true, is_int($a));
+        $this->assertSame(
+            true, // The flag is always on.
+            $this->flag(),
+        );
+        $this->assertTrue(is_int /* Not a float. */ ($a));
     }
 }
 

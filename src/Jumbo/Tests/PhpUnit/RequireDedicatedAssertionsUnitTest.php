@@ -37,6 +37,9 @@ class RequireDedicatedAssertionsUnitTest extends AbstractSniffTestCase
             36 => 1,
             40 => 1,
             41 => 1,
+            // A comment after the first argument's comma, and one after a check's name, which aren't fixed.
+            42 => 1,
+            46 => 1,
         ];
     }
 

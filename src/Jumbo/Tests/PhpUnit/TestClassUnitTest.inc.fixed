@@ -98,3 +98,34 @@ final class NamesOtherClassesTest extends TestCase
      */
     public function testUnreadableClassNames(int $a): void {}
 }
+
+/**
+ * Keeps the default class, as a method still needs it.
+ *
+ * @coversDefaultClass \Vendor\Calculator
+ */
+#[\PHPUnit\Framework\Attributes\CoversMethod(\Vendor\Calculator::class, 'subtract')]
+final class NeedsDefaultClassTest extends TestCase
+{
+    /**
+     * @covers ::add
+     */
+    public function testAdds(): void {}
+
+    /**
+     * @dataProvider provideCases
+     *     The cases include negative numbers.
+     */
+    public function testDescribedProvider(int $a): void {}
+
+    /**
+     * @before Opens the file.
+     */
+    protected function open(): void {}
+
+    /**
+     * @test
+     *     It works.
+     */
+    public function works(): void {}
+}

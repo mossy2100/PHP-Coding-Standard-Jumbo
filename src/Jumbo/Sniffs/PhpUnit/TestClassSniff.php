@@ -198,7 +198,8 @@ class TestClassSniff implements Sniff
         $methods = PhpUnitHelper::findMethods($phpcsFile, $stackPtr);
         $renames = self::findRenames($phpcsFile, $methods);
         $defaultClass = self::findDefaultClass($phpcsFile, $stackPtr);
-        self::processDocComment($phpcsFile, $stackPtr, $stackPtr, $renames, $defaultClass);
+        $keepsDefault = $defaultClass !== null && self::needsDefaultClass($phpcsFile, $stackPtr, $methods);
+        self::processDocComment($phpcsFile, $stackPtr, $stackPtr, $renames, $defaultClass, $keepsDefault);
         foreach ($methods as $method) {
             self::processDocComment($phpcsFile, $stackPtr, $method, $renames, $defaultClass);
             self::processHookVisibility($phpcsFile, $method);
@@ -252,6 +253,32 @@ class TestClassSniff implements Sniff
         }
 
         return null;
+    }
+
+    /**
+     * Check whether a `@covers ::name` or `@uses ::name` that isn't fixed needs the class's `@coversDefaultClass`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $classPtr The position of the `class` keyword.
+     * @param list<int> $methods The positions of the class's methods.
+     * @return bool True if one does.
+     */
+    private static function needsDefaultClass(File $phpcsFile, int $classPtr, array $methods): bool
+    {
+        foreach ([$classPtr, ...$methods] as $declaration) {
+            foreach (self::findTags($phpcsFile, $declaration) as $tag) {
+                $name = strtolower($tag['name']);
+                if (($name !== 'covers' && $name !== 'uses') || !str_starts_with($tag['value'], '::')) {
+                    continue;
+                }
+
+                if ($declaration !== $classPtr || self::toAttributes($name, $tag, [], null) === null) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -313,6 +340,7 @@ class TestClassSniff implements Sniff
      * @param int $declaration The position of the `class` or `function` keyword.
      * @param array<string, string> $renames Each method marked `@test` that's renamed => its new name.
      * @param ?string $defaultClass The class `@coversDefaultClass` names, if any.
+     * @param bool $keepsDefault Whether to leave `@coversDefaultClass` unfixed, as another annotation needs it.
      */
     private static function processDocComment(
         File $phpcsFile,
@@ -320,6 +348,7 @@ class TestClassSniff implements Sniff
         int $declaration,
         array $renames,
         ?string $defaultClass,
+        bool $keepsDefault = false,
     ): void {
         $tokens = $phpcsFile->getTokens();
         $isMethod = $declaration !== $classPtr;
@@ -335,7 +364,8 @@ class TestClassSniff implements Sniff
             $wrongPlace = in_array($name, $isMethod ? self::CLASS_ONLY : self::METHOD_ONLY, true);
             if ($name === 'test') {
                 $methodName = (string) $phpcsFile->getDeclarationName($declaration);
-                $fixable = !$wrongPlace && (str_starts_with($methodName, 'test') || isset($renames[$methodName]));
+                $fixable = !$wrongPlace && $tag['lines'] === []
+                    && (str_starts_with($methodName, 'test') || isset($renames[$methodName]));
                 $error = 'PHPUnit 12 ignores the @test annotation; start the method\'s name with "test" instead';
                 if (self::report($phpcsFile, $error, $tag['tag'], self::CODE_TEST_ANNOTATION, $fixable)) {
                     $removeLines = [...$removeLines, ...range($tokens[$tag['tag']]['line'], $tag['last'])];
@@ -345,8 +375,12 @@ class TestClassSniff implements Sniff
                 continue;
             }
 
-            $new = $wrongPlace ? null : self::toAttributes($name, $tag, $renames, $defaultClass);
-            $error = 'PHPUnit 12 ignores the @%s annotation; use %s';
+            $isKept = $name === 'coversdefaultclass' && $keepsDefault;
+            $new = $wrongPlace || $isKept ? null : self::toAttributes($name, $tag, $renames, $defaultClass);
+            $error = $name === 'coversdefaultclass' && !$isMethod
+                ? 'PHPUnit 12 ignores the @%s annotation, which has no attribute; name the class in each #[CoversClass]'
+                    . ' or #[CoversMethod] instead'
+                : 'PHPUnit 12 ignores the @%s annotation; use %s';
             $data = [$tag['name'], self::describe($new, $wrongPlace, $isMethod)];
             $fix = self::report($phpcsFile, $error, $tag['tag'], self::CODE_ANNOTATION, $new !== null, $data);
             if ($fix && $new !== null) {
@@ -390,10 +424,6 @@ class TestClassSniff implements Sniff
 
         if ($attributes === null) {
             return 'its attribute instead; its value couldn\'t be read';
-        }
-
-        if ($attributes === []) {
-            return 'nothing; it has no attribute';
         }
 
         return implode(
@@ -460,8 +490,14 @@ class TestClassSniff implements Sniff
         $words = $value === '' ? [] : preg_split('/\s+/', $value);
         $words = is_array($words) ? $words : [];
 
+        // Only `@testWith` has a value on the lines after it. On any other tag, they're a description.
+        if ($name !== 'testwith' && count($tag['lines']) > ($value === '' ? 0 : 1)) {
+            return null;
+        }
+
         return match (true) {
-            isset(self::WITHOUT_ARGUMENTS[$name]) => [self::attribute(self::WITHOUT_ARGUMENTS[$name])],
+            isset(self::WITHOUT_ARGUMENTS[$name])
+                => $value === '' ? [self::attribute(self::WITHOUT_ARGUMENTS[$name])] : null,
             isset(self::WITH_TEXT[$name])
                 => $value === '' ? null : [self::attribute(self::WITH_TEXT[$name], self::quote($value))],
             isset(self::ENABLED_OR_DISABLED[$name]) => in_array($value, ['enabled', 'disabled'], true)

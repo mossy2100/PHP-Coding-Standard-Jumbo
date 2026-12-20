@@ -55,6 +55,14 @@ class TestClassUnitTest extends AbstractSniffTestCase
             // A class name that can't be read (not fixable).
             111 => 1,
             112 => 1,
+            // @coversDefaultClass, which isn't fixed while a method needs it, beside a @covers that is.
+            120 => 1,
+            121 => 1,
+            126 => 1,
+            // Annotations with a description (not fixable).
+            131 => 1,
+            137 => 1,
+            142 => 1,
         ];
     }
 
