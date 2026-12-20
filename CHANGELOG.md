@@ -1322,6 +1322,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **Two closures with attributes joined by an operator**, as in `$a |> (#[Pure] fn($b) => $b) |> (#[Pure] fn($c) =>
+  $c)`. `phpcbf` failed on the file. Each `|>` now starts a line.
 - **Comments in and around attributes.** `Jumbo.Attributes.AttributeLayout` reports a comment just inside a block's
   brackets, as `CommentInsideBrackets`, and a blank line that follows a comment after an attribute. A comment between an
   attribute and its target is no longer moved above the attribute as a docblock.

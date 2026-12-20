@@ -236,7 +236,7 @@ $b = #[A]
     static fn($x) => $x;
 
 // Invalid: the line before a closure in parentheses with its attributes is joined, and the closure moves with it.
-$b = (
+return (
     #[A]
     static fn($x) => $x
 );

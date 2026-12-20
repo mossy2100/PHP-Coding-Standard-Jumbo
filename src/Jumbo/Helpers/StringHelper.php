@@ -627,7 +627,8 @@ class StringHelper
     }
 
     /**
-     * Check whether an operand holds a closure, `match` or anonymous class whose body is over several lines.
+     * Check whether an operand holds a closure, `match` or anonymous class whose body is over several lines, or a
+     * closure or arrow function with attributes, each of which goes on a line of its own.
      *
      * @param int $start The position of the operand's first token.
      * @param int $end The position of its last token.
@@ -643,6 +644,10 @@ class StringHelper
                 in_array($tokens[$i]['code'], [T_CLOSURE, T_MATCH, T_ANON_CLASS], true) && is_int($opener)
                 && is_int($closer) && $tokens[$opener]['line'] !== $tokens[$closer]['line']
             ) {
+                return true;
+            }
+
+            if ($tokens[$i]['code'] === T_ATTRIBUTE && SingleLineHelper::isOnClosure($this->phpcsFile, $i)) {
                 return true;
             }
         }

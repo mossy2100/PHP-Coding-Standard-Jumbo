@@ -193,7 +193,7 @@ class SingleLineHelper
      * @param int $attributePtr The position of the attribute block's opener.
      * @return bool True if it is.
      */
-    private static function isOnClosure(File $phpcsFile, int $attributePtr): bool
+    public static function isOnClosure(File $phpcsFile, int $attributePtr): bool
     {
         $tokens = $phpcsFile->getTokens();
         $next = $attributePtr;

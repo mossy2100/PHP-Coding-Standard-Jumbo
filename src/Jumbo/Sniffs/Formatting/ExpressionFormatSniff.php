@@ -908,7 +908,7 @@ class ExpressionFormatSniff implements Sniff
         $currentIndent = $lineIndent;
         $first = $node->children[0];
         $end = $this->layout($phpcsFile, $first, $column, $lineIndent, $indent, 0, $inCondition, $breaks);
-        $isAfterSplitGroup = $first->kind === ExpressionNode::GROUP && $end !== $column + $first->flatLength;
+        $isAfterSplitGroup = self::isSplitGroup($phpcsFile, $first, $end !== $column + $first->flatLength);
         foreach ($node->operators as $index => $operator) {
             $child = $node->children[$index + 1];
             $childTrailing = ($index + 1) === $lastIndex ? $trailing : 0;
@@ -921,14 +921,12 @@ class ExpressionFormatSniff implements Sniff
                 continue;
             }
 
-            $isAfterSplitGroup = false;
-
             // Breaking before the last operand saves nothing when it's a call or array too long for a line of its own
             // too: it stays after its operator, and is split there.
             $childColumn = $end + $operatorLength + 2;
             $ownLineEnd = $indent + $operatorLength + 1 + $child->flatLength + $childTrailing;
             if (
-                ($index + 1) === $lastIndex
+                !$isAfterSplitGroup && ($index + 1) === $lastIndex
                 && in_array($child->kind, [ExpressionNode::CALL, ExpressionNode::BODY], true)
                 && $ownLineEnd > $this->maxLineLength
                 && ($childColumn + $child->firstLineLength()) <= $this->maxLineLength
@@ -946,6 +944,7 @@ class ExpressionFormatSniff implements Sniff
                 continue;
             }
 
+            $isAfterSplitGroup = false;
             $breaks[$operator] = $indent;
             $currentIndent = $indent;
             $childColumn = $indent + $operatorLength + 1;
@@ -967,10 +966,27 @@ class ExpressionFormatSniff implements Sniff
                 $inCondition,
                 $breaks,
             );
-            $isAfterSplitGroup = $child->kind === ExpressionNode::GROUP && $end !== $childColumn + $child->flatLength;
+            $isSplit = $end !== $childColumn + $child->flatLength;
+            $isAfterSplitGroup = self::isSplitGroup($phpcsFile, $child, $isSplit);
         }
 
         return $end;
+    }
+
+    /**
+     * Check whether an operand is a group split over lines, so the next operator starts a line. A group that holds a
+     * closure with attributes always is, and is read as a body.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param ExpressionNode $node The operand.
+     * @param bool $isSplit Whether its layout has more than one line.
+     * @return bool True if it's a split group.
+     */
+    private static function isSplitGroup(File $phpcsFile, ExpressionNode $node, bool $isSplit): bool
+    {
+        return $isSplit
+            && ($node->kind === ExpressionNode::GROUP
+                || ($node->kind === ExpressionNode::BODY && ExpressionHelper::isGrouping($phpcsFile, $node->start)));
     }
 
     /**

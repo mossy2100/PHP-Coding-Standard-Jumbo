@@ -223,7 +223,8 @@ class RequireSingleLineStatementSniff implements Sniff
     }
 
     /**
-     * Join the lines of one part of a statement, if it spans lines and the resulting line fits.
+     * Join the lines of one part of a statement, if it spans lines and the resulting line fits. Line breaks that are
+     * all Jumbo.Formatting.ExpressionFormat's are left to it.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $start The position of the part's first token.
@@ -234,7 +235,7 @@ class RequireSingleLineStatementSniff implements Sniff
     private function joinPart(File $phpcsFile, int $start, int $end, ?int $closer = null, ?int $levelWith = null): void
     {
         $tokens = $phpcsFile->getTokens();
-        if ($tokens[$start]['line'] === $tokens[$end]['line']) {
+        if ($tokens[$start]['line'] === $tokens[$end]['line'] || !self::hasOwnLineBreak($phpcsFile, $start, $end)) {
             return;
         }
 
