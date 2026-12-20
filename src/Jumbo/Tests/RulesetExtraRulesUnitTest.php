@@ -889,7 +889,7 @@ class RulesetExtraRulesUnitTest extends TestCase
 
         $this->assertStringNotContainsString('EnumConstantNotPascalCase', $default['output']);
         $this->assertMatchesRegularExpression(
-            '/:21:\\d+: warning - .*EnumConstantNotPascalCase/',
+            '/:22:\\d+: warning - .*EnumConstantNotPascalCase/',
             $severity4['output'],
         );
     }

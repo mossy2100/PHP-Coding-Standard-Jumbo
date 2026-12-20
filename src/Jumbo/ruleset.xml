@@ -280,23 +280,12 @@
     <rule ref="Jumbo.NamingConventions.AcronymCasing"/>
 
     <!-- Classes, interfaces, traits, and enums in PascalCase, which needs a lower-case letter (PSR-1, 2.1, 4). Extra
-         rule: an import's alias in PascalCase or all capitals, as in `as ORM` (checkImportAlias). -->
-    <rule ref="Jumbo.NamingConventions.ValidClassName">
-        <properties>
-            <property name="checkImportAlias" value="true"/>
-        </properties>
-    </rule>
+         rule: an import's alias in PascalCase or all capitals, as in `as ORM`. -->
+    <rule ref="Jumbo.NamingConventions.ValidClassName"/>
 
     <!-- Methods in camelCase, with no underscores, apart from magic methods (PSR-1, 2.1, 4.4). Extra rule: a function's
-         name too, and so a function import's alias and a trait method's alias (checkGlobalFunctions,
-         checkFunctionAlias, checkTraitAlias). -->
-    <rule ref="Jumbo.NamingConventions.ValidFunctionName">
-        <properties>
-            <property name="checkGlobalFunctions" value="true"/>
-            <property name="checkFunctionAlias" value="true"/>
-            <property name="checkTraitAlias" value="true"/>
-        </properties>
-    </rule>
+         name too, and so a function import's alias and a trait method's alias. -->
+    <rule ref="Jumbo.NamingConventions.ValidFunctionName"/>
 
     <!-- === Extra rules === -->
 
@@ -560,13 +549,9 @@
 
     <!-- Class constants in UPPER_CASE with underscore separators, so no leading, trailing, or doubled underscores
          (PSR-1, 4.3), except in an enum, where a warning recommends PascalCase (9). Extra rules: global constants too,
-         which PER doesn't require (checkGlobalConstants); and the enum warning is buried at severity 4, as UPPER_CASE
-         is preferred for every constant. -->
-    <rule ref="Jumbo.NamingConventions.ValidConstantName">
-        <properties>
-            <property name="checkGlobalConstants" value="true"/>
-        </properties>
-    </rule>
+         which PER doesn't require; and the enum warning is buried at severity 4, as UPPER_CASE is preferred for every
+         constant. -->
+    <rule ref="Jumbo.NamingConventions.ValidConstantName"/>
     <rule ref="Jumbo.NamingConventions.ValidConstantName.EnumConstantNotPascalCase">
         <severity>4</severity>
     </rule>
@@ -591,12 +576,8 @@
     </rule>
 
     <!-- Properties: no leading underscore, one or more (4.3). Extra rule: a property's name in camelCase, where it's
-         declared (checkCamelCase). -->
-    <rule ref="Jumbo.NamingConventions.ValidPropertyName">
-        <properties>
-            <property name="checkCamelCase" value="true"/>
-        </properties>
-    </rule>
+         declared. -->
+    <rule ref="Jumbo.NamingConventions.ValidPropertyName"/>
 
     <!-- A visibility on every method, property, and constant, fixed by adding public, no var (4.3, 4.4), and private,
          not protected, for a non-public method or constant in an enum (9) -->
@@ -1313,13 +1294,6 @@
          variable renamed where that's safe. Replaces Squiz.NamingConventions.ValidVariableName, which has no fix, and
          allows the underscore in a class. -->
     <rule ref="Jumbo.NamingConventions.ValidVariableName"/>
-
-    <!-- A property's name in camelCase, where it's declared -->
-    <rule ref="Jumbo.NamingConventions.ValidPropertyName">
-        <properties>
-            <property name="checkCamelCase" value="true"/>
-        </properties>
-    </rule>
 
     <rule ref="SlevomatCodingStandard.Variables.DisallowVariableVariable"/>
     <rule ref="SlevomatCodingStandard.Variables.DuplicateAssignmentToVariable"/>

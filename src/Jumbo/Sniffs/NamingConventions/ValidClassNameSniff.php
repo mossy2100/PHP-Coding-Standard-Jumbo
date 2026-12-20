@@ -32,12 +32,6 @@ class ValidClassNameSniff implements Sniff
     public const string CODE_IMPORT_ALIAS_NOT_PASCAL_CASE = 'ImportAliasNotPascalCase';
 
     /**
-     * Whether to check an import's alias too, as in `use Foo\Bar as Baz;`. PER doesn't require it, so it's off by
-     * default. The Jumbo standard turns it on.
-     */
-    public bool $checkImportAlias = false;
-
-    /**
      * Returns an array of tokens this test wants to listen for.
      *
      * @return array<int|string>
@@ -57,7 +51,7 @@ class ValidClassNameSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         if ($tokens[$stackPtr]['code'] === T_AS) {
-            $aliasPtr = $this->checkImportAlias ? NamingHelper::findImportAlias($phpcsFile, $stackPtr, 'name') : false;
+            $aliasPtr = NamingHelper::findImportAlias($phpcsFile, $stackPtr, 'name');
             if ($aliasPtr === false) {
                 return;
             }

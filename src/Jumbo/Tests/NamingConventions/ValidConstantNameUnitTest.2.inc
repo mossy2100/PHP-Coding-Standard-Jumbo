@@ -22,9 +22,6 @@ enum Suit
     public const Suit DEFAULT = self::Hearts;
 }
 
-// A global constant has no visibility, so it isn't checked by default.
-const _TOP_LEVEL = 1;
-
 // === INVALID ===
 
 final class Invalid
@@ -56,8 +53,6 @@ enum HoldsClosure
     public const Lookup = ['a' => 1, 'b' => [2, 3]], Other = self::A;
 }
 
-// With checkGlobalConstants on, a global constant is checked too.
-// phpcs:set Jumbo.NamingConventions.ValidConstantName checkGlobalConstants true
+// Global constants.
 const _CHECKED = 1;
 const __DOUBLE_CHECKED = 2;
-// phpcs:set Jumbo.NamingConventions.ValidConstantName checkGlobalConstants false

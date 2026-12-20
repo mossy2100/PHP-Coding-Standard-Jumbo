@@ -23,75 +23,73 @@ class ValidConstantNameUnitTest extends AbstractSniffTestCase
         if ($testFile === 'ValidConstantNameUnitTest.2.inc') {
             return [
                 // Typed class constant.
-                32 => 1,
+                29 => 1,
                 // Untyped protected class constant.
-                34 => 1,
+                31 => 1,
                 // A double one.
-                36 => 1,
+                33 => 1,
                 // The second constant in a statement.
-                38 => 1,
+                35 => 1,
                 // Interface constant.
-                43 => 1,
-                // Global constants, with checkGlobalConstants on.
-                61 => 1,
-                62 => 1,
+                40 => 1,
+                // Global constants.
+                57 => 1,
+                58 => 1,
             ];
         }
 
         // The case.
         return [
-            // A class constant not in UPPER_CASE, left to the parent.
-            37 => 1,
+            // A class constant not in UPPER_CASE.
+            33 => 1,
             // An enum constant in neither PascalCase nor UPPER_CASE.
-            45 => 1,
-            48 => 1,
-            // Global constants and aliases not in UPPER_CASE, with checkGlobalConstants set.
-            61 => 1,
-            62 => 1,
-            63 => 1,
-            79 => 1,
-            80 => 1,
+            41 => 1,
+            44 => 1,
+            // Global constants and aliases not in UPPER_CASE.
+            56 => 1,
+            57 => 1,
+            58 => 1,
+            74 => 1,
+            75 => 1,
             // The second constant in a statement declaring several.
-            87 => 1,
+            81 => 1,
             // Global constants with a double leading underscore, a double underscore between words, a trailing one,
-            // and a single leading one, and the same from define(), with checkGlobalConstants on.
-            108 => 1,
-            109 => 1,
-            110 => 1,
-            111 => 1,
-            112 => 1,
-            113 => 1,
+            // and a single leading one, and the same from define().
+            100 => 1,
+            101 => 1,
+            102 => 1,
+            103 => 1,
+            104 => 1,
+            105 => 1,
             // Class constants, with two in one statement, and one in lower case, which only gets the case error.
-            119 => 1,
-            120 => 2,
-            121 => 1,
+            111 => 1,
+            112 => 2,
+            113 => 1,
             // All three; a double underscore twice, reported once; a double trailing one; underscores alone; and a
             // name in lower case with a double underscore, which gets the case error too.
-            122 => 3,
-            123 => 1,
-            124 => 1,
-            125 => 1,
-            126 => 1,
-            127 => 2,
+            114 => 3,
+            115 => 1,
+            116 => 1,
+            117 => 1,
+            118 => 1,
+            119 => 2,
             // An enum constant in upper case with a double underscore.
-            136 => 1,
-            // A class constant, with checkGlobalConstants off.
-            143 => 1,
+            128 => 1,
             // A global constant with a letter outside ASCII, and one of only underscores, which gets LeadingUnderscore.
-            148 => 1,
-            149 => 1,
+            132 => 1,
+            133 => 1,
             // Class constants with a letter outside ASCII, the second name in a list, and underscores and digits.
+            139 => 1,
+            140 => 1,
+            141 => 1,
+            142 => 1,
+            143 => 1,
+            // An enum constant of only an underscore, and one with a leading underscore and a lower-case letter.
+            150 => 1,
+            151 => 2,
+            // A `define()` name with a namespace: only its own name is checked.
             156 => 1,
             157 => 1,
-            158 => 1,
-            159 => 1,
-            160 => 1,
-            // An enum constant of only an underscore, and one with a leading underscore and a lower-case letter.
-            167 => 1,
-            168 => 2,
-            // A `define()` name with a namespace: only its own name is checked.
-            174 => 1,
-            175 => 1,
         ];
     }
 
@@ -109,14 +107,14 @@ class ValidConstantNameUnitTest extends AbstractSniffTestCase
         }
 
         return [
-            21 => 1,
-            51 => 1,
-            52 => 1,
-            53 => 1,
+            22 => 1,
+            47 => 1,
+            48 => 1,
+            49 => 1,
             // Enum constants in upper case.
-            135 => 1,
-            136 => 1,
-            167 => 1,
+            127 => 1,
+            128 => 1,
+            150 => 1,
         ];
     }
 }

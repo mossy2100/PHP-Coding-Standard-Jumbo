@@ -35,15 +35,18 @@ class ValidPropertyNameUnitTest extends AbstractSniffTestCase
             // LeadingUnderscore: a double underscore, on a property and a promoted parameter.
             131 => 1,
             134 => 1,
-            // NotCamelCase, with checkCamelCase on: snake_case, a static property, and with a leading underscore,
+            // NotCamelCase: snake_case, a static property, and with a leading underscore,
             // which gets LeadingUnderscore too, as do `$_` and `$__double2`; and a promoted parameter.
-            152 => 1,
-            153 => 1,
-            154 => 2,
-            155 => 2,
-            156 => 1,
-            157 => 1,
-            166 => 1,
+            145 => 1,
+            146 => 1,
+            147 => 2,
+            148 => 2,
+            149 => 1,
+            150 => 1,
+            159 => 1,
+            // LeadingUnderscore: in an interface, and in an anonymous class.
+            168 => 1,
+            172 => 1,
         ];
     }
 

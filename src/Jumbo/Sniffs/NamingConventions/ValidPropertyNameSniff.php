@@ -13,15 +13,15 @@ use PHP_CodeSniffer\Sniffs\AbstractVariableSniff;
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Verifies that property names have no leading underscore, and optionally that they're in camelCase.
+ * Verifies that property names have no leading underscore, and are in camelCase.
  *
  * Section 4.3 says "Property or constant names MUST NOT be prefixed with a single underscore to indicate protected or
  * private visibility. That is, an underscore prefix explicitly has no meaning." So no property name starts with an
  * underscore, one or more, as a constant's can't. See "A Leading Underscore" in JudgementCalls.md.
  *
- * PER has no case rule for a property's name, so camelCase is only checked with checkCamelCase on, as in Jumbo. Leading
- * underscores are left out of that check, as LeadingUnderscore reports them. Only a declaration is checked, as a
- * property that's only used, such as a vendor's or a key decoded from JSON, can't be renamed here.
+ * PER has no case rule for a property's name, so camelCase is an extra rule. Leading underscores are left out of that
+ * check, as LeadingUnderscore reports them. Only a declaration is checked, as a property that's only used, such as a
+ * vendor's or a key decoded from JSON, can't be renamed here.
  *
  * It replaces PSR2.Classes.PropertyDeclaration, and differs from it in these ways:
  * - It skips a variable in a PHP 8.4 property hook's body, such as `$value`, which PSR2's reads as a property.
@@ -44,12 +44,6 @@ class ValidPropertyNameSniff extends AbstractVariableSniff
      */
     public const string CODE_LEADING_UNDERSCORE = 'LeadingUnderscore';
     public const string CODE_NOT_CAMEL_CASE = 'NotCamelCase';
-
-    /**
-     * Whether to check that a property's name is in camelCase. PER doesn't require it, so it's off by default. The
-     * Jumbo standard turns it on.
-     */
-    public bool $checkCamelCase = false;
 
     /**
      * Listens for variables in a class, interface, trait or enum, but not outside one.
@@ -79,7 +73,7 @@ class ValidPropertyNameSniff extends AbstractVariableSniff
             return;
         }
 
-        $this->checkName($phpcsFile, $stackPtr);
+        self::checkName($phpcsFile, $stackPtr);
     }
 
     /**
@@ -97,7 +91,7 @@ class ValidPropertyNameSniff extends AbstractVariableSniff
             isset($tokens[$stackPtr]['nested_parenthesis'])
             && PropertyHookHelper::isPropertyVariable($phpcsFile, $stackPtr)
         ) {
-            $this->checkName($phpcsFile, $stackPtr);
+            self::checkName($phpcsFile, $stackPtr);
         }
     }
 
@@ -110,12 +104,12 @@ class ValidPropertyNameSniff extends AbstractVariableSniff
     protected function processVariableInString(File $phpcsFile, int $stackPtr): void {}
 
     /**
-     * Check a property's name for a leading underscore, and, with checkCamelCase on, that the rest is in camelCase.
+     * Check a property's name for a leading underscore, and that the rest is in camelCase.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the property's variable.
      */
-    private function checkName(File $phpcsFile, int $stackPtr): void
+    private static function checkName(File $phpcsFile, int $stackPtr): void
     {
         $name = ltrim((string) $phpcsFile->getTokens()[$stackPtr]['content'], '$');
         if (str_starts_with($name, '_')) {
@@ -124,7 +118,7 @@ class ValidPropertyNameSniff extends AbstractVariableSniff
         }
 
         $rest = ltrim($name, '_');
-        if ($this->checkCamelCase && $rest !== '' && !NamingHelper::isCamelCase($rest)) {
+        if ($rest !== '' && !NamingHelper::isCamelCase($rest)) {
             $error = 'Property name "%s" must be in camelCase';
             $phpcsFile->addError($error, $stackPtr, self::CODE_NOT_CAMEL_CASE, [$name]);
         }

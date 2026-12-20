@@ -26,8 +26,8 @@ use PHPCSUtils\Utils\TextStrings;
  * It replaces Generic.NamingConventions.UpperCaseConstantName, from PSR-1, which requires every constant name in upper
  * case, though PSR-1 only requires it of class constants, checks only the first name in `const A = 1, b = 2;`, and
  * takes `IS_CAFé` as upper case. So:
- * - A global constant, from `const` or `define()`, isn't checked by default. Set checkGlobalConstants to check it, and
- *   any alias of a constant, for its case, as GlobalConstantNotUpperCase, and its underscores.
+ * - A global constant, from `const` or `define()`, and any alias of a constant, is checked as an extra rule, for its
+ *   case, as GlobalConstantNotUpperCase, and its underscores.
  * - PER Coding Style 3.1, section 9, says constants in an enum MAY use either PascalCase or UPPER_CASE, and PascalCase
  *   is RECOMMENDED. So for an enum constant, this sniff allows PascalCase, reports UPPER_CASE with a warning, and
  *   anything else, such as camelCase or `Default_Colour`, with an error. A name with no lower-case letter, such as
@@ -46,12 +46,6 @@ class ValidConstantNameSniff implements Sniff
     public const string CODE_GLOBAL_CONSTANT_NOT_UPPER_CASE = 'GlobalConstantNotUpperCase';
     public const string CODE_ENUM_CONSTANT_NOT_PASCAL_CASE = 'EnumConstantNotPascalCase';
     public const string CODE_ENUM_CONSTANT_INVALID_CASE = 'EnumConstantInvalidCase';
-
-    /**
-     * Whether to check global constants too: from `const` or `define()`, and aliases of constants, for being in
-     * UPPER_CASE, and for their underscores. PER doesn't require either.
-     */
-    public bool $checkGlobalConstants = false;
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -73,7 +67,7 @@ class ValidConstantNameSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         if ($tokens[$stackPtr]['code'] === T_AS) {
-            $aliasPtr = $this->checkGlobalConstants ? NamingHelper::findConstantAlias($phpcsFile, $stackPtr) : false;
+            $aliasPtr = NamingHelper::findConstantAlias($phpcsFile, $stackPtr);
             if ($aliasPtr !== false) {
                 $error = 'Global constant name "%s" must be in UPPER_CASE';
                 $name = $tokens[$aliasPtr]['content'];
@@ -85,8 +79,7 @@ class ValidConstantNameSniff implements Sniff
 
         if ($tokens[$stackPtr]['code'] !== T_CONST) {
             // Anything else is a name that could be `define`.
-            $namePtr
-                = $this->checkGlobalConstants ? NamingHelper::findDefinedConstantName($phpcsFile, $stackPtr) : false;
+            $namePtr = NamingHelper::findDefinedConstantName($phpcsFile, $stackPtr);
             if ($namePtr !== false) {
                 $error = 'Global constant name "%s" must be in UPPER_CASE';
                 // A name with a namespace defines the constant in it, so only the part after the last `\` is its name.
@@ -99,10 +92,6 @@ class ValidConstantNameSniff implements Sniff
         }
 
         $isClassConstant = Scopes::isOOConstant($phpcsFile, $stackPtr);
-        if (!$isClassConstant && !$this->checkGlobalConstants) {
-            return;
-        }
-
         $isEnum = $isClassConstant && Scopes::validDirectScope($phpcsFile, $stackPtr, T_ENUM) !== false;
         foreach (NamingHelper::findConstantNames($phpcsFile, $stackPtr) as $namePtr) {
             $name = $tokens[$namePtr]['content'];

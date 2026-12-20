@@ -135,16 +135,9 @@ class DoubleUnderscore
     ) {}
 }
 
-// camelCase isn't checked by default.
-class SnakeDefault
-{
-    public int $snake_case = 0;
-}
-
-// With checkCamelCase on: camelCase passes; snake_case, a capital first letter, and a digit first fail, on a static
-// property and a promoted parameter too. Leading underscores are left out of the check, so `$_` and `$__double2` get
-// only LeadingUnderscore. A hook's parameter and local, and a property that's only used, aren't checked.
-// phpcs:set Jumbo.NamingConventions.ValidPropertyName checkCamelCase true
+// camelCase passes; snake_case, a capital first letter, and a digit first fail, on a static property and a promoted
+// parameter too. Leading underscores are left out of the check, so `$_` and `$__double2` get only LeadingUnderscore. A
+// hook's parameter and local, and a property that's only used, aren't checked.
 class CaseChecked
 {
     public int $camelCase = 0;
@@ -168,4 +161,23 @@ class CaseChecked
         echo $this->other_prop, self::$Other_static, $plain_param;
     }
 }
-// phpcs:set Jumbo.NamingConventions.ValidPropertyName checkCamelCase false
+
+// A property in an interface, and in an anonymous class.
+interface HasName
+{
+    public string $_name { get; }
+}
+
+$a = new class {
+    public int $_anon = 0;
+};
+
+// A closure in a property's default value (PHP 8.5) has variables of its own, which aren't properties.
+class HoldsClosure
+{
+    public \Closure $handler = static function (int $_x): int {
+        $_y = $_x;
+
+        return $_y;
+    };
+}

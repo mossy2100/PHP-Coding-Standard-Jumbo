@@ -36,17 +36,17 @@ class ValidFunctionNameUnitTest extends AbstractSniffTestCase
             47 => 1,
             52 => 1,
             56 => 1,
-            // FunctionNotCamelCase, with checkGlobalFunctions on, including a magic method's name.
-            76 => 1,
-            77 => 1,
-            78 => 1,
-            79 => 1,
-            80 => 1,
-            86 => 1,
-            // FunctionAliasNotCamelCase, in a use and a group use, and TraitAliasNotCamelCase, with the flags on.
-            121 => 1,
-            122 => 1,
-            130 => 1,
+            // FunctionNotCamelCase, including a magic method's name, and a function inside a method.
+            62 => 1,
+            63 => 1,
+            64 => 1,
+            65 => 1,
+            66 => 1,
+            72 => 1,
+            // FunctionAliasNotCamelCase, in a use and a group use, and TraitAliasNotCamelCase.
+            84 => 1,
+            85 => 1,
+            93 => 1,
         ];
     }
 

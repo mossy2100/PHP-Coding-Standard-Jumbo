@@ -17,7 +17,8 @@ enum Suit: string
     // PascalCase, as PER Coding Style 3.1 recommends.
     public const string DefaultColour = 'red';
 
-    // UPPER_CASE, which PER allows: a severity 4 warning, hidden at the default severity, which these tests run at.
+    // UPPER_CASE, which PER allows: a warning. Jumbo's ruleset gives it severity 4, so it's hidden by default, but these
+    // tests run without the ruleset.
     public const string FALLBACK_COLOUR = 'black';
 
     // PascalCase with a digit, or with an acronym in capitals, which AcronymCasing warns about.
@@ -26,11 +27,6 @@ enum Suit: string
 }
 
 // === INVALID ===
-
-// PSR-1 only requires class constants in UPPER_CASE, so a global constant isn't checked by default.
-const globalLimit = 1;
-define('definedLimit', 2);
-use const Foo\BAR as lowerAlias;
 
 class LowerHolder
 {
@@ -53,9 +49,8 @@ enum LowerSuit: string
     public const string B2B = 'b';
 }
 
-// === GLOBAL CONSTANTS, WHEN CHECKED ===
+// === GLOBAL CONSTANTS ===
 
-// phpcs:set Jumbo.NamingConventions.ValidConstantName checkGlobalConstants true
 const CHECKED_LIMIT = 1;
 define('CHECKED_DEFINED', 2);
 const checkedLimit = 1;
@@ -78,7 +73,6 @@ class CheckedTrait
 
 use const Foo\BAR as checkedAlias;
 use Foo\{const BAZ as checkedGroupAlias, Qux};
-// phpcs:set Jumbo.NamingConventions.ValidConstantName checkGlobalConstants false
 
 enum SeveralConstants
 {
@@ -100,9 +94,7 @@ enum HoldsClosure
     public const Lookup = ['a' => 1, 'b' => [2, 3]], Other = self::A;
 }
 
-// No underscore that separates nothing: global constants, with checkGlobalConstants on.
-
-// phpcs:set Jumbo.NamingConventions.ValidConstantName checkGlobalConstants true
+// No underscore that separates nothing: global constants, then class and enum constants.
 const STRICT_VALID = 1;
 const HTTP_2 = 2;
 const __DOUBLE_LEADING = 3;
@@ -135,19 +127,10 @@ enum StrictEnum
     public const UPPER_NAME = 2;
     public const UPPER__NAME = 3;
 }
-// phpcs:set Jumbo.NamingConventions.ValidConstantName checkGlobalConstants false
-
-// Class constants are checked without it.
-class DefaultClass
-{
-    public const TWO__WORDS = 1;
-}
 
 // A letter outside ASCII is not upper case, though strtoupper() leaves it alone, and nor is a name with no letter.
-// phpcs:set Jumbo.NamingConventions.ValidConstantName checkGlobalConstants true
 const CONST_É = 1;
 const __ = 2;
-// phpcs:set Jumbo.NamingConventions.ValidConstantName checkGlobalConstants false
 
 // Only ASCII capitals are upper case. Every name in a list is checked. A name of only underscores and digits, or with
 // a capital after a leading underscore, only gets LeadingUnderscore.
@@ -169,9 +152,7 @@ enum CaseEnum
 }
 
 // A name with a namespace: only the part after the last backslash is checked.
-// phpcs:set Jumbo.NamingConventions.ValidConstantName checkGlobalConstants true
 define('App\\MAX_SIZE', 1);
 define('App\\maxSize', 2);
 define('\\App\\Config\\_HIDDEN', 3);
 define("App\\Config\\LIMIT", 4);
-// phpcs:set Jumbo.NamingConventions.ValidConstantName checkGlobalConstants false

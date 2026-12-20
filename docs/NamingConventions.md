@@ -107,8 +107,8 @@ class HTTPClient
 - **From:** Jumbo, replacing `Squiz.Classes.ValidClassName`, from PHP_CodeSniffer
 - **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard): "The term "StudlyCaps" in PSR-1 MUST be interpreted as PascalCase where the
   first letter of each word is capitalized including the very first letter."
-- **Extra rule:** an import's alias in PascalCase or all capitals (`checkImportAlias` set to `true`), as it's used like
-  a class name or a namespace. PER Coding Style 3.1 has no rule for it.
+- **Extra rule:** an import's alias in PascalCase or all capitals, as it's used like a class name or a namespace. PER
+  Coding Style 3.1 has no rule for it.
 - **Fixable:** no, as renaming a class would break references to it in other files
 
 Requires class, interface, trait, and enum names in PascalCase. PSR-1 says class names MUST be in `StudlyCaps`, and
@@ -120,9 +120,9 @@ letter, and this one reports it.
 
 An acronym, as in `HTTPClient`, passes here, and gets a warning from [`Jumbo.NamingConventions.AcronymCasing`](#jumbonamingconventionsacronymcasing).
 
-With `checkImportAlias` on, an import's alias, as in `use Foo\Bar as Baz;`, must be in PascalCase or all capitals. All
-capitals is allowed as an alias may be for a namespace, as in Doctrine's `use Doctrine\ORM\Mapping as ORM;`. It gets the
-acronym warning too. An alias with an underscore, such as `FOO_ORM`, is reported.
+An import's alias, as in `use Foo\Bar as Baz;`, must be in PascalCase or all capitals. All capitals is allowed as an
+alias may be for a namespace, as in Doctrine's `use Doctrine\ORM\Mapping as ORM;`. It gets the acronym warning too. An
+alias with an underscore, such as `FOO_ORM`, is reported.
 
 **Good:**
 
@@ -143,13 +143,8 @@ interface JSON {}
 **Codes:**
 
 - `NotPascalCase`: a name not in PascalCase.
-- `ImportAliasNotPascalCase`: an import's alias in neither PascalCase nor all capitals, with `checkImportAlias` on.
-
-**Settings:**
-
-| Property           | Default                   | Description                                                    |
-| ------------------ | ------------------------- | -------------------------------------------------------------- |
-| `checkImportAlias` | `false` (`true` in Jumbo) | Check an import's alias too, including in a compound namespace |
+- `ImportAliasNotPascalCase`: an import's alias in neither PascalCase nor all capitals. Exclude it to leave aliases
+  alone.
 
 ---
 
@@ -160,10 +155,9 @@ interface JSON {}
   underscore separators", and [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "Property or constant names MUST NOT be prefixed with a
   single underscore to indicate protected or private visibility." [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations) says constants in an enum MAY use
   either PascalCase or UPPER_CASE, and recommends PascalCase.
-- **Extra rule:** a global constant, and an alias of a constant, in UPPER_CASE with no stray underscores
-  (`checkGlobalConstants` set to `true`), so every constant outside an enum is written the same way. The warning for an
-  enum constant in UPPER_CASE is hidden, at severity 4, as Jumbo prefers UPPER_CASE for every constant. PER Coding Style
-  3.1 has no rule for a global constant.
+- **Extra rule:** a global constant, and an alias of a constant, in UPPER_CASE with no stray underscores, so every
+  constant outside an enum is written the same way. The warning for an enum constant in UPPER_CASE is hidden, at
+  severity 4, as Jumbo prefers UPPER_CASE for every constant. PER Coding Style 3.1 has no rule for a global constant.
 - **Fixable:** no, as renaming a constant is a refactor, not a fix
 
 Checks constant names: class constants in UPPER_CASE, except in an enum, where PascalCase is also allowed. No constant
@@ -180,7 +174,7 @@ every constant. For an enum constant:
   constant. Run `phpcs --warning-severity=4` to see it.
 - Anything else, such as camelCase or `Default_Colour`, gets an error.
 
-Other class, interface, and trait constants are left to the parent.
+Other class, interface, and trait constants must be in UPPER_CASE, as `ClassConstantNotUpperCase`.
 
 ### The Underscores
 
@@ -197,13 +191,13 @@ letters count as capitals, so `IS_CAFé` gets the case error.
 
 ### Global Constants
 
-A global constant isn't checked by default, as neither PSR-1 nor PER has a rule for it, and the underscore rule is about
-showing visibility, which only a class constant has. See [Global Constants](JudgementCalls.md#global-constants-psr-1).
+Neither PSR-1 nor PER has a rule for a global constant, and the underscore rule is about showing visibility, which only
+a class constant has. See [Global Constants](JudgementCalls.md#global-constants-psr-1).
 
-Jumbo checks one anyway, with `checkGlobalConstants` on: a constant from `const` or `define()`, and an alias of a
-constant, as in `use const Foo\BAR as BAZ;`, must be in UPPER_CASE, as `GlobalConstantNotUpperCase`, and gets the
-underscore checks. A `define()` name with a namespace, as in `define('App\\MAX_SIZE', 1)`, defines the constant in that
-namespace, so only the part after the last `\` is checked.
+Jumbo checks one anyway: a constant from `const` or `define()`, and an alias of a constant, as in
+`use const Foo\BAR as BAZ;`, must be in UPPER_CASE, as `GlobalConstantNotUpperCase`, and gets the underscore checks. A
+`define()` name with a namespace, as in `define('App\\MAX_SIZE', 1)`, defines the constant in that namespace, so only
+the part after the last `\` is checked.
 
 **Good:**
 
@@ -244,13 +238,8 @@ enum Suit: string
 - `LeadingUnderscore`: a constant name that starts with one or more underscores.
 - `DoubleUnderscore`: a constant name with two or more underscores in a row between words.
 - `TrailingUnderscore`: a constant name that ends with one or more underscores.
-- `GlobalConstantNotUpperCase`: a global constant not in UPPER_CASE, with `checkGlobalConstants` on.
-
-**Settings:**
-
-| Property               | Default                   | Description                                              |
-| ---------------------- | ------------------------- | -------------------------------------------------------- |
-| `checkGlobalConstants` | `false` (`true` in Jumbo) | Check a global constant, and an alias of a constant, too |
+- `GlobalConstantNotUpperCase`: a global constant, or an alias of a constant, not in UPPER_CASE. Exclude it to allow any
+  case. The underscore codes still apply.
 
 ---
 
@@ -298,9 +287,8 @@ enum Suit
 - **From:** Jumbo, new
 - **PER-CS:** [2.1 Basic Coding Standard](https://www.php-fig.org/per/coding-style/#21-basic-coding-standard), which requires [PSR-1](https://www.php-fig.org/psr/psr-1/): "Method names MUST be declared in `camelCase`", and
   [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "Method names MUST NOT be prefixed with a single underscore"
-- **Extra rule:** a function's name in camelCase too, and a function import's or trait method's alias
-  (`checkGlobalFunctions`, `checkFunctionAlias`, and `checkTraitAlias` set to `true`), so every function is named as a
-  method is. PER Coding Style 3.1 has no rule for them.
+- **Extra rule:** a function's name in camelCase too, and a function import's or trait method's alias, so every function
+  is named as a method is. PER Coding Style 3.1 has no rule for them.
 - **Fixable:** no, as renaming a method breaks the code that calls it
 
 Requires method names in camelCase: a lower-case first letter, then only letters and digits. A name of one word, such as
@@ -311,12 +299,12 @@ See [camelCase (PSR-1)](JudgementCalls.md#camelcase-psr-1).
 - **Fails:** `get_name`, `GetName`, `getName_`, `HTTPGet`, `FOO`, `_get`, `__get2`, and `___get`.
 
 A magic method, such as `__construct()`, and one of the `SoapClient` methods a subclass may override, such as
-`__doRequest()`, is skipped, in any case. PER has no rule for a function's name, but Jumbo checks it, with
-`checkGlobalFunctions` on. A function declared inside another function or a method counts as a function.
+`__doRequest()`, is skipped, in any case. PER has no rule for a function's name, but Jumbo checks it. A function
+declared inside another function or a method counts as a function.
 
-Nor has PER one for an alias. A function import's alias, as in `use function Foo\run as runNow;`, is checked with
-`checkFunctionAlias` on, and a trait method's alias, as in `go as goNow;` or `go as protected goNow;`, with
-`checkTraitAlias` on. A trait alias that's a magic method's name is skipped, and `go as protected;` gives no alias.
+Nor has PER one for an alias. A function import's alias, as in `use function Foo\run as runNow;`, is checked too, and so
+is a trait method's alias, as in `go as goNow;` or `go as protected goNow;`. A trait alias that's a magic method's name
+is skipped, and `go as protected;` gives no alias.
 
 It replaces `PSR1.Methods.CamelCapsMethodName` and `PSR2.Methods.MethodDeclaration`'s `Underscore`, which both allow
 `___get()`.
@@ -350,18 +338,12 @@ class User
 **Codes:**
 
 - `MethodNotCamelCase`: a method name not in camelCase.
-- `FunctionNotCamelCase`: a function name not in camelCase, with `checkGlobalFunctions` on.
-- `FunctionAliasNotCamelCase`: a function import's alias not in camelCase, with `checkFunctionAlias` on.
-- `TraitAliasNotCamelCase`: a trait method's alias not in camelCase, with `checkTraitAlias` on.
+- `FunctionNotCamelCase`: a function name not in camelCase.
+- `FunctionAliasNotCamelCase`: a function import's alias not in camelCase.
+- `TraitAliasNotCamelCase`: a trait method's alias not in camelCase.
 
-**Settings:**
-
-| Property               | Default                   | Description                         |
-| ---------------------- | ------------------------- | ----------------------------------- |
-| `checkMethods`         | `true`                    | Check method names                  |
-| `checkGlobalFunctions` | `false` (`true` in Jumbo) | Check function names too            |
-| `checkFunctionAlias`   | `false` (`true` in Jumbo) | Check a function import's alias too |
-| `checkTraitAlias`      | `false` (`true` in Jumbo) | Check a trait method's alias too    |
+The last three are extra rules, so exclude one to turn off its check, such as `FunctionNotCamelCase` for functions in
+snake_case.
 
 ---
 
@@ -370,8 +352,8 @@ class User
 - **From:** Jumbo, new. It replaces `PSR2.Classes.PropertyDeclaration`.
 - **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "Property or constant names MUST NOT be prefixed with a single underscore to
   indicate protected or private visibility. That is, an underscore prefix explicitly has no meaning."
-- **Extra rule:** a property's name in camelCase where it's declared (`checkCamelCase` set to `true`), as a variable's
-  is. See [Why camelCase](#why-camelcase). PER Coding Style 3.1 has no rule for its case.
+- **Extra rule:** a property's name in camelCase where it's declared, as a variable's is. See [Why camelCase](#why-camelcase). PER Coding
+  Style 3.1 has no rule for its case.
 - **Fixable:** no, as renaming a property breaks the code that uses it
 
 Disallows a leading underscore, one or more, on a property's name, so `$__a` fails too. See [A Leading Underscore](JudgementCalls.md#a-leading-underscore). Every
@@ -381,9 +363,9 @@ A variable in a property hook's body, such as `$value` or `$this`, isn't a prope
 sniff's other checks are made elsewhere: visibility and `var` by [`MemberVisibility`](Classes.md#jumboclassesmembervisibility), and modifier order, the space after
 the type, and several properties in a statement by Slevomat sniffs.
 
-PER has no case rule for a property's name, but Jumbo checks camelCase, with `checkCamelCase` on. Leading underscores
-are left out of that check, so `$_a` gets only `LeadingUnderscore`, and `$_snake_case` gets both. Only a declaration is
-checked, as a property that's only used, such as a vendor's or a key decoded from JSON, can't be renamed here.
+PER has no case rule for a property's name, but Jumbo checks camelCase. Leading underscores are left out of that check,
+so `$_a` gets only `LeadingUnderscore`, and `$_snake_case` gets both. Only a declaration is checked, as a property
+that's only used, such as a vendor's or a key decoded from JSON, can't be renamed here.
 
 **Good:**
 
@@ -410,13 +392,7 @@ class User
 **Codes:**
 
 - `LeadingUnderscore`: a property name that starts with one or more underscores.
-- `NotCamelCase`: a property name not in camelCase, apart from leading underscores, with `checkCamelCase` on.
-
-**Settings:**
-
-| Property         | Default                   | Description                       |
-| ---------------- | ------------------------- | --------------------------------- |
-| `checkCamelCase` | `false` (`true` in Jumbo) | Check that a name is in camelCase |
+- `NotCamelCase`: a property name not in camelCase, apart from leading underscores.
 
 ---
 
@@ -491,9 +467,9 @@ parameters, local variables, closure and arrow function parameters, a property h
 | Variable or parameter anywhere else                             | Error     | Error              |
 | Superglobal, such as `$_GET`                                    | Allowed   | Allowed            |
 
-A property's name is [`Jumbo.NamingConventions.ValidPropertyName`](#jumbonamingconventionsvalidpropertyname)'s, with `checkCamelCase` on, and the rest are this
-sniff's. A property that's only used, as in `$this->count` or `self::$count`, isn't checked. An acronym in any of these
-names, such as `$userID`, gets a warning from [`Jumbo.NamingConventions.AcronymCasing`](#jumbonamingconventionsacronymcasing).
+A property's name is [`Jumbo.NamingConventions.ValidPropertyName`](#jumbonamingconventionsvalidpropertyname)'s, and the rest are this sniff's. A property that's
+only used, as in `$this->count` or `self::$count`, isn't checked. An acronym in any of these names, such as `$userID`,
+gets a warning from [`Jumbo.NamingConventions.AcronymCasing`](#jumbonamingconventionsacronymcasing).
 
 ### The Fix
 
@@ -527,17 +503,13 @@ only asks for consistency:
 - WordPress is the exception. It requires `$snake_case` for variables, and either style for properties.
 
 > [!TIP]
-> To use `$snake_case` instead, exclude this sniff and turn off the property check in your `phpcs.xml`. The leading
-> underscore check on a property, which PER requires, still runs.
+> To use `$snake_case` instead, exclude this sniff and the property check in your `phpcs.xml`. The leading underscore
+> check on a property, which PER requires, still runs.
 >
 > ```xml
 > <rule ref="Jumbo">
 >     <exclude name="Jumbo.NamingConventions.ValidVariableName"/>
-> </rule>
-> <rule ref="Jumbo.NamingConventions.ValidPropertyName">
->     <properties>
->         <property name="checkCamelCase" value="false"/>
->     </properties>
+>     <exclude name="Jumbo.NamingConventions.ValidPropertyName.NotCamelCase"/>
 > </rule>
 > ```
 

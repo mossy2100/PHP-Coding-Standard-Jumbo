@@ -1256,6 +1256,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Removed
 
+- **The naming settings (breaking).** `checkImportAlias`, `checkGlobalConstants`, `checkMethods`,
+  `checkGlobalFunctions`, `checkFunctionAlias`, `checkTraitAlias`, and `checkCamelCase` are gone from the
+  `Jumbo.NamingConventions` sniffs, and each check always runs, as it did in Jumbo. Exclude a check's code instead, such
+  as `Jumbo.NamingConventions.ValidPropertyName.NotCamelCase` for snake_case properties.
+  `Jumbo.Classes.ConstantDeclaration` keeps its `checkGlobalConstants`.
 - **`Generic.WhiteSpace.DisallowTabIndent`, from Jumbo.** Its fix turned a tab in markup into spaces, which changes the
   page's output. `Jumbo.PHP.DisallowInvisibleCharacters` already reports every tab, and now checks PER's rule against
   tabs for indenting: it fixes a tab in code or a comment, and reports one in markup without a fix. Its `allowTabs`

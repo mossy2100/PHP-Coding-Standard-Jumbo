@@ -56,21 +56,7 @@ $a = new class {
     public function bad_name(): void {}
 };
 
-// Functions aren't checked by default, nor is a function inside a method.
-function get_name(): void {}
-
-class Nested
-{
-    public function run(): void
-    {
-        function inner_name(): void {}
-        $closure = function () {};
-    }
-}
-
-// phpcs:set Jumbo.NamingConventions.ValidFunctionName checkGlobalFunctions true
-
-// Functions, with checkGlobalFunctions on.
+// Functions, including one inside a method.
 function getName(): void {}
 function count(): int { return 0; }
 function get_value(): void {}
@@ -87,36 +73,13 @@ class NestedToo
     }
 }
 
-// phpcs:set Jumbo.NamingConventions.ValidFunctionName checkMethods false
-
-// Methods, with checkMethods off: no error.
-class Off
-{
-    public function get_name(): void {}
-}
-
-// phpcs:set Jumbo.NamingConventions.ValidFunctionName checkMethods true
-// phpcs:set Jumbo.NamingConventions.ValidFunctionName checkGlobalFunctions false
-
-// Aliases aren't checked by default.
-use function Foo\run as Run_Now;
-
 trait Greets
 {
     public function greet(): void {}
 }
 
-class DefaultGreeter
-{
-    use Greets {
-        greet as Say_Hello;
-    }
-}
-
-// With checkFunctionAlias and checkTraitAlias on: camelCase passes, anything else doesn't, in a group use too. An
-// import of a class or constant isn't this sniff's, nor is a change of visibility alone, nor a magic method's name.
-// phpcs:set Jumbo.NamingConventions.ValidFunctionName checkFunctionAlias true
-// phpcs:set Jumbo.NamingConventions.ValidFunctionName checkTraitAlias true
+// An alias: camelCase passes, anything else doesn't, in a group use too. An import of a class or constant isn't this
+// sniff's, nor is a change of visibility alone, nor a magic method's name.
 use function Foo\run as runNow;
 use function Foo\stop as Stop_Now;
 use Foo\{function alpha as alphaRun, function beta as Beta_Run};
@@ -132,5 +95,3 @@ class Greeter
         greet as __invoke;
     }
 }
-// phpcs:set Jumbo.NamingConventions.ValidFunctionName checkFunctionAlias false
-// phpcs:set Jumbo.NamingConventions.ValidFunctionName checkTraitAlias false
