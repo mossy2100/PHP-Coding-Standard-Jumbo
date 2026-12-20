@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Formatting;
 
+use Jumbo\Helpers\CaseLabelHelper;
 use Jumbo\Helpers\ExpressionHelper;
 use Jumbo\Helpers\SingleLineHelper;
 use Jumbo\Helpers\TokenHelper;
@@ -97,7 +98,7 @@ class RequireSingleLineStatementSniff implements Sniff
         // A `case` label runs to its colon. Anything else runs from the statement's start to its semicolon.
         $isCase = $tokens[$stackPtr]['code'] === T_CASE;
         $start = $isCase ? $stackPtr : self::findStart($phpcsFile, $stackPtr);
-        $end = $isCase ? ($tokens[$stackPtr]['scope_opener'] ?? null) : $stackPtr;
+        $end = $isCase ? CaseLabelHelper::findColon($phpcsFile, $stackPtr) : $stackPtr;
         if (
             !is_int($end) || $tokens[$start]['line'] === $tokens[$end]['line']
             || in_array($tokens[$start]['code'], [T_USE, T_NAMESPACE, T_DECLARE], true)
@@ -116,7 +117,9 @@ class RequireSingleLineStatementSniff implements Sniff
             return;
         }
 
-        if ($phpcsFile->findNext([T_START_HEREDOC, T_START_NOWDOC], $start, $end) === false) {
+        // A `case` condition that can't go on one line is split, and Jumbo.ControlStructures.SwitchDeclaration lays it
+        // out.
+        if (!$isCase && $phpcsFile->findNext([T_START_HEREDOC, T_START_NOWDOC], $start, $end) === false) {
             $this->joinLinesAroundBrackets($phpcsFile, $start, $end);
         }
     }
@@ -322,8 +325,9 @@ class RequireSingleLineStatementSniff implements Sniff
                 continue;
             }
 
-            $isLabelColon = $code === T_COLON && isset($tokens[$i]['scope_condition']);
-            if ($isLabelColon || in_array($code, self::STATEMENT_BOUNDARIES, true)) {
+            if (
+                in_array($code, self::STATEMENT_BOUNDARIES, true) || CaseLabelHelper::isStatementColon($phpcsFile, $i)
+            ) {
                 break;
             }
         }
@@ -360,7 +364,7 @@ class RequireSingleLineStatementSniff implements Sniff
         }
 
         return $previous !== false && !in_array($tokens[$previous]['code'], self::STATEMENT_BOUNDARIES, true)
-            && !($tokens[$previous]['code'] === T_COLON && isset($tokens[$previous]['scope_condition']));
+            && !CaseLabelHelper::isStatementColon($phpcsFile, $previous);
     }
 
     /**

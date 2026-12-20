@@ -719,7 +719,9 @@ their own messages:
   [`HeaderLayout`](ControlStructures.md#jumbocontrolstructuresheaderlayout) join a signature, a class header, and a
   control structure's header.
 
-A statement with a closure, `match`, or anonymous class body, or a call or array too long for one line, can't be joined
+A `case` label that can't go on one line, such as one with a closure in its condition, is left alone, as
+[`Jumbo.ControlStructures.SwitchDeclaration`](ControlStructures.md#jumbocontrolstructuresswitchdeclaration) lays it out.
+Any other statement with a closure, `match`, or anonymous class body, or a call or array too long for one line, can't be joined
 whole. So the lines around it are joined instead, and it moves left to match:
 
 ```php

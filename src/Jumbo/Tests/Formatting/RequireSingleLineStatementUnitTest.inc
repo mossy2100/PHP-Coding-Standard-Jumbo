@@ -268,3 +268,27 @@ function withLabel(): int
     last:
     return 1;
 }
+
+// Valid: a case condition that can't go on one line, as it holds a closure, a match, or a comment. The statement after
+// a label whose condition holds a match isn't part of the label.
+switch (true) {
+    case (
+        array_any($users, static function (User $user): bool {
+            return $user->isActive();
+        })
+    ):
+        run();
+        break;
+    case match ($size) {
+        1 => 'a',
+        default => 'b',
+    }:
+        run();
+        break;
+    case in_array($a, [
+        'a', // First.
+        'b',
+    ]):
+        run();
+        break;
+}

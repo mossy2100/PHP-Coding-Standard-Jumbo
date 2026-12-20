@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\ControlStructures;
 
+use Jumbo\Helpers\CaseLabelHelper;
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
@@ -74,6 +75,14 @@ class SwitchDeclarationSniff implements Sniff
      * @var list<int|string>
      */
     private const array TERMINATORS = [T_RETURN, T_BREAK, T_CONTINUE, T_THROW, T_EXIT, T_GOTO];
+
+    /**
+     * Tokens a statement in a case's body can come straight after.
+     *
+     * @var list<int|string>
+     */
+    private const array STATEMENT_BOUNDARIES
+        = [T_SEMICOLON, T_COLON, T_GOTO_COLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_OPEN_TAG, T_CLOSE_TAG];
 
     /**
      * The number of spaces code should be indented.
@@ -154,14 +163,15 @@ class SwitchDeclarationSniff implements Sniff
             }
         }
 
-        $opener = $tokens[$case]['scope_opener'] ?? null;
+        // Jumbo: PHP_CodeSniffer gives a label no scope if its condition holds a `match`.
+        $colon = CaseLabelHelper::findColon($phpcsFile, $case);
+        $opener = $tokens[$case]['scope_opener'] ?? $colon;
         if (!is_int($opener)) {
             return;
         }
 
         // Jumbo: a block straight after the label is only an error when it's the whole body. Otherwise the case is
         // checked from its colon, as any other.
-        $colon = self::findColon($phpcsFile, $case);
         if ($colon === null) {
             self::reportMissingColon($phpcsFile, $case, $opener, $type);
             return;
@@ -244,34 +254,6 @@ class SwitchDeclarationSniff implements Sniff
         if ($phpcsFile->addFixableError($error, $case, "{$type}NotLower", $data)) {
             $phpcsFile->fixer->replaceToken($case, $expected);
         }
-    }
-
-    /**
-     * Find a label's colon: its scope opener, or the token before a block that the tokenizer took for the opener.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $case The position of the `case` or `default` keyword.
-     * @return ?int The position of the colon, or null if the label doesn't end in one.
-     */
-    private static function findColon(File $phpcsFile, int $case): ?int
-    {
-        $tokens = $phpcsFile->getTokens();
-        $opener = $tokens[$case]['scope_opener'] ?? null;
-        if (!is_int($opener)) {
-            return null;
-        }
-
-        if ($tokens[$opener]['code'] === T_COLON) {
-            return $opener;
-        }
-
-        if ($tokens[$opener]['code'] !== T_OPEN_CURLY_BRACKET) {
-            return null;
-        }
-
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, $case, true);
-
-        return $previous !== false && $tokens[$previous]['code'] === T_COLON ? $previous : null;
     }
 
     /**
@@ -382,9 +364,13 @@ class SwitchDeclarationSniff implements Sniff
         $terminator = null;
         if ($tokens[$opener]['code'] === T_COLON) {
             // Only once, even if the closer is shared between several labels. Jumbo: a closer that has no
-            // scope_condition, after a braced body, crashed the original.
+            // scope_condition, after a braced body, crashed the original, and one in an expression, as in `?? throw`,
+            // isn't a statement.
             $closer = $tokens[$case]['scope_closer'] ?? null;
-            if (is_int($closer) && ($tokens[$closer]['scope_condition'] ?? null) === $case) {
+            if (
+                is_int($closer) && ($tokens[$closer]['scope_condition'] ?? null) === $case
+                && self::startsStatement($phpcsFile, $closer)
+            ) {
                 $terminator = $closer;
             }
         } else {
@@ -567,15 +553,31 @@ class SwitchDeclarationSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
 
-        // The tokenizer ends a case's scope at a `break`, `return` or similar at its own level.
+        // The tokenizer ends a case's scope at a `break`, `return` or similar at its own level. It also does so at a
+        // `throw` or `exit` in an expression, as in `$a ?? throw $b;`, which may not run.
         $caseCloser = $tokens[$case]['scope_closer'] ?? null;
         if (
             is_int($caseCloser) && $caseCloser < $end && in_array($tokens[$caseCloser]['code'], self::TERMINATORS, true)
+            && self::startsStatement($phpcsFile, $caseCloser)
         ) {
             return true;
         }
 
         return $this->findNestedTerminator($phpcsFile, $colon + 1, $end) !== false;
+    }
+
+    /**
+     * Check whether a token is the first of its statement, in a case's body.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the token.
+     * @return bool True if it is.
+     */
+    private static function startsStatement(File $phpcsFile, int $stackPtr): bool
+    {
+        $previous = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
+
+        return in_array($phpcsFile->getTokens()[$previous]['code'], self::STATEMENT_BOUNDARIES, true);
     }
 
     /**

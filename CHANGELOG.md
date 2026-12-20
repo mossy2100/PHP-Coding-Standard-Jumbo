@@ -1320,6 +1320,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A `case` condition that can't go on one line,** as it holds a closure, a `match`, or a comment, is no longer joined
+  by `Jumbo.Formatting.RequireSingleLineStatement`, which made `phpcbf` fail. -
+  **`Jumbo.ControlStructures.SwitchDeclaration`** checks a label whose condition holds a `match`, and reports a case
+  that falls through after a `throw` or `exit` in an expression, as in `$a ?? throw $b;`.
 - **A comment after the `(` of a split control structure header,** as in `if ( // Both must be ready.`, is no longer
   reported by `Jumbo.ControlStructures.ControlStructureSpacing`, or moved.
 - **`Jumbo.Classes.MemberModifiers` no longer breaks code it fixes.** It doesn't make a private method static in a class

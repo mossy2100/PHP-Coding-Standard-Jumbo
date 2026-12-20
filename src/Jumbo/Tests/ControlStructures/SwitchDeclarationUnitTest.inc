@@ -292,3 +292,36 @@ switch ($a) {
         && $c:
         break;
 }
+
+// A throw or exit in an expression doesn't end a case.
+switch ($size) {
+    case 1:
+        $label = $name ?? throw new InvalidArgumentException('No name.');
+    case 2:
+        $ready || exit();
+    case 3:
+        $label = $name ?? throw new InvalidArgumentException('No name.');
+        break;
+    case 4:
+        $ready || exit();
+}
+
+// A match in a condition: split with no parentheses, then a fall-through, and a valid one.
+switch ($b) {
+    case match ($size) {
+        1 => 'a',
+        default => 'b',
+    }:
+        run();
+    case (
+        match ($size) {
+            1 => 'a',
+            default => 'b',
+        }
+    ):
+        run();
+        break;
+    case (static fn(int $a): int => $a * 2)(4):
+        run();
+        break;
+}

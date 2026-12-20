@@ -119,6 +119,12 @@ class SwitchDeclarationUnitTest extends AbstractSniffTestCase
             // A comment between case and its condition, on one line and on two: not fixable.
             287 => 1,
             290 => 1,
+            // A fall-through after a throw and an exit in an expression, and a last case ending in one.
+            298 => 1,
+            300 => 1,
+            305 => 1,
+            // A match as a condition, with no parentheses, and a fall-through.
+            311 => 2,
         ];
     }
 
