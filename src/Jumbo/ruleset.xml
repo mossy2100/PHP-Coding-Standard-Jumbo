@@ -794,7 +794,10 @@
 
     <!-- One space after a structure's keyword, before its { and after its }, and its body on the line after the {,
          allowing an empty body as {} (5) -->
-    <rule ref="Jumbo.ControlStructures.ControlSignature"/>
+    <rule ref="Jumbo.ControlStructures.ControlSignature">
+        <!-- Covered by Jumbo.WhiteSpace.SemicolonSpacing, which checks every semicolon (5.3) -->
+        <exclude name="Jumbo.ControlStructures.ControlSignature.SpaceBeforeSemicolon"/>
+    </rule>
 
     <!-- A control structure's parentheses (5, 5.2, 5.5). Extra rules: no blank line before a split header's closing
          parenthesis, as BlankLineBeforeCloseParenthesis, where 5.1 to 5.4 only put the ) and the { together on their

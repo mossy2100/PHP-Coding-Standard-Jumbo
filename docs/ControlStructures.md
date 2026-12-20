@@ -220,7 +220,6 @@ do { run();
 - `SpaceAfterCloseParenthesis`: anything but one space between the `)` and the `{`.
 - `NewlineAfterOpenBrace`: code after the `{` on its line.
 - `SpaceAfterCloseBrace`: not one space between a `}` and the keyword after it.
-- `SpaceBeforeSemicolon`: a space before a `do`-`while`'s `;`.
 
 **Settings:**
 

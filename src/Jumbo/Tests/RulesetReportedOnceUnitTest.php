@@ -132,6 +132,15 @@ class RulesetReportedOnceUnitTest extends TestCase
                 PHP,
             ['7 Jumbo.Commenting.DocBlock.SpacingBeforeTags'],
         ],
+        "a space before a do-while's semicolon" => [
+            <<<'PHP'
+                do {
+                    run();
+                } while ($ready) ;
+
+                PHP,
+            ['7 Jumbo.WhiteSpace.SemicolonSpacing.Incorrect'],
+        ],
         'a comment in place of a docblock' => [
             <<<'PHP'
                 // Runs the thing.

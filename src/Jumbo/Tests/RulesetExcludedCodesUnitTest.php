@@ -246,6 +246,13 @@ class RulesetExcludedCodesUnitTest extends TestCase
                     => 'Jumbo.WhiteSpace.ScopeKeywordSpacing.Incorrect',
             ],
         ],
+        'a space before a do-while\'s semicolon' => [
+            "<?php\n\ndo {\n    run();\n} while (\$a) ;\n",
+            [
+                'Jumbo.ControlStructures.ControlSignature.SpaceBeforeSemicolon'
+                    => 'Jumbo.WhiteSpace.SemicolonSpacing.Incorrect',
+            ],
+        ],
         'a space between a call and its semicolon' => [
             "<?php\n\nfoo(1) ;\n",
             [

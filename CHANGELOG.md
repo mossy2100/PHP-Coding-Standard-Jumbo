@@ -1360,6 +1360,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- A space before a `do`-`while`'s `;` is no longer reported twice, as
+  `Jumbo.ControlStructures.ControlSignature.SpaceBeforeSemicolon` is excluded.
 - An empty class or function body over several lines only gets the `Jumbo.Formatting.EmptyBody` error, not one that asks
   for its `{` on a new line.
 - Code after a class's closing brace is no longer reported twice, as `Jumbo.Classes.ClassDeclaration.CloseBraceSameLine`
