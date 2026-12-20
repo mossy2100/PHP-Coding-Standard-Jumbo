@@ -9,7 +9,7 @@ namespace Jumbo\Helpers;
  * `psalm-` forms.
  *
  * Used by Jumbo.Commenting.PhpDocTags to check a tag name's case. The names are from
- * SlevomatCodingStandard.Commenting.AnnotationName.
+ * SlevomatCodingStandard.Commenting.AnnotationName, without `@todo`, whose case Jumbo.Commenting.Todo checks.
  *
  * @copyright 2015 Slevomat.cz, s.r.o.
  * @license MIT
@@ -45,7 +45,6 @@ class PhpDocTagNames
         'source',
         'subpackage',
         'throws',
-        'todo',
         'uses',
         'used-by',
         'var',

@@ -124,6 +124,18 @@ class RulesetReportedOnceUnitTest extends TestCase
                 PHP,
             ['5 Jumbo.Commenting.DocBlock.CommentBeforeDeclaration'],
         ],
+        'a @TODO tag' => [
+            <<<'PHP'
+                /**
+                 * Runs.
+                 *
+                 * @TODO Fix this.
+                 */
+                function run(): void {}
+
+                PHP,
+            ['8 Jumbo.Commenting.Todo.Format'],
+        ],
     ];
 
     #region Reported once tests.

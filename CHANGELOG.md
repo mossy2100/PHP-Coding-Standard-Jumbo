@@ -1342,6 +1342,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`@TODO` in a docblock is reported once**, by `Jumbo.Commenting.Todo`. `Jumbo.Commenting.PhpDocTags` reported its
+  case too.
 - **A space after `namespace` or `use` is reported once.** `Jumbo.WhiteSpace.LanguageConstructSpacing` reports it after
   `namespace` and an import's `use`, so `Jumbo.Namespaces.NamespaceDeclaration.InvalidWhitespaceAfterNamespace` and
   `Universal.UseStatements.KeywordSpacing.SpaceAfterUse` are excluded. `Jumbo.Functions.MultiLineFunctionDeclaration`

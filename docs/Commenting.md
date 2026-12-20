@@ -639,6 +639,7 @@ which misses the class's short name, and `DocBlockTagIterable`, which takes a ta
 
 - **The known names** are the ones `SlevomatCodingStandard.Commenting.AnnotationName` knows: phpDocumentor's tags,
   PHPUnit's, and the static analysis tags, with their `phpstan-` and `psalm-` forms. So `@inheritDoc` is in camel case.
+  `@todo` is left to [`Jumbo.Commenting.Todo`](#jumbocommentingtodo).
 - **Block and inline tags** are both checked, so `{@inheritdoc}` is fixed to `{@inheritDoc}`.
 
 These aliases are replaced, in any case:
