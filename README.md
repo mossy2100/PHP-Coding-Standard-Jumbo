@@ -1,6 +1,6 @@
 # Jumbo Coding Standard for PHP
 
-A PHP_CodeSniffer coding standard for PHP 8.4, developed by Shaun Moss.
+A PHP_CodeSniffer coding standard for PHP 8.4 and later, developed by Shaun Moss.
 
 **[License](LICENSE)** | **[Changelog](CHANGELOG.md)**
 
@@ -10,39 +10,29 @@ A PHP_CodeSniffer coding standard for PHP 8.4, developed by Shaun Moss.
 
 ## Description
 
-Jumbo follows [PER Coding Style 3.1](https://www.php-fig.org/per/coding-style/), built on PSR-12, and adds extra rules
-to improve consistency and support modern PHP 8.4+ code. Code that passes Jumbo, and code its fixers produce, conforms
-to PER Coding Style 3.1. Each sniff's entry in the docs says whether it checks a PER rule or an extra rule. See
-[Jumbo](docs/Index.md).
+Jumbo is a strict, opinionated standard for new or modern PHP 8.4+ code. It follows [PER Coding Style 3.1](https://www.php-fig.org/per/coding-style/), built on
+PSR-12, and adds extra rules for consistency, so there's usually only one way to lay out a piece of code. Code that
+passes Jumbo, and code its fixers produce, conforms to PER Coding Style 3.1.
 
-### Key features of Jumbo
+Each sniff's entry in the [Jumbo docs](docs/Index.md) says whether it checks a PER rule or an extra rule.
 
-- Follows PER Coding Style 3.1.
-- Enforces `camelCase` naming for variables, parameters, properties, functions, and methods.
-- Enforces consistent array formatting: single-line if it fits, otherwise one element per line with a trailing comma. No
-  alignment of arrows or assignments, to keep diffs small.
-- Enforces correct indentation for property hooks.
+### How Jumbo differs from PER
+
+These extra rules will report the most in an existing project. `phpcbf` fixes most of the layout, but docblocks and
+names are up to you.
+
+- **Docblocks:** [one is required](docs/Commenting.md#jumbocommentingrequiredocblock) on every class, function, method, property, and constant, with a summary that says
+  something its name and type don't.
+- **Strict types:** [`declare(strict_types=1)`](docs/Files.md#jumbofilesdeclarestatement) in every file.
+- **Imports:** [every class name is imported](docs/Namespaces.md#jumbonamespacesreferenceusednamesonly), in docblocks too, with one import per statement, sorted.
+- **Names:** [`camelCase`](docs/NamingConventions.md#why-camelcase) for variables, parameters, properties, functions, and methods.
+- **Layout:** an array, call, signature, or [expression](docs/Formatting.md#jumboformattingexpressionformat) goes on one line if it fits, and is split one way if it doesn't.
+  Arrows and assignments aren't lined up.
+- **Length:** limits on the length of [functions](docs/Functions.md#slevomatcodingstandardfunctionsfunctionlength), [classes](docs/Classes.md#slevomatcodingstandardclassesclasslength), and [closures](docs/Functions.md#universalfunctiondeclarationsnolongclosures), and on [nesting](docs/CodeAnalysis.md#genericmetricsnestinglevel).
 
 ### Why the name "Jumbo"?
 
 It refers to a famous elephant, the elephant being PHP's spirit animal.
-
----
-
-## Development and Quality Assurance
-
-This package was developed with [Claude Code](https://claude.com/product/claude-code):
-
-- The author developed the initial concept, designed the rules, and did most of the initial coding.
-- Claude Code wrote the tests and most of the documentation.
-- Claude Code also assisted with multiple code reviews, which led to bug fixes, performance improvements, and other
-  refinements.
-
-The code is checked with:
-
-- [PHP_CodeSniffer](https://github.com/PHPCSStandards/PHP_CodeSniffer/), for the Jumbo coding standard
-- [PHPStan](https://phpstan.org/), at level 9
-- [PHPUnit](https://phpunit.de/index.html), with a unit test for each custom sniff
 
 ---
 
@@ -99,32 +89,33 @@ vendor/bin/phpcs        # Check for issues
 vendor/bin/phpcbf       # Auto-fix issues
 ```
 
-Memory use grows with the number of files checked, as some sniffs' helpers cache what they read for every file, so a
-few hundred files can pass PHP's default limit of 128M. The `<ini>` line above raises it for phpcs only. For a larger
+Memory use grows with the number of files checked, as some sniffs' helpers cache what they read for every file, so a few
+hundred files can pass PHP's default limit of 128M. The `<ini>` line above raises it for phpcs only. For a larger
 project, raise it further, or pass `-d memory_limit=1G` to `php` when running phpcs.
 
-The default maximum line length is 120, and the default indent is 4 spaces. To change them, see [Changing the Line Length](#changing-the-line-length) and [Changing the Indent](#changing-the-indent).
+The default maximum line length is 120, and the default indent is 4 spaces. To change them, see [Changing the Line Length](#changing-the-line-length)
+and [Changing the Indent](#changing-the-indent).
 
 ---
 
 ## Customising
 
-Jumbo is an ordinary PHP_CodeSniffer ruleset, so your `phpcs.xml` can change any part of it. Each sniff's
-page lists its codes and settings. Run `vendor/bin/phpcs -s` to see the code behind each message.
+Jumbo is an ordinary PHP_CodeSniffer ruleset, so your `phpcs.xml` can change any part of it. Each sniff's entry lists
+its codes and settings. Run `vendor/bin/phpcs -s` to see the code behind each message.
 
 To turn off a sniff, or one of its codes:
 
 ```xml
 <rule ref="Jumbo">
     <exclude name="SlevomatCodingStandard.Arrays.DisallowPartiallyKeyed"/>
-    <exclude name="Squiz.Arrays.ArrayDeclaration.IndexNoNewline"/>
+    <exclude name="Jumbo.PHP.AssignmentPlacement.InWhileCondition"/>
 </rule>
 ```
 
 To change a sniff's settings, here to write `[ 1, 2, 3 ]`:
 
 ```xml
-<rule ref="SlevomatCodingStandard.Arrays.SingleLineArrayWhitespace">
+<rule ref="Jumbo.Arrays.SingleLineArrayWhitespace">
     <properties>
         <property name="spacesAroundBrackets" value="1"/>
     </properties>
@@ -149,9 +140,10 @@ To turn on a code the standard excludes:
 
 ### Changing the Line Length
 
-The default maximum line length is 120, as required by the PER Coding Style. Every sniff that checks or wraps long lines reads it from a
-`maxLineLength` setting, so to change it, set `maxLineLength` once, on the whole standard, in your `phpcs.xml`.
-PHP_CodeSniffer passes this value to every sniff in the standard that has one. For example, for a line length of 100:
+The default maximum line length is 120, as required by the PER Coding Style. Every sniff that checks or wraps long lines
+reads it from a `maxLineLength` setting, so to change it, set `maxLineLength` once, on the whole standard, in your
+`phpcs.xml`. PHP_CodeSniffer passes this value to every sniff in the standard that has one. For example, for a line
+length of 100:
 
 ```xml
 <rule ref="Jumbo">
@@ -165,9 +157,9 @@ See [`Jumbo.Files.LineLength`](docs/Files.md#jumbofileslinelength) for how the l
 
 ### Changing the Indent
 
-The default indent is 4 spaces, as required by the PER Coding Style. Every sniff that measures an indent reads it from an `indent`
-setting, so to change it, set `indent` once, on the whole standard, in your `phpcs.xml`. PHP_CodeSniffer passes it to
-every sniff in the standard that has one. For example, for an indent of 2 spaces:
+The default indent is 4 spaces, as required by the PER Coding Style. Every sniff that measures an indent reads it from
+an `indent` setting, so to change it, set `indent` once, on the whole standard, in your `phpcs.xml`. PHP_CodeSniffer
+passes it to every sniff in the standard that has one. For example, for an indent of 2 spaces:
 
 ```xml
 <rule ref="Jumbo">
@@ -189,28 +181,27 @@ Some sniffs read PHP_CodeSniffer's `php_version` setting to tell which PHP featu
 [`Jumbo.PHP.FunctionCalls`](docs/PHP.md#jumbophpfunctioncalls) then also asks for `array_first()` and `array_last()`.
 
 An older version turns off most of what needs a later one, but not all. For example,
-[`Jumbo.Classes.ClassInstantiationParentheses`](docs/Classes.md#jumboclassesclassinstantiationparentheses) still asks for
-`new Session()->start()`, which needs PHP 8.4.
+[`Jumbo.Classes.ClassInstantiationParentheses`](docs/Classes.md#jumboclassesclassinstantiationparentheses) still asks for `new Session()->start()`, which needs PHP 8.4.
 
 ---
 
 ## Included Sniffs
 
-The [index page](docs/Index.md) links to a page for each group of sniffs, such as Arrays or Classes. Each group's page
-describes every sniff in it, inherited and custom, with examples, its codes and settings, whether it checks a PER rule
-or an extra rule, and the reason for it. The index also covers how Jumbo uses PSR-12, and what it doesn't check.
+The [index page](docs/Index.md) links to a page for each group of sniffs, such as Arrays or Classes. Each group's page describes every
+sniff in it, inherited and custom, with examples, its codes and settings, whether it checks a PER rule or an extra rule,
+and the reason for it. The index also covers how Jumbo uses PSR-12, and what it doesn't check.
 
-[PER-CS 3.1 Judgement Calls](docs/JudgementCalls.md) explains how Jumbo reads the points PER Coding Style 3.1 leaves
-unclear, contradicts, or leaves out, and why.
+[PER-CS 3.1 Judgement Calls](docs/JudgementCalls.md) explains how Jumbo reads the points PER Coding Style 3.1 leaves unclear, contradicts, or
+leaves out, and why.
 
 ---
 
 ## Variable and Property Names
 
-Variables, parameters, and properties must use `$camelCase`, with no leading underscore. PER Coding Style only has a
-rule for a property's leading underscore; the rest are extra rules. See
-[`Jumbo.NamingConventions.ValidVariableName`](docs/NamingConventions.md#jumbonamingconventionsvalidvariablename) for
-which sniff checks each kind of name, and why Jumbo uses camelCase.
+Variables, parameters, and properties use `$camelCase`. A leading underscore is an error, except on a variable or
+parameter in a class, where it's a warning. PER Coding Style only has a rule for a property's leading underscore; the
+rest are extra rules. See [`Jumbo.NamingConventions.ValidVariableName`](docs/NamingConventions.md#jumbonamingconventionsvalidvariablename) for which sniff checks each kind of name, and why
+Jumbo uses camelCase.
 
 ---
 
@@ -223,16 +214,35 @@ Opinion on Yoda conditions is divided:
 
 - [Symfony](https://symfony.com/doc/current/contributing/code/standards.html#structure) requires them.
 - WordPress required them, but is [phasing them out](https://make.wordpress.org/core/2022/06/14/upcoming-disallow-assignments-in-conditions-and-remove-the-yoda-condition-requirement-for-php/) in favour of tooling that catches accidental assignments.
-- Drupal disallows them, for left-to-right readability. Its `drupal/coder` ruleset has a [`DisallowYodaConditions`](https://www.drupal.org/project/coding_standards/issues/2372543) sniff.
+- Drupal disallows them, for left-to-right readability. PHP_CodeSniffer has a
+  `Generic.ControlStructures.DisallowYodaConditions` sniff for this.
 - Laravel doesn't use them, and [Laravel Pint](https://laravel.com/docs/pint) rewrites them to the usual order.
-- Slevomat, which this standard borrows from, disallows them with `DisallowYodaComparison` (not included here).
+- Slevomat, which this standard borrows from, has a sniff for each order, `DisallowYodaComparison` and
+  `RequireYodaComparison`. Neither is included here.
 
 So Jumbo doesn't check operand order. Write comparisons in whichever order reads best to you.
 
-Jumbo includes `Jumbo.PHP.AssignmentPlacement`, which flags assignments in `if`, `elseif`, `while`, `for`, `switch`,
+Jumbo includes [`Jumbo.PHP.AssignmentPlacement`](docs/PHP.md#jumbophpassignmentplacement), which flags assignments in `if`, `elseif`, `while`, `for`, `switch`,
 `case`, and `match` conditions. That solves the problem Yoda conditions were meant to solve, without dictating operand
-order. It's an extra rule, as PER has no such rule. IDEs such as PhpStorm, and VS Code with Intelephense, flag
-these assignments too.
+order. It's an extra rule, as PER has no such rule. IDEs such as PhpStorm, and VS Code with Intelephense, flag these
+assignments too.
+
+---
+
+## Development and Quality Assurance
+
+This package was developed with [Claude Code](https://claude.com/product/claude-code):
+
+- The author developed the initial concept, designed the rules, and did most of the initial coding.
+- Claude Code wrote the tests and most of the documentation.
+- Claude Code also assisted with multiple code reviews, which led to bug fixes, performance improvements, and other
+  refinements.
+
+The code is checked with:
+
+- [PHP_CodeSniffer](https://github.com/PHPCSStandards/PHP_CodeSniffer/), for the Jumbo coding standard
+- [PHPStan](https://phpstan.org/), at level 9
+- [PHPUnit](https://phpunit.de/index.html), with a unit test for each custom sniff
 
 ---
 
