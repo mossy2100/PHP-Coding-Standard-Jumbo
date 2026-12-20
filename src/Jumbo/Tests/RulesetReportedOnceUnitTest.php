@@ -618,4 +618,29 @@ class RulesetReportedOnceUnitTest extends TestCase
     }
 
     #endregion
+
+    /**
+     * Test that a short echo tag with two statements is only reported for that, and keeps its last semicolon.
+     */
+    public function testShortEchoTagWithTwoStatementsIsReportedOnceAndFixed(): void
+    {
+        $file = $this->copyToTempFile(
+            null,
+            "<?php declare(strict_types=1) ?>\n<div>\n    <b><?= \$item; run(); ?></b>\n</div>\n",
+        );
+
+        try {
+            $result = $this->runTool('phpcs', [...self::CHECK_ARGS, $file]);
+            $this->runTool('phpcbf', [...self::FIX_ARGS, $file]);
+            $fixed = (string) file_get_contents($file);
+        } finally {
+            unlink($file);
+        }
+
+        preg_match_all('/:(\d+):\d+: error - .*\(([\w.]+)\)$/m', $result['output'], $matches, PREG_SET_ORDER);
+        $reports = array_map(static fn(array $match): string => "{$match[1]} {$match[2]}", $matches);
+
+        $this->assertSame(['3 Universal.PHP.OneStatementInShortEchoTag.MultipleFound'], $reports, $result['output']);
+        $this->assertStringContainsString('run();', $fixed);
+    }
 }

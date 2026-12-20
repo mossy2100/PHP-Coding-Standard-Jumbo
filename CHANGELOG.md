@@ -1339,6 +1339,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.PHP.EmbeddedPhp`** leaves the indent of a chain after `$a->{$b}`, or after a closure, alone. It leaves the
+  semicolons in a short echo tag with several statements to `Universal.PHP.OneStatementInShortEchoTag`, as
+  `Jumbo.Formatting.DisallowMultipleStatements` now does too.
 - **`Jumbo.PHP.DisallowInvisibleCharacters`** allows a zero-width joiner or non-joiner, or a tag character, in a
   comment, a string, and markup, as emoji, flags, and some languages need them. It reads a named argument, a label, and
   a shell command in backticks too. With `allowTabs`, a tab in markup is allowed. It no longer fixes a character

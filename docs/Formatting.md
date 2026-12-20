@@ -123,7 +123,7 @@ if ($ready) {
 - **PER-CS:** [2.3 Lines](https://www.php-fig.org/per/coding-style/#23-lines): "There MUST NOT be more than one statement per line"
 - **Fixable:** yes
 
-Requires each statement to be on a line of its own. The subclass changes three things:
+Requires each statement to be on a line of its own. The subclass changes four things:
 
 - **`{ get; set; }` on an abstract or interface property** is allowed. The Generic sniff counted it as two statements,
   but [section 4.10](https://www.php-fig.org/per/coding-style/#410-interface-and-abstract-properties) requires it on one line.
@@ -132,6 +132,8 @@ Requires each statement to be on a line of its own. The subclass changes three t
   hooks over lines first would only leave a layout nobody wants.
 - **A statement that starts after a `;` on its line,** and ends on a later line, as in `$a = 1; foo(`, or has no `;`, as
   in `$a = 1; if ($b) {`, is reported. The Generic sniff only compared the lines of two `;`s.
+- **A short echo tag** is skipped, as
+  [`Universal.PHP.OneStatementInShortEchoTag`](PHP.md#universalphponestatementinshortechotag) reports one with several statements.
 
 **Good:**
 

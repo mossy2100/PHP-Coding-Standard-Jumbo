@@ -24,6 +24,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * in `$a = 1; foo(`, or has no semicolon, as in `$a = 1; if ($b) {`. This sniff reports every statement that starts
  * after a semicolon on the same line, and its fix keeps a comment between the two with the first. The parent does the
  * rest, such as a statement after a one-line block.
+ *
+ * A short echo tag is skipped, as Universal.PHP.OneStatementInShortEchoTag reports one with several statements.
  */
 class DisallowMultipleStatementsSniff extends GenericSniff
 {
@@ -36,6 +38,11 @@ class DisallowMultipleStatementsSniff extends GenericSniff
     public function process(File $phpcsFile, int $stackPtr): void
     {
         if (self::isInPromotedPropertyHook($phpcsFile, $stackPtr)) {
+            return;
+        }
+
+        $openTag = $phpcsFile->findPrevious([T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO], $stackPtr - 1);
+        if ($openTag !== false && $phpcsFile->getTokens()[$openTag]['code'] === T_OPEN_TAG_WITH_ECHO) {
             return;
         }
 

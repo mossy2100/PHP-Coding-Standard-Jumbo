@@ -1019,17 +1019,22 @@ splits markup from the tags, which changes the HTML's whitespace.
 - The code is always at a whole number of levels, so after a tag, or a line of markup, indented by 1 to 3 spaces, it's
   indented by 4. [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) wants the same.
   The markup's own indent isn't checked.
+- A `<?php` with nothing but an indent before it is at most one level past the line before it. The fix changes the white
+  space before the tag, which is part of the page's output.
 - `?>` is level with the line `<?php` is on. Markup may follow it.
 - A blank line just inside the tags is allowed.
 
 ### Tags on One Line
 
 - A tag on one line is exempt, such as `<?php foo(); ?>` or `<?php declare(strict_types=1) ?>`, unless it's empty, as
-  in `<?php ?>`, or only echoes. A last block with no `?>` is exempt too.
+  in `<?php ?>`, or only echoes.
+- A last block with no `?>` is checked as one over several lines is, apart from its closing tag, even on one line.
 - An empty block is removed, whether it's on one line or several.
 - A short echo tag must be on one line, with no semicolon before its `?>`, which is redundant there: `<?= $x; ?>`
   becomes `<?= $x ?>`. A semicolon before a `?>` that ends the file is allowed, as
-  [`Jumbo.Files.ClosingTag`](Files.md#jumbofilesclosingtag) removes that `?>`.
+  [`Jumbo.Files.ClosingTag`](Files.md#jumbofilesclosingtag) removes that `?>`. A tag with several statements keeps its
+  semicolons, as [`Universal.PHP.OneStatementInShortEchoTag`](#universalphponestatementinshortechotag) makes it a
+  `<?php` block.
 - A tag on one line that holds only an `echo` becomes a short echo tag: `<?php echo $x; ?>` becomes `<?= $x ?>`, as
   PHP-CS-Fixer's `echo_tag_syntax` does with `format: short`. A tag with more stays `<?php`, as
   [`Universal.PHP.OneStatementInShortEchoTag`](#universalphponestatementinshortechotag) requires. `<?=` is always

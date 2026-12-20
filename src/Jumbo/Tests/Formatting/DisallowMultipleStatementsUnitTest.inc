@@ -95,5 +95,9 @@ $total = 0; for ($i = 0; $i < 3; $i++) { $total += $i; }
 $b = 1; /* Why. */ $c = 2;
 $total = 0;;
 
+// A short echo tag is left to another sniff.
+?>
+<b><?= $b; run(); ?></b>
+<?php
 // Data after __halt_compiler(); on its line is not a statement.
 __halt_compiler(); raw data { ( [ here

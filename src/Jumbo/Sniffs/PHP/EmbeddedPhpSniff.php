@@ -33,6 +33,8 @@
 namespace Jumbo\Sniffs\PHP;
 
 use Jumbo\Helpers\FileHeaderHelper;
+use Jumbo\Helpers\OperatorHelper;
+use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -127,6 +129,18 @@ class EmbeddedPhpSniff implements Sniff
         $tokens    = $phpcsFile->getTokens();
         $semicolon = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($closeTag - 1), null, true);
         if ($semicolon === false || $tokens[$semicolon]['code'] !== T_SEMICOLON) {
+            return;
+        }
+
+        // Universal.PHP.OneStatementInShortEchoTag reports a tag with several statements, which keeps its semicolons.
+        $openTag = (int) $phpcsFile->findPrevious(T_OPEN_TAG_WITH_ECHO, $semicolon);
+        $other   = TokenHelper::findNextAtLevel(
+            $phpcsFile,
+            ($openTag + 1),
+            $semicolon,
+            static fn(array $token): bool => $token['code'] === T_SEMICOLON
+        );
+        if ($other !== null) {
             return;
         }
 
@@ -457,7 +471,7 @@ class EmbeddedPhpSniff implements Sniff
             $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, ($i - 1), $stackPtr, true);
             if ($previous !== false
                 && $tokens[$previous]['code'] !== T_SEMICOLON
-                && $tokens[$previous]['code'] !== T_CLOSE_CURLY_BRACKET
+                && self::closesBlock($phpcsFile, $previous) === false
             ) {
                 // A continuation line, not the start of a statement.
                 continue;
@@ -473,6 +487,28 @@ class EmbeddedPhpSniff implements Sniff
                 $phpcsFile->fixer->replaceToken(($i - 1), str_repeat(' ', $indent));
             }
         }
+    }
+
+
+    /**
+     * Check whether a token is a closing brace that ends a statement, and not part of an expression, as a name's in
+     * `$a->{$b}` and a closure's are. Jumbo only.
+     *
+     * @param \PHP_CodeSniffer\Files\File $phpcsFile The file being scanned.
+     * @param int                         $stackPtr  The position of the token.
+     *
+     * @return bool
+     */
+    private static function closesBlock(File $phpcsFile, int $stackPtr)
+    {
+        $token = $phpcsFile->getTokens()[$stackPtr];
+        if ($token['code'] !== T_CLOSE_CURLY_BRACKET || TokenHelper::isNameBrace($phpcsFile, $stackPtr) === true) {
+            return false;
+        }
+
+        // A brace with no scope closes a block on its own.
+        return isset($token['scope_condition']) === false
+            || OperatorHelper::closesStatementBlock($phpcsFile, $stackPtr) === true;
     }
 
 

@@ -82,3 +82,16 @@ foo();
     <p>a<?php ?>b</p>
     <?php  ?>
 </div>
+<!-- Valid: a chain after a name or a closure's body in braces, and a tag with two statements, not this sniff's. -->
+<div>
+    <?php
+    $user->{$name}
+        ->setName('a')
+        ->setAge(1);
+    $total = function () {
+        return 1;
+    }
+        |> run(...);
+    ?>
+    <b><?= $item; run(); ?></b>
+</div>
