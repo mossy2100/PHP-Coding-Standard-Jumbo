@@ -859,6 +859,9 @@ Checks that code is indented correctly, including property hooks and an anonymou
 - **`phpcs:set`:** a `phpcs:set` comment for this sniff's own code sets its `exact` property, as one for the original's
   code does there.
 - **A fall-through into a braced `case` body:** the braced `case` is placed as any label after a fall-through is.
+- **A comment in an array:** a comment on its own line between an array's elements must be indented exactly once past
+  the line the array opens on, as [`Generic.Arrays.ArrayIndent`](Arrays.md#genericarraysarrayindent) requires for the elements. That sniff doesn't check
+  comments, and the original only reports one indented less than the scope.
 - **A block comment's later lines:** a line inside a block comment, after its first, isn't checked. Only the comment's
   first line is placed like code.
 - **A block in a `case`, with statements after it:** its `}` isn't checked. PER doesn't forbid the braces, but
@@ -900,7 +903,8 @@ class User
 - `Incorrect`: a line indented less than it should be.
 - `IncorrectExact`: a line not indented exactly as it should be, where that's required: a line starting with a scope
   keyword, such as `if`, `function`, or `class`, or with `else`, a closing brace, a declaration starting with a
-  modifier, a body's first line, a `match` arm, an anonymous class with attributes, or any line with `exact` on.
+  modifier, a body's first line, a `match` arm, an anonymous class with attributes, a comment between an array's
+  elements, or any line with `exact` on.
 
 **Settings:**
 

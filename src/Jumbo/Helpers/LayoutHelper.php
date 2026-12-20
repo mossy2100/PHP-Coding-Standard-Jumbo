@@ -452,4 +452,87 @@ class LayoutHelper
         return $parenthesis === null || !isset($tokens[$parenthesis]['parenthesis_owner'])
             || $tokens[$tokens[$parenthesis]['parenthesis_owner']]['code'] !== T_FUNCTION;
     }
+
+    /**
+     * Find the multi-line array a comment on its own line sits in, between its elements: after the opening bracket or a
+     * comma, directly inside the array.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $ptr The position of the comment.
+     * @return ?int The position of the array's opening bracket, or `(` for `array()`, or null if it isn't in one.
+     */
+    public static function findArrayOfComment(File $phpcsFile, int $ptr): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $ptr - 1, null, true);
+        if (
+            $previous === false || ($tokens[$previous]['code'] !== T_COMMA && !self::opensArray($phpcsFile, $previous))
+        ) {
+            return null;
+        }
+
+        $opener = $tokens[$previous]['code'] === T_COMMA ? self::findBracketAround($phpcsFile, $previous) : $previous;
+
+        return $opener !== null && self::opensArray($phpcsFile, $opener)
+            && $tokens[$opener]['line'] < $tokens[$ptr]['line']
+            ? $opener
+            : null;
+    }
+
+    /**
+     * Find the innermost bracket, parenthesis, brace, or attribute a token is directly inside, stepping back over each
+     * bracketed part before it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $ptr The position of the token.
+     * @return ?int The position of the opening token, or null if there isn't one.
+     */
+    private static function findBracketAround(File $phpcsFile, int $ptr): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $closers = [
+            T_CLOSE_SHORT_ARRAY,
+            T_CLOSE_SQUARE_BRACKET,
+            T_CLOSE_PARENTHESIS,
+            T_CLOSE_CURLY_BRACKET,
+            T_ATTRIBUTE_END,
+        ];
+        $openers = [T_OPEN_SHORT_ARRAY, T_OPEN_SQUARE_BRACKET, T_OPEN_PARENTHESIS, T_OPEN_CURLY_BRACKET, T_ATTRIBUTE];
+        for ($i = $ptr - 1; $i >= 0; $i--) {
+            if (in_array($tokens[$i]['code'], $openers, true)) {
+                return $i;
+            }
+
+            if (in_array($tokens[$i]['code'], $closers, true)) {
+                $opener = $tokens[$i]['bracket_opener'] ?? $tokens[$i]['parenthesis_opener']
+                    ?? $tokens[$i]['attribute_opener'] ?? null;
+                if (!is_int($opener)) {
+                    return null;
+                }
+
+                $i = $opener;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Check whether a token opens an array: a short array's `[`, or the `(` of `array()`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $ptr The position of the token.
+     * @return bool True if it does.
+     */
+    private static function opensArray(File $phpcsFile, int $ptr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        if ($tokens[$ptr]['code'] === T_OPEN_SHORT_ARRAY) {
+            return true;
+        }
+
+        $owner = $tokens[$ptr]['parenthesis_owner'] ?? null;
+
+        return $tokens[$ptr]['code'] === T_OPEN_PARENTHESIS && is_int($owner) && $tokens[$owner]['code'] === T_ARRAY;
+    }
 }

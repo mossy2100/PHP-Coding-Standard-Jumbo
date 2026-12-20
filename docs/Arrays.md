@@ -14,7 +14,8 @@ Back to [Jumbo](Index.md).
 - **Fixable:** yes
 
 Indents each element of a multi-line array one level past the line its `[` is on, and puts the `]` back at that line's
-indent. Only an element that starts a line is checked.
+indent. Only an element that starts a line is checked. A comment between the elements is checked by
+[`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent), which indents it as an element.
 
 **Good:**
 

@@ -33,6 +33,23 @@ class ScopeIndentUnitTest extends AbstractSniffTestCase
         }
 
         // Opening tags in markup, which aren't checked or moved: only the code after one, and an `if` on its own line.
+        if ($testFile === 'ScopeIndentUnitTest.6.inc') {
+            return [
+                // A comment between an array's elements: too little, too far, and less than the function's body.
+                10 => 1,
+                12 => 1,
+                14 => 1,
+                // In a nested array: too little, too far, and after a key.
+                18 => 1,
+                20 => 1,
+                23 => 1,
+                // A block comment, one in array(), and the only line of an array.
+                31 => 1,
+                39 => 1,
+                42 => 1,
+            ];
+        }
+
         if ($testFile === 'ScopeIndentUnitTest.5.inc') {
             return [19 => 1, 23 => 1];
         }

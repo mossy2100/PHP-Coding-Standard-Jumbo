@@ -15,6 +15,8 @@
  * - A body's first line is indented exactly once past the line of its opening brace, or of the `)` that brace
  *   follows (sections 2.4 and 5). After a return type, it's measured from the line the parameter or `use` list opens
  *   on, as the type may be split over lines.
+ * - A comment on its own line between an array's elements is indented exactly once past the line the array opens on,
+ *   as Generic.Arrays.ArrayIndent sets for the elements, which it doesn't check comments with.
  * - A line inside a block comment, after its first, isn't checked. Only the comment's first line is placed like code,
  *   and the lines after it are placed against that one, which is left to a sniff for comments.
  * - A `phpcs:set` for this sniff's own code sets its `exact` property, as one for the original's code does.
@@ -28,7 +30,7 @@
  *   its fix left the statements after it indented wrongly. PER doesn't forbid the braces. Jumbo's RemoveUnnecessaryCode
  *   reports them as UnnecessaryBraces.
  *
- * Apart from the namespace and the import of PropertyHookHelper, every change from upstream is marked with a "Jumbo:"
+ * Apart from the namespace and the imports of LayoutHelper and PropertyHookHelper, every change from upstream is marked with a "Jumbo:"
  * comment, so a diff against the upstream file shows only these. To update the fork to a new PHP_CodeSniffer release,
  * copy the new upstream file, re-apply the marked changes, and run the tests.
  *
@@ -40,6 +42,7 @@
 
 namespace Jumbo\Sniffs\WhiteSpace;
 
+use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\PropertyHookHelper;
 use PHP_CodeSniffer\Config;
 use PHP_CodeSniffer\Files\File;
@@ -1041,6 +1044,21 @@ class ScopeIndentSniff implements Sniff
                 }
 
                 $exact = true;
+            }
+
+            // Jumbo: a comment on its own line between an array's elements is indented exactly once past the line the
+            // array opens on, as Generic.Arrays.ArrayIndent sets for the elements.
+            if ($checkToken !== null && isset(Tokens::COMMENT_TOKENS[$tokens[$checkToken]['code']]) === true) {
+                $arrayOpener = LayoutHelper::findArrayOfComment($phpcsFile, $checkToken);
+                if ($arrayOpener !== null) {
+                    $first       = $this->findFirstCodeOnLine($phpcsFile, $arrayOpener);
+                    $checkIndent = ($tokens[$first]['column'] - 1 + $this->indent);
+                    if (isset($adjustments[$first]) === true) {
+                        $checkIndent += $adjustments[$first];
+                    }
+
+                    $exact = true;
+                }
             }
 
             /*
