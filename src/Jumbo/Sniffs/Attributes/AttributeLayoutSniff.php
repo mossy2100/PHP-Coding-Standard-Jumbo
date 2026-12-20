@@ -72,6 +72,9 @@ use PHPCSUtils\Utils\AttributeBlock;
  * SlevomatCodingStandard.Attributes.DisallowAttributesJoining disallows joining altogether, and its fix leaves a block
  * written over several lines in a poor layout, so it isn't used. The fix here puts each attribute in its own block, on
  * its own line, at the block's indentation.
+ *
+ * The indent setting is the number of spaces in one indent, 4 by default, used where the fix indents a closure's
+ * attributes or an anonymous class's.
  */
 class AttributeLayoutSniff implements Sniff
 {
