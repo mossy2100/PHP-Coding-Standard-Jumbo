@@ -27,6 +27,9 @@ use PHP_CodeSniffer\Util\Tokens;
  * Every single-line example, in section 3 and in the overview, has no space after the `{` or before the `}`, as in
  * `{ClassA as A, ClassB}`. That's read as setting the spacing, as it's how the spec writes every bracketed list.
  *
+ * The `{` comes straight after the `\`, as in every example, so a space or line break before it is reported as
+ * SpaceBeforeOpenBrace.
+ *
  * Each name's line is indented once past the `use` line, as section 3's example shows, reported as NameIndent.
  *
  * Jumbo.Formatting.TrailingComma checks the comma after the last name. Universal.WhiteSpace.CommaSpacing checks the
@@ -41,6 +44,7 @@ class CompoundNamespaceLayoutSniff implements Sniff
     public const string CODE_FIRST_NAME_LINE = 'FirstNameLine';
     public const string CODE_NAME_NOT_ON_OWN_LINE = 'NameNotOnOwnLine';
     public const string CODE_CLOSER_LINE = 'CloserLine';
+    public const string CODE_SPACE_BEFORE_OPEN_BRACE = 'SpaceBeforeOpenBrace';
     public const string CODE_SPACE_AFTER_OPEN_BRACE = 'SpaceAfterOpenBrace';
     public const string CODE_SPACE_BEFORE_CLOSE_BRACE = 'SpaceBeforeCloseBrace';
     public const string CODE_NAME_INDENT = 'NameIndent';
@@ -73,6 +77,18 @@ class CompoundNamespaceLayoutSniff implements Sniff
         $closer = $phpcsFile->findNext(T_CLOSE_USE_GROUP, $stackPtr + 1);
         if ($closer === false) {
             return;
+        }
+
+        $previous = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
+        $isApart = $tokens[$previous]['line'] !== $tokens[$stackPtr]['line']
+            || $phpcsFile->findNext(T_WHITESPACE, $previous + 1, $stackPtr) !== false;
+        if ($isApart) {
+            $isFixable = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $previous + 1, $stackPtr) === false;
+            $error = 'There must be no space or line break before the opening brace of a compound namespace';
+            $code = self::CODE_SPACE_BEFORE_OPEN_BRACE;
+            if (FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $stackPtr, $code)) {
+                FixerHelper::replaceBetween($phpcsFile, $previous, $stackPtr, '');
+            }
         }
 
         if ($tokens[$closer]['line'] === $tokens[$stackPtr]['line']) {

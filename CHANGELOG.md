@@ -1339,6 +1339,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Namespaces.CompoundNamespaceLayout`** reports a space or line break before the `{`, as
+  `SpaceBeforeOpenBrace`.
 - **`Jumbo.TypeHints.CompoundType`** reports a space just inside a DNF type's parentheses wherever a type can appear,
   doc types included. It replaces `SlevomatCodingStandard.TypeHints.DNFTypeHintFormat`, which stopped the run on a
   heredoc default.

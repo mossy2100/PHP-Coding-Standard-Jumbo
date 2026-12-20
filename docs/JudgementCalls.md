@@ -1192,6 +1192,8 @@ use A\{
 };
 ```
 
+In both, the `{` comes straight after the `\`.
+
 The comma after the last name is the trailing comma rule for a list split over lines. See [Which Lists](#which-lists).
 
 Anything in between is reported. Each of these is wrong:

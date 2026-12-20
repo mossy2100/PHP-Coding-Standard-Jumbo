@@ -49,6 +49,10 @@ class CompoundNamespaceLayoutUnitTest extends AbstractSniffTestCase
             // Names indented too far, and not at all.
             72 => 1,
             73 => 1,
+            // The opening brace on the next line, after a space, and after a comment, which isn't fixed.
+            78 => 1,
+            82 => 1,
+            84 => 1,
         ];
     }
 

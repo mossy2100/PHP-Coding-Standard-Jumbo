@@ -72,3 +72,15 @@ use Vendor\Indent\{
             D,
 E,
 };
+
+// A space or a line break before the opening brace. A comment there stops the fix.
+use Vendor\Shapes\
+{
+    Circle, // Round.
+    Square,
+};
+use Vendor\Shapes\ {Circle, Square};
+use Vendor\Shapes\ // Why.
+{
+    Circle,
+};

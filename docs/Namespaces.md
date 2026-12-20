@@ -260,7 +260,7 @@ Disallows an alias that's the same as the imported name's last segment, as in `u
 
 Requires a compound namespace split over lines to have one name per line, indented once past the `use` line, with the
 first on the line after the `{`, the `}` on a line of its own, and no blank line in it. In a compound namespace on one
-line, it disallows a space after the `{` or before the `}`.
+line, it disallows a space after the `{` or before the `}`. In both, the `{` comes straight after the `\`.
 
 Jumbo also disallows every compound namespace, with
 [`Jumbo.Namespaces.OneImportPerStatement`](#jumbonamespacesoneimportperstatement), which splits it unless a comment is
@@ -298,6 +298,7 @@ use Vendor\Other\{ClassC,
 
 **Codes:**
 
+- `SpaceBeforeOpenBrace`: a space or line break before the `{`.
 - `FirstNameLine`: the first name on the `{` line, in a compound namespace over several lines.
 - `NameNotOnOwnLine`: two names on one line, in a compound namespace over several lines.
 - `NameIndent`: a name not indented once past the `use` line.
