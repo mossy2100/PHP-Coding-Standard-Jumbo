@@ -208,49 +208,6 @@ readonly final class Point {}
 
 ---
 
-## SlevomatCodingStandard.Classes.PropertyDeclaration
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): "When present, they MUST be in the following order", and
-  [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "There MUST be a space between type declaration and property name"
-- **Fixable:** yes
-
-Requires a property's modifiers in the order section 4.6 gives: `abstract` or `final`, then the visibility, the
-set-visibility, `static`, and `readonly`, and one space between its type and its name. A promoted constructor parameter
-is checked too, so the space after its type is also reported by [`Squiz.Functions.FunctionDeclarationArgumentSpacing`](Functions.md#squizfunctionsfunctiondeclarationargumentspacing),
-with the same fix. Jumbo excludes its codes for the space after a modifier, as [`Squiz.WhiteSpace.ScopeKeywordSpacing`](WhiteSpace.md#squizwhitespacescopekeywordspacing)
-checks it after any modifier, and for the space after a nullable type's `?`, as
-[`Jumbo.Functions.NullableTypeDeclaration`](Functions.md#jumbofunctionsnullabletypedeclaration) does.
-
-**Good:**
-
-```php
-public static int $total = 0;
-final protected private(set) string $name;
-```
-
-**Bad:**
-
-```php
-static public int  $total = 0;
-protected final private(set) string$name;
-```
-
-**Codes:**
-
-- `IncorrectOrderOfModifiers`: a property's modifiers out of order.
-- `NoSpaceBetweenTypeHintAndProperty` and `MultipleSpacesBetweenTypeHintAndProperty`: not one space between a property's
-  type and its name.
-
-**Settings:**
-
-| Property         | Default                   | Description                                     |
-| ---------------- | ------------------------- | ----------------------------------------------- |
-| `checkPromoted`  | `false` (`true` in Jumbo) | Check a promoted constructor parameter too      |
-| `modifiersOrder` | `[]`                      | A different order, as a list of modifier groups |
-
----
-
 ## Generic.Classes.DuplicateClassName
 
 - **From:** PHP_CodeSniffer, Generic standard
@@ -687,7 +644,7 @@ go on. It replaces `PSR2.Classes.ClassDeclaration`, and changes these things:
   reports `HeaderKeywordSpacing` and `ContentAfterOpenBrace` instead.
 - **A space before a backed enum's `:`** is reported.
 
-The space before `class`, after a modifier, is left to `Squiz.WhiteSpace.ScopeKeywordSpacing`, which checks the space
+The space before `class`, after a modifier, is left to `Jumbo.WhiteSpace.ScopeKeywordSpacing`, which checks the space
 after every modifier, and the spaces around a comma to `Universal.WhiteSpace.CommaSpacing`. Jumbo excludes the parent's
 codes for them.
 
@@ -969,6 +926,51 @@ enum Suit
 - `ConstantMissing`: a constant with no visibility.
 - `VarUsed`: a property declared with `var`.
 - `EnumProtected`: a `protected` method or constant in an enum.
+
+---
+
+## Jumbo.Classes.PropertyDeclaration
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.PropertyDeclaration`
+- **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): "When present, they MUST be in the following order", and
+  [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "There MUST be a space between type declaration and property name"
+- **Fixable:** yes, unless a comment comes between two modifiers out of order
+
+Requires a property's modifiers in the order section 4.6 gives: `abstract` or `final`, then the visibility, the
+set-visibility, `static`, and `readonly`, and one space between its type and its name. A promoted constructor parameter
+is checked too, so the space after its type is also reported by [`Squiz.Functions.FunctionDeclarationArgumentSpacing`](Functions.md#squizfunctionsfunctiondeclarationargumentspacing),
+with the same fix. Jumbo excludes its codes for the space after a modifier, as [`Jumbo.WhiteSpace.ScopeKeywordSpacing`](WhiteSpace.md#jumbowhitespacescopekeywordspacing)
+checks it after any modifier, and for the space after a nullable type's `?`, as
+[`Jumbo.Functions.NullableTypeDeclaration`](Functions.md#jumbofunctionsnullabletypedeclaration) does.
+
+The Slevomat sniff's fix for the order deletes a comment between two modifiers, so this one reports it without a fix.
+
+**Good:**
+
+```php
+public static int $total = 0;
+final protected private(set) string $name;
+```
+
+**Bad:**
+
+```php
+static public int  $total = 0;
+protected final private(set) string$name;
+```
+
+**Codes:**
+
+- `IncorrectOrderOfModifiers`: a property's modifiers out of order.
+- `NoSpaceBetweenTypeHintAndProperty` and `MultipleSpacesBetweenTypeHintAndProperty`: not one space between a property's
+  type and its name.
+
+**Settings:**
+
+| Property         | Default                   | Description                                     |
+| ---------------- | ------------------------- | ----------------------------------------------- |
+| `checkPromoted`  | `false` (`true` in Jumbo) | Check a promoted constructor parameter too      |
+| `modifiersOrder` | `[]`                      | A different order, as a list of modifier groups |
 
 ---
 

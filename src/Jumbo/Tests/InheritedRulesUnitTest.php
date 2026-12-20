@@ -135,7 +135,7 @@ class InheritedRulesUnitTest extends TestCase
         ],
         'readonly before the visibility of a promoted parameter' => [
             "<?php\n\nclass A\n{\n    public function __construct(readonly public int \$b) {}\n}\n",
-            'SlevomatCodingStandard.Classes.PropertyDeclaration.IncorrectOrderOfModifiers',
+            'Jumbo.Classes.PropertyDeclaration.IncorrectOrderOfModifiers',
             'error',
         ],
         'a space before a named argument\'s colon' => [
@@ -260,7 +260,7 @@ class InheritedRulesUnitTest extends TestCase
         ],
         'two spaces after a visibility keyword' => [
             "<?php\n\nclass A\n{\n    public  function b(): void {}\n}\n",
-            'Squiz.WhiteSpace.ScopeKeywordSpacing.Incorrect',
+            'Jumbo.WhiteSpace.ScopeKeywordSpacing.Incorrect',
             'error',
         ],
         'a space at the end of a line'

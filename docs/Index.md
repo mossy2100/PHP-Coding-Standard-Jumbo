@@ -176,7 +176,7 @@ more than one space around. [`Jumbo.Operators.OperatorSpacing`](Operators.md#jum
 to them (`checkDefaultValues` set to `false`).
 
 Its `SpacingAfterVisibility`, `SpacingAfterSetVisibility`, and `SpacingAfterReadonly` are excluded, as
-`Squiz.WhiteSpace.ScopeKeywordSpacing` reports the same space after a promoted parameter's modifier.
+`Jumbo.WhiteSpace.ScopeKeywordSpacing` reports the same space after a promoted parameter's modifier.
 
 Its `SpacingAfterReference` and `SpacingAfterVariadic` are excluded too. [`Jumbo.Operators.UnaryOperatorSpacing`](Operators.md#jumbooperatorsunaryoperatorspacing) reports
 a space after every reference `&`, and `Generic.WhiteSpace.SpreadOperatorSpacingAfter` after every spread `...`, a

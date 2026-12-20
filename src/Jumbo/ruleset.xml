@@ -201,13 +201,16 @@
          In a string, it's fixed to an escape, and in markup it's reported only. -->
     <rule ref="Jumbo.PHP.DisallowInvisibleCharacters"/>
 
+    <!-- One space after every modifier (4.6) -->
+    <rule ref="Jumbo.WhiteSpace.ScopeKeywordSpacing"/>
+
     <!-- Brace sniffs, extended to allow an empty body as {} (4, 4.4, 7, 8) -->
     <rule ref="Jumbo.Classes.ClassDeclaration">
         <!-- Replaced by the sniff's own InterfaceNotOnOwnLine check, which doesn't report an interface after a blank
              line (2.3, 4.1) -->
         <exclude name="Jumbo.Classes.ClassDeclaration.InterfaceSameLine"/>
         <exclude name="Jumbo.Classes.ClassDeclaration.ExtendsInterfaceSameLine"/>
-        <!-- Covered by Squiz.WhiteSpace.ScopeKeywordSpacing, which reports the space after every modifier of a class,
+        <!-- Covered by Jumbo.WhiteSpace.ScopeKeywordSpacing, which reports the space after every modifier of a class,
              not only the last one before class (4.6) -->
         <exclude name="Jumbo.Classes.ClassDeclaration.SpaceBeforeKeyword"/>
         <exclude name="Jumbo.Classes.ClassDeclaration.NewlineBeforeKeyword"/>
@@ -573,14 +576,14 @@
     <!-- Property modifier order, including a promoted parameter's (4.6), and one space between a property's type and
          its name (4.3). Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterHint reports the same space on a
          promoted parameter, with the same fix. -->
-    <rule ref="SlevomatCodingStandard.Classes.PropertyDeclaration">
+    <rule ref="Jumbo.Classes.PropertyDeclaration">
         <!-- A space after the ? of a nullable type is reported by Jumbo.Functions.NullableTypeDeclaration -->
-        <exclude name="SlevomatCodingStandard.Classes.PropertyDeclaration.WhitespaceAfterNullabilitySymbol"/>
-        <!-- The space after the last modifier is reported by Squiz.WhiteSpace.ScopeKeywordSpacing, after any modifier
+        <exclude name="Jumbo.Classes.PropertyDeclaration.WhitespaceAfterNullabilitySymbol"/>
+        <!-- The space after the last modifier is reported by Jumbo.WhiteSpace.ScopeKeywordSpacing, after any modifier
              (4.6) -->
-        <exclude name="SlevomatCodingStandard.Classes.PropertyDeclaration.MultipleSpacesBeforeTypeHint"/>
-        <exclude name="SlevomatCodingStandard.Classes.PropertyDeclaration.NoSpaceBeforeNullabilitySymbol"/>
-        <exclude name="SlevomatCodingStandard.Classes.PropertyDeclaration.MultipleSpacesBeforeNullabilitySymbol"/>
+        <exclude name="Jumbo.Classes.PropertyDeclaration.MultipleSpacesBeforeTypeHint"/>
+        <exclude name="Jumbo.Classes.PropertyDeclaration.NoSpaceBeforeNullabilitySymbol"/>
+        <exclude name="Jumbo.Classes.PropertyDeclaration.MultipleSpacesBeforeNullabilitySymbol"/>
         <properties>
             <property name="checkPromoted" value="true"/>
         </properties>

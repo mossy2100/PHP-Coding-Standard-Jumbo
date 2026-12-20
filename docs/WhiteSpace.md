@@ -150,40 +150,6 @@ if ($ready) {
 
 ---
 
-## Squiz.WhiteSpace.ScopeKeywordSpacing
-
-- **From:** PHP_CodeSniffer, Squiz standard, by way of PSR-12
-- **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants) and [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions), whose examples have one space after each
-  modifier
-- **Fixable:** yes
-
-Requires one space after a modifier, such as `public`, `static`, `readonly`, `final`, or `abstract`, on a class, a
-member, or a promoted constructor parameter.
-
-**Good:**
-
-```php
-final class Order
-{
-    private static int $count = 0;
-}
-```
-
-**Bad:**
-
-```php
-final  class Order
-{
-    private  static int $count = 0;
-}
-```
-
-**Codes:**
-
-- `Incorrect`: not one space after a modifier.
-
----
-
 ## Squiz.WhiteSpace.SemicolonSpacing
 
 - **From:** PHP_CodeSniffer, Squiz standard
@@ -440,6 +406,43 @@ $b = 2;
 **Codes:**
 
 - `EmptyLines`: more than one blank line in a row.
+
+---
+
+## Jumbo.WhiteSpace.ScopeKeywordSpacing
+
+- **From:** Jumbo, a subclass of `Squiz.WhiteSpace.ScopeKeywordSpacing`, from PHP_CodeSniffer
+- **PER-CS:** [4.6 Modifier Keywords](https://www.php-fig.org/per/coding-style/#46-modifier-keywords): "All keywords MUST be on a single line, and MUST be separated by a single space"
+- **Fixable:** yes, unless a comment is in the way
+
+Requires one space after a modifier, such as `public`, `static`, `readonly`, `final`, or `abstract`, on a class, a
+member, or a promoted constructor parameter. The Squiz sniff passes a comment after a modifier with the next keyword on
+a later line, so this one reports it.
+
+**Good:**
+
+```php
+final class Order
+{
+    private static int $count = 0;
+}
+```
+
+**Bad:**
+
+```php
+final  class Order
+{
+    private  static int $count = 0;
+
+    public // Shared.
+    static int $total = 0;
+}
+```
+
+**Codes:**
+
+- `Incorrect`: not one space after a modifier.
 
 ---
 

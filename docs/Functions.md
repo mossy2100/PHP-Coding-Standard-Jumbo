@@ -130,7 +130,7 @@ function wave(string $name = 'you'): void {}
 **Bad:**
 
 ```php
-function greet( string  $name , int ...$times ): void {}
+function greet( string  $name, int ...$times ): void {}
 
 function wave(string $name='you'): void {}
 ```
@@ -758,7 +758,7 @@ $add = function (int $a)
 Disallows a space between the `?` of a nullable type and the type, wherever a type can appear. The PSR-12 sniff checks
 every place but one: PHP_CodeSniffer doesn't know about property hooks, so it doesn't see the `?` in a `set` hook's
 parameter. The subclass adds that. It also replaces the same check in
-`SlevomatCodingStandard.Classes.PropertyDeclaration`, which only covers a property.
+`Jumbo.Classes.PropertyDeclaration`, which only covers a property.
 
 **Good:**
 

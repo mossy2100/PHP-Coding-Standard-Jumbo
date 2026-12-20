@@ -25,10 +25,10 @@ use PHPCSUtils\Utils\Scopes;
  * PER Coding Style 3.1, section 4.6, says all keywords MUST be on a single line, separated by a single space, and
  * section 4.3 says there MUST be a space between a property's type and its name. Neither names a constant's type or
  * name, but a constant is declared like a property, so `public const  int  A = 1;` is read as breaking both.
- * Squiz.WhiteSpace.ScopeKeywordSpacing checks the space after a visibility or `final`, but nothing checks the space
- * after `const` or after the type. SlevomatCodingStandard.Classes.PropertyDeclaration makes these checks for a property
- * only, and SlevomatCodingStandard.Whitespaces.DuplicateSpaces reports every run of spaces, which PER allows around
- * operators. No sniff in PHP_CodeSniffer, PHPCSExtra, Slevomat, or PhpCollective checks a constant alone.
+ * Jumbo.WhiteSpace.ScopeKeywordSpacing checks the space after a visibility or `final`, but nothing checks the space
+ * after `const` or after the type. Jumbo.Classes.PropertyDeclaration makes these checks for a property only, and
+ * SlevomatCodingStandard.Whitespaces.DuplicateSpaces reports every run of spaces, which PER allows around operators.
+ * No sniff in PHP_CodeSniffer, PHPCSExtra, Slevomat, or PhpCollective checks a constant alone.
  *
  * An enum case is declared like a constant, and section 9 says enums follow the guidelines for class constants. Its
  * example writes `case Hearts = 'H';`, so one space after `case` is read as the pattern, reported as SpaceAfterCase.

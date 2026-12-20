@@ -254,18 +254,18 @@ class RulesetReportedOnceUnitTest extends TestCase
 
         $expected = [
             [
-                '7 Squiz.WhiteSpace.ScopeKeywordSpacing.Incorrect',
+                '7 Jumbo.WhiteSpace.ScopeKeywordSpacing.Incorrect',
                 '7 Jumbo.WhiteSpace.DuplicateSpaces.DuplicateSpaces',
                 '10 Jumbo.Formatting.DisallowMultipleStatements.SameLine',
                 '13 Jumbo.Classes.TraitUseLayout.CloseBraceNotOnOwnLine',
                 '14 Jumbo.WhiteSpace.LanguageConstructSpacing.IncorrectSingle',
                 '14 Jumbo.WhiteSpace.DuplicateSpaces.DuplicateSpaces',
-                '16 SlevomatCodingStandard.Classes.PropertyDeclaration.MultipleSpacesBetweenTypeHintAndProperty',
+                '16 Jumbo.Classes.PropertyDeclaration.MultipleSpacesBetweenTypeHintAndProperty',
                 '16 Jumbo.WhiteSpace.DuplicateSpaces.DuplicateSpaces',
                 '18 Squiz.Functions.FunctionDeclarationArgumentSpacing.SpacingAfterHint',
-                '18 SlevomatCodingStandard.Classes.PropertyDeclaration.MultipleSpacesBetweenTypeHintAndProperty',
+                '18 Jumbo.Classes.PropertyDeclaration.MultipleSpacesBetweenTypeHintAndProperty',
                 '18 Jumbo.WhiteSpace.DuplicateSpaces.DuplicateSpaces',
-                '18 Squiz.WhiteSpace.ScopeKeywordSpacing.Incorrect',
+                '18 Jumbo.WhiteSpace.ScopeKeywordSpacing.Incorrect',
                 '18 Jumbo.WhiteSpace.DuplicateSpaces.DuplicateSpaces',
                 '21 Jumbo.WhiteSpace.ScopeIndent.IncorrectExact',
                 '23 Jumbo.PHP.LowerCaseKeyword.Found',

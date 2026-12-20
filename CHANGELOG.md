@@ -948,6 +948,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **`Jumbo.Classes.PropertyDeclaration` replaces `SlevomatCodingStandard.Classes.PropertyDeclaration` (breaking):** it
+  no longer deletes a comment between modifiers out of order, which are reported without a fix. -
+  **`Jumbo.WhiteSpace.ScopeKeywordSpacing` replaces `Squiz.WhiteSpace.ScopeKeywordSpacing` (breaking):** it also reports
+  modifiers on different lines with a comment between them, without a fix.
 - **Every comma in a parameter list or a closure's `use` list is checked by `Universal.WhiteSpace.CommaSpacing`
   (breaking),** including one in a default array or an attribute block, which wasn't checked. Its codes ending in
   `InFunctionDeclaration` and `InClosureUse` replace `Squiz.Functions.FunctionDeclarationArgumentSpacing`'s codes for a
