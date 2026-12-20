@@ -5,8 +5,7 @@ keywords, forbids a leading backslash, and shows a compound namespace's layout. 
 namespace, with one sorted import per statement, every name imported, and no import left unused.
 
 Where an import goes in the file header, and the blank lines around the block of imports, are checked by
-[`Jumbo.Files.FileHeader`](Files.md#jumbofilesfileheader). A trait's `use` statement, inside a class, is on the
-[Classes](Classes.md) page.
+[`Jumbo.Files.FileHeader`](Files.md#jumbofilesfileheader). A trait's `use` statement, inside a class, is on the [Classes](Classes.md) page.
 
 Back to [Jumbo](Index.md).
 
@@ -22,9 +21,8 @@ Back to [Jumbo](Index.md).
 Limits the names inside a compound namespace's braces to two levels, as in `SubnamespaceOne\ClassB`. The depth counts
 the name's own segment, so `ClassZ` is one level.
 
-Jumbo also disallows every compound namespace, with
-[`Jumbo.Namespaces.OneImportPerStatement`](#jumbonamespacesoneimportperstatement), which splits it unless a comment is
-in the way.
+Jumbo also disallows every compound namespace, with [`Jumbo.Namespaces.OneImportPerStatement`](#jumbonamespacesoneimportperstatement), which splits it unless a
+comment is in the way.
 
 **Good:**
 
@@ -73,6 +71,8 @@ by [`Jumbo.WhiteSpace.LanguageConstructSpacing`](WhiteSpace.md#jumbowhitespacela
 use Vendor\Package\ClassA as Alpha;
 
 use function Vendor\Package\helper;
+
+echo helper(new Alpha());
 ```
 
 **Bad:**
@@ -105,6 +105,8 @@ Requires `function` and `const` in lower case in a `use` statement.
 use function Vendor\Package\helper;
 
 use const Vendor\Package\LIMIT;
+
+echo helper(LIMIT);
 ```
 
 **Bad:**
@@ -138,6 +140,8 @@ use Vendor\Package\ClassA;
 use Vendor\Package\ClassB;
 
 use function Vendor\Package\helper;
+
+echo helper(new ClassA(), new ClassB());
 ```
 
 **Bad:**
@@ -157,10 +161,10 @@ use function \Vendor\Package\helper;
 ## SlevomatCodingStandard.Namespaces.RequireOneNamespaceInFile
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** an autoloader expects one class, in one namespace, per file. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** no
 
-Disallows more than one `namespace` statement in a file. An autoloader expects one class, in one namespace, per file.
+Disallows more than one `namespace` statement in a file.
 
 **Good:**
 
@@ -191,7 +195,7 @@ const LIMIT = 20;
 ## SlevomatCodingStandard.Namespaces.UselessAlias
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** the alias does nothing, so it only adds noise. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes
 
 Disallows an alias that's the same as the imported name's last segment, as in `use App\Models\Order as Order;`.
@@ -200,6 +204,8 @@ Disallows an alias that's the same as the imported name's last segment, as in `u
 
 ```php
 use App\Models\Order as BaseOrder;
+
+$order = new BaseOrder();
 ```
 
 **Bad:**
@@ -218,15 +224,15 @@ use App\Models\Order as Order;
 
 - **From:** Jumbo, a subclass of `SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses`, from
   [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** a sorted list is easy to scan, and two people adding an import are less likely to conflict. PER Coding
+  Style 3.1 doesn't cover it.
 - **Fixable:** yes, unless a comment or code is in the way
 
 Requires `use` statements in alphabetical order, ignoring case, with the class imports first, then the functions, then
 the constants, as PER Coding Style orders the blocks.
 
-The Slevomat sniff's fix writes the imports again, with only the comment on the lines just before each. A comment at the
-end of an import's line moved to the next import, and one inside an import was deleted. The subclass reports the order
-without a fix where there's one of those, a comment with a blank line after it, or code between two imports.
+The order is reported without a fix where the fix would move or delete a comment: one at the end of an import's line,
+inside an import, or followed by a blank line. The same goes for code between two imports.
 
 **Good:**
 
@@ -273,20 +279,18 @@ Requires a compound namespace split over lines to have one name per line, indent
 first on the line after the `{`, the `}` on a line of its own, and no blank line in it. In a compound namespace on one
 line, it disallows a space after the `{` or before the `}`. In both, the `{` comes straight after the `\`.
 
-Jumbo also disallows every compound namespace, with
-[`Jumbo.Namespaces.OneImportPerStatement`](#jumbonamespacesoneimportperstatement), which splits it unless a comment is
-in the way.
+Jumbo also disallows every compound namespace, with [`Jumbo.Namespaces.OneImportPerStatement`](#jumbonamespacesoneimportperstatement), which splits it unless a
+comment is in the way.
 
 The spec's text sets no layout, so its two examples are read as the two allowed forms, as for a single-line and a
-multi-line array. See [PER-CS 3.1 Judgement Calls](JudgementCalls.md#a-compound-namespace-split-over-lines). No inherited sniff checks which line a name is on, its indent, or the
-space inside the braces.
+multi-line array. See [PER-CS 3.1 Judgement Calls](JudgementCalls.md#a-compound-namespace-split-over-lines).
 
 - **No blank line:** section 3 says a block of the file header MUST NOT contain a blank line, and a compound namespace
   is part of the block of imports.
 - **No space inside the braces:** every single-line example, in section 3 and in the overview, is written
   `{ClassA as A, ClassB}`. That's read as setting the spacing, as it's how the spec writes every list in brackets.
 - **Left to other sniffs:** [`Jumbo.Formatting.TrailingComma`](Formatting.md#jumboformattingtrailingcomma) checks the comma after the last name,
-  `Universal.WhiteSpace.CommaSpacing` the space around each comma, and [`Universal.UseStatements.KeywordSpacing`](#universalusestatementskeywordspacing) the
+  [`Universal.WhiteSpace.CommaSpacing`](WhiteSpace.md#universalwhitespacecommaspacing) the space around each comma, and [`Universal.UseStatements.KeywordSpacing`](#universalusestatementskeywordspacing) the
   space around `as`.
 
 **Good:**
@@ -327,17 +331,16 @@ use Vendor\Other\{ClassC,
 
 ## Jumbo.Namespaces.NamespaceDeclaration
 
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Namespaces.NamespaceDeclaration`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Namespaces.NamespaceDeclaration`, from [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** the `;` form, as a file has one namespace, so a block only adds an indent level, and nothing between
+  the name and the `;`, as it has no meaning there. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes, unless a comment or a global block is in the way
 
 Requires nothing between a namespace's name and the `;`, and the `;` form, not the bracketed one. The space after
 `namespace` is checked by [`Jumbo.WhiteSpace.LanguageConstructSpacing`](WhiteSpace.md#jumbowhitespacelanguageconstructspacing).
 
-The Slevomat sniff's fix deleted a comment between the name and the `;`, and turned a global `namespace { ... }` block
-into `namespace ;`, a parse error. The subclass reports both without a fix. PHP doesn't allow both forms in one file, so
-it doesn't fix any bracketed namespace in a file with a global block.
+A comment between the name and the `;` is reported without a fix. So is a global `namespace { ... }` block, which has no
+`;` form, and any other bracketed namespace in the same file, as PHP doesn't allow both forms in one file.
 
 **Good:**
 
@@ -362,25 +365,22 @@ namespace App\Models ;
 ## Jumbo.Namespaces.OneImportPerStatement
 
 - **From:** Jumbo, new
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** one import per line is easy to scan, and gives a clean diff when one is added or removed. Slevomat's
+  namespace sniffs also skip a compound namespace, so it would hide unused and unsorted imports. PER Coding Style 3.1
+  allows a compound namespace, and doesn't say how many imports a statement can have.
 - **Fixable:** yes, unless a comment is in the statement
 
-Requires one import per `use` statement, and splits a statement with several. PER Coding Style allows a compound
-namespace, and doesn't say how many imports a statement can have. One import per line is
-easier to scan, and gives a clean diff when one is added or removed. Slevomat's namespace sniffs also skip a compound
-namespace, so it would hide unused and unsorted imports.
+Requires one import per `use` statement, and splits a statement with several.
 
 It replaces `SlevomatCodingStandard.Namespaces.DisallowGroupUse` and `MultipleUsesPerLine`, which have no fix. With it,
-the compound namespace sniffs, [`PSR12.Namespaces.CompoundNamespaceDepth`](#psr12namespacescompoundnamespacedepth) and
-[`Jumbo.Namespaces.CompoundNamespaceLayout`](#jumbonamespacescompoundnamespacelayout), have nothing to check once
-phpcbf has split every compound namespace.
+the compound namespace sniffs, [`PSR12.Namespaces.CompoundNamespaceDepth`](#psr12namespacescompoundnamespacedepth) and [`Jumbo.Namespaces.CompoundNamespaceLayout`](#jumbonamespacescompoundnamespacelayout),
+have nothing to check once phpcbf has split every compound namespace.
 
 - **A `function` or `const`** inside the braces of a compound namespace moves to its own statement, as in
   `use function App\Support\format;`.
 - **An alias** is kept.
 - **The new statements** are in the order the imports were, by kind: classes, then functions, then constants.
-  [`Jumbo.Namespaces.AlphabeticallySortedUses`](#jumbonamespacesalphabeticallysorteduses)
-  then sorts them.
+  [`Jumbo.Namespaces.AlphabeticallySortedUses`](#jumbonamespacesalphabeticallysorteduses) then sorts them.
 
 **Good:**
 
@@ -411,26 +411,21 @@ use Countable, Stringable;
 
 - **From:** Jumbo, a subclass of `SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly`, from
   [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** every class a file depends on is listed once, at the top, and the code reads shorter. PER Coding Style
+  3.1 doesn't cover it.
 - **Fixable:** yes, apart from a partial use, and a function or constant that shadows a global one
 
 Requires a class to be imported and referred to by its short name, not its fully qualified one. In Jumbo,
 `searchAnnotations` is on, so that includes a class name in a docblock, as in `@param Collection $items` and
 `@throws NotFound`. A global function or constant can still be called without a `\`, which PHP falls back to.
 
-The subclass stops four of the Slevomat sniff's fixes that change what the code does:
+It differs from the Slevomat sniff in these, where that sniff's fix would change what the code does:
 
-- **A compound namespace:** it reads `Http\Request` in `use Vendor\Package\{Http\Request, Response};` as a reference,
-  and shortens it, so the import is of `Vendor\Package\Request`. The subclass skips the file while it has a compound
-  namespace, which [`Jumbo.Namespaces.OneImportPerStatement`](#jumbonamespacesoneimportperstatement) splits, and checks
-  it on phpcbf's next pass.
-- **An attribute in a file with no namespace:** it fixes `#[\Override]` by dropping the first character of the `#[`,
-  which is a parse error. The subclass fixes it to `#[Override]` itself.
-- **A function or constant that shadows a global one:** it imports `\Safe\file_get_contents()` though the file also
-  calls PHP's `file_get_contents()`, which then calls Safe's. The subclass reports such a name without a fix, and any
-  other name written in full on the same line too.
-- **A name relative to the namespace:** it imports `namespace\Base` as it's written, with `use namespace\Base;`, which
-  is a parse error. The subclass doesn't report it.
+- **A file with a compound namespace** is skipped until [`Jumbo.Namespaces.OneImportPerStatement`](#jumbonamespacesoneimportperstatement) has split it.
+- **An attribute in a file with no namespace,** as in `#[\Override]`, is fixed to `#[Override]`.
+- **A function or constant that shadows a global one,** as in `\Safe\file_get_contents()` in a file that also calls
+  PHP's `file_get_contents()`, is reported without a fix, and so is any other name written in full on the same line.
+- **A name relative to the namespace,** as in `namespace\Base`, isn't reported.
 
 **Good:**
 
@@ -477,26 +472,27 @@ The sniff has many settings. These are the ones most likely to be changed:
 
 ## Jumbo.Namespaces.UnusedUses
 
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Namespaces.UnusedUses`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Namespaces.UnusedUses`, from [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** an unused import is dead code, and misleads a reader about what the file depends on. PER Coding Style
+  3.1 doesn't cover it.
 - **Fixable:** yes, unless the import has a comment in it
 
 Disallows an unused `use` statement. In Jumbo, `searchAnnotations` is on, so a class named only in a docblock counts as
 used.
 
-The Slevomat sniff reads the type of a `use` statement with a case-sensitive check, so `use Function Vendor\helper;` is
-treated as a class import. It then reports the import as unused, and phpcbf deletes it, which can break the code. This
-subclass skips the whole file while a `function` or `const` keyword after `use` isn't in lower case.
-[`Universal.UseStatements.LowercaseFunctionConst`](#universalusestatementslowercasefunctionconst)
-fixes that, and on phpcbf's next pass the import is read correctly.
+It counts a name as used in three places the Slevomat sniff misses:
 
-The Slevomat sniff also loses track of an import after a second `<?php` tag, unless a `namespace` comes first. It
-reports every such import as unused, and phpcbf deletes them. That's where a file with markup has its imports, as
-[PER-CS section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements)
-says the `strict_types` declaration "MUST be on the first line of the file and include an opening PHP tag, the strict
-types declaration, and closing tag." This subclass skips the whole file when it has such an import, so an unused
-import isn't reported there:
+- The type of a `set` hook's parameter, as in `set(Stringable|string $value)`.
+- A constant or function in a string's embedded expression, as in `"{$row[COLUMN_NAME]}"`.
+- A class in an inline docblock tag, as in `{@see Order::total()}` or `{@link Order}`.
+
+It skips the whole file in two cases, where the Slevomat sniff would report an import that's used:
+
+- **A `function` or `const` after `use` that isn't in lower case,** until
+  [`Universal.UseStatements.LowercaseFunctionConst`](#universalusestatementslowercasefunctionconst) has fixed it.
+- **An import after a second `<?php` tag,** with no `namespace` before it. A file with markup has its imports there, as
+  [PER-CS section 3](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements) says its `strict_types` declaration "MUST be on the first line of the file and include an opening PHP
+  tag, the strict types declaration and closing tag." So an unused import isn't reported in a file like this:
 
 ```php
 <?php declare(strict_types=1) ?>
@@ -507,24 +503,6 @@ use App\Models\Order;
 ?>
 <p><?= Order::COUNT ?></p>
 ```
-
-Everything else is left to the parent, and the subclass can go once Slevomat fixes these and the problems below.
-
-PHP_CodeSniffer reads a `set` hook's parameter list as an expression, so the Slevomat sniff takes a class named before
-a `|` there, as in `set(Stringable|string $value)`, for a constant, and reports its import as unused. phpcbf then
-deleted it, and the name meant a class in the current namespace. This subclass counts a name in a hook's parameter type
-as a use.
-
-The Slevomat sniff also only looks for class names in a string, so it reports an imported constant or function used
-only in a string's embedded expression, as in `"{$row[COLUMN_NAME]}"`, and phpcbf deleted it. This subclass counts a
-name in such an expression as a use.
-
-It only reads a docblock's block tags, too, so a class named only in an inline `{@see Order::total()}` or
-`{@link Order}` had its import deleted. This subclass counts that as a use.
-
-Its fix also deletes whatever comes straight after the import's `;`, so `use Vendor\A;use Vendor\B;` lost its second
-`use`. This subclass deletes only the import, and the whitespace after it. It reports an import with a comment in it
-without a fix, as the fix would delete the comment.
 
 **Good:**
 
@@ -559,20 +537,15 @@ $order = new Order();
 
 ## Jumbo.Namespaces.UseFromSameNamespace
 
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Namespaces.UseFromSameNamespace`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Namespaces.UseFromSameNamespace`, from [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** the import does nothing, so it only adds noise. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes, unless the import has a comment in it
 
 Disallows importing a class from the file's own namespace, where it's already visible by its short name. The fix removes
 the import.
 
-The Slevomat sniff reads only the first name of a `use` statement, without a compound namespace's prefix, so in a file
-with no namespace, `use Vendor\Package\{Request, Response};` was read as an import of the global `Request`, and the
-whole statement deleted, comments and all. A list such as `use ArrayObject, Vendor\Package\Response;` went the same
-way. The subclass skips a statement with several names, which
-[`Jumbo.Namespaces.OneImportPerStatement`](#jumbonamespacesoneimportperstatement) splits, so each import is checked on
-its own. It also reports an import with a comment in it without a fix, as the fix would delete the comment.
+A statement with several names is skipped until [`Jumbo.Namespaces.OneImportPerStatement`](#jumbonamespacesoneimportperstatement) has split it, so each import is
+checked on its own.
 
 **Good:**
 
