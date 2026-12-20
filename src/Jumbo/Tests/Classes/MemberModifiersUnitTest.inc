@@ -179,3 +179,81 @@ class Eleven
         eval($code);
     }
 }
+
+// Not static: the class uses a trait, which may require an instance method.
+class Twelve
+{
+    use Greets;
+
+    private function name(): string
+    {
+        return 'Ann';
+    }
+}
+
+// Not static: a call by a class's name that could be the parent's, and calls to a method whose name isn't known.
+class Thirteen extends Base
+{
+    private function number(): int
+    {
+        return Base::id();
+    }
+
+    private function field(string $name): int
+    {
+        return self::$name();
+    }
+
+    private function braces(string $name): int
+    {
+        return self::{$name}();
+    }
+
+    private function constant(): int
+    {
+        return Base::ID;
+    }
+}
+
+// A call by the class's own name, to an instance method and to a static one, and by another class's name.
+class Fourteen
+{
+    private function own(): int
+    {
+        return Fourteen::instance();
+    }
+
+    private function ownStatic(): int
+    {
+        return Fourteen::make();
+    }
+
+    private function other(): int
+    {
+        return Other::make();
+    }
+
+    private static function make(): int
+    {
+        return 1;
+    }
+
+    public function instance(): int
+    {
+        return $this->a;
+    }
+}
+
+// Final as a property's only modifier becomes public, as it would have none.
+final class Fifteen
+{
+    final string $currency = 'AUD';
+
+    final /* Why. */ $untyped;
+
+    final readonly int $a;
+
+    public function __construct(final int $cents)
+    {
+    }
+}

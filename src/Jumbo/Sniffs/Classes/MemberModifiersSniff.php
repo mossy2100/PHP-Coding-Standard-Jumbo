@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jumbo\Sniffs\Classes;
 
 use Jumbo\Helpers\FunctionCallHelper;
+use Jumbo\Helpers\TraitUseHelper;
 use Jumbo\Helpers\VariableScopeHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
@@ -105,6 +106,12 @@ class MemberModifiersSniff implements Sniff
                 continue;
             }
 
+            // Without a modifier, a property isn't valid, and a promoted parameter isn't a property.
+            if (self::isOnlyModifierOfProperty($phpcsFile, $i, $next)) {
+                $phpcsFile->fixer->replaceToken($i, 'public');
+                continue;
+            }
+
             $phpcsFile->fixer->beginChangeset();
             $phpcsFile->fixer->replaceToken($i, '');
             if ($tokens[$i + 1]['code'] === T_WHITESPACE) {
@@ -113,6 +120,24 @@ class MemberModifiersSniff implements Sniff
 
             $phpcsFile->fixer->endChangeset();
         }
+    }
+
+    /**
+     * Check whether a `final` is the only modifier of a property or a promoted constructor parameter.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $final The position of the `final`.
+     * @param int $next The position of the code after it.
+     * @return bool True if it is.
+     */
+    private static function isOnlyModifierOfProperty(File $phpcsFile, int $final, int $next): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $previous = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $final - 1, null, true);
+        $modifiers = Tokens::SCOPE_MODIFIERS + [T_READONLY => T_READONLY, T_STATIC => T_STATIC, T_AS => T_AS];
+        $others = $modifiers + [T_ABSTRACT => T_ABSTRACT, T_FUNCTION => T_FUNCTION, T_CONST => T_CONST];
+
+        return !isset($modifiers[$tokens[$previous]['code']]) && !isset($others[$tokens[$next]['code']]);
     }
 
     /**
@@ -150,7 +175,8 @@ class MemberModifiersSniff implements Sniff
     }
 
     /**
-     * Report each private method that doesn't use `$this` and isn't static, and fix it.
+     * Report each private method that doesn't use `$this` and isn't static, and fix it. A class that uses a trait is
+     * skipped, as the trait may require the method to be an instance method.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $classPtr The position of the class's keyword.
@@ -158,6 +184,10 @@ class MemberModifiersSniff implements Sniff
      */
     private static function checkStaticMethods(File $phpcsFile, int $classPtr, array $methods): void
     {
+        if (TraitUseHelper::findTraitUses($phpcsFile, $classPtr) !== []) {
+            return;
+        }
+
         $statics = [];
         foreach ($methods as $name => $functionPtr) {
             $statics[strtolower($name)] = FunctionDeclarations::getProperties(
@@ -170,7 +200,7 @@ class MemberModifiersSniff implements Sniff
             $properties = FunctionDeclarations::getProperties($phpcsFile, $functionPtr);
             if (
                 $properties['scope'] !== 'private' || $properties['is_static'] || !$properties['has_body']
-                || str_starts_with($name, '__') || !self::canBeStatic($phpcsFile, $functionPtr, $statics)
+                || str_starts_with($name, '__') || !self::canBeStatic($phpcsFile, $classPtr, $functionPtr, $statics)
             ) {
                 continue;
             }
@@ -184,16 +214,26 @@ class MemberModifiersSniff implements Sniff
 
     /**
      * Check whether a method's body can be static: it doesn't use `$this`, `parent::`, a closure that isn't static, or
-     * `get_class()` with no argument, and calls only static methods of the class with `self::` or `static::`.
+     * `get_class()` with no argument, calls only static methods of the class with `self::` or `static::`, and doesn't
+     * call a method by a class's name that could be its parent's.
      *
      * @param File $phpcsFile The file being scanned.
+     * @param int $classPtr The position of the class's keyword.
      * @param int $functionPtr The position of the method's `function` keyword.
      * @param array<string, bool> $statics Whether each of the class's methods is static, by lower-case name.
      * @return bool True if it can.
      */
-    private static function canBeStatic(File $phpcsFile, int $functionPtr, array $statics): bool
+    private static function canBeStatic(File $phpcsFile, int $classPtr, int $functionPtr, array $statics): bool
     {
         $tokens = $phpcsFile->getTokens();
+        $isClass = in_array($tokens[$classPtr]['code'], [T_CLASS, T_ANON_CLASS], true);
+        $className = $tokens[$classPtr]['code'] === T_ANON_CLASS
+            ? ''
+            : strtolower((string) ObjectDeclarations::getName($phpcsFile, $classPtr));
+
+        // A trait's method may be used in a class with a parent.
+        $canHaveParent = $tokens[$classPtr]['code'] === T_TRAIT
+            || ($isClass && ObjectDeclarations::findExtendedClassName($phpcsFile, $classPtr) !== false);
         for ($i = $tokens[$functionPtr]['scope_opener']; $i < $tokens[$functionPtr]['scope_closer']; $i++) {
             $code = $tokens[$i]['code'];
             $content = $tokens[$i]['content'];
@@ -210,7 +250,14 @@ class MemberModifiersSniff implements Sniff
                 return false;
             }
 
-            if (in_array($code, [T_SELF, T_STATIC], true) && !self::callsStaticMethod($phpcsFile, $i, $statics)) {
+            $isSelf = in_array($code, [T_SELF, T_STATIC], true);
+            $isName = isset(Tokens::NAME_TOKENS[$code]);
+            $isOwnName = $isName && strtolower(basename(strtr($content, '\\', '/'))) === $className;
+            if (($isSelf || $isOwnName) && !self::callsStaticMethod($phpcsFile, $i, $statics)) {
+                return false;
+            }
+
+            if ($isName && $canHaveParent && !self::callsStaticMethod($phpcsFile, $i, [])) {
                 return false;
             }
         }
@@ -219,10 +266,11 @@ class MemberModifiersSniff implements Sniff
     }
 
     /**
-     * Check that a `self::` or `static::` is no call, or a call to a static method declared in the class.
+     * Check that a `self::`, `static::`, or `Name::` is no call, or a call to a static method declared in the class. A
+     * call to a method whose name isn't known, as in `self::$name()`, isn't one.
      *
      * @param File $phpcsFile The file being scanned.
-     * @param int $ptr The position of the `self` or `static` keyword.
+     * @param int $ptr The position of the keyword or name.
      * @param array<string, bool> $statics Whether each of the class's methods is static, by lower-case name.
      * @return bool True if it is.
      */
@@ -231,11 +279,14 @@ class MemberModifiersSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $operator = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $ptr + 1, null, true);
         $name = $operator === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $operator + 1, null, true);
-        $opener = $name === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $name + 1, null, true);
-        if (
-            $opener === false || $tokens[$operator]['code'] !== T_DOUBLE_COLON || $tokens[$name]['code'] !== T_STRING
-            || $tokens[$opener]['code'] !== T_OPEN_PARENTHESIS
-        ) {
+        if ($name === false || $tokens[$operator]['code'] !== T_DOUBLE_COLON) {
+            return true;
+        }
+
+        // The name may be in braces, as in `self::{$name}()`.
+        $nameEnd = $tokens[$name]['bracket_closer'] ?? $name;
+        $opener = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $nameEnd + 1, null, true);
+        if ($opener === false || $tokens[$opener]['code'] !== T_OPEN_PARENTHESIS) {
             return true;
         }
 

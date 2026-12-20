@@ -1320,6 +1320,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Classes.MemberModifiers` no longer breaks code it fixes.** It doesn't make a private method static in a class
+  that uses a trait, or one that calls a method by a class's name that could be its parent's, or by a name in a
+  variable, as in `self::$name()`. A `final` that's a property's only modifier becomes `public`.
 - **The properties of an anonymous class that's an argument,** as in `add(new class { ... })`, are no longer taken for
   promoted constructor parameters. `Jumbo.Classes.MemberVisibility` now reports each with no visibility, and `var`,
   including in an anonymous class inside a property hook. `Jumbo.Classes.PropertyHooks` no longer reports their hooks as
