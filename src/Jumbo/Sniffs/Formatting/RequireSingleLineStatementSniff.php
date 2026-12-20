@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Formatting;
 
+use Jumbo\Helpers\AttributeHelper;
 use Jumbo\Helpers\CaseLabelHelper;
 use Jumbo\Helpers\ExpressionHelper;
 use Jumbo\Helpers\SingleLineHelper;
@@ -357,15 +358,8 @@ class RequireSingleLineStatementSniff implements Sniff
             return false;
         }
 
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true);
-        while ($previous !== false && $tokens[$previous]['code'] === T_ATTRIBUTE_END) {
-            $previous = $phpcsFile->findPrevious(
-                Tokens::EMPTY_TOKENS,
-                $tokens[$previous]['attribute_opener'] - 1,
-                null,
-                true,
-            );
-        }
+        $first = AttributeHelper::findFirstAttribute($phpcsFile, $opener);
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $first - 1, null, true);
 
         return $previous !== false && !in_array($tokens[$previous]['code'], self::STATEMENT_BOUNDARIES, true)
             && !CaseLabelHelper::isStatementColon($phpcsFile, $previous);
