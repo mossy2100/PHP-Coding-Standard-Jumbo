@@ -15,16 +15,15 @@ Back to [Jumbo](Index.md).
 - **Fixable:** no
 
 Disallows a control structure with an empty body, such as `if ($a) {}`. It's usually unfinished code, or a condition
-that should be inverted.
+that should be inverted. A body with only a comment counts as empty, unlike a function's. See
+[A Body With Only a Comment](JudgementCalls.md#a-body-with-only-a-comment).
 
 Jumbo excludes these codes:
 
 - **An empty loop:** `DetectedWhile`, `DetectedDo`, `DetectedFor`, and `DetectedForeach`, as a loop's header can do the
-  work, as in `while (next($items)) {}`. That's the form
-  [`Jumbo.ControlStructures.ControlStructureEmptyStatement`](ControlStructures.md#jumbocontrolstructurescontrolstructureemptystatement)
-  asks for in place of no body.
-- **An empty `catch`:** `DetectedCatch`, as it's left to
-  [`Squiz.Commenting.EmptyCatchComment`](Commenting.md#squizcommentingemptycatchcomment), which allows one with a
+  work, as in `while (next($items)) {}`. That's the form [`Jumbo.ControlStructures.ControlStructureEmptyStatement`](ControlStructures.md#jumbocontrolstructurescontrolstructureemptystatement) asks
+  for in place of no body.
+- **An empty `catch`:** `DetectedCatch`, as it's left to [`Squiz.Commenting.EmptyCatchComment`](Commenting.md#squizcommentingemptycatchcomment), which allows one with a
   comment saying why.
 
 **Good:**
@@ -64,6 +63,14 @@ if ($ready) {
 
 A warning for an `if` or `elseif` whose condition is only `true` or `false`. It's usually debug code left behind.
 
+**Good:**
+
+```php
+if ($isDebug) {
+    log($order);
+}
+```
+
 **Bad:**
 
 ```php
@@ -84,8 +91,62 @@ if (true) {
 - **Extra rule:** deep nesting is hard to follow. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** no
 
-A warning for a function with blocks nested more than 5 deep, and an error for more than 10. Deep nesting is hard to
-follow, and an early `return` or a smaller function usually flattens it.
+A warning for a function with blocks nested more than 5 deep, and an error for more than 10. An early `return` or
+`continue`, or a smaller function, usually flattens it.
+
+**Good:**
+
+```php
+/**
+ * Counts the heavy items in the paid orders.
+ *
+ * @param list<Order> $orders
+ */
+function countLargeItems(array $orders): int
+{
+    $count = 0;
+    foreach ($orders as $order) {
+        if (!$order->isPaid) {
+            continue;
+        }
+
+        foreach ($order->items as $item) {
+            $count += (int) ($item->weight > 100);
+        }
+    }
+
+    return $count;
+}
+```
+
+**Bad:**
+
+```php
+/**
+ * Counts the heavy items in the paid orders.
+ *
+ * @param list<Order> $orders
+ */
+function countLargeItems(array $orders): int
+{
+    $count = 0;
+    if ($orders !== []) {
+        foreach ($orders as $order) {
+            if ($order->isPaid) {
+                if ($order->items !== []) {
+                    foreach ($order->items as $item) {
+                        if ($item->weight > 100) {
+                            $count++;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return $count;
+}
+```
 
 **Codes:**
 
@@ -111,12 +172,27 @@ A warning for returning a value from a constructor or destructor. PHP ignores th
 PHP 8.5 deprecates it. Jumbo only uses the `ReturnValueFound` code, so a return type on either isn't checked here. PHP
 rejects one anyway.
 
+**Good:**
+
+```php
+final class Report
+{
+    public function __construct(private string $title)
+    {
+        $this->title = trim($title);
+    }
+}
+```
+
 **Bad:**
 
 ```php
-public function __construct()
+final class Report
 {
-    return $this;
+    public function __construct()
+    {
+        return $this;
+    }
 }
 ```
 
@@ -150,18 +226,21 @@ $isSet = !!$value;
 
 - `FoundDouble`: `!!`.
 - `FoundTriple`: `!!!`.
+- `FoundDoubleWithInstanceof`: `!!` before an `instanceof` expression. It isn't fixed, as `(bool)` binds more tightly
+  than `instanceof`.
 
 ---
 
 ## Universal.CodeAnalysis.StaticInFinalClass
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Extra rule:** in a final class, `static` can only mean `self`, so `self` says what the code does. PER Coding Style
+  3.1 doesn't cover it.
 - **Fixable:** yes
 
-Requires `self` in place of `static` in a final class, where they mean the same: in `static::`, `new static`, and
-`instanceof static`. A return type isn't checked: on PHP 8.4, `self` can't replace a `static` return type that a parent
-declares, so the fix would cause a fatal error. Jumbo excludes that code.
+Requires `self` in place of `static` in a final class, an enum, or an anonymous class, where they mean the same: in
+`static::`, `new static`, and `instanceof static`. A return type isn't checked: on PHP 8.4, `self` can't replace a
+`static` return type that a parent declares, so the fix would cause a fatal error. Jumbo excludes that code.
 
 **Good:**
 
@@ -228,8 +307,20 @@ $value = $$name;
 - **Fixable:** no
 
 Disallows assigning to a variable, and then straight away to the same variable again, as in `$total = $total = 1;`. It's
-usually a typo for another variable. [`Jumbo.PHP.AssignmentPlacement`](PHP.md#jumbophpassignmentplacement) reports any
-other chain.
+usually a typo for another variable. [`Jumbo.PHP.AssignmentPlacement`](PHP.md#jumbophpassignmentplacement) reports any other chain.
+
+**Good:**
+
+```php
+$total = 0;
+$count = 0;
+```
+
+**Bad:**
+
+```php
+$total = $total = 0;
+```
 
 **Codes:**
 
@@ -239,8 +330,7 @@ other chain.
 
 ## Jumbo.CodeAnalysis.ForeachUniqueAssignment
 
-- **From:** Jumbo, replacing `Universal.CodeAnalysis.ForeachUniqueAssignment`, from
-  [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra)
+- **From:** Jumbo, replacing `Universal.CodeAnalysis.ForeachUniqueAssignment`, from [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra)
 - **Extra rule:** catches a likely bug. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** no, as only the developer knows which variable was meant
 
@@ -271,9 +361,8 @@ foreach ($prices as $price => $price) {
 
 ## Jumbo.CodeAnalysis.NoEchoSprintf
 
-- **From:** Jumbo, replacing `Universal.CodeAnalysis.NoEchoSprintf`, from
-  [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **From:** Jumbo, replacing `Universal.CodeAnalysis.NoEchoSprintf`, from [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra)
+- **Extra rule:** `printf()` does the same in one call. PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes
 
 Requires `printf()` in place of `echo sprintf()`, and `vprintf()` in place of `echo vsprintf()`.
