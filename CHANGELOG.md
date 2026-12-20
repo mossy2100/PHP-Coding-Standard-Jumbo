@@ -1366,6 +1366,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- `Jumbo.Classes.RequireSingleLineClassHeader` counts the ` {}` or ` {` that goes after a header, so joining one no
+  longer makes a line that's too long.
 - `Jumbo.Classes.MagicMethods` says that PHP never calls `__sleep()` or `__wakeup()` in a class that also has the method
   that supersedes it, in place of asking for that method.
 - `Jumbo.Files.LineLength`'s `MaxExceeded` message calls the limit a soft one, not a maximum.

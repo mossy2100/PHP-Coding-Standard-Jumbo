@@ -44,3 +44,29 @@ $u = new class implements
 {
     public int $x;
 };
+
+// An empty body, whose `{}` goes on the header's line: one character too long, and just fits.
+final class Yxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx implements
+    Countable,
+    Stringable
+{
+}
+final class Zxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx implements
+    Countable,
+    Stringable
+{
+}
+
+// An anonymous class, whose `{` goes there: one character too long, and just fits.
+$a = new class extends Bxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx implements
+    Countable,
+    Stringable
+{
+    public int $x;
+};
+$b = new class extends Bxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx implements
+    Countable,
+    Stringable
+{
+    public int $x;
+};

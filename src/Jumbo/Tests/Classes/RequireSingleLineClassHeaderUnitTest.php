@@ -24,6 +24,9 @@ class RequireSingleLineClassHeaderUnitTest extends AbstractSniffTestCase
             29 => 1,
             35 => 1,
             41 => 1,
+            // One whose {} or { just fits on the line too. The header before each is one character too long.
+            54 => 1,
+            67 => 1,
         ];
     }
 

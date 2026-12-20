@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Classes;
 
+use Jumbo\Helpers\EmptyBodyHelper;
 use Jumbo\Helpers\SingleLineHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
@@ -56,7 +57,8 @@ class RequireSingleLineClassHeaderSniff implements Sniff
             return;
         }
 
-        $collapsed = SingleLineHelper::collapse($phpcsFile, $stackPtr, $end, $this->maxLineLength);
+        $afterLength = self::findAfterLength($phpcsFile, $stackPtr);
+        $collapsed = SingleLineHelper::collapse($phpcsFile, $stackPtr, $end, $this->maxLineLength, $afterLength);
         if ($collapsed === null) {
             return;
         }
@@ -70,5 +72,31 @@ class RequireSingleLineClassHeaderSniff implements Sniff
         if ($fix) {
             SingleLineHelper::replace($phpcsFile, $stackPtr, $end, $collapsed);
         }
+    }
+
+    /**
+     * Find the length of what goes after a header on its line: ` {}` and the code after it for an empty body, and ` {`
+     * for an anonymous class. Any other class's `{` goes on the next line.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the keyword.
+     * @return int The length.
+     */
+    private static function findAfterLength(File $phpcsFile, int $stackPtr): int
+    {
+        $tokens = $phpcsFile->getTokens();
+        if (!EmptyBodyHelper::isEmpty($phpcsFile, $stackPtr)) {
+            return $tokens[$stackPtr]['code'] === T_ANON_CLASS ? strlen(' {') : 0;
+        }
+
+        $after = '';
+        for ($i = $tokens[$stackPtr]['scope_closer'] + 1; isset($tokens[$i]); $i++) {
+            $after .= $tokens[$i]['content'];
+            if (str_contains($tokens[$i]['content'], "\n")) {
+                break;
+            }
+        }
+
+        return strlen(' {}') + mb_strlen(rtrim($after));
     }
 }
