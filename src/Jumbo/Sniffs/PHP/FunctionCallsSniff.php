@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\PHP;
 
+use Jumbo\Helpers\ConfigHelper;
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\FunctionCallHelper;
+use Jumbo\Helpers\OperatorHelper;
 use Jumbo\Helpers\StringTypeHelper;
 use Jumbo\Helpers\TokenHelper;
 use Jumbo\Helpers\VariableUseHelper;
@@ -287,11 +289,7 @@ class FunctionCallsSniff implements Sniff
         $variable = $arguments[0]['clean'] ?? '';
         if (
             $type === null || !array_key_exists($type, self::SET_TYPES) || preg_match('/^\$\w+$/', $variable) !== 1
-            || !FunctionCallHelper::isStatement(
-                $phpcsFile,
-                $stackPtr,
-                FunctionCallHelper::closer($phpcsFile, $stackPtr),
-            )
+            || !TokenHelper::isStatement($phpcsFile, $stackPtr, FunctionCallHelper::closer($phpcsFile, $stackPtr))
         ) {
             return;
         }
@@ -355,11 +353,8 @@ class FunctionCallsSniff implements Sniff
         }
 
         $value = $type === null ? null : self::convertIniValue($phpcsFile, $arguments[1], $type);
-        $isFixable = $value !== null && FunctionCallHelper::isStatement(
-            $phpcsFile,
-            $stackPtr,
-            FunctionCallHelper::closer($phpcsFile, $stackPtr),
-        );
+        $isFixable = $value !== null
+            && TokenHelper::isStatement($phpcsFile, $stackPtr, FunctionCallHelper::closer($phpcsFile, $stackPtr));
         $error = 'Use %s() instead of %s(\'%s\')';
         $data = [$replacement, $name, (string) $setting];
         $code = $isFixable ? "{$call}({$value})" : null;
@@ -504,7 +499,7 @@ class FunctionCallsSniff implements Sniff
         $closer = FunctionCallHelper::closer($phpcsFile, $stackPtr);
         $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
         if (
-            (FunctionCallHelper::minimumPhpVersion() ?? 0) < 80500 || count($arguments) !== 1 || $bracket === false
+            (ConfigHelper::minimumPhpVersion() ?? 0) < 80500 || count($arguments) !== 1 || $bracket === false
             || $after === false || $tokens[$bracket]['code'] !== T_OPEN_SQUARE_BRACKET
             || ($tokens[$bracket]['bracket_closer'] ?? null) !== $after
         ) {
@@ -585,12 +580,8 @@ class FunctionCallsSniff implements Sniff
     {
         if (
             count($arguments) !== 2
-            || !FunctionCallHelper::isSimpleOperand($phpcsFile, $arguments[0]['start'], $arguments[0]['end'])
-            || !FunctionCallHelper::isStatement(
-                $phpcsFile,
-                $stackPtr,
-                FunctionCallHelper::closer($phpcsFile, $stackPtr),
-            )
+            || !OperatorHelper::isSimpleOperand($phpcsFile, $arguments[0]['start'], $arguments[0]['end'])
+            || !TokenHelper::isStatement($phpcsFile, $stackPtr, FunctionCallHelper::closer($phpcsFile, $stackPtr))
         ) {
             return;
         }
@@ -657,9 +648,7 @@ class FunctionCallsSniff implements Sniff
             return;
         }
 
-        if (
-            !FunctionCallHelper::isStatement($phpcsFile, $stackPtr, FunctionCallHelper::closer($phpcsFile, $stackPtr))
-        ) {
+        if (!TokenHelper::isStatement($phpcsFile, $stackPtr, FunctionCallHelper::closer($phpcsFile, $stackPtr))) {
             return;
         }
 
@@ -801,7 +790,7 @@ class FunctionCallsSniff implements Sniff
         bool $isPositive,
     ): void {
         $call = FunctionCallHelper::replacementName($phpcsFile, $stackPtr, $function);
-        if ($call === null || (FunctionCallHelper::minimumPhpVersion() ?? 80000) < 80000) {
+        if ($call === null || (ConfigHelper::minimumPhpVersion() ?? 80000) < 80000) {
             return;
         }
 
@@ -1036,9 +1025,7 @@ class FunctionCallsSniff implements Sniff
     {
         $code = self::code($phpcsFile, $argument);
 
-        return FunctionCallHelper::isSimpleOperand($phpcsFile, $argument['start'], $argument['end'])
-            ? $code
-            : "({$code})";
+        return OperatorHelper::isSimpleOperand($phpcsFile, $argument['start'], $argument['end']) ? $code : "({$code})";
     }
 
     /**

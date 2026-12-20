@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\PHP;
 
-use Jumbo\Helpers\FunctionCallHelper;
+use Jumbo\Helpers\ConfigHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 
@@ -47,7 +47,7 @@ class IntegerLiteralSniff implements Sniff
     {
         $content = $phpcsFile->getTokens()[$stackPtr]['content'];
         if (preg_match('/^0(?:_?[0-7])+$/', $content) === 1) {
-            if ((FunctionCallHelper::minimumPhpVersion() ?? 0) >= 80100) {
+            if ((ConfigHelper::minimumPhpVersion() ?? 0) >= 80100) {
                 // A `_` must be between two digits, so one after the leading 0 goes.
                 $expected = '0o' . ltrim(substr($content, 1), '_');
                 $error = 'Write an octal literal with the 0o prefix; expected %s but found %s';

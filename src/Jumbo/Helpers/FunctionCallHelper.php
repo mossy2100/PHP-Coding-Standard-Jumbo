@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Jumbo\Helpers;
 
-use PHP_CodeSniffer\Config;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
 use PHPCSUtils\Utils\PassedParameters;
 use ReflectionFunction;
 
 /**
- * Helper class for calls to PHP's global functions: which function a name calls, its arguments, and whether the call is
- * a statement of its own, with its return value unused.
+ * Helper class for calls to PHP's global functions: which function a name calls, its arguments, and what it takes and
+ * returns.
  */
 class FunctionCallHelper
 {
@@ -33,46 +32,6 @@ class FunctionCallHelper
         T_NS_SEPARATOR,
         T_GOTO,
     ];
-
-    /**
-     * The tokens a simple operand is made of, outside any brackets: a variable, a property or method chain, a call, a
-     * name, a constant or a literal.
-     *
-     * @var list<int|string>
-     */
-    private const array SIMPLE_TOKENS = [
-        T_VARIABLE,
-        T_STRING,
-        T_NAME_QUALIFIED,
-        T_NAME_FULLY_QUALIFIED,
-        T_NAME_RELATIVE,
-        T_OBJECT_OPERATOR,
-        T_NULLSAFE_OBJECT_OPERATOR,
-        T_DOUBLE_COLON,
-        T_CONSTANT_ENCAPSED_STRING,
-        T_DOUBLE_QUOTED_STRING,
-        T_LNUMBER,
-        T_DNUMBER,
-        T_TRUE,
-        T_FALSE,
-        T_NULL,
-        T_SELF,
-        T_STATIC,
-        T_PARENT,
-        T_CLASS,
-        T_OPEN_PARENTHESIS,
-        T_OPEN_SQUARE_BRACKET,
-        T_OPEN_SHORT_ARRAY,
-        T_OPEN_CURLY_BRACKET,
-    ];
-
-    /**
-     * The tokens a statement can follow. A `:` ends a label, such as a `case`'s, as a ternary's has its own token.
-     *
-     * @var list<int|string>
-     */
-    private const array BEFORE_STATEMENT
-        = [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_OPEN_TAG, T_COLON, T_GOTO_COLON];
 
     /**
      * The functions each file declares, and the names its `use function` statements import, by file name.
@@ -282,71 +241,6 @@ class FunctionCallHelper
         }
 
         return str_contains($body, '\\') || str_contains($body, '$') ? null : $body;
-    }
-
-    /**
-     * Check whether an expression is a statement of its own, so its value isn't used.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $start The position of its first token.
-     * @param int $end The position of its last token.
-     * @return bool True if it is.
-     */
-    public static function isStatement(File $phpcsFile, int $start, int $end): bool
-    {
-        $tokens = $phpcsFile->getTokens();
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $start - 1, null, true);
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $end + 1, null, true);
-        $isStart = $previous === false || in_array($tokens[$previous]['code'], self::BEFORE_STATEMENT, true);
-
-        return $isStart && $next !== false && in_array($tokens[$next]['code'], [T_SEMICOLON, T_CLOSE_TAG], true);
-    }
-
-    /**
-     * Check whether an expression is a simple operand, which needs no parentheses beside an operator: a variable, a
-     * property or method chain, a call, a name, a constant or a literal.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $start The position of its first token.
-     * @param int $end The position of its last token.
-     * @return bool True if it is.
-     */
-    public static function isSimpleOperand(File $phpcsFile, int $start, int $end): bool
-    {
-        $tokens = $phpcsFile->getTokens();
-        for ($i = $start; $i <= $end; $i++) {
-            $code = $tokens[$i]['code'];
-            if ($code === T_WHITESPACE) {
-                continue;
-            }
-
-            if (!in_array($code, self::SIMPLE_TOKENS, true)) {
-                return false;
-            }
-
-            $closer = $tokens[$i]['parenthesis_closer'] ?? $tokens[$i]['bracket_closer'] ?? null;
-            if (is_int($closer) && $closer > $i) {
-                $i = $closer;
-            }
-        }
-
-        return true;
-    }
-
-    /**
-     * Get the lowest PHP version the project supports, from PHP_CodeSniffer's `php_version` setting, as in
-     * `--runtime-set php_version 80500` or `<config name="php_version" value="80500"/>`.
-     *
-     * Without the setting, the version isn't known. The PHP running PHP_CodeSniffer may be newer than the project's
-     * lowest, so it isn't assumed, and a rule that needs a newer PHP is skipped.
-     *
-     * @return ?int The version, as PHP_VERSION_ID gives it, such as 80400, or null if it isn't set.
-     */
-    public static function minimumPhpVersion(): ?int
-    {
-        $version = Config::getConfigData('php_version');
-
-        return is_numeric($version) ? (int) $version : null;
     }
 
     /**

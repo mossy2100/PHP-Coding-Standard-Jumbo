@@ -76,7 +76,7 @@ class LanguageConstructsSniff implements Sniff
     {
         $end = $phpcsFile->findNext([T_SEMICOLON, T_CLOSE_TAG], $stackPtr + 1);
         $last = $end === false ? false : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $end - 1, null, true);
-        if ($last === false || !FunctionCallHelper::isStatement($phpcsFile, $stackPtr, $last)) {
+        if ($last === false || !TokenHelper::isStatement($phpcsFile, $stackPtr, $last)) {
             return;
         }
 
@@ -306,7 +306,7 @@ class LanguageConstructsSniff implements Sniff
         $next = $phpcsFile->findNext(T_WHITESPACE, $closer + 1, null, true);
 
         return $next !== false && $phpcsFile->getTokens()[$next]['code'] === T_SEMICOLON
-            && FunctionCallHelper::isStatement($phpcsFile, $unsetPtr, $closer);
+            && TokenHelper::isStatement($phpcsFile, $unsetPtr, $closer);
     }
 
     /**

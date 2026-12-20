@@ -31,7 +31,7 @@ final class StringTypeHelper
                 $first = (int) $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $first + 1, null, true);
             }
 
-            if (!FunctionCallHelper::isSimpleOperand($phpcsFile, $first, $last)) {
+            if (!OperatorHelper::isSimpleOperand($phpcsFile, $first, $last)) {
                 return false;
             }
         }

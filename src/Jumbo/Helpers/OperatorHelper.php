@@ -56,6 +56,38 @@ class OperatorHelper
     private const array EXPRESSION_BODY_OWNERS = [T_MATCH, T_CLOSURE, T_ANON_CLASS];
 
     /**
+     * The tokens a simple operand is made of, outside any brackets: a variable, a property or method chain, a call, a
+     * name, a constant or a literal.
+     *
+     * @var list<int|string>
+     */
+    private const array SIMPLE_TOKENS = [
+        T_VARIABLE,
+        T_STRING,
+        T_NAME_QUALIFIED,
+        T_NAME_FULLY_QUALIFIED,
+        T_NAME_RELATIVE,
+        T_OBJECT_OPERATOR,
+        T_NULLSAFE_OBJECT_OPERATOR,
+        T_DOUBLE_COLON,
+        T_CONSTANT_ENCAPSED_STRING,
+        T_DOUBLE_QUOTED_STRING,
+        T_LNUMBER,
+        T_DNUMBER,
+        T_TRUE,
+        T_FALSE,
+        T_NULL,
+        T_SELF,
+        T_STATIC,
+        T_PARENT,
+        T_CLASS,
+        T_OPEN_PARENTHESIS,
+        T_OPEN_SQUARE_BRACKET,
+        T_OPEN_SHORT_ARRAY,
+        T_OPEN_CURLY_BRACKET,
+    ];
+
+    /**
      * Check whether a closing brace ends a statement: it closes a block, such as an `if`'s or a function's, and not the
      * body of a closure, anonymous class or `match`, which is part of an expression.
      *
@@ -214,5 +246,36 @@ class OperatorHelper
     public static function pipeOperator(): array
     {
         return defined('T_PIPE') ? [T_PIPE] : [];
+    }
+
+    /**
+     * Check whether an expression is a simple operand, which needs no parentheses beside an operator: a variable, a
+     * property or method chain, a call, a name, a constant or a literal.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of its first token.
+     * @param int $end The position of its last token.
+     * @return bool True if it is.
+     */
+    public static function isSimpleOperand(File $phpcsFile, int $start, int $end): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        for ($i = $start; $i <= $end; $i++) {
+            $code = $tokens[$i]['code'];
+            if ($code === T_WHITESPACE) {
+                continue;
+            }
+
+            if (!in_array($code, self::SIMPLE_TOKENS, true)) {
+                return false;
+            }
+
+            $closer = $tokens[$i]['parenthesis_closer'] ?? $tokens[$i]['bracket_closer'] ?? null;
+            if (is_int($closer) && $closer > $i) {
+                $i = $closer;
+            }
+        }
+
+        return true;
     }
 }

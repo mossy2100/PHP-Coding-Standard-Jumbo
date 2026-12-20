@@ -87,6 +87,14 @@ class TokenHelper
     private const array BEFORE_NAME_BRACE = [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON, T_DOLLAR];
 
     /**
+     * The tokens a statement can follow. A `:` ends a label, such as a `case`'s, as a ternary's has its own token.
+     *
+     * @var list<int|string>
+     */
+    private const array BEFORE_STATEMENT
+        = [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_OPEN_TAG, T_COLON, T_GOTO_COLON];
+
+    /**
      * Check whether an opening parenthesis holds arguments, as a call's does, and doesn't just group an expression.
      *
      * That's so after anything that can be called: a name, a variable, a `)`, a `]`, a string, as in `'strlen'(`, or
@@ -434,5 +442,23 @@ class TokenHelper
         $last = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $closer - 1, $fnPtr, true);
 
         return $last === false ? null : $last;
+    }
+
+    /**
+     * Check whether an expression is a statement of its own, so its value isn't used.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of its first token.
+     * @param int $end The position of its last token.
+     * @return bool True if it is.
+     */
+    public static function isStatement(File $phpcsFile, int $start, int $end): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $start - 1, null, true);
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $end + 1, null, true);
+        $isStart = $previous === false || in_array($tokens[$previous]['code'], self::BEFORE_STATEMENT, true);
+
+        return $isStart && $next !== false && in_array($tokens[$next]['code'], [T_SEMICOLON, T_CLOSE_TAG], true);
     }
 }
