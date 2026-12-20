@@ -1360,6 +1360,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Formatting.ExpressionFormat.IncorrectSplit` has its own message.** It said the expression was too long, even
+  for a short call that hugs a closure. It now says how a split expression must be laid out.
 - **`Jumbo.Commenting.DocBlock` no longer starts a line with a dash.** Refilling or wrapping a docblock could leave a
   word such as `-`, `1.`, `#`, or `@var` at the start of a line, where it reads as a list item, a heading, or a tag. It
   now stays with the words around it.

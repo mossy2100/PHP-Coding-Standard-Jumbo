@@ -10,7 +10,7 @@ use PHPCSUtils\Tokens\Collections;
 use PHPCSUtils\Utils\Parentheses;
 
 /**
- * Helper class for finding where an attribute is.
+ * Helper class for finding where an attribute is, and whether a closure's attributes are laid out yet.
  */
 class AttributeHelper
 {
@@ -71,5 +71,44 @@ class AttributeHelper
         }
 
         return $attributePtr;
+    }
+
+    /**
+     * Check whether an expression holds a closure whose attribute blocks aren't laid out yet: a block, or the closure,
+     * doesn't start its line. Section 12.2 puts each block on its own line, which Jumbo.Attributes.AttributeLayout
+     * fixes, so a split or a join here before it has would only be undone.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of the expression's first token.
+     * @param int $end The position of its last token.
+     * @return bool True if it holds one.
+     */
+    public static function hasUnlaidOutClosure(File $phpcsFile, int $start, int $end): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        for ($i = $start; $i <= $end; $i++) {
+            $closer = $tokens[$i]['attribute_closer'] ?? null;
+            if ($tokens[$i]['code'] !== T_ATTRIBUTE || !is_int($closer)) {
+                continue;
+            }
+
+            // The blocks, then their target.
+            $isLaidOut = LayoutHelper::startsLine($phpcsFile, $i);
+            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
+            while ($next !== false && isset($tokens[$next]['attribute_closer'])) {
+                $isLaidOut = $isLaidOut && LayoutHelper::startsLine($phpcsFile, $next);
+                $closer = $tokens[$next]['attribute_closer'];
+                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
+            }
+
+            $isClosure = $next !== false && TokenHelper::findClosureKeyword($phpcsFile, $next) !== null;
+            if ($isClosure && !($isLaidOut && LayoutHelper::startsLine($phpcsFile, (int) $next))) {
+                return true;
+            }
+
+            $i = $closer;
+        }
+
+        return false;
     }
 }

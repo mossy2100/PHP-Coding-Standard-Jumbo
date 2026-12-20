@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Formatting;
 
+use Jumbo\Helpers\AttributeHelper;
 use Jumbo\Helpers\CombinedAssignmentHelper;
 use Jumbo\Helpers\ExpressionHelper;
 use Jumbo\Helpers\ExpressionNode;
@@ -217,7 +218,7 @@ class ExpressionFormatSniff implements Sniff
         if (
             $region === null || isset($this->checked[$region[0]])
             || OperatorHelper::hasSplitPipe($phpcsFile, $region[0], $region[1])
-            || self::hasUnlaidOutClosure($phpcsFile, $region[0], $region[1])
+            || AttributeHelper::hasUnlaidOutClosure($phpcsFile, $region[0], $region[1])
             || FunctionSignatureHelper::hasTooLongInSpan($phpcsFile, $region[0], $region[1], $this->maxLineLength)
         ) {
             return;
@@ -320,8 +321,9 @@ class ExpressionFormatSniff implements Sniff
      */
     private function reportLayout(File $phpcsFile, ExpressionNode $root, array $breaks, bool $isTooLong): void
     {
-        $error = 'An expression too long for %s characters must be split outermost first: before its loosest operators,'
-            . ' with as many operands on each line as fit, then its calls and arrays.';
+        $start = $isTooLong ? 'An expression too long for %s characters' : 'An expression split across lines';
+        $error = "{$start} must be split outermost first: before its loosest operators, with as many operands on each "
+            . 'line as fit, then its calls and arrays, with a closure argument on its own line.';
         $code = $isTooLong ? self::CODE_TOO_LONG : self::CODE_INCORRECT_SPLIT;
         if ($breaks === []) {
             $error = 'An expression split across lines fits within %s characters, so it must be written on one line.';
@@ -358,45 +360,6 @@ class ExpressionFormatSniff implements Sniff
         }
 
         return ($column + $root->flatLength + $rest) <= $this->maxLineLength;
-    }
-
-    /**
-     * Check whether an expression holds a closure whose attribute blocks aren't laid out yet: a block, or the closure,
-     * doesn't start its line. Section 12.2 puts each block on its own line, which Jumbo.Attributes.AttributeLayout
-     * fixes, so a split or a join here before it has would only be undone.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $start The position of the expression's first token.
-     * @param int $end The position of its last token.
-     * @return bool True if it holds one.
-     */
-    private static function hasUnlaidOutClosure(File $phpcsFile, int $start, int $end): bool
-    {
-        $tokens = $phpcsFile->getTokens();
-        for ($i = $start; $i <= $end; $i++) {
-            $closer = $tokens[$i]['attribute_closer'] ?? null;
-            if ($tokens[$i]['code'] !== T_ATTRIBUTE || !is_int($closer)) {
-                continue;
-            }
-
-            // The blocks, then their target.
-            $isLaidOut = LayoutHelper::startsLine($phpcsFile, $i);
-            $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
-            while ($next !== false && isset($tokens[$next]['attribute_closer'])) {
-                $isLaidOut = $isLaidOut && LayoutHelper::startsLine($phpcsFile, $next);
-                $closer = $tokens[$next]['attribute_closer'];
-                $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $closer + 1, null, true);
-            }
-
-            $isClosure = $next !== false && TokenHelper::findClosureKeyword($phpcsFile, $next) !== null;
-            if ($isClosure && !($isLaidOut && LayoutHelper::startsLine($phpcsFile, (int) $next))) {
-                return true;
-            }
-
-            $i = $closer;
-        }
-
-        return false;
     }
 
     /**
