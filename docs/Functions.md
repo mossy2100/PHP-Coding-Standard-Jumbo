@@ -144,6 +144,62 @@ function wave(string $name='you'): void {}
 
 ---
 
+## Modernize.FunctionCalls.Dirname
+
+- **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Modernize standard
+- **Extra rule:** uses what PHP added for the job, `__DIR__` (5.3) and `dirname()`'s `levels` argument (7.0), which say
+  the same thing in one call. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** yes, unless a comment is in the way
+
+Requires `__DIR__` in place of `dirname(__FILE__)`, and `dirname()`'s `levels` argument in place of nested calls.
+
+**Good:**
+
+```php
+$dir = __DIR__;
+$root = dirname(__DIR__, 2);
+```
+
+**Bad:**
+
+```php
+$dir = dirname(__FILE__);
+$root = dirname(dirname(__DIR__));
+```
+
+**Codes:**
+
+- `FileConstant`: `dirname(__FILE__)`.
+- `Nested`: a `dirname()` call inside another.
+
+---
+
+## Universal.FunctionDeclarations.NoLongClosures
+
+- **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
+- **Extra rule:** a long closure is clearer as a named function or method, which can be tested and reused. The limits
+  are a personal preference. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** no
+
+A warning for a closure over 10 lines of code, and an error over 20. Blank lines and comments aren't counted. A longer
+closure is clearer as a named function or method, which can be tested and reused.
+
+**Codes:**
+
+- `ExceedsRecommended`: a warning for a closure over `recommendedLines`.
+- `ExceedsMaximum`: an error for a closure over `maxLines`.
+
+**Settings:**
+
+| Property             | Default             | Description                           |
+| -------------------- | ------------------- | ------------------------------------- |
+| `recommendedLines`   | `5` (`10` in Jumbo) | The most lines before a warning       |
+| `maxLines`           | `8` (`20` in Jumbo) | The most lines before an error        |
+| `ignoreCommentLines` | `true`              | Don't count lines with only a comment |
+| `ignoreEmptyLines`   | `true`              | Don't count blank lines               |
+
+---
+
 ## SlevomatCodingStandard.Functions.ArrowFunctionDeclaration
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -255,6 +311,33 @@ function add(int $a, int $b,) {}
 
 ---
 
+## SlevomatCodingStandard.Functions.FunctionLength
+
+- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a long function is usually doing several jobs, and is clearer split into smaller ones. The limit is a
+  personal preference. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** no
+
+Limits a function or method to 100 lines of code, not counting comments and blank lines. A longer one is usually doing
+several jobs.
+
+**Codes:**
+
+- `FunctionLength`: a function over the limit.
+
+**Settings:**
+
+| Property            | Default               | Description                                |
+| ------------------- | --------------------- | ------------------------------------------ |
+| `maxLinesLength`    | `20` (`100` in Jumbo) | The most lines of code a function may have |
+| `includeComments`   | `false`               | Count lines with only a comment            |
+| `includeWhitespace` | `false`               | Count blank lines                          |
+
+> [!TIP]
+> Like the class limit, 100 is a ceiling, not a target. Lower it if your functions stay short.
+
+---
+
 ## SlevomatCodingStandard.Functions.RequireTrailingCommaInDeclaration
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -286,89 +369,6 @@ function add(
 **Codes:**
 
 - `MissingTrailingComma`: no trailing comma in a parameter list split over lines.
-
----
-
-## Universal.FunctionDeclarations.NoLongClosures
-
-- **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
-- **Extra rule:** a long closure is clearer as a named function or method, which can be tested and reused. The limits
-  are a personal preference. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** no
-
-A warning for a closure over 10 lines of code, and an error over 20. Blank lines and comments aren't counted. A longer
-closure is clearer as a named function or method, which can be tested and reused.
-
-**Codes:**
-
-- `ExceedsRecommended`: a warning for a closure over `recommendedLines`.
-- `ExceedsMaximum`: an error for a closure over `maxLines`.
-
-**Settings:**
-
-| Property             | Default             | Description                           |
-| -------------------- | ------------------- | ------------------------------------- |
-| `recommendedLines`   | `5` (`10` in Jumbo) | The most lines before a warning       |
-| `maxLines`           | `8` (`20` in Jumbo) | The most lines before an error        |
-| `ignoreCommentLines` | `true`              | Don't count lines with only a comment |
-| `ignoreEmptyLines`   | `true`              | Don't count blank lines               |
-
----
-
-## Modernize.FunctionCalls.Dirname
-
-- **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Modernize standard
-- **Extra rule:** uses what PHP added for the job, `__DIR__` (5.3) and `dirname()`'s `levels` argument (7.0), which say
-  the same thing in one call. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** yes, unless a comment is in the way
-
-Requires `__DIR__` in place of `dirname(__FILE__)`, and `dirname()`'s `levels` argument in place of nested calls.
-
-**Good:**
-
-```php
-$dir = __DIR__;
-$root = dirname(__DIR__, 2);
-```
-
-**Bad:**
-
-```php
-$dir = dirname(__FILE__);
-$root = dirname(dirname(__DIR__));
-```
-
-**Codes:**
-
-- `FileConstant`: `dirname(__FILE__)`.
-- `Nested`: a `dirname()` call inside another.
-
----
-
-## SlevomatCodingStandard.Functions.FunctionLength
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a long function is usually doing several jobs, and is clearer split into smaller ones. The limit is a
-  personal preference. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** no
-
-Limits a function or method to 100 lines of code, not counting comments and blank lines. A longer one is usually doing
-several jobs.
-
-**Codes:**
-
-- `FunctionLength`: a function over the limit.
-
-**Settings:**
-
-| Property            | Default               | Description                                |
-| ------------------- | --------------------- | ------------------------------------------ |
-| `maxLinesLength`    | `20` (`100` in Jumbo) | The most lines of code a function may have |
-| `includeComments`   | `false`               | Count lines with only a comment            |
-| `includeWhitespace` | `false`               | Count blank lines                          |
-
-> [!TIP]
-> Like the class limit, 100 is a ceiling, not a target. Lower it if your functions stay short.
 
 ---
 
@@ -625,6 +625,99 @@ $total = sum(
 | Property | Default | Description                              |
 | -------- | ------- | ---------------------------------------- |
 | `indent` | `4`     | The number of spaces in one indent level |
+
+---
+
+## Jumbo.Functions.FunctionSignatureLayout
+
+- **From:** Jumbo, new
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1. Its [4.5](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters) says
+  "Argument lists MAY be split across multiple lines".
+- **Fixable:** yes, unless a comment or a property hook is in the way
+
+Requires a function's, method's, closure's, or arrow function's signature to be on one line if it fits, and split if it
+doesn't, so each signature has one right layout.
+
+A signature runs from the start of its line to the end of its return type, or of its `use` list or `)` if there's none.
+Its line must also hold a closure's ` {`, or the `;` of a method with no body. A function's or method's `{` isn't
+counted, as it goes on the next line when the signature is on one line. Nor is an arrow function's `=>` and body, which
+[`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat) lays out.
+
+- **Joining:** a split signature that fits on one line is joined. A function's or method's `{` stays where it is, for
+  [`MultiLineFunctionDeclaration`](#jumbofunctionsmultilinefunctiondeclaration) to move to the
+  next line. One with a comment, a heredoc or nowdoc, a multi-line string, or a promoted property's hook is left as it
+  is.
+- **Splitting:** a signature too long for its line is split, each parameter on its own line, indented once, with a
+  trailing comma. Then comes `)` with the rest of the signature, and a function's or method's `{` after it.
+- **A closure with parameters and a `use` list** splits the wider list, with more characters between its parentheses,
+  if every line then fits. Otherwise it splits the other list, if every line then fits, and otherwise both. On a tie,
+  the parameters are wider.
+- **Not fixed:** a signature on one line with a comment or a property hook in it is reported, but not split. One with
+  nothing to split, such as `function veryLongName(): void`, is left to
+  [`Jumbo.Files.LineLength`](Files.md#jumbofileslinelength).
+
+A split signature too long for one line is left as it is, for
+[`Jumbo.Functions.MultiLineFunctionDeclaration`](#jumbofunctionsmultilinefunctiondeclaration) to
+check its layout. A property hook's parameter list is
+[`Jumbo.Classes.PropertyHooks`](Classes.md#jumboclassespropertyhooks)'.
+
+**Good:**
+
+```php
+function total(int $price, int $quantity): int
+{
+    return $price * $quantity;
+}
+
+function describeShipment(
+    string $origin,
+    string $destination,
+    DateTimeImmutable $departure,
+    DateTimeImmutable $arrival,
+): string {
+    return "{$origin} to {$destination}";
+}
+
+$format = static function (
+    string $messageTemplate,
+    array $replacementValues,
+    bool $escapeHtml,
+) use ($locale, $fallbackLocale) {
+    return translate($messageTemplate, $replacementValues, $escapeHtml, $locale, $fallbackLocale);
+};
+```
+
+**Bad:**
+
+```php
+function total(
+    int $price,
+    int $quantity,
+): int {
+    return $price * $quantity;
+}
+
+function describeShipment(string $origin, string $destination, DateTimeImmutable $departure, DateTimeImmutable $arrival): string
+{
+    return "{$origin} to {$destination}";
+}
+
+$format = static function (string $messageTemplate, array $replacementValues, bool $escapeHtml) use ($locale, $fallbackLocale) {
+    return translate($messageTemplate, $replacementValues, $escapeHtml, $locale, $fallbackLocale);
+};
+```
+
+**Codes:**
+
+- `ShouldBeSingleLine`: a split signature that fits on one line.
+- `ShouldBeMultiLine`: a warning for a signature on one line that's too long, as the line length is a soft limit.
+
+**Settings:**
+
+| Property        | Default | Description                           |
+| --------------- | ------- | ------------------------------------- |
+| `maxLineLength` | `120`   | The longest line a signature may make |
+| `indent`        | `4`     | The number of spaces in one indent    |
 
 ---
 
@@ -954,96 +1047,3 @@ $add = function () use (
 **Codes:**
 
 - `MissingTrailingComma`: no trailing comma in a `use` list split over lines.
-
----
-
-## Jumbo.Functions.FunctionSignatureLayout
-
-- **From:** Jumbo, new
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1. Its [4.5](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters) says
-  "Argument lists MAY be split across multiple lines".
-- **Fixable:** yes, unless a comment or a property hook is in the way
-
-Requires a function's, method's, closure's, or arrow function's signature to be on one line if it fits, and split if it
-doesn't, so each signature has one right layout.
-
-A signature runs from the start of its line to the end of its return type, or of its `use` list or `)` if there's none.
-Its line must also hold a closure's ` {`, or the `;` of a method with no body. A function's or method's `{` isn't
-counted, as it goes on the next line when the signature is on one line. Nor is an arrow function's `=>` and body, which
-[`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat) lays out.
-
-- **Joining:** a split signature that fits on one line is joined. A function's or method's `{` stays where it is, for
-  [`MultiLineFunctionDeclaration`](#jumbofunctionsmultilinefunctiondeclaration) to move to the
-  next line. One with a comment, a heredoc or nowdoc, a multi-line string, or a promoted property's hook is left as it
-  is.
-- **Splitting:** a signature too long for its line is split, each parameter on its own line, indented once, with a
-  trailing comma. Then comes `)` with the rest of the signature, and a function's or method's `{` after it.
-- **A closure with parameters and a `use` list** splits the wider list, with more characters between its parentheses,
-  if every line then fits. Otherwise it splits the other list, if every line then fits, and otherwise both. On a tie,
-  the parameters are wider.
-- **Not fixed:** a signature on one line with a comment or a property hook in it is reported, but not split. One with
-  nothing to split, such as `function veryLongName(): void`, is left to
-  [`Jumbo.Files.LineLength`](Files.md#jumbofileslinelength).
-
-A split signature too long for one line is left as it is, for
-[`Jumbo.Functions.MultiLineFunctionDeclaration`](#jumbofunctionsmultilinefunctiondeclaration) to
-check its layout. A property hook's parameter list is
-[`Jumbo.Classes.PropertyHooks`](Classes.md#jumboclassespropertyhooks)'.
-
-**Good:**
-
-```php
-function total(int $price, int $quantity): int
-{
-    return $price * $quantity;
-}
-
-function describeShipment(
-    string $origin,
-    string $destination,
-    DateTimeImmutable $departure,
-    DateTimeImmutable $arrival,
-): string {
-    return "{$origin} to {$destination}";
-}
-
-$format = static function (
-    string $messageTemplate,
-    array $replacementValues,
-    bool $escapeHtml,
-) use ($locale, $fallbackLocale) {
-    return translate($messageTemplate, $replacementValues, $escapeHtml, $locale, $fallbackLocale);
-};
-```
-
-**Bad:**
-
-```php
-function total(
-    int $price,
-    int $quantity,
-): int {
-    return $price * $quantity;
-}
-
-function describeShipment(string $origin, string $destination, DateTimeImmutable $departure, DateTimeImmutable $arrival): string
-{
-    return "{$origin} to {$destination}";
-}
-
-$format = static function (string $messageTemplate, array $replacementValues, bool $escapeHtml) use ($locale, $fallbackLocale) {
-    return translate($messageTemplate, $replacementValues, $escapeHtml, $locale, $fallbackLocale);
-};
-```
-
-**Codes:**
-
-- `ShouldBeSingleLine`: a split signature that fits on one line.
-- `ShouldBeMultiLine`: a warning for a signature on one line that's too long, as the line length is a soft limit.
-
-**Settings:**
-
-| Property        | Default | Description                           |
-| --------------- | ------- | ------------------------------------- |
-| `maxLineLength` | `120`   | The longest line a signature may make |
-| `indent`        | `4`     | The number of spaces in one indent    |

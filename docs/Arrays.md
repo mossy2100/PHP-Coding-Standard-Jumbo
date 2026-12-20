@@ -114,52 +114,6 @@ $empty = [ ];
 
 ---
 
-## SlevomatCodingStandard.Arrays.TrailingArrayComma
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If the list is split across multiple lines, then the last item MUST have a trailing
-  comma"
-- **Fixable:** yes
-
-Requires a comma after the last element of a multi-line array, and of a multi-line destructuring list written with
-brackets. A heredoc's closing marker can take the comma, as in `EOT,`. `list()` is checked by
-`Jumbo.Formatting.TrailingComma`.
-
-**Good:**
-
-```php
-$values = [
-    'first',
-    'second',
-];
-
-[
-    $first,
-    $second,
-] = $pair;
-```
-
-**Bad:**
-
-```php
-$values = [
-    'first',
-    'second'
-];
-```
-
-**Codes:**
-
-- `MissingTrailingComma`: no comma after the last element.
-
-**Settings:**
-
-| Property             | Default | Description                                                                         |
-| -------------------- | ------- | ----------------------------------------------------------------------------------- |
-| `enableAfterHeredoc` | `null`  | Require the comma after a heredoc. `null` means yes, unless the PHP version is <7.3 |
-
----
-
 ## Universal.Arrays.DuplicateArrayKey
 
 - **From:** [PHPCSExtra](https://github.com/PHPCSStandards/PHPCSExtra), Universal standard
@@ -276,6 +230,52 @@ $values = ['first', 'key' => 'second'];
 **Codes:**
 
 - `DisallowedPartiallyKeyed`: an array with keys on some values but not others.
+
+---
+
+## SlevomatCodingStandard.Arrays.TrailingArrayComma
+
+- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If the list is split across multiple lines, then the last item MUST have a trailing
+  comma"
+- **Fixable:** yes
+
+Requires a comma after the last element of a multi-line array, and of a multi-line destructuring list written with
+brackets. A heredoc's closing marker can take the comma, as in `EOT,`. `list()` is checked by
+`Jumbo.Formatting.TrailingComma`.
+
+**Good:**
+
+```php
+$values = [
+    'first',
+    'second',
+];
+
+[
+    $first,
+    $second,
+] = $pair;
+```
+
+**Bad:**
+
+```php
+$values = [
+    'first',
+    'second'
+];
+```
+
+**Codes:**
+
+- `MissingTrailingComma`: no comma after the last element.
+
+**Settings:**
+
+| Property             | Default | Description                                                                         |
+| -------------------- | ------- | ----------------------------------------------------------------------------------- |
+| `enableAfterHeredoc` | `null`  | Require the comma after a heredoc. `null` means yes, unless the PHP version is <7.3 |
 
 ---
 

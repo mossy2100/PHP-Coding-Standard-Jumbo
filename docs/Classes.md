@@ -129,6 +129,42 @@ $session = new Session;
 
 ---
 
+## Generic.Classes.DuplicateClassName
+
+- **From:** PHP_CodeSniffer, Generic standard
+- **Extra rule:** catches a likely bug. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** no
+
+A warning for a class name declared twice, in the same namespace, across all the files in one run. PHP only finds the
+clash when both files are loaded, and the autoloader only ever loads one of them.
+
+**Good:**
+
+```php
+namespace App;
+
+final class Session {}
+```
+
+**Bad:**
+
+```php
+namespace App;
+
+final class Session {}
+
+// And in another file:
+namespace App;
+
+final class Session {}
+```
+
+**Codes:**
+
+- `Found`: a class name already declared in the namespace.
+
+---
+
 ## Squiz.Classes.ClassFileName
 
 - **From:** PHP_CodeSniffer, Squiz standard
@@ -148,6 +184,38 @@ which a standard doesn't know, so that part of PSR-4 isn't checked.
 **Codes:**
 
 - `NoMatch`: a file name that doesn't match the class name.
+
+---
+
+## Squiz.Scope.StaticThisUsage
+
+- **From:** PHP_CodeSniffer, Squiz standard
+- **Extra rule:** catches a likely bug. PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** no
+
+Disallows `$this` in a static method, which PHP only rejects when the line runs.
+
+**Good:**
+
+```php
+public static function make(): self
+{
+    return new self();
+}
+```
+
+**Bad:**
+
+```php
+public static function make(): self
+{
+    return $this->copy();
+}
+```
+
+**Codes:**
+
+- `Found`: `$this` in a static method.
 
 ---
 
@@ -208,74 +276,6 @@ readonly final class Point {}
 
 ---
 
-## Generic.Classes.DuplicateClassName
-
-- **From:** PHP_CodeSniffer, Generic standard
-- **Extra rule:** catches a likely bug. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** no
-
-A warning for a class name declared twice, in the same namespace, across all the files in one run. PHP only finds the
-clash when both files are loaded, and the autoloader only ever loads one of them.
-
-**Good:**
-
-```php
-namespace App;
-
-final class Session {}
-```
-
-**Bad:**
-
-```php
-namespace App;
-
-final class Session {}
-
-// And in another file:
-namespace App;
-
-final class Session {}
-```
-
-**Codes:**
-
-- `Found`: a class name already declared in the namespace.
-
----
-
-## Squiz.Scope.StaticThisUsage
-
-- **From:** PHP_CodeSniffer, Squiz standard
-- **Extra rule:** catches a likely bug. PER Coding Style 3.1 doesn't cover it.
-- **Fixable:** no
-
-Disallows `$this` in a static method, which PHP only rejects when the line runs.
-
-**Good:**
-
-```php
-public static function make(): self
-{
-    return new self();
-}
-```
-
-**Bad:**
-
-```php
-public static function make(): self
-{
-    return $this->copy();
-}
-```
-
-**Codes:**
-
-- `Found`: `$this` in a static method.
-
----
-
 ## SlevomatCodingStandard.Classes.ClassLength
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -309,7 +309,7 @@ jobs.
 - **Fixable:** yes
 
 Requires one blank line between two groups of members, as where the constants end and the properties begin, or the
-properties end and the methods begin. The spacing inside a group is checked by the sniffs after it on this page:
+properties end and the methods begin. The spacing inside a group is checked by the other spacing sniffs on this page:
 `MethodSpacing`, `PropertySpacing`, `ConstantSpacing`, and `EnumCaseSpacing`.
 
 **Good:**
@@ -748,88 +748,58 @@ enum Suit
 
 ---
 
-## Jumbo.Classes.ModernClassNameReference
+## Jumbo.Classes.ConstantSpacing
 
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.ModernClassNameReference`
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.ConstantSpacing`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
 - **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
 - **Fixable:** yes
 
-Requires `::class` instead of `__CLASS__`, `get_class()`, `get_parent_class()`, and `get_called_class()`.
+Requires one blank line before a class constant with a docblock, when another constant comes before it. A constant
+without its own docblock may follow the one before it with no blank line, so related constants can share one docblock.
 
-Two cases are left alone, where the Slevomat sniff's fix is a fatal error:
-
-- `get_parent_class()` in a trait, or a class with no `extends`, as `parent` means nothing there.
-- `__CLASS__` outside a class, as `self` means nothing there.
+The subclass skips a constant on the file's last line, which crashes the parent, and the whole `phpcs` run with it.
 
 **Good:**
 
 ```php
-$name = $this::class;
-$parent = parent::class;
+/**
+ * The first page.
+ */
+public const int START = 0;
+
+/**
+ * The error codes this sniff reports.
+ */
+public const string CODE_TOO_LONG = 'TooLong';
+public const string CODE_TOO_SHORT = 'TooShort';
 ```
 
 **Bad:**
 
 ```php
-$name = get_class($this);
-$parent = get_parent_class();
+/**
+ * The first page.
+ */
+public const int START = 0;
+/**
+ * The most pages.
+ */
+public const int LIMIT = 10;
 ```
 
 **Codes:**
 
-- `ClassNameReferencedViaFunctionCall`: one of the functions above.
-- `ClassNameReferencedViaMagicConstant`: `__CLASS__`.
+- `IncorrectCountOfBlankLinesAfterConstant`: the wrong number of blank lines after a constant.
 
 **Settings:**
 
-| Property          | Default | Description                                                               |
-| ----------------- | ------- | ------------------------------------------------------------------------- |
-| `enableOnObjects` | `null`  | Report `get_class($object)` too. `null` turns it on for PHP 8.0 and later |
+| Property      | Default | Description                                                                         |
+| ------------- | ------- | ----------------------------------------------------------------------------------- |
+| `allowGroups` | `true`  | Let a constant without its own docblock follow the one before it with no blank line |
 
----
-
-## Jumbo.Classes.RequireSelfReference
-
-- **From:** Jumbo, replacing `SlevomatCodingStandard.Classes.RequireSelfReference`
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Requires `self::` instead of the class's own name, inside the class. A rename then only changes one place.
-
-A name in an attribute is left alone, where the Slevomat sniff changes it. An attribute class may be used on its own
-members, and `#[self]` is an attribute called `self`, which doesn't exist.
-
-**Good:**
-
-```php
-final class Counter
-{
-    public const int START = 0;
-
-    public function start(): int
-    {
-        return self::START;
-    }
-}
-```
-
-**Bad:**
-
-```php
-final class Counter
-{
-    public const int START = 0;
-
-    public function start(): int
-    {
-        return Counter::START;
-    }
-}
-```
-
-**Codes:**
-
-- `RequiredSelfReference`: the class's own name where `self` would do.
+The settings shared with [`EnumCaseSpacing`](#jumboclassesenumcasespacing) work too, at their defaults in Jumbo.
+`allowGroups` off raises `minLinesCountBeforeWithoutComment` to at least `1`.
 
 ---
 
@@ -868,6 +838,232 @@ private string $password = '', $token = '';
 **Codes:**
 
 - `DisallowedMultiPropertyDefinition`: several properties in one statement.
+
+---
+
+## Jumbo.Classes.EnumCaseSpacing
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.EnumCaseSpacing`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes
+
+Requires one blank line after each enum case, when another case follows. The subclass skips a case on the file's last
+line, which crashes the parent, and the whole `phpcs` run with it.
+
+**Good:**
+
+```php
+enum Suit
+{
+    case Hearts;
+
+    case Spades;
+}
+```
+
+**Bad:**
+
+```php
+enum Suit
+{
+    case Hearts;
+    case Spades;
+}
+```
+
+**Codes:**
+
+- `IncorrectCountOfBlankLinesAfterEnumCase`: not one blank line after a case.
+
+**Settings:**
+
+These are shared by `ConstantSpacing`, `EnumCaseSpacing`, and `PropertySpacing`. The Jumbo column is for
+`EnumCaseSpacing` and `PropertySpacing`; `ConstantSpacing` keeps the defaults. Each counts the blank lines before a
+member, and the right number depends on whether the member has a comment before it, or is written over several lines.
+
+| Property                            | Default            | Description                                            |
+| ----------------------------------- | ------------------ | ------------------------------------------------------ |
+| `minLinesCountBeforeWithComment`    | `1`                | The fewest blank lines before a member with a comment  |
+| `maxLinesCountBeforeWithComment`    | `1`                | The most blank lines before a member with a comment    |
+| `minLinesCountBeforeWithoutComment` | `0` (`1` in Jumbo) | The fewest blank lines before a member with no comment |
+| `maxLinesCountBeforeWithoutComment` | `1`                | The most blank lines before a member with no comment   |
+| `minLinesCountBeforeMultiline`      | `null`             | The fewest blank lines before a multi-line member      |
+| `maxLinesCountBeforeMultiline`      | `null`             | The most blank lines before a multi-line member        |
+
+> [!TIP]
+> To allow a group of one-line members with no blank lines between them, set `minLinesCountBeforeWithoutComment` back
+> to `0`.
+
+---
+
+## Jumbo.Classes.InterfaceOrder
+
+- **From:** Jumbo, new. It replaces `Universal.OOStructures.AlphabeticExtendsImplements`.
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes, unless a comment is in the list
+
+Requires the names in an `implements` list, or an interface's `extends` list, in alphabetical order, so a reader finds
+them in the same order everywhere. The fix keeps the list's layout, where the Universal sniff's fix joins a split list
+into one line.
+
+**Good:**
+
+```php
+final class Counter implements Countable, Stringable {}
+```
+
+**Bad:**
+
+```php
+final class Counter implements Stringable, Countable {}
+```
+
+**Codes:**
+
+- `WrongOrder`: a list out of order.
+
+**Settings:**
+
+| Property  | Default  | Description                                                                          |
+| --------- | -------- | ------------------------------------------------------------------------------------ |
+| `orderby` | `'name'` | `'name'` sorts by the short name, `'full'` by the name as written, namespace and all |
+
+---
+
+## Jumbo.Classes.MagicMethods
+
+- **From:** Jumbo, new
+- **Extra rule:** `__sleep()` and `__wakeup()` are deprecated by PHP 8.5's deprecations RFC, for removal in PHP 9, in
+  favour of `__serialize()` and `__unserialize()`. Declaring `Stringable` is a personal preference, as PHP adds it
+  anyway. PER Coding Style 3.1 covers neither.
+- **Fixable:** `MissingStringable` only
+
+Checks what a class's magic methods imply:
+
+- **A class with `__toString()`** says it implements `Stringable`, which PHP adds anyway. Only a class that neither
+  extends a class nor implements an interface is reported, as `Stringable` may already be inherited.
+- **`__sleep()` and `__wakeup()`** get a warning, as `__serialize()` and `__unserialize()` supersede them. The
+  [PHP 8.5 deprecations RFC](https://wiki.php.net/rfc/deprecations_php_8_5) deprecates them, for removal in PHP 9. It
+  isn't fixed, as `__sleep()` returns property names, where `__serialize()` returns the data.
+
+A class that can be a string says so, and the newer serialization methods work with the data itself. These are
+php-cs-fixer's `stringable_for_to_string` and `modern_serialization_methods`.
+
+**Good:**
+
+```php
+final class Price implements Stringable
+{
+    public function __toString(): string
+    {
+        return '';
+    }
+
+    /**
+     * The data to store when the price is serialized.
+     *
+     * @return array<string, mixed>
+     */
+    public function __serialize(): array
+    {
+        return [];
+    }
+}
+```
+
+**Bad:**
+
+```php
+final class Price
+{
+    public function __toString(): string
+    {
+        return '';
+    }
+
+    public function __sleep(): array
+    {
+        return [];
+    }
+}
+```
+
+**Codes:**
+
+- `MissingStringable`: a class with `__toString()` that doesn't say it implements `Stringable`.
+- `SleepWakeup`: a warning for `__sleep()` or `__wakeup()`.
+
+---
+
+## Jumbo.Classes.MemberModifiers
+
+- **From:** Jumbo, new
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes, apart from a trait alias of only `as final;`, as `as` needs something after it
+
+Checks a member's modifiers against what its class allows or needs. Each says what the code already does: a member
+nothing else can reach is private, a method that needs no object is static, and nothing in a final class can be
+overridden.
+
+- **`protected` becomes `private`** where nothing else can see the member: in a final class that extends no class and
+  uses no trait. A constant, property, method, or set-visibility, as in `protected(set)`, is checked. In an enum, it's a
+  PER rule, which [`Jumbo.Classes.MemberVisibility`](#jumboclassesmembervisibility) checks.
+- **A private method whose body never uses `$this` becomes `static`,** and its `$this->name()` calls in the class
+  become `self::name()`. It's left alone if it calls a method of the class that isn't static, or one the sniff can't
+  see, such as `Base::id()` in a class with a parent, or uses `parent::`, a closure that isn't static, `get_class()`
+  with no argument, or `include`, `require`, or `eval()`, whose code can use `$this`. A method that calls one made
+  static qualifies on `phpcbf`'s next pass. A magic method is never made static. A trait's methods aren't checked, nor
+  are those of a class that uses a trait, as the trait may need the method as it is.
+- **`final` on a member of a final class** gets a warning, as it has no effect. That includes `final` in a trait alias.
+  The `final` is removed, or becomes `public` if it's a property's only modifier, as a property needs one.
+
+The first two are php-cs-fixer's `protected_to_private` and `static_private_method`. The third replaces
+`Generic.CodeAnalysis.UnnecessaryFinalModifier`, which has no fix.
+
+**Good:**
+
+```php
+final class Price implements Stringable
+{
+    private int $cents = 0;
+
+    public function __toString(): string
+    {
+        return self::format($this->cents);
+    }
+
+    private static function format(int $cents): string
+    {
+        return number_format($cents / 100, 2);
+    }
+}
+```
+
+**Bad:**
+
+```php
+final class Price implements Stringable
+{
+    protected int $cents = 0;
+
+    final public function __toString(): string
+    {
+        return $this->format($this->cents);
+    }
+
+    private function format(int $cents): string
+    {
+        return number_format($cents / 100, 2);
+    }
+}
+```
+
+**Codes:**
+
+- `ProtectedToPrivate`: a `protected` member that nothing else can see.
+- `StaticPrivateMethod`: a private method that doesn't use `$this`, and isn't static.
+- `UnnecessaryFinal`: a warning for `final` on a member of a final class.
 
 ---
 
@@ -934,6 +1130,46 @@ enum Suit
 - `ConstantMissing`: a constant with no visibility.
 - `VarUsed`: a property declared with `var`.
 - `EnumProtected`: a `protected` method or constant in an enum.
+
+---
+
+## Jumbo.Classes.ModernClassNameReference
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.ModernClassNameReference`
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes
+
+Requires `::class` instead of `__CLASS__`, `get_class()`, `get_parent_class()`, and `get_called_class()`.
+
+Two cases are left alone, where the Slevomat sniff's fix is a fatal error:
+
+- `get_parent_class()` in a trait, or a class with no `extends`, as `parent` means nothing there.
+- `__CLASS__` outside a class, as `self` means nothing there.
+
+**Good:**
+
+```php
+$name = $this::class;
+$parent = parent::class;
+```
+
+**Bad:**
+
+```php
+$name = get_class($this);
+$parent = get_parent_class();
+```
+
+**Codes:**
+
+- `ClassNameReferencedViaFunctionCall`: one of the functions above.
+- `ClassNameReferencedViaMagicConstant`: `__CLASS__`.
+
+**Settings:**
+
+| Property          | Default | Description                                                               |
+| ----------------- | ------- | ------------------------------------------------------------------------- |
+| `enableOnObjects` | `null`  | Report `get_class($object)` too. `null` turns it on for PHP 8.0 and later |
 
 ---
 
@@ -1118,6 +1354,172 @@ interface Named
 
 ---
 
+## Jumbo.Classes.PropertySpacing
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.PropertySpacing`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes
+
+Requires one blank line after each property, when another property follows. The subclass skips a property on the
+file's last line, which crashes the parent, and the whole `phpcs` run with it.
+
+> [!WARNING]
+> At present this sniff misses every property in a file that ends with a `final`, `readonly`, or `abstract` class. A
+> fix is coming.
+
+**Good:**
+
+```php
+private int $width = 0;
+
+private int $height = 0;
+```
+
+**Bad:**
+
+```php
+private int $width = 0;
+private int $height = 0;
+```
+
+**Codes:**
+
+- `IncorrectCountOfBlankLinesAfterProperty`: not one blank line after a property.
+
+**Settings:** as for [`EnumCaseSpacing`](#jumboclassesenumcasespacing).
+
+---
+
+## Jumbo.Classes.RequireConstructorPropertyPromotion
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.RequireConstructorPropertyPromotion`, from
+  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes, unless it would lose something
+
+Requires a promoted constructor parameter where the constructor only assigns a parameter to a property of the same name
+and type. A property with hooks, an attribute, or a doc comment that says more than its type is skipped.
+
+The subclass has its own fix, as Slevomat's can declare the property twice, or delete a comment. It doesn't give the
+parameter the property's default value, as the constructor always sets the property. A property is reported without a fix
+where:
+
+- A comment is in, beside, or straight above its declaration or its assignment.
+- Its `@var` type says more than its native type, as in `list<int>` for an `array`, and the constructor's `@param`
+  doesn't have the same type.
+- Something else is on the same line as its declaration or its assignment.
+- The constructor has a `return` before the assignment.
+
+**Good:**
+
+```php
+public function __construct(private int $x, private int $y) {}
+```
+
+**Bad:**
+
+```php
+private int $x;
+private int $y;
+
+public function __construct(int $x, int $y)
+{
+    $this->x = $x;
+    $this->y = $y;
+}
+```
+
+**Codes:**
+
+- `RequiredConstructorPropertyPromotion`: a property that could be promoted.
+
+---
+
+## Jumbo.Classes.RequireSelfReference
+
+- **From:** Jumbo, replacing `SlevomatCodingStandard.Classes.RequireSelfReference`
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes
+
+Requires `self::` instead of the class's own name, inside the class. A rename then only changes one place.
+
+A name in an attribute is left alone, where the Slevomat sniff changes it. An attribute class may be used on its own
+members, and `#[self]` is an attribute called `self`, which doesn't exist.
+
+**Good:**
+
+```php
+final class Counter
+{
+    public const int START = 0;
+
+    public function start(): int
+    {
+        return self::START;
+    }
+}
+```
+
+**Bad:**
+
+```php
+final class Counter
+{
+    public const int START = 0;
+
+    public function start(): int
+    {
+        return Counter::START;
+    }
+}
+```
+
+**Codes:**
+
+- `RequiredSelfReference`: the class's own name where `self` would do.
+
+---
+
+## Jumbo.Classes.RequireSingleLineClassHeader
+
+- **From:** Jumbo, new
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes
+
+Requires a class, interface, or enum header that's split over lines to be joined, if it fits on one. PER allows a list
+of interfaces to be split, so this is an extra rule. It gives each header one right layout, as
+[`Jumbo.Functions.FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout) does for a signature. The whole joined
+line must fit, so the fix can't make a line that's too long.
+
+**Good:**
+
+```php
+final class Header extends Base implements Countable {}
+```
+
+**Bad:**
+
+```php
+final class Header
+    extends Base
+    implements Countable
+{
+}
+```
+
+**Codes:**
+
+- `ShouldBeSingleLine`: a split header that fits on one line.
+
+**Settings:**
+
+| Property        | Default | Description                          |
+| --------------- | ------- | ------------------------------------ |
+| `maxLineLength` | `120`   | The longest line the header may make |
+
+---
+
 ## Jumbo.Classes.TraitUseLayout
 
 - **From:** Jumbo, new
@@ -1207,324 +1609,6 @@ class Talker
 
 ---
 
-## Jumbo.Classes.ConstantSpacing
-
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.ConstantSpacing`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Requires one blank line before a class constant with a docblock, when another constant comes before it. A constant
-without its own docblock may follow the one before it with no blank line, so related constants can share one docblock.
-
-The subclass skips a constant on the file's last line, which crashes the parent, and the whole `phpcs` run with it.
-
-**Good:**
-
-```php
-/**
- * The first page.
- */
-public const int START = 0;
-
-/**
- * The error codes this sniff reports.
- */
-public const string CODE_TOO_LONG = 'TooLong';
-public const string CODE_TOO_SHORT = 'TooShort';
-```
-
-**Bad:**
-
-```php
-/**
- * The first page.
- */
-public const int START = 0;
-/**
- * The most pages.
- */
-public const int LIMIT = 10;
-```
-
-**Codes:**
-
-- `IncorrectCountOfBlankLinesAfterConstant`: the wrong number of blank lines after a constant.
-
-**Settings:**
-
-| Property      | Default | Description                                                                         |
-| ------------- | ------- | ----------------------------------------------------------------------------------- |
-| `allowGroups` | `true`  | Let a constant without its own docblock follow the one before it with no blank line |
-
-The settings shared with [`EnumCaseSpacing`](#jumboclassesenumcasespacing) work too, at their defaults in Jumbo.
-`allowGroups` off raises `minLinesCountBeforeWithoutComment` to at least `1`.
-
----
-
-## Jumbo.Classes.EnumCaseSpacing
-
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.EnumCaseSpacing`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Requires one blank line after each enum case, when another case follows. The subclass skips a case on the file's last
-line, which crashes the parent, and the whole `phpcs` run with it.
-
-**Good:**
-
-```php
-enum Suit
-{
-    case Hearts;
-
-    case Spades;
-}
-```
-
-**Bad:**
-
-```php
-enum Suit
-{
-    case Hearts;
-    case Spades;
-}
-```
-
-**Codes:**
-
-- `IncorrectCountOfBlankLinesAfterEnumCase`: not one blank line after a case.
-
-**Settings:**
-
-These are shared by `ConstantSpacing`, `EnumCaseSpacing`, and `PropertySpacing`. The Jumbo column is for
-`EnumCaseSpacing` and `PropertySpacing`; `ConstantSpacing` keeps the defaults. Each counts the blank lines before a
-member, and the right number depends on whether the member has a comment before it, or is written over several lines.
-
-| Property                            | Default            | Description                                            |
-| ----------------------------------- | ------------------ | ------------------------------------------------------ |
-| `minLinesCountBeforeWithComment`    | `1`                | The fewest blank lines before a member with a comment  |
-| `maxLinesCountBeforeWithComment`    | `1`                | The most blank lines before a member with a comment    |
-| `minLinesCountBeforeWithoutComment` | `0` (`1` in Jumbo) | The fewest blank lines before a member with no comment |
-| `maxLinesCountBeforeWithoutComment` | `1`                | The most blank lines before a member with no comment   |
-| `minLinesCountBeforeMultiline`      | `null`             | The fewest blank lines before a multi-line member      |
-| `maxLinesCountBeforeMultiline`      | `null`             | The most blank lines before a multi-line member        |
-
-> [!TIP]
-> To allow a group of one-line members with no blank lines between them, set `minLinesCountBeforeWithoutComment` back
-> to `0`.
-
----
-
-## Jumbo.Classes.MagicMethods
-
-- **From:** Jumbo, new
-- **Extra rule:** `__sleep()` and `__wakeup()` are deprecated by PHP 8.5's deprecations RFC, for removal in PHP 9, in
-  favour of `__serialize()` and `__unserialize()`. Declaring `Stringable` is a personal preference, as PHP adds it
-  anyway. PER Coding Style 3.1 covers neither.
-- **Fixable:** `MissingStringable` only
-
-Checks what a class's magic methods imply:
-
-- **A class with `__toString()`** says it implements `Stringable`, which PHP adds anyway. Only a class that neither
-  extends a class nor implements an interface is reported, as `Stringable` may already be inherited.
-- **`__sleep()` and `__wakeup()`** get a warning, as `__serialize()` and `__unserialize()` supersede them. The
-  [PHP 8.5 deprecations RFC](https://wiki.php.net/rfc/deprecations_php_8_5) deprecates them, for removal in PHP 9. It
-  isn't fixed, as `__sleep()` returns property names, where `__serialize()` returns the data.
-
-A class that can be a string says so, and the newer serialization methods work with the data itself. These are
-php-cs-fixer's `stringable_for_to_string` and `modern_serialization_methods`.
-
-**Good:**
-
-```php
-final class Price implements Stringable
-{
-    public function __toString(): string
-    {
-        return '';
-    }
-
-    /**
-     * The data to store when the price is serialized.
-     *
-     * @return array<string, mixed>
-     */
-    public function __serialize(): array
-    {
-        return [];
-    }
-}
-```
-
-**Bad:**
-
-```php
-final class Price
-{
-    public function __toString(): string
-    {
-        return '';
-    }
-
-    public function __sleep(): array
-    {
-        return [];
-    }
-}
-```
-
-**Codes:**
-
-- `MissingStringable`: a class with `__toString()` that doesn't say it implements `Stringable`.
-- `SleepWakeup`: a warning for `__sleep()` or `__wakeup()`.
-
----
-
-## Jumbo.Classes.MemberModifiers
-
-- **From:** Jumbo, new
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes, apart from a trait alias of only `as final;`, as `as` needs something after it
-
-Checks a member's modifiers against what its class allows or needs. Each says what the code already does: a member
-nothing else can reach is private, a method that needs no object is static, and nothing in a final class can be
-overridden.
-
-- **`protected` becomes `private`** where nothing else can see the member: in a final class that extends no class and
-  uses no trait. A constant, property, method, or set-visibility, as in `protected(set)`, is checked. In an enum, it's a
-  PER rule, which [`Jumbo.Classes.MemberVisibility`](#jumboclassesmembervisibility) checks.
-- **A private method whose body never uses `$this` becomes `static`,** and its `$this->name()` calls in the class
-  become `self::name()`. It's left alone if it calls a method of the class that isn't static, or one the sniff can't
-  see, such as `Base::id()` in a class with a parent, or uses `parent::`, a closure that isn't static, `get_class()`
-  with no argument, or `include`, `require`, or `eval()`, whose code can use `$this`. A method that calls one made
-  static qualifies on `phpcbf`'s next pass. A magic method is never made static. A trait's methods aren't checked, nor
-  are those of a class that uses a trait, as the trait may need the method as it is.
-- **`final` on a member of a final class** gets a warning, as it has no effect. That includes `final` in a trait alias.
-  The `final` is removed, or becomes `public` if it's a property's only modifier, as a property needs one.
-
-The first two are php-cs-fixer's `protected_to_private` and `static_private_method`. The third replaces
-`Generic.CodeAnalysis.UnnecessaryFinalModifier`, which has no fix.
-
-**Good:**
-
-```php
-final class Price implements Stringable
-{
-    private int $cents = 0;
-
-    public function __toString(): string
-    {
-        return self::format($this->cents);
-    }
-
-    private static function format(int $cents): string
-    {
-        return number_format($cents / 100, 2);
-    }
-}
-```
-
-**Bad:**
-
-```php
-final class Price implements Stringable
-{
-    protected int $cents = 0;
-
-    final public function __toString(): string
-    {
-        return $this->format($this->cents);
-    }
-
-    private function format(int $cents): string
-    {
-        return number_format($cents / 100, 2);
-    }
-}
-```
-
-**Codes:**
-
-- `ProtectedToPrivate`: a `protected` member that nothing else can see.
-- `StaticPrivateMethod`: a private method that doesn't use `$this`, and isn't static.
-- `UnnecessaryFinal`: a warning for `final` on a member of a final class.
-
----
-
-## Jumbo.Classes.PropertySpacing
-
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.PropertySpacing`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Requires one blank line after each property, when another property follows. The subclass skips a property on the
-file's last line, which crashes the parent, and the whole `phpcs` run with it.
-
-> [!WARNING]
-> At present this sniff misses every property in a file that ends with a `final`, `readonly`, or `abstract` class. A
-> fix is coming.
-
-**Good:**
-
-```php
-private int $width = 0;
-
-private int $height = 0;
-```
-
-**Bad:**
-
-```php
-private int $width = 0;
-private int $height = 0;
-```
-
-**Codes:**
-
-- `IncorrectCountOfBlankLinesAfterProperty`: not one blank line after a property.
-
-**Settings:** as for [`EnumCaseSpacing`](#jumboclassesenumcasespacing).
-
----
-
-## Jumbo.Classes.InterfaceOrder
-
-- **From:** Jumbo, new. It replaces `Universal.OOStructures.AlphabeticExtendsImplements`.
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes, unless a comment is in the list
-
-Requires the names in an `implements` list, or an interface's `extends` list, in alphabetical order, so a reader finds
-them in the same order everywhere. The fix keeps the list's layout, where the Universal sniff's fix joins a split list
-into one line.
-
-**Good:**
-
-```php
-final class Counter implements Countable, Stringable {}
-```
-
-**Bad:**
-
-```php
-final class Counter implements Stringable, Countable {}
-```
-
-**Codes:**
-
-- `WrongOrder`: a list out of order.
-
-**Settings:**
-
-| Property  | Default  | Description                                                                          |
-| --------- | -------- | ------------------------------------------------------------------------------------ |
-| `orderby` | `'name'` | `'name'` sorts by the short name, `'full'` by the name as written, namespace and all |
-
----
-
 ## Jumbo.Classes.TraitUseOrder
 
 - **From:** Jumbo, new. It replaces `SlevomatCodingStandard.Classes.TraitUseOrder`.
@@ -1568,87 +1652,3 @@ final class Talker
 | Property        | Default | Description                                   |
 | --------------- | ------- | --------------------------------------------- |
 | `caseSensitive` | `false` | Put upper-case letters before lower-case ones |
-
----
-
-## Jumbo.Classes.RequireConstructorPropertyPromotion
-
-- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.RequireConstructorPropertyPromotion`, from
-  [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes, unless it would lose something
-
-Requires a promoted constructor parameter where the constructor only assigns a parameter to a property of the same name
-and type. A property with hooks, an attribute, or a doc comment that says more than its type is skipped.
-
-The subclass has its own fix, as Slevomat's can declare the property twice, or delete a comment. It doesn't give the
-parameter the property's default value, as the constructor always sets the property. A property is reported without a fix
-where:
-
-- A comment is in, beside, or straight above its declaration or its assignment.
-- Its `@var` type says more than its native type, as in `list<int>` for an `array`, and the constructor's `@param`
-  doesn't have the same type.
-- Something else is on the same line as its declaration or its assignment.
-- The constructor has a `return` before the assignment.
-
-**Good:**
-
-```php
-public function __construct(private int $x, private int $y) {}
-```
-
-**Bad:**
-
-```php
-private int $x;
-private int $y;
-
-public function __construct(int $x, int $y)
-{
-    $this->x = $x;
-    $this->y = $y;
-}
-```
-
-**Codes:**
-
-- `RequiredConstructorPropertyPromotion`: a property that could be promoted.
-
----
-
-## Jumbo.Classes.RequireSingleLineClassHeader
-
-- **From:** Jumbo, new
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Requires a class, interface, or enum header that's split over lines to be joined, if it fits on one. PER allows a list
-of interfaces to be split, so this is an extra rule. It gives each header one right layout, as
-[`Jumbo.Functions.FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout) does for a signature. The whole joined
-line must fit, so the fix can't make a line that's too long.
-
-**Good:**
-
-```php
-final class Header extends Base implements Countable {}
-```
-
-**Bad:**
-
-```php
-final class Header
-    extends Base
-    implements Countable
-{
-}
-```
-
-**Codes:**
-
-- `ShouldBeSingleLine`: a split header that fits on one line.
-
-**Settings:**
-
-| Property        | Default | Description                          |
-| --------------- | ------- | ------------------------------------ |
-| `maxLineLength` | `120`   | The longest line the header may make |
