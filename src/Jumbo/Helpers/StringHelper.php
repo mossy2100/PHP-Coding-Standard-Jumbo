@@ -394,10 +394,8 @@ class StringHelper
             return $ptr;
         }
 
-        while (
-            isset($tokens[$ptr + 1]) && $tokens[$ptr + 1]['code'] === $code
-            && str_ends_with($tokens[$ptr]['content'], "\n")
-        ) {
+        // Two strings are never next to each other, so a token of the same type is the same string's next line.
+        while (isset($tokens[$ptr + 1]) && $tokens[$ptr + 1]['code'] === $code) {
             $ptr++;
         }
 
@@ -415,8 +413,7 @@ class StringHelper
     {
         $tokens = $phpcsFile->getTokens();
 
-        return $ptr > 0 && $tokens[$ptr - 1]['code'] === $tokens[$ptr]['code']
-            && str_ends_with($tokens[$ptr - 1]['content'], "\n");
+        return $ptr > 0 && $tokens[$ptr - 1]['code'] === $tokens[$ptr]['code'];
     }
 
     /**

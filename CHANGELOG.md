@@ -1360,6 +1360,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Files.LineEndings` fixes a CR in a string in a file whose first line ends in a CR.** It was reported as one
+  that can't be fixed, as each line of the string was read as a string of its own.
 - **`Jumbo.NamingConventions.ValidConstantName` only checks PHP's own `define()`.** A function of that name imported
   with `use function` had its first argument checked as a constant's name.
 - **`Jumbo.Formatting.ExpressionFormat.IncorrectSplit` has its own message.** It said the expression was too long, even

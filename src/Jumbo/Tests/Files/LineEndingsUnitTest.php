@@ -39,6 +39,11 @@ class LineEndingsUnitTest extends AbstractSniffTestCase
             return array_fill_keys([1, 2, 3, 4, 5], 1);
         }
 
+        // A CR first line, then LF, with a CR in a string, which is still one string.
+        if ($testFile === 'LineEndingsUnitTest.6.inc') {
+            return [1 => 1, 2 => 1];
+        }
+
         // Every line ends in LF.
         return [];
     }
@@ -52,6 +57,8 @@ class LineEndingsUnitTest extends AbstractSniffTestCase
     protected function getWarningList(string $testFile = ''): array
     {
         // PHP_CodeSniffer's own warning that the file has mixed line endings, which the Jumbo ruleset turns off.
-        return in_array($testFile, ['LineEndingsUnitTest.2.inc', 'LineEndingsUnitTest.5.inc'], true) ? [1 => 1] : [];
+        $mixed = ['LineEndingsUnitTest.2.inc', 'LineEndingsUnitTest.5.inc', 'LineEndingsUnitTest.6.inc'];
+
+        return in_array($testFile, $mixed, true) ? [1 => 1] : [];
     }
 }
