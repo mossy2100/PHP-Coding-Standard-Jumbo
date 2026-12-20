@@ -14,8 +14,8 @@ use PHPCSUtils\Utils\Arrays;
 use PHPCSUtils\Utils\PassedParameters;
 
 /**
- * Checks the layout of a multi-line array: its opening bracket isn't on a line of its own, each value starts a line,
- * and a value wrapped after its `=>` is indented once.
+ * Checks the layout of a multi-line array: its opening bracket isn't on a line of its own, each value starts a line, a
+ * value wrapped after its `=>` is indented once, and no blank line is just inside its brackets.
  *
  * The opening bracket: PER Coding Style 3.1, section 11, says that when an array declaration is split across multiple
  * lines, the opening bracket MUST NOT be placed on its own line, as it is after `=` or `return` on the line before.
@@ -49,6 +49,14 @@ use PHPCSUtils\Utils\PassedParameters;
  * A wrapped value: section 11 also says "each subsequent line is indented once". So a value on the line after its
  * `=>` is indented once past the line the `=>` is on, and reported as ValueIndent otherwise. A heredoc or nowdoc is
  * left to Jumbo.Strings.HeredocLayout.
+ *
+ * Blank lines: section 11 puts the first value on the next line, and says the closing bracket MUST be on the next line
+ * after the last value. So a blank line after the opening bracket is reported as BlankLineAfterOpener, and one before
+ * the closing bracket as BlankLineBeforeCloser. A comment that ends the opening bracket's line is part of that line, so
+ * a blank line after it is reported too. A destructuring list isn't an array declaration, so section 2.3 allows the
+ * blank line. An empty array is left to Squiz.Arrays.ArrayDeclaration's SpaceInEmptyArray. This replaces
+ * PhpCollective.Arrays.ArrayBracketSpacing, which only checks the closing bracket, and can't fix a blank line after a
+ * comment.
  */
 class MultiLineArrayLayoutSniff implements Sniff
 {
@@ -58,6 +66,8 @@ class MultiLineArrayLayoutSniff implements Sniff
     public const string CODE_OWN_LINE = 'OwnLine';
     public const string CODE_VALUE_NO_NEWLINE = 'ValueNoNewline';
     public const string CODE_VALUE_INDENT = 'ValueIndent';
+    public const string CODE_BLANK_LINE_AFTER_OPENER = 'BlankLineAfterOpener';
+    public const string CODE_BLANK_LINE_BEFORE_CLOSER = 'BlankLineBeforeCloser';
 
     /**
      * Tokens that end the previous statement, so a `[` after them starts a destructuring assignment.
@@ -105,6 +115,7 @@ class MultiLineArrayLayoutSniff implements Sniff
 
         self::checkValues($phpcsFile, $stackPtr);
         $this->checkWrappedValues($phpcsFile, $stackPtr);
+        self::checkBlankLines($phpcsFile, $stackPtr);
     }
 
     /**
@@ -264,6 +275,44 @@ class MultiLineArrayLayoutSniff implements Sniff
                 $data = [$expected, $found];
                 FixerHelper::reportIndent($phpcsFile, $value, $expected, $error, self::CODE_VALUE_INDENT, $data);
             }
+        }
+    }
+
+    /**
+     * Report blank lines straight after a multi-line array's opening bracket, and straight before its closing one, and
+     * fix them by removing them.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the array keyword or the opening bracket.
+     */
+    private static function checkBlankLines(File $phpcsFile, int $stackPtr): void
+    {
+        // This is false for a destructuring list.
+        $bounds = Arrays::getOpenClose($phpcsFile, $stackPtr);
+        if ($bounds === false) {
+            return;
+        }
+
+        ['opener' => $opener, 'closer' => $closer] = $bounds;
+        $last = $phpcsFile->findPrevious(T_WHITESPACE, $closer - 1, $opener, true);
+        if ($last === false || $last === $opener) {
+            return;
+        }
+
+        $blankLines = LayoutHelper::findBlankLinesAtStartAndEnd($phpcsFile, $opener, $closer, true);
+        $afterOpener = array_values(array_filter($blankLines, static fn(int $line): bool => $line < $last));
+        $beforeCloser = array_values(array_filter($blankLines, static fn(int $line): bool => $line > $last));
+
+        $error = 'The first value of a multi-line array must be on the line after the opening bracket';
+        $code = self::CODE_BLANK_LINE_AFTER_OPENER;
+        if ($afterOpener !== [] && $phpcsFile->addFixableError($error, $opener, $code)) {
+            FixerHelper::removeTokens($phpcsFile, $afterOpener);
+        }
+
+        $error = 'The closing bracket of a multi-line array must be on the line after the last value';
+        $code = self::CODE_BLANK_LINE_BEFORE_CLOSER;
+        if ($beforeCloser !== [] && $phpcsFile->addFixableError($error, $closer, $code)) {
+            FixerHelper::removeTokens($phpcsFile, $beforeCloser);
         }
     }
 

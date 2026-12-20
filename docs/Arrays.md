@@ -279,60 +279,19 @@ $values = ['first', 'key' => 'second'];
 
 ---
 
-## Jumbo.Arrays.ArrayBracketSpacing
-
-- **From:** Jumbo, replacing `PhpCollective.Arrays.ArrayBracketSpacing`, from [php-collective/code-sniffer](https://github.com/php-collective/code-sniffer)
-- **PER-CS:** [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays): "the first value in the array MUST be on the next line", and "The closing bracket MUST be
-  placed on the next line after the last value"
-- **Fixable:** yes
-
-Disallows a blank line after a multi-line array's `[`, or before its `]`. `Generic.Arrays.ArrayIndent` only checks that
-the `]` starts a line.
-
-The PhpCollective sniff only checks the `]`, and can't fix a blank line after a comment. This one checks both ends, and
-skips a destructuring assignment, as it isn't an array declaration, so section 2.3 allows the blank line.
-
-A comment that ends the `[` line, as in `[ // Why.`, is part of that line, so a blank line after it is reported. A
-comment on a line of its own counts as the first thing in the array, so a blank line after that one isn't. See
-[Blank Lines in a List](JudgementCalls.md#blank-lines-in-a-list).
-
-**Good:**
-
-```php
-$values = [
-    'first',
-    'second',
-];
-```
-
-**Bad:**
-
-```php
-$values = [
-
-    'first',
-    'second',
-
-];
-```
-
-**Codes:**
-
-- `BlankLineAfterOpener`: a blank line after `[`.
-- `ExtraBlankLineBeforeCloser`: a blank line before `]`.
-
----
-
 ## Jumbo.Arrays.MultiLineArrayLayout
 
 - **From:** Jumbo, new
 - **PER-CS:** [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays): "the opening bracket MUST NOT be placed on its own line", "the first value in the array MUST
-  be on the next line, and there MUST be only one value per line", and "each subsequent line is indented once"
+  be on the next line, and there MUST be only one value per line", "each subsequent line is indented once", and "The
+  closing bracket MUST be placed on the next line after the last value"
 - **Extra rule:** one variable per line in a destructuring list, as in every other split list
 - **Fixable:** yes, except a `[` after a comment or a comma
 
-Checks three things in a multi-line array. No inherited sniff checks the first or the third. The second replaces
-`Squiz.Arrays.ArrayDeclaration`'s `ValueNoNewline` and `IndexNoNewline`, which can't be fixed by a subclass.
+Checks four things in a multi-line array. No inherited sniff checks the first or the third. The second replaces
+`Squiz.Arrays.ArrayDeclaration`'s `ValueNoNewline` and `IndexNoNewline`, which can't be fixed by a subclass. The fourth
+replaces `PhpCollective.Arrays.ArrayBracketSpacing`, which only checks the `]`, and can't fix a blank line after a
+comment.
 
 **The `[` isn't on a line of its own,** as it would be after `=` or `return`. Some arrays have to start a line, so these
 are allowed:
@@ -357,8 +316,13 @@ So does each variable in a destructuring list split over lines, after `=` or in 
 [`Jumbo.Strings.HeredocLayout`](Strings.md#jumbostringsheredoclayout). The `=>` of a `foreach`, a `yield`, or a `match` arm isn't an array's, so it isn't
 checked.
 
-The fix moves the `[` up to the end of the line before, starts the value on a new line, or sets a wrapped value's
-indent. `Generic.Arrays.ArrayIndent` then indents the elements.
+**No blank line is after the `[` or before the `]`.** A comment that ends the `[` line, as in `[ // Why.`, is part of
+that line, so a blank line after it is reported. A comment on a line of its own counts as the first thing in the array,
+so a blank line after that one isn't. Nor is one in a destructuring list, which isn't an array declaration, so section
+2.3 allows it. See [Blank Lines in a List](JudgementCalls.md#blank-lines-in-a-list).
+
+The fix moves the `[` up to the end of the line before, starts the value on a new line, sets a wrapped value's indent,
+or removes the blank line. `Generic.Arrays.ArrayIndent` then indents the elements.
 
 **Good:**
 
@@ -404,6 +368,13 @@ $labels = [
     'description' =>
             'A value on the line after its key.',
 ];
+
+$names = [
+
+    'first',
+    'second',
+
+];
 ```
 
 **Codes:**
@@ -411,6 +382,8 @@ $labels = [
 - `OwnLine`: a `[` on a line of its own.
 - `ValueNoNewline`: a value, or a variable in a destructuring list, that doesn't start a line.
 - `ValueIndent`: a value on the line after its `=>`, not indented once.
+- `BlankLineAfterOpener`: a blank line after `[`.
+- `BlankLineBeforeCloser`: a blank line before `]`.
 
 **Settings:**
 

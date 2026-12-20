@@ -1166,12 +1166,10 @@
 
     <!-- A multi-line array's [ not on a line of its own, except as an element of a multi-line array, an argument, a
          match arm's condition, the first condition of a split control structure, or a destructuring assignment. One
-         value per line, the first on the next line, and a value wrapped after its => indented once (11). An array that
-         starts a foreach or match header is left to Jumbo.ControlStructures.ControlStructureSpacing, above. -->
+         value per line, the first on the next line, a value wrapped after its => indented once, and no blank line
+         after its opening bracket or before its closing bracket (11). An array that starts a foreach or match header
+         is left to Jumbo.ControlStructures.ControlStructureSpacing, above. -->
     <rule ref="Jumbo.Arrays.MultiLineArrayLayout"/>
-
-    <!-- No blank line after a multi-line array's opening bracket, or before its closing bracket (11) -->
-    <rule ref="Jumbo.Arrays.ArrayBracketSpacing"/>
 
     <!-- === Extra rules === -->
 

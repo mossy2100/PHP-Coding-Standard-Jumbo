@@ -24,6 +24,32 @@ class MultiLineArrayLayoutUnitTest extends AbstractSniffTestCase
             return [7 => 1];
         }
 
+        // Blank lines just inside the brackets.
+        if ($testFile === 'MultiLineArrayLayoutUnitTest.6.inc') {
+            return [
+                // One blank line, then two.
+                49 => 1,
+                56 => 1,
+                // An associative array, and the long array syntax.
+                61 => 1,
+                66 => 1,
+                // A nested array.
+                72 => 1,
+                // After a comment.
+                79 => 1,
+                // After the opening bracket: one blank line, two, the long array syntax, and before a comment.
+                82 => 1,
+                87 => 1,
+                93 => 1,
+                98 => 1,
+                // After a comment that ends the opening bracket's line: a line comment, then a block comment.
+                106 => 1,
+                111 => 1,
+                // Before the closing bracket, after an annotation.
+                129 => 1,
+            ];
+        }
+
         // An array that starts a foreach or match header is left to Jumbo.ControlStructures.ControlStructureSpacing.
         // One after `=` is still reported.
         if ($testFile === 'MultiLineArrayLayoutUnitTest.3.inc') {

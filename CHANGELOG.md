@@ -329,7 +329,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `as` clause. `sayBye as private  myBye;` passed, though PER Coding Style 3.1 sets the spacing there by its example.
   Auto-fixable, unless a comment is in the way.
 - **A blank line just inside a multi-line array, or anywhere in a compound namespace (breaking).** A blank line after a
-  multi-line array's `[` is now reported, by `Jumbo.Arrays.ArrayBracketSpacing`, as `BlankLineAfterOpener`. PER Coding
+  multi-line array's `[` is now reported, by `Jumbo.Arrays.MultiLineArrayLayout`, as `BlankLineAfterOpener`. PER Coding
   Style 3.1 puts the first value on the next line, and only a blank line before the `]` was reported. A blank line
   between values is still allowed. A blank line anywhere in a compound namespace is reported too, by
   `Jumbo.Namespaces.CompoundNamespaceLayout`, as `BlankLine`, as section 3 says a block of the file header MUST NOT
@@ -526,9 +526,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`Jumbo.Classes.ConstantSpacing`, `EnumCaseSpacing` and `PropertySpacing`.** Replace Slevomat's sniffs of the same
   names, which end the whole run with a fatal error on a member on a file's last line, e.g. `public int $a = 1; }`.
   Update any `phpcs:ignore` comments or `<exclude>` rules that name them.
-- **`Jumbo.Arrays.ArrayBracketSpacing` (breaking).** A blank line before the closing bracket of a multi-line array is
-  an error, as PER Coding Style 3.1 requires it on the next line after the last value. It extends php-collective's
-  `ArrayBracketSpacing`, skipping a destructuring assignment. Auto-fixable, except after a comment.
+- **A blank line before a multi-line array's closing bracket (breaking).** It's an error, as PER Coding Style 3.1
+  requires the bracket on the next line after the last value. `Jumbo.Arrays.MultiLineArrayLayout` reports it, as
+  `BlankLineBeforeCloser`, skipping a destructuring assignment. Auto-fixable.
 - **`Jumbo.Files.DeclareStatement` (breaking).** Replaces `PSR12.Files.DeclareStatement`, which rejected a declare
   statement with several directives, such as `declare(ticks=1,strict_types=1);`, or a string value, such as
   `declare(encoding='UTF-8');`, however it was spaced. As PER Coding Style 3.1 requires, there must be no spaces inside
@@ -1460,7 +1460,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `Jumbo.Arrays.SingleLineArrayWhitespace`, which replaces the Slevomat sniff. `Jumbo.Arrays.MultiLineArrayLayout` now
   checks keyed arrays, in place of `Squiz.Arrays.ArrayDeclaration`'s `IndexNoNewline`, so a comment before a key is
   allowed, and a split destructuring list in a `foreach`. An array may start a line as an argument of an anonymous
-  class. `Jumbo.Arrays.ArrayBracketSpacing` fixes a blank line after a comment.
+  class.
 - **Two closures with attributes joined by an operator**, as in `$a |> (#[Pure] fn($b) => $b) |> (#[Pure] fn($c) =>
   $c)`. `phpcbf` failed on the file. Each `|>` now starts a line.
 - **Comments in and around attributes.** `Jumbo.Attributes.AttributeLayout` reports a comment just inside a block's
@@ -1737,7 +1737,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **A blank line after a comment on the opening bracket's line passed.** After `foo( // Why.`, a blank line before the
   first argument wasn't reported, though one straight after `foo(` was. The same went for a parameter list, a closure's
   `use` list, and an array. `Jumbo.Functions.FunctionCallLayout`, `Jumbo.Functions.MultiLineFunctionDeclaration`, and
-  `Jumbo.Arrays.ArrayBracketSpacing` now take a comment that ends the bracket's line as part of that line, and report
+  `Jumbo.Arrays.MultiLineArrayLayout` now take a comment that ends the bracket's line as part of that line, and report
   the blank line, with their usual codes. The fix removes it, and keeps the comment.
 - **A one-line `case` condition on the next line was wrapped in parentheses.** For `case`, a line break, then `0:`,
   `Jumbo.ControlStructures.SwitchDeclaration` reported `MultiLineConditionParentheses`, and its fix gave `case (`, `0`,
