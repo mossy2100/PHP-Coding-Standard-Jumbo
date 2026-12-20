@@ -22,6 +22,8 @@ class ReferenceUsedNamesOnlyUnitTest extends AbstractSniffTestCase
         return match ($testFile) {
             'ReferenceUsedNamesOnlyUnitTest.1.inc' => [6 => 1, 12 => 2, 13 => 1, 18 => 1],
             'ReferenceUsedNamesOnlyUnitTest.2.inc' => [13 => 2, 19 => 2, 25 => 1],
+            // Beside a relative name, a name in full is still reported.
+            'ReferenceUsedNamesOnlyUnitTest.3.inc' => [13 => 1, 15 => 1],
             // ReferenceUsedNamesOnlyUnitTest.inc has a compound namespace, so the whole file is skipped.
             default => [],
         };

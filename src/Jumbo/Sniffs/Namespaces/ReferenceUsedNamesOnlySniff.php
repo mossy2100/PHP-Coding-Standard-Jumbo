@@ -15,7 +15,7 @@ use SlevomatCodingStandard\Sniffs\Namespaces\ReferenceUsedNamesOnlySniff as Slev
 /**
  * Requires a name to be imported, not written in full, without the parent's fixes that break the code.
  *
- * SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly has three fixes that change what code does:
+ * SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly has four fixes that change what code does:
  * - It reads a name inside a compound namespace, `use Vendor\Package\{Http\Request, Response};`, as a reference, and
  *   shortens it, so the import is of the wrong class. So this sniff waits while the file has a compound namespace,
  *   which Jumbo.Namespaces.OneImportPerStatement splits, and checks it on phpcbf's next pass.
@@ -24,6 +24,8 @@ use SlevomatCodingStandard\Sniffs\Namespaces\ReferenceUsedNamesOnlySniff as Slev
  * - It imports a namespaced function or constant written in full, such as `\Safe\file_get_contents()`, though the file
  *   also uses PHP's global one by its short name, which then calls the imported one. So this sniff reports such a
  *   name without a fix. Another name written in full on the same line isn't fixed either.
+ * - It imports a name written relative to the namespace, as in `use namespace\Base;`, which is a parse error. So this
+ *   sniff doesn't report `namespace\Base`.
  *
  * Everything else is left to the parent. Each check can be removed once Slevomat fixes it.
  */
@@ -44,18 +46,19 @@ class ReferenceUsedNamesOnlySniff extends SlevomatSniff
 
         $process = fn(File $file): null => parent::process($file, $openTagPointer);
         $attributeLines = self::findGlobalAttributeLines($phpcsFile);
-        $collisionLines = self::findCollisionLines($phpcsFile, $openTagPointer);
+        $unfixableLines
+            = [...self::findCollisionLines($phpcsFile, $openTagPointer), ...self::findRelativeNameLines($phpcsFile)];
         $withoutNamespace = self::CODE_REFERENCE_VIA_FULLY_QUALIFIED_NAME_WITHOUT_NAMESPACE;
         $errors = [
             ...$attributeLines === []
                 ? []
                 : UnfixableMessageHelper::findErrors($phpcsFile, $process, $attributeLines, $withoutNamespace),
-            ...$collisionLines === []
+            ...$unfixableLines === []
                 ? []
                 : UnfixableMessageHelper::findErrors(
                     $phpcsFile,
                     $process,
-                    $collisionLines,
+                    $unfixableLines,
                     self::CODE_REFERENCE_VIA_FULLY_QUALIFIED_NAME,
                 ),
         ];
@@ -67,6 +70,10 @@ class ReferenceUsedNamesOnlySniff extends SlevomatSniff
 
         UnfixableMessageHelper::processIgnoring($phpcsFile, $process, $errors);
         foreach ($errors as $error) {
+            if (preg_match('/^\w+ namespace\\\\/i', $error['message']) === 1) {
+                continue;
+            }
+
             $pointer = UnfixableMessageHelper::findPointer($phpcsFile, $error);
             $name = self::findAttributeName($phpcsFile, $pointer, $error['message']);
             if ($name === null || !str_ends_with($error['source'], ".{$withoutNamespace}")) {
@@ -177,6 +184,24 @@ class ReferenceUsedNamesOnlySniff extends SlevomatSniff
             $global = $unqualified[self::key($reference, $short)] ?? null;
             if ($global !== null && !self::isImported($phpcsFile, $global, $reference, $short)) {
                 $lines[] = $tokens[$reference->getStartPointer()]['line'];
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * Find the lines of the names written relative to the namespace, as in `namespace\Base`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @return list<int> The lines.
+     */
+    private static function findRelativeNameLines(File $phpcsFile): array
+    {
+        $lines = [];
+        foreach ($phpcsFile->getTokens() as $token) {
+            if ($token['code'] === T_NAME_RELATIVE) {
+                $lines[] = $token['line'];
             }
         }
 

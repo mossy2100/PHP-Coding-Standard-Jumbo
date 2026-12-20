@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- **`Jumbo.Classes.ModernClassNameReference` and `RequireSelfReference` (breaking).** Replace the Slevomat sniffs of the
+  same names. `get_parent_class()` is left alone in a trait, or a class with no parent, as is `__CLASS__` outside a
+  class, where the fix was a fatal error. So is a class's own name in an attribute, where `#[self]` isn't a class. Their
+  codes now start with `Jumbo.Classes`. `Jumbo.Namespaces.ReferenceUsedNamesOnly` no longer imports a name such as
+  `namespace\Base`, which gave a parse error.
 - **`Jumbo.Classes.RequireConstructorPropertyPromotion` (breaking).** Replaces the Slevomat sniff of the same name,
   whose fix declared a property twice if it had a comment at the end of its line, a fatal error, and deleted a comment
   beside the assignment. A property with a comment in the way, a `@var` type that would be lost, or a `return` before

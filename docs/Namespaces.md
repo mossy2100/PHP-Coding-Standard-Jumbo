@@ -372,7 +372,7 @@ Requires a class to be imported and referred to by its short name, not its fully
 `searchAnnotations` is on, so that includes a class name in a docblock, as in `@param Collection $items` and
 `@throws NotFound`. A global function or constant can still be called without a `\`, which PHP falls back to.
 
-The subclass stops three of the Slevomat sniff's fixes that change what the code does:
+The subclass stops four of the Slevomat sniff's fixes that change what the code does:
 
 - **A compound namespace:** it reads `Http\Request` in `use Vendor\Package\{Http\Request, Response};` as a reference,
   and shortens it, so the import is of `Vendor\Package\Request`. The subclass skips the file while it has a compound
@@ -383,6 +383,8 @@ The subclass stops three of the Slevomat sniff's fixes that change what the code
 - **A function or constant that shadows a global one:** it imports `\Safe\file_get_contents()` though the file also
   calls PHP's `file_get_contents()`, which then calls Safe's. The subclass reports such a name without a fix, and any
   other name written in full on the same line too.
+- **A name relative to the namespace:** it imports `namespace\Base` as it's written, with `use namespace\Base;`, which
+  is a parse error. The subclass doesn't report it.
 
 **Good:**
 

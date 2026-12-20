@@ -428,41 +428,6 @@ public function second(): int
 
 ---
 
-## SlevomatCodingStandard.Classes.ModernClassNameReference
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Requires `::class` instead of `__CLASS__`, `get_class()`, `get_parent_class()`, and `get_called_class()`.
-
-**Good:**
-
-```php
-$name = $this::class;
-$parent = parent::class;
-```
-
-**Bad:**
-
-```php
-$name = get_class($this);
-$parent = get_parent_class();
-```
-
-**Codes:**
-
-- `ClassNameReferencedViaFunctionCall`: one of the functions above.
-- `ClassNameReferencedViaMagicConstant`: `__CLASS__`.
-
-**Settings:**
-
-| Property          | Default | Description                                                               |
-| ----------------- | ------- | ------------------------------------------------------------------------- |
-| `enableOnObjects` | `null`  | Report `get_class($object)` too. `null` turns it on for PHP 8.0 and later |
-
----
-
 ## SlevomatCodingStandard.Classes.ReadonlyClass
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
@@ -507,48 +472,6 @@ final readonly class Size
 | ---------------------- | ------- | ---------------------------------- |
 | `allowNonFinalClasses` | `false` | Check a class that isn't final too |
 | `ignoreTraits`         | `false` | Skip a class that uses a trait     |
-
----
-
-## SlevomatCodingStandard.Classes.RequireSelfReference
-
-- **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
-- **Fixable:** yes
-
-Requires `self::` instead of the class's own name, inside the class. A rename then only changes one place.
-
-**Good:**
-
-```php
-final class Counter
-{
-    public const int START = 0;
-
-    public function start(): int
-    {
-        return self::START;
-    }
-}
-```
-
-**Bad:**
-
-```php
-final class Counter
-{
-    public const int START = 0;
-
-    public function start(): int
-    {
-        return Counter::START;
-    }
-}
-```
-
-**Codes:**
-
-- `RequiredSelfReference`: the class's own name where `self` would do.
 
 ---
 
@@ -822,6 +745,91 @@ enum Suit
 | Property               | Default | Description                                                              |
 | ---------------------- | ------- | ------------------------------------------------------------------------ |
 | `checkGlobalConstants` | `true`  | Check a global `const` too, for one constant and one space after `const` |
+
+---
+
+## Jumbo.Classes.ModernClassNameReference
+
+- **From:** Jumbo, a subclass of `SlevomatCodingStandard.Classes.ModernClassNameReference`
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes
+
+Requires `::class` instead of `__CLASS__`, `get_class()`, `get_parent_class()`, and `get_called_class()`.
+
+Two cases are left alone, where the Slevomat sniff's fix is a fatal error:
+
+- `get_parent_class()` in a trait, or a class with no `extends`, as `parent` means nothing there.
+- `__CLASS__` outside a class, as `self` means nothing there.
+
+**Good:**
+
+```php
+$name = $this::class;
+$parent = parent::class;
+```
+
+**Bad:**
+
+```php
+$name = get_class($this);
+$parent = get_parent_class();
+```
+
+**Codes:**
+
+- `ClassNameReferencedViaFunctionCall`: one of the functions above.
+- `ClassNameReferencedViaMagicConstant`: `__CLASS__`.
+
+**Settings:**
+
+| Property          | Default | Description                                                               |
+| ----------------- | ------- | ------------------------------------------------------------------------- |
+| `enableOnObjects` | `null`  | Report `get_class($object)` too. `null` turns it on for PHP 8.0 and later |
+
+---
+
+## Jumbo.Classes.RequireSelfReference
+
+- **From:** Jumbo, replacing `SlevomatCodingStandard.Classes.RequireSelfReference`
+- **Extra rule:** a personal preference, not required by PER Coding Style 3.1.
+- **Fixable:** yes
+
+Requires `self::` instead of the class's own name, inside the class. A rename then only changes one place.
+
+A name in an attribute is left alone, where the Slevomat sniff changes it. An attribute class may be used on its own
+members, and `#[self]` is an attribute called `self`, which doesn't exist.
+
+**Good:**
+
+```php
+final class Counter
+{
+    public const int START = 0;
+
+    public function start(): int
+    {
+        return self::START;
+    }
+}
+```
+
+**Bad:**
+
+```php
+final class Counter
+{
+    public const int START = 0;
+
+    public function start(): int
+    {
+        return Counter::START;
+    }
+}
+```
+
+**Codes:**
+
+- `RequiredSelfReference`: the class's own name where `self` would do.
 
 ---
 

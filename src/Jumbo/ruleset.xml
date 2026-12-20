@@ -625,8 +625,10 @@
     </rule>
     <rule ref="SlevomatCodingStandard.Classes.DisallowStringExpressionPropertyFetch"/>
     <rule ref="SlevomatCodingStandard.Classes.MethodSpacing"/>
-    <rule ref="SlevomatCodingStandard.Classes.ModernClassNameReference"/>
-    <rule ref="SlevomatCodingStandard.Classes.RequireSelfReference"/>
+    <!-- The Jumbo version leaves get_parent_class() alone where there may be no parent, and __CLASS__ outside a class -->
+    <rule ref="Jumbo.Classes.ModernClassNameReference"/>
+    <!-- The Jumbo version leaves a name in an attribute alone -->
+    <rule ref="Jumbo.Classes.RequireSelfReference"/>
     <rule ref="SlevomatCodingStandard.Classes.ReadonlyClass"/>
     <!-- The Jumbo version keeps comments, and doesn't give the parameter the property's default value -->
     <rule ref="Jumbo.Classes.RequireConstructorPropertyPromotion"/>

@@ -163,7 +163,7 @@ class ExtraRulesUnitTest extends TestCase
         ],
         'get_class() for a class name' => [
             "<?php\n\n\$a = get_class(\$b);\n",
-            'SlevomatCodingStandard.Classes.ModernClassNameReference.ClassNameReferencedViaFunctionCall',
+            'Jumbo.Classes.ModernClassNameReference.ClassNameReferencedViaFunctionCall',
             'error',
         ],
         'a class naming itself for its own constant' => [
@@ -181,7 +181,7 @@ class ExtraRulesUnitTest extends TestCase
                 }
 
                 PHP,
-            'SlevomatCodingStandard.Classes.RequireSelfReference.RequiredSelfReference',
+            'Jumbo.Classes.RequireSelfReference.RequiredSelfReference',
             'error',
         ],
         'a class whose properties are all readonly' => [

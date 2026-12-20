@@ -285,7 +285,7 @@
         "3 Jumbo.Commenting.RequireDocBlock.Missing",
         "3 Squiz.Classes.ClassFileName.NoMatch",
         "5 Jumbo.Commenting.RequireDocBlock.Missing",
-        "6 SlevomatCodingStandard.Classes.ModernClassNameReference.ClassNameReferencedViaMagicConstant",
+        "6 Jumbo.Classes.ModernClassNameReference.ClassNameReferencedViaMagicConstant",
         "9 Jumbo.Commenting.RequireDocBlock.Missing"
     ],
     "40-4.9.inc": [
@@ -293,7 +293,7 @@
         "3 Jumbo.Commenting.RequireDocBlock.Missing",
         "3 Squiz.Classes.ClassFileName.NoMatch",
         "5 Jumbo.Commenting.RequireDocBlock.Missing",
-        "5 SlevomatCodingStandard.Classes.ModernClassNameReference.ClassNameReferencedViaMagicConstant",
+        "5 Jumbo.Classes.ModernClassNameReference.ClassNameReferencedViaMagicConstant",
         "7 Jumbo.Commenting.RequireDocBlock.Missing"
     ],
     "41-4.9.inc": [

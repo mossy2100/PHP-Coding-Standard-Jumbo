@@ -1,0 +1,74 @@
+<?php
+
+// === VALID ===
+
+// The class using the trait may have no parent.
+trait Describes
+{
+    public function a(): void
+    {
+        get_parent_class();
+        get_parent_class($this);
+    }
+}
+
+// A class with no parent, and an anonymous one in a class with one.
+final class NoParent
+{
+    public function a(): void
+    {
+        \get_parent_class();
+        get_parent_class($this);
+    }
+}
+
+class Child extends Base
+{
+    public function a(): object
+    {
+        return new class {
+            public function b(): void
+            {
+                get_parent_class();
+            }
+        };
+    }
+}
+
+// Outside a class.
+function a(): string
+{
+    return __CLASS__;
+}
+
+// === INVALID ===
+
+final class Grandchild extends Child
+{
+    private const string NAME = self::class;
+
+    public function b(): object
+    {
+        self::class;
+        static::class;
+        static::class;
+        parent::class;
+        parent::class;
+        array_map(static fn(): string => self::class, []);
+
+        return new class extends Base {
+            public function c(): void
+            {
+                parent::class;
+            }
+        };
+    }
+}
+
+trait Names
+{
+    public function a(): void
+    {
+        self::class;
+    }
+}
