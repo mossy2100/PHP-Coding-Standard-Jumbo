@@ -20,7 +20,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * at its operators, assignment, ternary, grouping parentheses, calls, arrays, chain or `echo` list;
  * Jumbo.TypeHints.CompoundType joins a split type; Generic.WhiteSpace.IncrementDecrementSpacing a break beside `++`
  * or `--`; and other sniffs a method signature, a condition and a loop header. This sniff covers the rest, such as a
- * break after `return` or in a `global` list, a `case` label, and an expression ExpressionFormat leaves alone.
+ * break after a comma in a `global` or `static` list, in a `case` label's condition, and in an expression
+ * ExpressionFormat leaves alone. A break after a keyword, such as `return`, is LanguageConstructSpacing's too.
  *
  * It only reports a line break outside those constructs, so they keep their own messages. Once it does, the fix
  * collapses the whole statement. If it can't, as it holds a closure, or a call or array too long for one line, the fix

@@ -91,5 +91,9 @@ $total = 0; for ($i = 0; $i < 3; $i++) {
 
 $total = 0; for ($i = 0; $i < 3; $i++) { $total += $i; }
 
+// A comment stays with the first statement, and a doubled semicolon isn't a statement.
+$b = 1; /* Why. */ $c = 2;
+$total = 0;;
+
 // Data after __halt_compiler(); on its line is not a statement.
 __halt_compiler(); raw data { ( [ here

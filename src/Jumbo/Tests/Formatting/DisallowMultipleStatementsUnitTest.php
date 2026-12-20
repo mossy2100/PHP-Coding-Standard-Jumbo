@@ -34,6 +34,8 @@ class DisallowMultipleStatementsUnitTest extends AbstractSniffTestCase
             // A loop after a statement, with its body on later lines, and on the same one.
             88 => 1,
             92 => 1,
+            // A comment between two statements.
+            95 => 1,
         ];
     }
 

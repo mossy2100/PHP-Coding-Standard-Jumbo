@@ -1339,6 +1339,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.Formatting.DisallowMultipleStatements`** keeps a comment between two statements on the first one's line, and
+  leaves `;;` to `SlevomatCodingStandard.PHP.UselessSemicolon`.
 - **`Jumbo.Operators.IncrementStyle`** doesn't fix `$n -= 1` for a parameter that's null by default, a variable that
   `[$a, $b] = ...` writes to, an increment with a comment in it, or one in the body of an `if` or loop without braces.
   Its messages name a static property in full, and read the sign of a `-1`.

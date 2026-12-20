@@ -21,8 +21,9 @@ use PHP_CodeSniffer\Util\Tokens;
  * class body. The parent's fix would split the hooks over lines first, leaving a layout nobody wants.
  *
  * The parent only compares the lines of two semicolons. So it misses a second statement that ends on a later line, as
- * in `$a = 1; foo(`, or has no semicolon, as in `$a = 1; if ($b) {`. This sniff reports a statement that starts after a
- * semicolon on the same line, when the parent doesn't.
+ * in `$a = 1; foo(`, or has no semicolon, as in `$a = 1; if ($b) {`. This sniff reports every statement that starts
+ * after a semicolon on the same line, and its fix keeps a comment between the two with the first. The parent does the
+ * rest, such as a statement after a one-line block.
  */
 class DisallowMultipleStatementsSniff extends GenericSniff
 {
@@ -46,14 +47,33 @@ class DisallowMultipleStatementsSniff extends GenericSniff
             return;
         }
 
-        parent::process($phpcsFile, $stackPtr);
+        // The parent reports a statement straight after another too, which this sniff already has.
+        if ($prev === false || self::findStatementAfter($phpcsFile, $prev) === null) {
+            parent::process($phpcsFile, $stackPtr);
+        }
 
         self::checkStatementAfter($phpcsFile, $stackPtr);
     }
 
     /**
-     * Report a statement that starts on a semicolon's line, after it, when the next semicolon is on a later line. The
-     * parent reports the statement when its own semicolon is on that line too.
+     * Find the first code after a semicolon, on its line, that isn't a closing brace or tag.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $semicolonPtr The position of the semicolon.
+     * @return ?int The position, or null if there's none.
+     */
+    private static function findStatementAfter(File $phpcsFile, int $semicolonPtr): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $semicolonPtr + 1, null, true);
+        $isStatement = $next !== false && $tokens[$next]['line'] === $tokens[$semicolonPtr]['line']
+            && !in_array($tokens[$next]['code'], [T_CLOSE_CURLY_BRACKET, T_CLOSE_TAG], true);
+
+        return $isStatement ? $next : null;
+    }
+
+    /**
+     * Report a statement that starts on a semicolon's line, after it.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $semicolonPtr The position of the semicolon.
@@ -61,12 +81,10 @@ class DisallowMultipleStatementsSniff extends GenericSniff
     private static function checkStatementAfter(File $phpcsFile, int $semicolonPtr): void
     {
         $tokens = $phpcsFile->getTokens();
-        $line = $tokens[$semicolonPtr]['line'];
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $semicolonPtr + 1, null, true);
-        if (
-            $next === false || $tokens[$next]['line'] !== $line || $tokens[$next]['code'] === T_CLOSE_CURLY_BRACKET
-            || $tokens[$next]['code'] === T_CLOSE_TAG
-        ) {
+        $next = self::findStatementAfter($phpcsFile, $semicolonPtr);
+
+        // SlevomatCodingStandard.PHP.UselessSemicolon reports a doubled semicolon.
+        if ($next === null || $tokens[$next]['code'] === T_SEMICOLON) {
             return;
         }
 
@@ -80,17 +98,22 @@ class DisallowMultipleStatementsSniff extends GenericSniff
             return;
         }
 
-        // Left to the parent, and to this sniff's exceptions for hooks. The parent skips a for loop's semicolons.
         $nextSemicolon = $phpcsFile->findNext(T_SEMICOLON, $next);
         if (
-            $nextSemicolon !== false && $tokens[$nextSemicolon]['line'] === $line
-            && !self::isInForHeader($phpcsFile, $nextSemicolon)
+            $nextSemicolon !== false && self::endsHookOperation($phpcsFile, $semicolonPtr)
+            && self::endsHookOperation($phpcsFile, $nextSemicolon)
         ) {
             return;
         }
 
-        $fix = $phpcsFile->addFixableError('Each PHP statement must be on a line by itself', $next, 'SameLine');
-        if (!$fix) {
+        $error = 'Each PHP statement must be on a line by itself';
+        if ($phpcsFile->findNext(T_PHPCS_IGNORE, $semicolonPtr + 1, $next) !== false) {
+            $phpcsFile->addError($error, $next, 'SameLine');
+
+            return;
+        }
+
+        if (!$phpcsFile->addFixableError($error, $next, 'SameLine')) {
             return;
         }
 

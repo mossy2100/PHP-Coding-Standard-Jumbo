@@ -705,9 +705,10 @@ $second = new class (
 
 Requires a statement or `case` label split over lines to be joined, if the whole line fits.
 
-It's the catch-all for line breaks no other sniff lays out, such as a break after `return`, `throw`, or `yield`, in a
-`global` or `static` list, or in a `case` label. It only reports a line break that another sniff doesn't, so those keep
-their own messages:
+It's the catch-all for line breaks no other sniff lays out, such as a break after a comma in a `global` or `static`
+list. A break after a keyword, such as `return`, `throw`, `yield`, or `case`, is reported by
+[`Jumbo.WhiteSpace.LanguageConstructSpacing`](WhiteSpace.md#jumbowhitespacelanguageconstructspacing) too, and the fixes
+agree. These keep their own messages, so this sniff doesn't report them:
 
 - [`Jumbo.Formatting.ExpressionFormat`](#jumboformattingexpressionformat) lays out an
   expression it reads: at its operators, an assignment, a ternary's `?` or `:`, grouping parentheses, a call's or
@@ -769,19 +770,19 @@ These are skipped:
 **Good:**
 
 ```php
-return $total;
+static $count = 0, $total = 0;
 
-throw new RuntimeException("No order with the ID {$id} was found.");
+return $total;
 ```
 
 **Bad:**
 
 ```php
+static $count = 0,
+    $total = 0;
+
 return
     $total;
-
-throw
-    new RuntimeException("No order with the ID {$id} was found.");
 ```
 
 **Codes:**
