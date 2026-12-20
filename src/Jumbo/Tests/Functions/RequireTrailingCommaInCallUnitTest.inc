@@ -58,3 +58,22 @@ $a = max(
         Text.
         EOT
 );
+
+// The parameter list of a function that returns by reference, and of a set hook, aren't a call's arguments.
+function &find(
+    array $list,
+    int $key
+): int {
+    return $list[$key];
+}
+
+class Hooked
+{
+    public string $a {
+        set(
+            string $value
+        ) {
+            $this->a = $value;
+        }
+    }
+}

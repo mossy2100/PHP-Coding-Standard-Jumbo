@@ -84,6 +84,9 @@ class TrailingCommaUnitTest extends AbstractSniffTestCase
             239 => 1,
             241 => 1,
             243 => 1,
+            // A set hook's parameter list.
+            263 => 1,
+            270 => 1,
         ];
     }
 

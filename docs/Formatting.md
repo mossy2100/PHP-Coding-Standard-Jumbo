@@ -616,6 +616,7 @@ the lists the inherited sniffs miss:
 - `list()`.
 - The arguments of an anonymous class, `clone()`, `exit()`, `die()`, and a call through an expression, as in
   `$handlers[$name](`.
+- A `set` hook's parameters, as in `set(string $value)`.
 - A `match` arm's conditions. No comma before the `=>` when they're on one line, so `1, 2, => 'a'` is reported, and one
   when they're split. A list of several with one that spans lines, such as an array, is split. One condition on its own
   never is, so it gets no comma.

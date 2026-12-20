@@ -386,8 +386,12 @@
 
     <!-- Trailing commas: disallowed on single-line lists, required on multi-line ones (2.6) -->
     <!-- The Jumbo version also disallows one after a single argument split over lines, as in foo([ ... ],);, as that
-         doesn't split the argument list (4.7) -->
+         doesn't split the argument list (4.7). Its message, and RequireTrailingCommaInCall's, are worded as
+         Jumbo.Formatting.TrailingComma's, which checks the calls they skip. -->
     <rule ref="Jumbo.Functions.DisallowTrailingCommaInCall"/>
+    <rule ref="Jumbo.Functions.DisallowTrailingCommaInCall.DisallowedTrailingComma">
+        <message>The last item in a function call argument list that isn't split over lines must not have a trailing comma</message>
+    </rule>
     <rule ref="SlevomatCodingStandard.Functions.DisallowTrailingCommaInClosureUse">
         <properties>
             <property name="onlySingleLine" value="true"/>
@@ -401,6 +405,9 @@
     <!-- The Jumbo version skips a first-class callable, where the Slevomat sniff's fix adds a comma after the ...,
          which is a parse error (4.8) -->
     <rule ref="Jumbo.Functions.RequireTrailingCommaInCall"/>
+    <rule ref="Jumbo.Functions.RequireTrailingCommaInCall.MissingTrailingComma">
+        <message>The last item in a multi-line function call argument list must have a trailing comma</message>
+    </rule>
     <!-- The Jumbo version doesn't take a comment after the last variable for the last item, where the Slevomat sniff's
          fix adds a second comma, which is a parse error -->
     <rule ref="Jumbo.Functions.RequireTrailingCommaInClosureUse"/>

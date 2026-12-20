@@ -254,3 +254,27 @@ foreach ($rows as [
 // allowed. The closing parenthesis is left to the layout sniff.
 $u = new class (1,
     2,) {};
+
+// A set hook's parameter list, split and on one line, without and with a comma.
+class Hooked
+{
+    public string $a {
+        set(
+            string $value,
+        ) {
+            $this->a = $value;
+        }
+    }
+
+    public string $b {
+        set(string $value) {
+            $this->b = $value;
+        }
+    }
+
+    public string $c {
+        set(string $value) {
+            $this->c = $value;
+        }
+    }
+}

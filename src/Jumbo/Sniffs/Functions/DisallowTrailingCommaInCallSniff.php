@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Functions;
 
+use Jumbo\Helpers\FunctionSignatureHelper;
 use Jumbo\Helpers\LayoutHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
@@ -17,7 +18,7 @@ use SlevomatCodingStandard\Sniffs\Functions\DisallowTrailingCommaInCallSniff as 
  * split across lines. Section 4.7 says a single argument split across lines, such as an array or a closure, doesn't
  * split the argument list. So in `foo([` ... `],);` the list isn't split, and the comma isn't allowed.
  *
- * This extends SlevomatCodingStandard.Functions.DisallowTrailingCommaInCall, and changes two things:
+ * This extends SlevomatCodingStandard.Functions.DisallowTrailingCommaInCall, and changes three things:
  * - Which lists are checked. The parent checks every call, or with its onlySingleLine property, only one whose
  *   parentheses are on the same line, which misses `],);`. This sniff skips a split list, where the first argument
  *   starts a line, the closing parenthesis does, or an argument starts on a later line than the one before it ends,
@@ -25,6 +26,8 @@ use SlevomatCodingStandard\Sniffs\Functions\DisallowTrailingCommaInCallSniff as 
  * - The fix when a comment follows the comma, as in `foo($a,` then a block comment then `);`. The parent's fix removes
  *   everything from the comma to the closing parenthesis, comment and all. This sniff reports that comma itself, and
  *   removes only the comma.
+ * - A parameter list is skipped. The parent takes one for a call's arguments when the function returns by reference, as
+ *   in `function &foo(`, and a `set` hook's.
  */
 class DisallowTrailingCommaInCallSniff extends SlevomatSniff
 {
@@ -37,7 +40,10 @@ class DisallowTrailingCommaInCallSniff extends SlevomatSniff
     public function process(File $phpcsFile, int $parenthesisOpenerPointer): void
     {
         $closer = $phpcsFile->getTokens()[$parenthesisOpenerPointer]['parenthesis_closer'] ?? null;
-        if (!is_int($closer) || LayoutHelper::isSplitList($phpcsFile, $parenthesisOpenerPointer, $closer)) {
+        if (
+            !is_int($closer) || LayoutHelper::isSplitList($phpcsFile, $parenthesisOpenerPointer, $closer)
+            || FunctionSignatureHelper::isParameterList($phpcsFile, $parenthesisOpenerPointer)
+        ) {
             return;
         }
 
@@ -55,7 +61,8 @@ class DisallowTrailingCommaInCallSniff extends SlevomatSniff
             return;
         }
 
-        $error = 'Trailing comma after the last parameter in function call is disallowed.';
+        $error = 'The last item in a function call argument list that isn\'t split over lines must not have a trailing '
+            . 'comma';
         if ($phpcsFile->addFixableError($error, $comma, self::CODE_DISALLOWED_TRAILING_COMMA)) {
             $phpcsFile->fixer->replaceToken($comma, '');
         }

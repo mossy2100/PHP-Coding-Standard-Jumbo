@@ -173,4 +173,20 @@ class FunctionSignatureHelper
 
         return false;
     }
+
+    /**
+     * Check whether a parenthesis opens a parameter list: a function's, method's or closure's, or a `set` hook's.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the opening parenthesis.
+     * @return bool True if it does.
+     */
+    public static function isParameterList(File $phpcsFile, int $opener): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $owner = $tokens[$opener]['parenthesis_owner'] ?? null;
+        $isFunction = is_int($owner) && in_array($tokens[$owner]['code'], [T_FUNCTION, T_CLOSURE, T_FN], true);
+
+        return $isFunction || PropertyHookHelper::isHookParameterList($phpcsFile, $opener);
+    }
 }

@@ -1367,6 +1367,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- `Jumbo.Functions.RequireTrailingCommaInCall` and `DisallowTrailingCommaInCall` no longer check the parameters of a
+  function that returns by reference, or of a `set` hook, as a call's arguments. `Jumbo.Formatting.TrailingComma` checks
+  a `set` hook's parameters, and both call sniffs' messages are worded as its are.
 - `Jumbo.Functions.RequireArrowFunction` no longer takes a static property, as in `self::$items`, for an outer variable,
   and its message for a closure that only returns gives an example.
 - The new `Jumbo.Functions.StrictCall` replaces `SlevomatCodingStandard.Functions.StrictCall`, and reports `strict:

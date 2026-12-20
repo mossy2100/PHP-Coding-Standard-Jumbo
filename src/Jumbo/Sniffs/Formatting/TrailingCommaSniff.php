@@ -6,6 +6,7 @@ namespace Jumbo\Sniffs\Formatting;
 
 use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\MatchHelper;
+use Jumbo\Helpers\PropertyHookHelper;
 use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
@@ -42,6 +43,8 @@ use PHPCSUtils\Utils\UseStatements;
  * when it has several conditions and doesn't start and end on the same line, which includes one with a condition that
  * spans lines, such as an array. One condition on its own is never a split list, so it gets no comma, as for a single
  * argument.
+ *
+ * A `set` hook's parameter list is checked too, as Slevomat's declaration sniffs only look at functions.
  *
  * It also reports a trailing comma with a comment after it, on one line, in a parameter list, a closure's `use` list,
  * and an array or short list, as in `[1, 2,` then a block comment then `]`. The sniffs that check those lists look for
@@ -104,7 +107,9 @@ class TrailingCommaSniff implements Sniff
 
         if ($code === T_OPEN_PARENTHESIS) {
             $closer = $tokens[$stackPtr]['parenthesis_closer'] ?? null;
-            if (is_int($closer) && self::isExpressionCall($phpcsFile, $stackPtr)) {
+            if (is_int($closer) && PropertyHookHelper::isHookParameterList($phpcsFile, $stackPtr)) {
+                self::checkArguments($phpcsFile, $stackPtr, $closer, 'parameter list');
+            } elseif (is_int($closer) && self::isExpressionCall($phpcsFile, $stackPtr)) {
                 self::checkArguments($phpcsFile, $stackPtr, $closer, 'function call argument list');
             }
 

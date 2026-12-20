@@ -63,3 +63,18 @@ foo(function () {
     return 1;
 },
     $b,);
+
+// The parameter list of a function that returns by reference, and of a set hook, aren't a call's arguments.
+function &first(array $list,): int
+{
+    return $list[0];
+}
+
+class Hooked
+{
+    public string $a {
+        set(string $value,) {
+            $this->a = $value;
+        }
+    }
+}
