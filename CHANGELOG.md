@@ -968,6 +968,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- `Jumbo.WhiteSpace.ScopeIndent`'s `ignoreIndentationTokens` is empty by default, as in the original and in Jumbo, so a
+  comment's and a docblock's indent are checked.
 - `Jumbo.WhiteSpace.ArrowSpacing`'s `allowSeveralSpaces` defaults to `false`, as Jumbo sets it.
 - `Jumbo.Operators.OperatorPlacement`'s `requireExactConditionIndent` defaults to `true`, as Jumbo sets it.
 - `Jumbo.Operators.UnaryOperatorSpacing` checks the space after `+`, `-`, `!`, `~`, and `@` by default, as Jumbo sets

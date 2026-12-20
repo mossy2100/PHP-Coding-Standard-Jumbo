@@ -604,8 +604,7 @@ class RulesetPropertiesUnitTest extends TestCase
     }
 
     /**
-     * Test that Jumbo.WhiteSpace.ScopeIndent checks the indent of a comment and of a docblock in Jumbo, from its
-     * ignoreIndentationTokens property, set to an empty list. By default it holds both, so neither is checked.
+     * Test that Jumbo.WhiteSpace.ScopeIndent checks the indent of a comment and of a docblock, in Jumbo and by default.
      */
     public function testScopeIndentChecksCommentsAndDocBlocks(): void
     {
@@ -622,11 +621,11 @@ class RulesetPropertiesUnitTest extends TestCase
 
             PHP;
         $sniff = 'Jumbo.WhiteSpace.ScopeIndent';
-        $jumbo = $this->runSniff($sniff, $source, true);
-
-        $this->assertSame('', $this->runSniff($sniff, $source, false));
-        $this->assertMatchesRegularExpression('/:6:\d+: error - .*ScopeIndent\.Incorrect/', $jumbo);
-        $this->assertMatchesRegularExpression('/:7:\d+: error - .*ScopeIndent\.Incorrect/', $jumbo);
+        foreach ([true, false] as $inJumbo) {
+            $report = $this->runSniff($sniff, $source, $inJumbo);
+            $this->assertMatchesRegularExpression('/:6:\d+: error - .*ScopeIndent\.Incorrect/', $report);
+            $this->assertMatchesRegularExpression('/:7:\d+: error - .*ScopeIndent\.Incorrect/', $report);
+        }
     }
 
     /**

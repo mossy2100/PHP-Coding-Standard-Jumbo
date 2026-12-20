@@ -828,7 +828,7 @@ if ($ready) {
 - **PER-CS:** [2.4 Indenting](https://www.php-fig.org/per/coding-style/#24-indenting): "Code MUST use an indent of 4 spaces for each indent level, and MUST NOT use tabs for
   indenting."
 - **Extra rule:** a comment or docblock on its own line is indented as a statement would be (`ignoreIndentationTokens`
-  set to an empty list), so it lines up with the code it's about.
+  empty), so it lines up with the code it's about.
 - **Fixable:** yes
 
 Checks that code is indented correctly, including property hooks and an anonymous class with attributes.
@@ -901,15 +901,14 @@ class User
 
 **Settings:**
 
-These are the original's properties. By default, this sniff skips comments and docblocks, as PSR-12 sets the original
-to. Jumbo sets `ignoreIndentationTokens` to an empty list, so they're checked.
+These are the original's properties, with its defaults.
 
-| Property                  | Default                                                | Description                         |
-| ------------------------- | ------------------------------------------------------ | ----------------------------------- |
-| `indent`                  | `4`                                                    | The spaces for each level           |
-| `exact`                   | `false`                                                | Require exactly the expected indent |
-| `tabIndent`               | `false`                                                | Fix with tabs; PER requires spaces  |
-| `ignoreIndentationTokens` | `T_COMMENT`, `T_DOC_COMMENT_OPEN_TAG` (empty in Jumbo) | Tokens whose indent isn't checked   |
+| Property                  | Default | Description                         |
+| ------------------------- | ------- | ----------------------------------- |
+| `indent`                  | `4`     | The spaces for each level           |
+| `exact`                   | `false` | Require exactly the expected indent |
+| `tabIndent`               | `false` | Fix with tabs; PER requires spaces  |
+| `ignoreIndentationTokens` | empty   | Tokens whose indent isn't checked   |
 
 > [!TIP]
 > To change the indent, set it on the whole standard, not on this sniff alone. See [Changing the Indent](../README.md#changing-the-indent).

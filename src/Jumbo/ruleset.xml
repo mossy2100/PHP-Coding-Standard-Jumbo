@@ -187,12 +187,8 @@
 
     <!-- Indentation, including property hooks (2.4, 4.9) and an anonymous class with attributes (8). Extra rule: a
          comment or docblock on its own line is indented as a statement would be, which PER has no rule for
-         (ignoreIndentationTokens set to an empty list). -->
-    <rule ref="Jumbo.WhiteSpace.ScopeIndent">
-        <properties>
-            <property name="ignoreIndentationTokens" type="array"/>
-        </properties>
-    </rule>
+         (ignoreIndentationTokens, empty by default). -->
+    <rule ref="Jumbo.WhiteSpace.ScopeIndent"/>
 
     <!-- A line indented further than its scope, after a complete statement (2.4, 5). Extra rule: a comment or docblock
          indented further than its scope too (checkComments). -->
