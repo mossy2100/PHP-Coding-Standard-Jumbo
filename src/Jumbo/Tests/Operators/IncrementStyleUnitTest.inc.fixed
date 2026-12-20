@@ -16,15 +16,15 @@ self::$instances++;
 for ($j = 0; $j < 10; $j++) {}
 for ($j = 0, $k = 0; $j < 10; $j++, $k--) {}
 
-// Adding or subtracting 1, fixed: a typed parameter, a variable only ever a number, a decrement after a first
-// assignment, $i = $i + 1, and a for loop's step.
+// Adding or subtracting 1, fixed: a typed parameter, a decrement after a first assignment, and a for loop's step.
+// $i = $i + 1 is left to Jumbo.Operators.RequireCombinedAssignmentOperator.
 function a(int $count, float $total): void
 {
     $count++;
     $total--;
     $i = 0;
     while ($i < 10) {
-        $i++;
+        $i = $i + 1;
         $i = $i * 2;
     }
 
@@ -126,7 +126,7 @@ function g(array $values, bool $keep): void
 function h(int $count, int $name): void
 {
     self::$count += 1;
-    $count = $count - -1;
+    $count -= -1;
     $count += -1;
     self::$count = $count + 1;
     $$name += 1;

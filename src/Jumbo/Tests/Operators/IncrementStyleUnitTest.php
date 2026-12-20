@@ -35,7 +35,6 @@ class IncrementStyleUnitTest extends AbstractSniffTestCase
             // Adding or subtracting 1, fixed.
             23 => 1,
             24 => 1,
-            27 => 1,
             32 => 1,
             33 => 1,
             // Not fixed.

@@ -16,8 +16,8 @@ for ($j = 0; ++$j < 10;) {}
 for ($j = 0; $j < 10; ++$j) {}
 for ($j = 0, $k = 0; $j < 10; ++$j, --$k) {}
 
-// Adding or subtracting 1, fixed: a typed parameter, a variable only ever a number, a decrement after a first
-// assignment, $i = $i + 1, and a for loop's step.
+// Adding or subtracting 1, fixed: a typed parameter, a decrement after a first assignment, and a for loop's step.
+// $i = $i + 1 is left to Jumbo.Operators.RequireCombinedAssignmentOperator.
 function a(int $count, float $total): void
 {
     $count += 1;
@@ -29,7 +29,7 @@ function a(int $count, float $total): void
     }
 
     $j = 5;
-    $j = $j - 1;
+    $j -= 1;
     for ($k = 0; $k < 10; $k += 1) {}
 }
 
@@ -123,7 +123,7 @@ function g(array $values, bool $keep): void
 function h(int $count, int $name): void
 {
     self::$count += 1;
-    $count = $count - -1;
+    $count -= -1;
     $count += -1;
     self::$count = $count + 1;
     $$name += 1;

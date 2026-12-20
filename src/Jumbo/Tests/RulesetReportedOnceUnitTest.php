@@ -94,6 +94,10 @@ class RulesetReportedOnceUnitTest extends TestCase
                 PHP,
             ['15 Jumbo.Classes.MemberVisibility.EnumProtected'],
         ],
+        'adding 1 to a variable' => [
+            "\$i = \$i + 1;\n",
+            ['5 Jumbo.Operators.RequireCombinedAssignmentOperator.RequiredCombinedAssignmentOperator'],
+        ],
     ];
 
     #region Reported once tests.

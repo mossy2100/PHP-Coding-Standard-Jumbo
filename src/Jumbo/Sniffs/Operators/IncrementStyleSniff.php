@@ -20,8 +20,9 @@ use SlevomatCodingStandard\Helpers\IdentificatorHelper;
  * - PreIncrement: from Laravel Pint's `increment_style` (post). A standalone one is a statement of its own, or a `for`
  *   loop's step, where its value isn't used, so the two forms do the same. One whose value is used, as in
  *   `$x = ++$i`, is left alone. Fixed.
- * - IncrementAssignment: `$i += 1`, `$i -= 1`, `$i = $i + 1` or `$i = $i - 1`, for a variable. It replaces
- *   Squiz.Operators.IncrementDecrementUsage's Found code, which reports the same, but has no fix. It's fixed only when
+ * - IncrementAssignment: `$i += 1` or `$i -= 1`, for a variable. `$i = $i + 1` is left to
+ *   Jumbo.Operators.RequireCombinedAssignmentOperator, whose fix gives `$i += 1`. It replaces
+ *   Squiz.Operators.IncrementDecrementUsage's Found code, which reports both, but has no fix. It's fixed only when
  *   standalone, and when `$i` is certainly a number, as `++` does nothing to a `bool` or `null` where `+= 1` gives `1`
  *   or `2`, and increments the letters of a string. That's when `$i` is a parameter typed `int` or `float`, or every
  *   write to it in the function is a number: a numeric literal, or arithmetic on `$i` and numeric literals. Nothing
@@ -176,7 +177,7 @@ class IncrementStyleSniff implements Sniff
      */
     public function register(): array
     {
-        return [T_INC, T_DEC, T_EQUAL, T_PLUS_EQUAL, T_MINUS_EQUAL];
+        return [T_INC, T_DEC, T_PLUS_EQUAL, T_MINUS_EQUAL];
     }
 
     /**
@@ -496,16 +497,13 @@ class IncrementStyleSniff implements Sniff
         $start = IdentificatorHelper::findStartPointer($phpcsFile, $variable) ?? $variable;
         $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $start - 1, null, true);
         $isPlain = $start === $variable;
-        if (
-            ($previous !== false && $tokens[$previous]['code'] === T_DOLLAR)
-            || (!$isPlain && $tokens[$stackPtr]['code'] === T_EQUAL)
-        ) {
+        if ($previous !== false && $tokens[$previous]['code'] === T_DOLLAR) {
             return;
         }
 
         $closers = [T_SEMICOLON, T_CLOSE_PARENTHESIS, T_CLOSE_SQUARE_BRACKET, T_CLOSE_CURLY_BRACKET];
         $end = $phpcsFile->findNext($closers, $stackPtr);
-        $operator = ($end === false) ? null : self::readStep($phpcsFile, $stackPtr, $variable, $end);
+        $operator = ($end === false) ? null : self::readStep($phpcsFile, $stackPtr, $end);
         if ($end === false || $operator === null) {
             return;
         }
@@ -542,61 +540,36 @@ class IncrementStyleSniff implements Sniff
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the assignment operator.
-     * @param int $variable The position of the variable assigned to.
      * @param int $end The position of the token that ends the value.
      * @return ?string `+` or `-`, or null if it's anything else.
      */
-    private static function readStep(File $phpcsFile, int $stackPtr, int $variable, int $end): ?string
+    private static function readStep(File $phpcsFile, int $stackPtr, int $end): ?string
     {
         $tokens = $phpcsFile->getTokens();
-        $allowed = Tokens::EMPTY_TOKENS + [T_LNUMBER => T_LNUMBER, T_VARIABLE => T_VARIABLE, T_PLUS => T_PLUS]
-            + [T_MINUS => T_MINUS, T_OPEN_PARENTHESIS => T_OPEN_PARENTHESIS];
-        if ($phpcsFile->findNext($allowed, $stackPtr + 1, $end, true) !== false) {
-            return null;
-        }
-
-        $variables = [];
-        $numbers = [];
+        $number = null;
+        $isNegative = false;
         for ($i = $stackPtr + 1; $i < $end; $i++) {
-            if ($tokens[$i]['code'] === T_VARIABLE) {
-                $variables[] = $i;
-            } elseif ($tokens[$i]['code'] === T_LNUMBER) {
-                $numbers[] = $i;
-            }
-        }
-
-        $isEqual = $tokens[$stackPtr]['code'] === T_EQUAL;
-        $isSameVariable = $isEqual
-            ? count($variables) === 1 && $tokens[$variables[0]]['content'] === $tokens[$variable]['content']
-            : $variables === [];
-        if (!$isSameVariable || count($numbers) !== 1 || $tokens[$numbers[0]]['content'] !== '1') {
-            return null;
-        }
-
-        $operatorPtr = $stackPtr;
-        if ($isEqual && isset($variables[0])) {
-            $sign = $phpcsFile->findNext([T_PLUS, T_MINUS], $variables[0] + 1, $numbers[0]);
-            $isNegated = $phpcsFile->findNext(T_MINUS, $stackPtr + 1, $variables[0]) !== false;
-            if ($sign === false || $isNegated) {
+            $code = $tokens[$i]['code'];
+            if ($code === T_LNUMBER && $number === null) {
+                $number = $tokens[$i]['content'];
+            } elseif ($code === T_MINUS && $number === null) {
+                // Each minus sign on the 1 turns the step round, as in `$i -= -1`.
+                $isNegative = !$isNegative;
+            } elseif (!isset(Tokens::EMPTY_TOKENS[$code]) && !in_array($code, [T_PLUS, T_OPEN_PARENTHESIS], true)) {
                 return null;
             }
-
-            $operatorPtr = $sign;
         }
 
-        // Each minus sign on the 1 turns the step round, as in `$i - -1`.
-        $operator = $tokens[$operatorPtr]['content'][0];
-        $isNegative = false;
-        for ($i = $operatorPtr + 1; $i < $numbers[0]; $i++) {
-            $isNegative = $tokens[$i]['code'] === T_MINUS ? !$isNegative : $isNegative;
+        if ($number !== '1') {
+            return null;
         }
 
-        return $isNegative ? (($operator === '+') ? '-' : '+') : $operator;
+        return ($tokens[$stackPtr]['code'] === T_PLUS_EQUAL) === $isNegative ? '-' : '+';
     }
 
     /**
-     * Check whether a step is written simply, so the fix can be trusted: `$i += 1`, `$i -= 1`, `$i = $i + 1` or
-     * `$i = $i - 1`, with no parentheses, sign or comment.
+     * Check whether a step is written simply, so the fix can be trusted: `$i += 1` or `$i -= 1`, with no parentheses,
+     * sign, or comment.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the assignment operator.
@@ -607,20 +580,13 @@ class IncrementStyleSniff implements Sniff
     private static function isSimpleStep(File $phpcsFile, int $stackPtr, int $variable, int $last): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $codes = [];
-        for ($i = $variable + 1; $i <= $last; $i++) {
-            if (isset(Tokens::COMMENT_TOKENS[$tokens[$i]['code']])) {
-                return false;
-            }
-
+        for ($i = $variable + 1; $i < $last; $i++) {
             if ($tokens[$i]['code'] !== T_WHITESPACE && $i !== $stackPtr) {
-                $codes[] = $tokens[$i]['code'];
+                return false;
             }
         }
 
-        return $codes === [T_LNUMBER]
-            || ($tokens[$stackPtr]['code'] === T_EQUAL && count($codes) === 3 && $codes[0] === T_VARIABLE
-                && in_array($codes[1], [T_PLUS, T_MINUS], true) && $codes[2] === T_LNUMBER);
+        return $tokens[$last]['code'] === T_LNUMBER;
     }
 
     /**
