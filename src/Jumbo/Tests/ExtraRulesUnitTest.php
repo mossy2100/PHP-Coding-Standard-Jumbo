@@ -615,6 +615,24 @@ class ExtraRulesUnitTest extends TestCase
             'SlevomatCodingStandard.Variables.DuplicateAssignmentToVariable.DuplicateAssignment',
             'error',
         ],
+        'a magic constant in lower case'
+            => ["<?php\n\n\$a = __dir__;\n", 'Universal.Constants.UppercaseMagicConstants.Lowercase', 'error'],
+        'two blank lines after a doc comment\'s summary' => [
+            <<<'PHP'
+                <?php
+
+                /**
+                 * Foo.
+                 *
+                 *
+                 * More about it.
+                 */
+                function foo(): void {}
+
+                PHP,
+            'Generic.Commenting.DocComment.SpacingBetween',
+            'error',
+        ],
         '$_REQUEST' => ["<?php\n\n\$a = \$_REQUEST['a'];\n", 'Generic.PHP.DisallowRequestSuperglobal.Found', 'error'],
     ];
 
@@ -670,5 +688,19 @@ class ExtraRulesUnitTest extends TestCase
 
         $this->assertStringContainsString('error - ', $result['output']);
         $this->assertStringContainsString('Generic.Files.ExecutableFile.Executable', $result['output']);
+    }
+
+    /**
+     * Test that a class declared in two files is reported, by Generic.Classes.DuplicateClassName. It has no row, as it
+     * takes two files.
+     */
+    public function testClassDeclaredInTwoFilesIsReported(): void
+    {
+        $source = "<?php\n\nnamespace Foo;\n\nclass DeclaredTwice {}\n";
+        $reports = $this->collectReports('Jumbo', ['first' => $source, 'second' => $source]);
+        $report = 'warning Generic.Classes.DuplicateClassName.Found';
+
+        $this->assertNotContains($report, $reports['first']);
+        $this->assertContains($report, $reports['second']);
     }
 }
