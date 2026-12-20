@@ -522,4 +522,21 @@ class TokenHelper
             ? $closer
             : null;
     }
+
+    /**
+     * Check whether a token ends a `->__toString()` call.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $end The position of the token.
+     * @return bool True if it does.
+     */
+    public static function endsToStringCall(File $phpcsFile, int $end): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+
+        return $end >= 4 && $tokens[$end]['code'] === T_CLOSE_PARENTHESIS
+            && $tokens[$end - 1]['code'] === T_OPEN_PARENTHESIS && $tokens[$end - 2]['code'] === T_STRING
+            && strtolower($tokens[$end - 2]['content']) === '__tostring'
+            && $tokens[$end - 3]['code'] === T_OBJECT_OPERATOR;
+    }
 }

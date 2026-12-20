@@ -335,12 +335,7 @@ class RemoveUnnecessaryCodeSniff implements Sniff
         if ($tokens[$start]['code'] === T_STRING_CAST && $start < $end) {
             $from = $start;
             $to = (int) $phpcsFile->findNext(T_WHITESPACE, $start + 1, null, true) - 1;
-        } elseif (
-            ($end - 4) >= $start && $tokens[$end]['code'] === T_CLOSE_PARENTHESIS
-            && $tokens[$end - 1]['code'] === T_OPEN_PARENTHESIS && $tokens[$end - 2]['code'] === T_STRING
-            && strtolower($tokens[$end - 2]['content']) === '__tostring'
-            && $tokens[$end - 3]['code'] === T_OBJECT_OPERATOR
-        ) {
+        } elseif (($end - 4) >= $start && TokenHelper::endsToStringCall($phpcsFile, $end)) {
             $from = $end - 3;
             $to = $end;
         }

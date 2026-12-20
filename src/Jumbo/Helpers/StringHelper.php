@@ -560,8 +560,8 @@ class StringHelper
         }
 
         if (
-            $this->isToStringCall($end) && ($end - 4) >= $start && $this->isSingleOperand($start, $end)
-            && !isset(Tokens::CAST_TOKENS[$tokens[$start]['code']])
+            TokenHelper::endsToStringCall($this->phpcsFile, $end) && ($end - 4) >= $start
+            && $this->isSingleOperand($start, $end) && !isset(Tokens::CAST_TOKENS[$tokens[$start]['code']])
             && !in_array($tokens[$start]['code'], [T_MINUS, T_PLUS, T_BOOLEAN_NOT, T_BITWISE_NOT], true)
         ) {
             $end -= 4;
@@ -664,22 +664,6 @@ class StringHelper
         $node = ExpressionParser::parse($this->phpcsFile, $start, $end);
 
         return $node !== null && !in_array($node->kind, [ExpressionNode::LEVEL, ExpressionNode::TERNARY], true);
-    }
-
-    /**
-     * Check whether a token ends a `->__toString()` call.
-     *
-     * @param int $end The position of the token.
-     * @return bool True if it does.
-     */
-    private function isToStringCall(int $end): bool
-    {
-        $tokens = $this->phpcsFile->getTokens();
-
-        return $end >= 4 && $tokens[$end]['code'] === T_CLOSE_PARENTHESIS
-            && $tokens[$end - 1]['code'] === T_OPEN_PARENTHESIS && $tokens[$end - 2]['code'] === T_STRING
-            && strtolower($tokens[$end - 2]['content']) === '__tostring'
-            && $tokens[$end - 3]['code'] === T_OBJECT_OPERATOR;
     }
 
     /**
