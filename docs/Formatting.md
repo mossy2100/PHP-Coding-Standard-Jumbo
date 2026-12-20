@@ -56,8 +56,8 @@ $total = (int)  $value;
 Disallows a statement after any closing brace on its line, and a comment after the closing brace of a class, method,
 function, or property hook. Section 4's rule is read as two:
 
-- **No statement after any closing brace,** as in `} run();` after an `if`, as section 2.3 allows one statement per
-  line.
+- **No statement after any closing brace,** as in `} run();` after an `if` or a block on its own, as section 2.3 allows
+  one statement per line.
 - **No comment after the closing brace of a class, method, function, or property hook,** which are what section 4 is
   about. A comment is allowed after any other brace, as in `} // for $i`.
 

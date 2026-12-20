@@ -1367,6 +1367,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- `Jumbo.Formatting.AfterClosingBrace` reports a statement after the `}` of a block on its own, in a `case` or anywhere
+  else.
 - `Jumbo.ControlStructures.SwitchDeclaration` no longer takes a nested `switch`'s own `break` or `continue` for the end
   of the outer case, so a fall-through after one is reported, unless its level, as in `break 2;`, leaves the outer
   switch too.

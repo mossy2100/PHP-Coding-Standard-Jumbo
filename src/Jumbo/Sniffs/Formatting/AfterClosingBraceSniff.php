@@ -7,6 +7,7 @@ namespace Jumbo\Sniffs\Formatting;
 use Jumbo\Helpers\ClassMembersHelper;
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\PropertyHookHelper;
+use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -115,6 +116,14 @@ class AfterClosingBraceSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         if ($tokens[$stackPtr]['code'] === T_VARIABLE) {
             self::processHooks($phpcsFile, $stackPtr);
+
+            return;
+        }
+
+        // A block on its own, such as one in a case.
+        $opener = $tokens[$stackPtr]['bracket_opener'] ?? $tokens[$stackPtr]['scope_opener'] ?? null;
+        if (is_int($opener) && TokenHelper::findBareBlockEnd($phpcsFile, $opener) === $stackPtr) {
+            self::checkAfter($phpcsFile, $stackPtr, false, [...self::ALLOWED_NEXT, T_SEMICOLON]);
 
             return;
         }

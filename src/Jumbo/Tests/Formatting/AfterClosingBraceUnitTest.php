@@ -57,6 +57,9 @@ class AfterClosingBraceUnitTest extends AbstractSniffTestCase
                 86 => 1,
                 92 => 1,
                 97 => 1,
+                // A block on its own, in a case and outside one.
+                105 => 1,
+                110 => 1,
             ],
             // A namespace after a namespace's brace.
             'AfterClosingBraceUnitTest.4.inc' => [9 => 1],

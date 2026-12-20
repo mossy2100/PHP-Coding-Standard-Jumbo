@@ -56,14 +56,6 @@ class RemoveUnnecessaryCodeSniff implements Sniff
     public const string CODE_UNNECESSARY_PARENTHESES = 'UnnecessaryParentheses';
 
     /**
-     * The tokens a statement can start after.
-     *
-     * @var list<int|string>
-     */
-    private const array STATEMENT_STARTS
-        = [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_OPEN_TAG, T_COLON];
-
-    /**
      * The declarations that a block's braces make conditional, so they aren't removed.
      *
      * @var list<int|string>
@@ -232,21 +224,8 @@ class RemoveUnnecessaryCodeSniff implements Sniff
      */
     private static function checkBraces(File $phpcsFile, int $stackPtr): void
     {
-        // PHP_CodeSniffer makes the braces after `case 1:` the case's scope. Braces that wrap the whole case body are
-        // Jumbo.ControlStructures.SwitchDeclaration's, as CaseBodyInBraces. Others, followed by more of the body,
-        // are a block on its own.
-        $tokens = $phpcsFile->getTokens();
-        $condition = $tokens[$stackPtr]['scope_condition'] ?? null;
-        $isCaseBlock = is_int($condition) && in_array($tokens[$condition]['code'], [T_CASE, T_DEFAULT], true)
-            && !TokenHelper::wrapsCaseBody($phpcsFile, $stackPtr);
-        $closer = $tokens[$stackPtr]['bracket_closer'] ?? ($isCaseBlock ? $tokens[$stackPtr]['scope_closer'] : null);
-        $closer = is_int($closer) && $tokens[$closer]['code'] === T_CLOSE_CURLY_BRACKET ? $closer : null;
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
-        if (
-            ($condition !== null && !$isCaseBlock) || !is_int($closer)
-            || ($previous !== false && !in_array($tokens[$previous]['code'], self::STATEMENT_STARTS, true))
-            || $phpcsFile->findNext(self::DECLARATIONS, $stackPtr + 1, $closer) !== false
-        ) {
+        $closer = TokenHelper::findBareBlockEnd($phpcsFile, $stackPtr);
+        if ($closer === null || $phpcsFile->findNext(self::DECLARATIONS, $stackPtr + 1, $closer) !== false) {
             return;
         }
 

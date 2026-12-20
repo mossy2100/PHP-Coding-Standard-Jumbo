@@ -104,6 +104,14 @@ class TokenHelper
         = [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_OPEN_TAG, T_COLON, T_GOTO_COLON];
 
     /**
+     * The tokens a statement can start after.
+     *
+     * @var list<int|string>
+     */
+    private const array STATEMENT_STARTS
+        = [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_OPEN_TAG, T_COLON];
+
+    /**
      * Check whether an opening parenthesis holds arguments, as a call's does, and doesn't just group an expression.
      *
      * That's so after anything that can be called: a name, a variable, a `)`, a `]`, a string, as in `'strlen'(`, or
@@ -483,5 +491,35 @@ class TokenHelper
         $isStart = $previous === false || in_array($tokens[$previous]['code'], self::BEFORE_STATEMENT, true);
 
         return $isStart && $next !== false && in_array($tokens[$next]['code'], [T_SEMICOLON, T_CLOSE_TAG], true);
+    }
+
+    /**
+     * Find the closing brace of a block on its own, not a control structure's, function's or class's.
+     *
+     * PHP_CodeSniffer makes the braces after `case 1:` the case's scope. Braces that wrap the whole case body are
+     * Jumbo.ControlStructures.SwitchDeclaration's, as CaseBodyInBraces. Others, followed by more of the body, are a
+     * block on its own.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $opener The position of the opening brace.
+     * @return ?int The position, or null if the brace doesn't open such a block.
+     */
+    public static function findBareBlockEnd(File $phpcsFile, int $opener): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $condition = $tokens[$opener]['scope_condition'] ?? null;
+        $isCaseBlock = is_int($condition) && in_array($tokens[$condition]['code'], [T_CASE, T_DEFAULT], true)
+            && !self::wrapsCaseBody($phpcsFile, $opener);
+        if ($tokens[$opener]['code'] !== T_OPEN_CURLY_BRACKET || ($condition !== null && !$isCaseBlock)) {
+            return null;
+        }
+
+        $closer = $tokens[$opener]['bracket_closer'] ?? $tokens[$opener]['scope_closer'] ?? null;
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true);
+        $startsStatement = $previous === false || in_array($tokens[$previous]['code'], self::STATEMENT_STARTS, true);
+
+        return $startsStatement && is_int($closer) && $tokens[$closer]['code'] === T_CLOSE_CURLY_BRACKET
+            ? $closer
+            : null;
     }
 }

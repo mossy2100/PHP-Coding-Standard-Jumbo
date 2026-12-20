@@ -96,3 +96,20 @@ if ($a) {
         echo 1;
     } echo 2;
 }
+
+// A block on its own, in a case and outside one.
+switch ($size) {
+    case 1:
+        {
+            run();
+        } break;
+}
+
+{
+    run();
+} stop();
+
+{
+    run();
+}
+stop();
