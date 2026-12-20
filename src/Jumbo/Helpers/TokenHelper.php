@@ -33,6 +33,14 @@ class TokenHelper
         = [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON, T_OPEN_SQUARE_BRACKET, T_OPEN_PARENTHESIS];
 
     /**
+     * Tokens the class in a `new` expression can be made of, outside any brackets.
+     *
+     * @var list<int|string>
+     */
+    private const array CLASS_EXPRESSION
+        = [...self::CLASS_REFERENCE, T_DOLLAR, T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON];
+
+    /**
      * Tokens that close a pair of parentheses, brackets or braces, or an attribute.
      *
      * @var list<int|string>
@@ -122,7 +130,9 @@ class TokenHelper
             return self::isNameBrace($phpcsFile, $before);
         }
 
-        return in_array($code, self::BEFORE_ARGUMENTS, true) || isset(Collections::parameterPassingTokens()[$code]);
+        // PHPCSUtils reads a short array's values as its parameters, but a `(` after its `[` groups the first value.
+        return in_array($code, self::BEFORE_ARGUMENTS, true)
+            || ($code !== T_OPEN_SHORT_ARRAY && isset(Collections::parameterPassingTokens()[$code]));
     }
 
     /**
@@ -249,8 +259,7 @@ class TokenHelper
      * @param File $phpcsFile The file being scanned.
      * @param int $newPtr The position of `new`.
      * @param ?int $limit A position the expression must end before, or null for the end of the file.
-     * @return ?int The position, or null if there's no argument list, the class reference isn't simple, or it
-     *     ends at or after the limit.
+     * @return ?int The position, or null if there's no argument list, or it ends at or after the limit.
      */
     public static function findNewExpressionEnd(File $phpcsFile, int $newPtr, ?int $limit = null): ?int
     {
@@ -274,15 +283,28 @@ class TokenHelper
             return is_int($end) && $end < $limit ? $end : null;
         }
 
+        // Parentheses straight after `new` hold the class, and the argument list follows them.
+        if ($tokens[$next]['code'] === T_OPEN_PARENTHESIS) {
+            $classCloser = self::findCloser($tokens[$next]);
+            $next = $classCloser === null
+                ? false
+                : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $classCloser + 1, $limit, true);
+            if ($next === false || $tokens[$next]['code'] !== T_OPEN_PARENTHESIS) {
+                return null;
+            }
+        }
+
+        // The class can also be a property or an array's value, as in `new $this->handlers['job']()`.
         for ($i = $next; $i < $limit; $i++) {
             $code = $tokens[$i]['code'];
+            $closer = self::findCloser($tokens[$i]);
             if ($code === T_OPEN_PARENTHESIS) {
-                $end = $tokens[$i]['parenthesis_closer'] ?? null;
-
-                return is_int($end) && $end < $limit ? $end : null;
+                return $closer !== null && $closer < $limit ? $closer : null;
             }
 
-            if (!in_array($code, self::CLASS_REFERENCE, true) && !isset(Tokens::EMPTY_TOKENS[$code])) {
+            if ($closer !== null && in_array($code, [T_OPEN_SQUARE_BRACKET, T_OPEN_CURLY_BRACKET], true)) {
+                $i = $closer;
+            } elseif (!isset(Tokens::EMPTY_TOKENS[$code]) && !in_array($code, self::CLASS_EXPRESSION, true)) {
                 return null;
             }
         }

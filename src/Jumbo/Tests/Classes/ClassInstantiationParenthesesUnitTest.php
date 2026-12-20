@@ -31,7 +31,8 @@ class ClassInstantiationParenthesesUnitTest extends AbstractSniffTestCase
             ];
         }
 
-        return [];
+        // Only the class's parentheses, with no argument list after them.
+        return [80 => 1];
     }
 
     /**
@@ -78,6 +79,14 @@ class ClassInstantiationParenthesesUnitTest extends AbstractSniffTestCase
             // A readonly anonymous class, and one with attributes.
             64 => 1,
             67 => 1,
+            // The class from a property, an array, a static property, an expression, and a property named by one.
+            72 => 1,
+            73 => 1,
+            74 => 1,
+            75 => 1,
+            76 => 1,
+            // The first value of a short array.
+            77 => 1,
         ];
     }
 }

@@ -67,3 +67,14 @@ $name = (new readonly class {
 $name = (new #[A] #[B(1)] /* Why. */ readonly class ($a) {
     public string $name;
 })->name;
+
+// The class from a property, an array, a static property, or an expression, and the first value of a short array.
+$b = (new $this->handler())->run();
+$c = (new $this->handlers['job']())->run();
+$d = (new $foo::$bar())->run();
+$e = (new ($prefix . 'Handler')())->run();
+$f = (new $this->{$name}())->run();
+$totals = [(new Calculator())->add(1, 2)];
+
+// The class's parentheses, with no argument list after them.
+$g = (new ($prefix . 'Handler'))->run();

@@ -1360,6 +1360,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- `Jumbo.Classes.ClassInstantiationParentheses` also reports `(new $this->handler())->run()`, `(new ($class)())->run()`,
+  and one that starts a short array, as in `[(new Foo())->bar()]`.
+- The message for `new (expression)` with no argument list says where the list goes.
 - A space before a `do`-`while`'s `;` is no longer reported twice, as
   `Jumbo.ControlStructures.ControlSignature.SpaceBeforeSemicolon` is excluded.
 - An empty class or function body over several lines only gets the `Jumbo.Formatting.EmptyBody` error, not one that asks

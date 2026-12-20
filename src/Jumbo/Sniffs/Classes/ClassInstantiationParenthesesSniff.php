@@ -174,7 +174,7 @@ class ClassInstantiationParenthesesSniff implements Sniff
             return;
         }
 
-        $error = 'Parentheses must be used when instantiating a new class';
+        $error = 'An argument list must follow the class expression; use "new (...)()", not "new (...)"';
         if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_MISSING_PARENTHESES)) {
             $phpcsFile->fixer->addContent($closer, '()');
         }
