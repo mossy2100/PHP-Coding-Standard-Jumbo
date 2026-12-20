@@ -8,14 +8,13 @@ use Jumbo\Helpers\NamingHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHPCSUtils\Utils\Scopes;
-use PHPCSUtils\Utils\TextStrings;
 
 /**
  * Warns about an acronym in capitals in a name.
  *
  * PER Coding Style 3.1, section 2.7, RECOMMENDS treating abbreviations, acronyms, and initialisms like regular words,
  * so `getHttpClient`, not `getHTTPClient`. This sniff checks a class, interface, trait, enum, enum case, enum constant,
- * namespace, function, method, property, parameter, variable, global constant, import alias, or trait alias.
+ * namespace, function, method, property, parameter, variable, import alias, or trait alias.
  *
  * NamingHelper splits each name into words, with digits in the word before them. An acronym is a word with no
  * lower-case letter and at least two capitals, so `HTTPClient`, `parseURL`, `getID`, `getURLs`, `IHeartAI`, `HTTP2`,
@@ -23,10 +22,9 @@ use PHPCSUtils\Utils\TextStrings;
  * `EDayOfWeek`, `getX`, `getIDs`, `whenXIs`, and `sizeA1` aren't.
  *
  * It doesn't check:
- * - A constant with no lower-case letter, such as `HTTP_OK` or `ID`. It's in UPPER_CASE, which is how a constant is
- *   written. That covers a global constant, from `const` or `define()`, and a class, interface, trait, or enum
- *   constant. Every other name in capitals is checked, such as `$ID`, `ID()`, and `class HTTP`.
- * - A class constant outside an enum, as UPPER_CASE is required.
+ * - A constant, or the alias of one, as Jumbo.NamingConventions.ValidConstantName requires UPPER_CASE, which leaves no
+ *   acronym to write like a word. An enum's constant can be in PascalCase, so it's checked, unless it has no lower-case
+ *   letter. Every other name in capitals is checked, such as `$ID`, `ID()`, and `class HTTP`.
  * - PHP's reserved variables, such as `$_SERVER`, which aren't ours to name.
  * - A property where it's used, such as `$this->userID` or `self::$userID`, as it may belong to a class we don't
  *   control. It's checked where it's declared.
@@ -85,15 +83,10 @@ class AcronymCasingSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
         $name = $tokens[$namePtr]['content'];
         assert(is_string($name));
-        if ($tokens[$namePtr]['code'] === T_CONSTANT_ENCAPSED_STRING) {
-            // A name given to `define()` can have a namespace, which isn't part of the constant's name.
-            $parts = explode('\\', TextStrings::stripQuotes($name));
-            $name = end($parts);
-        }
 
-        // A constant in upper case, wherever its underscores are, is written as a constant is, so it has no acronym to
-        // write like a word. Any other name is checked.
-        if (self::isConstant($phpcsFile, $stackPtr) && NamingHelper::isUpperCase($name)) {
+        // An enum's constant in upper case, wherever its underscores are, is written as a constant is, so it has no
+        // acronym to write like a word. Any other name is checked.
+        if ($tokens[$stackPtr]['code'] === T_CONST && NamingHelper::isUpperCase($name)) {
             return;
         }
 
@@ -146,8 +139,8 @@ class AcronymCasingSniff implements Sniff
     }
 
     /**
-     * Find the names to check: every declared name but a class constant outside an enum, which must be in UPPER_CASE,
-     * as Jumbo.NamingConventions.ValidConstantName checks. Only an enum's can be in PascalCase.
+     * Find the names to check: every declared name but a constant's, which must be in UPPER_CASE, as
+     * Jumbo.NamingConventions.ValidConstantName checks. Only an enum's can be in PascalCase.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the token the sniff was called for.
@@ -155,30 +148,14 @@ class AcronymCasingSniff implements Sniff
      */
     private static function findNames(File $phpcsFile, int $stackPtr): array
     {
-        if ($phpcsFile->getTokens()[$stackPtr]['code'] === T_CONST) {
-            $isClassConstant = Scopes::isOOConstant($phpcsFile, $stackPtr);
-            if ($isClassConstant && Scopes::validDirectScope($phpcsFile, $stackPtr, T_ENUM) === false) {
-                return [];
-            }
-        }
+        $isConstant = match ($phpcsFile->getTokens()[$stackPtr]['code']) {
+            T_CONST => Scopes::validDirectScope($phpcsFile, $stackPtr, T_ENUM) === false,
+            T_AS => NamingHelper::findConstantAlias($phpcsFile, $stackPtr) !== false,
+            // A name that could be `define`.
+            T_STRING, T_NAME_FULLY_QUALIFIED => true,
+            default => false,
+        };
 
-        return NamingHelper::findDeclaredNames($phpcsFile, $stackPtr);
-    }
-
-    /**
-     * Check whether a name being checked is a global constant's, or the alias of one.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the token the sniff was called for.
-     * @return bool True if it is.
-     */
-    private static function isConstant(File $phpcsFile, int $stackPtr): bool
-    {
-        $code = $phpcsFile->getTokens()[$stackPtr]['code'];
-        if ($code === T_AS) {
-            return NamingHelper::findConstantAlias($phpcsFile, $stackPtr) !== false;
-        }
-
-        return $code === T_CONST || $code === T_STRING || $code === T_NAME_FULLY_QUALIFIED;
+        return $isConstant ? [] : NamingHelper::findDeclaredNames($phpcsFile, $stackPtr);
     }
 }

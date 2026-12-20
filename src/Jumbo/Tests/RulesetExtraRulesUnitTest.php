@@ -969,8 +969,7 @@ class RulesetExtraRulesUnitTest extends TestCase
     }
 
     /**
-     * Test that global constants must be in UPPER_CASE, and that an acronym is only reported in a name with a
-     * lower-case letter.
+     * Test that global constants must be in UPPER_CASE, and that an acronym in one isn't reported too.
      */
     public function testGlobalConstantCaseIsChecked(): void
     {
@@ -1004,7 +1003,6 @@ class RulesetExtraRulesUnitTest extends TestCase
             '3 GlobalConstantNotUpperCase',
             '5 GlobalConstantNotUpperCase',
             '9 GlobalConstantNotUpperCase',
-            '9 AcronymNotLikeWord',
             '11 GlobalConstantNotUpperCase',
         ];
         $this->assertEqualsCanonicalizing($expected, $reports);

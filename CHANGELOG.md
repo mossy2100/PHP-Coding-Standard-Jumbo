@@ -1339,6 +1339,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.NamingConventions.AcronymCasing`** doesn't check a global constant, or the alias of one, as
+  `ValidConstantName` reports its case.
 - **`Jumbo.Functions.NamedArgumentSpacing`** is new, and replaces the Slevomat sniff. A comment before a named
   argument's `:` is reported without a fix, as the fix deleted it.
 - **`Jumbo.Functions.RequireArrowFunction`** leaves a closure with an outer variable in a string, as in `"Hello,

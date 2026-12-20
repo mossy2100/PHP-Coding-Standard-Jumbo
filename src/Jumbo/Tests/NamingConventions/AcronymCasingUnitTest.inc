@@ -261,7 +261,7 @@ class TraitAliases
     // phpcs:set Jumbo.NamingConventions.AcronymCasing excludedNames
 }
 
-// === GLOBAL CONSTANTS ===
+// === GLOBAL CONSTANTS, WHICH VALIDCONSTANTNAME CHECKS ===
 
 const HTTP_LIMIT = 1;
 const URLID = 2;
@@ -325,3 +325,20 @@ function useV8Engine(): void {}
 function readX509Certificate(): void {}
 function useHttp2Client(): void {}
 function hashSha256(): void {}
+
+// A property with hooks and a hook's parameter, an arrow function's parameter, and a caught exception.
+class Hooked
+{
+    public string $fullID {
+        set(string $newID) {
+            $this->fullID = $newID;
+        }
+    }
+}
+
+$find = fn(int $rowID) => $rowID;
+
+try {
+    run();
+} catch (Exception $errID) {
+}

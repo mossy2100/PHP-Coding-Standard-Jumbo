@@ -1060,7 +1060,7 @@ Section 10's example puts the comma straight after a heredoc's closing marker.
 It doesn't say which names the rules cover, or what counts as an acronym.
 
 **Decision:** Only the second rule is checked. `Jumbo.NamingConventions.AcronymCasing` applies it to everything except
-upper-case constants (global or otherwise) as a severity 5 warning.
+constants that must be in upper case, as a severity 5 warning.
 
 - An acronym is a word with no lower-case letter and at least two capitals, so `HTTPClient`, `getID`, `parseURL`, and
   `IHeartAI` are reported. Digits belong to the word before them, and stay in a run of capitals, so `HTTP2`, `B2B`, and
@@ -1069,9 +1069,10 @@ upper-case constants (global or otherwise) as a severity 5 warning.
   and `V8Engine` pass.
 - There's no plural rule because code is not always written in English, and different languages form plurals in
   different ways. `getURLs` reads as `get`, `UR`, `Ls`, and is reported. `getIDs` reads as `get`, `I`, `Ds`, and passes.
-- A constant with no lower-case letter, such as `HTTP_OK`, is UPPER_CASE, and isn't checked. That covers a global
-  constant, from `const` or `define()`, and a class, interface, trait, or enum constant. Every other name is checked, so
-  `$ID`, `ID()`, and `class HTTP` are reported.
+- A constant isn't checked, whether it's global or in a class, interface, or trait. It must be in UPPER_CASE, and
+  `Jumbo.NamingConventions.ValidConstantName` reports one that isn't, so `const maxID` gets one message, not two.
+- An enum's constant can be in PascalCase too, so it's checked, unless it has no lower-case letter, such as `HTTP_OK`.
+- Every other name is checked, so `$ID`, `ID()`, and `class HTTP` are reported.
 
 **Why:** The first rule would need a dictionary of acronyms, and of which are more widely used than their long form,
 which isn't practical. The second isn't limited to one kind of name. Splitting a name into words can only be a best

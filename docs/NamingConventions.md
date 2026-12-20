@@ -20,7 +20,7 @@ Back to [Jumbo](Index.md).
 - **Fixable:** no, as references to the name elsewhere wouldn't change
 
 A warning for an acronym in capitals in a name: a class, interface, trait, enum, enum case, enum constant, namespace,
-function, method, property, parameter, variable, global constant, import alias, or trait alias. See [Acronyms](JudgementCalls.md#acronyms) for why
+function, method, property, parameter, variable, import alias, or trait alias. See [Acronyms](JudgementCalls.md#acronyms) for why
 only this part of section 2.7 is checked.
 
 ### Finding the Words
@@ -42,10 +42,11 @@ An acronym is a word with no lower-case letter and at least two capitals. So `HT
 
 - **A single capital,** with or without digits, which is an initial, not an acronym, as in `ClassA`, `EDayOfWeek`,
   `getX`, `getTType`, `sizeA1`, or `useV8Engine`. So `getIDs` passes, as it's `get`, `I`, and `Ds`.
-- **A constant with no lower-case letter,** such as `HTTP_OK` or `ID`. That's UPPER_CASE, which is how a constant is
-  written, not an acronym in a name. It covers a global constant, from `const` or `define()`, and a class, interface,
-  trait, or enum constant. Every other name in capitals is reported, such as `$ID`, `ID()`, and `class HTTP`.
-- **A class constant outside an enum,** as UPPER_CASE is required.
+- **A constant, or the alias of one,** as
+  [`Jumbo.NamingConventions.ValidConstantName`](#jumbonamingconventionsvalidconstantname) requires UPPER_CASE, so
+  `const maxID` is reported once, for its case.
+- **An enum's constant with no lower-case letter,** such as `HTTP_OK` or `ID`. An enum's constant can be in PascalCase,
+  so `HTTPStatus` is reported. Every other name in capitals is reported too, such as `$ID`, `ID()`, and `class HTTP`.
 - **PHP's reserved variables,** such as `$_SERVER`.
 - **A property where it's used,** such as `$this->userID` or `self::$userID`, as it may belong to a class you don't
   control. It's reported where it's declared.

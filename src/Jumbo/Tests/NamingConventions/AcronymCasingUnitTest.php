@@ -89,13 +89,6 @@ class AcronymCasingUnitTest extends AbstractSniffTestCase
             252 => 1,
             253 => 1,
             254 => 1,
-            // Global constants with a lower-case letter.
-            283 => 1,
-            284 => 1,
-            285 => 1,
-            286 => 1,
-            287 => 1,
-            288 => 1,
             // A trait alias in an anonymous class in a call, and a foreach's variable, not its `as`.
             293 => 1,
             297 => 1,
@@ -106,6 +99,12 @@ class AcronymCasingUnitTest extends AbstractSniffTestCase
             315 => 1,
             318 => 1,
             319 => 1,
+            // A property with hooks, a hook's parameter, an arrow function's parameter, and a caught exception.
+            332 => 1,
+            333 => 1,
+            334 => 1,
+            339 => 2,
+            343 => 1,
         ];
     }
 }
