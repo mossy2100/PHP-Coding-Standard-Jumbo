@@ -28,9 +28,6 @@ class MemberModifiersUnitTest extends AbstractSniffTestCase
             // Static methods: one calling static methods, and one calling get_class() with an argument.
             96 => 1,
             111 => 1,
-            // Protected in an enum without a trait: a constant and a method.
-            127 => 1,
-            129 => 1,
             // Static methods: one using a constant of a class by its name, and two calling a static method that way.
             212 => 1,
             226 => 1,

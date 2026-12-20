@@ -114,7 +114,7 @@ class Six
     }
 }
 
-// Protected in an enum: allowed with a trait, reported without.
+// Protected in an enum: left to Jumbo.Classes.MemberVisibility.
 enum Seven
 {
     use SomeTrait;

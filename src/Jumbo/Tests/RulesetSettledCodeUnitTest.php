@@ -17,6 +17,12 @@ class RulesetSettledCodeUnitTest extends TestCase
     use RunsToolsTrait;
 
     /**
+     * Rules that a short file of snippets can't follow, such as one class to a file, named as the file is.
+     */
+    private const string EXCLUDE_UNRELATED = '--exclude=Jumbo.Commenting.RequireDocBlock,PSR1.Classes.ClassDeclaration,'
+        . 'PSR1.Files.SideEffects,Squiz.Classes.ClassFileName,Universal.Files.SeparateFunctionsFromOO';
+
+    /**
      * Test that phpcbf turns each `.inc` file into its `.inc.fixed` file, and that phpcs then reports no error.
      *
      * A file with lines that can't be fixed has their errors in a `.inc.errors` file, one to a line, as "line code".
@@ -29,11 +35,21 @@ class RulesetSettledCodeUnitTest extends TestCase
         }
 
         try {
-            $fixer = $this->runTool('phpcbf', ['--standard=Jumbo', '--no-cache', ...array_values($files)]);
+            $fixer = $this->runTool(
+                'phpcbf',
+                ['--standard=Jumbo', self::EXCLUDE_UNRELATED, '--no-cache', ...array_values($files)],
+            );
             $fixed = array_map(file_get_contents(...), $files);
             $result = $this->runTool(
                 'phpcs',
-                ['-sn', '--standard=Jumbo', '--no-cache', '--report=emacs', ...array_values($files)],
+                [
+                    '-sn',
+                    '--standard=Jumbo',
+                    self::EXCLUDE_UNRELATED,
+                    '--no-cache',
+                    '--report=emacs',
+                    ...array_values($files),
+                ],
             );
         } finally {
             array_map(unlink(...), $files);

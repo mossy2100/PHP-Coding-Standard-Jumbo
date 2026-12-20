@@ -1384,8 +1384,8 @@ nothing else can reach is private, a method that needs no object is static, and 
 overridden.
 
 - **`protected` becomes `private`** where nothing else can see the member: in a final class that extends no class and
-  uses no trait, or an enum that uses no trait. A constant, property, method, or set-visibility, as in
-  `protected(set)`, is checked.
+  uses no trait. A constant, property, method, or set-visibility, as in `protected(set)`, is checked. In an enum, it's a
+  PER rule, which [`Jumbo.Classes.MemberVisibility`](#jumboclassesmembervisibility) checks.
 - **A private method whose body never uses `$this` becomes `static`,** and its `$this->name()` calls in the class
   become `self::name()`. It's left alone if it calls a method of the class that isn't static, or one the sniff can't
   see, such as `Base::id()` in a class with a parent, or uses `parent::`, a closure that isn't static, `get_class()`

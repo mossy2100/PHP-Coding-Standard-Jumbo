@@ -20,8 +20,8 @@ use SlevomatCodingStandard\Helpers\UseStatementHelper;
  *
  * PER Coding Style 3.1 has no rules for these, so this is an extra rule. All are fixed:
  * - ProtectedToPrivate: a `protected` property, method, constant or set visibility, in a final class that neither
- *   extends a class nor uses a trait, or an enum that uses no trait, is made `private`, as nothing else can see it.
- *   From php-cs-fixer's `protected_to_private`.
+ *   extends a class nor uses a trait is made `private`, as nothing else can see it. From php-cs-fixer's
+ *   `protected_to_private`.
  * - StaticPrivateMethod: a private method whose body never uses `$this` is made static, and its `$this->name()` calls
  *   in the class become `self::name()`. From php-cs-fixer's `static_private_method`. The method is left alone if it
  *   calls a method of the class that isn't static, or one the sniff can't see, uses `parent::`, a closure that isn't
@@ -67,7 +67,8 @@ class MemberModifiersSniff implements Sniff
 
         self::checkStaticMethods($phpcsFile, $stackPtr, ObjectDeclarations::getDeclaredMethods($phpcsFile, $stackPtr));
 
-        // Nothing else can see a member of an enum, or of a final class with no parent.
+        // Nothing else can see a member of a final class with no parent. An enum's are checked by
+        // Jumbo.Classes.MemberVisibility, as section 9 requires it there.
         $code = $tokens[$stackPtr]['code'];
         $isFinal = $code === T_CLASS && ObjectDeclarations::getClassProperties($phpcsFile, $stackPtr)['is_final'];
         if ($isFinal) {
@@ -75,7 +76,7 @@ class MemberModifiersSniff implements Sniff
         }
 
         $isFinalWithoutParent = $isFinal && ObjectDeclarations::findExtendedClassName($phpcsFile, $stackPtr) === false;
-        if ($isFinalWithoutParent || $code === T_ENUM) {
+        if ($isFinalWithoutParent) {
             self::checkProtected($phpcsFile, $stackPtr);
         }
     }
@@ -141,10 +142,10 @@ class MemberModifiersSniff implements Sniff
     }
 
     /**
-     * Report each `protected` member of a final class or an enum that uses no trait, and fix it to `private`.
+     * Report each `protected` member of a final class that uses no trait, and fix it to `private`.
      *
      * @param File $phpcsFile The file being scanned.
-     * @param int $classPtr The position of the `class` or `enum` keyword.
+     * @param int $classPtr The position of the `class` keyword.
      */
     private static function checkProtected(File $phpcsFile, int $classPtr): void
     {
@@ -166,8 +167,7 @@ class MemberModifiersSniff implements Sniff
 
         foreach ($members as $ptr) {
             $isSet = $tokens[$ptr]['code'] === T_PROTECTED_SET;
-            $error = 'A member of a final class or an enum that uses no trait, with no parent, must be private, not '
-                . 'protected';
+            $error = 'A member of a final class that uses no trait, with no parent, must be private, not protected';
             if ($phpcsFile->addFixableError($error, $ptr, self::CODE_PROTECTED_TO_PRIVATE)) {
                 $phpcsFile->fixer->replaceToken($ptr, $isSet ? 'private(set)' : 'private');
             }

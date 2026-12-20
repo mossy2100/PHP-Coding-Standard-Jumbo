@@ -1322,6 +1322,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A `protected` member of an enum** is reported once, by `Jumbo.Classes.MemberVisibility`.
+  `Jumbo.Classes.MemberModifiers` reported it too, and fixing a `final protected` constant left `final private`, which
+  is a fatal error.
 - **A comment before an arrow function's wrapped `=>`.** It was reported as a wrong space before the `=>`, and `phpcbf`
   failed on the file. `Jumbo.Functions.ArrowFunctionSpacing` now checks that space, as `SpaceBeforeArrow`, in place of
   `SlevomatCodingStandard.Functions.ArrowFunctionDeclaration`'s `IncorrectSpacesBeforeArrow`.
