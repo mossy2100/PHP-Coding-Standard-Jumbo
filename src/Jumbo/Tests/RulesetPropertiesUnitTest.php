@@ -576,6 +576,49 @@ class RulesetPropertiesUnitTest extends TestCase
     }
 
     /**
+     * Test that a long string with line breaks that isn't a heredoc is an error, from the type the ruleset sets on the
+     * UseHeredoc code of Jumbo.Formatting.ExpressionFormat, which is a warning by default.
+     */
+    public function testUseHeredocIsAnError(): void
+    {
+        $line = str_repeat('a', 50);
+        $source = "<?php\n\n\$a = \"{$line}\\n\"\n    . \"{$line}\\n\"\n    . \"{$line}\\n\";\n";
+        $jumbo = $this->runSniff('Jumbo.Formatting.ExpressionFormat', $source, true);
+
+        $this->assertMatchesRegularExpression('/ error - .*ExpressionFormat\.UseHeredoc/', $jumbo);
+    }
+
+    /**
+     * Test that a type that another in the same doc type covers is reported, from the checkRedundantTypes property of
+     * Jumbo.TypeHints.CompoundType.
+     */
+    public function testRedundantDocTypeIsReported(): void
+    {
+        $source = "<?php\n\n/**\n * Foo.\n *\n * @param bool|true \$a The a.\n */\nfunction foo(mixed \$a): void {}\n";
+        $jumbo = $this->runSniff('Jumbo.TypeHints.CompoundType', $source, true);
+
+        $this->assertStringContainsString('CompoundType.RedundantType', $jumbo);
+    }
+
+    /**
+     * Test that Jumbo.Operators.OperatorPlacement alone reports a line break after an arrow function's `=>`, as the
+     * ruleset sets the allowMultiLine property of SlevomatCodingStandard.Functions.ArrowFunctionDeclaration.
+     */
+    public function testLineBreakAfterArrowIsOperatorPlacements(): void
+    {
+        $sniff = 'SlevomatCodingStandard.Functions.ArrowFunctionDeclaration';
+        $source = "<?php\n\n\$a = static fn(int \$b): int =>\n    \$b;\n";
+        $default = $this->runSniff($sniff, $source, false);
+
+        $this->assertStringContainsString('ArrowFunctionDeclaration.IncorrectSpacesAfterArrow', $default);
+        $this->assertSame('', $this->runSniff($sniff, $source, true));
+        $this->assertStringContainsString(
+            'OperatorPlacement.AtEndOfLine',
+            $this->runSniff('Jumbo.Operators.OperatorPlacement', $source, true),
+        );
+    }
+
+    /**
      * Test that Jumbo.WhiteSpace.ScopeIndent checks the indent of a comment and of a docblock in Jumbo, from its
      * ignoreIndentationTokens property, set to an empty list. By default it holds both, so neither is checked.
      */
