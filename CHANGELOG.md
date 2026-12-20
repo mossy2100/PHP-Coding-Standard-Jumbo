@@ -1360,6 +1360,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- `Jumbo.Files.DeclareStatement` reports a block declare's body with no braces as `BodyNotInBraces`, not as a space
+  before a semicolon.
 - `Jumbo.Files.SideEffects` replaces `PSR1.Files.SideEffects`, and also warns about a file with a `const` and a side
   effect.
 - **`Jumbo.Formatting.ExpressionFormat` reads every arrow function.** One whose body ends in a bracket, such as

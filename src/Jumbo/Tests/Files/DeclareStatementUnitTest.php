@@ -67,6 +67,9 @@ class DeclareStatementUnitTest extends AbstractSniffTestCase
             39 => 1,
             // Directives not in lowercase.
             56 => 2,
+            // A block declare's body with no braces.
+            59 => 1,
+            60 => 1,
         ];
     }
 

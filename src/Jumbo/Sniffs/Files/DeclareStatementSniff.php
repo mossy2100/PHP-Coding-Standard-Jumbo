@@ -78,6 +78,7 @@ class DeclareStatementSniff implements Sniff
      * The error code for a space, or anything else, between the closing parenthesis and the semicolon.
      */
     public const string CODE_SPACE_FOUND_BEFORE_SEMICOLON = 'SpaceFoundBeforeSemicolon';
+    public const string CODE_BODY_NOT_IN_BRACES = 'BodyNotInBraces';
 
     /**
      * The error code for a closing tag on a later line than the declare statement it ends.
@@ -349,11 +350,19 @@ class DeclareStatementSniff implements Sniff
             return null;
         }
 
+        $after = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $next, null, true);
+        $afterCode = $after === false ? null : $tokens[$after]['code'];
+        if (!in_array($afterCode, [null, T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_COLON, T_CLOSE_TAG], true)) {
+            $bodyError = 'The body of a block declare statement must be in braces';
+            $phpcsFile->addError($bodyError, $closer, self::CODE_BODY_NOT_IN_BRACES);
+
+            return null;
+        }
+
         // A comment before the semicolon or the brace, which is left to a person.
         $phpcsFile->addError($error, $closer, self::CODE_SPACE_FOUND_BEFORE_SEMICOLON);
-        $after = $phpcsFile->findNext([T_WHITESPACE, T_COMMENT], $next + 1, null, true);
 
-        return $after !== false && $tokens[$after]['code'] === T_OPEN_CURLY_BRACKET ? $after : null;
+        return $after !== false && $afterCode === T_OPEN_CURLY_BRACKET ? $after : null;
     }
 
     /**

@@ -276,6 +276,7 @@ declare(strict_types=1,ticks=1);
   a comma, or before the `=`.
 - `SpaceFoundBeforeDirectiveValue` and `SpaceFoundAfterDirectiveValue`: a space each side of a directive's value.
 - `SpaceFoundBeforeSemicolon`: a space between the `)` and the `;`.
+- `BodyNotInBraces`: a block declare's body with no braces, as in `declare(ticks=1) run();`. Not fixed.
 - `DirectiveNotLowercase`: a directive's name not in lower case.
 - `ExtraSpaceFoundAfterBracket`: not one space between a block declare's `)` and `{`.
 - `CodeFoundAfterCurlyBracket`: code after a block declare's `{` on its line.

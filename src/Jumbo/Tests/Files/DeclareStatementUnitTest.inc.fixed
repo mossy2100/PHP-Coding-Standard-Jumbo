@@ -54,3 +54,7 @@ enddeclare;
 
 // Directives not in lowercase.
 declare(ticks=1,encoding='UTF-8');
+
+// A body with no braces, and one after a comment.
+declare(ticks=1) run();
+declare(ticks=1) /* Each tick. */ run();
