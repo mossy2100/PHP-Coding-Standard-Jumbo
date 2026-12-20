@@ -1360,6 +1360,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **`Jumbo.NamingConventions.ValidConstantName` only checks PHP's own `define()`.** A function of that name imported
+  with `use function` had its first argument checked as a constant's name.
 - **`Jumbo.Formatting.ExpressionFormat.IncorrectSplit` has its own message.** It said the expression was too long, even
   for a short call that hugs a closure. It now says how a split expression must be laid out.
 - **`Jumbo.Commenting.DocBlock` no longer starts a line with a dash.** Refilling or wrapping a docblock could leave a

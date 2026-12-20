@@ -38,6 +38,11 @@ class ValidConstantNameUnitTest extends AbstractSniffTestCase
             ];
         }
 
+        // A `define()` that's imported from another namespace isn't PHP's, but `\define()` is.
+        if ($testFile === 'ValidConstantNameUnitTest.3.inc') {
+            return [12 => 1];
+        }
+
         // The case.
         return [
             // A class constant not in UPPER_CASE.
@@ -104,6 +109,10 @@ class ValidConstantNameUnitTest extends AbstractSniffTestCase
         // An enum constant in UPPER_CASE, as PascalCase is recommended.
         if ($testFile === 'ValidConstantNameUnitTest.2.inc') {
             return [22 => 1];
+        }
+
+        if ($testFile === 'ValidConstantNameUnitTest.3.inc') {
+            return [];
         }
 
         return [

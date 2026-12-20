@@ -366,14 +366,7 @@ class NamingHelper
      */
     public static function findDefinedConstantName(File $phpcsFile, int $stackPtr): false|int
     {
-        $tokens = $phpcsFile->getTokens();
-        if (strtolower(ltrim($tokens[$stackPtr]['content'], '\\')) !== 'define') {
-            return false;
-        }
-
-        $notCalls = [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON, T_NEW, T_FUNCTION];
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
-        if ($previous !== false && in_array($tokens[$previous]['code'], $notCalls, true)) {
+        if (FunctionCallHelper::globalFunctionName($phpcsFile, $stackPtr) !== 'define') {
             return false;
         }
 
@@ -384,7 +377,9 @@ class NamingHelper
 
         $namePtr = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $name['start'], $name['end'] + 1, true);
 
-        return $namePtr !== false && $tokens[$namePtr]['code'] === T_CONSTANT_ENCAPSED_STRING ? $namePtr : false;
+        return $namePtr !== false && $phpcsFile->getTokens()[$namePtr]['code'] === T_CONSTANT_ENCAPSED_STRING
+            ? $namePtr
+            : false;
     }
 
     /**
