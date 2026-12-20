@@ -176,6 +176,7 @@
     <rule ref="Jumbo.Files.LineLength"/>
     <rule ref="Jumbo.Files.LineLength.MaxExceeded">
         <type>warning</type>
+        <message>Line exceeds the soft limit of %s characters; contains %s characters</message>
     </rule>
     <rule ref="Jumbo.Files.LineLength.TooLong">
         <severity>4</severity>

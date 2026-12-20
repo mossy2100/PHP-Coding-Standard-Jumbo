@@ -1363,6 +1363,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- `Jumbo.Files.LineLength`'s `MaxExceeded` message calls the limit a soft one, not a maximum.
 - `Jumbo.Files.DeclareStatement` and `Jumbo.Files.ClosingTag` no longer take a file that starts with a byte order mark
   for one with markup.
 - `Jumbo.Classes.PropertyHooks` reports a list of several hooks on one line when any has a body, in place of

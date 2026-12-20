@@ -80,7 +80,7 @@ class LineLengthSniff extends GenericSniff
         );
 
         if ($this->absoluteLineLimit > 0 && $lineLength > $this->absoluteLineLimit) {
-            $error = 'Line exceeds maximum limit of %s characters; contains %s characters';
+            $error = 'Line exceeds the soft limit of %s characters; contains %s characters';
             $phpcsFile->addError($error, $last, 'MaxExceeded', [$this->absoluteLineLimit, $lineLength]);
         } else {
             $warning = 'Line exceeds %s characters; contains %s characters';

@@ -519,9 +519,9 @@ The Generic sniff calls the line length `absoluteLineLimit`. This one calls it `
 that checks or wraps long lines does, so one setting changes them all. The subclass also checks a line that's only a
 comment, below.
 
-**Over 120.** A line over the limit gets a warning, `MaxExceeded`, not an error, as PER's limit is soft. Its message
-says "maximum limit", as a ruleset can't change the sniff's wording. `phpcs` still exits with a non-zero code on a
-warning, unless your project sets `ignore_warnings_on_exit`.
+**Over 120.** A line over the limit gets a warning, `MaxExceeded`, not an error, as PER's limit is soft. Jumbo's message
+says so too: "Line exceeds the soft limit of 120 characters". `phpcs` still exits with a non-zero code on a warning,
+unless your project sets `ignore_warnings_on_exit`.
 
 **Over 80.** A line over 80, but within the limit, gets a `TooLong` warning with a severity of 4. `phpcs` only shows
 warnings with a severity of at least 5 by default, so it's hidden, and doesn't affect the exit code. PER's 80-character
