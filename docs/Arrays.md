@@ -5,10 +5,6 @@ Also the extra rules Jumbo adds for arrays, such as no duplicate keys, and keys 
 
 Back to [Jumbo](Index.md).
 
-> [!NOTE]
-> Jumbo joins an array split over lines that would fit on one, with `Jumbo.Formatting.ExpressionFormat`. So the
-> examples here are on one line where they fit, apart from those that show a multi-line array's layout.
-
 ---
 
 ## Generic.Arrays.ArrayIndent
@@ -23,18 +19,20 @@ indent. Only an element that starts a line is checked.
 **Good:**
 
 ```php
-$values = [
-    'first',
-    'second',
+$paths = [
+    'https://www.example.com/customers/orders',
+    'https://www.example.com/customers/invoices',
+    'https://www.example.com/customers/addresses',
 ];
 ```
 
 **Bad:**
 
 ```php
-$values = [
-        'first',
-  'second',
+$paths = [
+        'https://www.example.com/customers/orders',
+  'https://www.example.com/customers/invoices',
+    'https://www.example.com/customers/addresses',
     ];
 ```
 
@@ -86,12 +84,13 @@ $values = array(1, 2, 3);
 ## Squiz.Arrays.ArrayDeclaration
 
 - **From:** PHP_CodeSniffer, Squiz standard
-- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If that list is contained on a single line, then the last item MUST NOT have
-  a trailing comma", and [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays), by example (no space in `[]`)
+- **PER-CS:** [2.6 Trailing Commas](https://www.php-fig.org/per/coding-style/#26-trailing-commas): "If that list is contained on a single line, then the last item MUST NOT have a
+  trailing comma", and [11. Arrays](https://www.php-fig.org/per/coding-style/#11-arrays), by example (no space in `[]`)
 - **Fixable:** yes
 
-A large sniff with many checks. Jumbo keeps the two below, and excludes the rest, which aren't PER rules or are made by
-other sniffs.
+Checks two things: no trailing comma in a single-line array, and nothing between an empty array's brackets.
+[Spacing Shown by Example](JudgementCalls.md#spacing-shown-by-example) explains why an example counts. The sniff's other checks are excluded, as they aren't PER
+rules, or other sniffs make them.
 
 **Good:**
 
@@ -211,7 +210,8 @@ function collect(): array
 ## SlevomatCodingStandard.Arrays.DisallowPartiallyKeyed
 
 - **From:** [Slevomat Coding Standard](https://github.com/slevomat/coding-standard)
-- **Extra rule:** a personal preference. PER Coding Style 3.1 allows a mix, as its own example in section 11 has one.
+- **Extra rule:** a mix hides which integer keys the other values get, as in `[1, 'k' => 2, 3]`, where `3` gets key `1`,
+  and is often a mistake. PER Coding Style 3.1 allows it, and its own example in section 11 has one.
 - **Fixable:** no
 
 Requires every value in an array to have a key, or none of them.
@@ -249,23 +249,27 @@ brackets. A heredoc's closing marker can take the comma, as in `EOT,`. `list()` 
 **Good:**
 
 ```php
-$values = [
-    'first',
-    'second',
+$paths = [
+    'https://www.example.com/customers/orders',
+    'https://www.example.com/customers/invoices',
+    'https://www.example.com/customers/addresses',
 ];
 
 [
-    $first,
-    $second,
-] = $pair;
+    'customerName' => $customerName,
+    'customerEmail' => $customerEmail,
+    'customerPhoneNumber' => $customerPhoneNumber,
+    'customerAddress' => $customerAddress,
+] = $contactDetails;
 ```
 
 **Bad:**
 
 ```php
-$values = [
-    'first',
-    'second'
+$paths = [
+    'https://www.example.com/customers/orders',
+    'https://www.example.com/customers/invoices',
+    'https://www.example.com/customers/addresses'
 ];
 ```
 
@@ -277,7 +281,7 @@ $values = [
 
 | Property             | Default | Description                                                                         |
 | -------------------- | ------- | ----------------------------------------------------------------------------------- |
-| `enableAfterHeredoc` | `null`  | Require the comma after a heredoc. `null` means yes, unless the PHP version is <7.3 |
+| `enableAfterHeredoc` | `null`  | Require the comma after a heredoc's closing marker. `null` means yes from PHP 7.3   |
 
 ---
 
@@ -291,9 +295,9 @@ $values = [
 - **Fixable:** yes, except a `[` after a comment or a comma
 
 Checks four things in a multi-line array. No inherited sniff checks the first or the third. The second replaces
-`Squiz.Arrays.ArrayDeclaration`'s `ValueNoNewline` and `IndexNoNewline`, which can't be fixed by a subclass. The fourth
-replaces `PhpCollective.Arrays.ArrayBracketSpacing`, which only checks the `]`, and can't fix a blank line after a
-comment.
+`Squiz.Arrays.ArrayDeclaration`'s `ValueNoNewline` and `IndexNoNewline`, which take an attribute on a value for an
+earlier value. The fourth replaces `PhpCollective.Arrays.ArrayBracketSpacing`, which only checks the `]`, and can't fix
+a blank line after a comment.
 
 **The `[` isn't on a line of its own,** as it would be after `=` or `return`. Some arrays have to start a line, so these
 are allowed:
@@ -305,8 +309,8 @@ are allowed:
   after the `(`.
 - A destructuring assignment, such as `[$a, $b] = pair();`, split over lines.
 - The first expression of a split `foreach` or `match` header, which is left to
-  [`Jumbo.ControlStructures.ControlStructureSpacing`](ControlStructures.md#jumbocontrolstructurescontrolstructurespacing).
-  It goes on the line after the `(` if it fits there, and the header hugs it, as in `foreach ([`, if it doesn't.
+  [`Jumbo.ControlStructures.ControlStructureSpacing`](ControlStructures.md#jumbocontrolstructurescontrolstructurespacing). It goes on the line after the `(` if it fits there, and the header
+  hugs it, as in `foreach ([`, if it doesn't.
 
 **Each value starts a line,** the first included. This covers an array with one value, and one where only some values
 have keys, which the Squiz checks missed. An attribute is part of its value, so a closure's attribute starts the value's
@@ -332,12 +336,15 @@ or removes the blank line. `Generic.Arrays.ArrayIndent` then indents the element
 $response = $client->post([
     'name' => $customer->fullName(),
     'email' => $customer->primaryEmailAddress(),
+    'phone' => $customer->primaryPhoneNumber(),
 ]);
 
 $rows = [
     [
         'id' => 1,
         'name' => 'Alice Example',
+        'email' => 'alice@example.com',
+        'address' => '1 Example Street, Example Town',
     ],
 ];
 
@@ -426,10 +433,10 @@ $values = [ 1, 2, 3 ];
 
 **Settings:**
 
-| Property                | Default | Description                                     |
-| ----------------------- | ------- | ----------------------------------------------- |
-| `spacesAroundBrackets`  | `0`     | The number of spaces inside the brackets        |
-| `enableEmptyArrayCheck` | `false` | Report a space in `[ ]`, as `SpaceInEmptyArray` |
+| Property                | Default | Description                                                                                |
+| ----------------------- | ------- | ------------------------------------------------------------------------------------------ |
+| `spacesAroundBrackets`  | `0`     | The number of spaces inside the brackets                                                   |
+| `enableEmptyArrayCheck` | `false` | Report a space in `[ ]`. Off, as `Squiz.Arrays.ArrayDeclaration.SpaceInEmptyArray` does it |
 
 > [!TIP]
-> To write `[ 1, 2, 3 ]`, set `spacesAroundBrackets` to `1`.
+> To write `[ 1, 2, 3 ]`, which PER's examples don't, set `spacesAroundBrackets` to `1`.
