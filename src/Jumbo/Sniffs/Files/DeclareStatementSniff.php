@@ -16,10 +16,10 @@ use PHP_CodeSniffer\Util\Tokens;
  * shows a block declare's braces and spacing. This sniff checks the spacing after `declare`, around each directive, its
  * equals sign and its value, and before the semicolon, that a directive is in lowercase, and a block declare's braces.
  *
- * It started as PSR12.Files.DeclareStatement, from PHP_CodeSniffer 4.0.4, which assumes a single directive with an
- * integer value. So that sniff rejects a declare statement with several directives, such as
- * `declare(ticks=1,strict_types=1);`, or with a string value, such as `declare(encoding='UTF-8');`, however it's
- * spaced, and its later checks then look in the wrong place. The differences from it:
+ * It's a fork of PSR12.Files.DeclareStatement, from PHP_CodeSniffer 4.0.4, not a subclass, as that sniff's checks are
+ * in one method that assumes a single directive with an integer value. So it rejects a declare statement with several
+ * directives, such as `declare(ticks=1,strict_types=1);`, or with a string value, such as `declare(encoding='UTF-8');`,
+ * however it's spaced, and its later checks then look in the wrong place. The differences from it:
  * - Each directive is checked in turn, with any value.
  * - A block declare in the alternative syntax, `declare(ticks=1):`, is skipped after its directives, where the PSR-12
  *   sniff reports its colon as a space before the semicolon.
