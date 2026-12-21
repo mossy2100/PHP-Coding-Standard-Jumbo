@@ -27,7 +27,7 @@
         "12 Jumbo.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
         "13 Jumbo.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
         "18 Jumbo.Commenting.RequireDocBlock.Missing",
-        "23 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "23 Jumbo.Functions.FunctionDeclaration.ShouldBeSingleLine",
         "23 Jumbo.Commenting.RequireDocBlock.Missing",
         "24 Jumbo.TypeHints.CompoundType.ShouldBeSingleLine",
         "24 Jumbo.TypeHints.CompoundType.NotSorted"
@@ -35,7 +35,7 @@
     "03-2.6.inc": [
         "3 SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
         "3 Jumbo.Commenting.RequireDocBlock.Missing",
-        "8 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "8 Jumbo.Functions.FunctionDeclaration.ShouldBeSingleLine",
         "8 SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
         "8 Jumbo.Commenting.RequireDocBlock.Missing",
         "18 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine"
@@ -143,7 +143,7 @@
     "23-4.4.inc": [
         "3 Jumbo.Commenting.RequireDocBlock.Missing",
         "3 Squiz.Classes.ClassFileName.NoMatch",
-        "5 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "5 Jumbo.Functions.FunctionDeclaration.ShouldBeSingleLine",
         "5 Jumbo.Commenting.RequireDocBlock.Missing"
     ],
     "24-4.5.inc": [
@@ -157,7 +157,7 @@
     "25-4.5.inc": [
         "5 Jumbo.Commenting.RequireDocBlock.Missing",
         "5 Squiz.Classes.ClassFileName.NoMatch",
-        "7 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "7 Jumbo.Functions.FunctionDeclaration.ShouldBeSingleLine",
         "7 Jumbo.TypeHints.ParameterTypeHint.MissingAnyTypeHint",
         "7 Jumbo.TypeHints.ParameterTypeHint.MissingTraversableTypeHintSpecification",
         "7 SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
@@ -168,7 +168,7 @@
         "7 Squiz.Classes.ClassFileName.NoMatch",
         "9 Jumbo.TypeHints.ParameterTypeHint.MissingAnyTypeHint",
         "9 Jumbo.Commenting.RequireDocBlock.Missing",
-        "14 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "14 Jumbo.Functions.FunctionDeclaration.ShouldBeSingleLine",
         "14 Jumbo.Commenting.RequireDocBlock.Missing"
     ],
     "27-4.5.inc": [
@@ -318,18 +318,18 @@
     ],
     "68-7.inc": [
         "3 Jumbo.NamingConventions.ValidVariableName.NotCamelCase",
-        "3 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "3 Jumbo.Functions.FunctionDeclaration.ShouldBeSingleLine",
         "3 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
         "11 Jumbo.NamingConventions.ValidVariableName.NotCamelCase",
-        "11 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "11 Jumbo.Functions.FunctionDeclaration.ShouldBeSingleLine",
         "11 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
         "19 Jumbo.NamingConventions.ValidVariableName.NotCamelCase",
         "19 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
         "31 Jumbo.NamingConventions.ValidVariableName.NotCamelCase",
-        "31 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "31 Jumbo.Functions.FunctionDeclaration.ShouldBeSingleLine",
         "31 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint",
         "39 Jumbo.NamingConventions.ValidVariableName.NotCamelCase",
-        "39 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine",
+        "39 Jumbo.Functions.FunctionDeclaration.ShouldBeSingleLine",
         "39 Jumbo.TypeHints.ReturnTypeHint.MissingNativeTypeHint"
     ],
     "69-7.inc": [
@@ -338,7 +338,7 @@
     "70-7.1.inc": [
         "5 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine",
         "8 Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine",
-        "8 Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine"
+        "8 Jumbo.Functions.FunctionDeclaration.ShouldBeSingleLine"
     ],
     "72-8.inc": [
         "5 Jumbo.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",

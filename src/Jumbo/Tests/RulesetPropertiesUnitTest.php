@@ -158,7 +158,7 @@ class RulesetPropertiesUnitTest extends TestCase
             'Jumbo.Files.LineLength.MaxExceeded',
             'Jumbo.ControlStructures.HeaderLayout.ShouldBeMultiLine',
             'Jumbo.Formatting.ExpressionFormat.TooLong',
-            'Jumbo.Functions.FunctionSignatureLayout.ShouldBeMultiLine',
+            'Jumbo.Functions.FunctionDeclaration.ShouldBeMultiLine',
         ];
         foreach ($split as $code) {
             $this->assertStringContainsString($code, $longAt80['output']);
@@ -168,7 +168,7 @@ class RulesetPropertiesUnitTest extends TestCase
             'Jumbo.Classes.ClassDeclaration.ShouldBeSingleLine',
             'Jumbo.ControlStructures.HeaderLayout.ShouldBeSingleLine',
             'Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine',
-            'Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine',
+            'Jumbo.Functions.FunctionDeclaration.ShouldBeSingleLine',
             'Jumbo.Commenting.DocBlock.OneLine',
         ];
         foreach ($joined as $code) {

@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+// The layout checks, on signatures that would otherwise be joined.
+// phpcs:disable Jumbo.Functions.FunctionDeclaration.ShouldBeSingleLine
+
 namespace Vendor;
 
 final class Example

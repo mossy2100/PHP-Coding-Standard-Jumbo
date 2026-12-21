@@ -220,6 +220,8 @@
         <!-- Covered by Jumbo.Formatting.AfterClosingBrace, which reports what follows every closing brace (4) -->
         <exclude name="Jumbo.Classes.ClassDeclaration.CloseBraceSameLine"/>
     </rule>
+    <!-- Extra rule: a function, method, closure or arrow function signature on one line if it fits, and split if it
+         doesn't, as ShouldBeSingleLine and ShouldBeMultiLine. PER allows either (4.5). -->
     <!-- Extra rule: no blank line before a parameter list's or a closure use list's closing parenthesis, as
          BlankLineBeforeCloseBracket, so no multi-line list starts or ends with one. PER only forbids one at the start
          (2.3, 4.5, 7). -->
@@ -676,9 +678,6 @@
 
     <!-- === Extra rules === -->
 
-    <!-- A function, method, closure or arrow function signature on one line if it fits, and split if it doesn't. PER
-         allows either. -->
-    <rule ref="Jumbo.Functions.FunctionSignatureLayout"/>
     <rule ref="SlevomatCodingStandard.Functions.FunctionLength">
         <properties>
             <property name="maxLinesLength" value="100"/>

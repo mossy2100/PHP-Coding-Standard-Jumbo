@@ -550,8 +550,8 @@ go on. It replaces `PSR2.Classes.ClassDeclaration`, and changes these things:
 - **A space before a backed enum's `:`** is reported.
 
 A class, interface, or enum header is on one line if it fits, and split if it doesn't, as
-[`Jumbo.Functions.FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout) does for a signature, and [`Jumbo.Classes.AnonClassDeclaration`](#jumboclassesanonclassdeclaration) for an
-anonymous class:
+[`Jumbo.Functions.FunctionDeclaration`](Functions.md#jumbofunctionsfunctiondeclaration) does for a signature, and [`Jumbo.Classes.AnonClassDeclaration`](#jumboclassesanonclassdeclaration) for an anonymous
+class:
 
 - **A split header that fits** is joined. The whole joined line must fit, with the ` {}` of an empty body, so the fix
   can't make a line that's too long. Nothing else is reported on the header until it's joined.

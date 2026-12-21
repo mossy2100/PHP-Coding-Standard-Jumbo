@@ -981,6 +981,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   class header's whole layout. `ShouldBeSingleLine` and the `maxLineLength` setting keep their names. A split header
   that fits on one line gets only that report until it's joined. A header on one line that's too long now has its list
   of interfaces split, one per line (`ShouldBeMultiLine`, a warning).
+- `Jumbo.Functions.FunctionSignatureLayout` is merged into `Jumbo.Functions.FunctionDeclaration`, which now owns a
+  signature's whole layout. `ShouldBeSingleLine`, `ShouldBeMultiLine`, and the `maxLineLength` setting keep their
+  names. A split signature that fits on one line gets only that report until it's joined, and its `{` then goes on the
+  next line.
 - `Jumbo.Classes.AnonClassLayout` is now `Jumbo.Classes.AnonClassDeclaration`, a subclass of
   `PSR12.Classes.AnonClassDeclaration`, which it replaces, so an anonymous class's header has one sniff. The PSR-12
   sniff's codes keep their names under the new one. It joins a split header that fits (`ShouldBeSingleLine`), and

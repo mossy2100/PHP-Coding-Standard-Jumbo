@@ -811,8 +811,8 @@ class RulesetExtraRulesUnitTest extends TestCase
 
         preg_match_all('/:(\\d+):\\d+: error - .*\\.BlankLine\\)/', $result['output'], $matches);
         preg_match_all('/:(\\d+):\\d+: error - .*\\.BlankLineBeforeCloseBracket\\)/', $result['output'], $atEnd);
-        $this->assertSame(['20', '47'], $matches[1], $result['output']);
-        $this->assertSame(['41'], $atEnd[1], $result['output']);
+        $this->assertSame(['23', '50'], $matches[1], $result['output']);
+        $this->assertSame(['44'], $atEnd[1], $result['output']);
         $this->assertStringNotContainsString('EmptyLine', $result['output']);
     }
 
@@ -869,10 +869,7 @@ class RulesetExtraRulesUnitTest extends TestCase
 
         $this->assertMatchesRegularExpression('/:5:\d+: warning - .*ExpressionFormat\.TooLong/', $jumbo);
         $this->assertMatchesRegularExpression('/:7:\d+: warning - .*HeaderLayout\.ShouldBeMultiLine/', $jumbo);
-        $this->assertMatchesRegularExpression(
-            '/:11:\d+: warning - .*FunctionSignatureLayout\.ShouldBeMultiLine/',
-            $jumbo,
-        );
+        $this->assertMatchesRegularExpression('/:11:\d+: warning - .*FunctionDeclaration\.ShouldBeMultiLine/', $jumbo);
         $this->assertStringNotContainsString(' error - ', $jumbo);
         $this->assertLessThanOrEqual(120, max(array_map(strlen(...), explode("\n", $fixed))), $fixed);
     }

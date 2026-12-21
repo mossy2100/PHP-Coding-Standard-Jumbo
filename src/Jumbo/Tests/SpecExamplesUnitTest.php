@@ -43,13 +43,12 @@ class SpecExamplesUnitTest extends TestCase
      */
     private const array EXPECTED_PER = [
         // somethingWithReflection has no trailing comma (2.6), and returns object|null, not ?object (2.5). veryComplex
-        // has no trailing comma, and its ) and { on different lines (4.5).
+        // has no trailing comma. Its ) and { on different lines (4.5) aren't reported, as its signature fits on one
+        // line, so only the extra rule's join is.
         '02-2.5.inc' => [
             '13 SlevomatCodingStandard.Functions.RequireTrailingCommaInDeclaration.MissingTrailingComma',
             '14 Jumbo.TypeHints.CompoundType.ShortNullable',
             '26 SlevomatCodingStandard.Functions.RequireTrailingCommaInDeclaration.MissingTrailingComma',
-            '26 Jumbo.Functions.FunctionDeclaration.CloseBracketLine',
-            '27 Jumbo.Functions.FunctionDeclaration.NewlineBeforeOpenBrace',
         ],
         // Not allowed: too many namespace segments in a group.
         '06-3.inc' => ['5 PSR12.Namespaces.CompoundNamespaceDepth.TooDeep'],

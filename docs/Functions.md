@@ -655,9 +655,11 @@ $total = sum(
   MUST NOT be declared with space after the method name", [4.5 Method and Function Parameters](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters): when split, "the first
   item in the list MUST be on the next line, and there MUST be only one argument per line", and [7. Closures](https://www.php-fig.org/per/coding-style/#7-closures): they "MUST
   be declared with a space after the `function` keyword, and a space before and after the `use` keyword"
-- **Extra rule:** no blank line straight before the `)` of a split parameter list or `use` list
+- **Extra rule:** a signature on one line if it fits, and split if it doesn't (`ShouldBeSingleLine`,
+  `ShouldBeMultiLine`), so each signature has one right layout. PER allows either, as [4.5](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters) says "Argument lists MAY be
+  split across multiple lines". Also, no blank line straight before the `)` of a split parameter list or `use` list
   (`BlankLineBeforeCloseBracket`), so no list starts or ends with one.
-- **Fixable:** yes
+- **Fixable:** yes, unless a comment or a property hook is in the way of a join or split
 
 Checks the layout of a function, method, closure, or arrow function declaration: the spacing around `function` and
 `use`, the space before the `(`, where the `{` goes, and a parameter list or `use` list split over lines. It differs
@@ -682,9 +684,34 @@ from the Squiz sniff, which it replaces, in these:
 - **A promoted parameter's hook list split over lines** is left alone, as [`Jumbo.Classes.PropertyHooks`](Classes.md#jumboclassespropertyhooks) reports it.
 - **A closure's `use` on the line after the `)`** is joined to the `)`'s line.
 
+As an extra rule, a signature is on one line if it fits, and split if it doesn't. It runs from the start of its line to
+the end of its return type, or of its `use` list or `)` if there's none. Its line must also hold a closure's ` {`, or
+the `;` of a method with no body. A function's or method's `{` isn't counted, as it goes on the next line when the
+signature is on one line. Nor is an arrow function's `=>` and body, which [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat) lays out.
+
+- **Joining:** a split signature that fits on one line is joined, and nothing else is reported on it until it's joined.
+  Its `{` then goes on the next line. One with a comment, a heredoc or nowdoc, a multi-line string, or a promoted
+  property's hook is left as it is.
+- **Splitting:** a signature too long for its line is split, each parameter on its own line, indented once, with a
+  trailing comma. Then comes `)` with the rest of the signature, and a function's or method's `{` after it. It's a
+  warning, as the line length is a soft limit.
+- **A closure with parameters and a `use` list** splits the wider list, with more characters between its parentheses, if
+  every line then fits. Otherwise it splits the other list, if every line then fits, and otherwise both. On a tie, the
+  parameters are wider.
+- **Not fixed:** a signature on one line with a comment or a property hook in it is reported, but not split. One with
+  nothing to split, such as `function veryLongName(): void`, is left to [`Jumbo.Files.LineLength`](Files.md#jumbofileslinelength).
+
+A split signature too long for one line keeps its line breaks, and the checks above apply to it. A property hook's
+parameter list is checked by [`Jumbo.Classes.PropertyHooks`](Classes.md#jumboclassespropertyhooks).
+
 **Good:**
 
 ```php
+function total(int $price, int $quantity): int
+{
+    return $price * $quantity;
+}
+
 function describeShipment(
     string $originAddress,
     string $destinationAddress,
@@ -694,6 +721,16 @@ function describeShipment(
 ): string {
     return "{$originAddress} to {$destinationAddress}";
 }
+
+$format = static function (
+    string $messageTemplate,
+    string $replacementValue,
+    bool $escapeHtml,
+) use ($locale, $fallbackLocale): string {
+    $message = translate($messageTemplate, $replacementValue, $locale, $fallbackLocale);
+
+    return $escapeHtml ? htmlspecialchars($message) : $message;
+};
 
 $addTwice = static function (int $a) use ($b): int {
     $a += $b;
@@ -705,21 +742,34 @@ $addTwice = static function (int $a) use ($b): int {
 **Bad:**
 
 ```php
+function total(
+    int $price,
+    int $quantity,
+): int {
+    return $price * $quantity;
+}
+
+function describeShipment(string $originAddress, string $destinationAddress, DateTimeImmutable $departure, DateTimeImmutable $arrival): string
+{
+    return "{$originAddress} to {$destinationAddress}";
+}
+
 function process(int $first) {
     return $first;
 }
 
-function combine(
+function combineShipmentRecords(
 
-    int $first,
-    int $second,
-)
+    string $outboundShipmentRecords,
+    string $inboundShipmentRecords,
+    string $returnedShipmentRecords,
+): string
 {
-    return $first;
+    return $outboundShipmentRecords;
 }
 
-function split(int $first,
-    int $second) {}
+function splitShipmentRecords(string $outboundShipmentRecords,
+    string $inboundShipmentRecords, string $returnedShipmentRecords): void {}
 
 $addTwice = static function (int $a)
     use ($b): int {
@@ -749,105 +799,15 @@ $addTwice = static function (int $a)
 - `ParameterIndent`: a line that starts a parameter, or a closing parenthesis, not indented as it should be.
 - `BlankLine`: a blank line straight after the `(`, or after a parameter's attributes.
 - `BlankLineBeforeCloseBracket`: a blank line straight before the `)`.
-
-**Settings:**
-
-| Property | Default | Description                              |
-| -------- | ------- | ---------------------------------------- |
-| `indent` | `4`     | The number of spaces in one indent level |
-
----
-
-## Jumbo.Functions.FunctionSignatureLayout
-
-- **From:** Jumbo, new
-- **Extra rule:** one right layout for each signature, so it reads the same everywhere. PER Coding Style 3.1 allows
-  either, as [4.5](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters) says "Argument lists MAY be split across multiple lines".
-- **Fixable:** yes, unless a comment or a property hook is in the way
-
-Requires a function's, method's, closure's, or arrow function's signature to be on one line if it fits, and split if it
-doesn't.
-
-A signature runs from the start of its line to the end of its return type, or of its `use` list or `)` if there's none.
-Its line must also hold a closure's ` {`, or the `;` of a method with no body. A function's or method's `{` isn't
-counted, as it goes on the next line when the signature is on one line. Nor is an arrow function's `=>` and body, which
-[`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat) lays out.
-
-- **Joining:** a split signature that fits on one line is joined. A function's or method's `{` stays where it is, for
-  [`FunctionDeclaration`](#jumbofunctionsfunctiondeclaration) to move to the next line. One with a comment, a heredoc or nowdoc, a multi-line string, or a
-  promoted property's hook is left as it is.
-- **Splitting:** a signature too long for its line is split, each parameter on its own line, indented once, with a
-  trailing comma. Then comes `)` with the rest of the signature, and a function's or method's `{` after it.
-- **A closure with parameters and a `use` list** splits the wider list, with more characters between its parentheses, if
-  every line then fits. Otherwise it splits the other list, if every line then fits, and otherwise both. On a tie, the
-  parameters are wider.
-- **Not fixed:** a signature on one line with a comment or a property hook in it is reported, but not split. One with
-  nothing to split, such as `function veryLongName(): void`, is left to [`Jumbo.Files.LineLength`](Files.md#jumbofileslinelength).
-
-A split signature too long for one line is left as it is, for [`Jumbo.Functions.FunctionDeclaration`](#jumbofunctionsfunctiondeclaration) to check its layout.
-A property hook's parameter list is checked by [`Jumbo.Classes.PropertyHooks`](Classes.md#jumboclassespropertyhooks).
-
-**Good:**
-
-```php
-function total(int $price, int $quantity): int
-{
-    return $price * $quantity;
-}
-
-function describeShipment(
-    string $origin,
-    string $destination,
-    DateTimeImmutable $departure,
-    DateTimeImmutable $arrival,
-): string {
-    return "{$origin} to {$destination}";
-}
-
-$format = static function (
-    string $messageTemplate,
-    string $replacementValue,
-    bool $escapeHtml,
-) use ($locale, $fallbackLocale): string {
-    $message = translate($messageTemplate, $replacementValue, $locale, $fallbackLocale);
-
-    return $escapeHtml ? htmlspecialchars($message) : $message;
-};
-```
-
-**Bad:**
-
-```php
-function total(
-    int $price,
-    int $quantity,
-): int {
-    return $price * $quantity;
-}
-
-function describeShipment(string $origin, string $destination, DateTimeImmutable $departure, DateTimeImmutable $arrival): string
-{
-    return "{$origin} to {$destination}";
-}
-
-$format = static function (string $messageTemplate, string $replacementValue, bool $escapeHtml) use ($locale, $fallbackLocale): string {
-    $message = translate($messageTemplate, $replacementValue, $locale, $fallbackLocale);
-
-    return $escapeHtml ? htmlspecialchars($message) : $message;
-};
-```
-
-**Codes:**
-
 - `ShouldBeSingleLine`: a split signature that fits on one line.
-- `ShouldBeMultiLine`: a warning for a signature on one line that's too long, as the line length is a soft limit.
+- `ShouldBeMultiLine`: a warning for a signature on one line that's too long.
 
 **Settings:**
 
 | Property        | Default | Description                              |
 | --------------- | ------- | ---------------------------------------- |
-| `maxLineLength` | `120`   | The longest line a signature may make    |
 | `indent`        | `4`     | The number of spaces in one indent level |
+| `maxLineLength` | `120`   | The longest line a signature may make    |
 
 ---
 

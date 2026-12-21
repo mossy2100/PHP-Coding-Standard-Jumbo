@@ -360,8 +360,8 @@ class RulesetFixerUnitTest extends TestCase
             declare(strict_types=1);
 
             function a(
-                    int $b,
-              int $c,
+                    int $theFirstParameterWithANameLongEnoughNotToJoin,
+              int $theSecondParameterWithANameLongEnoughNotToJoin,
               ): void {}
 
             PHP;

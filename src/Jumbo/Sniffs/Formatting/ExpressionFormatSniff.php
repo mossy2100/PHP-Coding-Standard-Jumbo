@@ -56,9 +56,9 @@ use PHP_CodeSniffer\Util\Tokens;
  * expression. The sniff skips an expression with a comment, a heredoc, a nowdoc, a multi-line string, or a line break
  * inside an operand it doesn't read, such as `$a` then `->b` on the next line. It also skips a `case` condition, and an
  * expression with a closure or arrow function whose signature, on one line, is too long for it, as
- * Jumbo.Functions.FunctionSignatureLayout splits that where it is. It never splits an expression written on one line
- * that's too long, unless it's a whole statement, a value after `return` or the like, a `key => value` pair that starts
- * its line, or a control structure's condition on its own line, where a split can't clash with the layout of the code
+ * Jumbo.Functions.FunctionDeclaration splits that where it is. It never splits an expression written on one line that's
+ * too long, unless it's a whole statement, a value after `return` or the like, a `key => value` pair that starts its
+ * line, or a control structure's condition on its own line, where a split can't clash with the layout of the code
  * around it.
  *
  * It covers every binary operator except `and`, `or` and `xor`, which bind more loosely than assignment. It only

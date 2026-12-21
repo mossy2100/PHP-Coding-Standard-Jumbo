@@ -1,5 +1,8 @@
 <?php
 
+// The split layout checks, on signatures that would otherwise be joined.
+// phpcs:disable Jumbo.Functions.FunctionDeclaration.ShouldBeSingleLine
+
 // === VALID ===
 
 // A comment after the opening brace.

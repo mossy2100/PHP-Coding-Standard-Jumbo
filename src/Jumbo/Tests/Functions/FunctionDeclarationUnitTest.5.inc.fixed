@@ -1,5 +1,5 @@
 <?php
-// phpcs:set Jumbo.Functions.FunctionSignatureLayout maxLineLength 40
+// phpcs:set Jumbo.Functions.FunctionDeclaration maxLineLength 40
 
 // Valid: fits, no items to split, split and too long to join, and an arrow function whose `=> body` isn't counted.
 function short(int $a): int
@@ -112,4 +112,4 @@ function check(
     return true;
 }
 
-// phpcs:set Jumbo.Functions.FunctionSignatureLayout maxLineLength 120
+// phpcs:set Jumbo.Functions.FunctionDeclaration maxLineLength 120

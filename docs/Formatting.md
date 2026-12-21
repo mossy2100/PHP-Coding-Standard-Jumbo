@@ -395,7 +395,7 @@ These are left alone. The first is still checked by [`Jumbo.Formatting.RequireSi
 - An expression in a promoted property's hook is never split, however long, as section 4.9 says the hook "MUST be only a
   single hook, with a short-syntax body, defined on a single line".
 - An expression with a closure or arrow function whose signature, on one line, is too long for it.
-  [`Jumbo.Functions.FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout) splits the signature where it is, and the expression is laid out once it's
+  [`Jumbo.Functions.FunctionDeclaration`](Functions.md#jumbofunctionsfunctiondeclaration) splits the signature where it is, and the expression is laid out once it's
   split.
 
 ### String Expressions
@@ -686,8 +686,8 @@ doesn't report them:
   or `:`, grouping parentheses, a call's or array's brackets, a chain, an `echo` list, or an arrow function's `=>`.
 - [`Jumbo.TypeHints.CompoundType`](TypeHints.md#jumbotypehintscompoundtype) joins a split type.
 - [`Jumbo.WhiteSpace.IncrementDecrementSpacing`](WhiteSpace.md#jumbowhitespaceincrementdecrementspacing) reports a break beside `++` or `--`.
-- [`FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout), [`ClassDeclaration`](Classes.md#jumboclassesclassdeclaration), and [`HeaderLayout`](ControlStructures.md#jumbocontrolstructuresheaderlayout) join a signature, a class header, and a control
-  structure's header.
+- [`FunctionDeclaration`](Functions.md#jumbofunctionsfunctiondeclaration), [`ClassDeclaration`](Classes.md#jumboclassesclassdeclaration), [`AnonClassDeclaration`](Classes.md#jumboclassesanonclassdeclaration), and [`HeaderLayout`](ControlStructures.md#jumbocontrolstructuresheaderlayout) join a signature, a class
+  header, an anonymous class's header, and a control structure's header.
 
 A `case` label that can't go on one line, such as one with a closure in its condition, is left alone, as
 [`Jumbo.ControlStructures.SwitchDeclaration`](ControlStructures.md#jumbocontrolstructuresswitchdeclaration) lays it out. Any other statement with a closure, `match`, or anonymous class
