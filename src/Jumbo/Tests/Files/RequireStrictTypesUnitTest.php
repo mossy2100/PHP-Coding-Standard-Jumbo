@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests of Jumbo.Files.DeclareStatement's requireStrictTypes setting, which is on by default.
+ * Tests of Jumbo.Files.DeclareStatement's requireStrictTypes setting, which is off by default.
  *
  * The sniff checks the file's strict_types declarations when it reaches the first opening tag, before any `phpcs:set`
  * comment, so the setting can't be changed in a sniff test's `.inc` file. These run phpcs and phpcbf as a user would,
@@ -31,10 +31,10 @@ class RequireStrictTypesUnitTest extends TestCase
     private const array OPTIONS = ['--standard=Jumbo', '--sniffs=Jumbo.Files.DeclareStatement'];
 
     /**
-     * The options that run the one sniff, with Jumbo's settings and `fixable` on.
+     * The options that run the one sniff, with Jumbo's settings and requireStrictTypes on.
      */
-    private const array FIXABLE_OPTIONS
-        = ['--standard=' . self::FIXTURES . '/fixable.xml', '--sniffs=Jumbo.Files.DeclareStatement'];
+    private const array STRICT_OPTIONS
+        = ['--standard=' . self::FIXTURES . '/strict.xml', '--sniffs=Jumbo.Files.DeclareStatement'];
 
     /**
      * The lines where errors should occur, by fixture number: line number => error count. A fixture that isn't listed
@@ -86,7 +86,7 @@ class RequireStrictTypesUnitTest extends TestCase
     public function testReportsMissingAndDisabledDeclarations(): void
     {
         $fixtures = self::findFixtures();
-        $result = $this->runTool('phpcs', [...self::OPTIONS, '--report=json', ...$fixtures]);
+        $result = $this->runTool('phpcs', [...self::STRICT_OPTIONS, '--report=json', ...$fixtures]);
         $report = json_decode($result['output'], true);
         $this->assertIsArray($report, $result['output']);
         $this->assertIsArray($report['files'] ?? null, $result['output']);
@@ -127,22 +127,27 @@ class RequireStrictTypesUnitTest extends TestCase
     public function testByteOrderMarkIsNotMarkup(): void
     {
         $fixture = self::FIXTURES . '/RequireStrictTypes.25.inc';
-        $output = $this->runTool('phpcs', [...self::OPTIONS, '--report=emacs', $fixture])['output'];
+        $output = $this->runTool('phpcs', [...self::STRICT_OPTIONS, '--report=emacs', $fixture])['output'];
 
         $this->assertStringContainsString('error - Missing declare(strict_types=1)', $output);
         $this->assertStringNotContainsString('markup', $output);
     }
 
     /**
-     * Test that phpcbf leaves a missing or disabled declaration as it is.
+     * Test that by default, a missing or disabled declaration is neither reported nor fixed.
      *
-     * Strict types can make working code throw, so they aren't added. A fixture with a `.fixed` file has another error
-     * that's fixed.
+     * Strict types can make working code throw, so they're only required on request. A fixture with a `.fixed` file has
+     * another error that's fixed.
      */
-    public function testLeavesMissingAndDisabledDeclarations(): void
+    public function testIgnoresMissingAndDisabledDeclarationsByDefault(): void
     {
+        $fixtures = self::findFixtures();
+        $output = $this->runTool('phpcs', [...self::OPTIONS, '-s', '--report=emacs', ...$fixtures])['output'];
+        $this->assertStringNotContainsString('MissingStrictTypes', $output);
+        $this->assertStringNotContainsString('DisabledStrictTypes', $output);
+
         $copies = [];
-        foreach (self::findFixtures() as $fixture) {
+        foreach ($fixtures as $fixture) {
             $copies[$fixture] = $this->copyToTempFile($fixture);
         }
 
@@ -158,15 +163,15 @@ class RequireStrictTypesUnitTest extends TestCase
     }
 
     /**
-     * Test that with `fixable`, phpcbf fixes each fixture to its `.fixable` file, or if it has none, to its `.fixed`
-     * file or leaves it as it is.
+     * Test that with requireStrictTypes, phpcbf fixes each fixture to its `.strict` file, or if it has none, to its
+     * `.fixed` file or leaves it as it is.
      *
      * The fix adds a separate statement before any other declare statements, or after the file docblock or the opening
      * tag, and the first-line form in a file with markup or one that starts with a short echo tag, after any shebang
      * line. It sets a 0 to 1. A file with a byte order mark (25) isn't fixed, as a declaration after it is a fatal
      * error.
      */
-    public function testFixesMissingAndDisabledDeclarationsWhenFixable(): void
+    public function testFixesMissingAndDisabledDeclarationsWhenRequired(): void
     {
         $copies = [];
         foreach (self::findFixtures() as $fixture) {
@@ -174,11 +179,11 @@ class RequireStrictTypesUnitTest extends TestCase
         }
 
         try {
-            $this->runTool('phpcbf', [...self::FIXABLE_OPTIONS, ...array_values($copies)]);
+            $this->runTool('phpcbf', [...self::STRICT_OPTIONS, ...array_values($copies)]);
             foreach ($copies as $fixture => $copy) {
                 $expected = $fixture;
-                if (is_file("{$fixture}.fixable")) {
-                    $expected = "{$fixture}.fixable";
+                if (is_file("{$fixture}.strict")) {
+                    $expected = "{$fixture}.strict";
                 } elseif (is_file("{$fixture}.fixed")) {
                     $expected = "{$fixture}.fixed";
                 }
@@ -191,16 +196,16 @@ class RequireStrictTypesUnitTest extends TestCase
     }
 
     /**
-     * Test that with `fixable`, a file of only PHP that starts with a short echo tag ends up with the usual header once
-     * the whole standard has run: Jumbo.Files.ClosingTag joins the first-line form to the rest, and the header sniffs
-     * lay it out.
+     * Test that with requireStrictTypes, a file of only PHP that starts with a short echo tag ends up with the usual
+     * header once the whole standard has run: Jumbo.Files.ClosingTag joins the first-line form to the rest, and the
+     * header sniffs lay it out.
      */
     public function testShortEchoTagFixEndsWithTheUsualHeader(): void
     {
         $copy = $this->copyToTempFile(self::FIXTURES . '/RequireStrictTypes.26.inc');
 
         try {
-            $this->runTool('phpcbf', ['--standard=' . self::FIXTURES . '/fixable.xml', $copy]);
+            $this->runTool('phpcbf', ['--standard=' . self::FIXTURES . '/strict.xml', $copy]);
             $fixed = (string) file_get_contents($copy);
         } finally {
             unlink($copy);

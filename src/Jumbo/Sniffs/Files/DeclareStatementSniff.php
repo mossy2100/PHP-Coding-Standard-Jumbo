@@ -33,16 +33,15 @@ use PHP_CodeSniffer\Util\Tokens;
  *   the first's value is reported as DuplicateStrictTypes, and removed. One with a different value is reported as
  *   ConflictingStrictTypes, and removed, with the first set to 1, which keeps the file strict. Only the directive is
  *   removed from a statement with others, so `declare(ticks=1,strict_types=1);` becomes `declare(ticks=1);`.
- * - With `requireStrictTypes`, a file must declare `strict_types=1`. PER Coding Style doesn't require it, so this is an
- *   extra rule. A missing declaration, or one that sets 0, is fixed only with `fixable`: strict types stop PHP coercing
- *   scalars in calls and returns, so code that worked can throw a TypeError. The fix sets a 0 to 1. A missing
- *   declaration is added as a separate statement, before any other declare statements, instead of as a directive to
- *   one: in a block declare, that's a fatal error. With none, it goes after the file docblock, or the opening tag. In a
- *   file with markup, or one that starts with a short echo tag, it's the first-line form,
- *   `<?php declare(strict_types=1) ?>`, after a shebang line if there's one, as PHP skips it. In a file of only PHP,
- *   Jumbo.Files.ClosingTag then joins the blocks. A file that starts with a byte order mark isn't fixed, as PHP outputs
- *   the mark, so a declaration after it is a fatal error. This replaces
- *   SlevomatCodingStandard.TypeHints.DeclareStrictTypes.
+ * - With `requireStrictTypes`, a file must declare `strict_types=1`, and the fix adds it. PER Coding Style doesn't
+ *   require it, so this is an extra rule, and it's off by default: strict types stop PHP coercing scalars in calls and
+ *   returns, so the fix can make code that worked throw a TypeError. A 0 is set to 1. A missing declaration is added as
+ *   a separate statement, before any other declare statements, instead of as a directive to one: in a block declare,
+ *   that's a fatal error. With none, it goes after the file docblock, or the opening tag. In a file with markup, or one
+ *   that starts with a short echo tag, it's the first-line form, `<?php declare(strict_types=1) ?>`, after a shebang
+ *   line if there's one, as PHP skips it. In a file of only PHP, Jumbo.Files.ClosingTag then joins the blocks. A file
+ *   that starts with a byte order mark isn't fixed, as PHP outputs the mark, so a declaration after it is a fatal
+ *   error. This replaces SlevomatCodingStandard.TypeHints.DeclareStrictTypes.
  *
  * Jumbo.Files.FileHeader checks where the declaration is: the blank lines around the declare statements, and in a file
  * with markup, that it's on the first line.
@@ -130,15 +129,10 @@ class DeclareStatementSniff implements Sniff
     public const string CODE_DISABLED_STRICT_TYPES = 'DisabledStrictTypes';
 
     /**
-     * Whether a file must declare `strict_types=1`, which PER Coding Style doesn't require.
+     * Whether a file must declare `strict_types=1`, which PER Coding Style doesn't require. Off by default, as the fix
+     * can make working code throw a TypeError.
      */
-    public bool $requireStrictTypes = true;
-
-    /**
-     * Whether phpcbf adds a missing `strict_types=1`, and sets one that's 0 to 1. Off by default, as strict types can
-     * make working code throw a TypeError.
-     */
-    public bool $fixable = false;
+    public bool $requireStrictTypes = false;
 
     /**
      * Returns the tokens this sniff wants to listen for.
@@ -462,7 +456,7 @@ class DeclareStatementSniff implements Sniff
         $value = $first === null ? null : FileHeaderHelper::findDirectiveValue($phpcsFile, $first);
         if ($first === null || $value === null) {
             if ($this->requireStrictTypes) {
-                $this->reportMissing($phpcsFile, $tagPtr);
+                self::reportMissing($phpcsFile, $tagPtr);
             }
 
             return;
@@ -478,12 +472,9 @@ class DeclareStatementSniff implements Sniff
             return;
         }
 
-        // Fixed only with fixable, as strict types can make working code throw a TypeError.
         $error = 'Expected strict_types=1, found strict_types=%s';
         $data = [$tokens[$value]['content']];
-        if (!$this->fixable) {
-            $phpcsFile->addError($error, $value, self::CODE_DISABLED_STRICT_TYPES, $data);
-        } elseif ($phpcsFile->addFixableError($error, $value, self::CODE_DISABLED_STRICT_TYPES, $data)) {
+        if ($phpcsFile->addFixableError($error, $value, self::CODE_DISABLED_STRICT_TYPES, $data)) {
             $phpcsFile->fixer->replaceToken($value, '1');
         }
     }
@@ -550,12 +541,12 @@ class DeclareStatementSniff implements Sniff
     }
 
     /**
-     * Report a missing strict_types declaration, and with `fixable`, add one.
+     * Report a missing strict_types declaration, and add one.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $tagPtr The position of the file's first opening tag.
      */
-    private function reportMissing(File $phpcsFile, int $tagPtr): void
+    private static function reportMissing(File $phpcsFile, int $tagPtr): void
     {
         $tokens = $phpcsFile->getTokens();
         $eol = $phpcsFile->eolChar;
@@ -571,7 +562,7 @@ class DeclareStatementSniff implements Sniff
 
         // PHP outputs a byte order mark before the opening tag, so a declaration after it is a fatal error.
         $hasByteOrderMark = $tokens[0]['code'] === T_INLINE_HTML && $tokens[0]['content'] === "\u{FEFF}";
-        if (!$this->fixable || $hasByteOrderMark) {
+        if ($hasByteOrderMark) {
             $phpcsFile->addError($error, $tagPtr, self::CODE_MISSING_STRICT_TYPES, $data);
 
             return;

@@ -207,10 +207,9 @@ echo $body;
   the original's checks are in one method that assumes one directive.
 - **PER-CS:** [3. Declare Statements, Namespace, and Import Statements](https://www.php-fig.org/per/coding-style/#3-declare-statements-namespace-and-import-statements): "Declare statements MUST NOT contain any spaces
   inside the parentheses", and "Block declare statements are allowed and MUST be formatted as below"
-- **Extra rule:** `declare(strict_types=1)` in every file (`requireStrictTypes`), so PHP doesn't silently coerce scalar
-  types. PER Coding Style 3.1 doesn't require it.
-- **Fixable:** yes, apart from a missing `strict_types=1` or `strict_types=0`, as strict types can make working code
-  throw, unless `fixable` is on
+- **Extra rule:** `declare(strict_types=1)` in every file, with `requireStrictTypes`, which is off by default, so PHP
+  doesn't silently coerce scalar types. PER Coding Style 3.1 doesn't require it.
+- **Fixable:** yes, apart from a file that starts with a byte order mark
 
 Checks the format of a declare statement: no spaces inside the parentheses or before the `;`, a lower-case directive,
 and a block declare's braces. It keeps the PSR-12 sniff's codes and messages. It also checks that a file declares
@@ -236,21 +235,17 @@ The `strict_types` directive is checked in the declare statements that start a f
   - Only the directive is removed from a statement with others, so a second `declare(strict_types=1,ticks=1);` becomes
     `declare(ticks=1);`. A PHP block left empty is removed too.
   - One with a comment inside its parentheses isn't fixed.
-- **`requireStrictTypes`**, on by default, makes `declare(strict_types=1)` required in every file. PER doesn't require
-  it, so with the setting off, a file may have no declaration, or `strict_types=0`.
-  - `strict_types=0` is reported as `DisabledStrictTypes`, and no declaration as `MissingStrictTypes`. In a file with
-    markup, the message says the declaration goes on the first line, as `<?php declare(strict_types=1) ?>`.
-  - Neither is fixed unless `fixable` is on. Strict types stop PHP coercing scalars in calls and returns, so code that
-    ran before can throw a `TypeError`, as `strlen(12345)` does. Whether a file is ready for them is the developer's
-    call.
-- **`fixable`**, off by default, fixes both:
-  - `strict_types=0` becomes `strict_types=1`.
-  - A missing declaration is added as `declare(strict_types=1);`, a statement of its own, before any other declare
-    statements, as adding the directive to a block declare is a fatal error. With none, it goes after the file docblock,
-    or the opening tag.
-  - In a file with markup, or one that starts with `<?=`, it's added as `<?php declare(strict_types=1) ?>` on the first
-    line, or after a shebang line, which PHP skips. In a file of only PHP, [`Jumbo.Files.ClosingTag`](#jumbofilesclosingtag) then joins the
-    blocks into the usual header.
+- **`requireStrictTypes`**, off by default, makes `declare(strict_types=1)` required in every file, and fixes it. PER
+  doesn't require it. It's off by default, as strict types stop PHP coercing scalars in calls and returns, so code that
+  ran before can throw a `TypeError`, as `strlen(12345)` does. Turn it on once a project is ready for them, then run its
+  tests.
+  - `strict_types=0` is reported as `DisabledStrictTypes`, and fixed to `strict_types=1`.
+  - No declaration is reported as `MissingStrictTypes`. The fix adds `declare(strict_types=1);`, a statement of its own,
+    before any other declare statements, as adding the directive to a block declare is a fatal error. With none, it goes
+    after the file docblock, or the opening tag.
+  - In a file with markup, or one that starts with `<?=`, the message says the declaration goes on the first line, and
+    the fix adds `<?php declare(strict_types=1) ?>` there, or after a shebang line, which PHP skips. In a file of only
+    PHP, [`Jumbo.Files.ClosingTag`](#jumbofilesclosingtag) then joins the blocks into the usual header.
   - A file that starts with a byte order mark isn't fixed, as PHP outputs the mark, so a declaration after it is a fatal
     error.
 
@@ -304,16 +299,15 @@ declare(strict_types=1,ticks=1);
 
 | Property             | Default | Description                                         |
 | -------------------- | ------- | --------------------------------------------------- |
-| `requireStrictTypes` | `true`  | Require `declare(strict_types=1)` in a file         |
-| `fixable`            | `false` | Fix a missing `strict_types=1`, or `strict_types=0` |
+| `requireStrictTypes` | `false` | Require and fix `declare(strict_types=1)` in a file |
 
 > [!TIP]
-> To have phpcbf add `strict_types=1` to every file, turn `fixable` on in your ruleset, then run your tests:
+> To require strict types, turn `requireStrictTypes` on in your ruleset, run phpcbf, then run your tests:
 >
 > ```xml
 > <rule ref="Jumbo.Files.DeclareStatement">
 >     <properties>
->         <property name="fixable" value="true"/>
+>         <property name="requireStrictTypes" value="true"/>
 >     </properties>
 > </rule>
 > ```

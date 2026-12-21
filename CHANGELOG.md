@@ -10,9 +10,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
-- **`Jumbo.Files.DeclareStatement` fixes strict types on request.** Its `fixable` setting, off by default, has phpcbf
-  add a missing `declare(strict_types=1)` and set `strict_types=0` to 1. A file that starts with a byte order mark
-  isn't fixed.
 - **`Jumbo.Commenting.LineComment` (breaking).** Replaces `Jumbo.Commenting.TrailingComment` and
   `Squiz.Commenting.InlineComment`, for the space on each side of `//`. The Squiz sniff's fix deleted a line of slashes,
   and it skipped a comment after a `}`. `///Text` is now fixed to `// /Text`.
@@ -971,6 +968,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- `Jumbo.Files.DeclareStatement`'s `requireStrictTypes` defaults to `false`, as strict types can make working code
+  throw a `TypeError`. With it on, phpcbf adds a missing `declare(strict_types=1)` and sets `strict_types=0` to 1,
+  apart from in a file that starts with a byte order mark.
 - `Jumbo.Classes.MemberModifiers`' `MethodMissing`, `PropertyMissing`, and `ConstantMissing` are now
   `MissingMethodVisibility`, `MissingPropertyVisibility`, and `MissingConstantVisibility`, which say what's missing.
 - `Jumbo.Classes.MemberVisibility` is merged into `Jumbo.Classes.MemberModifiers`, which now checks a member's

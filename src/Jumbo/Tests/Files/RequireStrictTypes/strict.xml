@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<ruleset name="JumboStrictTypes">
+    <description>Jumbo, with strict types required.</description>
+    <rule ref="Jumbo"/>
+    <rule ref="Jumbo.Files.DeclareStatement">
+        <properties>
+            <property name="requireStrictTypes" value="true"/>
+        </properties>
+    </rule>
+</ruleset>

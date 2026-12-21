@@ -737,18 +737,18 @@ class RulesetPerRulesUnitTest extends TestCase
     }
 
     /**
-     * Test that strict types are required, which is an extra rule, as PER doesn't require them: a file with no
-     * strict_types declaration is reported, and so is one with strict_types=0.
+     * Test that strict types aren't required by default, as PER doesn't require them: a file with no strict_types
+     * declaration passes, and so does one with strict_types=0. requireStrictTypes turns the extra rule on, which
+     * RequireStrictTypesUnitTest tests.
      */
-    public function testStrictTypesAreRequired(): void
+    public function testStrictTypesAreNotRequiredByDefault(): void
     {
         $sources = [
-            'no declaration' => ["<?php\n\nnamespace Acme;\n", 'MissingStrictTypes'],
-            'strict_types=0' => ["<?php\n\ndeclare(strict_types=0);\n\nnamespace Acme;\n", 'DisabledStrictTypes'],
-            'strict_types=0 in a file with markup'
-                => ["<?php declare(strict_types=0) ?>\n<html>\n</html>\n", 'DisabledStrictTypes'],
+            'no declaration' => "<?php\n\nnamespace Acme;\n",
+            'strict_types=0' => "<?php\n\ndeclare(strict_types=0);\n\nnamespace Acme;\n",
+            'strict_types=0 in a file with markup' => "<?php declare(strict_types=0) ?>\n<html>\n</html>\n",
         ];
-        foreach ($sources as $name => [$source, $code]) {
+        foreach ($sources as $name => $source) {
             $file = $this->copyToTempFile(null, $source);
 
             try {
@@ -757,8 +757,7 @@ class RulesetPerRulesUnitTest extends TestCase
                 unlink($file);
             }
 
-            $this->assertSame(1, substr_count($result['output'], ' error - '), $name);
-            $this->assertStringContainsString("Jumbo.Files.DeclareStatement.{$code}", $result['output'], $name);
+            $this->assertSame(0, $result['exitCode'], "{$name}: {$result['output']}");
         }
     }
 

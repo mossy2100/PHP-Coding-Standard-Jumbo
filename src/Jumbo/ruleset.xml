@@ -463,8 +463,8 @@
     <rule ref="Jumbo.Namespaces.CompoundNamespaceLayout"/>
 
     <!-- No spaces inside a declare statement's parentheses, including one with several directives (3). Extra rule:
-         declare(strict_types=1) in every file (requireStrictTypes), reported but not fixed, as adding it can make
-         working code throw. -->
+         declare(strict_types=1) in every file, reported and fixed, with requireStrictTypes. It's off by default, as the
+         fix can make working code throw. -->
     <rule ref="Jumbo.Files.DeclareStatement">
         <!-- Covered by Jumbo.WhiteSpace.ScopeIndent, which reports the same block declare's closing brace indented
              wrongly (2.4) -->

@@ -5,8 +5,8 @@ wherever PHP allows one, with a doc type only where it says more than the native
 where a type is required, so those checks are extra rules.
 
 The spelling and case of a type's name are [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes)'s, and the space around a return type's `:` is
-[`PSR12.Functions.ReturnTypeDeclaration`](Functions.md#psr12functionsreturntypedeclaration)'s. Strict types in every file are required by `Jumbo.Files.DeclareStatement`'s
-[`requireStrictTypes`](Files.md#strict_types) setting.
+[`PSR12.Functions.ReturnTypeDeclaration`](Functions.md#psr12functionsreturntypedeclaration)'s. Strict types in every file can be required with
+`Jumbo.Files.DeclareStatement`'s [`requireStrictTypes`](Files.md#strict_types) setting, which is off by default.
 
 Back to [Jumbo](Index.md).
 

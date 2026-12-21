@@ -23,7 +23,8 @@ names are up to you.
 
 - **Docblocks:** [one is required](docs/Commenting.md#jumbocommentingrequiredocblock) on every class, function, method, property, and constant, with a summary that says
   something its name and type don't.
-- **Strict types:** [`declare(strict_types=1)`](docs/Files.md#jumbofilesdeclarestatement) in every file.
+- **Strict types,** if you turn them on: [`declare(strict_types=1)`](docs/Files.md#jumbofilesdeclarestatement) in every file, added by `phpcbf`. They're off by
+  default, as they can make working code throw a `TypeError`.
 - **Imports:** [every class name is imported](docs/Namespaces.md#jumbonamespacesreferenceusednamesonly), in docblocks too, with one import per statement, sorted.
 - **Names:** [`camelCase`](docs/NamingConventions.md#why-camelcase) for variables, parameters, properties, functions, and methods.
 - **Layout:** an array, call, signature, or [expression](docs/Formatting.md#jumboformattingexpressionformat) goes on one line if it fits, and is split one way if it doesn't.

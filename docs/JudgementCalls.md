@@ -1420,7 +1420,8 @@ say whether `declare(strict_types=0)`, which turns strict types off, counts.
 <html>
 ```
 
-PER otherwise allows `strict_types=0`, as it doesn't require strict types. Jumbo reports it, as an extra rule.
+PER otherwise allows `strict_types=0`, as it doesn't require strict types. With `requireStrictTypes`, an extra rule
+that's off by default, Jumbo reports it, and fixes it to 1.
 
 **Why:** The rule is about where the statement goes, and it's the same statement with either value.
 

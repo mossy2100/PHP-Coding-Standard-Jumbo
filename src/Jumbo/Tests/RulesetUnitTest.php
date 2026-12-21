@@ -261,8 +261,8 @@ class RulesetUnitTest extends TestCase
      * Test that a file containing only PHP is fixed to one opening tag and no closing tag, whatever tags it started
      * with, as PER Coding Style 3.1, section 2.2, says "The closing `?>` tag MUST be omitted from files containing only
      * PHP". Jumbo.Files.ClosingTag joins the blocks, and the sniffs for a file with markup leave it alone, where they
-     * and the sniffs for a file of PHP undid one another's fixes until phpcbf failed. The strict_types declaration
-     * isn't added, and the one that starts a file of PHP is kept.
+     * and the sniffs for a file of PHP undid one another's fixes until phpcbf failed. Jumbo doesn't require strict
+     * types by default, so the declaration isn't added, and the one that starts a file of PHP is kept.
      */
     public function testFileOfOnlyPhpLosesItsClosingTags(): void
     {
@@ -602,12 +602,12 @@ class RulesetUnitTest extends TestCase
      * Assert that phpcbf, with Jumbo, fixes a source to exactly the expected one without failing to finish, and that
      * phpcs then reports nothing for it.
      *
-     * A source with no strict_types declaration keeps that one error, as the declaration isn't added: its message is
-     * then given, so a test can tell whether the file was read as one with markup.
+     * For a fixed source with no strict_types declaration, the message phpcs gives with requireStrictTypes on can be
+     * given too, so a test can tell whether the file was read as one with markup.
      *
      * @param string $expected The fixed source.
      * @param string $source The source to fix.
-     * @param ?string $missingStrictTypes The message for the missing strict_types declaration, if it's missing.
+     * @param ?string $missingStrictTypes The message for the missing strict_types declaration, if one is expected.
      */
     private function assertFixedTo(string $expected, string $source, ?string $missingStrictTypes = null): void
     {
@@ -618,20 +618,27 @@ class RulesetUnitTest extends TestCase
             $fixed = (string) file_get_contents($file);
             $args = ['-s', '--standard=Jumbo', '--report=emacs', self::EXCLUDE_CLASS_FILE_NAME, $file];
             $result = $this->runTool('phpcs', $args);
+            $strictArgs = [
+                '-s',
+                '--standard=' . __DIR__ . '/Files/RequireStrictTypes/strict.xml',
+                '--sniffs=Jumbo.Files.DeclareStatement',
+                '--report=emacs',
+                $file,
+            ];
+            $strict = $missingStrictTypes === null ? null : $this->runTool('phpcs', $strictArgs);
         } finally {
             unlink($file);
         }
 
         $this->assertStringNotContainsString('FAILED TO FIX', $fixer['output']);
         $this->assertSame($expected, $fixed);
-        if ($missingStrictTypes === null) {
-            $this->assertSame(0, $result['exitCode'], $result['output']);
-
+        $this->assertSame(0, $result['exitCode'], $result['output']);
+        if ($strict === null) {
             return;
         }
 
-        $this->assertSame(1, substr_count($result['output'], ' error - '), $result['output']);
+        $this->assertSame(1, substr_count($strict['output'], ' error - '), $strict['output']);
         $code = 'Jumbo.Files.DeclareStatement.MissingStrictTypes';
-        $this->assertStringContainsString(" error - {$missingStrictTypes} ({$code})", $result['output']);
+        $this->assertStringContainsString(" error - {$missingStrictTypes} ({$code})", $strict['output']);
     }
 }

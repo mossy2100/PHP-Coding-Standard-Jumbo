@@ -491,19 +491,20 @@ class RulesetPropertiesUnitTest extends TestCase
     }
 
     /**
-     * Test that the two extra rules for a file's start and end can be turned off, for a project that only wants PER:
-     * Jumbo.Files.DeclareStatement's requireStrictTypes, and Jumbo.Files.ClosingTag's checkFilesWithMarkup. Both sniffs
-     * check a file before they read a `phpcs:set` comment in it.
+     * Test that the two extra rules for a file's start and end can be switched from Jumbo's default:
+     * Jumbo.Files.DeclareStatement's requireStrictTypes, off by default, turned on, and Jumbo.Files.ClosingTag's
+     * checkFilesWithMarkup, on by default, turned off. Both sniffs check a file before they read a `phpcs:set` comment
+     * in it.
      */
-    public function testExtraRulesForFilesCanBeTurnedOff(): void
+    public function testExtraRulesForFilesCanBeSwitched(): void
     {
         $file = $this->copyToTempFile(null, "<?php\n\n\$a = 1;\n\n?>\n<p>Hi</p>\n<?php\n\n\$b = 2;\n\n?>\n");
         $ruleset = $this->copyToTempFile(null, <<<'XML'
             <?xml version="1.0"?>
-            <ruleset name="OnlyPer">
+            <ruleset name="Switched">
                 <rule ref="Jumbo.Files.DeclareStatement">
                     <properties>
-                        <property name="requireStrictTypes" value="false"/>
+                        <property name="requireStrictTypes" value="true"/>
                     </properties>
                 </rule>
                 <rule ref="Jumbo.Files.ClosingTag">
@@ -516,16 +517,17 @@ class RulesetPropertiesUnitTest extends TestCase
         $sniffs = '--sniffs=Jumbo.Files.DeclareStatement,Jumbo.Files.ClosingTag';
 
         try {
-            $on = $this->runTool('phpcs', ['-s', '--report=emacs', '--standard=Jumbo', $sniffs, $file]);
-            $off = $this->runTool('phpcs', ['-s', '--report=emacs', "--standard={$ruleset}", $file]);
+            $default = $this->runTool('phpcs', ['-s', '--report=emacs', '--standard=Jumbo', $sniffs, $file]);
+            $switched = $this->runTool('phpcs', ['-s', '--report=emacs', "--standard={$ruleset}", $file]);
         } finally {
             unlink($file);
             unlink($ruleset);
         }
 
-        $this->assertStringContainsString('DeclareStatement.MissingStrictTypes', $on['output']);
-        $this->assertStringContainsString('ClosingTag.EndsFileWithMarkup', $on['output']);
-        $this->assertSame('', trim($off['output']));
+        $this->assertStringNotContainsString('DeclareStatement.MissingStrictTypes', $default['output']);
+        $this->assertStringContainsString('ClosingTag.EndsFileWithMarkup', $default['output']);
+        $this->assertStringContainsString('DeclareStatement.MissingStrictTypes', $switched['output']);
+        $this->assertStringNotContainsString('ClosingTag.EndsFileWithMarkup', $switched['output']);
     }
 
     /**

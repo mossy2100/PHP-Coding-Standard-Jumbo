@@ -21,10 +21,10 @@ use PHPUnit\Framework\TestCase;
  *
  * A PER rule is expected to report nothing in an example unless it's marked "not allowed" in the spec, or breaks one of
  * the spec's own rules, as the rule text beats an example. Those messages are in EXPECTED_PER. The examples follow PER,
- * not Jumbo's extra rules, so the extra rules report most of them, for a missing declare(strict_types=1), say. Those
- * messages are recorded for each example in SpecExamples/ExtraRules.json, which shows where Jumbo asks for more than
- * the spec's own examples give. A message in neither list fails the test: it's a PER rule misread, or a new extra rule
- * to record. Messages below the default warning severity, such as a line over 80 characters, aren't shown.
+ * not Jumbo's extra rules, so the extra rules report most of them, for a missing docblock, say. Those messages are
+ * recorded for each example in SpecExamples/ExtraRules.json, which shows where Jumbo asks for more than the spec's own
+ * examples give. A message in neither list fails the test: it's a PER rule misread, or a new extra rule to record.
+ * Messages below the default warning severity, such as a line over 80 characters, aren't shown.
  */
 #[CoversNothing]
 class SpecExamplesUnitTest extends TestCase
