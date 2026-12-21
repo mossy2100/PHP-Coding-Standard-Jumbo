@@ -977,6 +977,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   apart from in a file that starts with a byte order mark.
 - `Jumbo.Classes.MemberModifiers`' `MethodMissing`, `PropertyMissing`, and `ConstantMissing` are now
   `MissingMethodVisibility`, `MissingPropertyVisibility`, and `MissingConstantVisibility`, which say what's missing.
+- `Jumbo.Classes.RequireSingleLineClassHeader` is merged into `Jumbo.Classes.ClassDeclaration`, which now owns a
+  class header's whole layout. `ShouldBeSingleLine` and the `maxLineLength` setting keep their names. A split header
+  that fits on one line gets only that report until it's joined. A header on one line that's too long now has its list
+  of interfaces split, one per line (`ShouldBeMultiLine`, a warning), and an anonymous class's `{` goes on its own line.
 - `Jumbo.Classes.MemberVisibility` is merged into `Jumbo.Classes.MemberModifiers`, which now checks a member's
   visibility as well as its other modifiers. The codes keep their names.
 - `Jumbo.Commenting.DisallowHashComments` and `Jumbo.Commenting.LineComment` are merged as

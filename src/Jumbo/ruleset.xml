@@ -208,6 +208,8 @@
 
     <!-- Brace sniffs, extended to allow an empty body as {} (4, 4.4, 7, 8) -->
     <rule ref="Jumbo.Classes.ClassDeclaration">
+        <!-- Extra rule: a class header on one line if it fits, and split, one interface per line, if it doesn't. PER
+             allows either (4.1, 8). -->
         <!-- Replaced by the sniff's own InterfaceNotOnOwnLine check, which doesn't report an interface after a blank
              line (2.3, 4.1) -->
         <exclude name="Jumbo.Classes.ClassDeclaration.InterfaceSameLine"/>
@@ -892,9 +894,8 @@
          doesn't. Jumbo.Formatting.ExpressionFormat splits the condition itself. -->
     <rule ref="Jumbo.ControlStructures.HeaderLayout"/>
 
-    <!-- A split statement or class header on one line if it fits. PER allows the split. -->
+    <!-- A split statement on one line if it fits. PER allows the split. -->
     <rule ref="Jumbo.Formatting.RequireSingleLineStatement"/>
-    <rule ref="Jumbo.Classes.RequireSingleLineClassHeader"/>
 
     <!-- ====== OPERATORS (6) ====== -->
 

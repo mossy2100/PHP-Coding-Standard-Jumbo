@@ -165,7 +165,7 @@ class RulesetPropertiesUnitTest extends TestCase
         }
 
         $joined = [
-            'Jumbo.Classes.RequireSingleLineClassHeader.ShouldBeSingleLine',
+            'Jumbo.Classes.ClassDeclaration.ShouldBeSingleLine',
             'Jumbo.ControlStructures.HeaderLayout.ShouldBeSingleLine',
             'Jumbo.Formatting.ExpressionFormat.ShouldBeSingleLine',
             'Jumbo.Functions.FunctionSignatureLayout.ShouldBeSingleLine',

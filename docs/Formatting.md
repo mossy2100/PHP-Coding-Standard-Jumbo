@@ -686,8 +686,8 @@ doesn't report them:
   or `:`, grouping parentheses, a call's or array's brackets, a chain, an `echo` list, or an arrow function's `=>`.
 - [`Jumbo.TypeHints.CompoundType`](TypeHints.md#jumbotypehintscompoundtype) joins a split type.
 - [`Jumbo.WhiteSpace.IncrementDecrementSpacing`](WhiteSpace.md#jumbowhitespaceincrementdecrementspacing) reports a break beside `++` or `--`.
-- [`FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout), [`RequireSingleLineClassHeader`](Classes.md#jumboclassesrequiresinglelineclassheader), and [`HeaderLayout`](ControlStructures.md#jumbocontrolstructuresheaderlayout) join a signature, a class header, and a
-  control structure's header.
+- [`FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout), [`ClassDeclaration`](Classes.md#jumboclassesclassdeclaration), and [`HeaderLayout`](ControlStructures.md#jumbocontrolstructuresheaderlayout) join a signature, a class header, and a control
+  structure's header.
 
 A `case` label that can't go on one line, such as one with a closure in its condition, is left alone, as
 [`Jumbo.ControlStructures.SwitchDeclaration`](ControlStructures.md#jumbocontrolstructuresswitchdeclaration) lays it out. Any other statement with a closure, `match`, or anonymous class

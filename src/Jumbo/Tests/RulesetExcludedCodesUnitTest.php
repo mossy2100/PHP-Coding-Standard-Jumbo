@@ -170,7 +170,17 @@ class RulesetExcludedCodesUnitTest extends TestCase
             ],
         ],
         'two interfaces on one line of a split list' => [
-            "<?php\n\ninterface Foo extends\n    A,\n    B, C\n{\n    public const int D = 1;\n}\n",
+            <<<'PHP'
+                <?php
+
+                interface Foo extends
+                    FirstInterfaceWithANameLongEnoughToStopTheJoin,
+                    SecondInterfaceWithANameLongEnoughToStopTheJoin, ThirdInterfaceWithANameLongEnoughToStopTheJoin
+                {
+                    public const int D = 1;
+                }
+
+                PHP,
             [
                 'Jumbo.Classes.ClassDeclaration.ExtendsInterfaceSameLine'
                     => 'Jumbo.Classes.ClassDeclaration.InterfaceNotOnOwnLine',
@@ -197,11 +207,29 @@ class RulesetExcludedCodesUnitTest extends TestCase
             ],
         ],
         'a line break before a class\'s extends' => [
-            "<?php\n\nclass Foo\n    extends Bar\n{\n    public int \$a = 1;\n}\n",
+            <<<'PHP'
+                <?php
+
+                class FooClassWithANameLongEnoughToStopTheHeaderBeingJoined
+                    extends BarClassWithANameLongEnoughToStopTheHeaderBeingJoined
+                {
+                    public int $a = 1;
+                }
+
+                PHP,
             ['Jumbo.Classes.ClassDeclaration.ExtendsLine' => 'Jumbo.Classes.ClassDeclaration.HeaderKeywordSpacing'],
         ],
         'a line break before a class\'s implements' => [
-            "<?php\n\nclass Foo extends Baz\n    implements Bar\n{\n    public int \$a = 1;\n}\n",
+            <<<'PHP'
+                <?php
+
+                class FooClassWithANameLongEnoughToStopTheHeaderBeingJoined extends Baz
+                    implements BarClassWithANameLongEnoughToStopTheHeaderBeingJoined
+                {
+                    public int $a = 1;
+                }
+
+                PHP,
             ['Jumbo.Classes.ClassDeclaration.ImplementsLine' => 'Jumbo.Classes.ClassDeclaration.HeaderKeywordSpacing'],
         ],
         'a comment after a class\'s opening brace' => [

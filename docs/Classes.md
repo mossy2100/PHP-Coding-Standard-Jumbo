@@ -537,6 +537,8 @@ $logger = new class (
 - **PER-CS:** [4.1 Extends and Implements](https://www.php-fig.org/per/coding-style/#41-extends-and-implements): "The `extends` and `implements` keywords MUST be declared on the same line as
   the class name", "The opening brace for the class MUST go on its own line", and a split list of interfaces has "only
   one interface per line"; and [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations): "there MUST NOT be a space between the enum name and colon"
+- **Extra rule:** a header on one line if it fits, and split if it doesn't (`ShouldBeSingleLine`, `ShouldBeMultiLine`),
+  so it reads the same everywhere. PER Coding Style 3.1 allows a list of interfaces on one line or split.
 - **Fixable:** yes, unless a comment is in the way
 
 Checks a class's declaration and braces: the spacing in its header, a split list of interfaces, and the lines its braces
@@ -556,6 +558,17 @@ go on. It replaces `PSR2.Classes.ClassDeclaration`, and changes these things:
   reports `HeaderKeywordSpacing` and `ContentAfterOpenBrace` instead.
 - **A space before a backed enum's `:`** is reported.
 
+A class, interface, enum, or anonymous class header is on one line if it fits, and split if it doesn't, as
+[`Jumbo.Functions.FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout) does for a signature:
+
+- **A split header that fits** is joined. The whole joined line must fit, with the ` {}` of an empty body or the ` {` of
+  an anonymous class, so the fix can't make a line that's too long. Nothing else is reported on the header until it's
+  joined.
+- **A header on one line that's too long** has its list of interfaces split, one per line, indented once: a class's or
+  enum's `implements` list, or an interface's `extends` list. An anonymous class's `{` then goes on its own line, as
+  [section 8](https://www.php-fig.org/per/coding-style/#8-anonymous-classes) requires. A header with no list, such as `class Name extends Base`, isn't split, as PER has no layout for
+  it, and `Jumbo.Files.LineLength` reports it. It's a warning, as the line length is a soft limit.
+
 The space before `class`, after a modifier, is left to `Jumbo.WhiteSpace.ScopeKeywordSpacing`, which checks the space
 after every modifier, and the spaces around a comma to `Universal.WhiteSpace.CommaSpacing`. Jumbo excludes the parent's
 codes for them.
@@ -573,13 +586,14 @@ final class Session extends AbstractPersistentSession implements
 }
 
 final class Missing extends Exception {}
+
+final class Header extends Base implements Countable {}
 ```
 
 **Bad:**
 
 ```php
-final class  Session  extends  Base implements Countable,
-    Stringable {
+final class  Session  extends  Base implements Countable, Stringable {
 
     public int $count = 0;
 
@@ -587,6 +601,12 @@ final class  Session  extends  Base implements Countable,
 
 final class Missing
     extends Exception
+{
+}
+
+final class Header
+    extends Base
+    implements Countable
 {
 }
 ```
@@ -606,12 +626,15 @@ final class Missing
 - `ContentAfterOpenBrace`: code or a comment after the `{` on its line.
 - `BlankLineAfterOpenBrace`: a blank line after the `{`.
 - `CloseBraceAfterBody`: the `}` not on the line after the body.
+- `ShouldBeSingleLine`: a split header that fits on one line.
+- `ShouldBeMultiLine`: a header on one line that's too long, with a list of interfaces to split.
 
 **Settings:**
 
-| Property | Default | Description                              |
-| -------- | ------- | ---------------------------------------- |
-| `indent` | `4`     | The number of spaces in one indent level |
+| Property        | Default | Description                                         |
+| --------------- | ------- | --------------------------------------------------- |
+| `indent`        | `4`     | The number of spaces in one indent level            |
+| `maxLineLength` | `120`   | The longest line a header may make, joined or split |
 
 ---
 
@@ -1471,45 +1494,6 @@ final class Counter
 **Codes:**
 
 - `RequiredSelfReference`: the class's own name where `self` would do.
-
----
-
-## Jumbo.Classes.RequireSingleLineClassHeader
-
-- **From:** Jumbo, new
-- **Extra rule:** one right layout for each header, so it reads the same everywhere. PER Coding Style 3.1 allows a list
-  of interfaces to be split.
-- **Fixable:** yes
-
-Requires a class, interface, or enum header that's split over lines to be joined, if it fits on one, as
-[`Jumbo.Functions.FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout) does for a signature. The whole joined line must fit, so the fix can't make a
-line that's too long.
-
-**Good:**
-
-```php
-final class Header extends Base implements Countable {}
-```
-
-**Bad:**
-
-```php
-final class Header
-    extends Base
-    implements Countable
-{
-}
-```
-
-**Codes:**
-
-- `ShouldBeSingleLine`: a split header that fits on one line.
-
-**Settings:**
-
-| Property        | Default | Description                          |
-| --------------- | ------- | ------------------------------------ |
-| `maxLineLength` | `120`   | The longest line the header may make |
 
 ---
 

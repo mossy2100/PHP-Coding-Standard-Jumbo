@@ -80,7 +80,7 @@
         "6 Jumbo.Namespaces.UnusedUses.UnusedUse",
         "6 Jumbo.Namespaces.AlphabeticallySortedUses.IncorrectlyOrderedUses",
         "7 Jumbo.Namespaces.UnusedUses.UnusedUse",
-        "9 Jumbo.Classes.RequireSingleLineClassHeader.ShouldBeSingleLine",
+        "9 Jumbo.Classes.ClassDeclaration.ShouldBeSingleLine",
         "9 Jumbo.Commenting.RequireDocBlock.Missing",
         "9 Squiz.Classes.ClassFileName.NoMatch",
         "10 Jumbo.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedName",
@@ -343,7 +343,7 @@
     "72-8.inc": [
         "5 Jumbo.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
         "5 Jumbo.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
-        "11 Jumbo.Classes.RequireSingleLineClassHeader.ShouldBeSingleLine",
+        "11 Jumbo.Classes.ClassDeclaration.ShouldBeSingleLine",
         "11 Jumbo.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
         "12 Jumbo.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
         "13 Jumbo.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
