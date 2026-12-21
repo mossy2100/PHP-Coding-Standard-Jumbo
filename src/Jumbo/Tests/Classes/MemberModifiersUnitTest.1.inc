@@ -21,18 +21,18 @@ final class Three
 // Protected: reported.
 final class Four
 {
-    private const A = 1;
-    private int $b = 2;
-    public private(set) int $c = 3;
+    protected const A = 1;
+    protected int $b = 2;
+    public protected(set) int $c = 3;
 
-    public function __construct(private int $d)
+    public function __construct(protected int $d)
     {
         $e = new class {
             protected $f;
         };
     }
 
-    private static function g(): void
+    protected function g(): void
     {
     }
 }
@@ -93,7 +93,7 @@ class Five extends One
 // Static methods: reported.
 class Six
 {
-    private static function a(int $x): int
+    private function a(int $x): int
     {
         return $x * self::b() + static::b();
     }
@@ -105,16 +105,16 @@ class Six
 
     public function c(): int
     {
-        return self::a(1) + self::a(2);
+        return $this->a(1) + $this->a(2);
     }
 
-    private static function d(object $x): string
+    private function d(object $x): string
     {
         return get_class($x) . strlen('$this');
     }
 }
 
-// Protected in an enum: left to Jumbo.Classes.MemberVisibility.
+// Protected in an enum: EnumProtected, as section 9 requires private there.
 enum Seven
 {
     use SomeTrait;
@@ -136,21 +136,21 @@ enum Eight
 final class Nine
 {
     use SomeTrait {
-        a as b;
+        a as final b;
         c as final;
     }
 
-    public const D = 1;
+    final public const D = 1;
 
-    public string $e = '';
+    final public string $e = '';
 
     public function __construct(
-        public int $f,
+        final public int $f,
     ) {}
 
-    public function g(): void {}
+    final public function g(): void {}
 
-    /* note */ public function h(): void {}
+    final /* note */ public function h(): void {}
 
     public function i(): object
     {
@@ -209,7 +209,7 @@ class Thirteen extends Base
         return self::{$name}();
     }
 
-    private static function constant(): int
+    private function constant(): int
     {
         return Base::ID;
     }
@@ -223,12 +223,12 @@ class Fourteen
         return Fourteen::instance();
     }
 
-    private static function ownStatic(): int
+    private function ownStatic(): int
     {
         return Fourteen::make();
     }
 
-    private static function other(): int
+    private function other(): int
     {
         return Other::make();
     }
@@ -247,13 +247,13 @@ class Fourteen
 // Final as a property's only modifier becomes public, as it would have none.
 final class Fifteen
 {
-    public string $currency = 'AUD';
+    final string $currency = 'AUD';
 
-    public /* Why. */ $untyped;
+    final /* Why. */ $untyped;
 
-    readonly int $a;
+    final readonly int $a;
 
-    public function __construct(public int $cents)
+    public function __construct(final int $cents)
     {
     }
 }

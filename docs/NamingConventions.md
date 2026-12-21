@@ -360,7 +360,7 @@ Disallows a leading underscore, one or more, on a property's name, so `$__a` fai
 property in a statement that declares several is checked, and a promoted constructor parameter.
 
 A variable in a property hook's body, such as `$value` or `$this`, isn't a property, so it isn't checked here. The PSR-2
-sniff's other checks are made elsewhere: visibility and `var` by [`MemberVisibility`](Classes.md#jumboclassesmembervisibility), and modifier order, the space after
+sniff's other checks are made elsewhere: visibility and `var` by [`MemberModifiers`](Classes.md#jumboclassesmembermodifiers), and modifier order, the space after
 the type, and several properties in a statement by Slevomat sniffs.
 
 PER has no case rule for a property's name, but Jumbo checks camelCase. Leading underscores are left out of that check,

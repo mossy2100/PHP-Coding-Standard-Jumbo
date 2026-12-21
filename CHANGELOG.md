@@ -968,6 +968,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- `Jumbo.Classes.MemberVisibility` is merged into `Jumbo.Classes.MemberModifiers`, which now checks a member's
+  visibility as well as its other modifiers. The codes keep their names.
 - `Jumbo.Commenting.DisallowHashComments` and `Jumbo.Commenting.LineComment` are merged as
   `Jumbo.Commenting.SingleLineComment`, as both check a one-line comment's marker. The codes and the `exceptions`
   setting keep their names.

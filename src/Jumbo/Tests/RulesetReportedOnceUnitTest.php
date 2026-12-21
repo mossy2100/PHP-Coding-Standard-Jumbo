@@ -92,7 +92,7 @@ class RulesetReportedOnceUnitTest extends TestCase
                 }
 
                 PHP,
-            ['15 Jumbo.Classes.MemberVisibility.EnumProtected'],
+            ['15 Jumbo.Classes.MemberModifiers.EnumProtected'],
         ],
         "a statement after a class's closing brace" => [
             <<<'PHP'

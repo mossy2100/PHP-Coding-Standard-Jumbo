@@ -71,7 +71,7 @@ class RulesetExcludedCodesUnitTest extends TestCase
         ],
         'a method with no visibility' => [
             "<?php\n\nclass Foo\n{\n    function foo(): void {}\n}\n",
-            ['Squiz.Scope.MethodScope.Missing' => 'Jumbo.Classes.MemberVisibility.MethodMissing'],
+            ['Squiz.Scope.MethodScope.Missing' => 'Jumbo.Classes.MemberModifiers.MethodMissing'],
         ],
         'a space after the ? of a parameter\'s type' => [
             "<?php\n\nfunction foo(? int \$a): void {}\n",

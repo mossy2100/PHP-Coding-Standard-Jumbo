@@ -1005,17 +1005,36 @@ final class Price
 ## Jumbo.Classes.MemberModifiers
 
 - **From:** Jumbo, new
-- **Extra rule:** a member's modifiers say what the code already does, so a reader doesn't have to work it out. PER
-  Coding Style 3.1 doesn't cover it.
-- **Fixable:** yes, apart from a trait alias of only `as final;`, as `as` needs something after it
+- **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "Visibility MUST be declared on all properties", "on all constants", and
+  "The `var` keyword MUST NOT be used", [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "Visibility MUST be declared on all methods", and
+  [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations): "Non-public methods and constants MUST use `private` instead of `protected`" (`MethodMissing`,
+  `PropertyMissing`, `ConstantMissing`, `VarUsed`, and `EnumProtected`)
+- **Extra rule:** a member's modifiers say what the code already does, so a reader doesn't have to work it out
+  (`ProtectedToPrivate`, `StaticPrivateMethod`, and `UnnecessaryFinal`). PER Coding Style 3.1 doesn't cover it.
+- **Fixable:** yes, apart from a property with no modifier at all, which PHP rejects anyway, and a trait alias of only
+  `as final;`, as `as` needs something after it
 
-Checks a member's modifiers against what its class allows or needs. Each says what the code already does: a member
-nothing else can reach is private, a method that needs no object is static, and nothing in a final class can be
-overridden.
+Checks a member's modifiers: a visibility on every member, and the other modifiers its class allows or needs.
+
+**Visibility.** Every method, property, and constant has one, there's no `var`, and an enum uses `private`, not
+`protected`. A member of a class, interface, trait, enum, or anonymous class is checked. An enum case and a global
+constant can't have a visibility.
+
+A set-visibility alone, as in `private(set) int $a`, counts, as section 4.3 lets the public get-visibility be left out.
+
+The fix adds `public`, which is PHP's default, after `final` or `abstract`, as section 4.6 orders them. `var` becomes
+`public`. In an enum, `protected` becomes `private`, which changes nothing, as nothing can extend an enum, and `final`
+is removed, as PHP rejects a final private constant.
+
+It replaces `Squiz.Scope.MethodScope`, `PSR12.Properties.ConstantVisibility`, and `PSR2.Classes.PropertyDeclaration`'s
+`ScopeMissing` and `VarUsed`, which have no fix.
+
+**The other modifiers** each say what the code already does: a member nothing else can reach is private, a method that
+needs no object is static, and nothing in a final class can be overridden.
 
 - **`protected` becomes `private`** where nothing else can see the member: in a final class that extends no class and
-  uses no trait. A constant, property, method, or set-visibility, as in `protected(set)`, is checked. In an enum, it's a
-  PER rule, which [`Jumbo.Classes.MemberVisibility`](#jumboclassesmembervisibility) checks.
+  uses no trait. A constant, property, method, or set-visibility, as in `protected(set)`, is checked. In an enum, it's
+  the PER rule above, `EnumProtected`.
 - **A private method whose body never uses `$this` becomes `static`,** and its `$this->name()` calls in the class become
   `self::name()`. It's left alone if it calls a method of the class that isn't static, or one the sniff can't see, such
   as `Base::id()` in a class with a parent, or uses `parent::`, a closure that isn't static, `get_class()` with no
@@ -1031,6 +1050,18 @@ The first two are php-cs-fixer's `protected_to_private` and `static_private_meth
 **Good:**
 
 ```php
+enum Suit
+{
+    case Hearts;
+
+    private const string Red = 'red';
+
+    public static function first(): self
+    {
+        return self::Hearts;
+    }
+}
+
 final class Price implements Stringable
 {
     private int $cents = 0;
@@ -1050,6 +1081,18 @@ final class Price implements Stringable
 **Bad:**
 
 ```php
+enum Suit
+{
+    case Hearts;
+
+    protected const string Red = 'red';
+
+    static function first(): self
+    {
+        return self::Hearts;
+    }
+}
+
 final class Price implements Stringable
 {
     protected int $cents = 0;
@@ -1068,72 +1111,14 @@ final class Price implements Stringable
 
 **Codes:**
 
-- `ProtectedToPrivate`: a `protected` member that nothing else can see.
-- `StaticPrivateMethod`: a private method that doesn't use `$this`, and isn't static.
-- `UnnecessaryFinal`: a warning for `final` on a member of a final class.
-
----
-
-## Jumbo.Classes.MemberVisibility
-
-- **From:** Jumbo, new
-- **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "Visibility MUST be declared on all properties", "on all constants", and
-  "The `var` keyword MUST NOT be used", [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "Visibility MUST be declared on all methods", and
-  [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations): "Non-public methods and constants MUST use `private` instead of `protected`"
-- **Fixable:** yes, apart from a property with no modifier at all, which PHP rejects anyway
-
-Checks a member's visibility: one on every method, property, and constant, no `var`, and `private`, not `protected`, in
-an enum. A member of a class, interface, trait, enum, or anonymous class is checked. An enum case and a global constant
-can't have a visibility.
-
-A set-visibility alone, as in `private(set) int $a`, counts, as section 4.3 lets the public get-visibility be left out.
-
-The fix adds `public`, which is PHP's default, after `final` or `abstract`, as section 4.6 orders them. `var` becomes
-`public`. In an enum, `protected` becomes `private`, which changes nothing, as nothing can extend an enum, and `final`
-is removed, as PHP rejects a final private constant.
-
-It replaces `Squiz.Scope.MethodScope`, `PSR12.Properties.ConstantVisibility`, and `PSR2.Classes.PropertyDeclaration`'s
-`ScopeMissing` and `VarUsed`, which have no fix.
-
-**Good:**
-
-```php
-enum Suit
-{
-    case Hearts;
-
-    private const string Red = 'red';
-
-    public static function first(): self
-    {
-        return self::Hearts;
-    }
-}
-```
-
-**Bad:**
-
-```php
-enum Suit
-{
-    case Hearts;
-
-    protected const string Red = 'red';
-
-    static function first(): self
-    {
-        return self::Hearts;
-    }
-}
-```
-
-**Codes:**
-
 - `MethodMissing`: a method with no visibility.
 - `PropertyMissing`: a property, or promoted constructor parameter, with no visibility.
 - `ConstantMissing`: a constant with no visibility.
 - `VarUsed`: a property declared with `var`.
 - `EnumProtected`: a `protected` method or constant in an enum.
+- `ProtectedToPrivate`: a `protected` member that nothing else can see.
+- `StaticPrivateMethod`: a private method that doesn't use `$this`, and isn't static.
+- `UnnecessaryFinal`: a warning for `final` on a member of a final class.
 
 ---
 

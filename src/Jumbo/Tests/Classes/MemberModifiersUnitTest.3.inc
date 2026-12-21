@@ -19,7 +19,7 @@ enum Valid
 
     private function helper(): string
     {
-        return 'x';
+        return $this->name;
     }
 }
 

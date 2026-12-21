@@ -2,7 +2,7 @@
 
 The sniffs that check functions, methods, closures, and arrow functions, both where they're declared and where they're
 called, for [Section 4.4](https://www.php-fig.org/per/coding-style/#44-methods-and-functions) to [Section 4.8](https://www.php-fig.org/per/coding-style/#48-function-callable-references) and [Section 7](https://www.php-fig.org/per/coding-style/#7-closures) of PER Coding Style 3.1. A method's visibility is checked by
-[`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility), and an empty body by [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody). Some sniffs here add extra rules,
+[`Jumbo.Classes.MemberModifiers`](Classes.md#jumboclassesmembermodifiers), and an empty body by [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody). Some sniffs here add extra rules,
 which PER has no rule for, on a function's length and layout, and on some calls.
 
 Back to [Jumbo](Index.md).

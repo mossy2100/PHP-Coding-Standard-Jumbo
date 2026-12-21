@@ -2,7 +2,7 @@
 
 The sniffs that check how a constant is written: `::class`, the order of a class constant's modifiers, and the case of a
 magic constant. A class constant's declaration, one per statement and its spacing, is checked by
-[`Jumbo.Classes.ConstantDeclaration`](Classes.md#jumboclassesconstantdeclaration), its visibility by [`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility), and its name by
+[`Jumbo.Classes.ConstantDeclaration`](Classes.md#jumboclassesconstantdeclaration), its visibility by [`Jumbo.Classes.MemberModifiers`](Classes.md#jumboclassesmembermodifiers), and its name by
 [`Jumbo.NamingConventions.ValidConstantName`](NamingConventions.md#jumbonamingconventionsvalidconstantname).
 
 Back to [Jumbo](Index.md).

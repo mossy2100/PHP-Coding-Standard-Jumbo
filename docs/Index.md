@@ -147,12 +147,12 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
     same problems.
 - **Squiz.Functions.FunctionDeclaration** is excluded, as [`Jumbo.Functions.FunctionDeclaration`](Functions.md#jumbofunctionsfunctiondeclaration) reports the space after
   `function` and before the opening parenthesis, with a fix.
-- **PSR12.Properties.ConstantVisibility**, by [`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility), which reports a constant with no
+- **PSR12.Properties.ConstantVisibility**, by [`Jumbo.Classes.MemberModifiers`](Classes.md#jumboclassesmembermodifiers), which reports a constant with no
   visibility as an error, not a warning, as [Section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants) says MUST, and adds `public`.
 - **PSR2.Classes.ClassDeclaration**, **Squiz.Functions.MultiLineFunctionDeclaration**, and
   **Squiz.WhiteSpace.ScopeClosingBrace**, by versions that allow an empty body as `{}`. See
   [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody).
-- **Squiz.Scope.MethodScope**, by [`Jumbo.Classes.MemberVisibility`](Classes.md#jumboclassesmembervisibility), which adds the missing `public`.
+- **Squiz.Scope.MethodScope**, by [`Jumbo.Classes.MemberModifiers`](Classes.md#jumboclassesmembermodifiers), which adds the missing `public`.
 - **PSR2.Classes.PropertyDeclaration** and **Generic.WhiteSpace.ScopeIndent**, by
   [`Jumbo.NamingConventions.ValidPropertyName`](NamingConventions.md#jumbonamingconventionsvalidpropertyname) and [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent), which support property hooks (PHP
   8.4).

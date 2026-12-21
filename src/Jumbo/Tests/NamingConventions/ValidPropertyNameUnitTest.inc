@@ -57,7 +57,7 @@ class ErrorProperties
     // LeadingUnderscore: an error.
     public string $_underscored = 'bad';
 
-    // No error: var and a missing visibility are Jumbo.Classes.MemberVisibility's.
+    // No error: var and a missing visibility are Jumbo.Classes.MemberModifiers'.
     var $oldStyle;
 
     // Several properties: no error, as Jumbo.Classes.DisallowMultiPropertyDefinition reports it.
