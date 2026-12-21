@@ -21,7 +21,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * forbids one. So this is an extra rule, so that every block in braces starts and ends the same way. A blank line
  * between two statements isn't reported, and Jumbo.Classes.PropertyHooks checks those between two hooks. A comment that
  * ends the opening brace's line is part of that line, so a blank line after it is reported.
- * PSR12.Classes.AnonClassDeclaration already reports a blank line before an anonymous class's closing brace, as
+ * Jumbo.Classes.AnonClassDeclaration already reports a blank line before an anonymous class's closing brace, as
  * CloseBraceAfterBody.
  *
  * Squiz.WhiteSpace.ControlStructureSpacing checks a control structure, but skips a body that starts with a function, a
@@ -93,7 +93,7 @@ class BlockBlankLinesSniff implements Sniff
                 if ($code === T_DECLARE) {
                     self::checkBlock($phpcsFile, $opener, $closer, 'a block declare');
                 } elseif ($code === T_ANON_CLASS) {
-                    // PSR12.Classes.AnonClassDeclaration reports a blank line before its closing brace.
+                    // Jumbo.Classes.AnonClassDeclaration reports a blank line before its closing brace.
                     self::checkBlock($phpcsFile, $opener, $closer, 'an anonymous class', checkEnd: false);
                 } else {
                     self::checkControlStructure($phpcsFile, $opener, $closer);

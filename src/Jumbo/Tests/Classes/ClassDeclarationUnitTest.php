@@ -30,14 +30,14 @@ class ClassDeclarationUnitTest extends AbstractSniffTestCase
         }
 
         if ($testFile === 'ClassDeclarationUnitTest.4.inc') {
-            // Every class, interface, enum or anonymous class header that fits on one line, then one whose {} or {
-            // just fits on the line too. The header before each of those is one character too long.
-            return [23 => 1, 29 => 1, 35 => 1, 41 => 1, 54 => 1, 67 => 1];
+            // Every class, interface or enum header that fits on one line, then one whose {} just fits on the line too.
+            // The header before that is one character too long.
+            return [23 => 1, 29 => 1, 35 => 1, 48 => 1];
         }
 
         if ($testFile === 'ClassDeclarationUnitTest.5.inc') {
             // Two spaces before each interface, and a line break before extends in a header too long to join.
-            return [16 => 2, 61 => 1];
+            return [16 => 2, 52 => 1];
         }
 
         return [
@@ -78,9 +78,9 @@ class ClassDeclarationUnitTest extends AbstractSniffTestCase
         }
 
         if ($testFile === 'ClassDeclarationUnitTest.5.inc') {
-            // Headers too long for 40 characters: a class, an empty one, an interface, an enum, one interface, two
-            // anonymous classes and the one in the second's arguments, and one with a comment (not fixable).
-            return [22 => 1, 27 => 1, 29 => 1, 33 => 1, 38 => 1, 44 => 1, 48 => 2, 53 => 1];
+            // Headers too long for 40 characters: a class, an empty one, an interface, an enum, one interface, and one
+            // with a comment (not fixable).
+            return [22 => 1, 27 => 1, 29 => 1, 33 => 1, 38 => 1, 44 => 1];
         }
 
         return [];

@@ -980,7 +980,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - `Jumbo.Classes.RequireSingleLineClassHeader` is merged into `Jumbo.Classes.ClassDeclaration`, which now owns a
   class header's whole layout. `ShouldBeSingleLine` and the `maxLineLength` setting keep their names. A split header
   that fits on one line gets only that report until it's joined. A header on one line that's too long now has its list
-  of interfaces split, one per line (`ShouldBeMultiLine`, a warning), and an anonymous class's `{` goes on its own line.
+  of interfaces split, one per line (`ShouldBeMultiLine`, a warning).
+- `Jumbo.Classes.AnonClassLayout` is now `Jumbo.Classes.AnonClassDeclaration`, a subclass of
+  `PSR12.Classes.AnonClassDeclaration`, which it replaces, so an anonymous class's header has one sniff. The PSR-12
+  sniff's codes keep their names under the new one. It joins a split header that fits (`ShouldBeSingleLine`), and
+  splits a header on one line that's too long (`ShouldBeMultiLine`, a warning), with its `{` on its own line.
 - `Jumbo.Classes.MemberVisibility` is merged into `Jumbo.Classes.MemberModifiers`, which now checks a member's
   visibility as well as its other modifiers. The codes keep their names.
 - `Jumbo.Commenting.DisallowHashComments` and `Jumbo.Commenting.LineComment` are merged as

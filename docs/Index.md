@@ -139,9 +139,10 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
 - **PSR12.Operators.OperatorSpacing**, by [`Jumbo.Operators.OperatorSpacing`](Operators.md#jumbooperatorsoperatorspacing), which also covers the pipe operator `|>`.
 - **PSR12.Traits.UseDeclaration**, by [`Jumbo.Classes.TraitUseLayout`](Classes.md#jumboclassestraituselayout), as it takes a closure's `use` in a property hook
   for a trait's.
-- **PSR12.Classes.AnonClassDeclaration** is kept, but some of its codes are replaced or excluded:
-  - Its four codes for the space or line break before `extends` and `implements` are replaced by
-    [`Jumbo.Classes.AnonClassLayout`](Classes.md#jumboclassesanonclasslayout), which keeps a comment there.
+- **PSR12.Classes.AnonClassDeclaration**, by [`Jumbo.Classes.AnonClassDeclaration`](Classes.md#jumboclassesanonclassdeclaration), which also checks the brace and the
+  header's line breaks. Some of the parent's codes are replaced or excluded:
+  - Its four codes for the space or line break before `extends` and `implements` are replaced by the sniff's own
+    `HeaderKeywordSpacing`, which keeps a comment there.
   - Its four comma spacing codes are replaced by `Universal.WhiteSpace.CommaSpacing`, which reports the same.
   - Its six codes for the layout of the argument list are excluded, as [`Jumbo.Functions.FunctionCallLayout`](Functions.md#jumbofunctionsfunctioncalllayout) reports the
     same problems.

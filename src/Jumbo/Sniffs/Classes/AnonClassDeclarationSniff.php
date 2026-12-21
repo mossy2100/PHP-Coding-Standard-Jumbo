@@ -8,12 +8,12 @@ use Jumbo\Helpers\ClassHeaderHelper;
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\LayoutHelper;
 use PHP_CodeSniffer\Files\File;
-use PHP_CodeSniffer\Sniffs\Sniff;
+use PHP_CodeSniffer\Standards\PSR12\Sniffs\Classes\AnonClassDeclarationSniff as Psr12Sniff;
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Checks the layout of an anonymous class's declaration: the space before `extends` and `implements`, and the opening
- * brace.
+ * Checks an anonymous class's declaration: PSR12.Classes.AnonClassDeclaration's checks, the space before `extends` and
+ * `implements`, the opening brace, and the header's line breaks.
  *
  * PER Coding Style 3.1, section 8, says anonymous classes MUST follow the same guidelines as closures, and its examples
  * show one space before the brace, and the body on the next line. So there's one space before a brace on the
@@ -25,11 +25,17 @@ use PHP_CodeSniffer\Util\Tokens;
  * on their own line with one space between them". So the brace goes on the closing parenthesis's line after split
  * arguments with no `extends` or `implements` after them.
  *
- * PSR12.Classes.AnonClassDeclaration checks the rest of the declaration. Its fixes for the space or line break before
- * `extends` and `implements` delete or move a comment there, and it doesn't report `new class ($a)extends Foo`. So the
- * Jumbo ruleset excludes those codes, and this sniff reports them as HeaderKeywordSpacing.
+ * The parent's fixes for the space or line break before `extends` and `implements` delete or move a comment there, and
+ * it doesn't report `new class ($a)extends Foo`. So the Jumbo ruleset excludes those codes, and this sniff reports them
+ * as HeaderKeywordSpacing.
+ *
+ * Extra rule: a header on one line if it fits, and split if it doesn't, as Jumbo.Classes.ClassDeclaration does for a
+ * named class, with ClassHeaderHelper::checkLayout(). A split header that fits is joined (ShouldBeSingleLine), counting
+ * the ` {` that goes after it, and nothing else is reported on it until then. A header on one line that's too long has
+ * its list of interfaces split (ShouldBeMultiLine, a warning), and its `{` goes on its own line, as section 8 requires
+ * when the list wraps.
  */
-class AnonClassLayoutSniff implements Sniff
+class AnonClassDeclarationSniff extends Psr12Sniff
 {
     /**
      * The error codes this sniff reports.
@@ -39,16 +45,13 @@ class AnonClassLayoutSniff implements Sniff
     public const string CODE_BRACE_AFTER_SPLIT_ARGUMENTS = 'BraceAfterSplitArguments';
     public const string CODE_BRACE_INDENT = 'BraceIndent';
     public const string CODE_CONTENT_AFTER_BRACE = 'ContentAfterBrace';
+    public const string CODE_SHOULD_BE_SINGLE_LINE = 'ShouldBeSingleLine';
+    public const string CODE_SHOULD_BE_MULTI_LINE = 'ShouldBeMultiLine';
 
     /**
-     * Returns an array of tokens this test wants to listen for.
-     *
-     * @return array<int|string>
+     * The maximum line length, for joining and splitting a header.
      */
-    public function register(): array
-    {
-        return [T_ANON_CLASS];
-    }
+    public int $maxLineLength = 120;
 
     /**
      * Processes this test, when one of its tokens is encountered.
@@ -58,7 +61,13 @@ class AnonClassLayoutSniff implements Sniff
      */
     public function process(File $phpcsFile, int $stackPtr): void
     {
+        $codes = [self::CODE_SHOULD_BE_SINGLE_LINE, self::CODE_SHOULD_BE_MULTI_LINE];
+        if (ClassHeaderHelper::checkLayout($phpcsFile, $stackPtr, $this->maxLineLength, (int) $this->indent, $codes)) {
+            return;
+        }
+
         ClassHeaderHelper::checkKeywords($phpcsFile, $stackPtr, self::CODE_HEADER_KEYWORD_SPACING);
+        parent::process($phpcsFile, $stackPtr);
 
         $tokens = $phpcsFile->getTokens();
         $opener = $tokens[$stackPtr]['scope_opener'] ?? null;

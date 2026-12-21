@@ -129,44 +129,59 @@ class RulesetExcludedCodesUnitTest extends TestCase
         'the spacing of the commas in an anonymous class\'s arguments' => [
             "<?php\n\n\$a = new class(1 ,2,  3) {};\n",
             [
-                'PSR12.Classes.AnonClassDeclaration.SpaceBeforeComma'
+                'Jumbo.Classes.AnonClassDeclaration.SpaceBeforeComma'
                     => 'Universal.WhiteSpace.CommaSpacing.SpaceBeforeInFunctionCall',
-                'PSR12.Classes.AnonClassDeclaration.NoSpaceAfterComma'
+                'Jumbo.Classes.AnonClassDeclaration.NoSpaceAfterComma'
                     => 'Universal.WhiteSpace.CommaSpacing.NoSpaceAfterInFunctionCall',
-                'PSR12.Classes.AnonClassDeclaration.TooMuchSpaceAfterComma'
+                'Jumbo.Classes.AnonClassDeclaration.TooMuchSpaceAfterComma'
                     => 'Universal.WhiteSpace.CommaSpacing.TooMuchSpaceAfterInFunctionCall',
             ],
         ],
         'no space between an anonymous class\'s interfaces' => [
             "<?php\n\n\$a = new class implements A,B {};\n",
             [
-                'PSR12.Classes.AnonClassDeclaration.NoSpaceBeforeName'
+                'Jumbo.Classes.AnonClassDeclaration.NoSpaceBeforeName'
                     => 'Universal.WhiteSpace.CommaSpacing.NoSpaceAfter',
             ],
         ],
         'two spaces before an anonymous class\'s extends' => [
             "<?php\n\n\$a = new class  extends Foo {};\n",
             [
-                'PSR12.Classes.AnonClassDeclaration.SpaceBeforeExtends'
-                    => 'Jumbo.Classes.AnonClassLayout.HeaderKeywordSpacing',
+                'Jumbo.Classes.AnonClassDeclaration.SpaceBeforeExtends'
+                    => 'Jumbo.Classes.AnonClassDeclaration.HeaderKeywordSpacing',
             ],
         ],
         'two spaces before an anonymous class\'s implements' => [
             "<?php\n\n\$a = new class  implements Foo {};\n",
             [
-                'PSR12.Classes.AnonClassDeclaration.SpaceBeforeImplements'
-                    => 'Jumbo.Classes.AnonClassLayout.HeaderKeywordSpacing',
+                'Jumbo.Classes.AnonClassDeclaration.SpaceBeforeImplements'
+                    => 'Jumbo.Classes.AnonClassDeclaration.HeaderKeywordSpacing',
             ],
         ],
         'a line break before an anonymous class\'s extends' => [
-            "<?php\n\n\$a = new class\n    extends Foo {};\n",
-            ['PSR12.Classes.AnonClassDeclaration.ExtendsLine' => 'Jumbo.Classes.AnonClassLayout.HeaderKeywordSpacing'],
+            <<<'PHP'
+                <?php
+
+                $a = new class ($firstArgumentWithAVeryLongName, $secondArgumentWithAVeryLongName)
+                    extends ParentClassWithAVeryLongName {};
+
+                PHP,
+            [
+                'Jumbo.Classes.AnonClassDeclaration.ExtendsLine'
+                    => 'Jumbo.Classes.AnonClassDeclaration.HeaderKeywordSpacing',
+            ],
         ],
         'a line break before an anonymous class\'s implements' => [
-            "<?php\n\n\$a = new class extends Foo\n    implements Bar {};\n",
+            <<<'PHP'
+                <?php
+
+                $a = new class ($firstArgumentWithAVeryLongName, $secondArgumentWithAVeryLongName) extends Foo
+                    implements InterfaceWithAVeryLongName {};
+
+                PHP,
             [
-                'PSR12.Classes.AnonClassDeclaration.ImplementsLine'
-                    => 'Jumbo.Classes.AnonClassLayout.HeaderKeywordSpacing',
+                'Jumbo.Classes.AnonClassDeclaration.ImplementsLine'
+                    => 'Jumbo.Classes.AnonClassDeclaration.HeaderKeywordSpacing',
             ],
         ],
         'two interfaces on one line of a split list' => [

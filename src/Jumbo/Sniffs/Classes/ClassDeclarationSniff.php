@@ -8,25 +8,23 @@ use Jumbo\Helpers\ClassHeaderHelper;
 use Jumbo\Helpers\EmptyBodyHelper;
 use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\LayoutHelper;
-use Jumbo\Helpers\SingleLineHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Standards\PSR2\Sniffs\Classes\ClassDeclarationSniff as Psr2Sniff;
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Checks the declaration of a class, interface, trait, enum, or anonymous class, allowing an empty body as `{}`.
+ * Checks the declaration of a class, interface, trait, or enum, allowing an empty body as `{}`.
  *
  * Extra rule: a header on one line if it fits, and split if it doesn't. Section 4.1 says a list of `implements`, or an
- * interface's `extends`, MAY be split across lines, so either is allowed by PER.
+ * interface's `extends`, MAY be split across lines, so either is allowed by PER. ClassHeaderHelper::checkLayout() does
+ * this, for Jumbo.Classes.AnonClassDeclaration too:
  * - A split header that fits on one line is joined (ShouldBeSingleLine), and nothing else is reported on it until then,
  *   as the layout of a header about to be joined doesn't matter. The whole resulting line must fit, with ` {}` for an
- *   empty body or ` {` for an anonymous class, so the fix can't create a line that's too long.
+ *   empty body, so the fix can't create a line that's too long.
  * - A header on one line that's too long has its list split (ShouldBeMultiLine), one interface per line, indented once,
- *   as section 4.1 lays it out. An anonymous class's `{` then goes on its own line, as section 8 requires when the list
- *   wraps. A header with no list, such as `class Name extends Base`, isn't split, as PER has no layout for it, and one
- *   with a comment on its line is reported without a fix, as the fix would move the comment. It's a warning, as the
- *   line length is a soft limit.
- * - An anonymous class gets only these two checks.
+ *   as section 4.1 lays it out. A header with no list, such as `class Name extends Base`, isn't split, as PER has no
+ *   layout for it, and one with a comment on its line is reported without a fix, as the fix would move the comment.
+ *   It's a warning, as the line length is a soft limit.
  *
  * PSR2.Classes.ClassDeclaration requires the opening brace on the line after the declaration, so it reports
  * `class Foo {}`. PER Coding Style 3.1, section 4, says an empty body should be written that way. For an empty body,
@@ -71,16 +69,6 @@ class ClassDeclarationSniff extends Psr2Sniff
     public int $maxLineLength = 120;
 
     /**
-     * Returns an array of tokens this test wants to listen for.
-     *
-     * @return array<int|string>
-     */
-    public function register(): array
-    {
-        return [...parent::register(), T_ANON_CLASS];
-    }
-
-    /**
      * Processes this test, when one of its tokens is encountered.
      *
      * @param File $phpcsFile The file being scanned.
@@ -88,8 +76,8 @@ class ClassDeclarationSniff extends Psr2Sniff
      */
     public function process(File $phpcsFile, int $stackPtr): void
     {
-        $isJoined = $this->checkHeaderLayout($phpcsFile, $stackPtr);
-        if ($isJoined || $phpcsFile->getTokens()[$stackPtr]['code'] === T_ANON_CLASS) {
+        $codes = [self::CODE_SHOULD_BE_SINGLE_LINE, self::CODE_SHOULD_BE_MULTI_LINE];
+        if (ClassHeaderHelper::checkLayout($phpcsFile, $stackPtr, $this->maxLineLength, (int) $this->indent, $codes)) {
             return;
         }
 
@@ -111,157 +99,6 @@ class ClassDeclarationSniff extends Psr2Sniff
         }
 
         self::checkBlankLineAfterOpenBrace($phpcsFile, $stackPtr);
-    }
-
-    /**
-     * Report a split header that fits on one line, or a header on one line that's too long.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the class, interface, trait, enum, or anonymous class keyword.
-     * @return bool True if the header is reported as one to join.
-     */
-    private function checkHeaderLayout(File $phpcsFile, int $stackPtr): bool
-    {
-        $tokens = $phpcsFile->getTokens();
-        $opener = $tokens[$stackPtr]['scope_opener'] ?? null;
-        $end = is_int($opener) ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $opener - 1, null, true) : false;
-        if (!is_int($opener) || $end === false) {
-            return false;
-        }
-
-        $afterLength = self::findAfterLength($phpcsFile, $stackPtr);
-        if ($tokens[$stackPtr]['line'] === $tokens[$end]['line']) {
-            $this->checkSplit($phpcsFile, $stackPtr, $end, $afterLength);
-
-            return false;
-        }
-
-        $collapsed = SingleLineHelper::collapse($phpcsFile, $stackPtr, $end, $this->maxLineLength, $afterLength);
-        if ($collapsed === null) {
-            return false;
-        }
-
-        $fix = $phpcsFile->addFixableError(
-            'A class header split across lines fits within %s characters, so it must be written on one line.',
-            $stackPtr,
-            self::CODE_SHOULD_BE_SINGLE_LINE,
-            [$this->maxLineLength],
-        );
-        if ($fix) {
-            SingleLineHelper::replace($phpcsFile, $stackPtr, $end, $collapsed);
-        }
-
-        return true;
-    }
-
-    /**
-     * Report a header on one line that's too long and has a list of interfaces, and fix it by putting each interface on
-     * a line of its own, unless a comment is on the header's line.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the class, interface, enum, or anonymous class keyword.
-     * @param int $end The position of the header's last token.
-     * @param int $afterLength The length of what goes after the header on its line.
-     */
-    private function checkSplit(File $phpcsFile, int $stackPtr, int $end, int $afterLength): void
-    {
-        $tokens = $phpcsFile->getTokens();
-        $keyword = self::findListKeyword($phpcsFile, $stackPtr);
-        $length = $tokens[$end]['column'] - 1 + mb_strlen($tokens[$end]['content']) + $afterLength;
-        if ($keyword === null || $keyword === $end || $length <= $this->maxLineLength) {
-            return;
-        }
-
-        // One that fits with single spaces is left to the spacing checks, or the join would undo the split.
-        if (SingleLineHelper::collapse($phpcsFile, $stackPtr, $end, $this->maxLineLength, $afterLength) !== null) {
-            return;
-        }
-
-        $warning
-            = 'A class header that doesn\'t fit within %s characters must be split over lines, one interface per line.';
-        $data = [$this->maxLineLength];
-        for ($i = $stackPtr; isset($tokens[$i]) && $tokens[$i]['line'] === $tokens[$stackPtr]['line']; $i++) {
-            if (isset(Tokens::COMMENT_TOKENS[$tokens[$i]['code']])) {
-                $phpcsFile->addWarning($warning, $stackPtr, self::CODE_SHOULD_BE_MULTI_LINE, $data);
-
-                return;
-            }
-        }
-
-        if (!$phpcsFile->addFixableWarning($warning, $stackPtr, self::CODE_SHOULD_BE_MULTI_LINE, $data)) {
-            return;
-        }
-
-        $eol = $phpcsFile->eolChar;
-        $indent = str_repeat(' ', LayoutHelper::lineIndent($phpcsFile, $stackPtr));
-        $itemBreak = "{$eol}{$indent}" . str_repeat(' ', (int) $this->indent);
-        $phpcsFile->fixer->beginChangeset();
-        $breaks = [$keyword];
-        for ($comma = $phpcsFile->findNext(T_COMMA, $keyword + 1, $end); $comma !== false;) {
-            $breaks[] = $comma;
-            $comma = $phpcsFile->findNext(T_COMMA, $comma + 1, $end);
-        }
-
-        foreach ($breaks as $break) {
-            $name = (int) $phpcsFile->findNext(T_WHITESPACE, $break + 1, null, true);
-            FixerHelper::setBetween($phpcsFile, $break, $name, $itemBreak);
-        }
-
-        // Section 8: an anonymous class's brace goes on the line after a list that wraps.
-        if ($tokens[$stackPtr]['code'] === T_ANON_CLASS) {
-            FixerHelper::setBetween($phpcsFile, $end, (int) $tokens[$stackPtr]['scope_opener'], "{$eol}{$indent}");
-        }
-
-        $phpcsFile->fixer->endChangeset();
-    }
-
-    /**
-     * Find the keyword that starts a header's list of interfaces: an interface's `extends`, or any other's
-     * `implements`. An anonymous class's arguments are skipped, as they may hold another class.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the class, interface, trait, enum, or anonymous class keyword.
-     * @return ?int The keyword's position, or null if there's no list.
-     */
-    private static function findListKeyword(File $phpcsFile, int $stackPtr): ?int
-    {
-        $tokens = $phpcsFile->getTokens();
-        $start = $stackPtr + 1;
-        $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $start, null, true);
-        if ($next !== false && isset($tokens[$next]['parenthesis_closer'])) {
-            $start = $tokens[$next]['parenthesis_closer'] + 1;
-        }
-
-        $code = $tokens[$stackPtr]['code'] === T_INTERFACE ? T_EXTENDS : T_IMPLEMENTS;
-        $keyword = $phpcsFile->findNext($code, $start, $tokens[$stackPtr]['scope_opener']);
-
-        return $keyword === false ? null : $keyword;
-    }
-
-    /**
-     * Find the length of what goes after a header on its line: ` {}` and the code after it for an empty body, and ` {`
-     * for an anonymous class. Any other class's `{` goes on the next line.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the keyword.
-     * @return int The length.
-     */
-    private static function findAfterLength(File $phpcsFile, int $stackPtr): int
-    {
-        $tokens = $phpcsFile->getTokens();
-        if (!EmptyBodyHelper::isEmpty($phpcsFile, $stackPtr)) {
-            return $tokens[$stackPtr]['code'] === T_ANON_CLASS ? strlen(' {') : 0;
-        }
-
-        $after = '';
-        for ($i = $tokens[$stackPtr]['scope_closer'] + 1; isset($tokens[$i]); $i++) {
-            $after .= $tokens[$i]['content'];
-            if (str_contains($tokens[$i]['content'], "\n")) {
-                break;
-            }
-        }
-
-        return strlen(' {}') + mb_strlen(rtrim($after));
     }
 
     /**

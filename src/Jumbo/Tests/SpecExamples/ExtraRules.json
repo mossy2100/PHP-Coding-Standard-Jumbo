@@ -343,7 +343,7 @@
     "72-8.inc": [
         "5 Jumbo.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
         "5 Jumbo.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
-        "11 Jumbo.Classes.ClassDeclaration.ShouldBeSingleLine",
+        "11 Jumbo.Classes.AnonClassDeclaration.ShouldBeSingleLine",
         "11 Jumbo.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
         "12 Jumbo.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",
         "13 Jumbo.Namespaces.ReferenceUsedNamesOnly.ReferenceViaFullyQualifiedNameWithoutNamespace",

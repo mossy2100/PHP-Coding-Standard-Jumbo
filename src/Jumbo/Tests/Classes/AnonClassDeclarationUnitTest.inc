@@ -1,5 +1,11 @@
 <?php
 
+// The brace and keyword checks, on headers that would otherwise be joined, without the parent's codes that the Jumbo
+// ruleset excludes.
+// phpcs:disable Jumbo.Classes.AnonClassDeclaration.ShouldBeSingleLine
+// phpcs:disable Jumbo.Classes.AnonClassDeclaration.SpaceBeforeExtends, Jumbo.Classes.AnonClassDeclaration.SpaceBeforeImplements
+// phpcs:disable Jumbo.Classes.AnonClassDeclaration.ExtendsLine, Jumbo.Classes.AnonClassDeclaration.ImplementsLine
+
 // Valid: one space before a brace on the declaration's line, or the brace on the next line.
 $valid = new class {
     public int $a = 1;

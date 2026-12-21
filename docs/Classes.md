@@ -50,70 +50,6 @@ final class Cookie {}
 
 ---
 
-## PSR12.Classes.AnonClassDeclaration
-
-- **From:** PHP_CodeSniffer, PSR-12 standard
-- **PER-CS:** [8. Anonymous Classes](https://www.php-fig.org/per/coding-style/#8-anonymous-classes): "If the list of interfaces wraps, the brace MUST be placed on the line immediately
-  following the last interface"
-- **Fixable:** yes
-
-Checks the space after an anonymous class's `class`, and before each name, the layout of a wrapped list of interfaces,
-and the lines its braces go on. Jumbo excludes its codes for the space before `extends` and `implements`, commas, and
-the argument list, which [`Jumbo.Classes.AnonClassLayout`](#jumboclassesanonclasslayout), `Universal.WhiteSpace.CommaSpacing`, and
-`Jumbo.Functions.FunctionCallLayout` check.
-
-**Good:**
-
-```php
-$counter = new class ($start) extends Base {
-    public int $count = 0;
-};
-
-$logger = new class implements
-    ConfigurableLoggerInterface,
-    ContextAwareLoggerInterface,
-    FormattableLoggerInterface,
-    RotatingLoggerInterface
-{
-    // ...
-};
-```
-
-**Bad:**
-
-```php
-$counter = new class  ($start) extends  Base {
-    public int $count = 0;
-};
-
-$logger = new class implements
-    ConfigurableLoggerInterface,
-    ContextAwareLoggerInterface,
-    FormattableLoggerInterface,
-    RotatingLoggerInterface {
-    // ...
-};
-```
-
-**Codes:**
-
-- `SpaceAfterKeyword`: not one space after `class`, before the arguments or `extends`.
-- `SpaceBeforeName`: not one space before the name after `extends` or `implements`.
-- `FirstInterfaceSameLine`: the first interface of a split list on the `implements` line.
-- `InterfaceSameLine`: an interface on the same line as the one before, in a split list.
-- `InterfaceWrongIndent`: an interface in a split list not indented once.
-- `OpenBraceSameLine`: the `{` on the last interface's line, when the list wraps.
-- `OpenBraceLine`: a blank line before the `{`.
-- `CloseBraceAfterBody`: the `}` not on the line after the body, as with a blank line before it.
-
-**Settings:**
-
-| Property | Default | Description                              |
-| -------- | ------- | ---------------------------------------- |
-| `indent` | `4`     | The number of spaces in one indent level |
-
----
-
 ## PSR12.Classes.ClassInstantiation
 
 - **From:** PHP_CodeSniffer, PSR-12 standard
@@ -463,29 +399,53 @@ final readonly class Size
 
 ---
 
-## Jumbo.Classes.AnonClassLayout
+## Jumbo.Classes.AnonClassDeclaration
 
-- **From:** Jumbo, new
-- **PER-CS:** [8. Anonymous Classes](https://www.php-fig.org/per/coding-style/#8-anonymous-classes): "Anonymous Classes MUST follow the same guidelines and principles as closures"
+- **From:** Jumbo, a subclass of `PSR12.Classes.AnonClassDeclaration`, from PHP_CodeSniffer
+- **PER-CS:** [8. Anonymous Classes](https://www.php-fig.org/per/coding-style/#8-anonymous-classes): "Anonymous Classes MUST follow the same guidelines and principles as closures", and
+  "If the list of interfaces wraps, the brace MUST be placed on the line immediately following the last interface"
+- **Extra rule:** a header on one line if it fits, and split if it doesn't (`ShouldBeSingleLine`, `ShouldBeMultiLine`),
+  so it reads the same everywhere. PER Coding Style 3.1 allows a list of interfaces on one line or split.
 - **Fixable:** yes, unless a comment is in the way
 
-Checks the space before an anonymous class's `extends` and `implements`, and its `{`:
+Checks an anonymous class's declaration: the space after `class`, before `extends` and `implements`, and before each
+name, a split list of interfaces, and the lines its braces go on. It replaces `PSR12.Classes.AnonClassDeclaration`, and
+changes these things:
 
-- **On the declaration's line**, the `{` goes after one space, as section 8's examples show.
-- **On a line of its own**, which section 8 allows, it lines up with the line the declaration starts on.
-- **After split arguments**, with no `extends` or `implements` after them, it goes on the `)`'s line. Section 7 says
-  that when a closure's ending list is split, "the closing parenthesis and opening brace MUST be placed together on
+- **A comment before `extends` or `implements`** is never deleted or moved. The parent's fixes for the space there did,
+  so Jumbo excludes its codes for it, and this sniff reports `HeaderKeywordSpacing` instead.
+- **The `{` on the declaration's line** goes after one space, as section 8's examples show.
+- **The `{` on a line of its own**, which section 8 allows, lines up with the line the declaration starts on.
+- **The `{` after split arguments**, with no `extends` or `implements` after them, goes on the `)`'s line. Section 7
+  says that when a closure's ending list is split, "the closing parenthesis and opening brace MUST be placed together on
   their own line with one space between them".
-- **Nothing goes after it** on its line. A comment there isn't moved, as on the next line it would describe the class's
-  first member.
+- **Nothing goes after the `{`** on its line. A comment there isn't moved, as on the next line it would describe the
+  class's first member.
 
 See [The Opening Brace](JudgementCalls.md#the-opening-brace) and the two entries after it.
+
+The header is on one line if it fits, and split if it doesn't, as [`Jumbo.Classes.ClassDeclaration`](#jumboclassesclassdeclaration) does for a named
+class. A split header that fits is joined, counting the ` {` that goes after it, and nothing else is reported on it
+until it's joined. A header on one line that's too long has its list of interfaces split, one per line, indented once,
+and its `{` goes on its own line. It's a warning, as the line length is a soft limit.
+
+Jumbo also excludes the parent's codes for commas and the argument list, which `Universal.WhiteSpace.CommaSpacing` and
+`Jumbo.Functions.FunctionCallLayout` check.
 
 **Good:**
 
 ```php
 $counter = new class ($start) extends Base {
     public int $count = 0;
+};
+
+$logger = new class implements
+    ConfigurableLoggerInterface,
+    ContextAwareLoggerInterface,
+    FormattableLoggerInterface,
+    RotatingLoggerInterface
+{
+    // ...
 };
 
 $logger = new class (
@@ -500,7 +460,7 @@ $logger = new class (
 **Bad:**
 
 ```php
-$counter = new class extends Base{
+$counter = new class  ($start) extends  Base{
     public int $count = 0;
 };
 
@@ -512,6 +472,14 @@ $counter = new class ($start)extends Base
     public int $count = 0;
 };
 
+$logger = new class implements
+    ConfigurableLoggerInterface,
+    ContextAwareLoggerInterface,
+    FormattableLoggerInterface,
+    RotatingLoggerInterface {
+    // ...
+};
+
 $logger = new class (
     $path,
     $level,
@@ -519,15 +487,38 @@ $logger = new class (
 {
     public int $lines = 0;
 };
+
+$counter = new class extends Base implements
+    Countable
+{
+    public int $count = 0;
+};
 ```
 
 **Codes:**
 
+- `SpaceAfterKeyword`: not one space after `class`, before the arguments or `extends`.
+- `SpaceBeforeName`: not one space before the name after `extends` or `implements`.
 - `HeaderKeywordSpacing`: not one space before `extends` or `implements`, or a line break there.
+- `FirstInterfaceSameLine`: the first interface of a split list on the `implements` line.
+- `InterfaceSameLine`: an interface on the same line as the one before, in a split list.
+- `InterfaceWrongIndent`: an interface in a split list not indented once.
 - `SpaceBeforeBrace`: not one space before a `{` on the declaration's line.
+- `OpenBraceSameLine`: the `{` on the last interface's line, when the list wraps.
+- `OpenBraceLine`: a blank line before the `{`.
 - `BraceAfterSplitArguments`: the `{` on the line after split arguments.
 - `BraceIndent`: a `{` on a line of its own that doesn't line up with the declaration.
 - `ContentAfterBrace`: code or a comment after the `{` on its line.
+- `CloseBraceAfterBody`: the `}` not on the line after the body, as with a blank line before it.
+- `ShouldBeSingleLine`: a split header that fits on one line.
+- `ShouldBeMultiLine`: a header on one line that's too long, with a list of interfaces to split.
+
+**Settings:**
+
+| Property        | Default | Description                                         |
+| --------------- | ------- | --------------------------------------------------- |
+| `indent`        | `4`     | The number of spaces in one indent level            |
+| `maxLineLength` | `120`   | The longest line a header may make, joined or split |
 
 ---
 
@@ -558,16 +549,16 @@ go on. It replaces `PSR2.Classes.ClassDeclaration`, and changes these things:
   reports `HeaderKeywordSpacing` and `ContentAfterOpenBrace` instead.
 - **A space before a backed enum's `:`** is reported.
 
-A class, interface, enum, or anonymous class header is on one line if it fits, and split if it doesn't, as
-[`Jumbo.Functions.FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout) does for a signature:
+A class, interface, or enum header is on one line if it fits, and split if it doesn't, as
+[`Jumbo.Functions.FunctionSignatureLayout`](Functions.md#jumbofunctionsfunctionsignaturelayout) does for a signature, and [`Jumbo.Classes.AnonClassDeclaration`](#jumboclassesanonclassdeclaration) for an
+anonymous class:
 
-- **A split header that fits** is joined. The whole joined line must fit, with the ` {}` of an empty body or the ` {` of
-  an anonymous class, so the fix can't make a line that's too long. Nothing else is reported on the header until it's
-  joined.
+- **A split header that fits** is joined. The whole joined line must fit, with the ` {}` of an empty body, so the fix
+  can't make a line that's too long. Nothing else is reported on the header until it's joined.
 - **A header on one line that's too long** has its list of interfaces split, one per line, indented once: a class's or
-  enum's `implements` list, or an interface's `extends` list. An anonymous class's `{` then goes on its own line, as
-  [section 8](https://www.php-fig.org/per/coding-style/#8-anonymous-classes) requires. A header with no list, such as `class Name extends Base`, isn't split, as PER has no layout for
-  it, and `Jumbo.Files.LineLength` reports it. It's a warning, as the line length is a soft limit.
+  enum's `implements` list, or an interface's `extends` list. A header with no list, such as `class Name extends Base`,
+  isn't split, as PER has no layout for it, and `Jumbo.Files.LineLength` reports it. It's a warning, as the line length
+  is a soft limit.
 
 The space before `class`, after a modifier, is left to `Jumbo.WhiteSpace.ScopeKeywordSpacing`, which checks the space
 after every modifier, and the spaces around a comma to `Universal.WhiteSpace.CommaSpacing`. Jumbo excludes the parent's

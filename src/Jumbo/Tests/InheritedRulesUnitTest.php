@@ -220,7 +220,7 @@ class InheritedRulesUnitTest extends TestCase
         ],
         'no space after an anonymous class\'s keyword' => [
             "<?php\n\n\$a = new class(\$b) {\n    public int \$c = 1;\n};\n",
-            'PSR12.Classes.AnonClassDeclaration.SpaceAfterKeyword',
+            'Jumbo.Classes.AnonClassDeclaration.SpaceAfterKeyword',
             'error',
         ],
         'new with no parentheses'

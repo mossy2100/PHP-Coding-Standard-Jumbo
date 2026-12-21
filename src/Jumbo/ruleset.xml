@@ -27,6 +27,9 @@
         <exclude name="PSR12.Classes.OpeningBraceSpace"/>
         <!-- Replaced by Jumbo versions that allow an empty body as {} (4, 4.4, 7, 8) -->
         <exclude name="PSR2.Classes.ClassDeclaration"/>
+        <!-- Replaced by a Jumbo version that keeps a comment before extends or implements, and checks the brace and the
+             header's line breaks (8) -->
+        <exclude name="PSR12.Classes.AnonClassDeclaration"/>
         <exclude name="Squiz.Functions.MultiLineFunctionDeclaration"/>
         <exclude name="Squiz.WhiteSpace.ScopeClosingBrace"/>
         <!-- Replaced by a Jumbo version with the switch rules (5.2) -->
@@ -113,24 +116,6 @@
         <!-- Replaced by Universal.WhiteSpace.CommaSpacing's codes for a call, which also report a comma on the line
              after a heredoc's closing marker, and one in an array or a match inside a call's parentheses (4.7, 11) -->
         <exclude name="Generic.Functions.FunctionCallArgumentSpacing"/>
-        <exclude name="PSR12.Classes.AnonClassDeclaration.SpaceBeforeComma"/>
-        <exclude name="PSR12.Classes.AnonClassDeclaration.NoSpaceAfterComma"/>
-        <exclude name="PSR12.Classes.AnonClassDeclaration.TooMuchSpaceAfterComma"/>
-        <exclude name="PSR12.Classes.AnonClassDeclaration.NoSpaceBeforeName"/>
-        <!-- Replaced by Jumbo.Classes.AnonClassLayout.HeaderKeywordSpacing, which keeps a comment before extends or
-             implements (8) -->
-        <exclude name="PSR12.Classes.AnonClassDeclaration.SpaceBeforeExtends"/>
-        <exclude name="PSR12.Classes.AnonClassDeclaration.SpaceBeforeImplements"/>
-        <exclude name="PSR12.Classes.AnonClassDeclaration.ExtendsLine"/>
-        <exclude name="PSR12.Classes.AnonClassDeclaration.ImplementsLine"/>
-        <!-- Covered by Jumbo.Functions.FunctionCallLayout, which reports the same problems in an anonymous class's
-             argument list (4.7, 8) -->
-        <exclude name="PSR12.Classes.AnonClassDeclaration.SpaceAfterOpenBracket"/>
-        <exclude name="PSR12.Classes.AnonClassDeclaration.SpaceBeforeCloseBracket"/>
-        <exclude name="PSR12.Classes.AnonClassDeclaration.FirstParamSpacing"/>
-        <exclude name="PSR12.Classes.AnonClassDeclaration.Indent"/>
-        <exclude name="PSR12.Classes.AnonClassDeclaration.OneParamPerLine"/>
-        <exclude name="PSR12.Classes.AnonClassDeclaration.CloseBracketLine"/>
         <!-- Covered by Jumbo.Functions.FunctionDeclaration, which reports the space after function and
              before the opening parenthesis, with a fix (4.4) -->
         <exclude name="Squiz.Functions.FunctionDeclaration"/>
@@ -1050,10 +1035,33 @@
     <!-- No () on an anonymous class without arguments (8) -->
     <rule ref="Universal.Classes.DisallowAnonClassParentheses"/>
 
-    <!-- One space before an anonymous class's extends and implements, and before an opening brace on the declaration's
-         line, and nothing after the brace, as the examples in 8 show. The brace may be on the next line, lined up with
-         the declaration, but not straight after split arguments (2.4, 7, 8). -->
-    <rule ref="Jumbo.Classes.AnonClassLayout"/>
+    <!-- An anonymous class's declaration, as PSR12.Classes.AnonClassDeclaration checks it. One space before its extends
+         and implements, and before an opening brace on the declaration's line, and nothing after the brace, as the
+         examples in 8 show. The brace may be on the next line, lined up with the declaration, but not straight after
+         split arguments (2.4, 7, 8). Extra rule: a header on one line if it fits, and split, one interface per line,
+         if it doesn't. PER allows either (8). -->
+    <rule ref="Jumbo.Classes.AnonClassDeclaration">
+        <!-- Replaced by Universal.WhiteSpace.CommaSpacing's codes for a call, which also report a comma on the line
+             after a heredoc's closing marker (4.7, 8) -->
+        <exclude name="Jumbo.Classes.AnonClassDeclaration.SpaceBeforeComma"/>
+        <exclude name="Jumbo.Classes.AnonClassDeclaration.NoSpaceAfterComma"/>
+        <exclude name="Jumbo.Classes.AnonClassDeclaration.TooMuchSpaceAfterComma"/>
+        <exclude name="Jumbo.Classes.AnonClassDeclaration.NoSpaceBeforeName"/>
+        <!-- Replaced by the sniff's own HeaderKeywordSpacing check, which keeps a comment before extends or
+             implements (8) -->
+        <exclude name="Jumbo.Classes.AnonClassDeclaration.SpaceBeforeExtends"/>
+        <exclude name="Jumbo.Classes.AnonClassDeclaration.SpaceBeforeImplements"/>
+        <exclude name="Jumbo.Classes.AnonClassDeclaration.ExtendsLine"/>
+        <exclude name="Jumbo.Classes.AnonClassDeclaration.ImplementsLine"/>
+        <!-- Covered by Jumbo.Functions.FunctionCallLayout, which reports the same problems in an anonymous class's
+             argument list (4.7, 8) -->
+        <exclude name="Jumbo.Classes.AnonClassDeclaration.SpaceAfterOpenBracket"/>
+        <exclude name="Jumbo.Classes.AnonClassDeclaration.SpaceBeforeCloseBracket"/>
+        <exclude name="Jumbo.Classes.AnonClassDeclaration.FirstParamSpacing"/>
+        <exclude name="Jumbo.Classes.AnonClassDeclaration.Indent"/>
+        <exclude name="Jumbo.Classes.AnonClassDeclaration.OneParamPerLine"/>
+        <exclude name="Jumbo.Classes.AnonClassDeclaration.CloseBracketLine"/>
+    </rule>
 
     <!-- === Extra rules === -->
 

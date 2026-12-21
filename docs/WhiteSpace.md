@@ -392,7 +392,7 @@ $label = match ($size) {
 
 Disallows a blank line straight after the opening brace, or straight before the closing brace, of a block `declare`, a
 property's hook list, and a hook's body, and straight after an anonymous class's opening brace. One before an anonymous
-class's closing brace is checked by [`PSR12.Classes.AnonClassDeclaration`](Classes.md#psr12classesanonclassdeclaration).
+class's closing brace is checked by [`Jumbo.Classes.AnonClassDeclaration`](Classes.md#jumboclassesanonclassdeclaration).
 
 It does the same in a control structure whose body starts with a function, a class, an interface, a trait, an enum, or a
 docblock, or ends with one of the first five, as in `if (!function_exists('greet')) { ... }`.
@@ -797,7 +797,7 @@ It also skips:
   its closing brace. Where that statement goes is checked by [`Jumbo.ControlStructures.SwitchDeclaration`](ControlStructures.md#jumbocontrolstructuresswitchdeclaration),
   [`Jumbo.Formatting.DisallowMultipleStatements`](Formatting.md#jumboformattingdisallowmultiplestatements), and [`Jumbo.Formatting.AfterClosingBrace`](Formatting.md#jumboformattingafterclosingbrace).
 - **The closing brace of a class, interface, trait, enum, or anonymous class,** and of a trait's conflict block, as code
-  before one of those is already reported, by [`Jumbo.Classes.ClassDeclaration`](Classes.md#jumboclassesclassdeclaration), [`PSR12.Classes.AnonClassDeclaration`](Classes.md#psr12classesanonclassdeclaration), or
+  before one of those is already reported, by [`Jumbo.Classes.ClassDeclaration`](Classes.md#jumboclassesclassdeclaration), [`Jumbo.Classes.AnonClassDeclaration`](Classes.md#jumboclassesanonclassdeclaration), or
   [`Jumbo.Classes.TraitUseLayout`](Classes.md#jumboclassestraituselayout).
 
 **Good:**
