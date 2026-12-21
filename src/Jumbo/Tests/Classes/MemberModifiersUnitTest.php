@@ -21,7 +21,8 @@ class MemberModifiersUnitTest extends AbstractSniffTestCase
     {
         if ($testFile === 'MemberModifiersUnitTest.2.inc') {
             return [
-                // MethodMissing: a method on its own, with each other modifier, and in each kind of structure.
+                // MissingMethodVisibility: a method on its own, with each other modifier, and in each kind of
+                // structure.
                 22 => 1,
                 24 => 1,
                 26 => 1,
@@ -34,7 +35,8 @@ class MemberModifiersUnitTest extends AbstractSniffTestCase
                 50 => 1,
                 55 => 1,
                 59 => 1,
-                // PropertyMissing and VarUsed: in an anonymous class that's an argument, and in one inside a hook.
+                // MissingPropertyVisibility and VarUsed: in an anonymous class that's an argument, and in one inside a
+                // hook.
                 64 => 1,
                 66 => 1,
                 68 => 1,
@@ -45,11 +47,11 @@ class MemberModifiersUnitTest extends AbstractSniffTestCase
 
         if ($testFile === 'MemberModifiersUnitTest.4.inc') {
             return [
-                // PropertyMissing: promoted constructor parameters.
+                // MissingPropertyVisibility: promoted constructor parameters.
                 8 => 1,
                 9 => 1,
                 10 => 1,
-                // PropertyMissing: properties with each modifier, VarUsed, and a promoted one with final.
+                // MissingPropertyVisibility: properties with each modifier, VarUsed, and a promoted one with final.
                 22 => 1,
                 24 => 1,
                 26 => 1,
@@ -59,7 +61,7 @@ class MemberModifiersUnitTest extends AbstractSniffTestCase
                 37 => 1,
                 39 => 1,
                 49 => 1,
-                // ConstantMissing: in a class, after final, in an interface, a trait and an enum.
+                // MissingConstantVisibility: in a class, after final, in an interface, a trait and an enum.
                 57 => 1,
                 59 => 1,
                 66 => 1,

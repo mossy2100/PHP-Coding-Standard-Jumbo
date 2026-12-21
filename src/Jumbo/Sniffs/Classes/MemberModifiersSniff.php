@@ -24,15 +24,15 @@ use SlevomatCodingStandard\Helpers\UseStatementHelper;
  * or needs.
  *
  * The visibility checks are PER rules:
- * - MethodMissing: section 4.4 says "Visibility MUST be declared on all methods". It replaces Squiz.Scope.MethodScope,
- *   from PSR-12, which reports the same, with the same message, but has no fix.
- * - PropertyMissing: section 4.3 says "Visibility MUST be declared on all properties". This covers a promoted
+ * - MissingMethodVisibility: section 4.4 says "Visibility MUST be declared on all methods". It replaces
+ *   Squiz.Scope.MethodScope, from PSR-12, which reports the same, with the same message, but has no fix.
+ * - MissingPropertyVisibility: section 4.3 says "Visibility MUST be declared on all properties". This covers a promoted
  *   constructor parameter too, which PHP makes public, such as `readonly int $a`. A set-visibility alone, as in
  *   `private(set) int $a`, counts, as section 4.3 says the public get-visibility MAY then be left out.
  * - VarUsed: section 4.3 says "The var keyword MUST NOT be used to declare a property". The fix replaces it with
  *   `public`.
- * - ConstantMissing: section 4.3 says "Visibility MUST be declared on all constants". This covers a constant in a
- *   class, interface, trait, or enum. An enum case and a global constant can't have one. It replaces
+ * - MissingConstantVisibility: section 4.3 says "Visibility MUST be declared on all constants". This covers a constant
+ *   in a class, interface, trait, or enum. An enum case and a global constant can't have one. It replaces
  *   PSR12.Properties.ConstantVisibility, which only gives a warning, and has no fix.
  *   SlevomatCodingStandard.Classes.ClassConstantVisibility reports the same, with the same fix, but the check is kept
  *   here so one sniff covers every member's visibility.
@@ -64,10 +64,10 @@ class MemberModifiersSniff implements Sniff
     /**
      * The error codes this sniff reports.
      */
-    public const string CODE_METHOD_MISSING = 'MethodMissing';
-    public const string CODE_PROPERTY_MISSING = 'PropertyMissing';
+    public const string CODE_MISSING_METHOD_VISIBILITY = 'MissingMethodVisibility';
+    public const string CODE_MISSING_PROPERTY_VISIBILITY = 'MissingPropertyVisibility';
     public const string CODE_VAR_USED = 'VarUsed';
-    public const string CODE_CONSTANT_MISSING = 'ConstantMissing';
+    public const string CODE_MISSING_CONSTANT_VISIBILITY = 'MissingConstantVisibility';
     public const string CODE_ENUM_PROTECTED = 'EnumProtected';
     public const string CODE_PROTECTED_TO_PRIVATE = 'ProtectedToPrivate';
     public const string CODE_STATIC_PRIVATE_METHOD = 'StaticPrivateMethod';
@@ -155,7 +155,15 @@ class MemberModifiersSniff implements Sniff
         if ($name !== '' && !$phpcsFile->getMethodProperties($stackPtr)['scope_specified']) {
             $error = 'Visibility must be declared on method "%s"';
             $modifiers = self::findModifiers($phpcsFile, $stackPtr);
-            self::addPublic($phpcsFile, $stackPtr, $error, self::CODE_METHOD_MISSING, [$name], $modifiers, $stackPtr);
+            self::addPublic(
+                $phpcsFile,
+                $stackPtr,
+                $error,
+                self::CODE_MISSING_METHOD_VISIBILITY,
+                [$name],
+                $modifiers,
+                $stackPtr,
+            );
         }
 
         self::checkEnumProtected($phpcsFile, $stackPtr);
@@ -179,7 +187,15 @@ class MemberModifiersSniff implements Sniff
             $error = 'Visibility must be declared on constant "%s"';
             $data = [$tokens[$constant['name_token']]['content']];
             $modifiers = is_int($constant['final_token']) ? [$constant['final_token']] : [];
-            self::addPublic($phpcsFile, $stackPtr, $error, self::CODE_CONSTANT_MISSING, $data, $modifiers, $stackPtr);
+            self::addPublic(
+                $phpcsFile,
+                $stackPtr,
+                $error,
+                self::CODE_MISSING_CONSTANT_VISIBILITY,
+                $data,
+                $modifiers,
+                $stackPtr,
+            );
         }
 
         self::checkEnumProtected($phpcsFile, $stackPtr);
@@ -239,7 +255,15 @@ class MemberModifiersSniff implements Sniff
             $start = ($property['type'] !== '') ? $property['type_token'] : $stackPtr;
             $error = 'Visibility must be declared on property "%s"';
             $modifiers = self::findModifiers($phpcsFile, $start);
-            self::addPublic($phpcsFile, $stackPtr, $error, self::CODE_PROPERTY_MISSING, $data, $modifiers, null);
+            self::addPublic(
+                $phpcsFile,
+                $stackPtr,
+                $error,
+                self::CODE_MISSING_PROPERTY_VISIBILITY,
+                $data,
+                $modifiers,
+                null,
+            );
         }
     }
 
@@ -271,7 +295,7 @@ class MemberModifiersSniff implements Sniff
 
         $error = 'Visibility must be declared on property "%s"';
         $data = [$tokens[$stackPtr]['content']];
-        self::addPublic($phpcsFile, $stackPtr, $error, self::CODE_PROPERTY_MISSING, $data, $modifiers, null);
+        self::addPublic($phpcsFile, $stackPtr, $error, self::CODE_MISSING_PROPERTY_VISIBILITY, $data, $modifiers, null);
     }
 
     /**

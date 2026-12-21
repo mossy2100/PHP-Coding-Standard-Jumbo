@@ -968,6 +968,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- `Jumbo.Classes.MemberModifiers`' `MethodMissing`, `PropertyMissing`, and `ConstantMissing` are now
+  `MissingMethodVisibility`, `MissingPropertyVisibility`, and `MissingConstantVisibility`, which say what's missing.
 - `Jumbo.Classes.MemberVisibility` is merged into `Jumbo.Classes.MemberModifiers`, which now checks a member's
   visibility as well as its other modifiers. The codes keep their names.
 - `Jumbo.Commenting.DisallowHashComments` and `Jumbo.Commenting.LineComment` are merged as

@@ -1,7 +1,7 @@
 <?php
 
-// PropertyMissing: promoted constructor parameters with no visibility, fixed by adding public after final, or before
-// readonly. A set-visibility alone is allowed.
+// MissingPropertyVisibility: promoted constructor parameters with no visibility, fixed by adding public after final, or
+// before readonly. A set-visibility alone is allowed.
 class PromotedVisibility
 {
     public function __construct(
@@ -15,8 +15,8 @@ class PromotedVisibility
     ) {}
 }
 
-// PropertyMissing: fixed by adding public after final or abstract, or before any other modifier. VarUsed: fixed by
-// replacing var with public.
+// MissingPropertyVisibility: fixed by adding public after final or abstract, or before any other modifier. VarUsed:
+// fixed by replacing var with public.
 abstract class MissingVisibility
 {
     static $counter = 0;
@@ -50,8 +50,8 @@ abstract class MissingVisibility
     ) {}
 }
 
-// ConstantMissing: in a class, after final, in an interface, a trait and an enum. Allowed: an enum case and a global
-// constant.
+// MissingConstantVisibility: in a class, after final, in an interface, a trait and an enum. Allowed: an enum case and a
+// global constant.
 class Constants
 {
     const A = 1;

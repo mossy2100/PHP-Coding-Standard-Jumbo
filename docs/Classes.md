@@ -1007,8 +1007,8 @@ final class Price
 - **From:** Jumbo, new
 - **PER-CS:** [4.3 Properties and Constants](https://www.php-fig.org/per/coding-style/#43-properties-and-constants): "Visibility MUST be declared on all properties", "on all constants", and
   "The `var` keyword MUST NOT be used", [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): "Visibility MUST be declared on all methods", and
-  [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations): "Non-public methods and constants MUST use `private` instead of `protected`" (`MethodMissing`,
-  `PropertyMissing`, `ConstantMissing`, `VarUsed`, and `EnumProtected`)
+  [9. Enumerations](https://www.php-fig.org/per/coding-style/#9-enumerations): "Non-public methods and constants MUST use `private` instead of `protected`"
+  (`MissingMethodVisibility`, `MissingPropertyVisibility`, `MissingConstantVisibility`, `VarUsed`, and `EnumProtected`)
 - **Extra rule:** a member's modifiers say what the code already does, so a reader doesn't have to work it out
   (`ProtectedToPrivate`, `StaticPrivateMethod`, and `UnnecessaryFinal`). PER Coding Style 3.1 doesn't cover it.
 - **Fixable:** yes, apart from a property with no modifier at all, which PHP rejects anyway, and a trait alias of only
@@ -1111,9 +1111,9 @@ final class Price implements Stringable
 
 **Codes:**
 
-- `MethodMissing`: a method with no visibility.
-- `PropertyMissing`: a property, or promoted constructor parameter, with no visibility.
-- `ConstantMissing`: a constant with no visibility.
+- `MissingMethodVisibility`: a method with no visibility.
+- `MissingPropertyVisibility`: a property, or promoted constructor parameter, with no visibility.
+- `MissingConstantVisibility`: a constant with no visibility.
 - `VarUsed`: a property declared with `var`.
 - `EnumProtected`: a `protected` method or constant in an enum.
 - `ProtectedToPrivate`: a `protected` member that nothing else can see.
