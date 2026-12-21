@@ -194,7 +194,7 @@ class ExpressionHelper
      * `yield`'s, or a `match` arm's with one condition, or `default`.
      *
      * A `foreach` `=>` isn't one, and neither is the `=>` of a `match` arm with several conditions, whose place
-     * Jumbo.ControlStructures.MatchArmWrapIndent sets, so each of those ends an expression.
+     * Jumbo.ControlStructures.MatchArmLayout sets, so each of those ends an expression.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the `=>`.

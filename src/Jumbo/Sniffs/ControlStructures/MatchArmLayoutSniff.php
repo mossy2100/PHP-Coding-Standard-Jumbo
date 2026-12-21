@@ -12,25 +12,45 @@ use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Requires each `match` arm to start on a new line, and each condition of an arm to start a line when the arm's
- * conditions are split over lines.
+ * Lays out a `match` expression's arms: each arm starts a new line, each condition of an arm split over lines starts a
+ * line, and a wrapped arm's lines are indented.
  *
  * PER Coding Style 3.1, section 5.2, says a `match` expression looks like its example, which has one arm per line. So
- * `1 => 2, default => 3,` on one line is reported, and the fix moves the second arm to the next line. Several
- * conditions in one arm, as in `1, 2, 3 => 'a',`, are one arm, so they're fine.
+ * `1 => 2, default => 3,` on one line is reported as NotOnOwnLine, and the fix moves the second arm to the next line.
+ * Several conditions in one arm, as in `1, 2, 3 => 'a',`, are one arm, so they're fine.
  *
  * An arm's conditions are a list, and every list the spec splits over lines has one item per line: arguments (4.7),
  * parameters (4.5), an array's values (11) and interfaces (4.1). So if a list of several doesn't start and end on the
- * same line, each condition starts a line. That includes one with a condition that spans lines, such as an array.
- * Jumbo.Formatting.TrailingComma requires the comma after the last. The indent is left to Jumbo.WhiteSpace.ScopeIndent.
+ * same line, each condition starts a line, as ConditionNotOnOwnLine. That includes one with a condition that spans
+ * lines, such as an array. Jumbo.Formatting.TrailingComma requires the comma after the last.
+ *
+ * PER doesn't say how a wrapped arm is indented, so this is an extra rule, to keep each arm distinct:
+ * - WrapIndent: a line starting with the `=>`, or with the value after the `=>`, is indented one level past the arm's
+ *   first line.
+ * - ConditionIndent: if the conditions are split over lines, each is level with the first:
+ *
+ *       $first,
+ *       $second,
+ *           => 'value',
+ *
+ * Jumbo.Formatting.ExpressionFormat sets where an arm's lines break. The indent of an arm's first line is left to
+ * Jumbo.WhiteSpace.ScopeIndent, a line starting with an operator to Jumbo.Operators.OperatorPlacement, and the lines
+ * inside brackets to the sniffs for those.
  */
-class MatchArmPlacementSniff implements Sniff
+class MatchArmLayoutSniff implements Sniff
 {
     /**
      * The error codes this sniff reports.
      */
     public const string CODE_NOT_ON_OWN_LINE = 'NotOnOwnLine';
     public const string CODE_CONDITION_NOT_ON_OWN_LINE = 'ConditionNotOnOwnLine';
+    public const string CODE_WRAP_INDENT = 'WrapIndent';
+    public const string CODE_CONDITION_INDENT = 'ConditionIndent';
+
+    /**
+     * The number of spaces in one indent.
+     */
+    public int $indent = 4;
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -63,6 +83,10 @@ class MatchArmPlacementSniff implements Sniff
             }
 
             self::checkConditions($phpcsFile, $arm);
+            $value = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $arm['arrow'] + 1, $closer, true);
+            if ($value !== false) {
+                $this->checkLines($phpcsFile, $arm, $value);
+            }
         }
     }
 
@@ -147,5 +171,69 @@ class MatchArmPlacementSniff implements Sniff
         }
 
         $phpcsFile->fixer->endChangeset();
+    }
+
+    /**
+     * Check a wrapped arm's lines: the `=>` and the value indented once, and, if the conditions are split over lines,
+     * each condition level with the first.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param array{start: int, arrow: int, end: ?int} $arm The arm, as MatchHelper::findArms() returns it.
+     * @param int $value The position of the first token of the arm's value.
+     */
+    private function checkLines(File $phpcsFile, array $arm, int $value): void
+    {
+        if (MatchHelper::hasSplitConditions($phpcsFile, $arm)) {
+            foreach (MatchHelper::findConditions($phpcsFile, $arm) as $condition) {
+                self::checkLine($phpcsFile, $condition, $arm['start'], 0);
+            }
+        }
+
+        self::checkLine($phpcsFile, $arm['arrow'], $arm['start'], $this->indent);
+        self::checkLine($phpcsFile, $value, $arm['start'], $this->indent);
+    }
+
+    /**
+     * Check the indent of a token that starts a line, against the line its arm starts on.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the token.
+     * @param int $armStart The position of the arm's first token.
+     * @param int $extra The spaces it's indented past the arm's first line: one indent, or none for a condition.
+     */
+    private static function checkLine(File $phpcsFile, int $stackPtr, int $armStart, int $extra): void
+    {
+        $tokens = $phpcsFile->getTokens();
+        $firstOnLine = $phpcsFile->findFirstOnLine(T_WHITESPACE, $stackPtr, true);
+        if ($firstOnLine !== $stackPtr || $tokens[$stackPtr]['line'] === $tokens[$armStart]['line']) {
+            return;
+        }
+
+        $firstOfArm = $phpcsFile->findFirstOnLine(T_WHITESPACE, $armStart, true);
+        assert(is_int($firstOfArm));
+        $expected = $tokens[$firstOfArm]['column'] - 1 + $extra;
+        $found = $tokens[$stackPtr]['column'] - 1;
+        if ($found === $expected) {
+            return;
+        }
+
+        $error = $extra === 0
+            ? 'A condition of a match arm must be level with the arm\'s first; expected %s spaces, found %s'
+            : 'A wrapped match arm must be indented once past its first line; expected %s spaces, found %s';
+        $fix = $phpcsFile->addFixableError(
+            $error,
+            $stackPtr,
+            $extra === 0 ? self::CODE_CONDITION_INDENT : self::CODE_WRAP_INDENT,
+            [$expected, $found],
+        );
+        if (!$fix) {
+            return;
+        }
+
+        if ($found === 0) {
+            $phpcsFile->fixer->addContentBefore($stackPtr, str_repeat(' ', $expected));
+        } else {
+            $phpcsFile->fixer->replaceToken($stackPtr - 1, str_repeat(' ', $expected));
+        }
     }
 }

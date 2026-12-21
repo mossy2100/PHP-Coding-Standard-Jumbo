@@ -968,6 +968,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- `Jumbo.ControlStructures.MatchArmPlacement` and `Jumbo.ControlStructures.MatchArmWrapIndent` are merged as
+  `Jumbo.ControlStructures.MatchArmLayout`, as both lay out the lines of one `match` arm. Their codes keep their names,
+  apart from `Indent`, which is now `WrapIndent`.
 - `Jumbo.Attributes.AttributeLayout`'s `NotOnOwnLine` message says when a closure and its attributes must go in
   parentheses.
 - `Jumbo.WhiteSpace.ScopeIndent` reports a comment between a multi-line array's elements that isn't indented once past

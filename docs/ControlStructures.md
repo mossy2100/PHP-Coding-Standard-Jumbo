@@ -473,21 +473,31 @@ while ($a) echo 1;
 
 ---
 
-## Jumbo.ControlStructures.MatchArmPlacement
+## Jumbo.ControlStructures.MatchArmLayout
 
 - **From:** Jumbo, new
 - **PER-CS:** [5.2 `switch`, `case`, `match`](https://www.php-fig.org/per/coding-style/#52-switch-case-match): "Similarly, a `match` expression looks like the following", with one arm
-  per line
+  per line (`NotOnOwnLine` and `ConditionNotOnOwnLine`)
+- **Extra rule:** a wrapped arm's indent (`WrapIndent` and `ConditionIndent`), so each arm is easy to tell from the
+  next. PER Coding Style 3.1 doesn't say how a wrapped arm is laid out.
 - **Fixable:** yes, unless a comment is in the way
 
-Requires each `match` arm to start on a new line. Several conditions in one arm, as in `1, 2, 3 => 'a',`, are one arm.
+Lays out a `match` expression's arms. Each arm starts a new line. Several conditions in one arm, as in
+`1, 2, 3 => 'a',`, are one arm.
 
 An arm's conditions are a list, and every list the spec splits over lines has one item per line: arguments, parameters,
 an array's values, and interfaces. So if an arm has several conditions, and they don't start and end on the same line,
 each starts a line. That includes a list with a condition that spans lines, such as an array.
-[`Jumbo.Formatting.TrailingComma`](Formatting.md#jumboformattingtrailingcomma) requires the comma after the last one.
+[`Jumbo.Formatting.TrailingComma`](Formatting.md#jumboformattingtrailingcomma) requires the comma after the last one. In Jumbo, conditions that fit on one line are
+joined instead, by [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat), which also sets where an arm's lines break.
 
-In Jumbo, conditions that fit on one line are joined instead, by [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat).
+A wrapped arm is indented like this:
+
+- **The conditions stay on one line.** A line that starts with the `=>`, or with the value after it, is indented one
+  level past the arm's first line.
+- **The conditions are split,** one per line with a trailing comma. Each is level with the first, and the `=>` starts
+  the next line, where `Jumbo.Formatting.ExpressionFormat` puts it, indented once. That makes the trailing comma useful:
+  adding a condition then changes one line.
 
 **Good:**
 
@@ -499,6 +509,16 @@ $label = match ($code) {
     Response::HTTP_TEMPORARY_REDIRECT,
     Response::HTTP_PERMANENTLY_REDIRECT,
         => 'Redirect',
+    default => 'Error',
+};
+
+$label = match ($code) {
+    200, 201 => 'OK',
+    $thisIsALongCondition, $andThisIsAnotherOne, $andAThirdCondition, $andAFourthCondition, $andAFifthCondition
+        => $this->describe($code),
+    $thisIsAnExtremelyLongConditionThatTakesUpMostOfTheLineByItself,
+    $andThisIsAnotherOneThatWillNotFitOnTheSameLineAsThatOne,
+        => 'Long',
     default => 'Error',
 };
 ```
@@ -515,12 +535,29 @@ $label = match ($code) {
     307, => 'Redirect',
     default => 'Error',
 };
+
+$label = match ($code) {
+    $thisIsALongCondition, $andThisIsAnotherOne, $andAThirdCondition, $andAFourthCondition, $andAFifthCondition
+    => $this->describe($code),
+    $thisIsAnExtremelyLongConditionThatTakesUpMostOfTheLineByItself,
+        $andThisIsAnotherOneThatWillNotFitOnTheSameLineAsThatOne,
+        => 'Long',
+    default => 'Error',
+};
 ```
 
 **Codes:**
 
 - `NotOnOwnLine`: an arm that doesn't start a line.
 - `ConditionNotOnOwnLine`: a condition that doesn't start a line, when the arm's conditions are split.
+- `WrapIndent`: a wrapped line of an arm not indented one level past its first line.
+- `ConditionIndent`: a split condition not level with the first.
+
+**Settings:**
+
+| Property | Default | Description                              |
+| -------- | ------- | ---------------------------------------- |
+| `indent` | `4`     | The number of spaces in one indent level |
 
 ---
 
@@ -756,63 +793,6 @@ try {
 **Codes:**
 
 - `MaskedType`: a type in a `catch` that an earlier `catch` already catches.
-
----
-
-## Jumbo.ControlStructures.MatchArmWrapIndent
-
-- **From:** Jumbo, new
-- **Extra rule:** each arm is easy to tell from the next. PER Coding Style 3.1 doesn't say how a wrapped arm is laid
-  out.
-- **Fixable:** yes, unless a comment is among the arm's parts
-
-Sets the indent of a `match` arm that's wrapped over lines.
-
-- **The conditions stay on one line.** A line that starts with the `=>`, or with the value after it, is indented one
-  level past the arm's first line.
-- **The conditions are split,** one per line with a trailing comma, as [`Jumbo.ControlStructures.MatchArmPlacement`](#jumbocontrolstructuresmatcharmplacement)
-  requires. Each is level with the first, and the `=>` starts the next line, where `Jumbo.Formatting.ExpressionFormat`
-  puts it, indented once. That makes the trailing comma useful: adding a condition then changes one line.
-
-[`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat) sets where an arm's lines break.
-
-**Good:**
-
-```php
-$label = match ($code) {
-    200, 201 => 'OK',
-    $thisIsALongCondition, $andThisIsAnotherOne, $andAThirdCondition, $andAFourthCondition, $andAFifthCondition
-        => $this->describe($code),
-    $thisIsAnExtremelyLongConditionThatTakesUpMostOfTheLineByItself,
-    $andThisIsAnotherOneThatWillNotFitOnTheSameLineAsThatOne,
-        => 'Long',
-    default => 'Error',
-};
-```
-
-**Bad:**
-
-```php
-$label = match ($code) {
-    $thisIsALongCondition, $andThisIsAnotherOne, $andAThirdCondition, $andAFourthCondition, $andAFifthCondition
-    => $this->describe($code),
-    $thisIsAnExtremelyLongConditionThatTakesUpMostOfTheLineByItself,
-        $andThisIsAnotherOneThatWillNotFitOnTheSameLineAsThatOne,
-        => 'Long',
-    default => 'Error',
-};
-```
-
-**Codes:**
-
-- `Indent`: a wrapped line of an arm not indented one level past its first line.
-- `ConditionIndent`: a split condition not level with the first.
-
-**Settings:**
-
-| Property | Default | Description                              |
-| -------- | ------- | ---------------------------------------- |
-| `indent` | `4`     | The number of spaces in one indent level |
 
 ---
 

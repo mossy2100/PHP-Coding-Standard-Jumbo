@@ -829,8 +829,10 @@
     </rule>
 
     <!-- Each match arm on a new line, as in the example in 5.2, and each condition of an arm on a line of its own when
-         the arm's conditions are split over lines -->
-    <rule ref="Jumbo.ControlStructures.MatchArmPlacement"/>
+         the arm's conditions are split over lines. Extra rule: a wrapped arm's lines indented one level past its first
+         line, and split conditions level with each other. Jumbo.Formatting.ExpressionFormat sets where an arm's lines
+         break. -->
+    <rule ref="Jumbo.ControlStructures.MatchArmLayout"/>
 
     <!-- One space around => in a match arm and an array, as in the examples in 5.2 and 11. The same for a yield's =>,
          which PER leaves undefined, for consistency. Extra rule: exactly one, where the examples are too little to rule
@@ -891,10 +893,6 @@
     <!-- A control structure's header on one line if it fits, and split with its condition on its own line if it
          doesn't. Jumbo.Formatting.ExpressionFormat splits the condition itself. -->
     <rule ref="Jumbo.ControlStructures.HeaderLayout"/>
-
-    <!-- A wrapped match arm's lines indented one level past its first line, and split conditions level with each other.
-         Jumbo.Formatting.ExpressionFormat sets where an arm's lines break. -->
-    <rule ref="Jumbo.ControlStructures.MatchArmWrapIndent"/>
 
     <!-- A split statement or class header on one line if it fits. PER allows the split. -->
     <rule ref="Jumbo.Formatting.RequireSingleLineStatement"/>
