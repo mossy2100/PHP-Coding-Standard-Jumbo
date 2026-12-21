@@ -1,4 +1,4 @@
-<?php // phpcs:disable Jumbo.ControlStructures.ControlStructureSpacing.CloseParenthesisLine
+<?php // phpcs:disable Jumbo.ControlStructures.HeaderLayout.CloseParenthesisLine, Jumbo.ControlStructures.HeaderLayout.ShouldBeSingleLine
 
 // === VALID: the parent's layout ===
 
@@ -15,19 +15,17 @@ if (
 
 // === INVALID: the parent's checks still run ===
 
-foreach ($items as $x) {
+foreach ( $items as $x ) {
     foo();
 }
 
-if (
-    $a
+if ($a
     && $b
 ) {
     foo();
 }
 
-while (
-    $a
+while ($a
     && $b
 ) {
     foo();
@@ -37,20 +35,21 @@ while (
 
 if (
     $a
-    && $b
-) {
+    && $b) {
     foo();
 }
 
 if (
     $a
     && $b
+
 ) {
     foo();
 }
 
 while (
     $a
+
 ) {
     foo();
 }
@@ -59,12 +58,14 @@ for (
     $i = 0;
     $i < 10;
     $i++
+
 ) {
     foo();
 }
 
 switch (
     $a
+
 ) {
     default:
         break;
@@ -74,6 +75,7 @@ do {
     foo();
 } while (
     $a
+
 );
 
 // Valid: a comment on the line of a split header's ( isn't its first expression.
@@ -91,14 +93,14 @@ while ( /* Why. */ // And why.
 }
 
 // Invalid: the first expression on the ( line after a comment, and a blank line after one.
-if ( /* Why. */
-    $alphaReady
+if ( /* Why. */ $alphaReady
     && $betaReady
 ) {
     run();
 }
 
 for ( // Why.
+
     $i = 0;
     $i < 10;
     $i++
@@ -118,9 +120,7 @@ try {
 
 try {
     run();
-} catch (
-    RuntimeException
-    | LogicException $e
-) {
+} catch (RuntimeException
+    | LogicException $e) {
     report($e);
 }

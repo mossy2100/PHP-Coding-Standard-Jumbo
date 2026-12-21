@@ -429,9 +429,11 @@ class RulesetExtraRulesUnitTest extends TestCase
      */
     public function testBlankLineBeforeCloseParenthesisIsReported(): void
     {
-        $source = "<?php\n\nwhile (\n    next(\$items)\n\n) {\n    run();\n}\n";
+        $condition = 'next($theFirstListOfItemsWithALongName) && next($theSecondListOfItemsWithALongName) && '
+            . 'next($theThirdListOfItemsWithALongName)';
+        $source = "<?php\n\nwhile (\n    {$condition}\n\n) {\n    run();\n}\n";
         $file = $this->copyToTempFile(null, $source);
-        $sniff = '--sniffs=Jumbo.ControlStructures.ControlStructureSpacing';
+        $sniff = '--sniffs=Jumbo.ControlStructures.HeaderLayout';
 
         try {
             $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', $sniff, '-s', '--report=emacs', $file])['output'];
@@ -441,8 +443,8 @@ class RulesetExtraRulesUnitTest extends TestCase
             unlink($file);
         }
 
-        $this->assertStringContainsString('ControlStructureSpacing.BlankLineBeforeCloseParenthesis', $jumbo);
-        $this->assertSame("<?php\n\nwhile (\n    next(\$items)\n) {\n    run();\n}\n", $fixed);
+        $this->assertStringContainsString('HeaderLayout.BlankLineBeforeCloseParenthesis', $jumbo);
+        $this->assertSame("<?php\n\nwhile (\n    {$condition}\n) {\n    run();\n}\n", $fixed);
     }
 
     /**

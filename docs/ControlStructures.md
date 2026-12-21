@@ -51,7 +51,7 @@ if ($a) {
 
 Requires no space before each `;` in a `for` loop's header, and one space after it. A line break after a `;` is allowed,
 as section 5.4 lets the header be split. The space inside the parentheses is left to
-[`Jumbo.ControlStructures.ControlStructureSpacing`](#jumbocontrolstructurescontrolstructurespacing), so PSR-12 turns this sniff's own codes for it off.
+[`Jumbo.ControlStructures.HeaderLayout`](#jumbocontrolstructuresheaderlayout), so PSR-12 turns this sniff's own codes for it off.
 
 **Good:**
 
@@ -265,134 +265,6 @@ while (next($items));
 
 ---
 
-## Jumbo.ControlStructures.ControlStructureSpacing
-
-- **From:** Jumbo, a subclass of `PSR12.ControlStructures.ControlStructureSpacing`, from PHP_CodeSniffer
-- **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "There MUST NOT be a space after the opening parenthesis", and "before the closing
-  parenthesis", and [5.1](https://www.php-fig.org/per/coding-style/#51-if-elseif-else) to [5.4](https://www.php-fig.org/per/coding-style/#54-for): expressions split over lines start on the line after the `(`, and "The closing
-  parenthesis and opening brace MUST be placed together on their own line"
-- **Extra rule:** no blank line before a split header's `)` (`BlankLineBeforeCloseParenthesis`), and a split `foreach`,
-  `match`, or `catch` header, and the `)` of a split `do`-`while`, laid out like the other headers, so every split list
-  and header has the same layout.
-- **Fixable:** yes
-
-Checks the layout of a control structure's parentheses: no space just inside them, and for a header split over lines,
-the first expression on the line after the `(`, each line indented, and `)` with `{` on a line of their own. A comment
-may follow a split header's `(` on its line, as in `if ( // Both must be ready.`
-
-**A `foreach` or `match`.** Section 5.5 has no rule for an expression split inside a `foreach`'s parentheses, unlike
-`if`, `switch`, `while`, `do`-`while`, and `for`. Section 5.2 gives the rule to `switch`, and not to `match`. Jumbo
-gives both the layout the other control structures have, as an extra rule: the first expression on the line after the
-`(`, and `) {` on a line of their own. A `foreach`'s `as` starts a line too, level with the expression, with the loop's
-variables after it. A header that fits on one line is still joined, by [`Jumbo.ControlStructures.HeaderLayout`](#jumbocontrolstructuresheaderlayout).
-
-**A `catch`, and a `do`-`while`'s `)`.** Section 5.6 has no rule for a split `catch`, and section 5.3 puts a split
-`do`-`while`'s first condition on the next line, but doesn't say where the `)` goes. Both get the other headers' layout,
-as an extra rule.
-
-**An array that starts a `foreach` or `match` header** goes on the line after the `(` if it fits there, indented once.
-If it doesn't, it has to be split, and section 11 says "the opening bracket MUST NOT be placed on its own line". So the
-header hugs it: the `[` stays on the `(` line, and the rest of the header follows the `]` on its line, as in
-`] as $value) {` or `]) {`. The same goes for an array that only starts the expression, as in `[...] + $defaults`, and
-for one with a comment or closure in it, which can't be put on one line. Section 4.7 treats a split array argument the
-same way: "A single argument being split across multiple lines (as might be the case with a closure or array) does not
-constitute splitting the argument list itself."
-
-**A condition split only inside a call.** For every other control structure, a condition that spans lines is split, even
-when only a call or array in it does, as in `if (foo(`. Section 4.7's exemption for a single argument split over lines
-is only for a call's argument list. See [A Condition Split Only Inside a Call](JudgementCalls.md#a-condition-split-only-inside-a-call).
-
-**The `)` of a split header.** Sections 5.1 to 5.4 put it and the `{` "together on their own line", so a `)` on the last
-expression's line is reported, as `CloseParenthesisNotOnOwnLine`. PER doesn't forbid a blank line before the `)`, so it
-has its own code, `BlankLineBeforeCloseParenthesis`, an extra rule, as no multi-line list in Jumbo ends with a blank
-line. See [Blank Lines in a List](JudgementCalls.md#blank-lines-in-a-list). Both replace the parent's `CloseParenthesisLine`, which reports either, and which Jumbo
-excludes.
-
-**Good:**
-
-```php
-foreach (
-    $this->customerRepository->findActiveCustomersByRegion($region, $includeArchived, $sortOrder)
-    as $customerId => $customer
-) {
-    echo $customer->name;
-}
-
-if (
-    in_array(
-        $order->customer->membershipLevel,
-        ['gold', 'silver', 'platinum', 'diamond', 'founding-member', 'lifetime'],
-        true,
-    )
-) {
-    $order->upgrade();
-}
-
-foreach ([
-    'customer.created' => $this->onCustomerCreated(...),
-    'customer.updated' => $this->onCustomerUpdated(...),
-    'customer.deleted' => $this->onCustomerDeleted(...),
-] as $event => $handler) {
-    $this->events->listen($event, $handler);
-}
-```
-
-**Bad:**
-
-```php
-foreach ( $items as $value ) {
-    echo $value;
-}
-
-foreach ([
-    'first',
-    'second',
-] as $value) {
-    echo $value;
-}
-
-if (in_array($code, [
-    'gold',
-    'silver',
-], true)) {
-    $order->upgrade();
-}
-
-foreach (
-    [
-        'customer.created' => $this->onCustomerCreated(...),
-        'customer.updated' => $this->onCustomerUpdated(...),
-        'customer.deleted' => $this->onCustomerDeleted(...),
-    ]
-    as $event => $handler
-) {
-    $this->events->listen($event, $handler);
-}
-```
-
-**Codes:**
-
-- `SpacingAfterOpenBrace`: a space after the `(`.
-- `SpaceBeforeCloseBrace`: a space before the `)`.
-- `FirstExpressionLine`: the first expression of a split header on the `(` line.
-- `LineIndent`: a line of a split header not indented at least once.
-- `CloseParenthesisNotOnOwnLine`: the `)` of a split header on the last expression's line.
-- `CloseParenthesisIndent`: the `)` of a split header not level with the line the structure starts on.
-- `BlankLineBeforeCloseParenthesis`: a blank line before the `)` of a split header.
-- `AsNotOnOwnLine`, `AsIndent`, and `VariablesNotOnAsLine`: a split `foreach`'s `as` not starting a line, level with the
-  expression, with the loop's variables after it.
-- `ArrayNotHugged`: the `[` of an array a split `foreach` or `match` header hugs not on the `(` line.
-- `HuggedArrayNotEnded`: a line break after a hugged array's `]`, before the header's `)`.
-
-**Settings:**
-
-| Property        | Default | Description                                                                  |
-| --------------- | ------- | ---------------------------------------------------------------------------- |
-| `maxLineLength` | `120`   | The line length that decides whether an array that starts a header is hugged |
-| `indent`        | `4`     | The number of spaces in one indent level                                     |
-
----
-
 ## Jumbo.ControlStructures.ForEachSpacing
 
 - **From:** Jumbo, new. It replaces `Squiz.ControlStructures.ForEachLoopDeclaration`.
@@ -433,6 +305,187 @@ foreach ($customers  as  $id=>$customer) {
 
 - `SpacingBeforeAs` and `SpacingAfterAs`: not one space, or a line break, each side of `as`.
 - `SpacingBeforeArrow` and `SpacingAfterArrow`: not one space, or a line break, each side of `=>`.
+
+---
+
+## Jumbo.ControlStructures.HeaderLayout
+
+- **From:** Jumbo, a subclass of `PSR12.ControlStructures.ControlStructureSpacing`, from PHP_CodeSniffer
+- **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "There MUST NOT be a space after the opening parenthesis", and "before the closing
+  parenthesis", and [5.1](https://www.php-fig.org/per/coding-style/#51-if-elseif-else) to [5.4](https://www.php-fig.org/per/coding-style/#54-for): expressions split over lines start on the line after the `(`, and "The closing
+  parenthesis and opening brace MUST be placed together on their own line"
+- **Extra rule:** a header on one line if it fits, and split if it doesn't (`ShouldBeSingleLine`, `ShouldBeMultiLine`),
+  so each header has one right layout, where PER allows either. No blank line before a split header's `)`
+  (`BlankLineBeforeCloseParenthesis`). And a split `foreach`, `match`, or `catch` header, and the `)` of a split
+  `do`-`while`, laid out like the other headers, so every split list and header has the same layout.
+- **Fixable:** yes
+
+Checks the layout of a control structure's header, for `if`, `elseif`, `while`, a `do`-`while`'s `while`, `foreach`,
+`for`, `switch`, `match`, and `catch`: on one line if it fits, and split if it doesn't, no space just inside its
+parentheses, and for a header split over lines, the first expression on the line after the `(`, each line indented, and
+`)` with `{` on a line of their own. A comment may follow a split header's `(` on its line, as in
+`if ( // Both must be ready.`
+
+**A `foreach` or `match`.** Section 5.5 has no rule for an expression split inside a `foreach`'s parentheses, unlike
+`if`, `switch`, `while`, `do`-`while`, and `for`. Section 5.2 gives the rule to `switch`, and not to `match`. Jumbo
+gives both the layout the other control structures have, as an extra rule: the first expression on the line after the
+`(`, and `) {` on a line of their own. A `foreach`'s `as` starts a line too, level with the expression, with the loop's
+variables after it. A header that fits on one line is joined instead.
+
+**A `catch`, and a `do`-`while`'s `)`.** Section 5.6 has no rule for a split `catch`, and section 5.3 puts a split
+`do`-`while`'s first condition on the next line, but doesn't say where the `)` goes. Both get the other headers' layout,
+as an extra rule.
+
+**An array that starts a `foreach` or `match` header** goes on the line after the `(` if it fits there, indented once.
+If it doesn't, it has to be split, and section 11 says "the opening bracket MUST NOT be placed on its own line". So the
+header hugs it: the `[` stays on the `(` line, and the rest of the header follows the `]` on its line, as in
+`] as $value) {` or `]) {`. The same goes for an array that only starts the expression, as in `[...] + $defaults`, and
+for one with a comment or closure in it, which can't be put on one line. Section 4.7 treats a split array argument the
+same way: "A single argument being split across multiple lines (as might be the case with a closure or array) does not
+constitute splitting the argument list itself."
+
+**A condition split only inside a call.** For every other control structure, a condition that spans lines is split, even
+when only a call or array in it does, as in `if (foo(`. Section 4.7's exemption for a single argument split over lines
+is only for a call's argument list. See [A Condition Split Only Inside a Call](JudgementCalls.md#a-condition-split-only-inside-a-call).
+
+**The `)` of a split header.** Sections 5.1 to 5.4 put it and the `{` "together on their own line", so a `)` on the last
+expression's line is reported, as `CloseParenthesisNotOnOwnLine`. PER doesn't forbid a blank line before the `)`, so it
+has its own code, `BlankLineBeforeCloseParenthesis`, an extra rule, as no multi-line list in Jumbo ends with a blank
+line. See [Blank Lines in a List](JudgementCalls.md#blank-lines-in-a-list). Both replace the parent's `CloseParenthesisLine`, which reports either, and which Jumbo
+excludes.
+
+**One line or split.** As an extra rule, a header is on one line if it fits, and split if it doesn't. PER shows the
+split layout, but no other sniff makes it. A header split over lines is also often left over after
+[`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat) joins an array in it.
+
+- **A header split over lines** is joined if the whole line, up to and including ` {`, fits. A comment after the `{`
+  isn't counted. A header with a comment, heredoc, multi-line string, or closure body is left alone. A multi-catch's
+  types are joined with no space around the `|`. Nothing else is reported on the header until it's joined.
+- **A header on one line that's too long** is split. Its condition goes on its own line after the `(`, indented once,
+  and `) {` on the next line, level with the keyword. A `for` header's expressions go on a line each, and so do a
+  multi-catch's types, each after the first starting with its `|`, and the variable on the last type's line. A
+  `foreach`'s `as` then starts its own line. It's a warning, as the line length is a soft limit.
+- **A `foreach` or `match` header that starts with an array** too long for a line of its own hugs it instead, as above:
+  the array is split, one value per line with a trailing comma.
+
+The condition itself isn't changed. If it's still too long on its own line, `ExpressionFormat` splits it.
+
+**Good:**
+
+```php
+foreach (
+    $this->customerRepository->findActiveCustomersByRegion($region, $includeArchived, $sortOrder)
+    as $customerId => $customer
+) {
+    echo $customer->name;
+}
+
+if (
+    in_array(
+        $order->customer->membershipLevel,
+        ['gold', 'silver', 'platinum', 'diamond', 'founding-member', 'lifetime'],
+        true,
+    )
+) {
+    $order->upgrade();
+}
+
+foreach ([
+    'customer.created' => $this->onCustomerCreated(...),
+    'customer.updated' => $this->onCustomerUpdated(...),
+    'customer.deleted' => $this->onCustomerDeleted(...),
+] as $event => $handler) {
+    $this->events->listen($event, $handler);
+}
+
+foreach ([$m->inv(), $m->pow(-1)] as $inverse) {
+    $this->check($inverse);
+}
+
+try {
+    $this->run();
+} catch (
+    CustomerAddressValidationException
+    |CustomerPaymentAuthorisationException
+    |InvalidArgumentException
+    |UnexpectedValueException $e
+) {
+    $this->log($e);
+}
+```
+
+**Bad:**
+
+```php
+foreach ( $items as $value ) {
+    echo $value;
+}
+
+foreach ([
+    'customer.created',
+    'customer.updated',
+    'customer.deleted',
+    'customer.archived',
+    'customer.restored',
+] as $eventName) {
+    echo $eventName;
+}
+
+if (in_array($order->customer->membershipLevel, [
+    'gold',
+    'silver',
+    'platinum',
+    'diamond',
+    'founding-member',
+    'lifetime',
+], true)) {
+    $order->upgrade();
+}
+
+foreach (
+    [
+        'customer.created' => $this->onCustomerCreated(...),
+        'customer.updated' => $this->onCustomerUpdated(...),
+        'customer.deleted' => $this->onCustomerDeleted(...),
+    ]
+    as $event => $handler
+) {
+    $this->events->listen($event, $handler);
+}
+
+foreach (
+    [$m->inv(), $m->pow(-1)] as $inverse
+) {
+    // ...
+}
+
+if (is_int($caseCloser) && $caseCloser < $endOfScope && in_array($tokens[$caseCloser]['code'], self::TERMINATORS, true)) {
+    return true;
+}
+```
+
+**Codes:**
+
+- `ShouldBeSingleLine`: a split header that fits on one line.
+- `ShouldBeMultiLine`: a warning for a header on one line that's too long.
+- `SpacingAfterOpenBrace`: a space after the `(`.
+- `SpaceBeforeCloseBrace`: a space before the `)`.
+- `FirstExpressionLine`: the first expression of a split header on the `(` line.
+- `LineIndent`: a line of a split header not indented at least once.
+- `CloseParenthesisNotOnOwnLine`: the `)` of a split header on the last expression's line.
+- `CloseParenthesisIndent`: the `)` of a split header not level with the line the structure starts on.
+- `BlankLineBeforeCloseParenthesis`: a blank line before the `)` of a split header.
+- `AsNotOnOwnLine`, `AsIndent`, and `VariablesNotOnAsLine`: a split `foreach`'s `as` not starting a line, level with the
+  expression, with the loop's variables after it.
+- `ArrayNotHugged`: the `[` of an array a split `foreach` or `match` header hugs not on the `(` line.
+- `HuggedArrayNotEnded`: a line break after a hugged array's `]`, before the header's `)`.
+
+**Settings:**
+
+| Property        | Default | Description                                                                         |
+| --------------- | ------- | ----------------------------------------------------------------------------------- |
+| `maxLineLength` | `120`   | The longest line a header may make, which also decides whether its array is hugged  |
+| `indent`        | `4`     | The number of spaces in one indent level                                            |
 
 ---
 
@@ -659,93 +712,6 @@ switch (true) {
 | --------------- | ------- | ---------------------------------------------------- |
 | `indent`        | `4`     | The number of spaces in one indent level             |
 | `maxLineLength` | `120`   | The longest line a condition joined to `case` makes  |
-
----
-
-## Jumbo.ControlStructures.HeaderLayout
-
-- **From:** Jumbo, new
-- **Extra rule:** one right layout for each header, so it reads the same everywhere. PER Coding Style 3.1 allows either
-  layout for a header that fits on one line.
-- **Fixable:** yes
-
-Requires a control structure's header on one line if it fits, and split over lines if it doesn't. It covers `if`,
-`elseif`, `while`, a `do`-`while`'s `while`, `foreach`, `for`, `switch`, `match`, and `catch`.
-
-For a header that doesn't fit, PER shows the layout, but no other sniff makes it. A header split over lines is also
-often left over after [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat) joins an array in it.
-
-- **A header split over lines** is joined if the whole line, up to and including ` {`, fits. A comment after the `{`
-  isn't counted. A header with a comment, heredoc, multi-line string, or closure body is left alone. A multi-catch's
-  types are joined with no space around the `|`.
-- **A header on one line that's too long** is split. Its condition goes on its own line after the `(`, indented once,
-  and `) {` on the next line, level with the keyword. A `for` header's expressions go on a line each, and so do a
-  multi-catch's types, each after the first starting with its `|`, and the variable on the last type's line.
-- **A `foreach` or `match` header that starts with an array** too long for a line of its own hugs it instead: the array
-  is split, one value per line with a trailing comma, and the header stays on its first and last lines, as in
-  `foreach ([` ... `] as $value) {`.
-
-The condition itself isn't changed. If it's still too long on its own line, `ExpressionFormat` splits it, and
-[`Jumbo.ControlStructures.ControlStructureSpacing`](#jumbocontrolstructurescontrolstructurespacing) puts a `foreach`'s `as` on its own line.
-
-**Good:**
-
-```php
-foreach ([$m->inv(), $m->pow(-1)] as $inverse) {
-    $this->check($inverse);
-}
-
-if (
-    is_int($caseCloser) && $caseCloser < $endOfScope && in_array($tokens[$caseCloser]['code'], self::TERMINATORS, true)
-) {
-    return true;
-}
-
-try {
-    $this->run();
-} catch (
-    CustomerAddressValidationException
-    |CustomerPaymentAuthorisationException
-    |InvalidArgumentException
-    |UnexpectedValueException $e
-) {
-    $this->log($e);
-}
-```
-
-**Bad:**
-
-```php
-foreach (
-    [$m->inv(), $m->pow(-1)] as $inverse
-) {
-    // ...
-}
-
-try {
-    // ...
-} catch (
-    \RuntimeException $e
-) {
-    // ...
-}
-
-if (is_int($caseCloser) && $caseCloser < $endOfScope && in_array($tokens[$caseCloser]['code'], self::TERMINATORS, true)) {
-    return true;
-}
-```
-
-**Codes:**
-
-- `ShouldBeSingleLine`: a split header that fits on one line.
-- `ShouldBeMultiLine`: a warning for a header on one line that's too long, as the line length is a soft limit.
-
-**Settings:**
-
-| Property        | Default | Description                               |
-| --------------- | ------- | ----------------------------------------- |
-| `maxLineLength` | `120`   | The longest line a joined header may make |
-| `indent`        | `4`     | The number of spaces in one indent level  |
 
 ---
 

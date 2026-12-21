@@ -28,8 +28,8 @@ use PHPCSUtils\Utils\PassedParameters;
  *
  * So is a destructuring assignment that starts a statement, which isn't an array declaration.
  *
- * An array that starts a `foreach` or `match` header is left to Jumbo.ControlStructures.ControlStructureSpacing, which
- * puts it on the line after the `(` if it fits there, and hugs it, as in `foreach ([`, if it doesn't.
+ * An array that starts a `foreach` or `match` header is left to Jumbo.ControlStructures.HeaderLayout, which puts it on
+ * the line after the `(` if it fits there, and hugs it, as in `foreach ([`, if it doesn't.
  *
  * The fix moves the `[` up to the end of the previous line, e.g. `return [`, and Generic.Arrays.ArrayIndent then
  * re-indents the elements. After a comment, it's left to a person.
@@ -80,7 +80,7 @@ class MultiLineArrayLayoutSniff implements Sniff
     /**
      * The control structures whose first condition goes on the line after the opening parenthesis, when the parentheses
      * are split: those in sections 5.1 to 5.4, and a `foreach` and a `match`, whose split layout is
-     * Jumbo.ControlStructures.ControlStructureSpacing's, as PER Coding Style 3.1 gives them none.
+     * Jumbo.ControlStructures.HeaderLayout's, as PER Coding Style 3.1 gives them none.
      *
      * @var list<int|string>
      */

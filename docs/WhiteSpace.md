@@ -160,7 +160,7 @@ $count = ( int ) $input;
 
 Disallows a blank line at the start or end of a control structure's body. It skips a body that starts or ends with a
 function or a class, which [`Jumbo.WhiteSpace.BlockBlankLines`](#jumbowhitespaceblockblanklines) checks. PSR-12 only uses these two of its codes. The space
-inside a control structure's parentheses is [`Jumbo.ControlStructures.ControlStructureSpacing`](ControlStructures.md#jumbocontrolstructurescontrolstructurespacing)'s.
+inside a control structure's parentheses is [`Jumbo.ControlStructures.HeaderLayout`](ControlStructures.md#jumbocontrolstructuresheaderlayout)'s.
 
 **Good:**
 

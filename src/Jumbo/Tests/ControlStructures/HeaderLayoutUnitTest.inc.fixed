@@ -38,14 +38,16 @@ foreach ($repository->findAll() as $item) {
 
 // Too long for one line.
 foreach (
-    $this->someVeryLongRepositoryName->findEverythingMatchingTheseCriteria($firstCriterion, $second) as $key => $value
+    $this->someVeryLongRepositoryName->findEverythingMatchingTheseCriteria($firstCriterion, $second)
+    as $key => $value
 ) {
     echo $value;
 }
 
 // Contains a comment.
 foreach (
-    $items as $item // Each item.
+    $items
+    as $item // Each item.
 ) {
     echo $item;
 }
@@ -54,7 +56,8 @@ foreach (
 foreach (
     array_map(static function (int $x): int {
         return $x * 2;
-    }, $numbers) as $doubled
+    }, $numbers)
+    as $doubled
 ) {
     echo $doubled;
 }
@@ -92,7 +95,8 @@ while (
 }
 
 foreach (
-    $this->someVeryLongRepositoryName->findEverythingMatchingTheseCriteria($firstCriterionValue) as $key => $value
+    $this->someVeryLongRepositoryName->findEverythingMatchingTheseCriteria($firstCriterionValue)
+    as $key => $value
 ) {
     echo $value;
 }

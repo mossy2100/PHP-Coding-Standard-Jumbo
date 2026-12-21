@@ -1,7 +1,7 @@
 <?php
 
 // An array that starts a split foreach or match header may start a line, as the header's first expression goes on the
-// line after its (. Whether it does, or is hugged, is Jumbo.ControlStructures.ControlStructureSpacing's to decide.
+// line after its (. Whether it does, or is hugged, is Jumbo.ControlStructures.HeaderLayout's to decide.
 foreach (
     [
         'alpha',

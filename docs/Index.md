@@ -122,8 +122,8 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
   anonymous class's opening brace.
 - **PSR12.ControlStructures.BooleanOperatorPlacement**, by [`Jumbo.Operators.OperatorPlacement`](Operators.md#jumbooperatorsoperatorplacement), which puts a wrapped
   `&&` or `||` in a condition at the start of the line, like every other operator (5.1, 6.4).
-- **PSR12.ControlStructures.ControlStructureSpacing**, by [`Jumbo.ControlStructures.ControlStructureSpacing`](ControlStructures.md#jumbocontrolstructurescontrolstructurespacing), which drops
-  its rules for a multi-line `foreach` or `match`.
+- **PSR12.ControlStructures.ControlStructureSpacing**, by [`Jumbo.ControlStructures.HeaderLayout`](ControlStructures.md#jumbocontrolstructuresheaderlayout), which drops its rules
+  for a multi-line `foreach` or `match`, and also joins or splits a header.
 - **PSR12.Files.DeclareStatement**, by [`Jumbo.Files.DeclareStatement`](Files.md#jumbofilesdeclarestatement), which accepts a declare statement with several
   directives, such as `declare(ticks=1,strict_types=1);`, or a string value, such as `declare(encoding='UTF-8');`.
 - **PSR12.Files.FileHeader**, by [`Jumbo.Files.FileHeader`](Files.md#jumbofilesfileheader), which allows `<?php declare(strict_types=1) ?>` on the first

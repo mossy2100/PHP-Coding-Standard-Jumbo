@@ -29,7 +29,8 @@ foreach ([
 
 // An array that fits on a line of its own goes there.
 foreach (
-    [$alpha, $beta, $gamma, $delta] as $value
+    [$alpha, $beta, $gamma, $delta]
+    as $value
 ) {
     run();
 }

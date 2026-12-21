@@ -309,9 +309,8 @@ are allowed:
 - The first condition of a split `if`, `elseif`, `while`, `switch`, or `for`, as sections 5.1 to 5.4 put it on the line
   after the `(`.
 - A destructuring assignment, such as `[$a, $b] = pair();`, split over lines.
-- The first expression of a split `foreach` or `match` header, which is left to
-  [`Jumbo.ControlStructures.ControlStructureSpacing`](ControlStructures.md#jumbocontrolstructurescontrolstructurespacing). It goes on the line after the `(` if it fits there, and the header
-  hugs it, as in `foreach ([`, if it doesn't.
+- The first expression of a split `foreach` or `match` header, which is left to [`Jumbo.ControlStructures.HeaderLayout`](ControlStructures.md#jumbocontrolstructuresheaderlayout).
+  It goes on the line after the `(` if it fits there, and the header hugs it, as in `foreach ([`, if it doesn't.
 
 **Each value starts a line,** the first included. This covers an array with one value, and one where only some values
 have keys, which the Squiz checks missed. An attribute is part of its value, so a closure's attribute starts the value's

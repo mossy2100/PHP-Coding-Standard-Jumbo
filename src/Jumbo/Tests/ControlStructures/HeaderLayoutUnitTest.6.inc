@@ -1,6 +1,6 @@
-<?php // phpcs:disable Jumbo.ControlStructures.ControlStructureSpacing.CloseParenthesisLine
+<?php // phpcs:disable Jumbo.ControlStructures.HeaderLayout.CloseParenthesisLine, Jumbo.ControlStructures.HeaderLayout.ShouldBeSingleLine
 
-// phpcs:set Jumbo.ControlStructures.ControlStructureSpacing maxLineLength 40
+// phpcs:set Jumbo.ControlStructures.HeaderLayout maxLineLength 40
 
 // === VALID: an array too long for a line of its own is hugged ===
 
@@ -47,19 +47,24 @@ foreach ([
 
 // === INVALID: a hugged array's [ on the line after ( ===
 
-foreach ([
+foreach (
+    [
         $alphaValue,
         $betaValue,
         $gammaValue,
-    ] as $value) {
+    ]
+    as $value
+) {
     run();
 }
 
-$result = match ([
+$result = match (
+    [
         $alphaValue,
         $betaValue,
         $gammaValue,
-    ]) {
+    ]
+) {
     default => 'other',
 };
 
@@ -69,7 +74,9 @@ foreach ([
     $alphaValue,
     $betaValue,
     $gammaValue,
-] as $value) {
+]
+    as $value
+) {
     run();
 }
 
@@ -77,7 +84,8 @@ foreach ([
     $alphaValue,
     $betaValue,
     $gammaValue,
-] as $value) {
+] as $value
+) {
     run();
 }
 
@@ -85,7 +93,8 @@ $result = match ([
     $alphaValue,
     $betaValue,
     $gammaValue,
-]) {
+]
+) {
     default => 'other',
 };
 
@@ -101,18 +110,19 @@ foreach ([
 
 // === INVALID: a space inside a hugged header's parentheses ===
 
-foreach ([
+foreach ( [
     $alphaValue,
     $betaValue,
     $gammaValue,
-] as $value) {
+] as $value ) {
     run();
 }
 
-$result = match ([
+$result = match ( [
     $alphaValue,
     $betaValue,
     $gammaValue,
-]) {
+] ) {
     default => 'other',
 };
+// phpcs:set Jumbo.ControlStructures.HeaderLayout maxLineLength 120

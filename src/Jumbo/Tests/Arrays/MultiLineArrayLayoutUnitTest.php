@@ -50,7 +50,7 @@ class MultiLineArrayLayoutUnitTest extends AbstractSniffTestCase
             ];
         }
 
-        // An array that starts a foreach or match header is left to Jumbo.ControlStructures.ControlStructureSpacing.
+        // An array that starts a foreach or match header is left to Jumbo.ControlStructures.HeaderLayout.
         // One after `=` is still reported.
         if ($testFile === 'MultiLineArrayLayoutUnitTest.3.inc') {
             return [26 => 1];

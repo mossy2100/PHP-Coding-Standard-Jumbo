@@ -787,10 +787,13 @@
          structures do, the first expression on the line after (, and ) { on a line of their own, with a foreach's as
          starting a line too, which PER has no rule for, and so does a split do-while's ). An array too long for a line of its own that starts the header is hugged
          instead, as in foreach ([, as 11 forbids a split array's [ on its own line. -->
-    <rule ref="Jumbo.ControlStructures.ControlStructureSpacing">
+    <!-- Extra rule: a control structure's header on one line if it fits, and split with its condition on its own line
+         if it doesn't, as ShouldBeSingleLine and ShouldBeMultiLine. PER allows either (5).
+         Jumbo.Formatting.ExpressionFormat splits the condition itself. -->
+    <rule ref="Jumbo.ControlStructures.HeaderLayout">
         <!-- Replaced by the sniff's own CloseParenthesisNotOnOwnLine check, as the parent's code also reports a blank
              line before a split header's closing parenthesis -->
-        <exclude name="Jumbo.ControlStructures.ControlStructureSpacing.CloseParenthesisLine"/>
+        <exclude name="Jumbo.ControlStructures.HeaderLayout.CloseParenthesisLine"/>
     </rule>
 
     <!-- One space between a catch's type and its variable, as the example in 5.6 shows -->
@@ -874,9 +877,6 @@
          SlevomatCodingStandard.Exceptions.DeadCatch, which only finds one after Throwable. -->
     <rule ref="Jumbo.ControlStructures.MaskedCatch"/>
 
-    <!-- A control structure's header on one line if it fits, and split with its condition on its own line if it
-         doesn't. Jumbo.Formatting.ExpressionFormat splits the condition itself. -->
-    <rule ref="Jumbo.ControlStructures.HeaderLayout"/>
 
     <!-- A split statement on one line if it fits. PER allows the split. -->
     <rule ref="Jumbo.Formatting.RequireSingleLineStatement"/>
@@ -1142,7 +1142,7 @@
          match arm's condition, the first condition of a split control structure, or a destructuring assignment. One
          value per line, the first on the next line, a value wrapped after its => indented once, and no blank line
          after its opening bracket or before its closing bracket (11). An array that starts a foreach or match header
-         is left to Jumbo.ControlStructures.ControlStructureSpacing, above. -->
+         is left to Jumbo.ControlStructures.HeaderLayout, above. -->
     <rule ref="Jumbo.Arrays.MultiLineArrayLayout"/>
 
     <!-- === Extra rules === -->

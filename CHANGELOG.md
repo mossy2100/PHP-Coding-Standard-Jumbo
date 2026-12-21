@@ -981,6 +981,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   class header's whole layout. `ShouldBeSingleLine` and the `maxLineLength` setting keep their names. A split header
   that fits on one line gets only that report until it's joined. A header on one line that's too long now has its list
   of interfaces split, one per line (`ShouldBeMultiLine`, a warning).
+- `Jumbo.ControlStructures.ControlStructureSpacing` is merged into `Jumbo.ControlStructures.HeaderLayout`, which now
+  owns a control structure header's whole layout, and is a subclass of `PSR12.ControlStructures.ControlStructureSpacing`.
+  The codes keep their names under `HeaderLayout`. A split header that fits on one line gets only `ShouldBeSingleLine`
+  until it's joined, and a split `foreach` gets its `as` on its own line in the same run.
 - `Jumbo.Functions.FunctionSignatureLayout` is merged into `Jumbo.Functions.FunctionDeclaration`, which now owns a
   signature's whole layout. `ShouldBeSingleLine`, `ShouldBeMultiLine`, and the `maxLineLength` setting keep their
   names. A split signature that fits on one line gets only that report until it's joined, and its `{` then goes on the

@@ -1,4 +1,4 @@
-<?php // phpcs:disable Jumbo.ControlStructures.ControlStructureSpacing.CloseParenthesisLine
+<?php // phpcs:disable Jumbo.ControlStructures.HeaderLayout.CloseParenthesisLine, Jumbo.ControlStructures.HeaderLayout.ShouldBeSingleLine
 
 // === VALID ===
 
@@ -67,12 +67,9 @@ $result = match (
 // === INVALID ===
 
 // The expression on the ( line, and `as` and ) on the expression's last line.
-foreach (
-    array_filter($items, function ($item) {
+foreach (array_filter($items, function ($item) {
     return $item->ok;
-    })
-    as $item
-) {
+}) as $item) {
     run();
 }
 
@@ -80,27 +77,24 @@ foreach (
 foreach (
     array_filter($items, function ($item) {
         return $item->ok;
-    })
-    as $item
+    }) as $item
 ) {
     run();
 }
 
 // An array that fits on a line of its own, on the ( line.
-foreach (
-    [
+foreach ([
     'alpha',
     'beta',
-    ]
-    as $item
-) {
+] as $item) {
     run();
 }
 
 // `as` indented twice, and its variables split over lines.
 foreach (
     $this->repository->findAll()
-    as $key => $item
+        as $key
+    => $item
 ) {
     run();
 }
@@ -115,12 +109,10 @@ foreach (
 }
 
 // A match's subject on the ( line.
-$result = match (
-    $this->lookup([
+$result = match ($this->lookup([
     'alpha',
     'beta',
-    ])
-) {
+])) {
     1 => 'one',
     default => 'other',
 };
