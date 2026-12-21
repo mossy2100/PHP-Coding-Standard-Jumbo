@@ -914,8 +914,9 @@ A byte order mark at the very start of the file is left to [`Generic.Files.ByteO
   string can't hold an escape, so it becomes double-quoted, and a nowdoc becomes a heredoc, with each `\`, `$`, and `"`
   escaped as needed.
 - **Code or a comment:** a space, or nothing for a character with no width. A tab becomes spaces to the next tab stop,
-  so the code keeps its layout. A string has code too: a heredoc's or nowdoc's indent, which PHP strips from each line
-  of its value, and the whitespace in an interpolated expression, as in `"{$a[ 0]}"`.
+  every `indent` columns, or every `tab-width` columns if PHP_CodeSniffer's tab width is set, so the code keeps its
+  layout. A string has code too: a heredoc's or nowdoc's indent, which PHP strips from each line of its value, and the
+  whitespace in an interpolated expression, as in `"{$a[ 0]}"`.
 - **A name, inline HTML, or a shell command in backticks:** reported only, as a fix would change the name, or the
   output. That includes a name in a string, as PHP reads a character such as a no-break space straight after `"$name` as
   part of the name.
@@ -948,6 +949,7 @@ $label = "Total: {$total}";
 | Property    | Default | Description                                                                              |
 | ----------- | ------- | ---------------------------------------------------------------------------------------- |
 | `allowTabs` | `false` | Allow a tab outside a string's value, markup included. One in a value is still reported. |
+| `indent`    | `4`     | The number of spaces in one indent level, and the distance between tab stops            |
 
 > [!WARNING]
 > `allowTabs` also turns off the PER check of a tab indent (2.4), as no other sniff in Jumbo reports one.

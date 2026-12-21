@@ -43,6 +43,9 @@ use PHP_CodeSniffer\Util\Tokens;
  * The string helper, StringLiteralHelper, is shared with Jumbo.Files.LineEndings, which escapes a carriage return in a
  * string's value the same way.
  *
+ * A tab stop comes every indent columns (4 by default), or every tab-width columns if PHP_CodeSniffer's tab width is
+ * set.
+ *
  * Set allowTabs to allow a tab outside a string's value, markup included, for a project that indents with tabs. A tab
  * in a string's value is always reported, as it's invisible content in the value.
  */
@@ -117,6 +120,11 @@ class DisallowInvisibleCharactersSniff implements Sniff
      * Whether a tab is allowed outside a string's value.
      */
     public bool $allowTabs = false;
+
+    /**
+     * The number of spaces in one indent, which is the distance between tab stops unless a tab width is set.
+     */
+    public int $indent = 4;
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -198,7 +206,7 @@ class DisallowInvisibleCharactersSniff implements Sniff
 
         if ($fix) {
             $column = $phpcsFile->getTokens()[$stackPtr]['column'];
-            $phpcsFile->fixer->replaceToken($stackPtr, $this->fixCode($content, $column, self::tabWidth($phpcsFile)));
+            $phpcsFile->fixer->replaceToken($stackPtr, $this->fixCode($content, $column, $this->tabWidth($phpcsFile)));
         }
     }
 
@@ -228,7 +236,7 @@ class DisallowInvisibleCharactersSniff implements Sniff
         }
 
         // The first reading finds the kind of part each character is in. The second leaves the joiners as they are.
-        $fixCode = fn(string $text, int $column): string => $this->fixCode($text, $column, self::tabWidth($phpcsFile));
+        $fixCode = fn(string $text, int $column): string => $this->fixCode($text, $column, $this->tabWidth($phpcsFile));
         $column = $phpcsFile->getTokens()[$start]['column'];
         $kinds = StringLiteralHelper::rewriteLiteral(
             $code,
@@ -344,14 +352,14 @@ class DisallowInvisibleCharactersSniff implements Sniff
     }
 
     /**
-     * Get the tab width: PHP_CodeSniffer's, if one is set, or 4.
+     * Get the tab width: PHP_CodeSniffer's, if one is set, or the indent.
      *
      * @param File $phpcsFile The file being scanned.
      * @return int The tab width.
      */
-    private static function tabWidth(File $phpcsFile): int
+    private function tabWidth(File $phpcsFile): int
     {
-        return $phpcsFile->config->tabWidth > 0 ? $phpcsFile->config->tabWidth : 4;
+        return $phpcsFile->config->tabWidth > 0 ? $phpcsFile->config->tabWidth : max(1, $this->indent);
     }
 
     /**

@@ -968,6 +968,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **`Jumbo.PHP.DisallowInvisibleCharacters`** has an `indent` setting, so the one set on the whole standard reaches it.
+  Its fix turns a tab into spaces up to the next tab stop, every `indent` columns, or every `tab-width` columns if
+  PHP_CodeSniffer's tab width is set. `Jumbo.WhiteSpace.ScopeIndent` measures a tab the same way.
+
 - `Jumbo.Files.DeclareStatement`'s `requireStrictTypes` defaults to `false`, as strict types can make working code
   throw a `TypeError`. With it on, phpcbf adds a missing `declare(strict_types=1)` and sets `strict_types=0` to 1,
   apart from in a file that starts with a byte order mark.

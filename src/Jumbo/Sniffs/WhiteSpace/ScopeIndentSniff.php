@@ -164,10 +164,9 @@ class ScopeIndentSniff implements Sniff
 
         if ($this->tabWidth === null) {
             if (isset($phpcsFile->config->tabWidth) === false || $phpcsFile->config->tabWidth === 0) {
-                // We have no idea how wide tabs are, so assume 4 spaces for fixing.
-                // It shouldn't really matter because indent checks elsewhere in the
-                // standard should fix things up.
-                $this->tabWidth = 4;
+                // Jumbo: with no tab width set, a tab stop comes every indent, as in
+                // Jumbo.PHP.DisallowInvisibleCharacters, which fixes every tab.
+                $this->tabWidth = max(1, (int) $this->indent);
             } else {
                 $this->tabWidth = $phpcsFile->config->tabWidth;
             }

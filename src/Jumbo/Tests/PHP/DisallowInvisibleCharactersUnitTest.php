@@ -35,6 +35,11 @@ class DisallowInvisibleCharactersUnitTest extends AbstractSniffTestCase
             return [4 => 1, 5 => 1, 6 => 1, 7 => 1, 11 => 1, 23 => 1, 24 => 1, 25 => 1];
         }
 
+        // Tabs with an indent of 2, so a tab stop every 2 columns.
+        if ($testFile === 'DisallowInvisibleCharactersUnitTest.5.inc') {
+            return [6 => 1, 9 => 1, 10 => 1];
+        }
+
         // Strings, code, comments, a nowdoc, a heredoc, a name and inline HTML: one character each. Then strings that
         // become double-quoted, a nowdoc that becomes a heredoc, a heredoc indented with tabs, and interpolated
         // expressions.

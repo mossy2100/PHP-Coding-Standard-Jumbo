@@ -160,7 +160,8 @@ See [`Jumbo.Files.LineLength`](docs/Files.md#jumbofileslinelength) for how the l
 
 The default indent is 4 spaces, as required by the PER Coding Style. Every sniff that measures an indent reads it from
 an `indent` setting, so to change it, set `indent` once, on the whole standard, in your `phpcs.xml`. PHP_CodeSniffer
-passes it to every sniff in the standard that has one. For example, for an indent of 2 spaces:
+passes it to every sniff in the standard that has one, including the fix that turns a tab into spaces, which puts a tab
+stop every `indent` columns. For example, for an indent of 2 spaces:
 
 ```xml
 <rule ref="Jumbo">
