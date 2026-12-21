@@ -1446,9 +1446,9 @@ declare(strict_types=1);
 declare(ticks=1);
 ```
 
-- One with the first's value is `DuplicateStrictTypes`.
-- One with a different value is `ConflictingStrictTypes`, whether it's `0` then `1`, or `1` then `0`. The fix also sets
-  the first to 1.
+- If a later declaration has the same value as the first, the error code is `DuplicateStrictTypes`.
+- If it has a different value, the error code is `ConflictingStrictTypes`, whether it's `0` then `1`, or `1` then `0`.
+  The fix also sets the first to 1, matching PHP's behaviour.
 - Only the directive is removed from a statement with other directives.
 
 **Why:** A repeat does nothing, or says the opposite of what the file does. In a file with markup, "the declaration MUST
