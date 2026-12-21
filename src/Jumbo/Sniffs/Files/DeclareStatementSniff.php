@@ -34,9 +34,14 @@ use PHP_CodeSniffer\Util\Tokens;
  *   ConflictingStrictTypes, and removed, with the first set to 1, which keeps the file strict. Only the directive is
  *   removed from a statement with others, so `declare(ticks=1,strict_types=1);` becomes `declare(ticks=1);`.
  * - With `requireStrictTypes`, a file must declare `strict_types=1`. PER Coding Style doesn't require it, so this is an
- *   extra rule. A missing declaration, or one that sets 0, is reported but not fixed: strict types stop PHP coercing
- *   scalars in calls and returns, so code that worked can throw a TypeError. In a file with markup, the message gives
- *   the first-line form, `<?php declare(strict_types=1) ?>`. This replaces
+ *   extra rule. A missing declaration, or one that sets 0, is fixed only with `fixable`: strict types stop PHP coercing
+ *   scalars in calls and returns, so code that worked can throw a TypeError. The fix sets a 0 to 1. A missing
+ *   declaration is added as a separate statement, before any other declare statements, instead of as a directive to
+ *   one: in a block declare, that's a fatal error. With none, it goes after the file docblock, or the opening tag. In a
+ *   file with markup, or one that starts with a short echo tag, it's the first-line form,
+ *   `<?php declare(strict_types=1) ?>`, after a shebang line if there's one, as PHP skips it. In a file of only PHP,
+ *   Jumbo.Files.ClosingTag then joins the blocks. A file that starts with a byte order mark isn't fixed, as PHP outputs
+ *   the mark, so a declaration after it is a fatal error. This replaces
  *   SlevomatCodingStandard.TypeHints.DeclareStrictTypes.
  *
  * Jumbo.Files.FileHeader checks where the declaration is: the blank lines around the declare statements, and in a file
@@ -128,6 +133,12 @@ class DeclareStatementSniff implements Sniff
      * Whether a file must declare `strict_types=1`, which PER Coding Style doesn't require.
      */
     public bool $requireStrictTypes = true;
+
+    /**
+     * Whether phpcbf adds a missing `strict_types=1`, and sets one that's 0 to 1. Off by default, as strict types can
+     * make working code throw a TypeError.
+     */
+    public bool $fixable = false;
 
     /**
      * Returns the tokens this sniff wants to listen for.
@@ -451,7 +462,7 @@ class DeclareStatementSniff implements Sniff
         $value = $first === null ? null : FileHeaderHelper::findDirectiveValue($phpcsFile, $first);
         if ($first === null || $value === null) {
             if ($this->requireStrictTypes) {
-                self::reportMissing($phpcsFile, $tagPtr);
+                $this->reportMissing($phpcsFile, $tagPtr);
             }
 
             return;
@@ -467,10 +478,14 @@ class DeclareStatementSniff implements Sniff
             return;
         }
 
-        // Not fixed, as strict types can make working code throw a TypeError.
+        // Fixed only with fixable, as strict types can make working code throw a TypeError.
         $error = 'Expected strict_types=1, found strict_types=%s';
         $data = [$tokens[$value]['content']];
-        $phpcsFile->addError($error, $value, self::CODE_DISABLED_STRICT_TYPES, $data);
+        if (!$this->fixable) {
+            $phpcsFile->addError($error, $value, self::CODE_DISABLED_STRICT_TYPES, $data);
+        } elseif ($phpcsFile->addFixableError($error, $value, self::CODE_DISABLED_STRICT_TYPES, $data)) {
+            $phpcsFile->fixer->replaceToken($value, '1');
+        }
     }
 
     /**
@@ -535,28 +550,83 @@ class DeclareStatementSniff implements Sniff
     }
 
     /**
-     * Report a missing strict_types declaration. It isn't fixed, as strict types can make working code throw a
-     * TypeError, so whether a file is ready for them is the developer's call.
+     * Report a missing strict_types declaration, and with `fixable`, add one.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $tagPtr The position of the file's first opening tag.
      */
-    private static function reportMissing(File $phpcsFile, int $tagPtr): void
+    private function reportMissing(File $phpcsFile, int $tagPtr): void
     {
-        if (!FileHeaderHelper::hasMarkup($phpcsFile)) {
-            $phpcsFile->addError('Missing declare(strict_types=1)', $tagPtr, self::CODE_MISSING_STRICT_TYPES);
+        $tokens = $phpcsFile->getTokens();
+        $eol = $phpcsFile->eolChar;
+        $hasMarkup = FileHeaderHelper::hasMarkup($phpcsFile);
+
+        // PHP skips a shebang line, so the line after one is the first line it reads.
+        $hasShebang = str_starts_with($tokens[0]['content'], '#!');
+        $error = $hasMarkup
+            ? 'Missing declare(strict_types=1), which in a file with markup goes on the first line%s, as in <?php '
+                . 'declare(strict_types=1) ?>'
+            : 'Missing declare(strict_types=1)';
+        $data = [$hasShebang ? ' after the shebang line' : ''];
+
+        // PHP outputs a byte order mark before the opening tag, so a declaration after it is a fatal error.
+        $hasByteOrderMark = $tokens[0]['code'] === T_INLINE_HTML && $tokens[0]['content'] === "\u{FEFF}";
+        if (!$this->fixable || $hasByteOrderMark) {
+            $phpcsFile->addError($error, $tagPtr, self::CODE_MISSING_STRICT_TYPES, $data);
 
             return;
         }
 
-        // PHP skips a shebang line, so the line after one is the first line it reads.
-        $hasShebang = str_starts_with($phpcsFile->getTokens()[0]['content'], '#!');
-        $phpcsFile->addError(
-            'Missing declare(strict_types=1), which in a file with markup goes on the first line%s, as in <?php '
-                . 'declare(strict_types=1) ?>',
-            $tagPtr,
-            self::CODE_MISSING_STRICT_TYPES,
-            [$hasShebang ? ' after the shebang line' : ''],
-        );
+        if (!$phpcsFile->addFixableError($error, $tagPtr, self::CODE_MISSING_STRICT_TYPES, $data)) {
+            return;
+        }
+
+        // A short echo tag can't hold a statement before what it echoes, so it gets the first-line form too. In a file
+        // of only PHP, Jumbo.Files.ClosingTag then joins the two blocks, and the header sniffs lay them out.
+        if ($hasMarkup || $tokens[$tagPtr]['code'] === T_OPEN_TAG_WITH_ECHO) {
+            $line = "<?php declare(strict_types=1) ?>{$eol}";
+            if ($hasShebang) {
+                $phpcsFile->fixer->addContent(0, $line);
+            } else {
+                $phpcsFile->fixer->addContentBefore(0, $line);
+            }
+
+            return;
+        }
+
+        // Before any other declare statements, as a separate statement: a directive added to a block declare is a fatal
+        // error. Otherwise, after the file docblock, as the header's order is the opening tag, the file docblock, then
+        // the declare statements.
+        $first = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $tagPtr + 1, null, true);
+        if ($first !== false && $tokens[$first]['code'] === T_DECLARE) {
+            $phpcsFile->fixer->addContentBefore($first, "declare(strict_types=1);{$eol}");
+
+            return;
+        }
+
+        foreach (new FileHeaderSniff()->getHeaderLines($phpcsFile, $tagPtr) as $line) {
+            if ($line['type'] === 'docblock' && is_int($line['end'])) {
+                $phpcsFile->fixer->addContent($line['end'], "{$eol}{$eol}declare(strict_types=1);");
+
+                return;
+            }
+        }
+
+        // The opening tag's newline is in the white space after it. Code on the tag's line goes after a blank line.
+        $next = $tagPtr + 1;
+        $isWhitespace = $next < $phpcsFile->numTokens && $tokens[$next]['code'] === T_WHITESPACE;
+        if ($isWhitespace && str_contains($tokens[$next]['content'], $eol)) {
+            $phpcsFile->fixer->addContent($tagPtr, "{$eol}{$eol}declare(strict_types=1);");
+
+            return;
+        }
+
+        $phpcsFile->fixer->beginChangeset();
+        $phpcsFile->fixer->addContent($tagPtr, "{$eol}{$eol}declare(strict_types=1);{$eol}{$eol}");
+        if ($isWhitespace) {
+            $phpcsFile->fixer->replaceToken($next, '');
+        }
+
+        $phpcsFile->fixer->endChangeset();
     }
 }

@@ -31,6 +31,12 @@ class RequireStrictTypesUnitTest extends TestCase
     private const array OPTIONS = ['--standard=Jumbo', '--sniffs=Jumbo.Files.DeclareStatement'];
 
     /**
+     * The options that run the one sniff, with Jumbo's settings and `fixable` on.
+     */
+    private const array FIXABLE_OPTIONS
+        = ['--standard=' . self::FIXTURES . '/fixable.xml', '--sniffs=Jumbo.Files.DeclareStatement'];
+
+    /**
      * The lines where errors should occur, by fixture number: line number => error count. A fixture that isn't listed
      * has none.
      *
@@ -70,6 +76,8 @@ class RequireStrictTypesUnitTest extends TestCase
         24 => [3 => 1],
         // A byte order mark before the opening tag, which isn't markup.
         25 => [1 => 1],
+        // A file of only PHP that starts with a short echo tag.
+        26 => [1 => 1],
     ];
 
     /**
@@ -147,6 +155,58 @@ class RequireStrictTypesUnitTest extends TestCase
         } finally {
             array_map(unlink(...), $copies);
         }
+    }
+
+    /**
+     * Test that with `fixable`, phpcbf fixes each fixture to its `.fixable` file, or if it has none, to its `.fixed`
+     * file or leaves it as it is.
+     *
+     * The fix adds a separate statement before any other declare statements, or after the file docblock or the opening
+     * tag, and the first-line form in a file with markup or one that starts with a short echo tag, after any shebang
+     * line. It sets a 0 to 1. A file with a byte order mark (25) isn't fixed, as a declaration after it is a fatal
+     * error.
+     */
+    public function testFixesMissingAndDisabledDeclarationsWhenFixable(): void
+    {
+        $copies = [];
+        foreach (self::findFixtures() as $fixture) {
+            $copies[$fixture] = $this->copyToTempFile($fixture);
+        }
+
+        try {
+            $this->runTool('phpcbf', [...self::FIXABLE_OPTIONS, ...array_values($copies)]);
+            foreach ($copies as $fixture => $copy) {
+                $expected = $fixture;
+                if (is_file("{$fixture}.fixable")) {
+                    $expected = "{$fixture}.fixable";
+                } elseif (is_file("{$fixture}.fixed")) {
+                    $expected = "{$fixture}.fixed";
+                }
+
+                $this->assertFileEquals($expected, $copy, basename($fixture));
+            }
+        } finally {
+            array_map(unlink(...), $copies);
+        }
+    }
+
+    /**
+     * Test that with `fixable`, a file of only PHP that starts with a short echo tag ends up with the usual header once
+     * the whole standard has run: Jumbo.Files.ClosingTag joins the first-line form to the rest, and the header sniffs
+     * lay it out.
+     */
+    public function testShortEchoTagFixEndsWithTheUsualHeader(): void
+    {
+        $copy = $this->copyToTempFile(self::FIXTURES . '/RequireStrictTypes.26.inc');
+
+        try {
+            $this->runTool('phpcbf', ['--standard=' . self::FIXTURES . '/fixable.xml', $copy]);
+            $fixed = (string) file_get_contents($copy);
+        } finally {
+            unlink($copy);
+        }
+
+        $this->assertSame("<?php\n\ndeclare(strict_types=1);\n\necho \$a;\n", $fixed);
     }
 
     /**
