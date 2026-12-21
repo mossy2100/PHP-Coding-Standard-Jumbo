@@ -1189,8 +1189,11 @@
 
     <!-- ====== COMMENTS (EXTRA RULES) ====== -->
 
-    <!-- // for a comment, not #, except #region and #endregion, which editors fold code on -->
-    <rule ref="Jumbo.Commenting.DisallowHashComments"/>
+    <!-- // for a comment, not #, except #region and #endregion, which editors fold code on, with a space between code
+         and a comment after it, and between the // and its text. More are allowed, to line comments up in a column, or
+         for an indented list. Replaces Squiz.Commenting.InlineComment.NoSpaceBefore, which deletes a line of
+         slashes. -->
+    <rule ref="Jumbo.Commenting.SingleLineComment"/>
 
     <!-- #region and #endregion in that form, in pairs, directly in the file, a namespace or a named class, interface,
          trait or enum, with a blank line before and after each -->
@@ -1199,11 +1202,6 @@
     <!-- A to-do written @todo, and a note of something broken @fixme, with a note after it, and moved out of a
          docblock's summary or description to the start of its tags -->
     <rule ref="Jumbo.Commenting.Todo"/>
-
-    <!-- A space between code and a // comment after it, and between the // and its text. More are allowed, to line
-         comments up in a column, or for an indented list. Replaces Squiz.Commenting.InlineComment.NoSpaceBefore, which
-         deletes a line of slashes. -->
-    <rule ref="Jumbo.Commenting.LineComment"/>
 
     <!-- A block comment's lines indented at least as far as its /*, its stars and */ lined up, and the spaces inside and
          before one on a single line -->

@@ -14,7 +14,7 @@ use SlevomatCodingStandard\Sniffs\Whitespaces\DuplicateSpacesSniff as SlevomatSn
  * lengths, as in `$count = 10;    // Items seen.`, and has no setting to allow them. This adds one,
  * `ignoreSpacesBeforeComment`, on by default, as comments after code may be lined up in a column. With it on, the
  * whitespace between code and a `//`, `#` or block comment after it on the same line isn't checked.
- * Jumbo.Commenting.LineComment still requires at least one space there.
+ * Jumbo.Commenting.SingleLineComment still requires at least one space there.
  *
  * The parent's `ignoreSpacesInComment` is on by default too, as text in a docblock may be lined up. It covers the whole
  * docblock, so `ignoreSpacesInAnnotation`, for its tags, only matters with it off. The spaces inside a `//` or block

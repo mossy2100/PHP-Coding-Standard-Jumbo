@@ -39,4 +39,4 @@ if ($a) {
     $j = 9;
 } //After a closing brace.
 $k = 10;//Neither space.
-#A hash is another sniff's.
+#No space after a hash: HashComment's fix adds it.

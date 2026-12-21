@@ -968,6 +968,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- `Jumbo.Commenting.DisallowHashComments` and `Jumbo.Commenting.LineComment` are merged as
+  `Jumbo.Commenting.SingleLineComment`, as both check a one-line comment's marker. The codes and the `exceptions`
+  setting keep their names.
 - `Jumbo.ControlStructures.MatchArmPlacement` and `Jumbo.ControlStructures.MatchArmWrapIndent` are merged as
   `Jumbo.ControlStructures.MatchArmLayout`, as both lay out the lines of one `match` arm. Their codes keep their names,
   apart from `Indent`, which is now `WrapIndent`.

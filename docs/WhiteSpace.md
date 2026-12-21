@@ -569,7 +569,7 @@ final class Batch
 
 Disallows a run of spaces in code, other than an indent, as a safety net for the sniffs that check each construct's
 spacing. Comments after code may be lined up in a column, and so may the text in a docblock.
-[`Jumbo.Commenting.LineComment`](Commenting.md#jumbocommentinglinecomment) still requires at least one before a comment.
+[`Jumbo.Commenting.SingleLineComment`](Commenting.md#jumbocommentingsinglelinecomment) still requires at least one before a comment.
 
 **Good:**
 

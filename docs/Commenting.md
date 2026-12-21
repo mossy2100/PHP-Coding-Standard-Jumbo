@@ -165,57 +165,6 @@ if ($ready) {
 
 ---
 
-## Jumbo.Commenting.DisallowHashComments
-
-- **From:** Jumbo, new
-- **Extra rule:** `//` is the usual marker, and one marker is easier to read and search for. PER Coding Style 3.1
-  doesn't cover it.
-- **Fixable:** yes
-
-Requires `//` for a single-line comment, not `#`, apart from `#region` and `#endregion`, which editors fold code on.
-
-`# Text` is fixed to `// Text`, and `#Text` to `// Text`, adding the space [`Jumbo.Commenting.LineComment`](#jumbocommentinglinecomment) requires. Only
-the marker changes, never the comment's text.
-
-- **An exception** is a whole word after the `#` and any spaces, then a space or the end of the line. Matching ignores
-  case, so `#region Constants`, `#endregion`, `#Region`, and `# region` are allowed, and [`Jumbo.Commenting.Region`](#jumbocommentingregion) fixes
-  their form. `#regional` isn't an exception.
-- **Not comments:** an attribute (`#[...]`), a shebang line before `<?php`, and a `#` in a string or block comment
-  aren't checked.
-
-**Good:**
-
-```php
-#region Setup
-
-// Seconds in a day.
-$day = 86400;
-
-#endregion
-```
-
-**Bad:**
-
-```php
-# Seconds in a day.
-$day = 86400;
-```
-
-**Codes:**
-
-- `HashComment`: a `#` comment that isn't an exception.
-
-**Settings:**
-
-| Property     | Default            | Description                                                 |
-| ------------ | ------------------ | ----------------------------------------------------------- |
-| `exceptions` | `region,endregion` | The words a `#` comment may start with, separated by commas |
-
-> [!TIP]
-> Set `exceptions` to an empty string to report every `#` comment.
-
----
-
 ## Jumbo.Commenting.DocBlock
 
 - **From:** Jumbo, new. The comment and summary checks are adapted from PHP-CS-Fixer's `phpdoc_to_comment`,
@@ -308,8 +257,8 @@ checks or changes it.
   applies to the summary, the description, and a tag's description. A line ending in anything else, such as `.`, `:`, or
   `-`, which may split a hyphenated word, or a next line starting with anything else, such as `@`, a digit, or a second
   space, isn't joined.
-- **No line is made to start with** a word that would begin a list item, a heading, a quote, or a tag there, such as `1.`
-  or `@var`. A dash used as punctuation, as in `the mantissa - counts`, stays with the words on each side of it.
+- **No line is made to start with** a word that would begin a list item, a heading, a quote, or a tag there, such as
+  `1.` or `@var`. A dash used as punctuation, as in `the mantissa - counts`, stays with the words on each side of it.
 - **Left as they are:** lines in a fenced code block or a `{ ... }` block, a backtick span (one word, however many
   spaces it holds), and the summary and description when too long, which `Jumbo.Files.LineLength` reports.
 
@@ -486,52 +435,6 @@ $day = 86400;
 **Codes:**
 
 - `EmptyComment`: an empty comment.
-
----
-
-## Jumbo.Commenting.LineComment
-
-- **From:** Jumbo, replacing `Squiz.Commenting.InlineComment`
-- **Extra rule:** a comment is easier to read, and to tell from the code, with a space on each side of its `//`. PER
-  Coding Style 3.1 doesn't cover it.
-- **Fixable:** yes
-
-Requires a space on each side of a comment's `//`, as in `$a = 1; // Text`.
-
-- **Before it,** where it comes after code on the same line. This applies to a `#` comment too. After a comma, the space
-  is [`Universal.WhiteSpace.CommaSpacing`](WhiteSpace.md#universalwhitespacecommaspacing)'s.
-- **After it,** before the text. `///Text` becomes `// /Text`, so no slash is lost. A line of only slashes, which
-  divides one part of a file from the next, is left alone. So is a `#` comment, as
-  [`Jumbo.Commenting.DisallowHashComments`](#jumbocommentingdisallowhashcomments) makes it a `//` one.
-
-More than one space is allowed on each side, to line comments up in a column, or for an indented list. A tab after `//`
-is reported by [`Jumbo.PHP.DisallowInvisibleCharacters`](PHP.md#jumbophpdisallowinvisiblecharacters), as a tab anywhere is. Where a comment on a line of its own goes
-is checked by [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent).
-
-The Squiz sniff's fix deletes every slash from a line of them, and it skips a comment after a `}`.
-
-**Good:**
-
-```php
-////////////////////
-// Opening times
-////////////////////
-
-$opens = 9;   // On weekdays.
-$closes = 17; // Every day.
-```
-
-**Bad:**
-
-```php
-//Opening times
-$opens = 9;// On weekdays.
-```
-
-**Codes:**
-
-- `NoSpaceBefore`: no space between code and a comment after it.
-- `NoSpaceAfter`: no space between `//` and the comment's text.
 
 ---
 
@@ -849,7 +752,7 @@ so `// Region lookups`, `// regional prices`, and `// region names are in the se
 
 - **The form:** `// region Static methods`, `#Region Static methods`, and `# region Static methods` become
   `#region Static methods`, and `//endregion` becomes `#endregion`. The description is kept. `//region` is also reported
-  by [`Jumbo.Commenting.LineComment`](#jumbocommentinglinecomment), for the missing space after `//`, and this sniff's fix settles both.
+  by [`Jumbo.Commenting.SingleLineComment`](#jumbocommentingsinglelinecomment), for the missing space after `//`, and this sniff's fix settles both.
 - **Pairs:** regions may nest, and each `#endregion` closes the last `#region` still open. An unmatched marker isn't
   fixed.
 - **Placement:** a marker inside a function, method, closure, property hook, anonymous class, or array, at any depth, or
@@ -961,6 +864,78 @@ final class Child extends Base
 **Codes:**
 
 - `Missing`: a declaration with no docblock.
+
+---
+
+## Jumbo.Commenting.SingleLineComment
+
+- **From:** Jumbo, replacing `Squiz.Commenting.InlineComment`
+- **Extra rule:** `//` is the usual marker, and one marker is easier to read and search for (`HashComment`). A comment
+  is easier to read, and to tell from the code, with a space on each side of its `//` (`NoSpaceBefore` and
+  `NoSpaceAfter`). PER Coding Style 3.1 doesn't cover either.
+- **Fixable:** yes
+
+Checks a single-line comment's marker: `//`, not `#`, with a space on each side, as in `$a = 1; // Text`.
+
+**The marker.** `# Text` is fixed to `// Text`, and `#Text` to `// Text`, adding the space after it. Only the marker
+changes, never the comment's text.
+
+- **An exception** is a whole word after the `#` and any spaces, then a space or the end of the line. Matching ignores
+  case, so `#region Constants`, `#endregion`, `#Region`, and `# region` are allowed, as editors fold code on them, and
+  [`Jumbo.Commenting.Region`](#jumbocommentingregion) fixes their form. `#regional` isn't an exception.
+- **Not comments:** an attribute (`#[...]`), a shebang line before `<?php`, and a `#` in a string or block comment
+  aren't checked.
+
+**The spaces.**
+
+- **Before it,** where it comes after code on the same line. This applies to a `#` comment too. After a comma, the space
+  is [`Universal.WhiteSpace.CommaSpacing`](WhiteSpace.md#universalwhitespacecommaspacing)'s.
+- **After it,** before the text. `///Text` becomes `// /Text`, so no slash is lost. A line of only slashes, which
+  divides one part of a file from the next, is left alone. So is a `#` comment, whose fix adds the space.
+
+More than one space is allowed on each side, to line comments up in a column, or for an indented list. A tab after `//`
+is reported by [`Jumbo.PHP.DisallowInvisibleCharacters`](PHP.md#jumbophpdisallowinvisiblecharacters), as a tab anywhere is. Where a comment on a line of its own goes
+is checked by [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent).
+
+The Squiz sniff's fix deletes every slash from a line of them, and it skips a comment after a `}`.
+
+**Good:**
+
+```php
+#region Opening times
+
+////////////////////
+// Weekdays
+////////////////////
+
+$opens = 9;   // On weekdays.
+$closes = 17; // Every day.
+
+#endregion
+```
+
+**Bad:**
+
+```php
+# Opening times
+//Weekdays
+$opens = 9;// On weekdays.
+```
+
+**Codes:**
+
+- `HashComment`: a `#` comment that isn't an exception.
+- `NoSpaceBefore`: no space between code and a comment after it.
+- `NoSpaceAfter`: no space between `//` and the comment's text.
+
+**Settings:**
+
+| Property     | Default            | Description                                                 |
+| ------------ | ------------------ | ----------------------------------------------------------- |
+| `exceptions` | `region,endregion` | The words a `#` comment may start with, separated by commas |
+
+> [!TIP]
+> Set `exceptions` to an empty string to report every `#` comment.
 
 ---
 
