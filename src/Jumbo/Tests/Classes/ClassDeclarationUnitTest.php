@@ -45,9 +45,6 @@ class ClassDeclarationUnitTest extends AbstractSniffTestCase
             17 => 1,
             // Two spaces after the class keyword.
             21 => 1,
-            // A blank line after the opening brace of a class, and two after an enum's.
-            30 => 1,
-            36 => 1,
             // The space before extends and implements: two spaces before each, and none beside a comment. Then a line
             // break, in a header that fits, so it's joined, and a line break after a comment (not fixable).
             50 => 2,
@@ -62,6 +59,8 @@ class ClassDeclarationUnitTest extends AbstractSniffTestCase
             // A space before an enum's colon, and a comment (not fixable).
             92 => 1,
             94 => 1,
+            // The closing brace on the last member's line.
+            112 => 1,
         ];
     }
 

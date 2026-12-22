@@ -39,3 +39,10 @@ $g = 7;
 
  */
 $h = 8;
+
+// The blank lines in an empty body pass, as Jumbo.WhiteSpace.BlockBody reports the body.
+function emptyBody(): void
+{
+
+
+}

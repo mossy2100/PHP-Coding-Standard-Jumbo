@@ -58,3 +58,6 @@ declare(TICKS=1,Encoding='UTF-8');
 // A body with no braces, and one after a comment.
 declare(ticks=1) run();
 declare(ticks=1) /* Each tick. */ run();
+
+// An empty body, as {}, passes.
+declare(ticks=1) {}

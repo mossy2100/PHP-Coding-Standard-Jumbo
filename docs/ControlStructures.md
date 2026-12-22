@@ -177,7 +177,7 @@ Nothing but a space goes before the `{`, so the fix moves the `{` before a comme
 the next line becomes `else { // Why.`
 
 Section 5 has no rule for an empty body, which has nothing to put on the next line, so it may be `{}`.
-[`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody) requires that, an extra rule.
+[`Jumbo.WhiteSpace.BlockBody`](WhiteSpace.md#jumbowhitespaceblockbody) requires that, an extra rule.
 
 **Good:**
 
@@ -240,7 +240,7 @@ Requires braces on a control structure with no body, so `while (next($items));` 
 exception for a structure with no body. `Jumbo.ControlStructures.InlineControlStructure`, which reports a body without
 braces, skips one with no body at all.
 
-The fix gives a structure with parentheses its braces on two lines, and [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody) then asks for `{}`
+The fix gives a structure with parentheses its braces on two lines, and [`Jumbo.WhiteSpace.BlockBody`](WhiteSpace.md#jumbowhitespaceblockbody) then asks for `{}`
 on one line. An `else;` does nothing, so the fix removes it.
 
 It checks `if`, `elseif`, `else`, `for`, `foreach`, and `while`. It skips a `do` loop with no braces, as in

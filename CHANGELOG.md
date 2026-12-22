@@ -238,11 +238,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **A blank line before an arrow function's wrapped `=>` (breaking).** `Jumbo.Functions.ArrowFunctionSpacing` now
   reports one, as `BlankLineBeforeArrow`, as PER Coding Style 3.1 puts a wrapped `=>` on the second line.
   Auto-fixable.
-- **No blank line at the start or end of a block (breaking).** Jumbo now reports a blank line straight after the opening
-  brace of a function, method or closure, with `Squiz.WhiteSpace.FunctionOpeningBraceSpace`. The new
-  `Jumbo.WhiteSpace.BlockBlankLines` reports one straight after the opening brace, or straight before the closing brace,
-  of a block `declare`, a property's hook list and a hook's body, as `AfterOpeningBrace` and `BeforeClosingBrace`. All
-  are auto-fixable.
+- **No blank line at the start or end of a block (breaking).** The new `Jumbo.WhiteSpace.BlockBody` reports a blank line
+  straight after the opening brace, or straight before the closing brace, of every block: a class, interface, trait,
+  enum, anonymous class, function, method, closure, control structure, block `declare`, property's hook list, and hook's
+  body, as `BlankLineAfterOpeningBrace` and `BlankLineBeforeClosingBrace`. It replaces
+  `PSR2.Methods.FunctionClosingBrace`, `PSR12.Classes.OpeningBraceSpace`, and
+  `Squiz.WhiteSpace.ControlStructureSpacing`, so a `phpcs:ignore` for their codes needs updating. Auto-fixable.
 - **No more than one blank line in a row (breaking).** Jumbo now includes `PhpCollective.WhiteSpace.EmptyLines`, which
   reports a second blank line in a row anywhere in PHP code, as `EmptyLines`. A blank line inside a heredoc, a nowdoc or
   a block comment is left alone, as is HTML outside the PHP tags. Auto-fixable.
@@ -298,7 +299,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`strict_types=0` in a file with markup (breaking).** `Jumbo.Files.FileHeader` now reports a
   `declare(strict_types=0);` that isn't on the first line of a file with markup, as `StrictTypesNotOnFirstLine`. Only
   `strict_types=1` was reported before. Auto-fixable.
-- **An empty closure that could be an arrow function (breaking).** `Jumbo.Formatting.EmptyBody` now gives a warning
+- **An empty closure that could be an arrow function (breaking).** `Jumbo.WhiteSpace.BlockBody` now gives a warning
   for an empty closure, as `ClosureNotArrowFunction`, as PER Coding Style 3.1 says one SHOULD be replaced with an arrow
   function. `function () {}` becomes `fn() => null`. A closure with a `void` or `never` return type, or one that returns
   by reference, can't be replaced, so it's left alone. Auto-fixable.
@@ -393,8 +394,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   where they were errors. The new `Jumbo.ControlStructures.BodyOnNextLine` replaces
   `Squiz.ControlStructures.ControlSignature.NewlineAfterOpenBrace`, so a `phpcs:ignore` for that code needs updating.
 - **`{}` for an empty control structure body (breaking).** An empty `catch`, `while`, `if` or other body with the braces
-  on separate lines is now an error, from `Jumbo.Formatting.EmptyBody`, and so is an empty class or function body that
-  isn't `{}`, which was a warning. The sniff's new `strict` property, which Jumbo turns on, does that. Auto-fixable.
+  on separate lines is now an error, from `Jumbo.WhiteSpace.BlockBody`, and so is an empty block `declare` or hook body,
+  and an empty class or function body that isn't `{}`. `declare(ticks=1) {}` now passes. Auto-fixable.
 - **A property hook's name in lower case (breaking).** `GET => 1;` and `Set(int $value) => $value;` are now reported, as
   PER Coding Style 3.1 requires keywords in lower case, and calls a hook's name "the hook keyword". The new
   `Jumbo.PHP.LowerCaseKeyword` replaces `Generic.PHP.LowerCaseKeyword`, and checks it too, so a `phpcs:ignore` for
@@ -707,10 +708,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   underscore, e.g. `public const int _LIMIT = 10;`, as PER Coding Style 3.1 requires. Not auto-fixable.
 - **`SlevomatCodingStandard.Classes.ClassKeywordOrder` (breaking).** Requires `abstract` or `final` before `readonly` on
   a class, e.g. `final readonly class`, not `readonly final class`, as PER Coding Style 3.1 requires. Auto-fixable.
-- **`Jumbo.Formatting.EmptyBody` (breaking).** Warns about an empty class or function body that isn't written as `{}`
-  on the same line as the declaration, as PER Coding Style 3.1 recommends, e.g. `public function reset(): void {}`. An
-  empty closure or anonymous class body that isn't `{}` is an error, as PER 3.1 requires it, e.g.
-  `static function (): void {}` or `new class {}`. Auto-fixable.
+- **`Jumbo.WhiteSpace.BlockBody` (breaking).** Reports an empty body that isn't written as `{}` on the same line as the
+  declaration, as `EmptyNotAbbreviated`, e.g. `public function reset(): void {}` or `new class {}`. A body with only
+  blank lines in it gets this one report. Auto-fixable.
 - **`Jumbo.Formatting.DisallowMultipleStatements`.** Replaces `Generic.Formatting.DisallowMultipleStatements`, which
   reported `{ get; set; }` on an abstract or interface property as two statements on one line. PER Coding Style 3.1
   requires them on one line. Update any `phpcs:ignore` comments or `<exclude>` rules that name the Generic code.
@@ -1072,7 +1072,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   form `Jumbo.ControlStructures.ControlStructureEmptyStatement` fixes `while (next($items));` to, which was then
   reported. An empty `if`, `else`, `try`, or `switch` is still reported.
 - **`Jumbo.Functions.RequireArrowFunction` checks an empty closure (breaking).** The warning for an empty closure that
-  could be an arrow function moves there from `Jumbo.Formatting.EmptyBody`, so its code is now
+  could be an arrow function moves there from `Jumbo.WhiteSpace.BlockBody`, so its code is now
   `Jumbo.Functions.RequireArrowFunction.EmptyClosure`. Its check of a closure that only returns is behind a new setting,
   `checkEmptyOnly`, which is on by default and off in Jumbo.
 - **A converted closure beside an operator goes in parentheses.** `$a ?? function () {}` becomes
@@ -1197,9 +1197,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
     as `CloseBraceNotOnOwnLine`, and a blank line as `BlankLine`. They replace `PSR12.Traits.UseDeclaration`'s
     `SpaceAfterOpeningBrace` and `SpaceBeforeClosingBrace`, so a `phpcs:ignore` for those codes needs updating.
   - A blank line after an anonymous class's opening brace, as section 8 gives it the closure rules.
-    `Jumbo.Classes.ClassDeclaration` now reports a blank line after a named class's opening brace, as
-    `BlankLineAfterOpenBrace`, and replaces `PSR12.Classes.OpeningBraceSpace`, so a `phpcs:ignore` for that code needs
-    updating.
+    `Jumbo.WhiteSpace.BlockBody` now reports a blank line just inside any class's braces, and replaces
+    `PSR12.Classes.OpeningBraceSpace`, so a `phpcs:ignore` for that code needs updating.
   - A blank line before the closing parenthesis of a split control structure header, as in `if (`, a condition, a blank
     line and `) {`. `Jumbo.ControlStructures.ControlStructureSpacing` reports it as `BlankLineBeforeCloseParenthesis`,
     and a `)` on the last condition's line as `CloseParenthesisNotOnOwnLine`. They replace the parent's
@@ -1333,10 +1332,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`Squiz.Commenting.InlineComment.TabBefore`, from Jumbo.** PHP_CodeSniffer turns tabs into spaces before the sniffs
   run, so the code only ever reported a tab after `//` with `--tab-width=0`. `Jumbo.PHP.DisallowInvisibleCharacters`
   reports that tab either way.
-- **`SlevomatCodingStandard.Classes.EmptyLinesAroundClassBraces`.** `Jumbo.Classes.ClassDeclaration` reports the same
-  blank lines inside a class's braces, `Jumbo.WhiteSpace.BlockBlankLines` now reports one after an anonymous class's
-  opening brace, and `PSR12.Classes.AnonClassDeclaration` already reported one before its closing brace. Update any
-  `phpcs:ignore` comments or `<exclude>` rules that name it.
+- **`SlevomatCodingStandard.Classes.EmptyLinesAroundClassBraces`.** `Jumbo.WhiteSpace.BlockBody` reports the same
+  blank lines inside a class's or anonymous class's braces. Update any `phpcs:ignore` comments or `<exclude>` rules
+  that name it.
 - **`PEAR.Functions.ValidDefaultValue`, from Jumbo.** Replaced by `Jumbo.Functions.DefaultValuesLast`. Update any
   `phpcs:ignore` comments or `<exclude>` rules that name it.
 - **`SlevomatCodingStandard.TypeHints.ReturnTypeHintSpacing`.** `PSR12.Functions.ReturnTypeDeclaration` reports the
@@ -1470,7 +1468,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - The message for `new (expression)` with no argument list says where the list goes.
 - A space before a `do`-`while`'s `;` is no longer reported twice, as
   `Jumbo.ControlStructures.ControlSignature.SpaceBeforeSemicolon` is excluded.
-- An empty class or function body over several lines only gets the `Jumbo.Formatting.EmptyBody` error, not one that asks
+- An empty class or function body over several lines only gets the `Jumbo.WhiteSpace.BlockBody` error, not one that asks
   for its `{` on a new line.
 - Code after a class's closing brace is no longer reported twice, as `Jumbo.Classes.ClassDeclaration.CloseBraceSameLine`
   is excluded.
@@ -1501,8 +1499,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **`Jumbo.WhiteSpace.ObjectOperatorSpacing`** reports white space around a comment beside a `::` without a fix.
 - **`Jumbo.WhiteSpace.EmptyLines`** is new, and replaces the PhpCollective sniff. It also reports more than one blank
   line after a `//` or `#` comment.
-- **`Jumbo.WhiteSpace.BlockBlankLines`** also reports a blank line at the start or end of a control structure whose body
-  starts or ends with a function or a class, or starts with a docblock.
+- **`Jumbo.WhiteSpace.BlockBody`** also reports a blank line at the start or end of a control structure whose body
+  starts or ends with a function or a class, or starts with a docblock, which `Squiz.WhiteSpace.ControlStructureSpacing`
+  skipped.
 - **`Jumbo.WhiteSpace.DocBlockSpacing`** also checks a promoted property's docblock.
 - **`Jumbo.Namespaces.AlphabeticallySortedUses`** is new, and replaces the Slevomat sniff. It reports the order without
   a fix where sorting would lose or move a comment, or delete code.
@@ -1882,7 +1881,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   attribute now ends at its comma, or at the attribute's `]`. In Jumbo, a string too long for its line is now split
   there, as it is in a call.
 - **A blank line after a comment on the opening brace's line passed.** After `get { // Why.`, or the same on a hook list
-  or a block `declare`, `Jumbo.WhiteSpace.BlockBlankLines` didn't report a blank line, though it reported one straight
+  or a block `declare`, `Jumbo.WhiteSpace.BlockBody` didn't report a blank line, though it reported one straight
   after the brace. It now takes a comment that ends the brace's line as part of that line. The fix removes the blank
   line, and keeps the comment.
 - **A comment after `case` gave a badly laid out fix.** For `case // Why.` with the condition on the next line,
@@ -2224,7 +2223,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   `?null`. `Jumbo.TypeHints.CompoundType` now makes the `?T` check for every type, as `ShortNullable`, and fixes both
   to `?static`. A `phpcs:ignore` for `SlevomatCodingStandard.TypeHints.DNFTypeHintFormat.RequiredShortNullable` needs
   updating.
-- **`Jumbo.Formatting.EmptyBody` and a comment before the brace (breaking).** An empty body after a comment, as in
+- **`Jumbo.WhiteSpace.BlockBody` and a comment before the brace (breaking).** An empty body after a comment, as in
   `function () /* Why. */ {` then `};`, was not reported. It now is, and the fix puts `{}` after a block comment. After
   a `//` or `#` comment, it's reported but not fixed.
 - **`Jumbo.ControlStructures.SwitchDeclaration` and the `case` line (breaking).** A blank line straight after a `case`

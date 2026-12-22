@@ -42,6 +42,20 @@ class ClassHeaderHelper
     }
 
     /**
+     * Check whether a blank line comes straight before a class's closing brace.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $class The position of the `class`, `interface`, `trait`, or `enum` keyword, or an anonymous class's.
+     * @return bool True if one does.
+     */
+    public static function hasBlankLineBeforeCloser(File $phpcsFile, int $class): bool
+    {
+        $closer = $phpcsFile->getTokens()[$class]['scope_closer'] ?? null;
+
+        return is_int($closer) && LayoutHelper::findBlankLinesBefore($phpcsFile, $closer) !== [];
+    }
+
+    /**
      * Report code or a comment after a class's opening brace, on its line. A comment isn't moved, as on the next line
      * it would describe the class's first member.
      *

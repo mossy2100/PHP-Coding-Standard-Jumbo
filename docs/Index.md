@@ -118,8 +118,9 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
 - **Generic.NamingConventions.UpperCaseConstantName**, from PSR-1, by [`Jumbo.NamingConventions.ValidConstantName`](NamingConventions.md#jumbonamingconventionsvalidconstantname), which
   allows PascalCase for an enum constant.
 - **PSR12.Classes.ClosingBrace**, by [`Jumbo.Formatting.AfterClosingBrace`](Formatting.md#jumboformattingafterclosingbrace), which checks every closing brace.
-- **PSR12.Classes.OpeningBraceSpace**, by [`Jumbo.Classes.ClassDeclaration`](Classes.md#jumboclassesclassdeclaration), which doesn't report a blank line after an
-  anonymous class's opening brace.
+- **PSR12.Classes.OpeningBraceSpace**, **PSR2.Methods.FunctionClosingBrace**, and
+  **Squiz.WhiteSpace.ControlStructureSpacing**, by [`Jumbo.WhiteSpace.BlockBody`](WhiteSpace.md#jumbowhitespaceblockbody), which checks the blank lines just
+  inside every block's braces, and an empty body.
 - **PSR12.ControlStructures.BooleanOperatorPlacement**, by [`Jumbo.Operators.OperatorPlacement`](Operators.md#jumbooperatorsoperatorplacement), which puts a wrapped
   `&&` or `||` in a condition at the start of the line, like every other operator (5.1, 6.4).
 - **PSR12.ControlStructures.ControlStructureSpacing**, by [`Jumbo.ControlStructures.HeaderLayout`](ControlStructures.md#jumbocontrolstructuresheaderlayout), which drops its rules
@@ -152,7 +153,7 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
   visibility as an error, not a warning, as [Section 4.3](https://www.php-fig.org/per/coding-style/#43-properties-and-constants) says MUST, and adds `public`.
 - **PSR2.Classes.ClassDeclaration**, **Squiz.Functions.MultiLineFunctionDeclaration**, and
   **Squiz.WhiteSpace.ScopeClosingBrace**, by versions that allow an empty body as `{}`. See
-  [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody).
+  [`Jumbo.WhiteSpace.BlockBody`](WhiteSpace.md#jumbowhitespaceblockbody).
 - **Squiz.Scope.MethodScope**, by [`Jumbo.Classes.MemberModifiers`](Classes.md#jumboclassesmembermodifiers), which adds the missing `public`.
 - **PSR2.Classes.PropertyDeclaration** and **Generic.WhiteSpace.ScopeIndent**, by
   [`Jumbo.NamingConventions.ValidPropertyName`](NamingConventions.md#jumbonamingconventionsvalidpropertyname) and [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent), which support property hooks (PHP

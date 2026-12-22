@@ -24,7 +24,7 @@ final class Split extends Exception
 {
 }
 
-// === INVALID: a blank line after the opening brace ===
+// === VALID: a blank line after the opening brace, which is Jumbo.WhiteSpace.BlockBody's ===
 
 final class BlankAfterBrace
 {
@@ -96,3 +96,17 @@ enum CommentBeforeColon /* Why. */ : string {}
 // === VALID: no space before it ===
 
 enum ValidColon: string implements First {}
+
+// === VALID: a blank line before the closing brace, which is Jumbo.WhiteSpace.BlockBody's ===
+
+final class BlankBeforeBrace
+{
+    public int $a = 1;
+
+}
+
+// === INVALID: the closing brace on the last member's line ===
+
+final class BraceAfterMember
+{
+    public int $a = 1; }

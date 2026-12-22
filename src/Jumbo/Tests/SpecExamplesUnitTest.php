@@ -66,7 +66,7 @@ class SpecExamplesUnitTest extends TestCase
         // An empty closure, which SHOULD be an arrow function (7), as the spec's next example shows.
         '66-7.inc' => ['3 Jumbo.Functions.RequireArrowFunction.EmptyClosure'],
         // An empty constructor body not written as {} (4.4).
-        '72-8.inc' => ['17 Jumbo.Formatting.EmptyBody.NotAbbreviated'],
+        '72-8.inc' => ['17 Jumbo.WhiteSpace.BlockBody.EmptyNotAbbreviated'],
         // Not allowed: a nowdoc on the line after its context.
         '75-10.inc' => ['4 Jumbo.Strings.HeredocLayout.NotOnContextLine'],
         // Not allowed: a nowdoc not indented past its scope.

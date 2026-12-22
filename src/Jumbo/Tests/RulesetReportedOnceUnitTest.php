@@ -158,7 +158,7 @@ class RulesetReportedOnceUnitTest extends TestCase
                 }
 
                 PHP,
-            ['8 Jumbo.Formatting.EmptyBody.NotAbbreviated'],
+            ['8 Jumbo.WhiteSpace.BlockBody.EmptyNotAbbreviated'],
         ],
         'an empty class body over two lines' => [
             <<<'PHP'
@@ -169,7 +169,7 @@ class RulesetReportedOnceUnitTest extends TestCase
                 }
 
                 PHP,
-            ['8 Jumbo.Formatting.EmptyBody.NotAbbreviated'],
+            ['8 Jumbo.WhiteSpace.BlockBody.EmptyNotAbbreviated'],
         ],
         'a @TODO tag' => [
             <<<'PHP'

@@ -14,6 +14,9 @@ use PhpCollective\Sniffs\WhiteSpace\EmptyLinesSniff as PhpCollectiveSniff;
  * The parent looks for three line breaks in a row, each a white space token of its own. PHP_CodeSniffer keeps the line
  * break after a `//` or `#` comment in the comment's token, so the parent missed two blank lines after one. This sniff
  * checks those, and leaves everything else to the parent.
+ *
+ * The blank lines in an empty body in braces aren't reported, as Jumbo.WhiteSpace.BlockBody reports the body, however
+ * many it has, and its fix removes them.
  */
 class EmptyLinesSniff extends PhpCollectiveSniff
 {
@@ -38,7 +41,9 @@ class EmptyLinesSniff extends PhpCollectiveSniff
     {
         $tokens = $phpcsFile->getTokens();
         if ($tokens[$stackPtr]['code'] === T_WHITESPACE) {
-            parent::process($phpcsFile, $stackPtr);
+            if (!self::isInEmptyBody($phpcsFile, $stackPtr)) {
+                parent::process($phpcsFile, $stackPtr);
+            }
 
             return;
         }
@@ -57,5 +62,22 @@ class EmptyLinesSniff extends PhpCollectiveSniff
                 $phpcsFile->fixer->replaceToken($stackPtr + 2, '');
             }
         }
+    }
+
+    /**
+     * Check whether a white space token is inside an empty body in braces, with only white space between them.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the white space token.
+     * @return bool True if it is.
+     */
+    private static function isInEmptyBody(File $phpcsFile, int $stackPtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $opener = $phpcsFile->findPrevious(T_WHITESPACE, $stackPtr - 1, null, true);
+        $closer = $phpcsFile->findNext(T_WHITESPACE, $stackPtr + 1, null, true);
+
+        return $opener !== false && $closer !== false && $tokens[$opener]['code'] === T_OPEN_CURLY_BRACKET
+            && ($tokens[$opener]['bracket_closer'] ?? null) === $closer;
     }
 }

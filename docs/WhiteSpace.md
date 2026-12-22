@@ -151,77 +151,6 @@ $count = ( int ) $input;
 
 ---
 
-## Squiz.WhiteSpace.ControlStructureSpacing
-
-- **From:** PHP_CodeSniffer, Squiz standard, by way of PSR-12
-- **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "The body MUST be on the next line after the opening brace" and "The closing brace
-  MUST be on the next line after the body"
-- **Fixable:** yes
-
-Disallows a blank line at the start or end of a control structure's body. It skips a body that starts or ends with a
-function or a class, which [`Jumbo.WhiteSpace.BlockBlankLines`](#jumbowhitespaceblockblanklines) checks. PSR-12 only uses these two of its codes. The space
-inside a control structure's parentheses is [`Jumbo.ControlStructures.HeaderLayout`](ControlStructures.md#jumbocontrolstructuresheaderlayout)'s.
-
-**Good:**
-
-```php
-if ($ready) {
-    start();
-}
-```
-
-**Bad:**
-
-```php
-if ($ready) {
-
-    start();
-
-}
-```
-
-**Codes:**
-
-- `SpacingAfterOpen`: a blank line after the `{`.
-- `SpacingBeforeClose`: a blank line before the `}`.
-- `SpacingAfterOpenBrace`, `SpaceBeforeCloseBrace`, `LineAfterClose`, and `NoLineAfterClose`: not used by PSR-12.
-
----
-
-## Squiz.WhiteSpace.FunctionOpeningBraceSpace
-
-- **From:** PHP_CodeSniffer, Squiz standard
-- **Extra rule:** one layout, so code reads the same whoever wrote it. PER Coding Style 3.1 allows more.
-- **Fixable:** yes
-
-Disallows a blank line straight after the opening brace of a function, method, or closure. PER only rules one out before
-the closing brace, which [`PSR2.Methods.FunctionClosingBrace`](Functions.md#psr2methodsfunctionclosingbrace) reports. Only the `SpacingAfter` code runs.
-
-**Good:**
-
-```php
-function total(): int
-{
-    return 0;
-}
-```
-
-**Bad:**
-
-```php
-function total(): int
-{
-
-    return 0;
-}
-```
-
-**Codes:**
-
-- `SpacingAfter`: a blank line after a function's `{`.
-
----
-
 ## Squiz.WhiteSpace.SuperfluousWhitespace
 
 - **From:** PHP_CodeSniffer, Squiz standard, by way of PSR-12
@@ -381,46 +310,55 @@ $label = match ($size) {
 
 ---
 
-## Jumbo.WhiteSpace.BlockBlankLines
+## Jumbo.WhiteSpace.BlockBody
 
 - **From:** Jumbo, new
-- **PER-CS:** [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "The body MUST be on the next line after the opening brace" and "The closing brace
-  MUST be on the next line after the body"
-- **Extra rule:** the other blocks, so every block in braces starts and ends the same way. PER Coding Style 3.1 doesn't
-  cover them.
-- **Fixable:** yes
+- **PER-CS:** [4. Classes, Properties, and Methods](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods) and [4.4 Methods and Functions](https://www.php-fig.org/per/coding-style/#44-methods-and-functions): an empty body "SHOULD be abbreviated as
+  `{}`", and "the closing brace MUST go on the next line following the body"; [7. Closures](https://www.php-fig.org/per/coding-style/#7-closures): an empty closure body "MUST
+  be abbreviated as `{}`"; [4.1 Extends and Implements](https://www.php-fig.org/per/coding-style/#41-extends-and-implements): a class's opening brace "MUST NOT be preceded or followed by a
+  blank line", and its closing brace "MUST NOT be preceded by a blank line"; [5. Control Structures](https://www.php-fig.org/per/coding-style/#5-control-structures): "The body MUST be on
+  the next line after the opening brace" and "The closing brace MUST be on the next line after the body"
+- **Extra rule:** every empty body as `{}`, as an error, a control structure's, a block `declare`'s, and a hook's
+  included; and no blank line just inside any block's braces, a function's opening brace included. So every block starts
+  and ends the same way.
+- **Fixable:** yes, apart from an empty body after a `//` or `#` comment, as `{}` can't go on the comment's line
 
-Disallows a blank line straight after the opening brace, or straight before the closing brace, of a block `declare`, a
-property's hook list, and a hook's body, and straight after an anonymous class's opening brace. One before an anonymous
-class's closing brace is checked by [`Jumbo.Classes.AnonClassDeclaration`](Classes.md#jumboclassesanonclassdeclaration).
+Checks the inside of every block's braces: a class, interface, trait, enum, anonymous class, function, method, closure,
+control structure, block `declare`, property's hook list, and hook's body.
 
-It does the same in a control structure whose body starts with a function, a class, an interface, a trait, an enum, or a
-docblock, or ends with one of the first five, as in `if (!function_exists('greet')) { ... }`.
-[`Squiz.WhiteSpace.ControlStructureSpacing`](#squizwhitespacecontrolstructurespacing) skips those, and checks the rest. A blank line between two statements isn't
-reported. The blank lines between two hooks are checked by [`Jumbo.Classes.PropertyHooks`](Classes.md#jumboclassespropertyhooks).
+- **An empty body** is written as `{}`, after a single space, on the line of what comes before it. A body with only
+  white space in it is empty, however many blank lines it has, and gets this one report. A body with a comment in it
+  isn't empty. After a block comment, the fix puts `{}` after it, as in `function a() /* Why. */ {}`.
+- **A body that isn't empty** has no blank line straight after its `{`, or straight before its `}`. A comment that ends
+  the `{` line, as in `get { // Why.`, is part of that line, so a blank line after it is reported. One after a comment
+  on a line of its own isn't. A blank line between two statements isn't reported, and the blank lines between two hooks
+  are checked by [`Jumbo.Classes.PropertyHooks`](Classes.md#jumboclassespropertyhooks).
 
-A comment that ends the opening brace's line, as in `get { // Why.`, is part of that line, so a blank line after it is
-reported. One after a comment on a line of its own isn't.
+Section 7 also says an empty closure SHOULD be replaced with an arrow function. [`Jumbo.Functions.RequireArrowFunction`](Functions.md#jumbofunctionsrequirearrowfunction)
+checks that.
 
-PER only rules these blank lines out for a class and a control structure, and at the end of a function's body. It has no
-rule for a block `declare` or a property hook, and section 8 gives an anonymous class the closure rules, which have none
-for these lines. See [Blank Lines in a Block `declare`](JudgementCalls.md#blank-lines-in-a-block-declare) and [Blank Lines Inside a Hook's Braces](JudgementCalls.md#blank-lines-inside-a-hooks-braces).
-
-The start of a function's body is [`Squiz.WhiteSpace.FunctionOpeningBraceSpace`](#squizwhitespacefunctionopeningbracespace)'s.
+PER rules out these blank lines for a class, a control structure, and at the end of a function's body. It has no rule
+for a block `declare` or a property hook, and section 8 gives an anonymous class the closure rules. See
+[A Blank Line at the Start of a Body](JudgementCalls.md#a-blank-line-at-the-start-of-a-body), [Blank Lines in a Block `declare`](JudgementCalls.md#blank-lines-in-a-block-declare), and [Blank Lines Inside a Hook's Braces](JudgementCalls.md#blank-lines-inside-a-hooks-braces).
 
 **Good:**
 
 ```php
+final class NotFoundException extends Exception {}
+
 final class User
 {
-    public string $name {
-        get {
-            return $this->name;
-        }
+    public function __construct(public string $name) {}
 
-        set {
-            $this->name = trim($value);
+    public string $title {
+        get {
+            return ucfirst($this->title);
         }
+    }
+
+    public function greet(): string
+    {
+        return "Hello {$this->name}";
     }
 }
 ```
@@ -428,24 +366,41 @@ final class User
 **Bad:**
 
 ```php
+final class NotFoundException extends Exception
+{
+}
+
 final class User
 {
-    public string $name {
+
+    public function __construct(public string $name)
+    {
+    }
+
+    public string $title {
 
         get {
-
-            return $this->name;
+            return ucfirst($this->title);
 
         }
+    }
 
+    public function greet(): string
+    {
+
+        return "Hello {$this->name}";
     }
 }
+
+$noop = static function (): void {
+};
 ```
 
 **Codes:**
 
-- `AfterOpeningBrace`: a blank line after the `{`.
-- `BeforeClosingBrace`: a blank line before the `}`.
+- `EmptyNotAbbreviated`: an empty body not written as `{}`.
+- `BlankLineAfterOpeningBrace`: a blank line after the `{`.
+- `BlankLineBeforeClosingBrace`: a blank line before the `}`.
 
 ---
 
@@ -788,7 +743,7 @@ $limit = self
 
 Requires a scope's closing brace on a line by itself, except in an empty body written as `{}` on one line, as in
 `class Foo {}` or `function () {}`. The Squiz sniff rejects that, which PER requires for a closure and recommends for a
-class or function. See [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody).
+class or function. See [`Jumbo.WhiteSpace.BlockBody`](#jumbowhitespaceblockbody).
 
 It also skips:
 

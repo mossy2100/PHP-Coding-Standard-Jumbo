@@ -20,8 +20,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * - SpaceBeforeSemicolon: no space before the `;` of a `do`-`while`.
  *
  * Section 5 says nothing about an empty body, which has nothing to put on the next line, so `catch (Exception $e) {}`
- * is allowed, as `{}` is for an empty class, function, or closure (4, 4.4, 7). With its strict property on, as in the
- * Jumbo standard, Jumbo.Formatting.EmptyBody reports one that isn't `{}`.
+ * is allowed, as `{}` is for an empty class, function, or closure (4, 4.4, 7). Jumbo.WhiteSpace.BlockBody reports one
+ * that isn't `{}`.
  *
  * This replaces Squiz.ControlStructures.ControlSignature, and has its codes. That sniff reports `{}`, doesn't see a `{`
  * on the line after `else // Why.`, as it only reads the one token after the keyword, and stops the file being checked

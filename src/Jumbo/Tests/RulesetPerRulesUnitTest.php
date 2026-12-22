@@ -378,7 +378,7 @@ class RulesetPerRulesUnitTest extends TestCase
 
     /**
      * Test that a control structure's body on its opening brace's line is reported, and that an empty body written with
-     * a space between the braces isn't taken for one: that's Jumbo.Formatting.EmptyBody's, an extra rule for a control
+     * a space between the braces isn't taken for one: that's Jumbo.WhiteSpace.BlockBody's, an extra rule for a control
      * structure, as PER doesn't check an empty one. RulesetExtraRulesUnitTest tests that rule.
      */
     public function testBodyOnOpeningBraceLineIsReported(): void
@@ -404,7 +404,7 @@ class RulesetPerRulesUnitTest extends TestCase
         }
 
         $this->assertSame(1, substr_count($invalidResult['output'], 'ControlSignature.NewlineAfterOpenBrace'));
-        $this->assertSame(1, substr_count($invalidResult['output'], 'EmptyBody.NotAbbreviated'));
+        $this->assertSame(1, substr_count($invalidResult['output'], 'BlockBody.EmptyNotAbbreviated'));
     }
 
     /**

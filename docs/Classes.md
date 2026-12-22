@@ -509,7 +509,7 @@ $counter = new class extends Base implements
 - `BraceAfterSplitArguments`: the `{` on the line after split arguments.
 - `BraceIndent`: a `{` on a line of its own that doesn't line up with the declaration.
 - `ContentAfterBrace`: code or a comment after the `{` on its line.
-- `CloseBraceAfterBody`: the `}` not on the line after the body, as with a blank line before it.
+- `CloseBraceAfterBody`: the `}` on the last line of the body. A blank line before it is [`Jumbo.WhiteSpace.BlockBody`](WhiteSpace.md#jumbowhitespaceblockbody)'s.
 - `ShouldBeSingleLine`: a split header that fits on one line.
 - `ShouldBeMultiLine`: a header on one line that's too long, with a list of interfaces to split.
 
@@ -536,13 +536,12 @@ Checks a class's declaration and braces: the spacing in its header, a split list
 go on. It replaces `PSR2.Classes.ClassDeclaration`, and changes these things:
 
 - **An empty body written as `{}`** on the declaration's line is allowed, as [section 4](https://www.php-fig.org/per/coding-style/#4-classes-properties-and-methods) recommends it. The checks on
-  `extends` and `implements` still run. [`Jumbo.Formatting.EmptyBody`](Formatting.md#jumboformattingemptybody) checks the `{}`.
+  `extends` and `implements` still run. [`Jumbo.WhiteSpace.BlockBody`](WhiteSpace.md#jumbowhitespaceblockbody) checks the `{}`.
 - **A blank line between two interfaces** in a split list is allowed, as section 2.3 allows blank lines "except where
   explicitly forbidden". The parent's `InterfaceSameLine` reported it, with the same message as for two interfaces on a
   line. So Jumbo excludes that code, and this sniff reports `InterfaceNotOnOwnLine` instead.
-- **A blank line after the `{`** is reported, as section 4.1 forbids it. That replaces
-  `PSR12.Classes.OpeningBraceSpace`, which also reported an anonymous class, whose closure rules allow one. See
-  [Blank Lines in an Anonymous Class's Body](JudgementCalls.md#blank-lines-in-an-anonymous-classs-body).
+- **A blank line after the `{` or before the `}`**, which section 4.1 forbids, is left to [`Jumbo.WhiteSpace.BlockBody`](WhiteSpace.md#jumbowhitespaceblockbody),
+  as for every block. The parent's `CloseBraceAfterBody` then reports only a `}` on the last line of the body.
 
 - **A comment in the header or after the `{`** is never deleted or moved. The parent deleted one beside `extends`, and
   moved one after the `{` onto the class's first member. So Jumbo excludes the parent's codes for these, and this sniff
@@ -615,8 +614,7 @@ final class Header
 - `OpenBraceNewLine`, `OpenBraceWrongLine`, and `SpaceBeforeBrace`: the `{` not on the line after the header, lined up
   with it.
 - `ContentAfterOpenBrace`: code or a comment after the `{` on its line.
-- `BlankLineAfterOpenBrace`: a blank line after the `{`.
-- `CloseBraceAfterBody`: the `}` not on the line after the body.
+- `CloseBraceAfterBody`: the `}` on the last line of the body. A blank line before it is [`Jumbo.WhiteSpace.BlockBody`](WhiteSpace.md#jumbowhitespaceblockbody)'s.
 - `ShouldBeSingleLine`: a split header that fits on one line.
 - `ShouldBeMultiLine`: a header on one line that's too long, with a list of interfaces to split.
 
@@ -1234,7 +1232,7 @@ Checks a property's hooks: the layout of the hook list, its braces and a short h
 which hooks a promoted constructor parameter may have. No inherited sniff knows about property hooks.
 
 Indentation is checked by [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent), and a blank line just inside the braces of a hook list or a
-hook's body by [`Jumbo.WhiteSpace.BlockBlankLines`](WhiteSpace.md#jumbowhitespaceblockblanklines), as for every other block.
+hook's body by [`Jumbo.WhiteSpace.BlockBody`](WhiteSpace.md#jumbowhitespaceblockbody), as for every other block.
 
 ### The Hook List
 

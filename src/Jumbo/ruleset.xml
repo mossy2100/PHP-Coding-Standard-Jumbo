@@ -22,9 +22,11 @@
         <!-- Covered by Jumbo.PHP.DisallowInvisibleCharacters, which reports every tab, and doesn't rewrite one in
              markup, which is output (2.4) -->
         <exclude name="Generic.WhiteSpace.DisallowTabIndent"/>
-        <!-- Replaced by Jumbo.Classes.ClassDeclaration.BlankLineAfterOpenBrace, which skips an anonymous class, as
-             section 8 gives it the closure rules, which allow a blank line after the brace (2.3, 4.1, 8) -->
+        <!-- Replaced by Jumbo.WhiteSpace.BlockBody, which checks the blank lines just inside every block's braces
+             (4.1, 4.4, 5, 7) -->
         <exclude name="PSR12.Classes.OpeningBraceSpace"/>
+        <exclude name="PSR2.Methods.FunctionClosingBrace"/>
+        <exclude name="Squiz.WhiteSpace.ControlStructureSpacing"/>
         <!-- Replaced by Jumbo versions that allow an empty body as {} (4, 4.4, 7, 8) -->
         <exclude name="PSR2.Classes.ClassDeclaration"/>
         <!-- Replaced by a Jumbo version that keeps a comment before extends or implements, and checks the brace and the
@@ -212,7 +214,7 @@
         <!-- Replaced by the sniff's own ContentAfterOpenBrace check, which doesn't move a comment after the brace (4.1) -->
         <exclude name="Jumbo.Classes.ClassDeclaration.OpenBraceNotAlone"/>
         <!-- Covered by the checks of what comes after the name: HeaderKeywordSpacing, SpaceBeforeEnumColon,
-             OpenBraceNewLine, and EmptyBody (4.1, 9) -->
+             OpenBraceNewLine, and BlockBody (4.1, 9) -->
         <exclude name="Jumbo.Classes.ClassDeclaration.SpaceAfterName"/>
         <!-- Covered by Universal.WhiteSpace.CommaSpacing, which reports the same gaps (4.1) -->
         <exclude name="Jumbo.Classes.ClassDeclaration.SpaceBeforeComma"/>
@@ -238,13 +240,11 @@
         <exclude name="Jumbo.WhiteSpace.ScopeClosingBrace.Indent"/>
     </rule>
 
-    <!-- An empty body as {} (4, 4.4, 7, 8). Extra rule: every one, as an error, including a class's or function's,
-         where PER says SHOULD, and a control structure's, which section 5 has no rule for (strict). -->
-    <rule ref="Jumbo.Formatting.EmptyBody">
-        <properties>
-            <property name="strict" value="true"/>
-        </properties>
-    </rule>
+    <!-- An empty body as {} (4, 4.4, 7, 8), and no blank line just inside a class's braces (4.1), a control
+         structure's (5), or before a function's closing brace (4.4, 7). Extra rules: every empty body as {}, as an
+         error, including a class's or function's, where PER says SHOULD, and a control structure's, a block declare's,
+         and a hook's; and no blank line just inside any other block's braces. -->
+    <rule ref="Jumbo.WhiteSpace.BlockBody"/>
 
     <!-- Keywords in lower case, including a property hook's get or set (2.5) -->
     <rule ref="Jumbo.PHP.LowerCaseKeyword"/>
@@ -292,14 +292,6 @@
     <!-- No more than one blank line in a row, anywhere in PHP code. PER allows any number (2.3). The Jumbo version also
          reports two after a // or # comment. -->
     <rule ref="Jumbo.WhiteSpace.EmptyLines"/>
-
-    <!-- No blank line straight after the opening brace of a function, method or closure. PER only rules one out before
-         the closing brace (4.4, 7), which PSR2.Methods.FunctionClosingBrace reports. -->
-    <rule ref="Squiz.WhiteSpace.FunctionOpeningBraceSpace.SpacingAfter"/>
-
-    <!-- No blank line straight after the opening brace, or straight before the closing brace, of a block declare, a
-         property's hook list or a hook's body. PER has no rule for either. -->
-    <rule ref="Jumbo.WhiteSpace.BlockBlankLines"/>
 
     <!-- No run of spaces in code, as a safety net for the sniffs that check each construct's spacing. Aligned text in a
          comment or docblock is allowed, and so are the spaces that line up comments after code. Replaces

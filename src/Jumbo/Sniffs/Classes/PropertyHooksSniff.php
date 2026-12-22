@@ -46,8 +46,8 @@ use PHP_CodeSniffer\Util\Tokens;
  * TooComplex, with no fix, and the property should be declared in the class body. Such a hook list's bodies aren't
  * checked any further.
  *
- * Indentation is checked by Jumbo.WhiteSpace.ScopeIndent, a blank line just inside a brace by
- * Jumbo.WhiteSpace.BlockBlankLines, several statements on a line by Jumbo.Formatting.DisallowMultipleStatements, and a
+ * Indentation is checked by Jumbo.WhiteSpace.ScopeIndent, an empty body and a blank line just inside a brace by
+ * Jumbo.WhiteSpace.BlockBody, several statements on a line by Jumbo.Formatting.DisallowMultipleStatements, and a
  * comment or code after the closing brace by Jumbo.Formatting.AfterClosingBrace.
  */
 class PropertyHooksSniff implements Sniff

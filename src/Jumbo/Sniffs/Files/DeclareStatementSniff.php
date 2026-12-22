@@ -424,9 +424,10 @@ class DeclareStatementSniff implements Sniff
             }
         }
 
-        // The opening brace is the last code on its line.
+        // The opening brace is the last code on its line, unless the body is empty, as in `declare(ticks=1) {}`, which
+        // Jumbo.WhiteSpace.BlockBody requires.
         $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $brace + 1, null, true);
-        if ($next === false || $tokens[$brace]['line'] !== $tokens[$next]['line']) {
+        if ($next === false || $next === $closeBrace || $tokens[$brace]['line'] !== $tokens[$next]['line']) {
             return;
         }
 

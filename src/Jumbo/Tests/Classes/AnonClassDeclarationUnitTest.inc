@@ -120,3 +120,12 @@ $valid = new class (
 {
     public int $a = 1;
 };
+
+// A blank line before the closing brace is Jumbo.WhiteSpace.BlockBody's, but the brace on the last member's line is
+// reported.
+$blankBeforeBrace = new class {
+    public int $a = 1;
+
+};
+$braceAfterMember = new class {
+    public int $a = 1; };

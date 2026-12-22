@@ -208,11 +208,6 @@ class InheritedRulesUnitTest extends TestCase
             'PSR2.ControlStructures.ElseIfDeclaration.NotAllowed',
             'warning',
         ],
-        'a blank line before a function\'s closing brace' => [
-            "<?php\n\nfunction a(): void\n{\n    run();\n\n}\n",
-            'PSR2.Methods.FunctionClosingBrace.SpacingBeforeClose',
-            'error',
-        ],
         'static before the visibility of a method' => [
             "<?php\n\nclass A\n{\n    static public function b(): void {}\n}\n",
             'PSR2.Methods.MethodDeclaration.StaticBeforeVisibility',
@@ -240,11 +235,6 @@ class InheritedRulesUnitTest extends TestCase
         ],
         'spaces inside a cast'
             => ["<?php\n\n\$a = ( int ) \$b;\n", 'Squiz.WhiteSpace.CastSpacing.ContainsWhiteSpace', 'error'],
-        'a blank line after a control structure\'s opening brace' => [
-            "<?php\n\nif (\$a) {\n\n    run();\n}\n",
-            'Squiz.WhiteSpace.ControlStructureSpacing.SpacingAfterOpen',
-            'error',
-        ],
         'two spaces after a visibility keyword' => [
             "<?php\n\nclass A\n{\n    public  function b(): void {}\n}\n",
             'Jumbo.WhiteSpace.ScopeKeywordSpacing.Incorrect',

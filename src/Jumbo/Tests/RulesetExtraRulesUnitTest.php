@@ -253,9 +253,8 @@ class RulesetExtraRulesUnitTest extends TestCase
             unlink($declareFile);
         }
 
-        $this->assertSame(2, substr_count($jumbo['output'], 'FunctionOpeningBraceSpace.SpacingAfter'));
-        $this->assertSame(2, substr_count($jumbo['output'], 'BlockBlankLines.AfterOpeningBrace'), $jumbo['output']);
-        $this->assertSame(2, substr_count($jumbo['output'], 'BlockBlankLines.BeforeClosingBrace'), $jumbo['output']);
+        $this->assertSame(4, substr_count($jumbo['output'], 'BlockBody.BlankLineAfterOpeningBrace'), $jumbo['output']);
+        $this->assertSame(2, substr_count($jumbo['output'], 'BlockBody.BlankLineBeforeClosingBrace'), $jumbo['output']);
         $this->assertSame($expected, $fixed);
         $this->assertSame(str_replace(["{\n\n", "\n\n}"], ["{\n", "\n}"], $declare), $fixedDeclare);
     }
@@ -390,7 +389,7 @@ class RulesetExtraRulesUnitTest extends TestCase
     {
         $header = "<?php\n\ndeclare(strict_types=1);\n\nnamespace Vendor\\Package;\n\n";
         $file = $this->copyToTempFile(null, "{$header}while (next(\$items)) {\n}\n");
-        $sniff = '--sniffs=Jumbo.Formatting.EmptyBody';
+        $sniff = '--sniffs=Jumbo.WhiteSpace.BlockBody';
 
         try {
             $jumbo = $this->runTool('phpcs', ['--standard=Jumbo', $sniff, '-s', '--report=emacs', $file])['output'];

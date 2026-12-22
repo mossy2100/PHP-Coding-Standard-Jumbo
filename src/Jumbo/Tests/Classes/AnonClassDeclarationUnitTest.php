@@ -51,6 +51,8 @@ class AnonClassDeclarationUnitTest extends AbstractSniffTestCase
             // A brace on the line after split arguments, and with a comment before it (not fixable).
             98 => 1,
             105 => 1,
+            // The closing brace on the last member's line.
+            131 => 1,
         ];
     }
 

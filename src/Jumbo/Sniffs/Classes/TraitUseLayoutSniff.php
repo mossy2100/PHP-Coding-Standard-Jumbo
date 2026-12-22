@@ -18,9 +18,9 @@ use PHPCSUtils\Utils\UseStatements;
  *
  * PER Coding Style 3.1, section 4.2, says the first trait `use` MUST be on the line after the class's opening brace. A
  * comment may come between them, but a blank line after it, or other code, is reported, as UseAfterBrace. A blank line
- * straight after the brace is left to Jumbo.Classes.ClassDeclaration and Jumbo.WhiteSpace.BlockBlankLines. Each trait
- * MUST have its own `use` statement, so several in one are reported, as MultipleTraits. It's split, unless it has a
- * conflict block, as which statements the block belongs with is the developer's choice.
+ * straight after the brace is left to Jumbo.WhiteSpace.BlockBody. Each trait MUST have its own `use` statement, so
+ * several in one are reported, as MultipleTraits. It's split, unless it has a conflict block, as which statements the
+ * block belongs with is the developer's choice.
  *
  * Section 4.2 says `insteadof` and `as` MUST be used as its example shows, "taking note of indentation, spacing, and
  * new lines". So the block's opening brace goes on the `use` line, after one space, each statement and the closing

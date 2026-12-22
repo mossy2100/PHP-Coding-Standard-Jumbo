@@ -633,7 +633,7 @@ class RulesetPropertiesUnitTest extends TestCase
     /**
      * Test that a closure that only returns must be an arrow function, from the checkEmptyOnly property of
      * Jumbo.Functions.RequireArrowFunction, set to false. By default only an empty closure must be one. An empty
-     * closure whose braces are on separate lines, which Jumbo.Formatting.EmptyBody reports too, is replaced, and an
+     * closure whose braces are on separate lines, which Jumbo.WhiteSpace.BlockBody reports too, is replaced, and an
      * arrow function after an operator is put in parentheses.
      */
     public function testClosureThatOnlyReturnsMustBeAnArrowFunction(): void

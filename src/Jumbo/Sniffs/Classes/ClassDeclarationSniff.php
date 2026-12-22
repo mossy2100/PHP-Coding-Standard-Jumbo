@@ -29,7 +29,7 @@ use PHP_CodeSniffer\Util\Tokens;
  * PSR2.Classes.ClassDeclaration requires the opening brace on the line after the declaration, so it reports
  * `class Foo {}`. PER Coding Style 3.1, section 4, says an empty body should be written that way. For an empty body,
  * this sniff runs only the parent's checks on the declaration itself (`extends`, `implements`, and their spacing), and
- * leaves the braces to Jumbo.Formatting.EmptyBody. Everything else is left to the parent.
+ * leaves the braces to Jumbo.WhiteSpace.BlockBody. Everything else is left to the parent.
  *
  * Section 4.1 says a split list of interfaces has "only one interface per line". The parent's check for that
  * (InterfaceSameLine, and ExtendsInterfaceSameLine for an interface's `extends`) also reports an interface after a
@@ -37,10 +37,10 @@ use PHP_CodeSniffer\Util\Tokens;
  * forbids one between two interfaces. The parent's check can't be run without that, so the Jumbo ruleset excludes both
  * codes, and this sniff reports an interface that shares a line with the one before it (InterfaceNotOnOwnLine).
  *
- * Section 4.1 also says the opening brace MUST NOT be followed by a blank line, so one is reported, as
- * BlankLineAfterOpenBrace. This replaces PSR12.Classes.OpeningBraceSpace, which also reports an anonymous class.
- * Section 8 gives an anonymous class the closure rules, which have no rule for the line after the brace, so it isn't
- * checked, as this sniff doesn't listen for one.
+ * Section 4.1 also says the opening brace MUST NOT be followed by a blank line, and the closing brace MUST NOT be
+ * preceded by one. Jumbo.WhiteSpace.BlockBody reports both, as it does for every block. The parent's
+ * CloseBraceAfterBody reports a closing brace on the same line as the body, as in `public int $a = 1; }`, and the blank
+ * line before one too, so it's skipped while a blank line comes before the closing brace.
  *
  * The parent's fixes for the space or line break before `extends` and `implements` delete or move a comment there, and
  * one crashes at the end of a file. Its fix for code after the opening brace moves a comment onto the class's first
@@ -59,7 +59,6 @@ class ClassDeclarationSniff extends Psr2Sniff
     public const string CODE_HEADER_KEYWORD_SPACING = 'HeaderKeywordSpacing';
     public const string CODE_SPACE_BEFORE_ENUM_COLON = 'SpaceBeforeEnumColon';
     public const string CODE_CONTENT_AFTER_OPEN_BRACE = 'ContentAfterOpenBrace';
-    public const string CODE_BLANK_LINE_AFTER_OPEN_BRACE = 'BlankLineAfterOpenBrace';
     public const string CODE_SHOULD_BE_SINGLE_LINE = 'ShouldBeSingleLine';
     public const string CODE_SHOULD_BE_MULTI_LINE = 'ShouldBeMultiLine';
 
@@ -97,8 +96,20 @@ class ClassDeclarationSniff extends Psr2Sniff
         if (is_int($opener) && LayoutHelper::startsLine($phpcsFile, $opener)) {
             ClassHeaderHelper::checkContentAfterBrace($phpcsFile, $stackPtr, self::CODE_CONTENT_AFTER_OPEN_BRACE);
         }
+    }
 
-        self::checkBlankLineAfterOpenBrace($phpcsFile, $stackPtr);
+    /**
+     * Processes the closing brace with the parent's checks, unless a blank line comes before it, which
+     * Jumbo.WhiteSpace.BlockBody reports.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the class, interface, trait or enum keyword.
+     */
+    public function processClose(File $phpcsFile, int $stackPtr): void
+    {
+        if (!ClassHeaderHelper::hasBlankLineBeforeCloser($phpcsFile, $stackPtr)) {
+            parent::processClose($phpcsFile, $stackPtr);
+        }
     }
 
     /**
@@ -127,33 +138,6 @@ class ClassDeclarationSniff extends Psr2Sniff
             FixerHelper::addFixableErrorIf($phpcsFile, $isFixable, $error, $colon, self::CODE_SPACE_BEFORE_ENUM_COLON)
         ) {
             FixerHelper::replaceBetween($phpcsFile, $name, $colon, '');
-        }
-    }
-
-    /**
-     * Report a blank line straight after the opening brace, as section 4.1 forbids one, and fix it by removing every
-     * blank line there.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the class, interface, trait or enum keyword.
-     */
-    private static function checkBlankLineAfterOpenBrace(File $phpcsFile, int $stackPtr): void
-    {
-        $tokens = $phpcsFile->getTokens();
-        $opener = $tokens[$stackPtr]['scope_opener'] ?? null;
-        if (!is_int($opener)) {
-            return;
-        }
-
-        $blankLines = LayoutHelper::findBlankLinesAfter($phpcsFile, $opener);
-        if ($blankLines === []) {
-            return;
-        }
-
-        $error = 'The opening brace of a %s must not be followed by a blank line';
-        $data = [strtolower($tokens[$stackPtr]['content'])];
-        if ($phpcsFile->addFixableError($error, $opener, self::CODE_BLANK_LINE_AFTER_OPEN_BRACE, $data)) {
-            FixerHelper::removeTokens($phpcsFile, $blankLines);
         }
     }
 

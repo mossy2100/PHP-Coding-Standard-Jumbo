@@ -25,6 +25,10 @@ use PHP_CodeSniffer\Util\Tokens;
  * on their own line with one space between them". So the brace goes on the closing parenthesis's line after split
  * arguments with no `extends` or `implements` after them.
  *
+ * A blank line just inside the braces is left to Jumbo.WhiteSpace.BlockBody, as for every block. The parent's
+ * CloseBraceAfterBody reports a closing brace on the same line as the body, and the blank line before one too, so it's
+ * skipped while a blank line comes before the closing brace.
+ *
  * The parent's fixes for the space or line break before `extends` and `implements` delete or move a comment there, and
  * it doesn't report `new class ($a)extends Foo`. So the Jumbo ruleset excludes those codes, and this sniff reports them
  * as HeaderKeywordSpacing.
@@ -73,7 +77,7 @@ class AnonClassDeclarationSniff extends Psr12Sniff
         $opener = $tokens[$stackPtr]['scope_opener'] ?? null;
         $closer = $tokens[$stackPtr]['scope_closer'] ?? null;
 
-        // Jumbo.Formatting.EmptyBody checks an empty body's braces.
+        // Jumbo.WhiteSpace.BlockBody checks an empty body's braces.
         if (
             !is_int($opener) || !is_int($closer)
             || $phpcsFile->findNext(T_WHITESPACE, $opener + 1, null, true) === $closer
@@ -83,6 +87,20 @@ class AnonClassDeclarationSniff extends Psr12Sniff
 
         self::checkBracePosition($phpcsFile, $stackPtr, $opener);
         ClassHeaderHelper::checkContentAfterBrace($phpcsFile, $stackPtr, self::CODE_CONTENT_AFTER_BRACE);
+    }
+
+    /**
+     * Processes the closing brace with the parent's checks, unless a blank line comes before it, which
+     * Jumbo.WhiteSpace.BlockBody reports.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the `class` keyword.
+     */
+    public function processClose(File $phpcsFile, int $stackPtr): void
+    {
+        if (!ClassHeaderHelper::hasBlankLineBeforeCloser($phpcsFile, $stackPtr)) {
+            parent::processClose($phpcsFile, $stackPtr);
+        }
     }
 
     /**
