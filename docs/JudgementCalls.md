@@ -1348,8 +1348,8 @@ block straight after the first line is as near the top as they can be.
 **Issue:** [Section 2.5](https://www.php-fig.org/per/coding-style/#25-keywords-and-types) says "All PHP reserved keywords and types MUST be in lower case". A `declare` directive's name,
 such as `strict_types`, `ticks`, or `encoding`, isn't a reserved keyword, and PHP accepts it in any case.
 
-**Decision:** It must be in lower case, so `declare(STRICT_TYPES=1);` is reported, and fixed to
-`declare(strict_types=1);`.
+**Decision:** Section 2.5 is read as covering it, as a directive is a keyword in this context, not a name. So it must
+be in lower case: `declare(STRICT_TYPES=1);` is reported, and fixed to `declare(strict_types=1);`.
 
 **Why:** The spec writes what PHP itself defines in lower case: its keywords and types, including `true`, `false`, and
 `null`, a hook's `get` and `set` (see [Hook Names](#hook-names)), and the `php` in `<?php`, which "MUST always be lower case". Every
