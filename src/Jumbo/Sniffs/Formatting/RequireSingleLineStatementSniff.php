@@ -507,13 +507,15 @@ class RequireSingleLineStatementSniff implements Sniff
             }
 
             if ($tokens[$i]['line'] !== $line) {
-                // A break in a compound type is Jumbo.TypeHints.CompoundType's, and one beside `++` or `--` is
-                // Jumbo.WhiteSpace.IncrementDecrementSpacing's.
+                // A break in a compound type is Jumbo.TypeHints.CompoundType's, one beside `++` or `--` is
+                // Jumbo.WhiteSpace.IncrementDecrementSpacing's, and one after `case` or before its colon is
+                // Jumbo.ControlStructures.SwitchDeclaration's.
                 $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $i - 1, null, true);
                 $others = [T_TYPE_UNION, T_TYPE_INTERSECTION, T_INC, T_DEC];
                 $isOthers = $previous !== false
                     && (in_array($tokens[$previous]['code'], $others, true)
-                        || in_array($tokens[$i]['code'], $others, true));
+                        || in_array($tokens[$i]['code'], $others, true)
+                        || ($tokens[$start]['code'] === T_CASE && ($previous === $start || $i === $end)));
                 if (
                     !$isOthers
                     && ($previous === false || !ExpressionHelper::isExpressionBreak($phpcsFile, $previous, $i))

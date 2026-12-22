@@ -2760,7 +2760,7 @@ switch ($size) {
 
 **Decision:** A condition on one line that fits on the `case` line isn't complex enough to be multi-line. The line break
 is reported, as not one space after `case`, or as white space before the colon, and the fix joins it, as `case 0:`. It
-isn't wrapped in parentheses. A condition too long for the `case` line, or one over several lines, is.
+isn't wrapped in parentheses. A condition too long for the `case` line, or one that can't go on one line, is.
 
 **Why:** The `case` line "MUST consist only of the `case` keyword, a single space, the case condition (an expression),
 and a colon", and this condition fits on it. Wrapping it in parentheses gives three lines where one does.

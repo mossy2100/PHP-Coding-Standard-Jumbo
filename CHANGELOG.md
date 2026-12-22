@@ -2263,6 +2263,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   is now only read as a hook's when it isn't a member's.
 - **An upper-case `CASE` or `DEFAULT` was reported twice.** `Jumbo.ControlStructures.SwitchDeclaration`'s
   `caseNotLower` and `defaultNotLower` codes are no longer used, as `Jumbo.PHP.LowerCaseKeyword` reports the same.
+- **A line break after `case`, or before its colon, was reported twice.** `Jumbo.Formatting.RequireSingleLineStatement`
+  also reported it, as `ShouldBeSingleLine`. It's now left to `Jumbo.ControlStructures.SwitchDeclaration`, which
+  reports it as `SpacingAfterCase` or `SpaceBeforeColonCase`.
+- **A `case` condition over several lines that fits once joined was reported twice.**
+  `Jumbo.ControlStructures.SwitchDeclaration` asked for it to be wrapped in parentheses, as
+  `MultiLineConditionParentheses`, while `Jumbo.Formatting.RequireSingleLineStatement` asked for it on one line, and its
+  fix joined it. Only the second reports it now.
 - **An array argument in a call through an array or a string.** In `$handlers['x'](` or `[$object, 'method'](`, a
   multi-line array argument on a line of its own was reported by `Jumbo.Arrays.MultiLineArrayLayout`, though it's an
   argument in an argument list. One helper now decides whether parentheses hold arguments, for every sniff that asks.

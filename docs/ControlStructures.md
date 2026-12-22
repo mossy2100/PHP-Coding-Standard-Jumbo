@@ -634,7 +634,9 @@ keeps the PSR-2 sniff's codes, apart from `CaseBodyInBraces`, which was `WrongOp
   The first condition goes on the line after the `(`, and each line is indented at least once past the `case`. A
   condition that spans lines only because a call or array in it does counts. See [Further Indents](JudgementCalls.md#further-indents).
 - A condition on one line that fits on the `case` line isn't split, so it isn't wrapped, as in `case` then `0:` on the
-  next line. The line break after `case`, or before the `:`, is reported, and the fix joins it, as `case 0:`. See
+  next line. The line break after `case`, or before the `:`, is reported, and the fix joins it, as `case 0:`. A
+  condition over several lines that fits on the `case` line once joined isn't wrapped either:
+  `Jumbo.Formatting.RequireSingleLineStatement` reports it and joins it. See
   [A One-Line `case` Condition](JudgementCalls.md#a-one-line-case-condition).
 - A case's body isn't wrapped in braces. A block followed by more of the body, even just `break`, passes, as section 5.2
   only forbids wrapping the body. See [A Block in a `case`](JudgementCalls.md#a-block-in-a-case).
@@ -700,7 +702,7 @@ switch (true) {
 - `TerminatingComment`: a case with a body that falls through with no comment saying so. A nested `switch`'s own `break`
   doesn't end the outer case, unless its level does, as in `break 2;`.
 - `MissingTerminator`: the last case with a body not ending with a terminating statement.
-- `MultiLineConditionParentheses`: a split condition not wrapped in parentheses.
+- `MultiLineConditionParentheses`: a split condition that can't go on one line not wrapped in parentheses.
 - `MultiLineConditionFirstLine`: a split condition's first line on the `(` line.
 - `MultiLineConditionIndent`: a line of a split condition not indented past the `case`.
 - `MultiLineConditionCloser` and `MultiLineConditionCloserIndent`: the `):` not on its own line, or indented further

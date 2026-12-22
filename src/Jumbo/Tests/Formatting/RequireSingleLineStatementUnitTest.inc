@@ -299,8 +299,8 @@ $counts = array_map(static function (array $row): int {
         $misses = 0;
 
     switch (count($row)) {
-        case
-            1:
+        case $offset
+            + 1:
             return 1;
         default:
             for (
@@ -331,4 +331,14 @@ function arrowFunctions()
         => throw new Exception();
     $a = $b ?: fn(int $x): int
         => $x;
+}
+
+// Left to Jumbo.ControlStructures.SwitchDeclaration: a line break after `case`, or before its colon.
+switch ($size) {
+    case
+        0:
+        break;
+    case 1
+        :
+        break;
 }

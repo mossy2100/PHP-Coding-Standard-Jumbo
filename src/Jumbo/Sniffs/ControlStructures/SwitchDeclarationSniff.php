@@ -6,6 +6,7 @@ namespace Jumbo\Sniffs\ControlStructures;
 
 use Jumbo\Helpers\CaseLabelHelper;
 use Jumbo\Helpers\FixerHelper;
+use Jumbo\Helpers\SingleLineHelper;
 use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
@@ -619,6 +620,12 @@ class SwitchDeclarationSniff implements Sniff
             $length = $tokens[$case]['column']
                 + mb_strlen("case {$phpcsFile->getTokensAsString($first, $last - $first + 1)}");
             if ($isOnOneLine && $length <= $this->maxLineLength) {
+                return;
+            }
+
+            // Nor is one over several lines that fits on the `case` line once joined, so
+            // Jumbo.Formatting.RequireSingleLineStatement reports it and joins it.
+            if (SingleLineHelper::collapse($phpcsFile, $case, $colon, $this->maxLineLength) !== null) {
                 return;
             }
 

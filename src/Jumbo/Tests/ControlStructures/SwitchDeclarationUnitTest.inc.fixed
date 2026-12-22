@@ -99,8 +99,8 @@ switch (true) {
         foo();
         break;
     case (
-        $a
-        && $b
+        $isAdministratorWithFullAccessToEverything
+        && $hasConfirmedTheirIdentityWithASecondFactorAuthenticationDeviceRecently
     ):
         foo();
         break;
@@ -396,5 +396,13 @@ switch ($a) {
                 }
         }
     case 3:
+        break;
+}
+
+// Left to Jumbo.Formatting.RequireSingleLineStatement: a condition over several lines that fits once joined.
+switch (true) {
+    case $a
+        && $b:
+        foo();
         break;
 }
