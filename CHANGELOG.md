@@ -981,6 +981,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   class header's whole layout. `ShouldBeSingleLine` and the `maxLineLength` setting keep their names. A split header
   that fits on one line gets only that report until it's joined. A header on one line that's too long now has its list
   of interfaces split, one per line (`ShouldBeMultiLine`, a warning).
+- `Jumbo.Operators.OperatorPlacement`'s `requireExactConditionIndent` now wants every line in a control structure's
+  parentheses indented once past the line with the `(`, whatever operator starts it, as in grouping parentheses. A line
+  starting with an operator other than `&&` or `||` was indented once past the line its operand started on.
+  `Jumbo.Formatting.ExpressionFormat` splits a condition the same way.
 - `Jumbo.Files.EndFileNewline` now fixes the end of a file that ends in markup: blank lines after the last `?>` or the
   last line of markup are removed, and a missing line break is added, though PHP outputs them. Output that needs
   either is an edge case. A last `?>` with blank lines after it is then removed by `Jumbo.Files.ClosingTag`.

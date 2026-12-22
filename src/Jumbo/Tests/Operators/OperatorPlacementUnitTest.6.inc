@@ -71,7 +71,7 @@ if (
 
 if (
     $prefix
-        . $name === 'admin'
+    . $name === 'admin'
     && $b
 ) {
 }
@@ -79,7 +79,7 @@ if (
 if (
     $a
     && $prefix
-        . $name === 'admin'
+    . $name === 'admin'
 ) {
 }
 
@@ -93,7 +93,7 @@ if (
 
 if (
     $prefix
-    . $name === 'admin'
+        . $name === 'admin'
 ) {
 }
 

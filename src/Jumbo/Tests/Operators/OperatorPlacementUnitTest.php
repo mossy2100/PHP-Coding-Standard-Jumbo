@@ -147,8 +147,8 @@ class OperatorPlacementUnitTest extends AbstractSniffTestCase
                 49 => 1,
                 // Nested in a call in the condition, so the general rule.
                 57 => 1,
-                // With requireExactConditionIndent: a boolean operator indented twice, and others not indented once
-                // past their operand's line.
+                // With requireExactConditionIndent: a boolean operator indented twice, and others indented twice, as
+                // every line in a condition is indented once past the line with the opening parenthesis.
                 90 => 1,
                 96 => 1,
                 103 => 1,

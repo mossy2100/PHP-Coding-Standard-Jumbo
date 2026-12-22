@@ -265,10 +265,9 @@ within `maxLineLength`. What follows that, such as an array value after its key,
 split it.
 
 Each new line starts with its operator, and is indented once past the line the expression starts on. In a control
-structure's condition or a loop header, the lines split at `&&` or `||` are indented once past the line with the `(`,
-and a line split at any other operator once past the line its operand starts on. These are the indents
-[`Jumbo.Operators.OperatorPlacement`](Operators.md#jumbooperatorsoperatorplacement) checks. This sniff only reports where the lines break. A wrong indent, or an
-operator at the end of a line, is that sniff's to report.
+structure's condition or a loop header, every line is indented once past the line with the `(`, whatever operator starts
+it. These are the indents [`Jumbo.Operators.OperatorPlacement`](Operators.md#jumbooperatorsoperatorplacement) checks. This sniff only reports where the lines break. A
+wrong indent, or an operator at the end of a line, is that sniff's to report.
 
 It covers every binary operator, including `.`, `instanceof`, and, on PHP 8.5, `|>`. `and`, `or`, or `xor` ends an
 expression, as they bind more loosely than assignment. So does a `,`, any other `=>`, an assignment inside a ternary's

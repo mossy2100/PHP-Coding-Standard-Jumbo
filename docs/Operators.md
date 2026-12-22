@@ -45,8 +45,8 @@ $ok = $isValid and $isSaved;
 - **PER-CS:** [6.4 Operator's Placement](https://www.php-fig.org/per/coding-style/#64-operators-placement): "A statement that includes an operator MAY be split across multiple lines, where
   each subsequent line is indented once. When doing so, the operator MUST be placed at the beginning of the new line;
   ternaries MUST occupy 3 lines, never 2." [7.1](https://www.php-fig.org/per/coding-style/#71-short-closures) says the same of an arrow function's `=>`.
-- **Extra rule:** a wrapped line in a control structure's condition indented exactly as needed, not at least once
-  (`requireExactConditionIndent`), so a condition is laid out one way. PER only says "at least once".
+- **Extra rule:** a wrapped line in a control structure's condition indented exactly once past the line with the `(`,
+  not at least once (`requireExactConditionIndent`), so a condition is laid out one way. PER only says "at least once".
 - **Fixable:** yes, unless a comment follows an operator at the end of a line, or is next to a full ternary's `?` or `:`
 
 Requires a binary operator to start the next line when a statement wraps at it, not end this one, and that line to be
@@ -78,10 +78,10 @@ indent:
 - **An arrow function's `=>`:** exactly once past the line its own `fn` starts on, in grouping parentheses or not. So a
   nested arrow function's wrapped `=>` is indented once more than the one before it, at each level. The same goes for an
   operator wrapped in its body.
-- **A control structure's condition:** a line starting with a boolean operator exactly once past the line with the `(`,
-  and a line starting with any other operator exactly once past its operand's line (`requireExactConditionIndent`). With
-  the setting off, at least once past the line with the `(`, as sections 5.1 to 5.4 say "at least once". An expression
-  nested in the condition, such as a call's argument, follows the rule above.
+- **A control structure's condition:** a line starting with any operator exactly once past the line with the `(`
+  (`requireExactConditionIndent`), as in grouping parentheses. With the setting off, at least once past it, as sections
+  5.1 to 5.4 say "at least once". An expression nested in the condition, such as a call's argument or an arrow
+  function's body, follows the rules above.
 - **A multi-line `case` condition:** not checked here. See [`Jumbo.ControlStructures.SwitchDeclaration`](ControlStructures.md#jumbocontrolstructuresswitchdeclaration).
 
 ### What's Left to Other Sniffs

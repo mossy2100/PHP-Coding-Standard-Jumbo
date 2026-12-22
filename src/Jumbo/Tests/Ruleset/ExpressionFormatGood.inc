@@ -21,10 +21,10 @@ class Example
             $bestValue = $prefixedValue;
         }
 
-        // A long condition with no boolean operator. A new line is indented once past its operand's line.
+        // A long condition with no boolean operator. A new line is indented once past the line with the (.
         if (
             $someLongVariableName + $anotherLongVariableName + $yetAnotherLongVariableName + $finalLongVariableName
-                + $more > 1
+            + $more > 1
         ) {
             $bestValue = 0;
         }

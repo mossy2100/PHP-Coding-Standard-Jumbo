@@ -30,8 +30,9 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
     protected function getWarningList(string $testFile = ''): array
     {
         if ($testFile === 'ExpressionFormatUnitTest.10.inc') {
-            // A long `?? throw`, and a call split around an empty closure.
-            return [23 => 1, 24 => 1];
+            // A long `?? throw`, and a call split around an empty closure. Then a condition too long for its line,
+            // and one split at `&&` with an operand too long, each split with its lines level.
+            return [23 => 1, 24 => 1, 31 => 1, 36 => 1];
         }
 
         if ($testFile === 'ExpressionFormatUnitTest.9.inc') {

@@ -25,5 +25,19 @@ register_shutdown_function(
     static function (): void {},
 );
 
+// A condition split at an operator other than && or ||, then a && operand split at one: each line is indented once
+// past the line with the (, as with && and ||.
+if (
+    $theFirstValueOfAll + $theSecondValueOfAll > $theMaximumValueAllowed
+) {
+    run();
+}
+if (
+    $theFirstValue
+    && $theSecondValueOfAll + $theThirdValueOfAll > $theMaximumValueAllowed
+) {
+    run();
+}
+
 // phpcs:set Jumbo.Formatting.ExpressionFormat maxLineLength 120
 // phpcs:set Jumbo.Formatting.ExpressionFormat strict false

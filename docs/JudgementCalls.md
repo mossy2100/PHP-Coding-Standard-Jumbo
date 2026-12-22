@@ -2678,8 +2678,15 @@ every other split header. So the subject starts on the line after the `(`, each 
 
 ```php
 $result = match (
-    $this->lookup($theFirstKey)
-    + $this->lookup($theSecondKey)
+    $this->lookupTheValueFor($theFirstKeyWithAVeryLongName) + $this->lookupTheValueFor($theSecondKeyWithALongName)
+) {
+    1 => 'one',
+    default => 'other',
+};
+
+$result = match (
+    $this->lookupTheValueFor($theFirstKeyWithAVeryLongName, $theFirstFallbackKey)
+    + $this->lookupTheValueFor($theSecondKeyWithALongName, $theSecondFallbackKey)
 ) {
     1 => 'one',
     default => 'other',
@@ -2689,16 +2696,16 @@ $result = match (
 These are both reported:
 
 ```php
-$result = match ($this->lookup([
-    'a',
-    'b',
+$result = match ($this->lookupTheValueFor([
+    'the first key with a long name',
+    'the second key with a much longer name',
 ])) {
     1 => 'one',
     default => 'other',
 };
 
-$result = match ($first
-    + $second) {
+$result = match ($this->lookupTheValueFor($theFirstKeyWithAVeryLongName)
+    + $this->lookupTheValueFor($theSecondKeyWithALongName)) {
     1 => 'one',
     default => 'other',
 };
@@ -3084,9 +3091,10 @@ if (
 }
 ```
 
-That applies in a condition and in any other expression, such as `$x = $a` then `&& (` on the next line. A call's
-argument parentheses aren't a group, so an operator wrapped inside an argument is still indented once past the
-argument's first line.
+That applies in a condition and in any other expression, such as `$x = $a` then `&& (` on the next line. A control
+structure's own parentheses follow the same rule: every line in them is indented once past the line with the `(`,
+whatever operator starts it, so `+ $b` lines up with `$a` as `&& $b` does. A call's argument parentheses aren't a group,
+so an operator wrapped inside an argument is still indented once past the argument's first line.
 
 An arrow function's `=>` is always indented once past the line with its own `fn`, in a group or not, as is an operator
 wrapped in its body. So in a nested arrow function, each wrapped `=>` is indented once more than the one before it:

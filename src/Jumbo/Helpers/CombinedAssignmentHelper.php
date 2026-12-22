@@ -39,7 +39,7 @@ class CombinedAssignmentHelper
         if (
             $targetStart === null || $end === null
             || IdentificatorHelper::getContent($phpcsFile, $targetStart, $targetEnd)
-                !== IdentificatorHelper::getContent($phpcsFile, $start, $end)
+            !== IdentificatorHelper::getContent($phpcsFile, $start, $end)
         ) {
             return null;
         }

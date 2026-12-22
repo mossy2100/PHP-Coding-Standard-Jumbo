@@ -41,9 +41,8 @@ use SlevomatCodingStandard\Helpers\TernaryOperatorHelper;
  * once more than the outer one's.
  *
  * A control structure's condition follows section 5 instead: each line is indented at least once past the line with the
- * opening parenthesis. With requireExactConditionIndent, on by default, a line starting with a boolean operator must be
- * indented exactly once, and one starting with any other operator exactly once past the line its operand starts on, an
- * extra rule.
+ * opening parenthesis. With requireExactConditionIndent, on by default, a line starting with any operator must be
+ * indented exactly once past it, an extra rule, as a line in grouping parentheses is.
  * An expression nested in the condition, such as a call's argument, follows the general rule. A multi-line `case`
  * condition isn't checked, as section 5.2's example lines its operators up with the first condition.
  *
@@ -98,8 +97,8 @@ class OperatorPlacementSniff implements Sniff
     public int $indent = 4;
 
     /**
-     * Whether a line in a control structure's condition must be indented exactly as described, rather than at least
-     * once past the line with the opening parenthesis. Section 5 only says "at least once", so this is an extra rule.
+     * Whether a line in a control structure's condition must be indented exactly once past the line with the opening
+     * parenthesis, rather than at least once. Section 5 only says "at least once", so this is an extra rule.
      */
     public bool $requireExactConditionIndent = true;
 
@@ -246,9 +245,13 @@ class OperatorPlacementSniff implements Sniff
             }
         }
 
-        // An operator directly in a control structure's condition follows section 5, not section 6.4.
+        // An operator directly in a control structure's condition follows section 5, not section 6.4. One in an arrow
+        // function's body there follows the arrow function's rule.
         $innermost = Parentheses::getLastOpener($phpcsFile, $stackPtr);
-        if ($innermost !== false && Parentheses::isOwnerIn($phpcsFile, $innermost, self::INDENT_EXEMPT_OWNERS)) {
+        if (
+            $innermost !== false && Parentheses::isOwnerIn($phpcsFile, $innermost, self::INDENT_EXEMPT_OWNERS)
+            && !self::isInArrowFunctionBody($phpcsFile, $stackPtr, $innermost)
+        ) {
             $this->checkConditionIndent($phpcsFile, $stackPtr, $lastPtr, $innermost);
             return;
         }
@@ -329,46 +332,34 @@ class OperatorPlacementSniff implements Sniff
             return;
         }
 
-        if (isset(Tokens::BOOLEAN_OPERATORS[$tokens[$stackPtr]['code']])) {
-            if ($found !== $minimum) {
-                $error = 'A line starting with operator "%s" in a condition must be indented once past the line with '
-                    . 'the opening parenthesis; expected %s spaces, found %s';
-                self::reportIndent($phpcsFile, $stackPtr, $lastPtr, $error, $minimum, $found);
-            }
-
-            return;
-        }
-
-        // Any other operator is indented once past the line its operand starts on, after a boolean operator or the (.
-        $start = self::findOperandStart($phpcsFile, $stackPtr, $opener);
-        $expected = LayoutHelper::lineIndent($phpcsFile, $start) + $this->indent;
-        if ($found !== $expected) {
-            $error = 'A line starting with operator "%s" must be indented once past the line its expression starts on; '
-                . 'expected %s spaces, found %s';
-            self::reportIndent($phpcsFile, $stackPtr, $lastPtr, $error, $expected, $found);
+        if ($found !== $minimum) {
+            $error = 'A line starting with operator "%s" in a condition must be indented once past the line with the '
+                . 'opening parenthesis; expected %s spaces, found %s';
+            self::reportIndent($phpcsFile, $stackPtr, $lastPtr, $error, $minimum, $found);
         }
     }
 
     /**
-     * Find the first token of the operand an operator in a condition belongs to: the code after the nearest boolean
-     * operator before it, or after the condition's opening parenthesis.
+     * Check whether an operator is in the body of an arrow function that starts after a given token.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the operator.
-     * @param int $opener The position of the condition's opening parenthesis.
-     * @return int The position of the operand's first token.
+     * @param int $from The position to look from, such as a condition's opening parenthesis.
+     * @return bool True if it's in such an arrow function's body.
      */
-    private static function findOperandStart(File $phpcsFile, int $stackPtr, int $opener): int
+    private static function isInArrowFunctionBody(File $phpcsFile, int $stackPtr, int $from): bool
     {
         $tokens = $phpcsFile->getTokens();
-        $i = $stackPtr - 1;
-        while ($i > $opener && !isset(Tokens::BOOLEAN_OPERATORS[$tokens[$i]['code']])) {
-            $i = (TokenHelper::findOpener($tokens[$i]) ?? $i) - 1;
+        for ($i = $from + 1; $i < $stackPtr; $i++) {
+            if (
+                $tokens[$i]['code'] === T_FN && isset($tokens[$i]['scope_opener'], $tokens[$i]['scope_closer'])
+                && $tokens[$i]['scope_opener'] < $stackPtr && $tokens[$i]['scope_closer'] >= $stackPtr
+            ) {
+                return true;
+            }
         }
 
-        $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $i + 1, $stackPtr, true);
-
-        return $start === false ? $stackPtr : $start;
+        return false;
     }
 
     /**
