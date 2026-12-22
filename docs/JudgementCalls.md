@@ -1090,8 +1090,8 @@ Section 10's example puts the comma straight after a heredoc's closing marker.
 
 It doesn't say which names the rules cover, or what counts as an acronym.
 
-**Decision:** Only the second rule is checked. `Jumbo.NamingConventions.AcronymCasing` applies it to everything except
-constants that must be in upper case, as a severity 5 warning.
+**Decision:** Jumbo checks that an acronym is written like a word (`Http`, not `HTTP`), but not whether it should be
+avoided. `Jumbo.NamingConventions.AcronymCasing` reports one in capitals as a severity 5 warning.
 
 - An acronym is a word with no lower-case letter and at least two capitals, so `HTTPClient`, `getID`, `parseURL`, and
   `IHeartAI` are reported. Digits belong to the word before them, and stay in a run of capitals, so `HTTP2`, `B2B`, and
@@ -1100,14 +1100,15 @@ constants that must be in upper case, as a severity 5 warning.
   and `V8Engine` pass.
 - There's no plural rule because code is not always written in English, and different languages form plurals in
   different ways. `getURLs` reads as `get`, `UR`, `Ls`, and is reported. `getIDs` reads as `get`, `I`, `Ds`, and passes.
-- A constant isn't checked, whether it's global or in a class, interface, or trait. It must be in UPPER_CASE, and
-  `Jumbo.NamingConventions.ValidConstantName` reports one that isn't, so `const maxID` gets one message, not two.
-- An enum's constant can be in PascalCase too, so it's checked, unless it has no lower-case letter, such as `HTTP_OK`.
+- A global, class, interface, or trait constant isn't checked. It must be in UPPER_CASE, which
+  `Jumbo.NamingConventions.ValidConstantName` checks, so `const maxID` gets only that error.
+- An enum constant may be in PascalCase or UPPER_CASE. In PascalCase it's checked, so `HTTPStatus` is reported. In
+  UPPER_CASE, such as `HTTP_OK`, it isn't.
 - Every other name is checked, so `$ID`, `ID()`, and `class HTTP` are reported.
 
-**Why:** The first rule would need a dictionary of acronyms, and of which are more widely used than their long form,
-which isn't practical. The second isn't limited to one kind of name. Splitting a name into words can only be a best
-effort, so a simple rule is applied consistently.
+**Why:** Checking whether an acronym should be avoided would need a dictionary of acronyms, and of which are more widely
+used than their long form, which isn't practical. The rule on writing one like a word applies to every kind of name.
+Splitting a name into words can only be a best effort, so a simple rule is applied consistently.
 
 ---
 
