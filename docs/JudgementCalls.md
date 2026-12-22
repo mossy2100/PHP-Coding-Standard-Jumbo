@@ -1224,8 +1224,6 @@ use A\{
 };
 ```
 
-In both, the `{` comes straight after the `\`.
-
 The comma after the last name is the trailing comma rule for a list split over lines. See [Which Lists](#which-lists).
 
 Anything in between is reported. Each of these is wrong:
@@ -1266,8 +1264,10 @@ array.
 - On one line: no space after the `{` or before the `}`, one space after each comma and none before it, no trailing
   comma, and one space each side of `as`.
 - Split over lines: one name per line, indented once, a trailing comma after the last, and one space each side of `as`.
+- On one line or split, the `{` comes straight after the `\`.
 
-The space around `as`, and after `use`, `function`, and `const`, is checked in every import, not only a group.
+The space around `as`, and after `use`, `function`, and `const`, is checked in every import, not only a compound
+namespace.
 
 **Why:** The examples agree with each other, and with how the spec writes every other list in brackets: an array, a
 call's arguments, and an attribute block.
