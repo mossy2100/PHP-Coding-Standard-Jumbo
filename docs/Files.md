@@ -148,7 +148,8 @@ final class Thing {}
 - **PER-CS:** [2.2 Files](https://www.php-fig.org/per/coding-style/#22-files): "The closing `?>` tag MUST be omitted from files containing only PHP"
 - **Extra rule:** no `?>` at the end of a file with markup either, which PER allows (`checkFilesWithMarkup`), so a file
   never ends with output that's easy to miss, such as a blank line after the last `?>`.
-- **Fixable:** yes, unless blank lines follow a `?>` that ends a file with markup, as PHP outputs them
+- **Fixable:** yes. Blank lines after a `?>` that ends a file with markup are removed first, by
+  [`Jumbo.Files.EndFileNewline`](#jumbofilesendfilenewline), as PHP outputs them, and wouldn't with the `?>` gone.
 
 Disallows every `?>` in a file containing only PHP. Anything after a `?>`, even a line break, is output, which can break
 headers or a download.
@@ -337,9 +338,12 @@ No examples, as this page can't show bytes that aren't UTF-8.
 
 - **From:** Jumbo, new. It replaces `PSR2.Files.EndFileNewline`, which skips any file with markup.
 - **PER-CS:** [2.2 Files](https://www.php-fig.org/per/coding-style/#22-files): "All PHP files MUST end with a non-blank line, terminated with a single LF"
-- **Fixable:** yes, unless the file ends in markup, as PHP outputs the white space there
+- **Fixable:** yes
 
 Requires a file to end with exactly one line break, after its last line, with no blank lines after it.
+
+In a file that ends in markup, PHP outputs that white space, so the fix changes the output. It's fixed all the same, as
+output that needs a blank line at its end, or no line break, is an edge case. See [White Space Outside the PHP Tags](JudgementCalls.md#white-space-outside-the-php-tags).
 
 A file with `__halt_compiler()` isn't checked, as it ends with data, not code or markup.
 

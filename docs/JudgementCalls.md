@@ -538,7 +538,7 @@ markup.
 | Nothing: the file ends `?>`, line break | Only PHP   | The `?>` is removed                                 |
 | A blank line before the first `<?php`   | Has markup | A `strict_types` declaration goes on its first line |
 | A blank line between two blocks         | Has markup | The `?>` may stay                                   |
-| A blank line after the last `?>`        | Has markup | The `?>` may stay, but not the blank line           |
+| A blank line after the last `?>`        | Has markup | The `?>` may stay, but the blank line is removed    |
 
 ```php
 <?php declare(strict_types=1) ?>
@@ -553,8 +553,10 @@ or joined two blocks across it, would change the file's output, and a fixer can'
 meant. A file that starts with a blank line also can't take an ordinary `declare(strict_types=1);`, as PHP requires it
 to be the first statement, before any output.
 
-The blank line after the last `?>` is reported without a fix, as section 2.2 also says "All PHP files MUST end with a
-non-blank line". Jumbo reports that `?>` too, as an extra rule, also without a fix.
+The end of the file is the exception. Section 2.2 also says "All PHP files MUST end with a non-blank line, terminated
+with a single LF", so a blank line after the last `?>` or the last line of markup is removed, and a missing line break
+is added. That changes the file's output, but output that needs a blank line at its end, or no line break, is an edge
+case. Jumbo removes that last `?>` too, as an extra rule.
 
 ---
 

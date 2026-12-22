@@ -981,6 +981,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   class header's whole layout. `ShouldBeSingleLine` and the `maxLineLength` setting keep their names. A split header
   that fits on one line gets only that report until it's joined. A header on one line that's too long now has its list
   of interfaces split, one per line (`ShouldBeMultiLine`, a warning).
+- `Jumbo.Files.EndFileNewline` now fixes the end of a file that ends in markup: blank lines after the last `?>` or the
+  last line of markup are removed, and a missing line break is added, though PHP outputs them. Output that needs
+  either is an edge case. A last `?>` with blank lines after it is then removed by `Jumbo.Files.ClosingTag`.
 - `Jumbo.ControlStructures.ControlStructureSpacing` is merged into `Jumbo.ControlStructures.HeaderLayout`, which now
   owns a control structure header's whole layout, and is a subclass of `PSR12.ControlStructures.ControlStructureSpacing`.
   The codes keep their names under `HeaderLayout`. A split header that fits on one line gets only `ShouldBeSingleLine`

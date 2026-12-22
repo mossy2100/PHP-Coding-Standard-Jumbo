@@ -24,11 +24,12 @@ class EndFileNewlineUnitTest extends AbstractSniffTestCase
         return match ($testFile) {
             // A file of PHP with no line break at the end, two blank lines, and a last line of only spaces.
             'EndFileNewlineUnitTest.2.inc', 'EndFileNewlineUnitTest.3.inc', 'EndFileNewlineUnitTest.4.inc' => [3 => 1],
-            // Markup with no line break at the end, and with two blank lines (not fixable).
+            // Markup with no line break at the end, with two blank lines, and with a last line of only spaces.
             'EndFileNewlineUnitTest.6.inc', 'EndFileNewlineUnitTest.7.inc' => [2 => 1],
+            'EndFileNewlineUnitTest.12.inc' => [2 => 1],
             // After markup, a blank line in the last PHP block, which isn't output.
             'EndFileNewlineUnitTest.8.inc' => [4 => 1],
-            // After markup, a closing tag with no line break, and one with a blank line after it (not fixable).
+            // After markup, a closing tag with no line break, and one with a blank line after it.
             'EndFileNewlineUnitTest.9.inc', 'EndFileNewlineUnitTest.10.inc' => [3 => 1],
             // EndFileNewlineUnitTest.1.inc is a valid file of PHP, EndFileNewlineUnitTest.5.inc is a valid file with
             // markup, and EndFileNewlineUnitTest.11.inc ends with the data after __halt_compiler().

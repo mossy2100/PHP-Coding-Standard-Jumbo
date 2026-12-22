@@ -30,8 +30,9 @@ use PHP_CodeSniffer\Util\Tokens;
  * A closing tag that ends the file is fixed the same way.
  *
  * With `checkFilesWithMarkup`, a closing tag that ends a file with markup is reported too, and removed. One with blank
- * lines after it is reported without a fix, as PHP outputs them, and wouldn't with the tag gone. PER allows the tag, so
- * this is an extra rule. It replaces Zend.Files.ClosingTag.
+ * lines after it isn't fixed here, as PHP outputs them, and wouldn't with the tag gone. Jumbo.Files.EndFileNewline
+ * removes them, and the tag goes on the next pass. PER allows the tag, so this is an extra rule. It replaces
+ * Zend.Files.ClosingTag.
  */
 class ClosingTagSniff implements Sniff
 {

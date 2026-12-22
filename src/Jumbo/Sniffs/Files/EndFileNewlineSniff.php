@@ -14,9 +14,9 @@ use PHP_CodeSniffer\Sniffs\Sniff;
  * This replaces PSR2.Files.EndFileNewline, which skips any file with markup, and whose message for blank lines at the
  * end asks for "1 blank line".
  *
- * The white space at the end of a file that ends in markup is part of the markup, so PHP outputs it. It's reported
- * without a fix, as a fix would change the output. The line break straight after a closing tag is part of the tag, so
- * one missing there is added.
+ * The white space at the end of a file that ends in markup is part of the markup, so PHP outputs it. It's fixed all the
+ * same, as output that needs a blank line at its end, or no line break, is an edge case. The line break straight after
+ * a closing tag is part of the tag, so it isn't output.
  *
  * A file with `__halt_compiler()` isn't checked, as it ends with data, not code or markup.
  *
@@ -77,11 +77,6 @@ class EndFileNewlineSniff implements Sniff
             $error = 'Expected 1 line break at the end of the file, and no blank line; %s found';
             $code = self::CODE_TOO_MANY;
             $data = [$blankLines === 1 ? '1 blank line' : "{$blankLines} blank lines"];
-        }
-
-        if ($phpcsFile->findNext(T_INLINE_HTML, $last) !== false) {
-            $phpcsFile->addError($error, $last, $code, $data);
-            return $end;
         }
 
         if ($phpcsFile->addFixableError($error, $last, $code, $data)) {
