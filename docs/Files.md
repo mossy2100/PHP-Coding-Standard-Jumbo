@@ -345,7 +345,8 @@ Requires a file to end with exactly one line break, after its last line, with no
 In a file that ends in markup, PHP outputs that white space, so the fix changes the output. It's fixed all the same, as
 output that needs a blank line at its end, or no line break, is an edge case. See [White Space Outside the PHP Tags](JudgementCalls.md#white-space-outside-the-php-tags).
 
-A file with `__halt_compiler()` isn't checked, as it ends with data, not code or markup.
+A file with `__halt_compiler()` isn't checked, as it ends with data, not code or markup. See
+[The End of a File With `__halt_compiler()`](JudgementCalls.md#the-end-of-a-file-with-__halt_compiler).
 
 No examples, as the line breaks at the end of a file don't show in one.
 

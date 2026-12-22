@@ -560,6 +560,27 @@ case. Jumbo removes that last `?>` too, as an extra rule.
 
 ---
 
+### The End of a File With `__halt_compiler()`
+
+**Issue:** [Section 2.2](https://www.php-fig.org/per/coding-style/#22-files) says "All PHP files MUST end with a non-blank line, terminated with a single LF". After
+`__halt_compiler();`, PHP stops parsing, and the rest of the file is data, which code can read as bytes, as in a PHAR
+archive.
+
+**Decision:** A file with `__halt_compiler()` isn't checked for how it ends.
+
+```php
+<?php
+
+Phar::mapPhar();
+__halt_compiler(); ?>
+```
+
+**Why:** The end of such a file is the end of its data, not of a line of code or markup. A line break there, or one
+missing, is part of the data, and a fix that changed it could break it: a PHAR archive checks its signature, so one
+changed byte stops it loading.
+
+---
+
 ## 2.3 Lines
 
 ### Line Length
