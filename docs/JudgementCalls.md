@@ -125,7 +125,7 @@ is reported.
 
 The overview's example and section 3's also give classes single-letter aliases, as in `ClassA as A` and `ClassD as D`.
 An alias isn't a declared class name, so PSR-1's rule doesn't cover it. Jumbo's extra rule for an alias allows all
-capitals, so nothing is reported.
+capitals (to permit Doctrine's `ORM` and similar), so nothing is reported.
 
 #### 4.9 Property Hooks
 
