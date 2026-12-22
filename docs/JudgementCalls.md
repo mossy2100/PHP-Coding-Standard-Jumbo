@@ -1048,8 +1048,8 @@ $label = match (true) {
 };
 ```
 
-A line break before the `=>` isn't in the list, so it doesn't split it. After split conditions, the `=>` starts the next
-line, which `Jumbo.Formatting.ExpressionFormat` requires, as an extra rule.
+A line break between the last condition and the `=>` is outside the list, so it doesn't split it. After split
+conditions, the `=>` starts the next line, which `Jumbo.Formatting.ExpressionFormat` requires, as an extra rule.
 
 **Why:** The rule says "If the list is split across multiple lines, then the last item MUST have a trailing comma", and
 makes no exception for this list. One condition per line follows every other list the spec splits: arguments,
