@@ -2332,14 +2332,15 @@ exemption says a single argument split across lines "does not constitute splitti
 for that limit must be split.
 
 **Decision:** A call on one line that takes its line over 120 characters is a warning, as the limit is soft (see
-[Line Length](#line-length)). The fix works outermost first: an expression around the call is split at its operators first, and the call
-only if it's still too long. Then its argument list is split as section 4.7 describes, one argument per line, if that
-lets each argument fit. Otherwise, a call with only one argument, too long even on a line of its own, hugs it: the
-argument starts on the call's line and is split by its own rules, its new lines indented once, and the closing
-parenthesis follows its last line. That argument can be an array, a call, a `match`, an operator expression, a ternary,
-a chain, or a string. A closure, arrow function, or anonymous class is never hugged, and nor is an argument with others.
-An argument still too long for the limit on its own line is split by its own rules there, such as an expression's or a
-string's.
+[Line Length](#line-length)). The fix works outermost first, and stops once the code fits:
+
+1. An expression around the call is split at its operators.
+2. The argument list is split as section 4.7 describes, one argument per line, if that lets each argument fit.
+3. If it doesn't, a lone argument is hugged: it starts on the call's line and is split by its own rules, its new lines
+   indented once, and the closing parenthesis follows its last line. It can be an array, a call, a `match`, an operator
+   expression, a ternary, a chain, or a string.
+4. A closure, arrow function, or anonymous class is never hugged, and nor is an argument with others. The list is split,
+   and an argument still too long on its own line is split there by its own rules.
 
 ```php
 // One argument, too long for a line of its own: hugged.
@@ -2359,6 +2360,12 @@ $names = $users->map(
 
         return $user->name;
     },
+);
+
+$customer = createCustomer(
+    $connection,
+    ['name' => $request->customerName(), 'email' => $request->primaryEmailAddress()],
+    $logger,
 );
 ```
 
