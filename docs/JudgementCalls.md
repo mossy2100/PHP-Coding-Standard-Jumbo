@@ -3434,7 +3434,7 @@ warning. It's hidden because Jumbo prefers UPPER_CASE for every constant, and se
 
 ---
 
-### The Space After `case`
+### The Space After an Enum's `case`
 
 **Issue:** [Section 9](https://www.php-fig.org/per/coding-style/#9-enumerations) doesn't say how many spaces go between an enum case's `case` keyword and its name. Its example
 writes `case Hearts = 'H';`.

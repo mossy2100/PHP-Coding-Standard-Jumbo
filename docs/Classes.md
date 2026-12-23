@@ -719,7 +719,7 @@ one constant.
 
 Neither 4.3 nor 4.6 names a constant's type, but a constant is declared like a property, so the same spacing applies.
 Section 9's example writes `case Hearts = 'H';`, so the same goes for `case`. See [Spacing in a Constant Declaration](JudgementCalls.md#spacing-in-a-constant-declaration) and
-[The Space After `case`](JudgementCalls.md#the-space-after-case).
+[The Space After an Enum's `case`](JudgementCalls.md#the-space-after-an-enums-case).
 
 Each new statement gets a copy of the docblock, attributes, modifiers, and type, as they belong to every constant in the
 statement. A comment at the end of a comma's line stays there. With a comment anywhere else among them, the statement is
