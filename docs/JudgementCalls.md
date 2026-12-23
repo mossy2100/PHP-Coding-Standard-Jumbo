@@ -430,7 +430,7 @@ one also covers [Section 4.3](https://www.php-fig.org/per/coding-style/#43-prope
 about global constants.
 
 **Decision:** PER has no rule for a global constant's name. Jumbo checks one, from `const` or `define()`, as an extra
-rule: it must be in UPPER_CASE, with no stray underscores, as a class constant must.
+rule: it must be in UPPER_CASE, with no underscore at the start or end, or two in a row, like a class constant.
 
 ```php
 const maxSize = 10; // PER allows it. Reported, as an extra rule.
@@ -635,9 +635,9 @@ PHP_CodeSniffer reads the same PSR-12 wording this way.
 
 **Issue:** The indent rule is written for code, and doesn't say how a PHP block inside HTML or other markup is indented.
 
-**Decision:** Code in a PHP block may be level with its tags, or one level past them, and PER has no rule for the indent
-of `?>`. Jumbo requires one layout, as an extra rule: the code level with a tag on a line of its own, and `?>` level
-with the line `<?php` is on.
+**Decision:** PER has no rule for it, so either layout is PER-compliant. Jumbo requires one, as an extra rule: the code
+is level with a `<?php` on a line of its own, and one level past the line when `<?php` follows markup, as in
+`<p><?php`. The `?>` is level with the line `<?php` is on. See [`Jumbo.PHP.EmbeddedPhp`](PHP.md#jumbophpembeddedphp).
 
 **Why:** Both styles are common, and the spec shows both:
 
@@ -1184,7 +1184,10 @@ neither can be the file's. A docblock that does neither, in the header, can only
 **Issue:** The header has "One or more class-based `use` import statements", but the spec doesn't say whether one
 statement may import several names.
 
-**Decision:** PER allows `use A, B;`. Jumbo reports it, as an extra rule, and gives each import its own statement.
+**Decision:** PER allows `use A, B;`. Jumbo reports it, and a compound namespace too, as an extra rule, and gives each
+import its own statement, as section 4.3 requires for properties and constants: "There MUST NOT be more than one
+property or constant declared per statement". See
+[`Jumbo.Namespaces.OneImportPerStatement`](Namespaces.md#jumbonamespacesoneimportperstatement).
 
 **Why:** PSR-2 required one `use` keyword per declaration. PSR-12 dropped that rule when it added compound namespaces,
 and PER doesn't have it either.
@@ -1445,8 +1448,9 @@ say whether `declare(strict_types=0)`, which turns strict types off, counts.
 <html>
 ```
 
-PER otherwise allows `strict_types=0`, as it doesn't require strict types. With `requireStrictTypes`, an extra rule
-that's off by default, Jumbo reports it, and fixes it to 1.
+PER otherwise allows `strict_types=0`, as it doesn't require strict types. With the `requireStrictTypes` setting of
+[`Jumbo.Files.DeclareStatement`](Files.md#jumbofilesdeclarestatement), an extra rule that's off by default, Jumbo
+reports it, and fixes it to 1.
 
 **Why:** The rule is about where the statement goes, and it's the same statement with either value.
 
@@ -2170,35 +2174,49 @@ call, but nothing in the text does.
 
 It doesn't say what counts as the start of the chain.
 
-**Decision:** The first method call goes on the next line. Property accesses before it, as in `$this->em`, may stay. A
-static call may stay too, as the receiver.
+**Decision:** A chain starts at its first property access or method call, including a static one. "Method chaining"
+doesn't exclude a static method, and a property can have hooks, so accessing it is effectively a method call.
+
+Jumbo has one layout for a chain, as an extra rule, from
+[`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat):
+
+- A chain that fits on one line is on one line.
+- One that doesn't is split before every `->` and `?->`, whether a property or a method follows, with each line indented
+  once.
+- Only if a line is still too long is it also split before a `::`, and only before as many as it takes to fit.
 
 ```php
-// Right.
-$this->em
-    ->persist($user);
+// Fits, so on one line.
+$this->em->persist($user);
 
-Foo::create()
-    ->run();
-
-// Not PER: the first method is on the first line.
-$this->em->persist($user)
-    ->flush();
-```
-
-Jumbo has one layout for a chain, as an extra rule. A chain that fits on one line is joined, as both of the "Right" ones
-are. One that doesn't is split before every `->`, a property access's included:
-
-```php
+// Too long, so split before every `->`.
 $this
     ->entityManager
     ->persist($customerRegistration)
     ->flushPendingChanges($unitOfWork)
     ->clearIdentityMap($unitOfWork)
     ->close();
+
+return QueryBuilder::forTable($customerRegistrations)
+    ->where($criteria)
+    ->orderBy($sortColumn, $sortDirection)
+    ->limit($pageSize)
+    ->get();
 ```
 
-**Why:** The rule is about methods. A property access or a static call is the object the chain starts from.
+A split chain with its first method on the first line breaks PER's rule, and
+[`Jumbo.Formatting.MethodChaining`](Formatting.md#jumboformattingmethodchaining) reports it as an error. This one fits
+on one line, so `ExpressionFormat` reports it too, and the fix joins it:
+
+```php
+$this->em->persist($user)
+    ->flush();
+```
+
+**Why:** The spec's example only has `->`, as that's the common case, and doesn't show `?->`, a property, or `::`. A
+static call stays with its class where it can, as in `QueryBuilder::forTable()`, as the two are easier to read together.
+That's a slight deviation from PER when the chain is split, as the static call is then the first method, and isn't on
+the next line.
 
 ---
 
@@ -2879,12 +2897,11 @@ an empty expression, matches `for (;;)`, which is always written without spaces.
 It leaves out unary `+`, `-`, `!`, `~`, and `@`, a reference `&`, and a spread `...`. It also leaves out `->`, `?->`,
 and `::`, though it's debatable whether those are operators at all: PHP's operator precedence table doesn't list them.
 
-**Decision:** Section 6 sets no rule for any of these. One is only checked where another section gives it a rule:
+**Decision:** Section 6 sets no rule for any of these. Jumbo checks them by the rules and examples in other sections, or
+as an extra rule where there are none:
 
-- `->`, `?->`, and `::` have no white space around them, as an error, by the call and trait examples quoted below.
-  - `::` has none on either side, not even a line break, as in `Foo::bar()` and `self::Spades`.
-  - `->` and `?->` have none after them. They have none before them either, unless one starts a line in a split chain,
-    where only the line break and the indent come before it.
+- `::`, `->`, and `?->` have no white space after them. They have none before them either, unless one starts a line in a
+  split chain, where only the line break and the indent come before it.
 - A reference `&` and a spread `...` have no white space after them, by the parameter rules. See
   [A Reference `&` Outside a Parameter List](#a-reference--outside-a-parameter-list) and [The Spread Operator Outside a Parameter List](#the-spread-operator-outside-a-parameter-list).
 - Unary `+`, `-`, `!`, `~`, and `@` have no PER rule, as no section gives them one. Jumbo checks them, as an extra rule:

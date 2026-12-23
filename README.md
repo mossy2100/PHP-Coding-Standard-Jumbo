@@ -12,7 +12,9 @@ A PHP_CodeSniffer coding standard for PHP 8.4 and later, developed by Shaun Moss
 
 Jumbo is a strict, opinionated standard for new or modern PHP 8.4+ code. It follows [PER Coding Style 3.1](https://www.php-fig.org/per/coding-style/), built on
 PSR-12, and adds extra rules for consistency, so there's usually only one way to lay out a piece of code. Code that
-passes Jumbo, and code its fixers produce, conforms to PER Coding Style 3.1.
+passes Jumbo, and code its fixers produce, conforms closely to PER Coding Style 3.1. The spec is unclear or incomplete
+on many points, so a few minor exceptions and variations can't be avoided. [PER-CS 3.1 Judgement Calls](docs/JudgementCalls.md) explains
+them.
 
 Each sniff's entry in the [Jumbo docs](docs/Index.md) says whether it checks a PER rule or an extra rule.
 

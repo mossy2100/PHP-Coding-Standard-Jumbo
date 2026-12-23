@@ -4,9 +4,9 @@ A PHP_CodeSniffer standard for PHP 8.4 and later: [PER Coding Style 3.1](https:/
 habits developed coding PHP for over 20 years. These add consistent naming, modern PHP, and stricter choices where PER
 allows more than one layout.
 
-Jumbo is PER compliant: code it accepts, and code its fixers produce, conforms to PER Coding Style 3.1. It doesn't
-accept every layout PER allows. Each sniff's entry says which rules are PER's, with a **PER-CS** bullet quoting the
-rule, and which are extra rules, with an **Extra rule** bullet saying why.
+Code that Jumbo accepts, and code its fixers produce, conforms closely to PER Coding Style 3.1. It doesn't accept every
+layout PER allows. Each sniff's entry says which rules are PER's, with a **PER-CS** bullet quoting the rule, and which
+are extra rules, with an **Extra rule** bullet saying why.
 
 It's built on PSR-12, which PER Coding Style extends, and so includes [PSR-1](https://www.php-fig.org/psr/psr-1/), which PER Coding Style requires. No
 complete PHP_CodeSniffer standard for PER Coding Style exists at the time of development. PSR-12's sniffs get some PER
@@ -17,7 +17,7 @@ php-collective where they fit, and custom sniffs where nothing did.
 > [!IMPORTANT]
 > The PER-CS 3.1 specification is untidy at best. There are many ambiguities, inconsistencies, apparent omissions, and
 > outright errors. Where the spec is unclear, contradicts itself, or says nothing, [PER-CS 3.1 Judgement Calls](JudgementCalls.md) gives the
-> reading this coding standard takes, and why.
+> reading this coding standard takes, and why, including the few minor exceptions and variations.
 
 **Contents:**
 
