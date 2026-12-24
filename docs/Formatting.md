@@ -607,7 +607,7 @@ $second = new class (
 Requires a statement or `case` label split over lines to be joined, if the whole line fits.
 
 It's the catch-all for line breaks no other sniff lays out, such as a break after a comma in a `global` or `static`
-list. A break after a keyword, such as `return`, `throw`, `yield`, or `case`, is reported by
+list. A break after a keyword, such as `return`, `throw`, or `yield`, is reported by
 [`Jumbo.WhiteSpace.LanguageConstructSpacing`](WhiteSpace.md#jumbowhitespacelanguageconstructspacing) too, and the fixes agree. These keep their own messages, so this sniff
 doesn't report them:
 
@@ -615,6 +615,8 @@ doesn't report them:
   or `:`, grouping parentheses, a call's or array's brackets, a chain, an `echo` list, or an arrow function's `=>`.
 - [`Jumbo.TypeHints.CompoundType`](TypeHints.md#jumbotypehintscompoundtype) joins a split type.
 - [`Jumbo.WhiteSpace.IncrementDecrementSpacing`](WhiteSpace.md#jumbowhitespaceincrementdecrementspacing) reports a break beside `++` or `--`.
+- [`Jumbo.ControlStructures.SwitchDeclaration`](ControlStructures.md#jumbocontrolstructuresswitchdeclaration) requires a single space after a `switch`'s `case`, and no white space
+  before its colon.
 - [`FunctionDeclaration`](Functions.md#jumbofunctionsfunctiondeclaration), [`ClassDeclaration`](Classes.md#jumboclassesclassdeclaration), [`AnonClassDeclaration`](Classes.md#jumboclassesanonclassdeclaration), and [`HeaderLayout`](ControlStructures.md#jumbocontrolstructuresheaderlayout) join a signature, a class
   header, an anonymous class's header, and a control structure's header.
 
