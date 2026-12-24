@@ -1,55 +1,11 @@
-# Jumbo Coding Standard
+# Jumbo Sniffs
 
-A PHP_CodeSniffer standard for PHP 8.4 and later: [PER Coding Style 3.1](https://www.php-fig.org/per/coding-style/), plus extra rules reflecting my preferences and
-habits developed coding PHP for over 20 years. These add consistent naming, modern PHP, and stricter choices where PER
-allows more than one layout.
-
-Code that Jumbo accepts, and code its fixers produce, conforms closely to PER Coding Style 3.1. It doesn't accept every
-layout PER allows. Each sniff's entry says which rules are PER's, with a **PER-CS** bullet quoting the rule, and which
-are extra rules, with an **Extra rule** bullet saying why.
-
-It's built on PSR-12, which PER Coding Style extends, and so includes [PSR-1](https://www.php-fig.org/psr/psr-1/), which PER Coding Style requires. No
-complete PHP_CodeSniffer standard for PER Coding Style exists at the time of development. PSR-12's sniffs get some PER
-rules wrong, such as rejecting an empty body written as `{}`, and don't yet support PHP 8.4 and 8.5 features such as
-property hooks and the pipe operator. Jumbo fixes both, using sniffs from PHP_CodeSniffer, Slevomat, PHPCSExtra, and
-php-collective where they fit, and custom sniffs where nothing did.
-
-> [!IMPORTANT]
-> The PER-CS 3.1 specification is untidy at best. There are many ambiguities, inconsistencies, apparent omissions, and
-> outright errors. Where the spec is unclear, contradicts itself, or says nothing, [PER-CS 3.1 Judgement Calls](JudgementCalls.md) gives the
-> reading this coding standard takes, and why, including the few minor exceptions and variations.
+Every sniff in the [Jumbo coding standard](../README.md), by group, and how Jumbo uses PSR-12.
 
 **Contents:**
 
-- [Usage](#usage)
 - [Sniffs](#sniffs)
 - [PSR-12](#psr-12)
-- [Not Checked](#not-checked)
-- [Known Issues](#known-issues)
-
----
-
-## Usage
-
-Jumbo is installed with the `mossy2100/phpcs-jumbo` package, and registered with PHP_CodeSniffer the same way. See
-[Installation](../README.md#installation). Then reference it in your `phpcs.xml`:
-
-```xml
-<?xml version="1.0"?>
-<ruleset name="My Project">
-    <file>src</file>
-    <file>tests</file>
-
-    <rule ref="Jumbo"/>
-</ruleset>
-```
-
-Each `<file>` must exist, so list only the folders your project has.
-
-The line length is 120, and the indent 4 spaces. To change them, see [Changing the Line Length](../README.md#changing-the-line-length) and [Changing the Indent](../README.md#changing-the-indent).
-
-To turn off a sniff or one of its checks, change a sniff's settings, or report something as a warning instead of an
-error, see [Customising](../README.md#customising).
 
 ---
 
@@ -187,41 +143,3 @@ Its `SpacingAfterVisibility`, `SpacingAfterSetVisibility`, and `SpacingAfterRead
 Its `SpacingAfterReference` and `SpacingAfterVariadic` are excluded too. [`Jumbo.Operators.UnaryOperatorSpacing`](Operators.md#jumbooperatorsunaryoperatorspacing) reports
 a space after every reference `&`, and `Generic.WhiteSpace.SpreadOperatorSpacingAfter` after every spread `...`, a
 parameter's included.
-
----
-
-## Not Checked
-
-These PER rules can't be checked by a sniff, or are read as not applying. See [PER-CS 3.1 Judgement Calls](JudgementCalls.md) for the
-reasons.
-
-- **Whether a fall-through comment is clear.** Any comment just before the next `case` or `default` passes, as the spec
-  doesn't set any wording.
-- **Avoiding abbreviations.** Whether a name could avoid an abbreviation can't be judged by a sniff.
-- **Short open tags, with `short_open_tag` off.** PHP then reads `<?` as text, so it's only reported as a possible short
-  tag, with a warning. With the setting on, it's an error.
-- **Autoloading.** Whether a class's namespace matches its file's path depends on the project's autoload roots, which a
-  standard doesn't know. One class per file, in a namespace, in a file named after it, is checked.
-- **Consistent property names.** Which naming convention a scope uses can't be judged by a sniff.
-- **A comment after an anonymous class's, closure's, `match`'s, or control structure's closing brace.** The spec says
-  "Any closing brace MUST NOT be followed by any comment or statement on the same line", but each of these is part of a
-  larger expression or statement, so a comment is allowed there. A statement is reported after any closing brace. See
-  ["Any Closing Brace"](JudgementCalls.md#any-closing-brace).
-- **The pipe operator `|>` on PHP 8.4.** It's only checked when PHP_CodeSniffer runs on PHP 8.5. On PHP 8.4, where `|>`
-  is a parse error, PHP_CodeSniffer reads it as `|` and `>`. `Jumbo.Operators.OperatorSpacing` leaves the two alone, and
-  `Jumbo.Formatting.ExpressionFormat` skips an expression with one, so a fix doesn't split the operator.
-
----
-
-## Known Issues
-
-- **A closure in a parameter list (PHP 8.5).** PHP_CodeSniffer 4.0.4 finds no body for a function with a closure as a
-  parameter's default value, or in a parameter's attribute, so its `{` isn't checked, and the code in its body is
-  misread, as in "Line indented incorrectly". Put the closure in a constant, and use that as the default value.
-- **An arrow function with a `throw` or `exit` in a `case` body.** PHP_CodeSniffer 4.0.4 never finishes on
-  `$b = fn() => throw new Exception();` directly inside a `case` or `default`, under any standard, as it hangs before
-  any sniff runs. Wrap the body in a closure, or move the arrow function out of the `switch`.
-- **A backed enum after a partial function application (PHP 8.6).** PHP_CodeSniffer 4.0.4 reads the placeholder in
-  `foo(1, ?)` as a ternary's `?`, and pairs it with the next `:` it can't place. In a file with a placeholder before
-  `enum Status: string`, that's the enum's colon, so phpcs asks for a space before it, and phpcbf adds one. Put the enum
-  in a file of its own, as PSR-1 requires anyway.

@@ -10,11 +10,16 @@ A PHP_CodeSniffer coding standard for PHP 8.4 and later, developed by Shaun Moss
 
 ## Description
 
-Jumbo is a strict, opinionated standard for new or modern PHP 8.4+ code. It follows [PER Coding Style 3.1](https://www.php-fig.org/per/coding-style/), built on
-PSR-12, and adds extra rules for consistency, so there's usually only one way to lay out a piece of code. Code that
-passes Jumbo, and code its fixers produce, conforms closely to PER Coding Style 3.1. The spec is unclear or incomplete
-on many points, so a few minor exceptions and variations can't be avoided. [PER-CS 3.1 Judgement Calls](docs/JudgementCalls.md) explains
-them.
+Jumbo is a strict, opinionated standard for new or modern PHP 8.4+ code. It follows [PER Coding Style 3.1](https://www.php-fig.org/per/coding-style/),
+and adds extra rules for consistency, so there's usually only one way to lay out a piece of code. Code that passes
+Jumbo, and code its fixers produce, conforms closely to PER Coding Style 3.1. The spec is unclear or incomplete on many
+points, so a few minor exceptions and variations can't be avoided. [PER-CS 3.1 Judgement Calls](docs/JudgementCalls.md) explains them.
+
+It's built on PSR-12, which PER Coding Style extends, and so includes [PSR-1](https://www.php-fig.org/psr/psr-1/), which PER Coding Style requires. No
+complete PHP_CodeSniffer standard for PER Coding Style exists at the time of development. PSR-12's sniffs get some PER
+rules wrong, such as rejecting an empty body written as `{}`, and don't yet support PHP 8.4 and 8.5 features such as
+property hooks and the pipe operator. Jumbo fixes both, using sniffs from PHP_CodeSniffer, Slevomat, PHPCSExtra, and
+php-collective where they fit, and custom sniffs where nothing did.
 
 Each sniff's entry in the [Jumbo docs](docs/Index.md) says whether it checks a PER rule or an extra rule.
 
@@ -193,10 +198,52 @@ An older version turns off most of what needs a later one, but not all. For exam
 
 The [index page](docs/Index.md) links to a page for each group of sniffs, such as Arrays or Classes. Each group's page describes every
 sniff in it, inherited and custom, with examples, its codes and settings, whether it checks a PER rule or an extra rule,
-and the reason for it. The index also covers how Jumbo uses PSR-12, and what it doesn't check.
+and the reason for it. The index also covers how Jumbo uses PSR-12.
 
 [PER-CS 3.1 Judgement Calls](docs/JudgementCalls.md) explains how Jumbo reads the points PER Coding Style 3.1 leaves unclear, contradicts, or
 leaves out, and why.
+
+---
+
+## Not Checked
+
+These PER rules can't be checked by a sniff, or are read as not applying. See [PER-CS 3.1 Judgement Calls](docs/JudgementCalls.md) for the
+reasons.
+
+- **Whether a fall-through comment is clear.** Any comment just before the next `case` or `default` passes, as the spec
+  doesn't set any wording.
+- **Avoiding abbreviations.** Whether a name could avoid an abbreviation can't be judged by a sniff.
+- **Short open tags, with `short_open_tag` off.** PHP then reads `<?` as text, so it's only reported as a possible short
+  tag, with a warning. With the setting on, it's an error.
+- **Autoloading.** Whether a class's namespace matches its file's path depends on the project's autoload roots, which a
+  standard doesn't know. One class per file, in a namespace, in a file named after it, is checked.
+- **Consistent property names.** Which naming convention a scope uses can't be judged by a sniff.
+- **A comment after an anonymous class's, closure's, `match`'s, or control structure's closing brace.** The spec says
+  "Any closing brace MUST NOT be followed by any comment or statement on the same line", but each of these is part of a
+  larger expression or statement, so a comment is allowed there. A statement is reported after any closing brace. See
+  ["Any Closing Brace"](docs/JudgementCalls.md#any-closing-brace).
+- **The pipe operator `|>` on PHP 8.4.** It's only checked when PHP_CodeSniffer runs on PHP 8.5. On PHP 8.4, where `|>`
+  is a parse error, PHP_CodeSniffer reads it as `|` and `>`. `Jumbo.Operators.OperatorSpacing` leaves the two alone, and
+  `Jumbo.Formatting.ExpressionFormat` skips an expression with one, so a fix doesn't split the operator.
+
+---
+
+## Known Issues
+
+- **A closure in a parameter list (PHP 8.5).** PHP_CodeSniffer 4.0.4 finds no body for a function with a closure as a
+  parameter's default value, or in a parameter's attribute, so its `{` isn't checked, and the code in its body is
+  misread, as in "Line indented incorrectly". Put the closure in a constant, and use that as the default value.
+- **An arrow function with a `throw` or `exit` in a `case` body.** PHP_CodeSniffer 4.0.4 never finishes on
+  `$b = fn() => throw new Exception();` directly inside a `case` or `default`, under any standard, as it hangs before
+  any sniff runs. Wrap the body in a closure, or move the arrow function out of the `switch`.
+- **A backed enum after a partial function application (PHP 8.6).** PHP_CodeSniffer 4.0.4 reads the placeholder in
+  `foo(1, ?)` as a ternary's `?`, and pairs it with the next `:` it can't place. In a file with a placeholder before
+  `enum Status: string`, that's the enum's colon, so phpcs asks for a space before it, and phpcbf adds one. Put the enum
+  in a file of its own, as PSR-1 requires anyway.
+- **`final` on a promoted constructor parameter with no visibility (PHP 8.5).** Slevomat 8.32.0's
+  [`ClassMemberSpacing`](docs/Classes.md#slevomatcodingstandardclassesclassmemberspacing) takes the parameter in `__construct(final int $cents)` for a class member. If the constructor is the
+  class's first member, the sniff crashes, and so does phpcbf. Otherwise, it asks for a blank line before the
+  parameter. Add the visibility, as in `final public int $cents`, which Jumbo requires anyway.
 
 ---
 
