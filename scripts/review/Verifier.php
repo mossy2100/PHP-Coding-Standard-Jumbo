@@ -61,7 +61,7 @@ class Verifier
             $number++;
         }
         $dir = "{$workDir}/repro/{$id}/{$number}";
-        mkdir($dir, 0777, true);
+        mkdir($dir, 0o777, true);
         copy($file, "{$dir}/" . basename($file));
 
         // Keep a copy of a ruleset file made for the test, as it may be gone by the time this is checked.
@@ -104,8 +104,14 @@ class Verifier
                 if ($now === $was) {
                     $same++;
                 } else {
-                    $changed[]
-                        = "{$id}\n  {$dir}\n  Was:\n{$this->indent((string) $was)}\n  Now:\n{$this->indent($now)}";
+                    $changed[] = <<<TEXT
+                        {$id}
+                          {$dir}
+                          Was:
+                        {$this->indent((string) $was)}
+                          Now:
+                        {$this->indent($now)}
+                        TEXT;
                 }
             }
         }
@@ -125,8 +131,8 @@ class Verifier
 
         $summary = count($findings) . " findings. {$same} reproductions gave the same result.\n";
         foreach ($sections as $title => $items) {
-            $summary
-                .= "\n{$title}: " . ($items !== [] ? count($items) . "\n- " . implode("\n- ", $items) : 'none') . "\n";
+            $summary .= "\n{$title}: " . ($items !== [] ? count($items) . "\n- " . implode("\n- ", $items) : 'none')
+                . "\n";
         }
 
         return ['isClean' => $changed === [] && $regressions === [], 'summary' => $summary];

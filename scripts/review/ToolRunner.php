@@ -125,8 +125,11 @@ class ToolRunner
     private function execute(array $command, string $dir): array
     {
         // Files, not pipes, as a full pipe would block the command while this waits for it.
-        $process
-            = proc_open($command, [1 => ['file', "{$dir}/stdout", 'w'], 2 => ['file', "{$dir}/stderr", 'w']], $pipes);
+        $process = proc_open(
+            $command,
+            [1 => ['file', "{$dir}/stdout", 'w'], 2 => ['file', "{$dir}/stderr", 'w']],
+            $pipes,
+        );
         if ($process === false) {
             throw new RuntimeException("Couldn't run {$command[1]}.");
         }
