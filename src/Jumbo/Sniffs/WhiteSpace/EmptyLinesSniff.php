@@ -52,8 +52,8 @@ class EmptyLinesSniff extends PhpCollectiveSniff
         $eol = $phpcsFile->eolChar;
         $isSurplus = str_ends_with($tokens[$stackPtr]['content'], $eol);
         foreach ([$stackPtr + 1, $stackPtr + 2] as $ptr) {
-            $isSurplus
-                = $isSurplus && ($tokens[$ptr]['code'] ?? null) === T_WHITESPACE && $tokens[$ptr]['content'] === $eol;
+            $isSurplus = $isSurplus && ($tokens[$ptr]['code'] ?? null) === T_WHITESPACE
+                && $tokens[$ptr]['content'] === $eol;
         }
 
         if ($isSurplus) {

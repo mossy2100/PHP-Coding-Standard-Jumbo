@@ -214,8 +214,9 @@ class HeredocLayoutSniff implements Sniff
         for ($i = $start + 1; $i <= $end; $i++) {
             $content = self::content($phpcsFile, $i);
             // A line of only white space may be indented less than the marker, and PHP then reads it as blank.
-            $text
-                = str_starts_with($content, $oldIndent) ? substr($content, strlen($oldIndent)) : ltrim($content, " \t");
+            $text = str_starts_with($content, $oldIndent)
+                ? substr($content, strlen($oldIndent))
+                : ltrim($content, " \t");
             $isBlank = rtrim($text, "\r\n") === '';
             $phpcsFile->fixer->replaceToken($i, ($isBlank ? '' : str_repeat(' ', $spaces)) . $text);
         }

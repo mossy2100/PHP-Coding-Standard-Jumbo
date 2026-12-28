@@ -680,8 +680,8 @@ return
   `Foo::bar($arg2, $arg3);`
 - **Fixable:** yes
 
-Disallows white space around `->`, `?->`, and `::`, except a line break before `->` or `?->` that starts a line in a
-split chain. A line break around `::` is reported.
+Disallows white space around `->`, `?->`, and `::`, except a line break before one that starts a line in a split chain.
+A line break after a `::` is reported.
 
 Section 6 doesn't list these, and says "All operators not described here are left undefined". That means section 6 has
 no rule for them, not that no other section may. Section 4.7's calls, and section 4.2's `A::smallTalk insteadof B;`,
@@ -707,6 +707,10 @@ $report = $repository
     ->orderBy('created_at')
     ->limit(50)
     ->get();
+
+$latestNotification = CustomerAccountNotificationRepositoryFactoryForOverdueInvoices
+    ::createWithDefaultConnectionAndCacheAndLoggerForReports()
+    ->findLatest();
 ```
 
 **Bad:**
@@ -716,8 +720,8 @@ $user = $repository -> find($id);
 $name = $user?-> name;
 $limit = self :: LIMIT;
 
-$limit = self
-    ::LIMIT;
+$limit = self::
+    LIMIT;
 ```
 
 **Codes:**
@@ -727,9 +731,9 @@ $limit = self
 
 **Settings:**
 
-| Property         | Default | Description                                             |
-| ---------------- | ------- | ------------------------------------------------------- |
-| `ignoreNewlines` | `true`  | Allow a line break before `->` or `?->`. Never for `::` |
+| Property         | Default | Description                                                      |
+| ---------------- | ------- | ---------------------------------------------------------------- |
+| `ignoreNewlines` | `true`  | Allow a line break before `->`, `?->`, or `::`. Never after `::` |
 
 ---
 

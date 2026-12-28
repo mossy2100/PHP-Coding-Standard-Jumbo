@@ -73,8 +73,15 @@ class RequireDocBlockSniff implements Sniff
     /**
      * The tokens that may come between a declaration and its docblock: whitespace, `//` comments and phpcs annotations.
      */
-    private const array SKIPPED
-        = [T_WHITESPACE, T_COMMENT, T_PHPCS_IGNORE, T_PHPCS_DISABLE, T_PHPCS_ENABLE, T_PHPCS_SET, T_PHPCS_IGNORE_FILE];
+    private const array SKIPPED = [
+        T_WHITESPACE,
+        T_COMMENT,
+        T_PHPCS_IGNORE,
+        T_PHPCS_DISABLE,
+        T_PHPCS_ENABLE,
+        T_PHPCS_SET,
+        T_PHPCS_IGNORE_FILE,
+    ];
 
     /**
      * Returns an array of tokens this test wants to listen for.

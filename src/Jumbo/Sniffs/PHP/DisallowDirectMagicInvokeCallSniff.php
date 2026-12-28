@@ -65,8 +65,8 @@ class DisallowDirectMagicInvokeCallSniff extends SlevomatSniff
         $comment = SlevomatTokenHelper::findNext($phpcsFile, Tokens::COMMENT_TOKENS, $operator, $opener);
         $isWrapped = self::needsParentheses($phpcsFile, $objectEnd);
         $objectStart = self::findObjectStart($phpcsFile, $objectEnd);
-        $isNullsafe
-            = SlevomatTokenHelper::findNext($phpcsFile, T_NULLSAFE_OBJECT_OPERATOR, $objectStart, $objectEnd) !== null;
+        $isNullsafe = SlevomatTokenHelper::findNext($phpcsFile, T_NULLSAFE_OBJECT_OPERATOR, $objectStart, $objectEnd)
+            !== null;
         if ($comment === null && !$isWrapped) {
             parent::process($phpcsFile, $stringPointer);
 

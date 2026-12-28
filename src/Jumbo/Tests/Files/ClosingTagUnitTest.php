@@ -28,8 +28,8 @@ class ClosingTagUnitTest extends AbstractSniffTestCase
             // A closing tag on its own line, at the end of the file.
             'ClosingTagUnitTest.2.inc' => [6 => 1],
             // After a colon, a brace, a closure, a comment, and a semicolon, an empty block, and a tag on its own line.
-            'ClosingTagUnitTest.3.inc'
-                => [4 => 1, 5 => 1, 6 => 1, 7 => 1, 8 => 1, 9 => 1, 10 => 1, 12 => 1] + [13 => 1, 14 => 1, 17 => 1],
+            'ClosingTagUnitTest.3.inc' => [4 => 1, 5 => 1, 6 => 1, 7 => 1, 8 => 1, 9 => 1, 10 => 1, 12 => 1]
+                + [13 => 1, 14 => 1, 17 => 1],
             // After a shebang line.
             'ClosingTagUnitTest.7.inc' => [2 => 1],
             // At the end of a file with markup: white space between its PHP blocks, then HTML, then white space before

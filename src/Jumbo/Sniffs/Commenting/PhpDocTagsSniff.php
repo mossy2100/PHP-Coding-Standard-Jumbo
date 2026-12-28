@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jumbo\Sniffs\Commenting;
 
+use Jumbo\Helpers\AttributeHelper;
 use Jumbo\Helpers\DescriptionWordHelper;
 use Jumbo\Helpers\DocBlockHelper;
 use Jumbo\Helpers\DocTypeMatchHelper;
@@ -217,8 +218,18 @@ class PhpDocTagsSniff implements Sniff
     /**
      * The tags whose inline format is checked. A longer name comes before a shorter one it starts with.
      */
-    private const array INLINE_TAGS
-        = ['example', 'id', 'inheritdocs', 'inheritdoc', 'internal', 'link', 'see', 'source', 'toc', 'tutorial'];
+    private const array INLINE_TAGS = [
+        'example',
+        'id',
+        'inheritdocs',
+        'inheritdoc',
+        'internal',
+        'link',
+        'see',
+        'source',
+        'toc',
+        'tutorial',
+    ];
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -752,8 +763,9 @@ class PhpDocTagsSniff implements Sniff
         }
 
         $rest = substr($value, strlen($type));
-        $pattern
-            = $node instanceof ParamTagValueNode ? '/^\s+(&?(?:\.\.\.)?\$\S+)(?:\s+(.*))?$/s' : '/^()(?:\s+(.*))?$/s';
+        $pattern = $node instanceof ParamTagValueNode
+            ? '/^\s+(&?(?:\.\.\.)?\$\S+)(?:\s+(.*))?$/s'
+            : '/^()(?:\s+(.*))?$/s';
         if (preg_match($pattern, $rest, $match) !== 1) {
             return;
         }
@@ -1294,8 +1306,8 @@ class PhpDocTagsSniff implements Sniff
 
         $tags = DocBlockHelper::findTags($phpcsFile, $opener);
         $lastTag = $tags === [] ? null : $tags[array_key_last($tags)];
-        $isBlankNeeded
-            = $lastTag === null || in_array(self::mainName($tokens[$lastTag]['content']), self::BLOCK_TAGS, true);
+        $isBlankNeeded = $lastTag === null
+            || in_array(self::mainName($tokens[$lastTag]['content']), self::BLOCK_TAGS, true);
         $indentPtr = $closer - 1;
         $hasIndent = $tokens[$indentPtr]['code'] === T_DOC_COMMENT_WHITESPACE
             && $tokens[$indentPtr]['line'] === $tokens[$closer]['line'];
@@ -1322,7 +1334,7 @@ class PhpDocTagsSniff implements Sniff
                 $content = ltrim($tokens[$i]['content'], '\\');
                 $isName = in_array($tokens[$i]['code'], [T_STRING, T_NAME_FULLY_QUALIFIED], true)
                     && $content === 'Deprecated';
-                if ($isTopLevel && $isName && self::isGlobalDeprecated($phpcsFile, $i)) {
+                if ($isTopLevel && $isName && AttributeHelper::isGlobalDeprecated($phpcsFile, $i)) {
                     return $i;
                 }
             }
@@ -1331,28 +1343,6 @@ class PhpDocTagsSniff implements Sniff
         }
 
         return null;
-    }
-
-    /**
-     * Check whether an attribute's name `Deprecated` means PHP's own `\Deprecated`.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $namePtr The position of the name.
-     * @return bool True if it does.
-     */
-    private static function isGlobalDeprecated(File $phpcsFile, int $namePtr): bool
-    {
-        $tokens = $phpcsFile->getTokens();
-        $isQualified
-            = $tokens[$namePtr]['code'] === T_NAME_FULLY_QUALIFIED || $tokens[$namePtr - 1]['code'] === T_NS_SEPARATOR;
-        if ($isQualified || $phpcsFile->findPrevious(T_NAMESPACE, $namePtr) === false) {
-            return true;
-        }
-
-        $useStatements = UseStatementHelper::getUseStatementsForPointer($phpcsFile, $namePtr);
-        $useStatement = $useStatements[UseStatement::getUniqueId(UseStatement::TYPE_CLASS, 'Deprecated')] ?? null;
-
-        return $useStatement !== null && $useStatement->getFullyQualifiedTypeName() === 'Deprecated';
     }
 
     /**
@@ -1412,8 +1402,8 @@ class PhpDocTagsSniff implements Sniff
 
             [$value, $trailing] = DocBlockHelper::splitValue($phpcsFile, $stringPtr);
             preg_match('/^(\S+)(.*)$/s', $value, $matches);
-            [$fixedName, $fixedTarget, $import, $isFixing]
-                = self::checkSeeTarget($phpcsFile, $tag, $classPtr, substr($name, 1), $matches[1] ?? '');
+            $result = self::checkSeeTarget($phpcsFile, $tag, $classPtr, substr($name, 1), $matches[1] ?? '');
+            [$fixedName, $fixedTarget, $import, $isFixing] = $result;
             if (!$isFixing) {
                 continue;
             }
@@ -1449,8 +1439,8 @@ class PhpDocTagsSniff implements Sniff
         $imports = [];
         $callback
             = static function (array $matches) use ($phpcsFile, $stringPtr, $classPtr, &$isFixing, &$imports): string {
-                [$name, $target, $import, $isFix]
-                    = self::checkSeeTarget($phpcsFile, $stringPtr, $classPtr, $matches[1], $matches[3]);
+                $result = self::checkSeeTarget($phpcsFile, $stringPtr, $classPtr, $matches[1], $matches[3]);
+                [$name, $target, $import, $isFix] = $result;
                 $isFixing = $isFixing || $isFix;
                 if ($isFix && $import !== null) {
                     $imports[] = $import;
@@ -1568,8 +1558,11 @@ class PhpDocTagsSniff implements Sniff
         $previous = $phpcsFile->findPrevious([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], $paragraphStart - 1, $opener);
         while ($previous !== false && $tokens[$previous]['line'] === $tokens[$paragraphStart]['line'] - 1) {
             $paragraphStart = $previous;
-            $previous
-                = $phpcsFile->findPrevious([T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG], $paragraphStart - 1, $opener);
+            $previous = $phpcsFile->findPrevious(
+                [T_DOC_COMMENT_STRING, T_DOC_COMMENT_TAG],
+                $paragraphStart - 1,
+                $opener,
+            );
         }
 
         $isAfterSummary = $previous === false;
@@ -1593,8 +1586,9 @@ class PhpDocTagsSniff implements Sniff
                     $lineStart--;
                 }
 
-                $indent
-                    = $tokens[$lineStart]['code'] === T_DOC_COMMENT_WHITESPACE ? $tokens[$lineStart]['content'] : '';
+                $indent = $tokens[$lineStart]['code'] === T_DOC_COMMENT_WHITESPACE
+                    ? $tokens[$lineStart]['content']
+                    : '';
                 $phpcsFile->fixer->addContentBefore($lineStart, "{$indent}*\n");
             }
 

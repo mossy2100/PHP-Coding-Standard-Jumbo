@@ -9,7 +9,7 @@ use PHP_CodeSniffer\Standards\Squiz\Sniffs\WhiteSpace\ObjectOperatorSpacingSniff
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Disallows white space around `->`, `?->`, and `::`, except a line break before `->` or `?->` in a split chain.
+ * Disallows white space around `->`, `?->`, and `::`, except a line break before one in a split chain.
  *
  * PER Coding Style 3.1, section 6, doesn't list these, and says "All operators not described here are left undefined".
  * That means section 6 has no rule for them, not that no other section may. Two sections present examples as templates,
@@ -19,12 +19,12 @@ use PHP_CodeSniffer\Util\Tokens;
  *   with `A::smallTalk insteadof B;`.
  *
  * Every other example agrees, such as `public const Wild = self::Spades;` (9). Section 4.7 lets a method chain be
- * split, with each `->` starting a line.
+ * split, with each `->` starting a line. A `::` is a link in a chain too, so it may start a line.
  *
  * Squiz.WhiteSpace.ObjectOperatorSpacing checks all three. Its ignoreNewlines property allows a line break on either
- * side of any of them, and Jumbo needs one before `->` and `?->`, but never around `::`. No property sets that per
- * token, so this subclass turns ignoreNewlines on by default, and off for `::`. A line break after `->` or `?->` is
- * reported by Jumbo.Formatting.MethodChaining, as OperatorAtEndOfLine.
+ * side of any of them, and Jumbo needs one before each, but never after a `::`. No property sets that per token, so
+ * this subclass turns ignoreNewlines on by default, and off after a `::`. A line break after `->` or `?->` is reported
+ * by Jumbo.Formatting.MethodChaining, as OperatorAtEndOfLine.
  *
  * The parent only looks at the white space next to the operator, so its fix for a `::` with a comment beside it left
  * the white space on the comment's other side, unreported. This sniff reports that without a fix.
@@ -32,8 +32,8 @@ use PHP_CodeSniffer\Util\Tokens;
 class ObjectOperatorSpacingSniff extends SquizSniff
 {
     /**
-     * Whether a line break is allowed instead of a space, before or after `->` and `?->`. It's never allowed around
-     * `::`.
+     * Whether a line break is allowed instead of a space, before or after `->` and `?->`, and before `::`. It's never
+     * allowed after `::`.
      *
      * @var bool
      */
@@ -56,11 +56,7 @@ class ObjectOperatorSpacingSniff extends SquizSniff
             return self::checkComment($phpcsFile, $stackPtr, $previous, $stackPtr, 'Before');
         }
 
-        return $this->withNewlinesForToken(
-            $phpcsFile,
-            $stackPtr,
-            fn(): bool => (bool) parent::checkSpacingBeforeOperator($phpcsFile, $stackPtr, $before),
-        );
+        return (bool) parent::checkSpacingBeforeOperator($phpcsFile, $stackPtr, $before);
     }
 
     /**
@@ -79,11 +75,18 @@ class ObjectOperatorSpacingSniff extends SquizSniff
             return self::checkComment($phpcsFile, $stackPtr, $stackPtr, $next, 'After');
         }
 
-        return $this->withNewlinesForToken(
-            $phpcsFile,
-            $stackPtr,
-            fn(): bool => (bool) parent::checkSpacingAfterOperator($phpcsFile, $stackPtr, $after),
-        );
+        if ($phpcsFile->getTokens()[$stackPtr]['code'] !== T_DOUBLE_COLON) {
+            return (bool) parent::checkSpacingAfterOperator($phpcsFile, $stackPtr, $after);
+        }
+
+        $ignoreNewlines = $this->ignoreNewlines;
+        $this->ignoreNewlines = false;
+
+        try {
+            return (bool) parent::checkSpacingAfterOperator($phpcsFile, $stackPtr, $after);
+        } finally {
+            $this->ignoreNewlines = $ignoreNewlines;
+        }
     }
 
     /**
@@ -122,29 +125,5 @@ class ObjectOperatorSpacingSniff extends SquizSniff
         }
 
         return !$hasSpace;
-    }
-
-    /**
-     * Run a check with ignoreNewlines off for `::`, and as set for any other operator.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the operator.
-     * @param callable(): bool $check The check to run.
-     * @return bool The check's result.
-     */
-    private function withNewlinesForToken(File $phpcsFile, int $stackPtr, callable $check): bool
-    {
-        if ($phpcsFile->getTokens()[$stackPtr]['code'] !== T_DOUBLE_COLON) {
-            return $check();
-        }
-
-        $ignoreNewlines = $this->ignoreNewlines;
-        $this->ignoreNewlines = false;
-
-        try {
-            return $check();
-        } finally {
-            $this->ignoreNewlines = $ignoreNewlines;
-        }
     }
 }

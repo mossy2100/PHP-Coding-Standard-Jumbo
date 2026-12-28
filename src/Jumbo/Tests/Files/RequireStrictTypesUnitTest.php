@@ -33,8 +33,10 @@ class RequireStrictTypesUnitTest extends TestCase
     /**
      * The options that run the one sniff, with Jumbo's settings and requireStrictTypes on.
      */
-    private const array STRICT_OPTIONS
-        = ['--standard=' . self::FIXTURES . '/strict.xml', '--sniffs=Jumbo.Files.DeclareStatement'];
+    private const array STRICT_OPTIONS = [
+        '--standard=' . self::FIXTURES . '/strict.xml',
+        '--sniffs=Jumbo.Files.DeclareStatement',
+    ];
 
     /**
      * The lines where errors should occur, by fixture number: line number => error count. A fixture that isn't listed

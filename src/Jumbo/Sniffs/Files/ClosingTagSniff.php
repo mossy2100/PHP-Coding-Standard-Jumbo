@@ -160,8 +160,8 @@ class ClosingTagSniff implements Sniff
 
         // A closing tag that starts its line leaves nothing behind, with the white space before it.
         $before = $closeTag - 1;
-        $isAfterSpace
-            = $tokens[$before]['code'] === T_WHITESPACE && $tokens[$before]['line'] === $tokens[$closeTag]['line'];
+        $isAfterSpace = $tokens[$before]['code'] === T_WHITESPACE
+            && $tokens[$before]['line'] === $tokens[$closeTag]['line'];
         $startsLine = $tokens[$closeTag]['column'] === 1 || ($isAfterSpace && $tokens[$before]['column'] === 1);
         $changes[$closeTag] = $startsLine ? '' : $phpcsFile->eolChar;
         if ($isAfterSpace) {

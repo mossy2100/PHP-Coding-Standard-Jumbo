@@ -34,11 +34,15 @@ use SlevomatCodingStandard\Helpers\TernaryOperatorHelper;
  * The same applies wherever an expression is split in a list item, such as a call argument, array element, or `match`
  * arm. The line is indented once past the line its expression starts on, so lining it up with the item is reported.
  *
+ * When an `=` or `=>` starts a line, an operator wrapped in its value is indented once past that line, so once more
+ * than the `=` or `=>`. That includes the `=>` of an array item, `match` arm, `yield`, or arrow function, and a value
+ * in a control structure's condition.
+ *
  * In grouping parentheses, as in `$x = $a && ($b || $c);` split over lines, every line is indented once past the line
  * with the opening parenthesis. So when the group's first value is on the line after the `(`, a wrapped operator lines
- * up with it, as a line in a condition's parentheses does. An arrow function's `=>` and body are the exception: they're
- * indented once past the line with their own `fn`, in a group or not, so a nested arrow function's `=>` is indented
- * once more than the outer one's.
+ * up with it, as a line in a condition's parentheses does. An arrow function's `=>` is the exception: it's indented
+ * once past the line with its own `fn`, in a group or not, so a nested arrow function's `=>` is indented once more than
+ * the outer one's. An operator in the body is too, unless the `=>` starts a line.
  *
  * A control structure's condition follows section 5 instead: each line is indented at least once past the line with the
  * opening parenthesis. With requireExactConditionIndent, on by default, a line starting with any operator must be
@@ -245,18 +249,23 @@ class OperatorPlacementSniff implements Sniff
             }
         }
 
+        $boundary = self::findExpressionBoundary($phpcsFile, $stackPtr);
+        $fnPtr = self::findArrowFunction($phpcsFile, $stackPtr, $boundary);
+        $leadPtr = self::findLeadingAssignment($phpcsFile, $stackPtr, $boundary, $fnPtr ?? $boundary);
+
         // An operator directly in a control structure's condition follows section 5, not section 6.4. One in an arrow
-        // function's body there follows the arrow function's rule.
+        // function's body there follows the arrow function's rule, and one in a value whose `=` starts a line is
+        // indented past that line.
         $innermost = Parentheses::getLastOpener($phpcsFile, $stackPtr);
         if (
             $innermost !== false && Parentheses::isOwnerIn($phpcsFile, $innermost, self::INDENT_EXEMPT_OWNERS)
             && !self::isInArrowFunctionBody($phpcsFile, $stackPtr, $innermost)
+            && ($leadPtr === null || !$this->requireExactConditionIndent)
         ) {
             $this->checkConditionIndent($phpcsFile, $stackPtr, $lastPtr, $innermost);
             return;
         }
 
-        $boundary = self::findExpressionBoundary($phpcsFile, $stackPtr);
         $start = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $boundary + 1, null, true);
         if ($start === false) {
             return;
@@ -266,9 +275,9 @@ class OperatorPlacementSniff implements Sniff
         // operator lines up with the group's first line when that's on a line of its own.
         // An arrow function's `=>` and body are indented once past the line its `fn` is on, in a group or not. In a
         // nested arrow function, that's the innermost `fn`.
-        $fnPtr = self::findArrowFunction($phpcsFile, $stackPtr, $boundary);
+        // An `=` or `=>` that starts a line comes before all of these: its value is indented once past that line.
         $isGroup = $fnPtr === null && $boundary >= 0 && ExpressionHelper::isGrouping($phpcsFile, $boundary);
-        $base = $fnPtr ?? ($isGroup ? $boundary : $start);
+        $base = $leadPtr ?? $fnPtr ?? ($isGroup ? $boundary : $start);
         $expected = LayoutHelper::lineIndent($phpcsFile, $base) + $this->indent;
         $found = $tokens[$stackPtr]['column'] - 1;
         if ($found === $expected) {
@@ -276,6 +285,8 @@ class OperatorPlacementSniff implements Sniff
         }
 
         $error = match (true) {
+            $leadPtr !== null => 'A line starting with operator "%s" in the value of an "=" or "=>" that starts a line '
+                . 'must be indented once past that line; expected %s spaces, found %s',
             $fnPtr !== null => 'A line starting with operator "%s" in an arrow function must be indented once past the '
                 . 'line with its "fn"; expected %s spaces, found %s',
             $isGroup => 'A line starting with operator "%s" in parentheses must be indented once past the line with the'
@@ -300,6 +311,44 @@ class OperatorPlacementSniff implements Sniff
         for ($i = $stackPtr - 1; $i > $boundary; $i--) {
             $closer = $tokens[$i]['scope_closer'] ?? null;
             if ($tokens[$i]['code'] === T_FN && is_int($closer) && $closer >= $stackPtr) {
+                return $i;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Find the innermost assignment operator or `=>` that starts a line, and whose value an operator is in.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the operator.
+     * @param int $boundary The position of the token before the operator's expression.
+     * @param int $from The position to look from: the boundary, or the `fn` of the arrow function the operator is in.
+     * @return ?int The position of the `=` or `=>`, or null if there's none.
+     */
+    private static function findLeadingAssignment(File $phpcsFile, int $stackPtr, int $boundary, int $from): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $isLogicalWord = in_array($tokens[$stackPtr]['code'], [T_LOGICAL_AND, T_LOGICAL_OR, T_LOGICAL_XOR], true);
+        for ($i = $stackPtr - 1; $i > $from; $i--) {
+            $code = $tokens[$i]['code'];
+            $isArrow = in_array($code, [T_DOUBLE_ARROW, T_MATCH_ARROW, T_FN_ARROW], true);
+            if (!$isArrow && !isset(Tokens::ASSIGNMENT_TOKENS[$code])) {
+                continue;
+            }
+
+            // `and`, `or`, and `xor` bind more loosely than an assignment, so they're not in its value.
+            if ($isLogicalWord && !$isArrow) {
+                continue;
+            }
+
+            // One in brackets, or in a closure's body, has a boundary of its own.
+            $prev = $phpcsFile->findPrevious(T_WHITESPACE, $i - 1, null, true);
+            if (
+                $prev !== false && $tokens[$prev]['line'] !== $tokens[$i]['line']
+                && self::findExpressionBoundary($phpcsFile, $i) === $boundary
+            ) {
                 return $i;
             }
         }

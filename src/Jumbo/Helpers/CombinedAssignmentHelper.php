@@ -16,8 +16,12 @@ class CombinedAssignmentHelper
     /**
      * The tokens that start a string.
      */
-    private const array STRING_STARTS
-        = [T_CONSTANT_ENCAPSED_STRING, T_DOUBLE_QUOTED_STRING, T_START_HEREDOC, T_START_NOWDOC];
+    private const array STRING_STARTS = [
+        T_CONSTANT_ENCAPSED_STRING,
+        T_DOUBLE_QUOTED_STRING,
+        T_START_HEREDOC,
+        T_START_NOWDOC,
+    ];
 
     /**
      * Find the operator after the variable that starts an assignment's value, if it's the variable assigned to.

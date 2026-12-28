@@ -22,24 +22,42 @@ class TokenHelper
      *
      * @var list<int|string>
      */
-    public const array CLASS_REFERENCE
-        = [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NAME_RELATIVE, T_VARIABLE, T_SELF, T_STATIC, T_PARENT];
+    public const array CLASS_REFERENCE = [
+        T_STRING,
+        T_NAME_QUALIFIED,
+        T_NAME_FULLY_QUALIFIED,
+        T_NAME_RELATIVE,
+        T_VARIABLE,
+        T_SELF,
+        T_STATIC,
+        T_PARENT,
+    ];
 
     /**
      * Tokens that dereference the expression before them.
      *
      * @var list<int|string>
      */
-    public const array DEREFERENCE
-        = [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON, T_OPEN_SQUARE_BRACKET, T_OPEN_PARENTHESIS];
+    public const array DEREFERENCE = [
+        T_OBJECT_OPERATOR,
+        T_NULLSAFE_OBJECT_OPERATOR,
+        T_DOUBLE_COLON,
+        T_OPEN_SQUARE_BRACKET,
+        T_OPEN_PARENTHESIS,
+    ];
 
     /**
      * Tokens the class in a `new` expression can be made of, outside any brackets.
      *
      * @var list<int|string>
      */
-    private const array CLASS_EXPRESSION
-        = [...self::CLASS_REFERENCE, T_DOLLAR, T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON];
+    private const array CLASS_EXPRESSION = [
+        ...self::CLASS_REFERENCE,
+        T_DOLLAR,
+        T_OBJECT_OPERATOR,
+        T_NULLSAFE_OBJECT_OPERATOR,
+        T_DOUBLE_COLON,
+    ];
 
     /**
      * Tokens that close a pair of parentheses, brackets or braces, or an attribute.
@@ -100,16 +118,27 @@ class TokenHelper
      *
      * @var list<int|string>
      */
-    private const array BEFORE_STATEMENT
-        = [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_OPEN_TAG, T_COLON, T_GOTO_COLON];
+    private const array BEFORE_STATEMENT = [
+        T_SEMICOLON,
+        T_OPEN_CURLY_BRACKET,
+        T_CLOSE_CURLY_BRACKET,
+        T_OPEN_TAG,
+        T_COLON,
+        T_GOTO_COLON,
+    ];
 
     /**
      * The tokens a statement can start after.
      *
      * @var list<int|string>
      */
-    private const array STATEMENT_STARTS
-        = [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_OPEN_TAG, T_COLON];
+    private const array STATEMENT_STARTS = [
+        T_SEMICOLON,
+        T_OPEN_CURLY_BRACKET,
+        T_CLOSE_CURLY_BRACKET,
+        T_OPEN_TAG,
+        T_COLON,
+    ];
 
     /**
      * Check whether an opening parenthesis holds arguments, as a call's does, and doesn't just group an expression.

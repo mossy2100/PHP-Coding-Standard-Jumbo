@@ -30,15 +30,21 @@ class ExtraRulesUnitTest extends TestCase
      * @var array<string, array{string, string, string}>
      */
     private const array RULES = [
-        'a second semicolon after a statement'
-            => ["<?php\n\n\$a = 1;;\n", 'SlevomatCodingStandard.PHP.UselessSemicolon.UselessSemicolon', 'error'],
+        'a second semicolon after a statement' => [
+            "<?php\n\n\$a = 1;;\n",
+            'SlevomatCodingStandard.PHP.UselessSemicolon.UselessSemicolon',
+            'error',
+        ],
         'a merge conflict marker' => [
             "<?php\n\n/*\n<<<<<<< HEAD\none\n=======\ntwo\n>>>>>>> branch\n*/\n",
             'Generic.VersionControl.GitMergeConflict.OpenerFound',
             'error',
         ],
-        'true with a leading backslash'
-            => ["<?php\n\n\$a = \\true;\n", 'Universal.PHP.NoFQNTrueFalseNull.Found', 'error'],
+        'true with a leading backslash' => [
+            "<?php\n\n\$a = \\true;\n",
+            'Universal.PHP.NoFQNTrueFalseNull.Found',
+            'error',
+        ],
         'a null default on a type that isn\'t nullable' => [
             "<?php\n\nfunction foo(int \$a = null): void {}\n",
             'Jumbo.TypeHints.NullableTypeForNullDefaultValue.NullabilityTypeMissing',
@@ -85,8 +91,11 @@ class ExtraRulesUnitTest extends TestCase
             'Jumbo.TypeHints.DisallowArrayTypeHintSyntax.DisallowedArrayTypeHintSyntax',
             'error',
         ],
-        'two statements in a short echo tag'
-            => ["<?= \$a; echo \$b ?>\n", 'Universal.PHP.OneStatementInShortEchoTag.MultipleFound', 'error'],
+        'two statements in a short echo tag' => [
+            "<?= \$a; echo \$b ?>\n",
+            'Universal.PHP.OneStatementInShortEchoTag.MultipleFound',
+            'error',
+        ],
         'a function and a class in one file' => [
             <<<'PHP'
                 <?php
@@ -197,8 +206,11 @@ class ExtraRulesUnitTest extends TestCase
             'SlevomatCodingStandard.Classes.ReadonlyClass.ClassCanBeReadonly',
             'error',
         ],
-        'interfaces out of alphabetical order'
-            => ["<?php\n\nclass Foo implements Zebra, Alpha {}\n", 'Jumbo.Classes.InterfaceOrder.WrongOrder', 'error'],
+        'interfaces out of alphabetical order' => [
+            "<?php\n\nclass Foo implements Zebra, Alpha {}\n",
+            'Jumbo.Classes.InterfaceOrder.WrongOrder',
+            'error',
+        ],
         'a method that only calls its parent' => [
             <<<'PHP'
                 <?php
@@ -247,8 +259,11 @@ class ExtraRulesUnitTest extends TestCase
             'Squiz.Scope.StaticThisUsage.Found',
             'error',
         ],
-        'in_array() without its strict argument'
-            => ["<?php\n\n\$a = in_array(\$b, \$c);\n", 'Jumbo.Functions.StrictCall.StrictParameterMissing', 'error'],
+        'in_array() without its strict argument' => [
+            "<?php\n\n\$a = in_array(\$b, \$c);\n",
+            'Jumbo.Functions.StrictCall.StrictParameterMissing',
+            'error',
+        ],
         'a direct call to __invoke()' => [
             "<?php\n\n\$a = \$b->__invoke(1);\n",
             'Jumbo.PHP.DisallowDirectMagicInvokeCall.DisallowDirectMagicInvokeCall',
@@ -282,11 +297,17 @@ class ExtraRulesUnitTest extends TestCase
             'warning',
         ],
         'the backtick operator' => ["<?php\n\n\$a = `ls`;\n", 'Jumbo.PHP.BacktickOperator.Found', 'error'],
-        'a call to a deprecated function'
-            => ["<?php\n\n\$a = utf8_encode(\$b);\n", 'Generic.PHP.DeprecatedFunctions.Deprecated', 'error'],
+        'a call to a deprecated function' => [
+            "<?php\n\n\$a = utf8_encode(\$b);\n",
+            'Generic.PHP.DeprecatedFunctions.Deprecated',
+            'error',
+        ],
         'eval()' => ["<?php\n\neval('\$a = 1;');\n", 'Squiz.PHP.Eval.Discouraged', 'warning'],
-        'a native function called in upper case'
-            => ["<?php\n\n\$a = STRLEN(\$b);\n", 'Squiz.PHP.LowercasePHPFunctions.CallUppercase', 'error'],
+        'a native function called in upper case' => [
+            "<?php\n\n\$a = STRLEN(\$b);\n",
+            'Squiz.PHP.LowercasePHPFunctions.CallUppercase',
+            'error',
+        ],
         'a function declared inside a function' => [
             <<<'PHP'
                 <?php
@@ -316,8 +337,11 @@ class ExtraRulesUnitTest extends TestCase
         ],
         'is_null()' => ["<?php\n\n\$a = is_null(\$b);\n", 'Jumbo.PHP.NoIsNull.NoIsNull', 'error'],
         'echo sprintf()' => ["<?php\n\necho sprintf('%s', \$a);\n", 'Jumbo.CodeAnalysis.NoEchoSprintf.Found', 'error'],
-        'dirname(__FILE__)'
-            => ["<?php\n\n\$a = dirname(__FILE__);\n", 'Modernize.FunctionCalls.Dirname.FileConstant', 'error'],
+        'dirname(__FILE__)' => [
+            "<?php\n\n\$a = dirname(__FILE__);\n",
+            'Modernize.FunctionCalls.Dirname.FileConstant',
+            'error',
+        ],
         'if (true)' => [
             <<<'PHP'
                 <?php
@@ -449,15 +473,21 @@ class ExtraRulesUnitTest extends TestCase
             'Jumbo.ControlStructures.RequireTernaryOperator.TernaryOperatorNotUsed',
             'error',
         ],
-        'the and operator'
-            => ["<?php\n\n\$a = \$b and \$c;\n", 'Squiz.Operators.ValidLogicalOperators.NotAllowed', 'error'],
+        'the and operator' => [
+            "<?php\n\n\$a = \$b and \$c;\n",
+            'Squiz.Operators.ValidLogicalOperators.NotAllowed',
+            'error',
+        ],
         'a ternary of true and false' => [
             "<?php\n\n\$a = \$b > 1 ? true : false;\n",
             'Jumbo.ControlStructures.UselessTernaryOperator.UselessTernaryOperator',
             'error',
         ],
-        'a double negative'
-            => ["<?php\n\n\$a = !!\$b;\n", 'Universal.CodeAnalysis.NoDoubleNegative.FoundDouble', 'error'],
+        'a double negative' => [
+            "<?php\n\n\$a = !!\$b;\n",
+            'Universal.CodeAnalysis.NoDoubleNegative.FoundDouble',
+            'error',
+        ],
         '<> for !=' => ["<?php\n\n\$a = \$b <> \$c;\n", 'PhpCollective.PHP.NotEqual.NotEqualInvalid', 'error'],
         'a space before an array access' => [
             "<?php\n\n\$a = \$b [1];\n",
@@ -484,10 +514,16 @@ class ExtraRulesUnitTest extends TestCase
             'SlevomatCodingStandard.Arrays.DisallowPartiallyKeyed.DisallowedPartiallyKeyed',
             'error',
         ],
-        'list() for []'
-            => ["<?php\n\nlist(\$a, \$b) = \$c;\n", 'SlevomatCodingStandard.PHP.ShortList.LongListUsed', 'error'],
-        'an array key used twice'
-            => ["<?php\n\n\$a = ['a' => 1, 'a' => 2];\n", 'Universal.Arrays.DuplicateArrayKey.Found', 'error'],
+        'list() for []' => [
+            "<?php\n\nlist(\$a, \$b) = \$c;\n",
+            'SlevomatCodingStandard.PHP.ShortList.LongListUsed',
+            'error',
+        ],
+        'an array key used twice' => [
+            "<?php\n\n\$a = ['a' => 1, 'a' => 2];\n",
+            'Universal.Arrays.DuplicateArrayKey.Found',
+            'error',
+        ],
         'an empty comment' => [
             <<<'PHP'
                 <?php
@@ -612,8 +648,11 @@ class ExtraRulesUnitTest extends TestCase
             'SlevomatCodingStandard.Variables.DuplicateAssignmentToVariable.DuplicateAssignment',
             'error',
         ],
-        'a magic constant in lower case'
-            => ["<?php\n\n\$a = __dir__;\n", 'Universal.Constants.UppercaseMagicConstants.Lowercase', 'error'],
+        'a magic constant in lower case' => [
+            "<?php\n\n\$a = __dir__;\n",
+            'Universal.Constants.UppercaseMagicConstants.Lowercase',
+            'error',
+        ],
         'two blank lines after a doc comment\'s summary' => [
             <<<'PHP'
                 <?php
@@ -661,8 +700,10 @@ class ExtraRulesUnitTest extends TestCase
     public function testExtraRuleIsReported(string $name): void
     {
         [, $code, $type] = self::RULES[$name];
-        self::$reports
-            ??= $this->collectReports('Jumbo', array_map(static fn(array $rule): string => $rule[0], self::RULES));
+        self::$reports ??= $this->collectReports(
+            'Jumbo',
+            array_map(static fn(array $rule): string => $rule[0], self::RULES),
+        );
         $reports = self::$reports[$name] ?? [];
 
         $this->assertContains("{$type} {$code}", $reports, 'Reported: ' . implode(', ', $reports));

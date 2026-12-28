@@ -67,8 +67,10 @@ trait RunsToolsTrait
         $paths = array_map(static fn(string $file): string => sys_get_temp_dir() . "/{$file}", array_keys($files));
 
         try {
-            $result
-                = $this->runTool('phpcs', ['-s', "--standard={$standard}", '--no-cache', '--report=emacs', ...$paths]);
+            $result = $this->runTool(
+                'phpcs',
+                ['-s', "--standard={$standard}", '--no-cache', '--report=emacs', ...$paths],
+            );
         } finally {
             array_map(unlink(...), $paths);
         }

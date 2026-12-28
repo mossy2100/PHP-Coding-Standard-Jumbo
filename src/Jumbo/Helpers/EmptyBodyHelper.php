@@ -25,8 +25,16 @@ class EmptyBodyHelper
      *
      * @var list<int|string>
      */
-    public const array OWNER_TOKENS
-        = [T_CLASS, T_ANON_CLASS, T_INTERFACE, T_TRAIT, T_ENUM, T_FUNCTION, T_CLOSURE, T_DECLARE];
+    public const array OWNER_TOKENS = [
+        T_CLASS,
+        T_ANON_CLASS,
+        T_INTERFACE,
+        T_TRAIT,
+        T_ENUM,
+        T_FUNCTION,
+        T_CLOSURE,
+        T_DECLARE,
+    ];
 
     /**
      * The control structures with a body in braces, whose empty body may be written as `{}`. These are the tokens
@@ -34,8 +42,20 @@ class EmptyBodyHelper
      *
      * @var list<int|string>
      */
-    public const array CONTROL_STRUCTURE_TOKENS
-        = [T_TRY, T_CATCH, T_FINALLY, T_DO, T_WHILE, T_FOR, T_IF, T_FOREACH, T_ELSE, T_ELSEIF, T_SWITCH, T_MATCH];
+    public const array CONTROL_STRUCTURE_TOKENS = [
+        T_TRY,
+        T_CATCH,
+        T_FINALLY,
+        T_DO,
+        T_WHILE,
+        T_FOR,
+        T_IF,
+        T_FOREACH,
+        T_ELSE,
+        T_ELSEIF,
+        T_SWITCH,
+        T_MATCH,
+    ];
 
     /**
      * Check whether a body contains nothing but whitespace.

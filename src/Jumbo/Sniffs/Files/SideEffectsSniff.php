@@ -32,8 +32,12 @@ class SideEffectsSniff extends Psr1Sniff
      *
      * @var list<string>
      */
-    private const array OWN_NAMES
-        = ['Jumbo', 'Jumbo.Files', 'Jumbo.Files.SideEffects', 'Jumbo.Files.SideEffects.FoundWithSymbols'];
+    private const array OWN_NAMES = [
+        'Jumbo',
+        'Jumbo.Files',
+        'Jumbo.Files.SideEffects',
+        'Jumbo.Files.SideEffects.FoundWithSymbols',
+    ];
 
     /**
      * Processes this test, when one of its tokens is encountered.

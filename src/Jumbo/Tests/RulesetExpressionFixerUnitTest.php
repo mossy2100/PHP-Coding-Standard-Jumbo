@@ -18,8 +18,8 @@ class RulesetExpressionFixerUnitTest extends TestCase
     #region Fixer tests.
 
     /**
-     * Test that a match arm's one condition, wrapped at an operator, goes on one line with its `=>` on the next, with
-     * or without a trailing comma. With the comma, ExpressionFormat used to leave it as it was.
+     * Test that a match arm's one condition, wrapped at an operator, goes on one line with its `=>`, and the value is
+     * split, with or without a trailing comma.
      */
     public function testWrappedMatchConditionIsLaidOut(): void
     {
@@ -30,7 +30,7 @@ class RulesetExpressionFixerUnitTest extends TestCase
 
             $label = match (true) {
                 $accountBalanceInCents > $creditLimitInCents
-                    && $hasOverdueInvoicesOnAccount => 'Blocked until the overdue invoices are paid',
+                    && $hasOverdueInvoicesOnAccount => 'Blocked until paid at www.example.com/billing/overdue',
                 default => 'Open',
             };
 
@@ -41,8 +41,8 @@ class RulesetExpressionFixerUnitTest extends TestCase
             declare(strict_types=1);
 
             $label = match (true) {
-                $accountBalanceInCents > $creditLimitInCents && $hasOverdueInvoicesOnAccount
-                    => 'Blocked until the overdue invoices are paid',
+                $accountBalanceInCents > $creditLimitInCents && $hasOverdueInvoicesOnAccount => 'Blocked until paid at '
+                    . 'www.example.com/billing/overdue',
                 default => 'Open',
             };
 
@@ -101,6 +101,50 @@ class RulesetExpressionFixerUnitTest extends TestCase
 
             PHP;
         $this->assertFixed($expected, $source);
+    }
+
+    /**
+     * Test that a value split after an `=` or `=>` that starts a line is indented once past that line, whether it's
+     * split at an operator or as a string.
+     */
+    public function testValueAfterLeadingAssignmentIsIndentedOnceMore(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            $messages = [
+                'KEY' => 'TEXT, so please pay it now, or call us if you need more time.',
+            ];
+            $totals = [
+                'KEY' => SUM + $shippingCharge + $insurancePremium + $handlingCharge + $giftWrappingCharge,
+            ];
+
+            PHP;
+        $expected = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            $messages = [
+                'KEY'
+                    => 'TEXT, so please pay it now, or call us if you '
+                        . 'need more time.',
+            ];
+            $totals = [
+                'KEY'
+                    => SUM + $shippingCharge + $insurancePremium + $handlingCharge
+                        + $giftWrappingCharge,
+            ];
+
+            PHP;
+        $replacements = [
+            'KEY' => str_repeat('overdue_invoice_', 6) . 'key',
+            'TEXT' => 'Unfortunately, your account has an invoice that is now overdue',
+            'SUM' => '$subtotalBeforeTax + $salesTax + $importDuty',
+        ];
+        $this->assertFixed(strtr($expected, $replacements), strtr($source, $replacements));
     }
 
     /**

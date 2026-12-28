@@ -35,8 +35,8 @@ class TodoSniff implements Sniff
     /**
      * A marker at the start of a comment's text, with the spaces, colon or hyphen after it.
      */
-    private const string MARKER
-        = '/^(?:@((?i)todo|fixme)(?![\w-])|(TODO|FIXME)(?![\w-])|((?i)todo|fixme)(?=[ \t]*:))[ \t:-]*/';
+    private const string MARKER = '/^(?:@((?i)todo|fixme)(?![\w-])|(TODO|FIXME)(?![\w-])|((?i)todo|fixme)(?=[ \t]*:))[ '
+        . '\t:-]*/';
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -192,8 +192,8 @@ class TodoSniff implements Sniff
                 continue;
             }
 
-            $error
-                = 'An @todo or @fixme in a docblock\'s summary or description must be moved to the start of the tags';
+            $error = 'An @todo or @fixme in a docblock\'s summary or description must be moved to the start of the '
+                . 'tags';
             if ($isMovable) {
                 $moves[] = $i;
                 $isFixing = $phpcsFile->addFixableError($error, $token, self::CODE_NOT_IN_TAGS) || $isFixing;

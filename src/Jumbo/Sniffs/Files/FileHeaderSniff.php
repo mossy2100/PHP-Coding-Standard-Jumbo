@@ -577,8 +577,8 @@ class FileHeaderSniff extends Psr12Sniff
         if ($phpcsFile->addFixableError($error, $declare, self::CODE_STRICT_TYPES_NOT_ON_FIRST_LINE, $data)) {
             // The directive as it's written, so its case and its value are left to the sniffs that check them.
             $line = "<?php declare({$tokens[$directive]['content']}={$tokens[$value]['content']}) ?>";
-            $changes[$stackPtr]
-                = "{$line}{$phpcsFile->eolChar}" . ($changes[$stackPtr] ?? $tokens[$stackPtr]['content']);
+            $changes[$stackPtr] = "{$line}{$phpcsFile->eolChar}"
+                . ($changes[$stackPtr] ?? $tokens[$stackPtr]['content']);
             $phpcsFile->fixer->beginChangeset();
             foreach ($changes as $position => $content) {
                 $phpcsFile->fixer->replaceToken($position, $content);

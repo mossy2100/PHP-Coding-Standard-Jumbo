@@ -260,8 +260,8 @@ class DisallowInvisibleCharactersSniff implements Sniff
                 continue;
             }
 
-            $canFix
-                = $rewritten !== null && ($kind === StringLiteralHelper::VALUE || $kind === StringLiteralHelper::CODE);
+            $canFix = $rewritten !== null
+                && ($kind === StringLiteralHelper::VALUE || $kind === StringLiteralHelper::CODE);
             $fix = self::report($phpcsFile, $ptr, $character, $canFix) || $fix;
         }
 

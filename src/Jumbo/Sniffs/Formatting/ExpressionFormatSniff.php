@@ -7,9 +7,9 @@ namespace Jumbo\Sniffs\Formatting;
 use Jumbo\Helpers\AttributeHelper;
 use Jumbo\Helpers\CombinedAssignmentHelper;
 use Jumbo\Helpers\ExpressionHelper;
+use Jumbo\Helpers\ExpressionLayoutWriter;
 use Jumbo\Helpers\ExpressionNode;
 use Jumbo\Helpers\ExpressionParser;
-use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\FunctionSignatureHelper;
 use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\OperatorHelper;
@@ -39,13 +39,16 @@ use PHP_CodeSniffer\Util\Tokens;
  *
  * A `key => value` pair, in an array, a `yield` or a `match` arm, an assignment, `$target = $value`, and an arrow
  * function, its signature as the key, are each one expression. One that doesn't fit on one line is laid out by the
- * first of these that applies:
- * - A key too long for its line is split, and the `=>` or `=` starts a line of its own.
- * - A value that fits on a line of its own goes there, after a break before the `=>` or `=`, indented once.
- * - Otherwise, the value stays after the key, and is split at its own operators, as a call or array, or as a string.
- * There's never a line break after a `=>` or `=`. An arrow function's signature split over lines ends at its last line,
- * as in `): int`, which the `=>` follows if the body fits there. Calls and arrays, chains, ternaries, nested arrow
- * functions, and `match` arms with several conditions have layouts of their own, described in the docs.
+ * first of these that lets every line fit:
+ * - The value stays after the key, and is split at its own operators, as a call or array, or as a string.
+ * - The `=>` or `=` starts a line, indented once. An arrow function tries this first.
+ * A key too long for a line of its own is split, and the `=>` or `=` follows its last line. There's never a line break
+ * after a `=>` or `=`. An arrow function's signature split over lines ends at its last line, as in `): int`, which the
+ * `=>` follows if the body fits there. Calls and arrays, chains, ternaries, nested arrow functions, and `match` arms
+ * with several conditions have layouts of their own, described in the docs.
+ *
+ * A `::` stays with its class unless a line is still too long once everything else is split. Then as few `::`s as it
+ * takes to fit start a line, indented once.
  *
  * An expression fits on its line if its own text, and any punctuation straight after it, such as a `;`, `,`, or `)`,
  * fit within the line length. What follows that, such as an array value after its key or a comment, has a place of its
@@ -76,13 +79,6 @@ class ExpressionFormatSniff implements Sniff
     public const string CODE_TOO_LONG = 'TooLong';
     public const string CODE_INCORRECT_STRING_FORMAT = 'IncorrectStringFormat';
     public const string CODE_USE_HEREDOC = 'UseHeredoc';
-
-    /**
-     * Control structures whose header is indented as a condition, as Jumbo.Operators.OperatorPlacement does it.
-     *
-     * @var list<int|string>
-     */
-    private const array CONDITION_OWNERS = [T_IF, T_ELSEIF, T_WHILE, T_SWITCH, T_MATCH, T_FOR, T_FOREACH];
 
     /**
      * The number of spaces in one indent.
@@ -143,6 +139,16 @@ class ExpressionFormatSniff implements Sniff
     private array $listLayouts = [];
 
     /**
+     * Whether the layout being worked out has a line that's too long.
+     */
+    private bool $hasLongLine = false;
+
+    /**
+     * Whether the layout being worked out can break before a `::`, the last resort.
+     */
+    private bool $canSplitScope = false;
+
+    /**
      * Returns an array of tokens this test wants to listen for.
      *
      * @return array<int|string>
@@ -160,6 +166,7 @@ class ExpressionFormatSniff implements Sniff
             T_OPEN_SHORT_ARRAY,
             T_MATCH_ARROW,
             T_INLINE_THEN,
+            T_DOUBLE_COLON,
             ...array_keys(array_diff_key(Tokens::ASSIGNMENT_TOKENS, [T_DOUBLE_ARROW => true])),
         ];
     }
@@ -192,7 +199,7 @@ class ExpressionFormatSniff implements Sniff
             $stackPtr = $first;
         }
 
-        $start = $code === T_ECHO ? $stackPtr : self::findStartToken($phpcsFile, $stackPtr);
+        $start = $code === T_ECHO ? $stackPtr : ExpressionHelper::findStartToken($phpcsFile, $stackPtr);
         if ($start === null) {
             return;
         }
@@ -239,7 +246,7 @@ class ExpressionFormatSniff implements Sniff
 
         $column = $tokens[$start]['column'] - 1;
         $lineIndent = LayoutHelper::lineIndent($phpcsFile, $start);
-        $conditionOpener = self::findConditionOpener($phpcsFile, $start);
+        $conditionOpener = ExpressionHelper::findConditionOpener($phpcsFile, $start);
         $isCondition = $conditionOpener !== null && LayoutHelper::startsLine($phpcsFile, $start);
         $continuationIndent = $lineIndent + $this->indent;
         if ($conditionOpener !== null) {
@@ -254,12 +261,7 @@ class ExpressionFormatSniff implements Sniff
             return;
         }
 
-        $breaks = [];
-        $trailing = LayoutHelper::attachedLength($phpcsFile, $end);
-        $this->delegated = [];
-        $this->callLayouts = [];
-        $this->listLayouts = [];
-        $this->layout($phpcsFile, $root, $column, $lineIndent, $continuationIndent, $trailing, $breaks);
+        $breaks = $this->findBreaks($phpcsFile, $root, $column, $lineIndent, $continuationIndent);
 
         // PER Coding Style 3.1, section 4.9, says a promoted property's hook must be on one line, however long.
         if ($isPromotedHook && $breaks !== []) {
@@ -270,7 +272,6 @@ class ExpressionFormatSniff implements Sniff
         $misplaced = false;
         $this->findCurrentBreaks($phpcsFile, $root, $current, $misplaced);
         ksort($current);
-        ksort($breaks);
         $isLaidOut = !$misplaced && array_keys($current) === array_keys($breaks);
 
         // A ternary's condition or value shares its lines with the rest of the ternary, so it's never split. An
@@ -282,7 +283,9 @@ class ExpressionFormatSniff implements Sniff
                     && !ExpressionHelper::isSplittableAfter($phpcsFile, $before)
                     && !self::isPairOnItsOwnLine($phpcsFile, $root)
                     && !self::isElementOnItsOwnLine($phpcsFile, $start, $before))
-                || ($breaks === [] && !$this->fitsWithRestOfLine($phpcsFile, $root, $column)));
+                || ($breaks === [] && $this->delegated === []
+                    && !$this->fitsWithRestOfLine($phpcsFile, $root, $column)));
+        $isOneLine = $breaks === [] && $this->delegated === [];
         if ($isLeftAlone) {
             $this->delegated = [];
         }
@@ -300,7 +303,46 @@ class ExpressionFormatSniff implements Sniff
             return;
         }
 
-        $this->reportLayout($phpcsFile, $root, $breaks, $isTooLong);
+        $this->reportLayout($phpcsFile, $root, $breaks, $isTooLong, $isOneLine);
+    }
+
+    /**
+     * Work out where a whole expression's lines break. A break before a `::` is only for an expression that nothing
+     * else brings within the line length.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param ExpressionNode $root The expression.
+     * @param int $column The number of characters before it on its first line.
+     * @param int $lineIndent The indent of its first line.
+     * @param int $continuationIndent The indent for its new lines.
+     * @return array<int, int> The operators to break the line before, in order, with each one's indent.
+     */
+    private function findBreaks(
+        File $phpcsFile,
+        ExpressionNode $root,
+        int $column,
+        int $lineIndent,
+        int $continuationIndent,
+    ): array {
+        $breaks = [];
+        $trailing = LayoutHelper::attachedLength($phpcsFile, $root->end);
+        $hasScope = $phpcsFile->findNext(T_DOUBLE_COLON, $root->start, $root->end + 1) !== false;
+        foreach ($hasScope ? [false, true] : [false] as $canSplitScope) {
+            $breaks = [];
+            $this->delegated = [];
+            $this->callLayouts = [];
+            $this->listLayouts = [];
+            $this->hasLongLine = false;
+            $this->canSplitScope = $canSplitScope;
+            $this->layout($phpcsFile, $root, $column, $lineIndent, $continuationIndent, $trailing, $breaks);
+            if (!$this->hasLongLine) {
+                break;
+            }
+        }
+
+        ksort($breaks);
+
+        return $breaks;
     }
 
     /**
@@ -310,21 +352,35 @@ class ExpressionFormatSniff implements Sniff
      * @param ExpressionNode $root The expression.
      * @param array<int, int> $breaks The line breaks it should have, as layout() finds them.
      * @param bool $isTooLong Whether it's written on one line, and too long for it.
+     * @param bool $isOneLine Whether it should be on one line, with no line break in a string either.
      */
-    private function reportLayout(File $phpcsFile, ExpressionNode $root, array $breaks, bool $isTooLong): void
-    {
+    private function reportLayout(
+        File $phpcsFile,
+        ExpressionNode $root,
+        array $breaks,
+        bool $isTooLong,
+        bool $isOneLine,
+    ): void {
         $start = $isTooLong ? 'An expression too long for %s characters' : 'An expression split across lines';
         $error = "{$start} must be split outermost first: before its loosest operators, with as many operands on each "
             . 'line as fit, then its calls and arrays, with a closure argument on its own line.';
         $code = $isTooLong ? self::CODE_TOO_LONG : self::CODE_INCORRECT_SPLIT;
-        if ($breaks === []) {
+        if ($isOneLine) {
             $error = 'An expression split across lines fits within %s characters, so it must be written on one line.';
             $code = self::CODE_SHOULD_BE_SINGLE_LINE;
         }
 
         if ($phpcsFile->addFixableWarning($error, $root->start, $code, [$this->maxLineLength])) {
             $phpcsFile->fixer->beginChangeset();
-            $this->applyLayout($phpcsFile, $root, $breaks);
+            $writer = new ExpressionLayoutWriter(
+                $phpcsFile,
+                $this->indent,
+                $breaks,
+                $this->callLayouts,
+                $this->listLayouts,
+                fn(ExpressionNode $node): bool => $this->isStringOwned($phpcsFile, $node),
+            );
+            $writer->apply($root);
             $phpcsFile->fixer->endChangeset();
         }
     }
@@ -355,56 +411,6 @@ class ExpressionFormatSniff implements Sniff
     }
 
     /**
-     * Find the token to find a registered token's expression from: the token itself, for a binary operator, a call's or
-     * array's opening bracket, or a `match` arm's `=>`, or the first value of a ternary, from its `?`.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $stackPtr The position of the registered token.
-     * @return ?int The position, or null if the token isn't one whose expression is checked.
-     */
-    private static function findStartToken(File $phpcsFile, int $stackPtr): ?int
-    {
-        // A call or array is laid out with the expression it's in, which may have no operators, and so is a `match`
-        // arm with several conditions, whose `=>` isn't an operator, and a ternary.
-        $code = $phpcsFile->getTokens()[$stackPtr]['code'];
-        $isChecked = match ($code) {
-            T_OPEN_PARENTHESIS, T_OPEN_SHORT_ARRAY => ExpressionHelper::isCallOpener($phpcsFile, $stackPtr),
-            T_MATCH_ARROW, T_INLINE_THEN => true,
-            default => ExpressionHelper::isBinary($phpcsFile, $stackPtr)
-                || ExpressionHelper::isAssignmentPair($phpcsFile, $stackPtr),
-        };
-        if (!$isChecked) {
-            return null;
-        }
-
-        // A ternary is found from its first value, which is widened to the whole ternary, as the `?` itself ends the
-        // condition's expression.
-        if ($code !== T_INLINE_THEN) {
-            return $stackPtr;
-        }
-
-        $first = $phpcsFile->findNext([...array_keys(Tokens::EMPTY_TOKENS), T_INLINE_ELSE], $stackPtr + 1, null, true);
-
-        return $first === false ? null : $first;
-    }
-
-    /**
-     * Check whether a node is a `key => value` pair: an array element, or a `match` arm with one condition.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param ExpressionNode $node The node.
-     * @return bool True if it is.
-     */
-    private static function isPair(File $phpcsFile, ExpressionNode $node): bool
-    {
-        $operator = $node->operators[0] ?? null;
-
-        return $node->kind === ExpressionNode::LEVEL && is_int($operator)
-            && (in_array($phpcsFile->getTokens()[$operator]['code'], [T_DOUBLE_ARROW, T_MATCH_ARROW, T_FN_ARROW], true)
-                || ExpressionHelper::isAssignmentPair($phpcsFile, $operator));
-    }
-
-    /**
      * Check whether an expression is a `key => value` pair that starts its line, such as an element of a multi-line
      * array, which can be split without clashing with the code around it.
      *
@@ -414,7 +420,7 @@ class ExpressionFormatSniff implements Sniff
      */
     private static function isPairOnItsOwnLine(File $phpcsFile, ExpressionNode $root): bool
     {
-        return self::isPair($phpcsFile, $root) && LayoutHelper::startsLine($phpcsFile, $root->start);
+        return ExpressionHelper::isPair($phpcsFile, $root) && LayoutHelper::startsLine($phpcsFile, $root->start);
     }
 
     /**
@@ -436,19 +442,6 @@ class ExpressionFormatSniff implements Sniff
         $container = $tokens[$before]['code'] === T_COMMA ? TokenHelper::findContainer($phpcsFile, $before) : $before;
 
         return $container !== null && ExpressionHelper::isCallOpener($phpcsFile, $container);
-    }
-
-    /**
-     * Check whether a node is a chain of `.` operations.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param ExpressionNode $node The node.
-     * @return bool True if it is.
-     */
-    private static function isConcatenation(File $phpcsFile, ExpressionNode $node): bool
-    {
-        return $node->kind === ExpressionNode::LEVEL
-            && $phpcsFile->getTokens()[$node->operators[0]]['code'] === T_STRING_CONCAT;
     }
 
     /**
@@ -485,7 +478,7 @@ class ExpressionFormatSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
 
-        return self::findConditionOpener($phpcsFile, $start) === null
+        return ExpressionHelper::findConditionOpener($phpcsFile, $start) === null
             && (!ExpressionHelper::isInTernary($phpcsFile, $before, $after)
                 || ExpressionHelper::isTernaryBranchOnItsOwnLine($phpcsFile, $before))
             && (ExpressionHelper::isSplittableAfter($phpcsFile, $before) || LayoutHelper::startsLine($phpcsFile, $start)
@@ -505,7 +498,7 @@ class ExpressionFormatSniff implements Sniff
     private function processStrings(File $phpcsFile, ExpressionNode $root, int $before, int $after): bool
     {
         if (
-            self::isConcatenation($phpcsFile, $root)
+            ExpressionHelper::isConcatenation($phpcsFile, $root)
             && self::isStringLaidOut($phpcsFile, $root->start, $root->end, $before, $after)
             && $this->operandsFitOnALine($phpcsFile, $root)
         ) {
@@ -535,7 +528,7 @@ class ExpressionFormatSniff implements Sniff
      */
     private function operandsFitOnALine(File $phpcsFile, ExpressionNode $node): bool
     {
-        if (self::isConcatenation($phpcsFile, $node)) {
+        if (ExpressionHelper::isConcatenation($phpcsFile, $node)) {
             foreach ($node->children as $child) {
                 if (!$this->operandsFitOnALine($phpcsFile, $child)) {
                     return false;
@@ -568,7 +561,7 @@ class ExpressionFormatSniff implements Sniff
         $inner = $node->children[0] ?? null;
         if (
             $node->kind === ExpressionNode::GROUP && $node->opener === $node->start && $inner !== null
-            && (self::isConcatenation($phpcsFile, $inner) || $this->isStringLiteral($phpcsFile, $inner))
+            && (ExpressionHelper::isConcatenation($phpcsFile, $inner) || $this->isStringLiteral($phpcsFile, $inner))
         ) {
             $helper = new StringHelper($phpcsFile);
             if ($helper->read($inner) && count($helper->segments()) === 1) {
@@ -577,7 +570,7 @@ class ExpressionFormatSniff implements Sniff
             }
         }
 
-        if (!self::isConcatenation($phpcsFile, $node)) {
+        if (!ExpressionHelper::isConcatenation($phpcsFile, $node)) {
             foreach ($node->children as $child) {
                 $this->processNestedStrings($phpcsFile, $child);
             }
@@ -781,25 +774,6 @@ class ExpressionFormatSniff implements Sniff
     }
 
     /**
-     * Find the parentheses of the control structure whose condition, or header, an expression is directly in.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $start The position of the expression's first token.
-     * @return ?int The position of the opening parenthesis, or null if it isn't in one.
-     */
-    private static function findConditionOpener(File $phpcsFile, int $start): ?int
-    {
-        $tokens = $phpcsFile->getTokens();
-        $openers = array_keys($tokens[$start]['nested_parenthesis'] ?? []);
-        $opener = end($openers);
-        $owner = is_int($opener) ? ($tokens[$opener]['parenthesis_owner'] ?? null) : null;
-
-        return is_int($opener) && is_int($owner) && in_array($tokens[$owner]['code'], self::CONDITION_OWNERS, true)
-            ? $opener
-            : null;
-    }
-
-    /**
      * Work out where a node's lines break, splitting it only if it doesn't fit, and as few times as it can.
      *
      * @param File $phpcsFile The file being scanned.
@@ -824,20 +798,36 @@ class ExpressionFormatSniff implements Sniff
         // A body isn't laid out here. Its last line, its `}` or the end of a split signature, is level with the line it
         // starts on.
         if ($node->kind === ExpressionNode::BODY) {
+            $this->checkLength($column + $node->headLength);
+
             return $lineIndent + $node->tailLength;
         }
 
         $flatEnd = $column + $node->flatLength;
-        if ($node->kind === ExpressionNode::OPERAND || ($flatEnd + $trailing) <= $this->maxLineLength) {
+        if (($flatEnd + $trailing) <= $this->maxLineLength) {
             return $flatEnd;
+        }
+
+        if ($node->kind === ExpressionNode::OPERAND) {
+            $splitEnd = $this->splitLinks($phpcsFile, $node, $column, $lineIndent, $trailing, $breaks);
+            $this->checkLength($splitEnd ?? ($flatEnd + $trailing));
+
+            return $splitEnd ?? $flatEnd;
         }
 
         $end = match ($node->kind) {
             ExpressionNode::CALL => $this->layoutCall($phpcsFile, $node, $column, $lineIndent, $trailing, $breaks),
             ExpressionNode::LIST => $this->layoutList($phpcsFile, $node, $column, $lineIndent, $trailing, $breaks),
             ExpressionNode::CHAIN => $this->layoutChain($phpcsFile, $node, $column, $lineIndent, $trailing, $breaks),
-            ExpressionNode::TERNARY
-                => $this->layoutTernary($phpcsFile, $node, $column, $lineIndent, $indent, $trailing, $breaks),
+            ExpressionNode::TERNARY => $this->layoutTernary(
+                $phpcsFile,
+                $node,
+                $column,
+                $lineIndent,
+                $indent,
+                $trailing,
+                $breaks,
+            ),
             default => null,
         };
         if ($end !== null) {
@@ -853,7 +843,7 @@ class ExpressionFormatSniff implements Sniff
             return $this->layoutArrowChain($phpcsFile, $chain, $column, $indent, $trailing, $breaks);
         }
 
-        if (self::isPair($phpcsFile, $node)) {
+        if (ExpressionHelper::isPair($phpcsFile, $node)) {
             return $this->layoutPair($phpcsFile, $node, $column, $lineIndent, $indent, $trailing, $breaks);
         }
 
@@ -864,7 +854,7 @@ class ExpressionFormatSniff implements Sniff
         $currentIndent = $lineIndent;
         $first = $node->children[0];
         $end = $this->layout($phpcsFile, $first, $column, $lineIndent, $indent, 0, $breaks);
-        $isAfterSplitGroup = self::isSplitGroup($phpcsFile, $first, $end !== $column + $first->flatLength);
+        $isAfterSplitGroup = ExpressionHelper::isSplitGroup($phpcsFile, $first, $end !== $column + $first->flatLength);
         foreach ($node->operators as $index => $operator) {
             $child = $node->children[$index + 1];
             $childTrailing = ($index + 1) === $lastIndex ? $trailing : 0;
@@ -887,8 +877,15 @@ class ExpressionFormatSniff implements Sniff
                 && $ownLineEnd > $this->maxLineLength
                 && ($childColumn + $child->firstLineLength()) <= $this->maxLineLength
             ) {
-                $end
-                    = $this->layout($phpcsFile, $child, $childColumn, $currentIndent, $indent, $childTrailing, $breaks);
+                $end = $this->layout(
+                    $phpcsFile,
+                    $child,
+                    $childColumn,
+                    $currentIndent,
+                    $indent,
+                    $childTrailing,
+                    $breaks,
+                );
                 continue;
             }
 
@@ -906,26 +903,10 @@ class ExpressionFormatSniff implements Sniff
 
             $end = $this->layout($phpcsFile, $child, $childColumn, $indent, $indent, $childTrailing, $breaks);
             $isSplit = $end !== $childColumn + $child->flatLength;
-            $isAfterSplitGroup = self::isSplitGroup($phpcsFile, $child, $isSplit);
+            $isAfterSplitGroup = ExpressionHelper::isSplitGroup($phpcsFile, $child, $isSplit);
         }
 
         return $end;
-    }
-
-    /**
-     * Check whether an operand is a group split over lines, so the next operator starts a line. A group that holds a
-     * closure with attributes always is, and is read as a body.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param ExpressionNode $node The operand.
-     * @param bool $isSplit Whether its layout has more than one line.
-     * @return bool True if it's a split group.
-     */
-    private static function isSplitGroup(File $phpcsFile, ExpressionNode $node, bool $isSplit): bool
-    {
-        return $isSplit
-            && ($node->kind === ExpressionNode::GROUP
-                || ($node->kind === ExpressionNode::BODY && ExpressionHelper::isGrouping($phpcsFile, $node->start)));
     }
 
     /**
@@ -992,7 +973,7 @@ class ExpressionFormatSniff implements Sniff
         int $trailing,
         array &$breaks,
     ): int {
-        $isEcho = self::isEchoList($phpcsFile, $node);
+        $isEcho = ExpressionHelper::isEchoList($phpcsFile, $node);
         $indent = $isEcho ? $lineIndent + $this->indent : $column;
         $breaks[$node->separators[0]] = $indent;
         $this->listLayouts[$node->separators[0]] = $indent;
@@ -1012,20 +993,6 @@ class ExpressionFormatSniff implements Sniff
         }
 
         return $isEcho ? $end : $end + 1;
-    }
-
-    /**
-     * Check whether a list is an `echo`'s values.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param ExpressionNode $node The list.
-     * @return bool True if it is.
-     */
-    private static function isEchoList(File $phpcsFile, ExpressionNode $node): bool
-    {
-        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $node->start - 1, null, true);
-
-        return $previous !== false && $phpcsFile->getTokens()[$previous]['code'] === T_ECHO;
     }
 
     /**
@@ -1050,8 +1017,21 @@ class ExpressionFormatSniff implements Sniff
         int $trailing,
         array &$breaks,
     ): int {
-        // A call with no arguments can't be split.
-        if ($node->children === []) {
+        // What comes before the bracket is only split where it's too long itself. A call with no arguments can't be
+        // split anywhere else.
+        $isEmpty = $node->children === [];
+        $calleeTrailing = $isEmpty ? 2 + $trailing : 1;
+        if (($column + $node->calleeLength() + $calleeTrailing) > $this->maxLineLength) {
+            $calleeEnd = $this->splitLinks($phpcsFile, $node, $column, $lineIndent, $calleeTrailing, $breaks);
+            if ($calleeEnd === null) {
+                $this->hasLongLine = true;
+            } else {
+                $column = $calleeEnd - $node->calleeLength();
+                $lineIndent += $this->indent;
+            }
+        }
+
+        if ($isEmpty) {
             return $column + $node->flatLength;
         }
 
@@ -1089,6 +1069,86 @@ class ExpressionFormatSniff implements Sniff
     }
 
     /**
+     * Check whether the layout being worked out has a line that's too long.
+     *
+     * @return bool True if it does.
+     *
+     * @phpstan-impure
+     */
+    private function isTooLong(): bool
+    {
+        return $this->hasLongLine;
+    }
+
+    /**
+     * Note a line that's too long in the layout being worked out.
+     *
+     * @param int $length The line's length.
+     */
+    private function checkLength(int $length): void
+    {
+        $this->hasLongLine = $this->hasLongLine || $length > $this->maxLineLength;
+    }
+
+    /**
+     * Split an operand, or what comes before a call's opening bracket, before a `::`, as a last resort. It's split
+     * before any `->` or `?->` in it, and then before as few `::`s as let each line fit, indented once.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param ExpressionNode $node The operand or call.
+     * @param int $column The number of characters before the node on its first line.
+     * @param int $lineIndent The indent of the node's first line.
+     * @param int $trailing The number of characters straight after its last line that can't move without it.
+     * @param array<int, int> $breaks The operators to break the line before, with each one's indent.
+     * @return ?int The number of characters before the end of its last line, or null if it isn't split, as it still
+     * wouldn't fit.
+     */
+    private function splitLinks(
+        File $phpcsFile,
+        ExpressionNode $node,
+        int $column,
+        int $lineIndent,
+        int $trailing,
+        array &$breaks,
+    ): ?int {
+        if (!$this->canSplitScope || $node->links === []) {
+            return null;
+        }
+
+        $tokens = $phpcsFile->getTokens();
+        $last = $node->kind === ExpressionNode::CALL ? (int) $node->opener - 1 : $node->end;
+        $length = static fn(int $from, int $to): int
+            => mb_strlen(trim($phpcsFile->getTokensAsString($from, $to - $from)));
+        $indent = $lineIndent + $this->indent;
+        $found = [];
+        $end = $column + $length($node->start, $node->links[0]);
+        $longest = $end;
+        foreach ($node->links as $index => $link) {
+            $isLast = !isset($node->links[$index + 1]);
+            $linkLength = mb_strlen($tokens[$link]['content'])
+                + $length($link + 1, $isLast ? $last + 1 : $node->links[$index + 1]);
+            $rest = $isLast ? $trailing : 0;
+            $fits = ($end + $linkLength + $rest) <= $this->maxLineLength;
+            if ($tokens[$link]['code'] === T_DOUBLE_COLON && $fits) {
+                $end += $linkLength;
+            } else {
+                $found[$link] = $indent;
+                $end = $indent + $linkLength;
+            }
+
+            $longest = max($longest, $end + $rest);
+        }
+
+        if ($longest > $this->maxLineLength) {
+            return null;
+        }
+
+        $breaks += $found;
+
+        return $end;
+    }
+
+    /**
      * Check whether a call that doesn't fit on its line hugs its argument, rather than being chopped down.
      *
      * PER Coding Style 3.1, section 4.7, says "a single argument being split across multiple lines (as might be the
@@ -1121,7 +1181,7 @@ class ExpressionFormatSniff implements Sniff
 
         // A string can be split anywhere, so it always has room.
         $isString = $this->reflowStringExpressions
-            && (self::isConcatenation($phpcsFile, $child) || $this->isStringLiteral($phpcsFile, $child));
+            && (ExpressionHelper::isConcatenation($phpcsFile, $child) || $this->isStringLiteral($phpcsFile, $child));
         $isHuggable = $isString || match ($child->kind) {
             ExpressionNode::BODY => $child->isMatch,
             ExpressionNode::LEVEL => $phpcsFile->getTokens()[$child->operators[0]]['code'] !== T_FN_ARROW,
@@ -1136,15 +1196,14 @@ class ExpressionFormatSniff implements Sniff
     /**
      * Work out where a `key => value` pair's lines break, when it doesn't fit on one line.
      *
-     * The key and the value each on a line of their own come first:
-     *
-     * - A key too long for its line is split, at its operators or as a string, and `=>` goes on a line of its own. The
-     *   `=` after a split destructuring list follows its closing bracket instead, as in `] = $pair`.
-     * - A value that fits on a line of its own goes there, starting with the `=>`.
-     * - Otherwise there's no break before `=>`, as it would save nothing: the value is split after `key =>`, at its
-     *   operators, as a call or array, or as a string. Only when `key =>` leaves no room for even the start of the
-     *   value does `=>` start a line anyway, with the value's new lines indented once more. If the start of the value
-     *   fits on neither line, there's no break, as it would gain nothing.
+     * - A key too long for a line of its own is split, at its operators or as a string, and the `=>` or `=` follows its
+     *   last line. Only a `match` arm's split conditions have the `=>` on a line of its own.
+     * - An arrow function breaks before its `=>` first, so its body is on a line of its own, if it fits there.
+     * - Any other value stays after the `=>` or `=`, and is split there, at its operators, as a call or array, or as a
+     *   string, if every line then fits.
+     * - Otherwise, the `=>` or `=` starts a line, if every line then fits.
+     * - Otherwise, the value is split after the `=>` or `=`, if it can be, unless even its start doesn't fit there, and
+     *   does on a line of its own.
      *
      * @param File $phpcsFile The file being scanned.
      * @param ExpressionNode $node The pair.
@@ -1167,14 +1226,15 @@ class ExpressionFormatSniff implements Sniff
         [$key, $value] = $node->children;
         $arrow = $node->operators[0];
         $arrowLength = mb_strlen($phpcsFile->getTokens()[$arrow]['content']);
+        $isArrowFunction = $phpcsFile->getTokens()[$arrow]['code'] === T_FN_ARROW;
         $keyEnd = $this->delegateString($phpcsFile, $key, $column, $indent, 0, true)
             ?? $this->layout($phpcsFile, $key, $column, $lineIndent, $indent, 0, $breaks);
-        $isKeySplit = $keyEnd !== $column + $key->flatLength && !$node->operatorFollowsSplitKey($phpcsFile);
+        $isKeySplit = $key->kind === ExpressionNode::BODY || $keyEnd !== $column + $key->flatLength;
 
         // A string expression that becomes one string is one operand.
         $string = null;
         $valueLength = $value->flatLength;
-        if ($this->reflowStringExpressions && self::isConcatenation($phpcsFile, $value)) {
+        if ($this->reflowStringExpressions && ExpressionHelper::isConcatenation($phpcsFile, $value)) {
             $helper = new StringHelper($phpcsFile);
             if ($helper->read($value) && count($helper->segments()) === 1) {
                 $string = $helper;
@@ -1182,8 +1242,10 @@ class ExpressionFormatSniff implements Sniff
             }
         }
 
+        // After the key, on one line.
+        $isSplitList = $isKeySplit && $key->kind === ExpressionNode::LIST;
         $valueColumn = $keyEnd + $arrowLength + 2;
-        if (!$isKeySplit && ($valueColumn + $valueLength + $trailing) <= $this->maxLineLength) {
+        if (!$isSplitList && ($valueColumn + $valueLength + $trailing) <= $this->maxLineLength) {
             if ($string !== null) {
                 $this->delegated[$value->start] = [$value, $string->flat(), $string->flat()];
             }
@@ -1191,38 +1253,113 @@ class ExpressionFormatSniff implements Sniff
             return $valueColumn + $valueLength;
         }
 
-        // On a line of its own, starting with the `=>`.
         $ownLineColumn = $indent + $arrowLength + 1;
-        if ($isKeySplit || ($ownLineColumn + $valueLength + $trailing) <= $this->maxLineLength) {
+        $fitsOnOwnLine = ($ownLineColumn + $valueLength + $trailing) <= $this->maxLineLength;
+        $layoutOnOwnLine = function (array &$breaks) use (
+            $phpcsFile,
+            $value,
+            $arrow,
+            $string,
+            $valueLength,
+            $ownLineColumn,
+            $fitsOnOwnLine,
+            $indent,
+            $trailing,
+        ): int {
             $breaks[$arrow] = $indent;
-            if (($ownLineColumn + $valueLength + $trailing) <= $this->maxLineLength) {
-                if ($string !== null) {
-                    $this->delegated[$value->start] = [$value, $string->flat(), $string->flat()];
-                }
-
-                return $ownLineColumn + $valueLength;
+            if (!$fitsOnOwnLine) {
+                return $this->layoutValue($phpcsFile, $value, $ownLineColumn, $indent, $trailing, $breaks);
             }
 
-            return $this->layoutValue($phpcsFile, $value, $ownLineColumn, $indent, $trailing, $breaks);
+            if ($string !== null) {
+                $this->delegated[$value->start] = [$value, $string->flat(), $string->flat()];
+            }
+
+            return $ownLineColumn + $valueLength;
+        };
+        if ($isSplitList || ($isArrowFunction && $fitsOnOwnLine)) {
+            return $layoutOnOwnLine($breaks);
+        }
+
+        // The value's lines are indented from the line it starts on: the key's last, which ends with a bracket level
+        // with its first, or is a new line of its own.
+        $endsLevel = in_array($key->kind, [ExpressionNode::CALL, ExpressionNode::BODY], true);
+        $valueLineIndent = $isKeySplit && !$endsLevel ? $indent : $lineIndent;
+        $layoutAfterKey = fn(array &$breaks): int => $this->delegateString(
+            $phpcsFile,
+            $value,
+            $valueColumn,
+            $indent,
+            $trailing,
+            true,
+        ) ?? $this->layout($phpcsFile, $value, $valueColumn, $valueLineIndent, $indent, $trailing, $breaks);
+
+        // The value split after the key, then the `=>` on a line of its own, each only if every line fits. An array is
+        // split the same way in both.
+        if (!$isArrowFunction) {
+            $layouts = $value->isArray ? [$layoutAfterKey] : [$layoutAfterKey, $layoutOnOwnLine];
+            foreach ($this->canSplitScope ? [false, true] : [false] as $canSplitScope) {
+                foreach ($layouts as $layout) {
+                    $end = $this->tryLayout($layout, $canSplitScope, $breaks);
+                    if ($end !== null) {
+                        return $end;
+                    }
+                }
+            }
         }
 
         // No room after `key =>` for even the start of the value: `=>` starts a line anyway, if the start fits there.
         // If it fits on neither line, as with a long string, the break gains nothing, so there's none. A string can be
         // split anywhere, so it always has room.
         $isString = $this->reflowStringExpressions
-            && (self::isConcatenation($phpcsFile, $value) || $this->isStringLiteral($phpcsFile, $value));
+            && (ExpressionHelper::isConcatenation($phpcsFile, $value) || $this->isStringLiteral($phpcsFile, $value));
         $leadLength = $value->leadLength();
         $hasRoomAfterKey = ($valueColumn + $leadLength) <= $this->maxLineLength;
         if (!$isString && !$hasRoomAfterKey && ($ownLineColumn + $leadLength) <= $this->maxLineLength) {
-            $breaks[$arrow] = $indent;
-
-            return $this->layoutValue($phpcsFile, $value, $ownLineColumn, $indent, $trailing, $breaks);
+            return $layoutOnOwnLine($breaks);
         }
 
-        $valueLineIndent = $this->isDelegated($key) ? $indent : $lineIndent;
+        return $layoutAfterKey($breaks);
+    }
 
-        return $this->delegateString($phpcsFile, $value, $valueColumn, $indent, $trailing, true)
-            ?? $this->layout($phpcsFile, $value, $valueColumn, $valueLineIndent, $indent, $trailing, $breaks);
+    /**
+     * Work out a layout, and keep it only if every line fits.
+     *
+     * @param callable(array<int, int>&): int $layout Works out the layout, and returns the length of its last line.
+     * @param bool $canSplitScope Whether it can break before a `::`.
+     * @param array<int, int> $breaks The operators to break the line before, with each one's indent.
+     * @return ?int The length of its last line, or null if a line is too long.
+     */
+    private function tryLayout(callable $layout, bool $canSplitScope, array &$breaks): ?int
+    {
+        $saved = [
+            $breaks,
+            $this->delegated,
+            $this->callLayouts,
+            $this->listLayouts,
+            $this->hasLongLine,
+            $this->canSplitScope,
+        ];
+        $this->hasLongLine = false;
+        $this->canSplitScope = $canSplitScope;
+        $end = $layout($breaks);
+        if ($this->isTooLong()) {
+            [
+                $breaks,
+                $this->delegated,
+                $this->callLayouts,
+                $this->listLayouts,
+                $this->hasLongLine,
+                $this->canSplitScope,
+            ] = $saved;
+
+            return null;
+        }
+
+        $this->hasLongLine = $saved[4];
+        $this->canSplitScope = $saved[5];
+
+        return $end;
     }
 
     /**
@@ -1304,7 +1441,8 @@ class ExpressionFormatSniff implements Sniff
         // One with a split signature is laid out as a pair, and the rest of the chain as its value.
         $chain = [];
         while (
-            self::isPair($phpcsFile, $node) && $phpcsFile->getTokens()[$node->operators[0]]['code'] === T_FN_ARROW
+            ExpressionHelper::isPair($phpcsFile, $node)
+            && $phpcsFile->getTokens()[$node->operators[0]]['code'] === T_FN_ARROW
             && $node->children[0]->kind !== ExpressionNode::BODY
         ) {
             $chain[] = $node;
@@ -1345,8 +1483,14 @@ class ExpressionFormatSniff implements Sniff
         }
 
         $start = $column + $chain[0]->children[0]->flatLength;
-        $found
-            = LayoutHelper::findChainBreaks($lengths, $start, $indent, $trailing, $this->maxLineLength, $this->indent);
+        $found = LayoutHelper::findChainBreaks(
+            $lengths,
+            $start,
+            $indent,
+            $trailing,
+            $this->maxLineLength,
+            $this->indent,
+        );
         if ($found !== null) {
             [$broken, $end] = $found;
             foreach ($broken as $order => $index) {
@@ -1410,7 +1554,7 @@ class ExpressionFormatSniff implements Sniff
         int $trailing,
         bool $includeLiteral,
     ): ?int {
-        $isString = self::isConcatenation($phpcsFile, $node)
+        $isString = ExpressionHelper::isConcatenation($phpcsFile, $node)
             || ($includeLiteral && $node->kind === ExpressionNode::OPERAND
                 && $this->isStringLiteral($phpcsFile, $node));
         if (
@@ -1426,6 +1570,10 @@ class ExpressionFormatSniff implements Sniff
         }
 
         $code = $helper->layout($column, $indent, $trailing, $this->maxLineLength);
+        // A string split inside a word doesn't really fit.
+        $this->hasLongLine = $this->hasLongLine || $helper->hasSplitWord;
+        $lines = explode("\n", str_repeat(' ', $column) . $code . str_repeat(' ', $trailing));
+        $this->checkLength(max(array_map(mb_strlen(...), $lines)));
         $this->delegated[$node->start] = [$node, str_replace("\n", $phpcsFile->eolChar, $code), $helper->flat()];
         $lastNewline = strrpos($code, "\n");
 
@@ -1464,7 +1612,15 @@ class ExpressionFormatSniff implements Sniff
             }
         }
 
-        // A line break before a call's opening bracket is never a place to split.
+        foreach ($node->links as $link) {
+            $previous = $phpcsFile->findPrevious(T_WHITESPACE, $link - 1, null, true);
+            $next = $phpcsFile->findNext(T_WHITESPACE, $link + 1, null, true);
+            if ($tokens[(int) $previous]['line'] !== $tokens[(int) $next]['line']) {
+                $current[$link] = true;
+            }
+        }
+
+        // Any other line break before a call's opening bracket is never a place to split.
         $misplaced = $misplaced || $node->calleeGaps !== [];
         if ($node->kind === ExpressionNode::GROUP && is_int($node->opener) && is_int($node->closer)) {
             $inner = $node->children[0];
@@ -1503,121 +1659,6 @@ class ExpressionFormatSniff implements Sniff
     }
 
     /**
-     * Set the whitespace around each operator and inside each group's parentheses to match the layout.
-     *
-     * @param File $phpcsFile The file being fixed.
-     * @param ExpressionNode $node The node.
-     * @param array<int, int> $breaks The operators to break the line before, with each one's indent.
-     */
-    private function applyLayout(File $phpcsFile, ExpressionNode $node, array $breaks): void
-    {
-        if ($this->isStringOwned($phpcsFile, $node)) {
-            return;
-        }
-
-        foreach ($node->calleeGaps as $ptr => $content) {
-            $phpcsFile->fixer->replaceToken($ptr, $content);
-        }
-
-        if ($node->kind === ExpressionNode::LIST && self::isEchoList($phpcsFile, $node)) {
-            $this->applyListLayout($phpcsFile, $node);
-        }
-
-        // A `match` arm's conditions first, so a comma added after the last comes before the line break after it.
-        foreach ($node->children as $child) {
-            if ($child->kind === ExpressionNode::LIST) {
-                $this->applyListLayout($phpcsFile, $child);
-            }
-        }
-
-        // A short ternary's `?` and `:` are written together, as `?:`, after the condition.
-        if ($node->kind === ExpressionNode::TERNARY && count($node->children) === 2) {
-            [$question, $colon] = $node->operators;
-            $before = isset($breaks[$question]) ? $phpcsFile->eolChar . str_repeat(' ', $breaks[$question]) : ' ';
-            self::setGap($phpcsFile, $node->children[0]->end, $question, $before);
-            self::setGap($phpcsFile, $question, $colon, '');
-            self::setGap($phpcsFile, $colon, $node->children[1]->start, ' ');
-        } else {
-            // A chain's arrows have no space around them, unless one starts a line.
-            $space = $node->kind === ExpressionNode::CHAIN ? '' : ' ';
-            foreach ($node->operators as $index => $operator) {
-                $before
-                    = isset($breaks[$operator]) ? $phpcsFile->eolChar . str_repeat(' ', $breaks[$operator]) : $space;
-                self::setGap($phpcsFile, $node->children[$index]->end, $operator, $before);
-                self::setGap($phpcsFile, $operator, $node->children[$index + 1]->start, $space);
-            }
-        }
-
-        if ($node->kind === ExpressionNode::GROUP && is_int($node->opener) && is_int($node->closer)) {
-            self::setGap($phpcsFile, $node->opener, $node->children[0]->start, '');
-            self::setGap($phpcsFile, $node->children[0]->end, $node->closer, '');
-        }
-
-        $argumentIndent = $this->callLayouts[$node->opener ?? -1][0] ?? null;
-        if ($node->kind === ExpressionNode::CALL && is_int($argumentIndent) && is_int($node->closer)) {
-            // Chopped down: each argument on its own line, with a comma after the last, and the closer on its own line.
-            $newLine = $phpcsFile->eolChar . str_repeat(' ', $argumentIndent);
-            self::setGap($phpcsFile, (int) $node->opener, $node->children[0]->start, $newLine);
-            foreach ($node->separators as $index => $comma) {
-                self::setGap($phpcsFile, $comma, $node->children[$index + 1]->start, $newLine);
-            }
-
-            $last = $node->children[count($node->children) - 1]->end;
-            if ($node->trailingComma === null) {
-                $phpcsFile->fixer->addContent($last, ',');
-            }
-
-            $closerLine = $phpcsFile->eolChar . str_repeat(' ', $argumentIndent - $this->indent);
-            self::setGap($phpcsFile, $node->trailingComma ?? $last, $node->closer, $closerLine);
-        } elseif (
-            $node->kind === ExpressionNode::CALL && $node->children === []
-            && $node->findLayout($phpcsFile) !== ExpressionNode::FLAT
-        ) {
-            self::setGap($phpcsFile, (int) $node->opener, (int) $node->closer, '');
-        } elseif ($node->kind === ExpressionNode::CALL && $node->findLayout($phpcsFile) !== ExpressionNode::FLAT) {
-            // Hugging an argument, or on one line: the list itself isn't split, so it has no trailing comma.
-            self::setGap($phpcsFile, (int) $node->opener, $node->children[0]->start, '');
-            foreach ($node->separators as $index => $comma) {
-                self::setGap($phpcsFile, $comma, $node->children[$index + 1]->start, ' ');
-            }
-
-            self::setGap($phpcsFile, $node->children[count($node->children) - 1]->end, (int) $node->closer, '');
-        }
-
-        foreach ($node->children as $child) {
-            $this->applyLayout($phpcsFile, $child, $breaks);
-        }
-    }
-
-    /**
-     * Set the whitespace between a `match` arm's conditions: one per line, level with the first, with a comma after the
-     * last, or all on one line, without one.
-     *
-     * @param File $phpcsFile The file being fixed.
-     * @param ExpressionNode $node The list of conditions.
-     */
-    private function applyListLayout(File $phpcsFile, ExpressionNode $node): void
-    {
-        $indent = $this->listLayouts[$node->separators[0]] ?? null;
-        $last = $node->children[count($node->children) - 1]->end;
-        $gap = $indent === null ? ' ' : $phpcsFile->eolChar . str_repeat(' ', $indent);
-        foreach ($node->separators as $index => $comma) {
-            self::setGap($phpcsFile, $comma, $node->children[$index + 1]->start, $gap);
-        }
-
-        if (self::isEchoList($phpcsFile, $node)) {
-            return;
-        }
-
-        if ($indent !== null && $node->trailingComma === null) {
-            $phpcsFile->fixer->addContent($last, ',');
-        } elseif ($indent === null && $node->trailingComma !== null) {
-            self::setGap($phpcsFile, $last, $node->trailingComma, '');
-            $phpcsFile->fixer->replaceToken($node->trailingComma, '');
-        }
-    }
-
-    /**
      * Check whether a node is a string expression laid out as a string, whose line breaks aren't checked here.
      *
      * @param ExpressionNode $node The node.
@@ -1640,22 +1681,7 @@ class ExpressionFormatSniff implements Sniff
     private function isStringOwned(File $phpcsFile, ExpressionNode $node): bool
     {
         return $this->isDelegated($node)
-            || ($this->reflowStringExpressions && self::isConcatenation($phpcsFile, $node)
+            || ($this->reflowStringExpressions && ExpressionHelper::isConcatenation($phpcsFile, $node)
                 && $this->operandsFitOnALine($phpcsFile, $node) && new StringHelper($phpcsFile)->read($node));
-    }
-
-    /**
-     * Replace the whitespace between two tokens, if it isn't what's wanted already.
-     *
-     * @param File $phpcsFile The file being fixed.
-     * @param int $from The token before the gap.
-     * @param int $to The token after the gap.
-     * @param string $content The whitespace wanted.
-     */
-    private static function setGap(File $phpcsFile, int $from, int $to, string $content): void
-    {
-        if ($phpcsFile->getTokensAsString($from + 1, $to - $from - 1) !== $content) {
-            FixerHelper::setBetween($phpcsFile, $from, $to, $content);
-        }
     }
 }

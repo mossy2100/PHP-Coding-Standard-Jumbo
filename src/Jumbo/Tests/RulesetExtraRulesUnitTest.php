@@ -565,8 +565,17 @@ class RulesetExtraRulesUnitTest extends TestCase
      */
     public function testGlobalConstantsAreOnePerStatement(): void
     {
-        $source
-            = "<?php\n\ndeclare(strict_types=1);\n\nnamespace Vendor\\Package;\n\nconst A = 1, B = 2;\nconst  C = 3;\n";
+        $source = <<<'TEXT'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace Vendor\Package;
+
+            const A = 1, B = 2;
+            const  C = 3;
+
+            TEXT;
         $file = $this->copyToTempFile(null, $source);
         $args = ['-s', '--sniffs=Jumbo.Classes.ConstantDeclaration', '--report=emacs'];
 

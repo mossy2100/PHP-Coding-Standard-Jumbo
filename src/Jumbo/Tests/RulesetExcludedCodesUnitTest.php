@@ -407,8 +407,11 @@ class RulesetExcludedCodesUnitTest extends TestCase
             array_map(static fn(string $code): string => substr($code, 0, (int) strrpos($code, '.')), $excluded),
         );
         $rules = implode('', array_map(static fn(string $sniff): string => "<rule ref=\"{$sniff}\"/>", $sniffs));
-        $ruleset
-            = $this->copyToTempFile(null, "<?xml version=\"1.0\"?><ruleset name=\"Alone\">{$rules}</ruleset>", '.xml');
+        $ruleset = $this->copyToTempFile(
+            null,
+            "<?xml version=\"1.0\"?><ruleset name=\"Alone\">{$rules}</ruleset>",
+            '.xml',
+        );
 
         try {
             $reports = [

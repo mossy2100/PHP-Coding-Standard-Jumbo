@@ -64,8 +64,17 @@ class DocBlockUnitTest extends AbstractSniffTestCase
             // Code: <code> tags, @code and @endcode, an untagged fence, @example tags followed by code, one with a
             // blank line in its indented code, one whose code isn't indented, and one in the description. Then two
             // docblocks, the first with a line in a fence that looks like a tag, and two blank lines between tags.
-            'DocBlockUnitTest.3.inc'
-                => [22 => 1, 31 => 1, 40 => 1, 49 => 1, 62 => 1, 75 => 1, 85 => 1, 123 => 1, 134 => 1],
+            'DocBlockUnitTest.3.inc' => [
+                22 => 1,
+                31 => 1,
+                40 => 1,
+                49 => 1,
+                62 => 1,
+                75 => 1,
+                85 => 1,
+                123 => 1,
+                134 => 1,
+            ],
             // Refill, before a lower-case letter and a capital, and a docblock with no tag in a body, left to
             // TextOnlyInBody however long it is. Then one with a brace in its summary, and ones where a dash, a number,
             // or a tag name would start a line.

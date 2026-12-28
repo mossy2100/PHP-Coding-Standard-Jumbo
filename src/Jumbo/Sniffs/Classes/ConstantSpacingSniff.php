@@ -41,8 +41,9 @@ class ConstantSpacingSniff extends SlevomatSniff
     public function process(File $phpcsFile, int $pointer): int
     {
         $this->configuredMin ??= $this->minLinesCountBeforeWithoutComment;
-        $this->minLinesCountBeforeWithoutComment
-            = $this->allowGroups ? $this->configuredMin : max(1, $this->configuredMin);
+        $this->minLinesCountBeforeWithoutComment = $this->allowGroups
+            ? $this->configuredMin
+            : max(1, $this->configuredMin);
 
         return $this->processUnlessOnLastLine($phpcsFile, $pointer);
     }

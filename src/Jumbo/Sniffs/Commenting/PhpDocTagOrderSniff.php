@@ -331,8 +331,10 @@ class PhpDocTagOrderSniff implements Sniff
                     self::CODE_RETURN_NOT_AFTER_PARAMS,
                     'The @return and @throws tags must come after the @param tags',
                 ],
-                $later !== [] && $group === 'return'
-                    => [self::CODE_THROWS_NOT_AFTER_RETURN, 'The @throws tags must come after the @return tag'],
+                $later !== [] && $group === 'return' => [
+                    self::CODE_THROWS_NOT_AFTER_RETURN,
+                    'The @throws tags must come after the @return tag',
+                ],
                 isset($seenGroups[$group]) && $lastGroup !== $group => self::notTogether($group),
                 $isBlockClosed => [
                     self::CODE_BLOCK_NOT_TOGETHER,
@@ -412,10 +414,14 @@ class PhpDocTagOrderSniff implements Sniff
                 self::CODE_TEMPLATE_NOT_FIRST,
                 'The @template tags must be together, at the start of the function\'s block of tags',
             ],
-            'param'
-                => [self::CODE_PARAMS_NOT_TOGETHER, 'The @param tags must be together, with no other tag between them'],
-            'return'
-                => [self::CODE_RETURN_NOT_TOGETHER, 'The @return tag and its static analysis tags must be together'],
+            'param' => [
+                self::CODE_PARAMS_NOT_TOGETHER,
+                'The @param tags must be together, with no other tag between them',
+            ],
+            'return' => [
+                self::CODE_RETURN_NOT_TOGETHER,
+                'The @return tag and its static analysis tags must be together',
+            ],
             default => [
                 self::CODE_THROWS_NOT_TOGETHER,
                 'The @throws tags must be together, with no other tag between them',
@@ -529,8 +535,9 @@ class PhpDocTagOrderSniff implements Sniff
     private static function rebuild(array $lines, array $entries, array $parameters): array
     {
         $blank = self::blankLine($lines);
-        $firstBlock
-            = (int) array_key_first(array_filter($entries, static fn(array $entry): bool => $entry['group'] !== null));
+        $firstBlock = (int) array_key_first(
+            array_filter($entries, static fn(array $entry): bool => $entry['group'] !== null),
+        );
         $block = array_values(array_filter($entries, static fn(array $entry): bool => $entry['group'] !== null));
         $after = array_values(array_filter(
             $entries,

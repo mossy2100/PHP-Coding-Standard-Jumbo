@@ -46,8 +46,10 @@ class ReferenceUsedNamesOnlySniff extends SlevomatSniff
 
         $process = fn(File $file): null => parent::process($file, $openTagPointer);
         $attributeLines = self::findGlobalAttributeLines($phpcsFile);
-        $unfixableLines
-            = [...self::findCollisionLines($phpcsFile, $openTagPointer), ...self::findRelativeNameLines($phpcsFile)];
+        $unfixableLines = [
+            ...self::findCollisionLines($phpcsFile, $openTagPointer),
+            ...self::findRelativeNameLines($phpcsFile),
+        ];
         $withoutNamespace = self::CODE_REFERENCE_VIA_FULLY_QUALIFIED_NAME_WITHOUT_NAMESPACE;
         $errors = [
             ...$attributeLines === []

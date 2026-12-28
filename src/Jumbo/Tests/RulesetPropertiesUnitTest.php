@@ -439,8 +439,12 @@ class RulesetPropertiesUnitTest extends TestCase
     {
         $function = static fn(int $lines): string
             => "<?php\n\nfunction run(): void\n{\n" . str_repeat("    run();\n", $lines) . "}\n";
-        $args
-            = ['-s', '--standard=Jumbo', '--sniffs=SlevomatCodingStandard.Functions.FunctionLength', '--report=emacs'];
+        $args = [
+            '-s',
+            '--standard=Jumbo',
+            '--sniffs=SlevomatCodingStandard.Functions.FunctionLength',
+            '--report=emacs',
+        ];
         $under = $this->copyToTempFile(null, $function(100));
         $over = $this->copyToTempFile(null, $function(101));
 

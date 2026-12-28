@@ -309,8 +309,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   line before the target was reported. A comment at the end of an attribute's line still passes. Not auto-fixable.
 - **`Jumbo.WhiteSpace.ObjectOperatorSpacing` (breaking).** Disallows white space around `->`, `?->` and `::`, as
   every example in PER Coding Style 3.1 writes them, so `$foo -> bar()`, `Foo :: bar()` and `self :: Spades` are
-  reported, as `Before` or `After`. A line break is allowed before `->` or `?->` in a split chain, but never around
-  `::`. Auto-fixable.
+  reported, as `Before` or `After`. A line break is allowed before `->`, `?->`, or `::` in a split chain, but never
+  after a `::`. Auto-fixable.
 - **A blank line after an anonymous class's `new` (breaking).** `Jumbo.Attributes.AttributeLayout` now reports an
   anonymous class's first attribute that comes after a blank line following `new`, as `AnonClass`. PER Coding Style 3.1
   starts the attributes "on the next line after the `new` keyword", and a blank line there passed. A comment there is
@@ -575,8 +575,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   function's split parameter list, as PER Coding Style 3.1 requires: the first parameter on the next line, one parameter
   per line, each indented once, and the closing parenthesis on a line of its own. Auto-fixable.
 - **Method chain layout (breaking).** As PER Coding Style 3.1 requires, in a method chain split across lines, each `->`
-  or `?->` must start its line, indented once, and the first method must be on the next line, not the object's line.
-  Adds `PEAR.WhiteSpace.ObjectOperatorIndent` and the new `Jumbo.Formatting.MethodChaining`. Auto-fixable.
+  or `?->` must start its line, indented once, and the first property access or method call must be on the next line,
+  not the object's line. A `::` can stay with its class, and one that starts a line is indented once too. Adds
+  `PEAR.WhiteSpace.ObjectOperatorIndent` and the new `Jumbo.Formatting.MethodChaining`. Auto-fixable.
 - **`Jumbo.Formatting.TrailingComma` (breaking).** As PER Coding Style 3.1 requires, the last arm of a multi-line
   `match`, the last name in a multi-line compound namespace, the last item in a multi-line `list()`, and the last
   argument in multi-line arguments to an anonymous class, `clone()`, `exit()` or `die()` must have a trailing comma, and
@@ -773,12 +774,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   there. An expression with a closure or arrow function whose one-line signature is too long is left for the signature
   to be split first. Nested arrow functions break before the fewest `=>` that let each line fit, the outer ones first.
   Empty brackets and destructuring lists split over lines are joined. An assignment, `$target = $value`, with any
-  assignment operator, and a property's default or a constant's value, is laid out as a pair too: a value that fits on a
-  line of its own goes there, after a break before `=`, and otherwise stays after `=` and is split there. A chain with
-  two or more `->` or `?->` that doesn't fit puts each arrow on a line of its own, property accesses included, with `::`
-  kept on the line before. A line break before a call's opening bracket, as after `new`, is joined, and an `echo` with
-  several values is laid out like a call's arguments. Reported as `TooLong`. With `strict`, as in Jumbo, a call or array
-  split over lines is checked too: joined if it fits, and laid out again if split any other way. Auto-fixable.
+  assignment operator, and a property's default or a constant's value, is laid out as a pair too: the value is split
+  after the `=`, and only if that doesn't make every line fit does the `=` start a line. A chain with two or more `->`
+  or `?->` that doesn't fit puts each arrow on a line of its own, property accesses included. A `::` stays with its
+  class, unless a line is still too long. Then as few as it takes to fit start a line. A line break before a call's
+  opening bracket, as after `new`, is joined, and an `echo` with several values is laid out like a call's arguments.
+  Reported as `TooLong`. With `strict`, as in Jumbo, a call or array split over lines is checked too: joined if it fits,
+  and laid out again if split any other way. Auto-fixable.
 - **String expressions (breaking).** `Jumbo.Formatting.ExpressionFormat` has a new `reflowStringExpressions` property,
   on in Jumbo. It rewrites a chain of `.` operations as the fewest strings it can be, interpolating variables, property
   reads and method calls, so `'Hello, ' . $name . '!'` becomes `"Hello, $name!"`. It drops `(string)` and
@@ -985,6 +987,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   parentheses indented once past the line with the `(`, whatever operator starts it, as in grouping parentheses. A line
   starting with an operator other than `&&` or `||` was indented once past the line its operand started on.
   `Jumbo.Formatting.ExpressionFormat` splits a condition the same way.
+- `Jumbo.Operators.OperatorPlacement` now wants a line wrapped in the value of an `=` or `=>` that starts a line
+  indented once past that line, so once more than the `=` or `=>`. It was level with it, which
+  `Jumbo.Formatting.ExpressionFormat` disagreed with, so `phpcbf` could fail to fix a file with a long string there.
 - `Jumbo.Files.EndFileNewline` now fixes the end of a file that ends in markup: blank lines after the last `?>` or the
   last line of markup are removed, and a missing line break is added, though PHP outputs them. Output that needs
   either is an edge case. A last `?>` with blank lines after it is then removed by `Jumbo.Files.ClosingTag`.
@@ -1157,12 +1162,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   Change any reference to `Jumbo.NamingConventions.UpperCaseConstantName`, in a ruleset or a `phpcs:ignore`, to
   `Jumbo.NamingConventions.ValidConstantName`.
 - **`key => value` pairs (breaking).** `Jumbo.Formatting.ExpressionFormat` now lays out an array element or a `match`
-  arm with one condition as one expression, with the key and the value each on one line first: a value that fits on a
-  line of its own goes there, starting with `=>`. Otherwise `key =>` stays on the first line and the value is split
-  there, at its operators, as a call or array, or as a string. A key too long for its line is split, with `=>` on a line
-  of its own. A pair that fits on one line is joined, and a line break after `=>` is moved before it. A `match` arm with
-  several conditions is laid out the same way, its conditions one per line with a trailing comma when too long for their
-  line, so Jumbo excludes `Jumbo.ControlStructures.MatchArmWrapIndent`'s `ShouldBeSingleLine` and `ArrowNotOnOwnLine`.
+  arm with one condition as one expression. The value is split after `key =>`, at its operators, as a call or array, or
+  as a string, and only if that doesn't make every line fit does the `=>` start a line. A key too long for a line of its
+  own is split, and the `=>` follows its last line. A pair that fits on one line is joined, and a line break after `=>`
+  is moved before it. A `match` arm with several conditions is laid out the same way, its conditions one per line with a
+  trailing comma when too long for their line, so Jumbo excludes `Jumbo.ControlStructures.MatchArmWrapIndent`'s
+  `ShouldBeSingleLine` and `ArrowNotOnOwnLine`.
 - **Redundant doc tags (breaking).** Jumbo now reports a `@param`, `@return` or `@var` that only repeats the native
   type, with no description, and removes it: the `UselessAnnotation` codes of `Jumbo.TypeHints.ParameterTypeHint`,
   `SlevomatCodingStandard.TypeHints.PropertyTypeHint` and `SlevomatCodingStandard.TypeHints.ReturnTypeHint`, and the

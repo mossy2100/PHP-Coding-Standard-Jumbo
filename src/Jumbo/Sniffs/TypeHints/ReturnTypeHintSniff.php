@@ -183,8 +183,8 @@ class ReturnTypeHintSniff extends SlevomatSniff
             && strtolower($value->type->name) === 'void';
         $isVoidOnly = !$hasValueReturn && ($value === null || $isVoid);
         $isAccepted = !$value instanceof ReturnTagValueNode || NativeTypeHelper::isAccepted($value->type, true);
-        $isUnsafe
-            = !$isAccepted || ($hasBareReturn && !$isVoidOnly) || OverrideHelper::mayBeOverridden($phpcsFile, $pointer);
+        $isUnsafe = !$isAccepted || ($hasBareReturn && !$isVoidOnly)
+            || OverrideHelper::mayBeOverridden($phpcsFile, $pointer);
         if (!$isUnsafe) {
             $process($phpcsFile);
 

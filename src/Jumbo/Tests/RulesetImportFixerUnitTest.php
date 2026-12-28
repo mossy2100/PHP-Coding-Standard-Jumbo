@@ -111,8 +111,16 @@ class RulesetImportFixerUnitTest extends TestCase
             'a list' => "use ArrayObject, // The list.\n    Vendor\\Package\\Response;",
         ];
         foreach ($sources as $name => $imports) {
-            $source
-                = "<?php\n\ndeclare(strict_types=1);\n\n{$imports}\n\nnew Response(new Request(new ArrayObject()));\n";
+            $source = <<<TEXT
+                <?php
+
+                declare(strict_types=1);
+
+                {$imports}
+
+                new Response(new Request(new ArrayObject()));
+
+                TEXT;
             $file = $this->copyToTempFile(null, $source);
 
             try {
@@ -152,8 +160,11 @@ class RulesetImportFixerUnitTest extends TestCase
             }
 
             PHP;
-        $expected
-            = str_replace(["namespace App;\n", '\integer'], ["namespace App;\n\nuse integer;\n", 'integer'], $source);
+        $expected = str_replace(
+            ["namespace App;\n", '\integer'],
+            ["namespace App;\n\nuse integer;\n", 'integer'],
+            $source,
+        );
         $file = $this->copyToTempFile(null, $source);
 
         try {

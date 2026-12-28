@@ -33,8 +33,9 @@ class EmptyCommentSniff extends SlevomatSniff
     {
         $tokens = $phpcsFile->getTokens();
         $end = CommentHelper::getCommentEndPointer($phpcsFile, $commentStartPointer);
-        $content
-            = $end === null ? '' : $phpcsFile->getTokensAsString($commentStartPointer, $end - $commentStartPointer + 1);
+        $content = $end === null
+            ? ''
+            : $phpcsFile->getTokensAsString($commentStartPointer, $end - $commentStartPointer + 1);
         if ($end === null || preg_match('~^/\*[\s*]*\*/$~', $content) !== 1) {
             parent::process($phpcsFile, $commentStartPointer);
 

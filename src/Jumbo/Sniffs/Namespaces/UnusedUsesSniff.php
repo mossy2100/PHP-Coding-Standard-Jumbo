@@ -134,8 +134,8 @@ class UnusedUsesSniff extends SlevomatSniff
      */
     private static function findUsedImports(File $phpcsFile): array
     {
-        $classNames
-            = self::LONG_TYPE_NAMES + self::findHookTypeNames($phpcsFile) + self::findInlineTagNames($phpcsFile);
+        $classNames = self::LONG_TYPE_NAMES + self::findHookTypeNames($phpcsFile)
+            + self::findInlineTagNames($phpcsFile);
         $stringNames = self::findStringNames($phpcsFile);
         $lowerStringNames = array_change_key_case($stringNames);
         $tokens = $phpcsFile->getTokens();
@@ -247,8 +247,11 @@ class UnusedUsesSniff extends SlevomatSniff
             }
 
             $kind = $token->getTokenName();
-            $isMember
-                = in_array($previous, ['T_OBJECT_OPERATOR', 'T_NULLSAFE_OBJECT_OPERATOR', 'T_DOUBLE_COLON'], true);
+            $isMember = in_array(
+                $previous,
+                ['T_OBJECT_OPERATOR', 'T_NULLSAFE_OBJECT_OPERATOR', 'T_DOUBLE_COLON'],
+                true,
+            );
             if (($kind === 'T_STRING' || $kind === 'T_NAME_QUALIFIED') && !$isMember) {
                 $names[explode('\\', $token->text)[0]] = true;
             }

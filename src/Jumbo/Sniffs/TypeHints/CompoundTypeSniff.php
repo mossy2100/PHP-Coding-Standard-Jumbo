@@ -117,13 +117,13 @@ class CompoundTypeSniff implements Sniff
      * The messages used for both a native type and a doc type.
      */
     private const string PARENTHESES_ERROR = 'There must be no space just inside the parentheses of a compound type';
-    private const string LINE_END_ERROR
-        = 'A compound type split across lines must have the "%s" at the start of the line, not the end';
+    private const string LINE_END_ERROR = 'A compound type split across lines must have the "%s" at the start of the '
+        . 'line, not the end';
     private const string REDUNDANT_ERROR = 'The type "%s" is redundant in "%s", as "%s" covers it';
     private const string SPLIT_INTERSECTION_ERROR = 'All intersections in a union segment must be on the same line';
     private const string ONE_TYPE_ERROR = 'A compound type split across lines must have a single type on each line';
-    private const string ONE_SEGMENT_ERROR
-        = 'A compound type split across lines must have a single union segment on each line';
+    private const string ONE_SEGMENT_ERROR = 'A compound type split across lines must have a single union segment on '
+        . 'each line';
 
     /**
      * The number of spaces in one indent.
@@ -568,8 +568,8 @@ class CompoundTypeSniff implements Sniff
      */
     private static function reportIndent(File $phpcsFile, int $symbol, int $indent): void
     {
-        $error
-            = 'A line of a compound type split across lines is indented incorrectly; expected %s spaces but found %s';
+        $error = 'A line of a compound type split across lines is indented incorrectly; expected %s spaces but found '
+            . '%s';
         $found = $phpcsFile->getTokens()[$symbol]['column'] - 1;
         FixerHelper::reportIndent($phpcsFile, $symbol, $indent, $error, self::CODE_INDENT, [$indent, $found]);
     }
@@ -629,8 +629,8 @@ class CompoundTypeSniff implements Sniff
         $before = $tokens[$stackPtr - 1];
         $after = $tokens[$stackPtr + 1];
         // An indent before the symbol, at the start of its line, isn't a space before it.
-        $hasSpaceBefore
-            = $before['code'] === T_WHITESPACE && $tokens[$stackPtr - 2]['line'] === $tokens[$stackPtr]['line'];
+        $hasSpaceBefore = $before['code'] === T_WHITESPACE
+            && $tokens[$stackPtr - 2]['line'] === $tokens[$stackPtr]['line'];
         $hasSpaceAfter = $after['code'] === T_WHITESPACE;
         $data = [$tokens[$stackPtr]['content']];
 
@@ -1097,8 +1097,9 @@ class CompoundTypeSniff implements Sniff
         $fix = false;
         $this->brokenTags = [];
         foreach (DocBlockHelper::findTags($phpcsFile, $opener) as $tag) {
-            $name
-                = strtolower((string) preg_replace('/^@(?:phpstan-|psalm-)?/', '', (string) $tokens[$tag]['content']));
+            $name = strtolower(
+                (string) preg_replace('/^@(?:phpstan-|psalm-)?/', '', (string) $tokens[$tag]['content']),
+            );
             $string = $tag + 2;
             if (
                 !in_array($name, self::TYPE_TAGS, true) || ($tokens[$string]['code'] ?? null) !== T_DOC_COMMENT_STRING
@@ -1194,8 +1195,10 @@ class CompoundTypeSniff implements Sniff
         if (isset($this->groups[spl_object_id($node)])) {
             $phpcsFile->addError(self::SPLIT_INTERSECTION_ERROR, $ptr, self::CODE_SPLIT_INTERSECTION);
         } elseif ($isOnLine) {
-            $hasGroup
-                = array_any($node->types, static fn(TypeNode $type): bool => $type instanceof IntersectionTypeNode);
+            $hasGroup = array_any(
+                $node->types,
+                static fn(TypeNode $type): bool => $type instanceof IntersectionTypeNode,
+            );
             $error = $hasGroup ? self::ONE_SEGMENT_ERROR : self::ONE_TYPE_ERROR;
             $phpcsFile->addError($error, $ptr, self::CODE_MULTIPLE_TYPES_ON_LINE);
         }

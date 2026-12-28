@@ -36,8 +36,8 @@ class UseFromSameNamespaceSniff extends SlevomatSniff
     public function process(File $phpcsFile, int $usePointer): void
     {
         $end = $phpcsFile->findNext([T_SEMICOLON, T_CLOSE_TAG, T_OPEN_CURLY_BRACKET], $usePointer + 1);
-        $isSeveral
-            = $end !== false && $phpcsFile->findNext([T_OPEN_USE_GROUP, T_COMMA], $usePointer + 1, $end) !== false;
+        $isSeveral = $end !== false
+            && $phpcsFile->findNext([T_OPEN_USE_GROUP, T_COMMA], $usePointer + 1, $end) !== false;
         if ($isSeveral) {
             return;
         }

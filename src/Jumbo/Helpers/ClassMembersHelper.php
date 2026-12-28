@@ -54,8 +54,16 @@ class ClassMembersHelper
      *
      * @var list<int|string>
      */
-    private const array PROMOTION_MODIFIERS
-        = [T_PUBLIC, T_PROTECTED, T_PRIVATE, T_READONLY, T_FINAL, T_PUBLIC_SET, T_PROTECTED_SET, T_PRIVATE_SET];
+    private const array PROMOTION_MODIFIERS = [
+        T_PUBLIC,
+        T_PROTECTED,
+        T_PRIVATE,
+        T_READONLY,
+        T_FINAL,
+        T_PUBLIC_SET,
+        T_PROTECTED_SET,
+        T_PRIVATE_SET,
+    ];
 
     /**
      * Find the members a class, interface, trait or enum inherits: those of its parent, interfaces and traits declared

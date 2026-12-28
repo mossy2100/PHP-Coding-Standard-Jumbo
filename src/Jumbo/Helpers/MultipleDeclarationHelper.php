@@ -15,8 +15,14 @@ class MultipleDeclarationHelper
     /**
      * The tokens that can come before a property or constant statement.
      */
-    private const array BEFORE_STATEMENT
-        = [T_SEMICOLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_OPEN_TAG, T_CLOSE_TAG, T_GOTO_COLON];
+    private const array BEFORE_STATEMENT = [
+        T_SEMICOLON,
+        T_OPEN_CURLY_BRACKET,
+        T_CLOSE_CURLY_BRACKET,
+        T_OPEN_TAG,
+        T_CLOSE_TAG,
+        T_GOTO_COLON,
+    ];
 
     /**
      * Report a statement that declares several properties or constants, and fix it by writing one statement for each.
@@ -166,8 +172,8 @@ class MultipleDeclarationHelper
         }
 
         // Only a comment on the comma's line, with the next name on a later one.
-        $isAtLineEnd
-            = $tokens[$last]['line'] === $tokens[$comma]['line'] && $tokens[$next]['line'] !== $tokens[$comma]['line'];
+        $isAtLineEnd = $tokens[$last]['line'] === $tokens[$comma]['line']
+            && $tokens[$next]['line'] !== $tokens[$comma]['line'];
 
         return $isAtLineEnd ? rtrim($phpcsFile->getTokensAsString($comma + 1, $last - $comma)) : null;
     }

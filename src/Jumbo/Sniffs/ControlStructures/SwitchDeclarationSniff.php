@@ -80,8 +80,15 @@ class SwitchDeclarationSniff implements Sniff
      *
      * @var list<int|string>
      */
-    private const array STATEMENT_BOUNDARIES
-        = [T_SEMICOLON, T_COLON, T_GOTO_COLON, T_OPEN_CURLY_BRACKET, T_CLOSE_CURLY_BRACKET, T_OPEN_TAG, T_CLOSE_TAG];
+    private const array STATEMENT_BOUNDARIES = [
+        T_SEMICOLON,
+        T_COLON,
+        T_GOTO_COLON,
+        T_OPEN_CURLY_BRACKET,
+        T_CLOSE_CURLY_BRACKET,
+        T_OPEN_TAG,
+        T_CLOSE_TAG,
+    ];
 
     /**
      * The number of spaces code should be indented.
@@ -309,8 +316,8 @@ class SwitchDeclarationSniff implements Sniff
 
         for ($next = $colon + 1; $next < $end; $next++) {
             $code = $tokens[$next]['code'];
-            $isCommentOnLaterLine
-                = isset(Tokens::COMMENT_TOKENS[$code]) && $tokens[$next]['line'] !== $tokens[$colon]['line'];
+            $isCommentOnLaterLine = isset(Tokens::COMMENT_TOKENS[$code])
+                && $tokens[$next]['line'] !== $tokens[$colon]['line'];
             if (!isset(Tokens::EMPTY_TOKENS[$code]) || $isCommentOnLaterLine) {
                 break;
             }

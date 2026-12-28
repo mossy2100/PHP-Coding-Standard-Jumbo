@@ -132,8 +132,11 @@ class AssignmentPlacementSniff implements Sniff
     /**
      * The operators that bind more loosely than `=`, so an assignment's value ends before one.
      */
-    private const array LOOSER_THAN_ASSIGNMENT
-        = [T_LOGICAL_AND => T_LOGICAL_AND, T_LOGICAL_OR => T_LOGICAL_OR, T_LOGICAL_XOR => T_LOGICAL_XOR];
+    private const array LOOSER_THAN_ASSIGNMENT = [
+        T_LOGICAL_AND => T_LOGICAL_AND,
+        T_LOGICAL_OR => T_LOGICAL_OR,
+        T_LOGICAL_XOR => T_LOGICAL_XOR,
+    ];
 
     /**
      * Whether to report an assignment in the condition of an `if`, `elseif`, `switch`, `match` or `case`, or in a `for`
@@ -318,8 +321,8 @@ class AssignmentPlacementSniff implements Sniff
 
         // PHP_CodeSniffer gives a function no scope when a parameter's default is a heredoc, so its `}` isn't taken for
         // the end of a statement.
-        $isAfterBlock
-            = $tokens[$before]['code'] === T_CLOSE_CURLY_BRACKET && !TokenHelper::isNameBrace($phpcsFile, $before);
+        $isAfterBlock = $tokens[$before]['code'] === T_CLOSE_CURLY_BRACKET
+            && !TokenHelper::isNameBrace($phpcsFile, $before);
         if (
             $isAfterBlock || isset(self::FIRST_BEFORE[$tokens[$before]['code']])
             || isset(self::NAME_PARTS[$tokens[$before]['code']])
@@ -515,8 +518,9 @@ class AssignmentPlacementSniff implements Sniff
         }
 
         $first = $phpcsFile->findNext(T_SEMICOLON, $token['parenthesis_opener'] + 1, $token['parenthesis_closer']);
-        $second
-            = ($first === false) ? false : $phpcsFile->findNext(T_SEMICOLON, $first + 1, $token['parenthesis_closer']);
+        $second = ($first === false)
+            ? false
+            : $phpcsFile->findNext(T_SEMICOLON, $first + 1, $token['parenthesis_closer']);
 
         return ($first === false || $second === false) ? null : [$first, $second];
     }
@@ -831,8 +835,8 @@ class AssignmentPlacementSniff implements Sniff
         $value = $phpcsFile->getTokensAsString($valueStart, $valueEnd - $valueStart + 1);
         $statements = [];
         for ($index = count($names) - 1; $index >= 0; $index--) {
-            $statements[]
-                = "{$names[$index]} = " . (($index === (count($names) - 1)) ? $value : $names[$index + 1]) . ';';
+            $statements[] = "{$names[$index]} = " . (($index === (count($names) - 1)) ? $value : $names[$index + 1])
+                . ';';
         }
 
         $break = $phpcsFile->eolChar . str_repeat(' ', $chain['indent']);

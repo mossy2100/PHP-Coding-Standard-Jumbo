@@ -30,8 +30,9 @@ final class VariableUseHelper
         }
 
         $container = self::findItemContainer($phpcsFile, $start, $end);
-        $before
-            = $container === null ? false : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $container - 1, null, true);
+        $before = $container === null
+            ? false
+            : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $container - 1, null, true);
 
         return $before === false || !in_array($phpcsFile->getTokens()[$before]['code'], [T_ISSET, T_EMPTY], true);
     }

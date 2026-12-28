@@ -36,15 +36,21 @@ class InheritedRulesUnitTest extends TestCase
             'Universal.WhiteSpace.FirstClassCallableSpacing.SpacingBefore',
             'error',
         ],
-        'a space before a semicolon'
-            => ["<?php\n\n\$a = 1 ;\n", 'Jumbo.WhiteSpace.SemicolonSpacing.Incorrect', 'error'],
+        'a space before a semicolon' => [
+            "<?php\n\n\$a = 1 ;\n",
+            'Jumbo.WhiteSpace.SemicolonSpacing.Incorrect',
+            'error',
+        ],
         '::CLASS in upper case' => [
             "<?php\n\n\$a = Foo::CLASS;\n",
             'Universal.Constants.LowercaseClassResolutionKeyword.Uppercase',
             'error',
         ],
-        'two spaces each side of as in an import'
-            => ["<?php\n\nuse Foo\\Bar  as  Baz;\n", 'Universal.UseStatements.KeywordSpacing.SpaceBeforeAs', 'error'],
+        'two spaces each side of as in an import' => [
+            "<?php\n\nuse Foo\\Bar  as  Baz;\n",
+            'Universal.UseStatements.KeywordSpacing.SpaceBeforeAs',
+            'error',
+        ],
         'use FUNCTION in upper case' => [
             "<?php\n\nuse FUNCTION Foo\\bar;\n",
             'Universal.UseStatements.LowercaseFunctionConst.NotLowercase',
@@ -85,21 +91,36 @@ class InheritedRulesUnitTest extends TestCase
             'Universal.Attributes.TrailingComma.ForbiddenSingleLine',
             'error',
         ],
-        'a space before a comma'
-            => ["<?php\n\necho \$a , \$b;\n", 'Universal.WhiteSpace.CommaSpacing.SpaceBefore', 'error'],
-        'no space after a comma'
-            => ["<?php\n\necho \$a,\$b;\n", 'Universal.WhiteSpace.CommaSpacing.NoSpaceAfter', 'error'],
-        'two spaces after a comma'
-            => ["<?php\n\necho \$a,  \$b;\n", 'Universal.WhiteSpace.CommaSpacing.TooMuchSpaceAfter', 'error'],
+        'a space before a comma' => [
+            "<?php\n\necho \$a , \$b;\n",
+            'Universal.WhiteSpace.CommaSpacing.SpaceBefore',
+            'error',
+        ],
+        'no space after a comma' => [
+            "<?php\n\necho \$a,\$b;\n",
+            'Universal.WhiteSpace.CommaSpacing.NoSpaceAfter',
+            'error',
+        ],
+        'two spaces after a comma' => [
+            "<?php\n\necho \$a,  \$b;\n",
+            'Universal.WhiteSpace.CommaSpacing.TooMuchSpaceAfter',
+            'error',
+        ],
         'a comma on the line after a comment' => [
             "<?php\n\n\$a = [\n    1 // One.\n    ,\n    2,\n];\n",
             'Universal.WhiteSpace.CommaSpacing.CommaAfterComment',
             'error',
         ],
-        'a space before a comma in a call'
-            => ["<?php\n\nfoo(\$a , \$b);\n", 'Universal.WhiteSpace.CommaSpacing.SpaceBeforeInFunctionCall', 'error'],
-        'no space after a comma in a call'
-            => ["<?php\n\nfoo(\$a,\$b);\n", 'Universal.WhiteSpace.CommaSpacing.NoSpaceAfterInFunctionCall', 'error'],
+        'a space before a comma in a call' => [
+            "<?php\n\nfoo(\$a , \$b);\n",
+            'Universal.WhiteSpace.CommaSpacing.SpaceBeforeInFunctionCall',
+            'error',
+        ],
+        'no space after a comma in a call' => [
+            "<?php\n\nfoo(\$a,\$b);\n",
+            'Universal.WhiteSpace.CommaSpacing.NoSpaceAfterInFunctionCall',
+            'error',
+        ],
         'two spaces after a comma in a call' => [
             "<?php\n\nfoo(\$a,  \$b);\n",
             'Universal.WhiteSpace.CommaSpacing.TooMuchSpaceAfterInFunctionCall',
@@ -121,8 +142,11 @@ class InheritedRulesUnitTest extends TestCase
             'error',
         ],
         'an opening tag in upper case' => ["<?PHP\n\n\$a = 1;\n", 'Universal.PHP.LowercasePHPTag.Uppercase', 'error'],
-        'two traits in a use statement'
-            => ["<?php\n\nclass A\n{\n    use B, C;\n}\n", 'Jumbo.Classes.TraitUseLayout.MultipleTraits', 'error'],
+        'two traits in a use statement' => [
+            "<?php\n\nclass A\n{\n    use B, C;\n}\n",
+            'Jumbo.Classes.TraitUseLayout.MultipleTraits',
+            'error',
+        ],
         'readonly before final on a class' => [
             "<?php\n\nreadonly final class A {}\n",
             'Jumbo.Classes.ClassKeywordOrder.WrongClassKeywordOrder',
@@ -138,8 +162,11 @@ class InheritedRulesUnitTest extends TestCase
             'Jumbo.Classes.PropertyDeclaration.IncorrectOrderOfModifiers',
             'error',
         ],
-        'exit with no parentheses'
-            => ["<?php\n\nexit;\n", 'Universal.PHP.RequireExitDieParentheses.Missing', 'warning'],
+        'exit with no parentheses' => [
+            "<?php\n\nexit;\n",
+            'Universal.PHP.RequireExitDieParentheses.Missing',
+            'warning',
+        ],
         'an if with the alternative syntax' => [
             "<?php\n\nif (\$a):\n    run();\nendif;\n",
             'Universal.ControlStructures.DisallowAlternativeSyntax.FoundIf',
@@ -151,23 +178,41 @@ class InheritedRulesUnitTest extends TestCase
             'SlevomatCodingStandard.Functions.ArrowFunctionDeclaration.IncorrectSpacesAfterKeyword',
             'error',
         ],
-        'empty parentheses on an anonymous class'
-            => ["<?php\n\n\$a = new class () {};\n", 'Universal.Classes.DisallowAnonClassParentheses.Found', 'error'],
+        'empty parentheses on an anonymous class' => [
+            "<?php\n\n\$a = new class () {};\n",
+            'Universal.Classes.DisallowAnonClassParentheses.Found',
+            'error',
+        ],
         'a space before a backed enum\'s colon' => [
             "<?php\n\nenum A : string\n{\n    case B = 'b';\n}\n",
             'Jumbo.Classes.ClassDeclaration.SpaceBeforeEnumColon',
             'error',
         ],
-        'a heredoc with nothing to interpolate'
-            => ["<?php\n\n\$a = <<<EOT\n    b\n    EOT;\n", 'Generic.Strings.UnnecessaryHeredoc.Found', 'warning'],
-        'the long array syntax'
-            => ["<?php\n\n\$a = array(1);\n", 'Generic.Arrays.DisallowLongArraySyntax.Found', 'error'],
-        'an array element indented by two spaces'
-            => ["<?php\n\n\$a = [\n  1,\n];\n", 'Generic.Arrays.ArrayIndent.KeyIncorrect', 'error'],
-        'a trailing comma in an array on one line'
-            => ["<?php\n\n\$a = [1, 2,];\n", 'Squiz.Arrays.ArrayDeclaration.CommaAfterLast', 'error'],
-        'a space inside an array\'s brackets'
-            => ["<?php\n\n\$a = [ 1, 2 ];\n", 'Jumbo.Arrays.SingleLineArrayWhitespace.SpaceAfterArrayOpen', 'error'],
+        'a heredoc with nothing to interpolate' => [
+            "<?php\n\n\$a = <<<EOT\n    b\n    EOT;\n",
+            'Generic.Strings.UnnecessaryHeredoc.Found',
+            'warning',
+        ],
+        'the long array syntax' => [
+            "<?php\n\n\$a = array(1);\n",
+            'Generic.Arrays.DisallowLongArraySyntax.Found',
+            'error',
+        ],
+        'an array element indented by two spaces' => [
+            "<?php\n\n\$a = [\n  1,\n];\n",
+            'Generic.Arrays.ArrayIndent.KeyIncorrect',
+            'error',
+        ],
+        'a trailing comma in an array on one line' => [
+            "<?php\n\n\$a = [1, 2,];\n",
+            'Squiz.Arrays.ArrayDeclaration.CommaAfterLast',
+            'error',
+        ],
+        'a space inside an array\'s brackets' => [
+            "<?php\n\n\$a = [ 1, 2 ];\n",
+            'Jumbo.Arrays.SingleLineArrayWhitespace.SpaceAfterArrayOpen',
+            'error',
+        ],
         'empty parentheses on an attribute' => [
             "<?php\n\n#[Foo()]\nfunction a(): void {}\n",
             'Jumbo.Attributes.DisallowAttributeParentheses.Found',
@@ -186,8 +231,11 @@ class InheritedRulesUnitTest extends TestCase
         // The sniffs below come in through PSR-12, and aren't named in the ruleset.
         'a byte order mark' => ["\u{FEFF}<?php\n\n\$a = 1;\n", 'Generic.Files.ByteOrderMark.Found', 'error'],
         'TRUE in upper case' => ["<?php\n\n\$a = TRUE;\n", 'Generic.PHP.LowerCaseConstant.Found', 'error'],
-        'a space before ++'
-            => ["<?php\n\n\$i ++;\n", 'Jumbo.WhiteSpace.IncrementDecrementSpacing.SpaceAfterIncrement', 'error'],
+        'a space before ++' => [
+            "<?php\n\n\$i ++;\n",
+            'Jumbo.WhiteSpace.IncrementDecrementSpacing.SpaceAfterIncrement',
+            'error',
+        ],
         'a space after a spread in a call' => [
             "<?php\n\n\$a = foo(... \$b);\n",
             'Generic.WhiteSpace.SpreadOperatorSpacingAfter.TooMuchSpace',
@@ -218,11 +266,17 @@ class InheritedRulesUnitTest extends TestCase
             'Jumbo.Classes.AnonClassDeclaration.SpaceAfterKeyword',
             'error',
         ],
-        'new with no parentheses'
-            => ["<?php\n\n\$a = new Foo;\n", 'PSR12.Classes.ClassInstantiation.MissingParentheses', 'error'],
+        'new with no parentheses' => [
+            "<?php\n\n\$a = new Foo;\n",
+            'PSR12.Classes.ClassInstantiation.MissingParentheses',
+            'error',
+        ],
         'a statement on the opening tag\'s line' => ["<?php echo 1;\n", 'PSR12.Files.OpenTag.NotAlone', 'error'],
-        'a space before a return type\'s colon'
-            => ["<?php\n\nfunction a() : void {}\n", 'PSR12.Functions.ReturnTypeDeclaration.SpaceBeforeColon', 'error'],
+        'a space before a return type\'s colon' => [
+            "<?php\n\nfunction a() : void {}\n",
+            'PSR12.Functions.ReturnTypeDeclaration.SpaceBeforeColon',
+            'error',
+        ],
         'no space after a for loop\'s first semicolon' => [
             "<?php\n\nfor (\$i = 0;\$i < 1; \$i++) {\n    run();\n}\n",
             'Squiz.ControlStructures.ForLoopDeclaration.NoSpaceAfterFirst',
@@ -233,17 +287,26 @@ class InheritedRulesUnitTest extends TestCase
             'Universal.WhiteSpace.CommaSpacing.SpaceBeforeInFunctionDeclaration',
             'error',
         ],
-        'spaces inside a cast'
-            => ["<?php\n\n\$a = ( int ) \$b;\n", 'Squiz.WhiteSpace.CastSpacing.ContainsWhiteSpace', 'error'],
+        'spaces inside a cast' => [
+            "<?php\n\n\$a = ( int ) \$b;\n",
+            'Squiz.WhiteSpace.CastSpacing.ContainsWhiteSpace',
+            'error',
+        ],
         'two spaces after a visibility keyword' => [
             "<?php\n\nclass A\n{\n    public  function b(): void {}\n}\n",
             'Jumbo.WhiteSpace.ScopeKeywordSpacing.Incorrect',
             'error',
         ],
-        'a space at the end of a line'
-            => ["<?php\n\n\$a = 1; \n", 'Squiz.WhiteSpace.SuperfluousWhitespace.EndLine', 'error'],
-        'a class with no namespace'
-            => ["<?php\n\nclass Demo\n{\n}\n", 'PSR1.Classes.ClassDeclaration.MissingNamespace', 'error'],
+        'a space at the end of a line' => [
+            "<?php\n\n\$a = 1; \n",
+            'Squiz.WhiteSpace.SuperfluousWhitespace.EndLine',
+            'error',
+        ],
+        'a class with no namespace' => [
+            "<?php\n\nclass Demo\n{\n}\n",
+            'PSR1.Classes.ClassDeclaration.MissingNamespace',
+            'error',
+        ],
         'a function and a statement with a side effect in one file' => [
             "<?php\n\nnamespace A;\n\nfunction a(): void\n{\n}\n\necho 1;\n",
             'Jumbo.Files.SideEffects.FoundWithSymbols',

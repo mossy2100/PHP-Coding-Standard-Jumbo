@@ -103,8 +103,8 @@ class NoIsNullSniff extends PhpCollectiveSniff
         $beforeStart = SlevomatTokenHelper::findPreviousEffective($phpcsFile, $start - 1);
         $isDoubleNot = $negated && $beforeStart !== null && $tokens[$beforeStart]['code'] === T_BOOLEAN_NOT;
         $isLoose = self::hasLooseOperator($phpcsFile, $opener, $closer);
-        $isWrapped
-            = self::bindsTightly($phpcsFile, $beforeStart, true) || self::bindsTightly($phpcsFile, $after, false);
+        $isWrapped = self::bindsTightly($phpcsFile, $beforeStart, true)
+            || self::bindsTightly($phpcsFile, $after, false);
         if (
             $isDoubleNot || self::hasAssignment($phpcsFile, $opener, $closer)
             || (!$isLoose

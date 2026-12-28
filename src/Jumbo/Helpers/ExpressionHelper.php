@@ -15,6 +15,13 @@ use PHP_CodeSniffer\Util\Tokens;
 class ExpressionHelper
 {
     /**
+     * Control structures whose header is indented as a condition, as Jumbo.Operators.OperatorPlacement does it.
+     *
+     * @var list<int|string>
+     */
+    private const array CONDITION_OWNERS = [T_IF, T_ELSEIF, T_WHILE, T_SWITCH, T_MATCH, T_FOR, T_FOREACH];
+
+    /**
      * Binary operators by precedence, from the loosest to the tightest, as in the PHP manual. The pipe operator `|>` is
      * added when PHP defines it.
      *
@@ -298,7 +305,9 @@ class ExpressionHelper
 
         $root = ExpressionParser::parse($phpcsFile, $region[0], $region[1]);
 
-        return $root === null || $root->kind === ExpressionNode::OPERAND ? null : [$root, $region[2], $region[3]];
+        return $root === null || ($root->kind === ExpressionNode::OPERAND && $root->links === [])
+            ? null
+            : [$root, $region[2], $region[3]];
     }
 
     /**
@@ -1000,6 +1009,10 @@ class ExpressionHelper
             return self::readsArrowFunction($phpcsFile, $after);
         }
 
+        if ($tokens[$after]['code'] === T_DOUBLE_COLON) {
+            return self::isScopeOperator($phpcsFile, $after) && self::readsOperator($phpcsFile, $after);
+        }
+
         $operator = self::findOperatorBeside($phpcsFile, $before, $after);
         if ($operator !== null) {
             return self::readsOperator($phpcsFile, $operator);
@@ -1019,6 +1032,25 @@ class ExpressionHelper
         $region = $opener === null ? null : self::findExpressionAround($phpcsFile, $opener);
 
         return $region !== null && self::read($phpcsFile, (int) $opener, $region) !== null;
+    }
+
+    /**
+     * Check whether a `::` is in an expression, rather than an attribute or a trait's `A::b insteadof C;` or
+     * `A::b as c;`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the `::`.
+     * @return bool True if it is.
+     */
+    public static function isScopeOperator(File $phpcsFile, int $stackPtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $name = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $stackPtr + 1, null, true);
+        $next = $name === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $name + 1, null, true);
+
+        return !isset($tokens[$stackPtr]['nested_attributes'])
+            && ($next === false || !in_array($tokens[$next]['code'], [T_INSTEADOF, T_AS], true)
+                || isset($tokens[$stackPtr]['nested_parenthesis']));
     }
 
     /**
@@ -1167,5 +1199,117 @@ class ExpressionHelper
         }
 
         return null;
+    }
+
+    /**
+     * Find the token to find a registered token's expression from: the token itself, for a binary operator, a call's or
+     * array's opening bracket, or a `match` arm's `=>`, or the first value of a ternary, from its `?`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $stackPtr The position of the registered token.
+     * @return ?int The position, or null if the token isn't one whose expression is checked.
+     */
+    public static function findStartToken(File $phpcsFile, int $stackPtr): ?int
+    {
+        // A call or array is laid out with the expression it's in, which may have no operators, and so is a `match`
+        // arm with several conditions, whose `=>` isn't an operator, a ternary, and an operand with a `::`.
+        $code = $phpcsFile->getTokens()[$stackPtr]['code'];
+        $isChecked = match ($code) {
+            T_OPEN_PARENTHESIS, T_OPEN_SHORT_ARRAY => self::isCallOpener($phpcsFile, $stackPtr),
+            T_MATCH_ARROW, T_INLINE_THEN => true,
+            T_DOUBLE_COLON => self::isScopeOperator($phpcsFile, $stackPtr),
+            default => self::isBinary($phpcsFile, $stackPtr) || self::isAssignmentPair($phpcsFile, $stackPtr),
+        };
+        if (!$isChecked) {
+            return null;
+        }
+
+        // A ternary is found from its first value, which is widened to the whole ternary, as the `?` itself ends the
+        // condition's expression.
+        if ($code !== T_INLINE_THEN) {
+            return $stackPtr;
+        }
+
+        $first = $phpcsFile->findNext([...array_keys(Tokens::EMPTY_TOKENS), T_INLINE_ELSE], $stackPtr + 1, null, true);
+
+        return $first === false ? null : $first;
+    }
+
+    /**
+     * Check whether a node is a `key => value` pair: an array element, or a `match` arm with one condition.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param ExpressionNode $node The node.
+     * @return bool True if it is.
+     */
+    public static function isPair(File $phpcsFile, ExpressionNode $node): bool
+    {
+        $operator = $node->operators[0] ?? null;
+
+        return $node->kind === ExpressionNode::LEVEL && is_int($operator)
+            && (in_array($phpcsFile->getTokens()[$operator]['code'], [T_DOUBLE_ARROW, T_MATCH_ARROW, T_FN_ARROW], true)
+                || self::isAssignmentPair($phpcsFile, $operator));
+    }
+
+    /**
+     * Check whether a node is a chain of `.` operations.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param ExpressionNode $node The node.
+     * @return bool True if it is.
+     */
+    public static function isConcatenation(File $phpcsFile, ExpressionNode $node): bool
+    {
+        return $node->kind === ExpressionNode::LEVEL
+            && $phpcsFile->getTokens()[$node->operators[0]]['code'] === T_STRING_CONCAT;
+    }
+
+    /**
+     * Check whether a list is an `echo`'s values.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param ExpressionNode $node The list.
+     * @return bool True if it is.
+     */
+    public static function isEchoList(File $phpcsFile, ExpressionNode $node): bool
+    {
+        $previous = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $node->start - 1, null, true);
+
+        return $previous !== false && $phpcsFile->getTokens()[$previous]['code'] === T_ECHO;
+    }
+
+    /**
+     * Find the parentheses of the control structure whose condition, or header, an expression is directly in.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of the expression's first token.
+     * @return ?int The position of the opening parenthesis, or null if it isn't in one.
+     */
+    public static function findConditionOpener(File $phpcsFile, int $start): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        $openers = array_keys($tokens[$start]['nested_parenthesis'] ?? []);
+        $opener = end($openers);
+        $owner = is_int($opener) ? ($tokens[$opener]['parenthesis_owner'] ?? null) : null;
+
+        return is_int($opener) && is_int($owner) && in_array($tokens[$owner]['code'], self::CONDITION_OWNERS, true)
+            ? $opener
+            : null;
+    }
+
+    /**
+     * Check whether an operand is a group split over lines, so the next operator starts a line. A group that holds a
+     * closure with attributes always is, and is read as a body.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param ExpressionNode $node The operand.
+     * @param bool $isSplit Whether its layout has more than one line.
+     * @return bool True if it's a split group.
+     */
+    public static function isSplitGroup(File $phpcsFile, ExpressionNode $node, bool $isSplit): bool
+    {
+        return $isSplit
+            && ($node->kind === ExpressionNode::GROUP
+                || ($node->kind === ExpressionNode::BODY && self::isGrouping($phpcsFile, $node->start)));
     }
 }

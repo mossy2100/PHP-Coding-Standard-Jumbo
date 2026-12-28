@@ -13,18 +13,19 @@ use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Checks a method chain split across lines: the first method is on a line of its own, each `->` or `?->` starts its
- * line, and each of those lines is indented once past the line the chain starts on.
+ * Checks a method chain split across lines: the first property access or method call after the object is on a line of
+ * its own, each `->` or `?->` starts its line, and each line of the chain is indented once past the line it starts on.
  *
  * PER Coding Style 3.1, section 4.7, says method chaining MAY be put on separate lines, each indented once, and that
  * when it is, the first method MUST be on the next line. Its example starts each wrapped line with the `->`. So a blank
  * line before the first method is reported too, as BlankLineBeforeFirstMethod. One before a later method is allowed, as
  * section 2.3 allows blank lines wherever nothing forbids them.
  *
- * A chain is every `->` and `?->` in one expression: the part of a statement between the nearest operators, commas or
- * enclosing brackets, at the same parenthesis depth. So in `$a->isValid() && $b->check()`, each call is a chain of its
- * own. A chain is split if any of its operators starts a line. Property accesses before the first method, as in
- * `$this->query`, can stay on the first line.
+ * A chain is every `->`, `?->`, and `::` in one expression: the part of a statement between the nearest operators,
+ * commas or enclosing brackets, at the same parenthesis depth. So in `$a->isValid() && $b->check()`, each call is a
+ * chain of its own. A chain is split if any of its operators starts a line. It starts at its first property access or
+ * method call, as a property can have hooks, so accessing it is effectively a method call. A `::` can stay on the first
+ * line, where a static call is easier to read with its class.
  *
  * The indent is measured from the line the chain starts on, the one with its object. When the chain is a ternary's
  * branch, or follows a wrapped operator, that's a continuation line, and the chain's lines are indented once past it,
@@ -51,7 +52,7 @@ class MethodChainingSniff implements Sniff
     /**
      * The object operators that link a chain.
      */
-    private const array OPERATORS = [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR];
+    private const array OPERATORS = [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON];
 
     /**
      * The number of spaces in one indent.
@@ -76,7 +77,12 @@ class MethodChainingSniff implements Sniff
      */
     public function process(File $phpcsFile, int $stackPtr): void
     {
-        self::checkEndOfLine($phpcsFile, $stackPtr);
+        // A line break after a `::` is reported by Jumbo.WhiteSpace.ObjectOperatorSpacing.
+        $tokens = $phpcsFile->getTokens();
+        if ($tokens[$stackPtr]['code'] !== T_DOUBLE_COLON) {
+            self::checkEndOfLine($phpcsFile, $stackPtr);
+        }
+
         $chain = self::findChain($phpcsFile, $stackPtr);
 
         // Check each chain once, from its first operator.
@@ -85,17 +91,14 @@ class MethodChainingSniff implements Sniff
         }
 
         $this->checkIndents($phpcsFile, $chain);
-        $tokens = $phpcsFile->getTokens();
         foreach ($chain as $operator) {
+            if ($tokens[$operator]['code'] === T_DOUBLE_COLON) {
+                continue;
+            }
+
             $name = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $operator + 1, null, true);
             if ($name === false) {
                 return;
-            }
-
-            $paren = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $name + 1, null, true);
-            if ($paren === false || $tokens[$paren]['code'] !== T_OPEN_PARENTHESIS) {
-                // A property access, not a method call.
-                continue;
             }
 
             // An operator at the end of its line has its own error, whose fix puts the method on the next line.
@@ -123,7 +126,8 @@ class MethodChainingSniff implements Sniff
             return;
         }
 
-        $error = 'The first method of a split chain must be on the next line, with no blank line before it';
+        $error = 'The first property access or method call of a split chain must be on the next line, with no blank '
+            . 'line before it';
         if ($phpcsFile->addFixableError($error, $operator, self::CODE_BLANK_LINE_BEFORE_FIRST_METHOD)) {
             FixerHelper::removeTokens($phpcsFile, $blankLines);
         }
@@ -275,7 +279,7 @@ class MethodChainingSniff implements Sniff
     private function report(File $phpcsFile, int $operator): void
     {
         $fix = $phpcsFile->addFixableError(
-            'The first method of a chain split across lines must be on the next line',
+            'The first property access or method call of a chain split across lines must be on the next line',
             $operator,
             self::CODE_FIRST_METHOD_ON_SAME_LINE,
         );

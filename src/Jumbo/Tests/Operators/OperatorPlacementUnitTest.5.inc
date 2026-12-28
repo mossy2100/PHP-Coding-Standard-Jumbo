@@ -60,7 +60,7 @@ $total = (
     + $tax
 );
 
-// A nested arrow function's => is indented once past the line with its own fn, and so is its body.
+// A nested arrow function's => is indented once past the line with its own fn, and its body once past the =>.
 $add = fn(int $x)
     => fn(int $y)
         => $x + $y;
@@ -74,7 +74,7 @@ $adders = array_map(
     fn(int $x)
         => fn(int $y)
             => $x
-            + $y,
+                + $y,
     $list,
 );
 

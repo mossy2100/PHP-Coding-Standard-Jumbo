@@ -36,6 +36,11 @@ class StringHelper
     private int $start = -1;
 
     /**
+     * Whether layout() split a string inside a word, as the word is too long for its line.
+     */
+    public private(set) bool $hasSplitWord = false;
+
+    /**
      * Constructor.
      *
      * @param File $phpcsFile The file being scanned.
@@ -111,6 +116,7 @@ class StringHelper
         }
 
         $segments = $this->segments();
+        $this->hasSplitWord = false;
 
         $code = '';
         $end = $column;
@@ -192,6 +198,7 @@ class StringHelper
         }
 
         $fit = $lastRunFit > 0 ? $lastRunFit : $lastFit;
+        $this->hasSplitWord = $this->hasSplitWord || $lastRunFit === 0;
 
         return max(1, $fit);
     }
@@ -881,8 +888,9 @@ class StringHelper
         for (; $index < $count; $index++) {
             $piece = is_array($parts[$index]) ? $parts[$index][1] : $parts[$index];
             $variable .= $piece;
-            $isOpener
-                = is_array($parts[$index]) ? $parts[$index][0] === T_CURLY_OPEN : in_array($piece, ['{', '['], true);
+            $isOpener = is_array($parts[$index])
+                ? $parts[$index][0] === T_CURLY_OPEN
+                : in_array($piece, ['{', '['], true);
             $depth += $isOpener ? 1 : 0;
             $depth -= !is_array($parts[$index]) && in_array($piece, ['}', ']'], true) ? 1 : 0;
             if ($depth === 0) {

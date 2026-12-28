@@ -68,8 +68,9 @@ class RulesetMarkupFixerUnitTest extends TestCase
      */
     public function testOpeningTagIsNotMovedWithItsScope(): void
     {
-        $fixed
-            = $this->fix(self::HEADER . "<?php foreach (\$a as \$b) if (\$b) { ?>\n<p>b</p>\n<?php } ?>\n<p>c</p>\n");
+        $fixed = $this->fix(
+            self::HEADER . "<?php foreach (\$a as \$b) if (\$b) { ?>\n<p>b</p>\n<?php } ?>\n<p>c</p>\n",
+        );
 
         $this->assertStringContainsString("\n<p>b</p>\n<?php", $fixed);
     }

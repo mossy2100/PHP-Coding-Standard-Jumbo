@@ -58,8 +58,8 @@ class SeeTagHelper
         $name = $hasParentheses ? substr($target, 0, -2) : $target;
         if (str_contains($name, '::')) {
             [$class, $member] = explode('::', $name, 2);
-            $isMethod
-                = !$hasParentheses && preg_match('/^[a-z_]\w*$/', $member) === 1 && strtolower($member) !== 'class';
+            $isMethod = !$hasParentheses && preg_match('/^[a-z_]\w*$/', $member) === 1
+                && strtolower($member) !== 'class';
 
             return [$isMethod ? [self::parenthesesIssue($target, "{$class}::{$member}()")] : [], null];
         }
@@ -261,8 +261,10 @@ class SeeTagHelper
     {
         $tokens = $phpcsFile->getTokens();
         if (DocBlockHelper::findTargetKind($phpcsFile, $opener) === 'structure') {
-            $declaration
-                = $phpcsFile->findNext([T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM], $tokens[$opener]['comment_closer'] + 1);
+            $declaration = $phpcsFile->findNext(
+                [T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM],
+                $tokens[$opener]['comment_closer'] + 1,
+            );
 
             return $declaration === false ? null : $declaration;
         }

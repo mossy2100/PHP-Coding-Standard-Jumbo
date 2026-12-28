@@ -194,10 +194,11 @@ An expression fits on its line if its own text, and any punctuation straight aft
 within `maxLineLength`. What follows that, such as an array value after its key, or a comment, is never a reason to
 split it.
 
-Each new line starts with its operator, and is indented once past the line the expression starts on. In a control
-structure's condition or a loop header, every line is indented once past the line with the `(`, whatever operator starts
-it. These are the indents [`Jumbo.Operators.OperatorPlacement`](Operators.md#jumbooperatorsoperatorplacement) checks. This sniff only reports where the lines break. A
-wrong indent, or an operator at the end of a line, is that sniff's to report.
+Each new line starts with its operator, and is indented once past the line the expression starts on, or past the `=` or
+`=>` before it, if that starts a line. In a control structure's condition or a loop header, every line is indented once
+past the line with the `(`, whatever operator starts it. These are the indents [`Jumbo.Operators.OperatorPlacement`](Operators.md#jumbooperatorsoperatorplacement)
+checks. This sniff only reports where the lines break. A wrong indent, or an operator at the end of a line, is that
+sniff's to report.
 
 It covers every binary operator, including `.`, `instanceof`, and, on PHP 8.5, `|>`. `and`, `or`, or `xor` ends an
 expression, as they bind more loosely than assignment. So does a `,`, any other `=>`, an assignment inside a ternary's
@@ -254,9 +255,9 @@ joined, and one split any other way is laid out again. A closure's, `match`'s, o
 only where it starts. [`Jumbo.WhiteSpace.ScopeIndent`](WhiteSpace.md#jumbowhitespacescopeindent) re-indents a body that moves. Empty brackets split over lines are
 joined, and so is a destructuring list, unless it skips an element, as in `[$a, , $c]`.
 
-A line break before a call's opening bracket, as after `new` or before a `::`, is never a place to split, so with
-`strict` it's joined, as in `new Order()`. An `echo` with several values is a call without brackets: joined if it fits,
-and otherwise one value per line, the first after `echo`, each later one indented once, with no trailing comma.
+A line break before a call's opening bracket, or after `new`, is never a place to split, so with `strict` it's joined,
+as in `new Order()`. An `echo` with several values is a call without brackets: joined if it fits, and otherwise one
+value per line, the first after `echo`, each later one indented once, with no trailing comma.
 
 ### Chains
 
@@ -264,9 +265,18 @@ A chain with two or more `->` or `?->`, as in `$query->where($a)->get()`, that's
 at the start of a line of its own, property accesses included, indented once past the line with the object, as PER's own
 example does. Each link is then laid out in its own line's room, so a link's call can hug its argument.
 
-A `::` never starts a line, so a static call stays with its class, as in `Foo::create()`. A single arrow is part of a
-call, as in `$this->process(`, so only its arguments are split. A chain that's an expression's last operand doesn't stay
-after its operator when it's too long for its own line: the operator starts a line first.
+A `::` stays with its class, as in `Foo::create()`, unless a line is still too long with everything else split, any `=`
+or `=>` at the start of a line included. Then as few `::`s as it takes to fit start a line, indented once:
+
+```php
+$latestNotification = CustomerAccountNotificationRepositoryFactoryForOverdueInvoices
+    ::createWithDefaultConnectionAndCacheAndLoggerForReports()
+    ->findLatest();
+```
+
+A single arrow with no `::` is part of a call, as in `$this->process(`, so only its arguments are split. A chain that's
+an expression's last operand doesn't stay after its operator when it's too long for its own line: the operator starts a
+line first.
 
 ### Ternaries
 
@@ -279,29 +289,25 @@ split over lines, such as one holding a split ternary, the next operator starts 
 
 A `key => value` pair, in an array, a `yield`, or a `match` arm with one condition, is one expression. So is an
 assignment, `$target = $value`, with its target as the key, with any assignment operator, and a property's default or a
-constant's value. The first preference is always the key and the value each on a single line. One that doesn't fit on
-one line is laid out by the first of these that applies:
+constant's value. One that doesn't fit on one line is laid out by the first of these that lets every line fit:
 
-1. A key too long for its line is split, at its operators or as a string, and `=>` or `=` goes on a line of its own,
-   indented once. The `=` after a split destructuring list follows its closing bracket instead, as in `] = $pair`, the
-   mirror of `$a = [`.
-2. A value that fits on a line of its own goes there, starting with the `=>` or `=`, indented once. A string expression
-   that becomes one string, such as `'a ' . 'b'`, counts as one value.
-3. Otherwise, the value stays after `key =>`, as breaking before `=>` would save nothing, and is split there: at its
-   operators, as a call or array, or as a string.
-4. Only when `key =>` leaves no room for even the start of the value does `=>` start a line anyway. The value's new
-   lines are then indented once past it.
-5. A value whose start fits neither after `key =>` nor on a line of its own stays where it is, as in `$a =` and a string
-   too long for any line. Only [`Jumbo.Files.LineLength`](Files.md#jumbofileslinelength) reports it. With `reflowStringExpressions`, the string is split
-   instead.
+1. The value starts after the `=>` or `=`, and is split there: at its operators, as a call, array, ternary, or chain,
+   or, with `reflowStringExpressions`, as a string. A string split inside a word doesn't count as fitting.
+2. The `=>` or `=` starts a line, indented once. If the value has to be split there too, its new lines are indented once
+   past it.
+3. It's left as written, and only [`Jumbo.Files.LineLength`](Files.md#jumbofileslinelength) reports it.
+
+A key is split, at its operators or as a string, only if it's too long for a line of its own. The `=>` or `=` then
+follows its last line, as in `] = $pair` after a destructuring list.
 
 A `match` arm with several conditions is a pair too, with its conditions as the key. Conditions too long for their line
-go one per line, level with the first, with a trailing comma, and `=>` goes on a line of its own. Split conditions that
-fit on one line are joined, without the trailing comma. There's never a line break after a `=>`.
+go one per line, level with the first, with a trailing comma, and `=>` starts a line of its own, indented once. Split
+conditions that fit on one line are joined, without the trailing comma. There's never a line break after a `=>`.
 
 An arrow function is a pair too, with its signature as the key. A signature split over lines ends with its `)` or return
-type, as in `): int`, and `=> body` goes on that line if it fits, and otherwise as for any pair. As an argument, an
-arrow function is an ordinary one: never hugged, so a call holding one is chopped down when it doesn't fit.
+type, as in `): int`, and `=> body` goes on that line if it fits. Otherwise, the `=>` starts a line before the body is
+split, as it's an arrow function's loosest operator. As an argument, an arrow function is an ordinary one: never hugged,
+so a call holding one is chopped down when it doesn't fit.
 
 Nested arrow functions, as in `fn($a) => fn($b) => $a + $b`, break before the fewest `=>` that let every line fit with
 the body on one line, the outer arrows first on a tie. Each `=>` that breaks starts a line indented once past the line
@@ -398,8 +404,11 @@ $isMatch = ($bestValue < 1.0 && $prefixedValue > $bestValue)
 $message = 'Cannot convert ' . Units::format($quantity) . ' to ' . Units::format($targetUnit)
     . ' as their dimensions differ: ' . Units::dimensions($quantity) . ' and ' . Units::dimensions($targetUnit) . '.';
 
-$message
-    = "The distance from here to the Sun is {$earth->distSun}km, which takes light about {$minutes} minutes to cross.";
+$message = "The distance from here to the Sun is {$earth->distSun}km, which takes light about {$minutes} minutes to "
+    . 'cross.';
+
+$notificationHandlerForOverdueCustomerAccounts
+    = NotificationHandlerFactory::DEFAULT_HANDLER_FOR_OVERDUE_CUSTOMER_ACCOUNT_NOTIFICATIONS;
 
 $result = $cachedValue
     ?? "Some long message about the {$thing} that goes on and on, well past the limit of the line, to the end.";
@@ -409,8 +418,8 @@ $isValid = !empty($type)
         || self::isClassType($type));
 
 $labels = [
-    'description'
-        => 'A long description that fits on a line of its own, so the line breaks before its => to put it there.',
+    'description' => 'A long description that does not fit on the line with its key, so the string is split, and its '
+        . 'second line is indented once.',
     'canCheckout' => $age >= 18 && !$isBanned && $balance - $price * (1 - $discount / 100) >= 0 && $creditLimit > 0
         && $hasAddress,
 ];
@@ -437,8 +446,8 @@ $total = $price
 $message = 'Hello, ' . $name . '!';
 
 $labels = [
-    'description' => 'A long description that fits on a line of its own, so the line breaks before its => to put it '
-        . 'there.',
+    'description'
+        => 'A long description that does not need a line of its own, as the string can be split after the => instead.',
 ];
 ```
 
@@ -475,11 +484,12 @@ $labels = [
 
 Checks a method chain split over lines:
 
-- The first method is on the next line, not on the line with the object. Property accesses before it, as in
-  `$this->query`, can stay on that line. A blank line before the first method is reported. One before a later method is
-  allowed.
+- The first property access or method call is on the next line, not on the line with the object. A property can have
+  hooks, so accessing it is effectively a method call. A `::` can stay on the first line, as a static call is easier to
+  read with its class. See [Method Chaining](JudgementCalls.md#method-chaining).
+- There's no blank line before the first one. One before a later one is allowed.
 - No `->` or `?->` ends a line.
-- Each line that starts with one is indented once past the line the chain starts on.
+- Each line that starts with one, or with a `::`, is indented once past the line the chain starts on.
 
 A split chain that fits on one line is also reported by [`Jumbo.Formatting.ExpressionFormat`](#jumboformattingexpressionformat) as `ShouldBeSingleLine`,
 which joins it instead. Both reports stand, as PER allows either form, and `phpcbf` ends on one line.
@@ -509,14 +519,17 @@ $someInstance->create()
     ->prepare()
     ->run();
 
+$name = $order->customer
+    ->getName();
+
 $user = $repository->
     find($id);
 ```
 
 **Codes:**
 
-- `FirstMethodOnSameLine`: the first method on the object's line.
-- `BlankLineBeforeFirstMethod`: a blank line before the first method.
+- `FirstMethodOnSameLine`: the first property access or method call on the object's line.
+- `BlankLineBeforeFirstMethod`: a blank line before the first property access or method call.
 - `OperatorAtEndOfLine`: a `->` or `?->` at the end of a line.
 - `Indent`: a line of the chain not indented once past the line it starts on.
 

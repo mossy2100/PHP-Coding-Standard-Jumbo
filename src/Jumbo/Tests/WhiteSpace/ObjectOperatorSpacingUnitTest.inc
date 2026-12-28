@@ -37,7 +37,7 @@ Foo:: bar();
 $c = self :: Spades;
 $d = Foo :: class;
 
-// A line break around ::.
+// A line break before ::, which is allowed, and after it.
 Foo
     ::bar();
 Foo::

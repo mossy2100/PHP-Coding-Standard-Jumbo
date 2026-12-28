@@ -46,8 +46,13 @@ final class NativeTypeHelper
      *
      * @var list<array{string, string}>
      */
-    private const array CONFLICTS
-        = [['bool', 'false'], ['bool', 'true'], ['true', 'false'], ['iterable', 'array'], ['iterable', 'traversable']];
+    private const array CONFLICTS = [
+        ['bool', 'false'],
+        ['bool', 'true'],
+        ['true', 'false'],
+        ['iterable', 'array'],
+        ['iterable', 'traversable'],
+    ];
 
     /**
      * Check whether PHP accepts the native type that Slevomat's fix makes of a doc type.

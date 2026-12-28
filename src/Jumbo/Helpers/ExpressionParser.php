@@ -488,8 +488,9 @@ class ExpressionParser
     {
         $tokens = $phpcsFile->getTokens();
         $precedences = ExpressionHelper::precedences();
-        $loosest
-            = min(array_map(static fn(int $operator): int => $precedences[$tokens[$operator]['code']], $operators));
+        $loosest = min(
+            array_map(static fn(int $operator): int => $precedences[$tokens[$operator]['code']], $operators),
+        );
 
         $children = [];
         $levelOperators = [];
@@ -588,11 +589,17 @@ class ExpressionParser
                 );
             }
 
+            // A line break beside a `::` is part of the layout, and any other isn't read.
+            $links = $call === null ? self::findLinks($phpcsFile, $start, $end) : [];
+            if ($links !== []) {
+                $text = self::joinLinks($phpcsFile, $start, $end, $links);
+            }
+
             if ($call !== null || str_contains($text, "\n")) {
                 return $call;
             }
 
-            return new ExpressionNode(ExpressionNode::OPERAND, $start, $end, mb_strlen($text));
+            return new ExpressionNode(ExpressionNode::OPERAND, $start, $end, mb_strlen($text), links: $links);
         }
 
         $innerStart = $phpcsFile->findNext(T_WHITESPACE, $opener + 1, $end, true);
@@ -760,6 +767,7 @@ class ExpressionParser
         // between two words. A line break inside brackets in it, as in `foo(` then `)->bar()`, isn't read.
         $callee = '';
         $calleeGaps = [];
+        $links = self::findLinks($phpcsFile, $start, $opener - 1);
         for ($i = $start; $i < $opener; $i++) {
             $closer = TokenHelper::findCloser($tokens[$i]);
             if ($closer !== null && $closer > $i) {
@@ -783,6 +791,12 @@ class ExpressionParser
             $run = $phpcsFile->getTokensAsString($i, $runEnd - $i + 1);
             if (!str_contains($run, "\n")) {
                 $callee .= $run;
+                $i = $runEnd;
+                continue;
+            }
+
+            // A line break beside a `::` is part of the layout.
+            if (in_array($i - 1, $links, true) || in_array($runEnd + 1, $links, true)) {
                 $i = $runEnd;
                 continue;
             }
@@ -863,6 +877,55 @@ class ExpressionParser
             $trailingComma,
             $isArray,
             calleeGaps: $calleeGaps,
+            links: $links,
         );
+    }
+
+    /**
+     * Find the `::`s in an operand, outside any brackets, and a `->` or `?->` with them, which it can be split before.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of the operand's first token.
+     * @param int $end The position of its last token.
+     * @return list<int> The positions, or nothing if there's no `::`.
+     */
+    private static function findLinks(File $phpcsFile, int $start, int $end): array
+    {
+        $tokens = $phpcsFile->getTokens();
+        $links = [];
+        $hasScope = false;
+        for ($i = $start; $i <= $end; $i++) {
+            $isScope = $tokens[$i]['code'] === T_DOUBLE_COLON;
+            if ($isScope || in_array($tokens[$i]['code'], [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR], true)) {
+                $links[] = $i;
+                $hasScope = $hasScope || $isScope;
+            }
+
+            $i = ExpressionHelper::findNestedEnd($tokens[$i], $i);
+        }
+
+        return $hasScope ? $links : [];
+    }
+
+    /**
+     * Get an operand's text with no line break beside its links.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of the operand's first token.
+     * @param int $end The position of its last token.
+     * @param list<int> $links The positions of its links.
+     * @return string The text.
+     */
+    private static function joinLinks(File $phpcsFile, int $start, int $end, array $links): string
+    {
+        $text = '';
+        $from = $start;
+        foreach ($links as $link) {
+            $text .= trim($phpcsFile->getTokensAsString($from, $link - $from));
+            $text .= $phpcsFile->getTokens()[$link]['content'];
+            $from = $link + 1;
+        }
+
+        return $text . trim($phpcsFile->getTokensAsString($from, $end - $from + 1));
     }
 }

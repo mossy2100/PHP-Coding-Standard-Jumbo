@@ -82,8 +82,8 @@ $e = foo(new class {
 // phpcs:set Jumbo.Formatting.ExpressionFormat reflowStringExpressions true
 throw new Exception('The given value is out of range for this operation.');
 // phpcs:set Jumbo.Formatting.ExpressionFormat reflowStringExpressions false
-// Pairs: a value that fits on its own line goes there, even with operators or as an array; a split key puts `=>` on a
-// line of its own; and with no room after `key =>`, `=>` starts a line anyway.
+// Pairs: a value too long for its line is split after the `=>`, at its operators or as an array; the `=>` follows a
+// split key's last line; and with no room after `key =>`, `=>` starts a line.
 $a = match ($b) {
     'some longer key' => $first + $second,
     $first > 10 && $second > 20 && $third > 30 => 'big',
@@ -137,9 +137,9 @@ $n = fn($first) => fn($b) => $first + $b + $cc;
 $n = fn($first) => fn($second) => $first + $second + $third;
 $n = fn($first) => fn($second) => $first + $second + $third + $fourth + $fifth;
 $n = fn($a) => fn($b) => fn($c) => $a + $b + $c + $dd;
-// Assignments as pairs: a value that fits on its own line goes there, after a break before `=`; one that doesn't is
-// split after `=`; a split that fits is joined, a property's default and a compound operator too; and an assignment in
-// a ternary's branch is left to the ternary.
+// Assignments as pairs: a value too long for its line is split after `=`; a split that fits is joined, a property's
+// default and a compound operator too; and an assignment in a ternary's branch is left to the ternary.
+// (See ExpressionFormatUnitTest.11.inc for more.)
 $this->items[$key] = $someValue + $otherValue;
 $total = $price + $tax + $shipping - $discount + $x;
 $total =
@@ -151,7 +151,7 @@ class Order
         = 1;
 }
 $found ? $first = $someLongValueName : $second = 2;
-// Chains: every `->` and `?->` on its own line, property accesses too; `::` stays with the object; a single arrow is a
+// Chains: every `->` and `?->` on its own line, property accesses too; `::` stays with its class; a single arrow is a
 // call; the operator before a chain breaks first; a split chain that fits is joined.
 $this->em->persist($someLongUserVariable);
 $users = $query->where('active', 1)?->orderBy('name')->get();
@@ -177,7 +177,7 @@ $short = foo(
     ?,
     $b,
 );
-// A pair split after its `=>`, whose value fits on a line of its own: the break goes before the `=>`.
+// A pair split after its `=>`, whose value can't be split: the break goes before the `=>`.
 $customer = [
     'surname' =>
         'Hemsworth-Smithington',

@@ -186,8 +186,8 @@ class PropertyTypeHintSniff extends SlevomatSniff
         $isNullable = $type instanceof NullableTypeNode;
         if ($type instanceof UnionTypeNode) {
             foreach ($type->types as $inner) {
-                $isNullable
-                    = $isNullable || ($inner instanceof IdentifierTypeNode && strtolower($inner->name) === 'null');
+                $isNullable = $isNullable
+                    || ($inner instanceof IdentifierTypeNode && strtolower($inner->name) === 'null');
             }
         }
 

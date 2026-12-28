@@ -50,8 +50,8 @@ final class JumboLineLength80 implements
             $firstValueToAdd > 0 && $secondValueToAdd > 0
             && !isset($this->totals[$reportName])
         ) {
-            $this->totals[$reportName]
-                = $firstValueToAdd * $secondValueToAdd + $firstValueToAdd;
+            $this->totals[$reportName] = $firstValueToAdd * $secondValueToAdd
+                + $firstValueToAdd;
         }
 
         /**

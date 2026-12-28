@@ -29,6 +29,23 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
      */
     protected function getWarningList(string $testFile = ''): array
     {
+        if ($testFile === 'ExpressionFormatUnitTest.11.inc') {
+            // At a line length of 40: a value split after the `=`.
+            return array_fill_keys(range(7, 14), 1)
+                // Nothing to split, so the `=` starts a line.
+                + [17 => 1, 19 => 1]
+                // Pairs: an array, reported at its start, a string in it, a match arm, and a yield.
+                + [21 => 1, 23 => 1, 26 => 1, 28 => 1]
+                // A break before `=` that isn't needed, and arrays with keys too long.
+                + [30 => 1, 33 => 1, 37 => 1]
+                // A `::` that stays with its class.
+                + [41 => 1, 42 => 1, 43 => 1]
+                // A break before a `::`.
+                + array_fill_keys(range(45, 52), 1)
+                // A break before a `::` that isn't needed.
+                + [54 => 1, 56 => 1, 58 => 1];
+        }
+
         if ($testFile === 'ExpressionFormatUnitTest.10.inc') {
             // A long `?? throw`, and a call split around an empty closure. Then a condition too long for its line,
             // and one split at `&&` with an operand too long, each split with its lines level.
@@ -45,7 +62,7 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
         }
 
         if ($testFile === 'ExpressionFormatUnitTest.8.inc') {
-            // With the indent set to 2: an assignment too long for 40 characters, split with its value indented 2.
+            // With the indent set to 2: a call too long for 40 characters, split with its arguments indented 2.
             return [8 => 1];
         }
 
@@ -59,7 +76,7 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
                 // Hugging: closures, which never are, a call, a named argument, an expression that fits on its own
                 // line, and one that doesn't, a ternary, a chain, an arrow function, an anonymous class, and a string.
                 + [56 => 1, 65 => 1, 72 => 1, 73 => 1, 74 => 1, 75 => 1, 76 => 1, 77 => 1, 78 => 1, 79 => 1, 83 => 2]
-                // Pairs: a value with operators on its own line, a split key, no room after `key =>`, and an array.
+                // Pairs: a value split at its operators, a split key, no room after `key =>`, and an array.
                 + [88 => 1, 89 => 1, 90 => 1, 92 => 1]
                 // Arms with several conditions: a value on its own line, conditions too long, and conditions that fit.
                 + [98 => 1, 99 => 1, 100 => 1]
@@ -111,10 +128,9 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
         }
 
         if ($testFile === 'ExpressionFormatUnitTest.3.inc') {
-            // An array split over lines is one expression, reported at its start. A value that fits on a line of its
-            // own: a string, one that becomes one string (and its string), and a match arm's. A key too long for its
-            // line. An array of pairs that fits on one line, split before or after their `=>`.
-            return [28 => 1, 30 => 1, 34 => 1, 39 => 1, 40 => 1, 44 => 1];
+            // A value too long for its line: a string, one that becomes one string that fits, and a match arm's. A key
+            // too long for its line. An array of pairs that fits on one line, split before or after their `=>`.
+            return [29 => 1, 30 => 1, 34 => 1, 40 => 1, 44 => 1];
         }
 
         return [

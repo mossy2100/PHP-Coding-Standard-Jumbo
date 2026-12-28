@@ -231,21 +231,37 @@ class FunctionCallsSniff implements Sniff
         match (true) {
             isset(self::CASTS[$name]) => $this->processCast($phpcsFile, $stackPtr, $name, $arguments),
             $name === 'settype' => self::processSetType($phpcsFile, $stackPtr, $arguments),
-            in_array($name, ['ini_set', 'ini_alter'], true)
-                => self::processIniSet($phpcsFile, $stackPtr, $name, $arguments),
+            in_array($name, ['ini_set', 'ini_alter'], true) => self::processIniSet(
+                $phpcsFile,
+                $stackPtr,
+                $name,
+                $arguments,
+            ),
             isset(self::ALIASES[$name]) => self::processAlias($phpcsFile, $stackPtr, $name),
             $name === 'strpos' => $this->processStrpos($phpcsFile, $stackPtr, $arguments),
-            $name === 'substr', $name === 'strncmp', $name === 'substr_compare'
-                => $this->processStartsOrEnds($phpcsFile, $stackPtr, $name, $arguments),
-            $name === 'array_key_first', $name === 'array_key_last'
-                => $this->processArrayKey($phpcsFile, $stackPtr, $name, $arguments),
+            $name === 'substr', $name === 'strncmp', $name === 'substr_compare' => $this->processStartsOrEnds(
+                $phpcsFile,
+                $stackPtr,
+                $name,
+                $arguments,
+            ),
+            $name === 'array_key_first', $name === 'array_key_last' => $this->processArrayKey(
+                $phpcsFile,
+                $stackPtr,
+                $name,
+                $arguments,
+            ),
             $name === 'strlen' => $this->processStrlen($phpcsFile, $stackPtr, $arguments),
             $name === 'array_push' => $this->processArrayPush($phpcsFile, $stackPtr, $arguments),
             $name === 'implode' => self::processImplode($phpcsFile, $stackPtr, $arguments),
             $name === 'sprintf', $name === 'printf' => self::processSprintf($phpcsFile, $stackPtr, $name, $arguments),
             $name === 'pow' => $this->processPow($phpcsFile, $stackPtr, $arguments),
-            $name === 'call_user_func', $name === 'call_user_func_array'
-                => $this->processCallUserFunc($phpcsFile, $stackPtr, $name, $arguments),
+            $name === 'call_user_func', $name === 'call_user_func_array' => $this->processCallUserFunc(
+                $phpcsFile,
+                $stackPtr,
+                $name,
+                $arguments,
+            ),
             $name === 'fopen' => self::processFopen($phpcsFile, $stackPtr, $arguments),
             default => null,
         };

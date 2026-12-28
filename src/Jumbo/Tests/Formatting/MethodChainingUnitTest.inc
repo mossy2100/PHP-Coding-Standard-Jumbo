@@ -9,7 +9,8 @@ $someInstance
 
 $a = $foo->bar()->baz();
 
-$b = $this->repository
+$b = $this
+    ->repository
     ->findAll();
 
 $c = Foo::create()
@@ -23,8 +24,17 @@ $app->get('/hello', function ($name) {
     return 'Hello';
 })->name('hello');
 
-$e = $f->g
+$e = $f
+    ->g
     ->h;
+
+// A `::` that starts a line, and one that stays on the first.
+$g = VeryLongClassName
+    ::INSTANCE
+    ->run();
+
+$h = Foo::$bar
+    ->run();
 
 // === INVALID ===
 
@@ -80,7 +90,8 @@ $name = $user->isAdmin()
         ->name();
 
 $value = $this->cache->get($key)
-    ?? $this->loader
+    ?? $this
+        ->loader
         ->load($key)
         ->value();
 
@@ -105,7 +116,7 @@ $x = $cond
     : $d;
 
 $total = $base
-    + $this->items
+    + $items
     ->sum('price');
 
 // A blank line before the first method, which is reported, and before a later one, which isn't.
@@ -114,3 +125,14 @@ $someInstance
     ->create()
 
     ->run();
+
+// The first property access on the object's line.
+$a = $this->repository
+    ->findAll();
+
+$b = $f->g
+    ->h;
+
+// A `::` that isn't indented once.
+$c = VeryLongClassName
+  ::INSTANCE;

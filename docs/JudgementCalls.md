@@ -2183,7 +2183,8 @@ Jumbo has one layout for a chain, as an extra rule, from
 - A chain that fits on one line is on one line.
 - One that doesn't is split before every `->` and `?->`, whether a property or a method follows, with each line indented
   once.
-- Only if a line is still too long is it also split before a `::`, and only before as many as it takes to fit.
+- Only if a line is still too long, with any break before an `=` or `=>` tried too, is it also split before a `::`, and
+  only before as many as it takes to fit.
 
 ```php
 // Fits, so on one line.
@@ -2202,9 +2203,14 @@ return QueryBuilder::forTable($customerRegistrations)
     ->orderBy($sortColumn, $sortDirection)
     ->limit($pageSize)
     ->get();
+
+// Still too long, so split before the `::` too.
+$latestNotification = CustomerAccountNotificationRepositoryFactoryForOverdueInvoices
+    ::createWithDefaultConnectionAndCacheAndLoggerForReports()
+    ->findLatest();
 ```
 
-A split chain with its first method on the first line breaks PER's rule, and
+A split chain with its first property access or method call on the first line breaks PER's rule, apart from a `::`, and
 [`Jumbo.Formatting.MethodChaining`](Formatting.md#jumboformattingmethodchaining) reports it as an error. This one fits
 on one line, so `ExpressionFormat` reports it too, and the fix joins it:
 
@@ -2955,6 +2961,9 @@ $label = match ($size) {
 
 The same goes for a `yield`'s `=>`.
 
+A line break before the `=>` is allowed too, but Jumbo only uses one where the line would otherwise be too long. See
+[A Statement Over the Line Length](#a-statement-over-the-line-length).
+
 **Why:** The spec always shows a space each side, and never none. It gives too little to forbid alignment, and [Section 6](https://www.php-fig.org/per/coding-style/#6-operators)
 says "When space is permitted around an operator, multiple spaces MAY be used for readability purposes". One rule for
 both keeps a `match` and an array consistent. The spec says nothing about a `yield`, so that follows the same rule.
@@ -3074,12 +3083,51 @@ a split before any operator. Its parts are split outermost first: an array or ca
 once the statement is split on its operators. Strings aren't split; the spec says nothing about that, so it's left to
 Jumbo.
 
-A statement that no split brings within the limit is left as written, with only its line length reported. So
-`$a = '...';` with a string too long for any line isn't broken before the `=`.
+An assignment, a `key => value` pair, or an arrow function is laid out by the first of these that brings every line
+within the limit:
+
+1. The value is split, and starts after the `=` or `=>`. An arrow function tries step 2 first.
+2. The line is broken before the `=` or `=>`, with the new line indented once.
+3. It's left as written, with only its line length reported.
+
+A key is split only if it's too long for a line of its own.
+
+```php
+// The value can be split, so it is.
+$total = $priceBeforeTax + $salesTax + $importDuty + $standardShippingCharge + $insurancePremium + $handlingCharge
+    + $giftWrappingCharge;
+
+// It can't, so the `=` starts a line.
+$notificationHandlerForOverdueCustomerAccounts
+    = NotificationHandlerFactory::DEFAULT_HANDLER_FOR_OVERDUE_CUSTOMER_ACCOUNT_NOTIFICATIONS;
+```
 
 **Why:** Splitting before operators is the way the spec gives to bring a statement within the limit. Splitting before
-the loosest operators first keeps the parts that bind most tightly together on a line. A break that leaves the line too
-long changes the layout and gains nothing.
+the loosest operators first keeps the parts that bind most tightly together on a line. A value that starts on the line
+with its variable or key is easier to read with it, so the break before the `=` or `=>` comes second. A break that
+leaves the line too long changes the layout and gains nothing.
+
+---
+
+### The Value of an `=` or `=>` That Starts a Line
+
+**Issue:** [Section 6.4](https://www.php-fig.org/per/coding-style/#64-operators-placement) says "each subsequent line is indented once". It doesn't say what that's measured from when an
+`=` or `=>` starts a line and its value is split too.
+
+**Decision:** The value's lines are indented once past the line the `=` or `=>` starts, so once more than the `=` or
+`=>`:
+
+```php
+$calculateTotal = fn(Order $order, Customer $customer, ShippingMethod $shippingMethod, Coupon $coupon): float
+    => $order->subtotalExcludingTax * $customer->exchangeRate + $order->shippingCost->amount
+        - $customer->loyaltyDiscount->amount;
+```
+
+That goes for every assignment operator, and the `=>` of an array item, a `match` arm, a `yield`, or an arrow function.
+
+**Why:** The value's lines continue the line the `=` or `=>` starts, so they're indented once past it (see
+[Continuation Lines](#continuation-lines)). A line level with the `=` or `=>` would read as another part of the statement, not of the value.
+A ternary or a chain in the value is indented the same way.
 
 ---
 
@@ -3121,8 +3169,8 @@ structure's own parentheses follow the same rule: every line in them is indented
 whatever operator starts it, so `+ $b` lines up with `$a` as `&& $b` does. A call's argument parentheses aren't a group,
 so an operator wrapped inside an argument is still indented once past the argument's first line.
 
-An arrow function's `=>` is always indented once past the line with its own `fn`, in a group or not, as is an operator
-wrapped in its body. So in a nested arrow function, each wrapped `=>` is indented once more than the one before it:
+An arrow function's `=>` is always indented once past the line with its own `fn`, in a group or not. So in a nested
+arrow function, each wrapped `=>` is indented once more than the one before it:
 
 ```php
 $sum = fn(int $x)

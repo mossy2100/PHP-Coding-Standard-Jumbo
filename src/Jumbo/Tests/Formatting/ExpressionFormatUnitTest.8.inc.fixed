@@ -5,8 +5,10 @@
 // With the indent set to 2, an expression split across lines is indented 2.
 function expressionTwo(): void
 {
-  $result
-    = someFunction($argument, $other);
+  $result = someFunction(
+    $argument,
+    $other,
+  );
 }
 
 // phpcs:set Jumbo.Formatting.ExpressionFormat indent 4

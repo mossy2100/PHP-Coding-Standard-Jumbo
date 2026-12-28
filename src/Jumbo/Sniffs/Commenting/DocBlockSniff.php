@@ -196,8 +196,8 @@ class DocBlockSniff implements Sniff
                 return;
             }
 
-            $warning
-                = 'A one-line docblock that doesn\'t fit within %s characters should be written over several lines';
+            $warning = 'A one-line docblock that doesn\'t fit within %s characters should be written over several '
+                . 'lines';
             $data = [$this->maxLineLength];
             $isFix = $this->report($phpcsFile, $opener, $warning, self::CODE_TOO_LONG_FOR_ONE_LINE, $data, true);
         }
@@ -396,8 +396,9 @@ class DocBlockSniff implements Sniff
             return;
         }
 
-        $text
-            = trim($tokens[$tag]['content'] . (isset($content[1]) ? ' ' . trim($tokens[$content[1]]['content']) : ''));
+        $text = trim(
+            $tokens[$tag]['content'] . (isset($content[1]) ? ' ' . trim($tokens[$content[1]]['content']) : ''),
+        );
         $line = "/** {$text} */";
         if ($tokens[$opener]['column'] - 1 + strlen($line) > $this->maxLineLength) {
             return;
@@ -742,8 +743,9 @@ class DocBlockSniff implements Sniff
         // after it. Anything else needs a person, as a summary that breaks this was often never written.
         $isFixable = count($problems) === 1 && $fullStop !== null && $fullStop < count($summary) - 1;
         $last = array_pop($problems);
-        $list
-            = $problems === [] ? $last : implode(', ', $problems) . (count($problems) > 1 ? ',' : '') . " and {$last}";
+        $list = $problems === []
+            ? $last
+            : implode(', ', $problems) . (count($problems) > 1 ? ',' : '') . " and {$last}";
         if (!$isFixable) {
             $phpcsFile->addError('A summary must %s', $opener, self::CODE_SUMMARY_FORMAT, [$list]);
 

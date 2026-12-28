@@ -338,8 +338,8 @@ class IncrementStyleSniff implements Sniff
         }
 
         $afterSemicolon = $phpcsFile->findNext(T_WHITESPACE, $semicolon + 1, null, true);
-        $isLineStart
-            = $lineStart === $start || ($tokens[$lineStart]['code'] === T_WHITESPACE && $lineStart + 1 === $start);
+        $isLineStart = $lineStart === $start
+            || ($tokens[$lineStart]['code'] === T_WHITESPACE && $lineStart + 1 === $start);
         if (
             !$isLineStart
             || ($afterSemicolon !== false && $tokens[$afterSemicolon]['line'] === $tokens[$semicolon]['line'])
@@ -507,8 +507,8 @@ class IncrementStyleSniff implements Sniff
 
         $name = $phpcsFile->getTokensAsString($start, $variable - $start + 1);
         $last = (int) $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $end - 1, null, true);
-        $isStandalone
-            = TokenHelper::isStatement($phpcsFile, $start, $last) || self::isForStep($phpcsFile, $start, $last);
+        $isStandalone = TokenHelper::isStatement($phpcsFile, $start, $last)
+            || self::isForStep($phpcsFile, $start, $last);
         $expected = $isStandalone ? "{$name}{$operator}{$operator}" : "{$operator}{$operator}{$name}";
         $kind = ($operator === '+') ? 'Increment' : 'Decrement';
         $error = '%s operators should be used where possible; found "%s" but expected "%s"';

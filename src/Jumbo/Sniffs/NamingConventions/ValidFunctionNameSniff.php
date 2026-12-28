@@ -42,8 +42,8 @@ class ValidFunctionNameSniff implements Sniff
     /**
      * The error message, with the kind of name and the name as its values.
      */
-    private const string ERROR
-        = '%s "%s" must be in camelCase: a lower-case first letter, then only letters and digits';
+    private const string ERROR = '%s "%s" must be in camelCase: a lower-case first letter, then only letters and '
+        . 'digits';
 
     /**
      * Returns an array of tokens this test wants to listen for.

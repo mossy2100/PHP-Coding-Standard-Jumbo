@@ -873,8 +873,8 @@ class AttributeLayoutSniff implements Sniff
 
         $code = $tokens[$previous]['code'];
         $isGrouping = ExpressionHelper::isGrouping($phpcsFile, $previous);
-        $isListItem
-            = in_array($code, [T_COMMA, T_OPEN_SHORT_ARRAY], true) || ($code === T_OPEN_PARENTHESIS && !$isGrouping);
+        $isListItem = in_array($code, [T_COMMA, T_OPEN_SHORT_ARRAY], true)
+            || ($code === T_OPEN_PARENTHESIS && !$isGrouping);
 
         // The closure's own parentheses, as in `(#[A] fn() => 1)()`.
         $afterEnd = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $endPtr + 1, null, true);
@@ -884,8 +884,8 @@ class AttributeLayoutSniff implements Sniff
         // A comment before the closure, or before its closing parenthesis, would have to move, so leave that to a
         // person.
         $hasCommentBefore = $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $previous + 1, $targetPtr) !== false;
-        $hasCommentAfter
-            = $ownCloser !== null && $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $endPtr + 1, $ownCloser) !== false;
+        $hasCommentAfter = $ownCloser !== null
+            && $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $endPtr + 1, $ownCloser) !== false;
         $isFixable = !$hasCommentBefore && !$hasCommentAfter;
         if (!$isListItem && $ownCloser === null) {
             $error .= ', so the closure and its attributes must go in parentheses';

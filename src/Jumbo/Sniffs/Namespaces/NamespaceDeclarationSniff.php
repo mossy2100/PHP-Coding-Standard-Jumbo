@@ -36,8 +36,8 @@ class NamespaceDeclarationSniff extends SlevomatSniff
             $code = self::CODE_DISALLOWED_BRACKETED_SYNTAX;
         } else {
             $end = $phpcsFile->findNext([T_SEMICOLON, T_CLOSE_TAG], $namespacePointer);
-            $isUnsafe
-                = $end !== false && $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $namespacePointer, $end) !== false;
+            $isUnsafe = $end !== false
+                && $phpcsFile->findNext(Tokens::COMMENT_TOKENS, $namespacePointer, $end) !== false;
             $code = self::CODE_DISALLOWED_CONTENT_BETWEEN_NAMESPACE_NAME_AND_SEMICOLON;
         }
 

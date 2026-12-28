@@ -164,8 +164,8 @@ class ClassHeaderHelper
             return;
         }
 
-        $warning
-            = 'A class header that doesn\'t fit within %s characters must be split over lines, one interface per line.';
+        $warning = 'A class header that doesn\'t fit within %s characters must be split over lines, one interface per '
+            . 'line.';
         $data = [$maxLineLength];
         for ($i = $stackPtr; isset($tokens[$i]) && $tokens[$i]['line'] === $tokens[$stackPtr]['line']; $i++) {
             if (isset(Tokens::COMMENT_TOKENS[$tokens[$i]['code']])) {

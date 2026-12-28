@@ -141,8 +141,15 @@ class TestClassSniff implements Sniff
      *
      * @var list<string>
      */
-    private const array CLASS_ONLY
-        = ['covers', 'coversdefaultclass', 'uses', 'large', 'medium', 'small', 'runtestsinseparateprocesses'];
+    private const array CLASS_ONLY = [
+        'covers',
+        'coversdefaultclass',
+        'uses',
+        'large',
+        'medium',
+        'small',
+        'runtestsinseparateprocesses',
+    ];
 
     /**
      * The `@requires` kinds, with their attributes.
@@ -496,10 +503,12 @@ class TestClassSniff implements Sniff
         }
 
         return match (true) {
-            isset(self::WITHOUT_ARGUMENTS[$name])
-                => $value === '' ? [self::attribute(self::WITHOUT_ARGUMENTS[$name])] : null,
-            isset(self::WITH_TEXT[$name])
-                => $value === '' ? null : [self::attribute(self::WITH_TEXT[$name], self::quote($value))],
+            isset(self::WITHOUT_ARGUMENTS[$name]) => $value === ''
+                ? [self::attribute(self::WITHOUT_ARGUMENTS[$name])]
+                : null,
+            isset(self::WITH_TEXT[$name]) => $value === ''
+                ? null
+                : [self::attribute(self::WITH_TEXT[$name], self::quote($value))],
             isset(self::ENABLED_OR_DISABLED[$name]) => in_array($value, ['enabled', 'disabled'], true)
                 ? [self::attribute(self::ENABLED_OR_DISABLED[$name], $value === 'enabled' ? 'true' : 'false')]
                 : null,

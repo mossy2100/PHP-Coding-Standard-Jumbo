@@ -8,6 +8,8 @@ use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Util\Tokens;
 use PHPCSUtils\Tokens\Collections;
 use PHPCSUtils\Utils\Parentheses;
+use SlevomatCodingStandard\Helpers\UseStatement;
+use SlevomatCodingStandard\Helpers\UseStatementHelper;
 
 /**
  * Helper class for finding where an attribute is, and whether a closure's attributes are laid out yet.
@@ -110,5 +112,27 @@ class AttributeHelper
         }
 
         return false;
+    }
+
+    /**
+     * Check whether an attribute's name `Deprecated` means PHP's own `\Deprecated`.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $namePtr The position of the name.
+     * @return bool True if it does.
+     */
+    public static function isGlobalDeprecated(File $phpcsFile, int $namePtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $isQualified = $tokens[$namePtr]['code'] === T_NAME_FULLY_QUALIFIED
+            || $tokens[$namePtr - 1]['code'] === T_NS_SEPARATOR;
+        if ($isQualified || $phpcsFile->findPrevious(T_NAMESPACE, $namePtr) === false) {
+            return true;
+        }
+
+        $useStatements = UseStatementHelper::getUseStatementsForPointer($phpcsFile, $namePtr);
+        $useStatement = $useStatements[UseStatement::getUniqueId(UseStatement::TYPE_CLASS, 'Deprecated')] ?? null;
+
+        return $useStatement !== null && $useStatement->getFullyQualifiedTypeName() === 'Deprecated';
     }
 }

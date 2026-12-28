@@ -14,15 +14,15 @@ if (
 
 // phpcs:set Jumbo.Operators.OperatorPlacement requireExactConditionIndent false
 
-// A match arm's value wrapped at an operator is indented once past the arm's first line, so level with a wrapped =>.
+// A match arm's value wrapped at an operator is indented once past the line its => starts.
 // The comma after the last of an arm's split conditions is inside the arm, so the value doesn't start a new item there.
 $x = match ($y) {
     $condition1, $condition2
         => $variable1 + $variable2
-        + $variable3,
+            + $variable3,
     $condition3,
     $condition4,
         => $variable1 + $variable2
-        + $variable3,
+            + $variable3,
     default => 8,
 };

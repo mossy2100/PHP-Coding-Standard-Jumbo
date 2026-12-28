@@ -76,8 +76,13 @@ class StringLiteralHelper
      *
      * @var list<int>
      */
-    private const array CODE_TOKENS
-        = [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT, T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES];
+    private const array CODE_TOKENS = [
+        T_WHITESPACE,
+        T_COMMENT,
+        T_DOC_COMMENT,
+        T_CURLY_OPEN,
+        T_DOLLAR_OPEN_CURLY_BRACES,
+    ];
 
     /**
      * The escapes for control characters that have a letter.
@@ -200,8 +205,10 @@ class StringLiteralHelper
                 }
 
                 $piece = match (true) {
-                    $kind === self::VALUE && ($canEscape || $convert)
-                        => self::escapeValue($convert ? self::convertValue($text, $type) : $text, $find),
+                    $kind === self::VALUE && ($canEscape || $convert) => self::escapeValue(
+                        $convert ? self::convertValue($text, $type) : $text,
+                        $find,
+                    ),
                     $kind === self::INDENT && $hasEscapedLineBreak => '',
                     $kind === self::NAME || $kind === self::VALUE || $found === [] => $text,
                     default => $fixCode($text, $partColumn),

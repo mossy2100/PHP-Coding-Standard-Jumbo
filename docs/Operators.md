@@ -71,13 +71,17 @@ indent:
 
 - **A statement or a list item:** exactly once past the line the expression starts on. A list item is a call argument,
   an array element, or a `match` arm.
+- **The value of an `=` or `=>` that starts a line:** exactly once past that line, so once more than the `=` or `=>`.
+  That's any assignment operator, and the `=>` of an array item, a `match` arm, a `yield`, or an arrow function. It
+  comes before the other rules here, unless the operator is in grouping parentheses in the value. See
+  [The Value of an `=` or `=>` That Starts a Line](JudgementCalls.md#the-value-of-an--or--that-starts-a-line).
 - **Grouping parentheses:** exactly once past the line with the `(`, as in `$x = $a && (`. So when the group's first
   value is on the line after the `(`, a wrapped operator lines up with it. That's the layout section 5.1's example gives
   a condition's parentheses: the lines in a group read as one level, and the group's own line shows that it continues
   the statement. See [Operators in Grouping Parentheses](JudgementCalls.md#operators-in-grouping-parentheses).
 - **An arrow function's `=>`:** exactly once past the line its own `fn` starts on, in grouping parentheses or not. So a
   nested arrow function's wrapped `=>` is indented once more than the one before it, at each level. The same goes for an
-  operator wrapped in its body.
+  operator wrapped in its body, if the `=>` doesn't start a line.
 - **A control structure's condition:** a line starting with any operator exactly once past the line with the `(`
   (`requireExactConditionIndent`), as in grouping parentheses. With the setting off, at least once past it, as sections
   5.1 to 5.4 say "at least once". An expression nested in the condition, such as a call's argument or an arrow
@@ -133,8 +137,8 @@ $label = $subscription->isActive() && !$subscription->isCancelled()
 $total = $order->subtotalExcludingTax * $customer->exchangeRate + $order->shippingCost->amount
     - $customer->loyaltyDiscount->amount;
 
-$subscriptionRenewalReminder
-    = $configuration->subscriptionRenewalReminderTemplate ?? $defaultSubscriptionRenewalReminder;
+$subscriptionRenewalReminder = $configuration->subscriptionRenewalReminderTemplate
+    ?? $defaultSubscriptionRenewalReminder;
 
 $mailer->send(
     "{$customer->emailAddress}{$configuration->subjectSeparator}"

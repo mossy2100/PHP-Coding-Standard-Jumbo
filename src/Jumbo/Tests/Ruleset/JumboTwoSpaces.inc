@@ -47,8 +47,8 @@ final class JumboTwoSpaces
       ->withPrefixAndSuffix('A long enough prefix to need a chain', 'and a suffix to go with it, too')
       ->format();
     $values = [
-      'result'
-        => 'A value too long to share a line with its key, so the arrow and the value start the next line instead.',
+      'result' => 'A value too long to share a line with its key, so the string is split over two lines, and the second'
+        . ' is indented once.',
     ];
 
     return $total + strlen($result) + count($values);

@@ -103,8 +103,8 @@ class RequireAsciiNamesSniff implements Sniff
 
         return match ($tokens[$stackPtr]['code']) {
             T_NAMESPACE => 'Namespace name',
-            T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM
-                => ucfirst(strtolower((string) $tokens[$stackPtr]['content'])) . ' name',
+            T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM => ucfirst(strtolower((string) $tokens[$stackPtr]['content']))
+                . ' name',
             T_ENUM_CASE => 'Enum case name',
             T_FUNCTION => Scopes::isOOMethod($phpcsFile, $stackPtr) ? 'Method name' : 'Function name',
             T_CONST => match (true) {

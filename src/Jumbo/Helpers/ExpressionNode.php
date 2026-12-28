@@ -84,6 +84,8 @@ readonly class ExpressionNode
      * @param bool $isMatch Whether a body is a `match`, which can be hugged, unlike a closure or anonymous class.
      * @param array<int, string> $calleeGaps The whitespace before a call's opening bracket that spans lines, by
      * position, with what it becomes on one line, as in `new` then `Foo()`.
+     * @param list<int> $links The positions of the `::`s in an operand or a call's callee, outside any brackets, and of
+     * a `->` or `?->` with them, which are only split before as a last resort.
      */
     public function __construct(
         public string $kind,
@@ -101,6 +103,7 @@ readonly class ExpressionNode
         public int $tailLength = 1,
         public bool $isMatch = false,
         public array $calleeGaps = [],
+        public array $links = [],
     ) {}
 
     /**
@@ -189,23 +192,5 @@ readonly class ExpressionNode
             1 => $spanning[0],
             default => self::OTHER,
         };
-    }
-
-    /**
-     * Check whether a pair's operator follows its key's last line when the key is split over lines. It does after an
-     * arrow function's signature, as in `): int => $a`, which is a body, and after a destructuring list, as in
-     * `] = $pair`, the mirror of `$a = [`.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @return bool True if it does, or false if the operator goes on a line of its own.
-     */
-    public function operatorFollowsSplitKey(File $phpcsFile): bool
-    {
-        $tokens = $phpcsFile->getTokens();
-        $key = $this->children[0];
-
-        return $key->kind === self::BODY
-            || ($tokens[$this->operators[0]]['code'] === T_EQUAL
-                && $tokens[$key->start]['code'] === T_OPEN_SHORT_ARRAY);
     }
 }

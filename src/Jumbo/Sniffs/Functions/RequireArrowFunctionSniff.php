@@ -118,8 +118,8 @@ class RequireArrowFunctionSniff extends SlevomatSniff
     /**
      * The message for a closure that only returns, which Jumbo's ruleset gives the parent's own report too.
      */
-    private const string ONLY_RETURNS_MESSAGE
-        = 'A closure that only returns should be an arrow function, as in fn($x) => $x * 2';
+    private const string ONLY_RETURNS_MESSAGE = 'A closure that only returns should be an arrow function, as in fn($x) '
+        . '=> $x * 2';
 
     /**
      * Whether only an empty closure is checked, as PER Coding Style 3.1 says nothing about a closure that only returns.

@@ -153,8 +153,8 @@ class TernaryHelper
             $before = $code === T_OPEN_PARENTHESIS && TokenHelper::isArgumentListOpener($phpcsFile, $i)
                 ? $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $i - 1, null, true)
                 : false;
-            $isCall
-                = $before !== false && !in_array($tokens[$before]['code'], [T_ISSET, T_EMPTY, T_ARRAY, T_LIST], true);
+            $isCall = $before !== false
+                && !in_array($tokens[$before]['code'], [T_ISSET, T_EMPTY, T_ARRAY, T_LIST], true);
             $isAssignment = isset(Tokens::ASSIGNMENT_TOKENS[$code]) && $code !== T_DOUBLE_ARROW;
             if ($isCall || $isAssignment || in_array($code, $effects, true) || isset(Tokens::INCLUDE_TOKENS[$code])) {
                 return true;

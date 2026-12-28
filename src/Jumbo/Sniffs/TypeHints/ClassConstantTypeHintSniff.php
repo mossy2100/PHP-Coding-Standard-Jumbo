@@ -103,8 +103,8 @@ class ClassConstantTypeHintSniff extends SlevomatSniff
         $type = self::findType($phpcsFile, $equal);
         $modifiers = self::findModifiers($phpcsFile, $constantPointer);
         $isPrivate = in_array(T_PRIVATE, $modifiers, true);
-        $canBeOverridden
-            = !$isPrivate && !in_array(T_FINAL, $modifiers, true) && !self::isFinalClass($phpcsFile, $classPointer);
+        $canBeOverridden = !$isPrivate && !in_array(T_FINAL, $modifiers, true)
+            && !self::isFinalClass($phpcsFile, $classPointer);
         $isFixable = $type !== null && ($type !== 'null' || !$canBeOverridden)
             && ($this->fixableNativeTypeHint === 'yes' || ($this->fixableNativeTypeHint === 'private' && $isPrivate));
         if (!$isFixable) {

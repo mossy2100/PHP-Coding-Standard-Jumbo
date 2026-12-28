@@ -25,8 +25,20 @@ class DescriptionWordHelper
     /**
      * Words that, with a capital, start a `@return`'s description, and are never a class's name.
      */
-    private const array DESCRIPTION_STARTS
-        = ['A', 'All', 'An', 'Any', 'Each', 'If', 'Return', 'Returns', 'The', 'These', 'This', 'Whether'];
+    private const array DESCRIPTION_STARTS = [
+        'A',
+        'All',
+        'An',
+        'Any',
+        'Each',
+        'If',
+        'Return',
+        'Returns',
+        'The',
+        'These',
+        'This',
+        'Whether',
+    ];
 
     /**
      * The text of each file, by name, read when a tag's first word needs checking against its template types.

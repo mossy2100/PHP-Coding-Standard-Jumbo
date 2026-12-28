@@ -81,8 +81,12 @@ class MemberModifiersSniff implements Sniff
     /**
      * The modifiers, other than a visibility, that a member can have.
      */
-    private const array OTHER_MODIFIERS
-        = [T_ABSTRACT => T_ABSTRACT, T_FINAL => T_FINAL, T_READONLY => T_READONLY, T_STATIC => T_STATIC];
+    private const array OTHER_MODIFIERS = [
+        T_ABSTRACT => T_ABSTRACT,
+        T_FINAL => T_FINAL,
+        T_READONLY => T_READONLY,
+        T_STATIC => T_STATIC,
+    ];
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -677,8 +681,9 @@ class MemberModifiersSniff implements Sniff
             }
 
             $operator = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $i + 1, null, true);
-            $method
-                = $operator === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $operator + 1, null, true);
+            $method = $operator === false
+                ? false
+                : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $operator + 1, null, true);
             $opener = $method === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $method + 1, null, true);
             if (
                 $opener !== false && self::findClass($tokens[$i]) === $classPtr

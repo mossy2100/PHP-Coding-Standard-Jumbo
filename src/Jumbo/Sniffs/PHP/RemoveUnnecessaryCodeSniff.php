@@ -94,8 +94,14 @@ class RemoveUnnecessaryCodeSniff implements Sniff
      *
      * @var list<int|string>
      */
-    private const array VALUE_ENDS
-        = [T_SEMICOLON, T_COMMA, T_CLOSE_PARENTHESIS, T_CLOSE_SHORT_ARRAY, T_CLOSE_SQUARE_BRACKET, T_CLOSE_TAG];
+    private const array VALUE_ENDS = [
+        T_SEMICOLON,
+        T_COMMA,
+        T_CLOSE_PARENTHESIS,
+        T_CLOSE_SHORT_ARRAY,
+        T_CLOSE_SQUARE_BRACKET,
+        T_CLOSE_TAG,
+    ];
 
     /**
      * The tokens that bind more loosely than an assignment, `print` or `yield`, so parentheses with one straight inside
@@ -164,8 +170,9 @@ class RemoveUnnecessaryCodeSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
         $variable = $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $stackPtr - 1, null, true);
-        $before
-            = $variable === false ? false : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $variable - 1, null, true);
+        $before = $variable === false
+            ? false
+            : $phpcsFile->findPrevious(Tokens::EMPTY_TOKENS, $variable - 1, null, true);
         if (
             $variable === false || $tokens[$variable]['content'] !== '$this'
             || ($before !== false && in_array(
@@ -344,8 +351,9 @@ class RemoveUnnecessaryCodeSniff implements Sniff
             return;
         }
 
-        $keywordName
-            = $tokens[$keyword]['code'] === T_OPEN_TAG_WITH_ECHO ? '<?=' : strtolower($tokens[$keyword]['content']);
+        $keywordName = $tokens[$keyword]['code'] === T_OPEN_TAG_WITH_ECHO
+            ? '<?='
+            : strtolower($tokens[$keyword]['content']);
         $error = 'The string conversion is unnecessary, as %s converts its arguments to strings';
         if (!$phpcsFile->addFixableError($error, $from, self::CODE_UNNECESSARY_STRING_CONVERSION, [$keywordName])) {
             return;

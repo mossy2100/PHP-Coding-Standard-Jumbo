@@ -97,8 +97,9 @@ class InterfaceOrderSniff implements Sniff
         foreach ($names as $ptr => $name) {
             $name = ltrim($name, '\\');
             $lastSeparator = strrpos($name, '\\');
-            $keys[$ptr]
-                = $this->orderby === 'full' || $lastSeparator === false ? $name : substr($name, $lastSeparator + 1);
+            $keys[$ptr] = $this->orderby === 'full' || $lastSeparator === false
+                ? $name
+                : substr($name, $lastSeparator + 1);
         }
 
         natcasesort($keys);

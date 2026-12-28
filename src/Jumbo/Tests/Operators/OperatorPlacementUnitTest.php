@@ -134,6 +134,11 @@ class OperatorPlacementUnitTest extends AbstractSniffTestCase
             ];
         }
 
+        if ($testFile === 'OperatorPlacementUnitTest.9.inc') {
+            // In a value whose = or => starts a line: level with it, then indented twice past it.
+            return [58 => 1, 61 => 1, 65 => 1, 70 => 1, 74 => 1, 79 => 1, 84 => 1, 92 => 1];
+        }
+
         if ($testFile === 'OperatorPlacementUnitTest.7.inc') {
             // A walk back over fn with requireExactConditionIndent, which once never finished.
             // A match arm's value wrapped at an operator, after conditions on one line and split over lines.
