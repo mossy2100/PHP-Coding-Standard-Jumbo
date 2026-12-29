@@ -292,8 +292,9 @@ class DocBlockHelper
 
         return array_values(array_filter(
             $tags,
-            static fn(int $tag): bool => !isset($fencedLines[$tokens[$tag]['line']])
-                && preg_match('/^@[A-Za-z]/', $tokens[$tag]['content']) === 1,
+            static fn(int $tag): bool
+                => !isset($fencedLines[$tokens[$tag]['line']])
+                    && preg_match('/^@[A-Za-z]/', $tokens[$tag]['content']) === 1,
         ));
     }
 

@@ -79,6 +79,8 @@ class OperatorPlacementUnitTest extends AbstractSniffTestCase
                 // A blank line before the ? and before the :.
                 225 => 1,
                 227 => 1,
+                // In an arrow function, level with the => that starts a line.
+                245 => 1,
             ];
         }
 

@@ -274,9 +274,10 @@ class RulesetPropertiesUnitTest extends TestCase
      */
     public function testClassLengthLimitIs1000Lines(): void
     {
-        $class = static fn(int $lines): string => "<?php\n\nfinal class Long\n{\n"
-            . implode('', array_map(static fn(int $i): string => "    public int \$p{$i} = 0;\n", range(1, $lines)))
-            . "}\n";
+        $class = static fn(int $lines): string
+            => "<?php\n\nfinal class Long\n{\n"
+                . implode('', array_map(static fn(int $i): string => "    public int \$p{$i} = 0;\n", range(1, $lines)))
+                . "}\n";
         $under = $this->copyToTempFile(null, $class(990));
         $over = $this->copyToTempFile(null, $class(1001));
         $args = ['-s', '--standard=Jumbo', '--sniffs=SlevomatCodingStandard.Classes.ClassLength', '--report=emacs'];

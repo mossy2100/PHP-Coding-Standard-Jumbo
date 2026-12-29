@@ -82,6 +82,16 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
             return [23 => 1, 24 => 1, 31 => 1, 36 => 1];
         }
 
+        if ($testFile === 'ExpressionFormatUnitTest.14.inc') {
+            // Arrow functions, at a line length of 40: named arguments that start on the call's line.
+            return [16 => 1, 17 => 1, 18 => 1, 19 => 1]
+                // A body too long for its own line, in a call, an assignment, a `return`, an array, and after a split
+                // signature.
+                + [23 => 1, 24 => 1, 25 => 1, 26 => 1, 28 => 1, 29 => 1, 32 => 1]
+                // Ternary, chain, and group bodies, then a call, an array, and a `match`.
+                + [38 => 1, 39 => 1, 40 => 1, 43 => 1, 44 => 1, 45 => 1];
+        }
+
         if ($testFile === 'ExpressionFormatUnitTest.9.inc') {
             // Split arrow function signatures, at a line length of 40: `=> body` on the next line when it fits after
             // the signature, after it when it doesn't, too long for its own line, and nested. Then a closure with a

@@ -1021,9 +1021,10 @@ class CompoundTypeSniff implements Sniff
         if ($this->sortTypes && $sorted !== $others) {
             $error = 'The types in a compound type must be in alphabetical order; found "%s", expected "%s"';
             $expected = array_map(
-                fn(TypeNode $type): string => $type instanceof IntersectionTypeNode
-                    ? '(' . self::docSortText($type) . ')'
-                    : $this->docTypeSource($type, true),
+                fn(TypeNode $type): string
+                    => $type instanceof IntersectionTypeNode
+                        ? '(' . self::docSortText($type) . ')'
+                        : $this->docTypeSource($type, true),
                 $this->placeNull($sorted, $null, $nullIndex),
             );
             $data = [$whole, implode($symbol, $expected)];

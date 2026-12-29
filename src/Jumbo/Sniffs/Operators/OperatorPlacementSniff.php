@@ -648,6 +648,7 @@ class OperatorPlacementSniff implements Sniff
             T_CLOSE_CURLY_BRACKET,
             T_COMMA,
             T_MATCH_ARROW,
+            T_FN_ARROW,
             T_ECHO,
             T_PRINT,
             T_YIELD,

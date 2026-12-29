@@ -128,8 +128,9 @@ $e = foo($this
     ->findAll()
     ->first());
 $e = foo(
-    fn($x) => $x + $first + $second
-        + $third,
+    fn($x)
+        => $x + $first + $second
+            + $third,
 );
 $e = foo(
     new class {

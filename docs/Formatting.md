@@ -308,9 +308,19 @@ go one per line, level with the first, with a trailing comma, and `=>` starts a 
 conditions that fit on one line are joined, without the trailing comma. There's never a line break after a `=>`.
 
 An arrow function is a pair too, with its signature as the key. A signature split over lines ends with its `)` or return
-type, as in `): int`, and `=> body` goes on that line if it fits. Otherwise, the `=>` starts a line before the body is
-split, as it's an arrow function's loosest operator. As an argument, an arrow function is an ordinary one: never hugged,
-so a call holding one is chopped down when it doesn't fit.
+type, as in `): int`, and `=> body` goes on that line if it fits. Otherwise, the `=>` starts a line, as it's an arrow
+function's loosest operator, and the body is split only if it's too long for that line:
+
+```php
+$total = fn(Order $order, Customer $customer, ShippingMethod $method): float
+    => $order->subtotalExcludingTax * $customer->exchangeRate + $order->shippingCost->amount + $method->handlingFee
+        - $customer->loyaltyDiscount->amount;
+```
+
+A call, an array, or a `match` that's too long for that line stays after the signature, and is split at its brackets.
+
+As an argument, named or not, an arrow function is an ordinary one: never hugged, so a call holding one is chopped down
+when it doesn't fit.
 
 Nested arrow functions, as in `fn($a) => fn($b) => $a + $b`, break before the fewest `=>` that let every line fit with
 the body on one line, the outer arrows first on a tie. Each `=>` that breaks starts a line indented once past the line

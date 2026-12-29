@@ -3086,7 +3086,8 @@ Jumbo.
 An assignment, a `key => value` pair, or an arrow function is laid out by the first of these that brings every line
 within the limit:
 
-1. The value is split, and starts after the `=` or `=>`. An arrow function tries step 2 first.
+1. The value is split, and starts after the `=` or `=>`. An arrow function tries step 2 first, unless its body is a
+   call, an array, or a `match` that's too long for a line of its own.
 2. The line is broken before the `=` or `=>`, with the new line indented once.
 3. It's left as written, with only its line length reported.
 

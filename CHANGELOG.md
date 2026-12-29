@@ -971,6 +971,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **An arrow function that's too long breaks before its `=>` first (breaking).** `Jumbo.Formatting.ExpressionFormat`
+  used to split a body too long for a line of its own after the `=>`, as in `fn($value) => $value` then `* $rate + $fee`.
+  Now the `=>` starts a line, and the body is split there. A call, an array, or a `match` still stays after the `=>`.
+  An arrow function that's a named argument is laid out the same way.
 - **`Jumbo.PHP.DisallowInvisibleCharacters`** has an `indent` setting, so the one set on the whole standard reaches it.
   Its fix turns a tab into spaces up to the next tab stop, every `indent` columns, or every `tab-width` columns if
   PHP_CodeSniffer's tab width is set. `Jumbo.WhiteSpace.ScopeIndent` measures a tab the same way.
@@ -1424,6 +1428,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- **A ternary after an arrow function's wrapped `=>`.** `Jumbo.Operators.OperatorPlacement` wanted its `?` and `:` level
+  with the `=>`, not indented once past it, as other values are.
 - `Jumbo.PHP.CanonicalTypes` reports a property's type once, not twice, in an anonymous class inside a property hook.
 - `Jumbo.PHP.RequireCloneParentheses` fixes `clone clone $a` and `clone match (...) {...}`, which kept a warning with no
   fix.

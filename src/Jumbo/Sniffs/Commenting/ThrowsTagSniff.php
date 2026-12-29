@@ -357,8 +357,9 @@ class ThrowsTagSniff implements Sniff
 
         return array_any(
             $documented,
-            static fn(string $other): bool => strcasecmp($name, $other) === 0
-                || strtolower(NamespaceHelper::getUnqualifiedNameFromFullyQualifiedName($other)) === $short,
+            static fn(string $other): bool
+                => strcasecmp($name, $other) === 0
+                    || strtolower(NamespaceHelper::getUnqualifiedNameFromFullyQualifiedName($other)) === $short,
         );
     }
 

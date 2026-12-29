@@ -182,10 +182,11 @@ class NoIsNullSniff extends PhpCollectiveSniff
             $phpcsFile,
             $opener + 1,
             $closer,
-            static fn(array $token): bool => (is_int($token['code']) || is_string($token['code']))
-                && (isset(Tokens::ASSIGNMENT_TOKENS[$token['code']])
-                    || in_array($token['code'], self::LOOSE_TOKENS, true)
-                    || ($precedences[$token['code']] ?? $limit + 1) <= $limit),
+            static fn(array $token): bool
+                => (is_int($token['code']) || is_string($token['code']))
+                    && (isset(Tokens::ASSIGNMENT_TOKENS[$token['code']])
+                        || in_array($token['code'], self::LOOSE_TOKENS, true)
+                        || ($precedences[$token['code']] ?? $limit + 1) <= $limit),
         );
 
         return $loose !== null;

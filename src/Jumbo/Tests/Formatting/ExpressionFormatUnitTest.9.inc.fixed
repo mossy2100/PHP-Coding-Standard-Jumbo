@@ -33,8 +33,9 @@ $product = fn(
 $product = fn(
     int $alphabetical,
     int $beta,
-): int => $alphabetical * $beta
-    + $alphabetical * $beta;
+): int
+    => $alphabetical * $beta
+        + $alphabetical * $beta;
 
 // Invalid: nested arrow functions after a split signature.
 $adder = fn(

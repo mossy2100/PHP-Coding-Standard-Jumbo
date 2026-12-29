@@ -237,7 +237,7 @@ class ExpressionParser
 
     /**
      * Parse an arrow function, as a pair: its signature is the key, and its body the value. A signature split over
-     * lines is a body, whose last line the `=>` can follow.
+     * lines is a body, whose last line the `=>` can follow. A named argument's `name:` is part of the key.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $start The position of the expression's first token.
@@ -248,9 +248,13 @@ class ExpressionParser
     private static function parseArrowFunction(File $phpcsFile, int $start, int $end): ExpressionNode|false|null
     {
         $tokens = $phpcsFile->getTokens();
-        $fn = TokenHelper::findClosureKeyword($phpcsFile, $start);
+        $valueStart = self::findValueStart($phpcsFile, $start, $end);
+        $fn = $valueStart === null ? null : TokenHelper::findClosureKeyword($phpcsFile, $valueStart);
         $arrow = $fn === null ? null : ($tokens[$fn]['scope_opener'] ?? null);
-        if ($fn === null || $tokens[$fn]['code'] !== T_FN || !is_int($arrow)) {
+        if (
+            $fn === null || $tokens[$fn]['code'] !== T_FN || !is_int($arrow)
+            || $tokens[$start]['line'] !== $tokens[$fn]['line']
+        ) {
             return false;
         }
 
@@ -287,6 +291,32 @@ class ExpressionParser
             [$key, $body],
             [$arrow],
         );
+    }
+
+    /**
+     * Find where an argument's value starts, after the `name:` of a named one.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of the argument's first token.
+     * @param int $end The position of its last token.
+     * @return ?int The position of the value's first token, which is the argument's if it has no name, or null if it
+     * has a name but no value.
+     */
+    private static function findValueStart(File $phpcsFile, int $start, int $end): ?int
+    {
+        $tokens = $phpcsFile->getTokens();
+        if ($tokens[$start]['code'] !== T_PARAM_NAME) {
+            return $start;
+        }
+
+        $colon = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $start + 1, $end + 1, true);
+        if ($colon === false || $tokens[$colon]['code'] !== T_COLON) {
+            return null;
+        }
+
+        $value = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $colon + 1, $end + 1, true);
+
+        return $value === false ? null : $value;
     }
 
     /**
@@ -692,14 +722,10 @@ class ExpressionParser
     private static function parseLaidOutClosure(File $phpcsFile, int $start, int $end): ?ExpressionNode
     {
         $tokens = $phpcsFile->getTokens();
-        $ptr = $start;
-        $hasName = $tokens[$ptr]['code'] === T_PARAM_NAME;
-        if ($hasName) {
-            $colon = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $ptr + 1, $end + 1, true);
-            $ptr = $colon === false ? false : $phpcsFile->findNext(Tokens::EMPTY_TOKENS, $colon + 1, $end + 1, true);
-            if ($colon === false || $ptr === false || $tokens[$colon]['code'] !== T_COLON) {
-                return null;
-            }
+        $hasName = $tokens[$start]['code'] === T_PARAM_NAME;
+        $ptr = self::findValueStart($phpcsFile, $start, $end);
+        if ($ptr === null) {
+            return null;
         }
 
         // The parentheses around a closure's attribute blocks and the closure.

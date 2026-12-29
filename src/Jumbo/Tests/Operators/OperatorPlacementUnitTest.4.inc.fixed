@@ -234,3 +234,15 @@ $wrapped = $ternaryOperatorExpr
         'fizz',
     ]
     : 'buzz';
+
+// Valid: in an arrow function whose => starts a line, indented once past that line.
+$fn = fn($a)
+    => $a
+        ? $b
+        : $c;
+
+// Invalid: level with the =>.
+$fn = fn($a)
+    => $a
+        ? $b
+        : $c;

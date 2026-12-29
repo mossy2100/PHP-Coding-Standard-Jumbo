@@ -1182,7 +1182,8 @@ class ExpressionFormatSniff implements Sniff
      *
      * - A key too long for a line of its own is split, at its operators or as a string, and the `=>` or `=` follows its
      *   last line. Only a `match` arm's split conditions have the `=>` on a line of its own.
-     * - An arrow function breaks before its `=>` first, so its body is on a line of its own, if it fits there.
+     * - An arrow function breaks before its `=>` first, and its body is split only if it doesn't fit on that line. A
+     *   call, an array, or a `match` that doesn't fit there stays after the `=>`, and is split at its brackets.
      * - Any other value stays after the `=>` or `=`, and is split there, at its operators, as a call or array, or as a
      *   string, if every line then fits.
      * - Otherwise, the `=>` or `=` starts a line, if every line then fits.
@@ -1265,18 +1266,20 @@ class ExpressionFormatSniff implements Sniff
             return $layoutOnOwnLine($breaks);
         }
 
+        if ($isArrowFunction && self::splitsOnItsOwnLine($phpcsFile, $value)) {
+            $end = $this->tryLayout($layoutOnOwnLine, $this->canSplitScope, $breaks);
+            if ($end !== null) {
+                return $end;
+            }
+        }
+
         // The value's lines are indented from the line it starts on: the key's last, which ends with a bracket level
         // with its first, or is a new line of its own.
         $endsLevel = in_array($key->kind, [ExpressionNode::CALL, ExpressionNode::BODY], true);
         $valueLineIndent = $isKeySplit && !$endsLevel ? $indent : $lineIndent;
-        $layoutAfterKey = fn(array &$breaks): int => $this->delegateString(
-            $phpcsFile,
-            $value,
-            $valueColumn,
-            $indent,
-            $trailing,
-            true,
-        ) ?? $this->layout($phpcsFile, $value, $valueColumn, $valueLineIndent, $indent, $trailing, $breaks);
+        $layoutAfterKey = fn(array &$breaks): int
+            => $this->delegateString($phpcsFile, $value, $valueColumn, $indent, $trailing, true)
+                ?? $this->layout($phpcsFile, $value, $valueColumn, $valueLineIndent, $indent, $trailing, $breaks);
 
         // The value split after the key, then the `=>` on a line of its own, each only if every line fits. An array is
         // split the same way in both.
@@ -1304,6 +1307,25 @@ class ExpressionFormatSniff implements Sniff
         }
 
         return $layoutAfterKey($breaks);
+    }
+
+    /**
+     * Check whether an arrow function's body, too long for a line of its own, is split after a break before the `=>`.
+     *
+     * A call, an array, or a `match` isn't, as it's split at its brackets, and nor is another arrow function, which has
+     * a `=>` of its own to break at.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param ExpressionNode $body The body.
+     * @return bool True if it is.
+     */
+    private static function splitsOnItsOwnLine(File $phpcsFile, ExpressionNode $body): bool
+    {
+        return match ($body->kind) {
+            ExpressionNode::CALL, ExpressionNode::BODY => false,
+            ExpressionNode::LEVEL => $phpcsFile->getTokens()[$body->operators[0]]['code'] !== T_FN_ARROW,
+            default => true,
+        };
     }
 
     /**
