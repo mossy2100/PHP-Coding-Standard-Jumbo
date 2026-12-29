@@ -36,7 +36,7 @@ $a = $x + "{$b}";
 $a = (int) "{$b}";
 $a = "{$b}"[0];
 $a = "{$b}"::create();
-// An operand of `.` is left to Jumbo.Formatting.ExpressionFormat.
+// An operand of `.` is only joined to the strings beside it, with reflowStringExpressions on.
 $a = 'Hi ' . "{$name}";
 $a = "{$user->name}" . '!';
 $a .= "{$b}" . 'c';
@@ -70,13 +70,13 @@ echo match ($x) {
 <?php
 
 // Each check turned off.
-// phpcs:set Jumbo.Strings.InterpolatedVariables removeUnnecessaryQuotes false
+// phpcs:set Jumbo.Formatting.ExpressionFormat removeUnnecessaryQuotes false
 $a .= "$name";
-// phpcs:set Jumbo.Strings.InterpolatedVariables removeUnnecessaryQuotes true
-// phpcs:set Jumbo.Strings.InterpolatedVariables requireBraces false
+// phpcs:set Jumbo.Formatting.ExpressionFormat removeUnnecessaryQuotes true
+// phpcs:set Jumbo.Formatting.ExpressionFormat checkInterpolatedVariablesBraces false
 $a = "Hi $name";
 $a .= "$name";
-// phpcs:set Jumbo.Strings.InterpolatedVariables requireBraces true
+// phpcs:set Jumbo.Formatting.ExpressionFormat checkInterpolatedVariablesBraces true
 
 // ${...}: a name, a name with a key, a variable variable, an expression, in a heredoc, and with another variable.
 $a = "Old ${name}";
@@ -91,4 +91,9 @@ $a = "Old ${name} and $other";
 $a = "Name:	$name";
 $a = <<<EOT
     x	$name
+    EOT;
+// A `$` before a variable is escaped, as `${` starts a variable variable.
+$a = "Cost $$name, \$$name, \\$$name, and $${name}";
+$a = <<<EOT
+    Cost $$name
     EOT;

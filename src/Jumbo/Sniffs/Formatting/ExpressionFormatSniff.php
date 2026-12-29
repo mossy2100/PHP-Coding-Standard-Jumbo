@@ -10,12 +10,13 @@ use Jumbo\Helpers\ExpressionHelper;
 use Jumbo\Helpers\ExpressionLayoutWriter;
 use Jumbo\Helpers\ExpressionNode;
 use Jumbo\Helpers\ExpressionParser;
+use Jumbo\Helpers\FixerHelper;
 use Jumbo\Helpers\FunctionSignatureHelper;
+use Jumbo\Helpers\InterpolationHelper;
 use Jumbo\Helpers\LayoutHelper;
 use Jumbo\Helpers\OperatorHelper;
 use Jumbo\Helpers\PropertyHookHelper;
 use Jumbo\Helpers\StringHelper;
-use Jumbo\Helpers\TokenHelper;
 use PHP_CodeSniffer\Files\File;
 use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
@@ -64,6 +65,9 @@ use PHP_CodeSniffer\Util\Tokens;
  * line, or a control structure's condition on its own line, where a split can't clash with the layout of the code
  * around it.
  *
+ * It also checks the variables in every double-quoted string and heredoc, whatever the layout, as InterpolationHelper
+ * describes: their braces, any `${...}`, and the quotes around a string that's just one variable.
+ *
  * It covers every binary operator except `and`, `or` and `xor`, which bind more loosely than assignment. It only
  * decides where the lines break. An operator at the end of a line counts as a break at it, and
  * Jumbo.Operators.OperatorPlacement reports it there, and checks each line's indent. The fix puts each operator at the
@@ -79,6 +83,10 @@ class ExpressionFormatSniff implements Sniff
     public const string CODE_TOO_LONG = 'TooLong';
     public const string CODE_INCORRECT_STRING_FORMAT = 'IncorrectStringFormat';
     public const string CODE_USE_HEREDOC = 'UseHeredoc';
+    public const string CODE_MISSING_BRACES = 'MissingBraces';
+    public const string CODE_UNNECESSARY_BRACES = 'UnnecessaryBraces';
+    public const string CODE_UNNECESSARY_QUOTES = 'UnnecessaryQuotes';
+    public const string CODE_DOLLAR_BRACES = 'DollarBraces';
 
     /**
      * The number of spaces in one indent.
@@ -101,6 +109,23 @@ class ExpressionFormatSniff implements Sniff
      * PER allows any other layout.
      */
     public bool $strict = false;
+
+    /**
+     * Whether to check the braces around the variables already in double-quoted strings and heredocs. Off, they're left
+     * as they're written.
+     */
+    public bool $checkInterpolatedVariablesBraces = true;
+
+    /**
+     * Whether every variable in a string has braces, or, if off, only one that needs them. It applies to the variables
+     * already in a string if they're checked, and always to one that's joined into a string.
+     */
+    public bool $requireBracesForInterpolatedVariables = true;
+
+    /**
+     * Whether to remove the quotes around a string that's just one variable, where it's converted to a string anyway.
+     */
+    public bool $removeUnnecessaryQuotes = true;
 
     /**
      * The file whose expressions are in $checked.
@@ -159,6 +184,7 @@ class ExpressionFormatSniff implements Sniff
             ...array_keys(ExpressionHelper::precedences()),
             T_CONSTANT_ENCAPSED_STRING,
             T_DOUBLE_QUOTED_STRING,
+            T_START_HEREDOC,
             T_ECHO,
             T_PRINT,
             T_OPEN_TAG_WITH_ECHO,
@@ -180,8 +206,12 @@ class ExpressionFormatSniff implements Sniff
     public function process(File $phpcsFile, int $stackPtr): void
     {
         $code = $phpcsFile->getTokens()[$stackPtr]['code'];
-        if (in_array($code, [T_CONSTANT_ENCAPSED_STRING, T_DOUBLE_QUOTED_STRING], true)) {
-            if ($this->reflowStringExpressions) {
+        if (in_array($code, [T_CONSTANT_ENCAPSED_STRING, T_DOUBLE_QUOTED_STRING, T_START_HEREDOC], true)) {
+            if ($code !== T_CONSTANT_ENCAPSED_STRING) {
+                $this->interpolation()->check($phpcsFile, $stackPtr);
+            }
+
+            if ($this->reflowStringExpressions && $code !== T_START_HEREDOC) {
                 $this->processLiteral($phpcsFile, $stackPtr);
             }
 
@@ -281,8 +311,8 @@ class ExpressionFormatSniff implements Sniff
             && (($breaks !== [] && ExpressionHelper::isInTernary($phpcsFile, $before, $after))
                 || ($current === [] && !$misplaced && !$isCondition
                     && !ExpressionHelper::isSplittableAfter($phpcsFile, $before)
-                    && !self::isPairOnItsOwnLine($phpcsFile, $root)
-                    && !self::isElementOnItsOwnLine($phpcsFile, $start, $before))
+                    && !ExpressionHelper::isPairOnItsOwnLine($phpcsFile, $root)
+                    && !ExpressionHelper::isElementOnItsOwnLine($phpcsFile, $start, $before))
                 || ($breaks === [] && $this->delegated === []
                     && !$this->fitsWithRestOfLine($phpcsFile, $root, $column)));
         $isOneLine = $breaks === [] && $this->delegated === [];
@@ -411,40 +441,6 @@ class ExpressionFormatSniff implements Sniff
     }
 
     /**
-     * Check whether an expression is a `key => value` pair that starts its line, such as an element of a multi-line
-     * array, which can be split without clashing with the code around it.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param ExpressionNode $root The expression.
-     * @return bool True if it is.
-     */
-    private static function isPairOnItsOwnLine(File $phpcsFile, ExpressionNode $root): bool
-    {
-        return ExpressionHelper::isPair($phpcsFile, $root) && LayoutHelper::startsLine($phpcsFile, $root->start);
-    }
-
-    /**
-     * Check whether an expression is an argument or array value that starts its own line, in a call or array split over
-     * lines, where splitting it can't clash with the layout around it.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $start The position of the expression's first token.
-     * @param int $before The position of the token that ends the expression before it, or -1.
-     * @return bool True if it is.
-     */
-    private static function isElementOnItsOwnLine(File $phpcsFile, int $start, int $before): bool
-    {
-        if ($before < 0 || !LayoutHelper::startsLine($phpcsFile, $start)) {
-            return false;
-        }
-
-        $tokens = $phpcsFile->getTokens();
-        $container = $tokens[$before]['code'] === T_COMMA ? TokenHelper::findContainer($phpcsFile, $before) : $before;
-
-        return $container !== null && ExpressionHelper::isCallOpener($phpcsFile, $container);
-    }
-
-    /**
      * Check whether a node is one string literal, or one in grouping parentheses.
      *
      * @param File $phpcsFile The file being scanned.
@@ -464,28 +460,6 @@ class ExpressionFormatSniff implements Sniff
     }
 
     /**
-     * Check whether a string expression is laid out as a whole, including splitting its strings, rather than only
-     * rewritten on one line, leaving its line breaks to the rest of the sniff.
-     *
-     * @param File $phpcsFile The file being scanned.
-     * @param int $start The position of its first token.
-     * @param int $end The position of its last token.
-     * @param int $before The position of the token that ends it before it, or -1.
-     * @param int $after The position of the token that ends it after it.
-     * @return bool True if it is.
-     */
-    private static function isStringLaidOut(File $phpcsFile, int $start, int $end, int $before, int $after): bool
-    {
-        $tokens = $phpcsFile->getTokens();
-
-        return ExpressionHelper::findConditionOpener($phpcsFile, $start) === null
-            && (!ExpressionHelper::isInTernary($phpcsFile, $before, $after)
-                || ExpressionHelper::isTernaryBranchOnItsOwnLine($phpcsFile, $before))
-            && (ExpressionHelper::isSplittableAfter($phpcsFile, $before) || LayoutHelper::startsLine($phpcsFile, $start)
-                || $tokens[$start]['line'] !== $tokens[$end]['line']);
-    }
-
-    /**
      * Check the string expressions in an expression: the whole of it, laid out, if it's a chain of `.` operations where
      * it can be, or else each chain of `.` operations in it, on one line.
      *
@@ -499,10 +473,10 @@ class ExpressionFormatSniff implements Sniff
     {
         if (
             ExpressionHelper::isConcatenation($phpcsFile, $root)
-            && self::isStringLaidOut($phpcsFile, $root->start, $root->end, $before, $after)
+            && ExpressionHelper::isStringLaidOut($phpcsFile, $root->start, $root->end, $before, $after)
             && $this->operandsFitOnALine($phpcsFile, $root)
         ) {
-            $helper = new StringHelper($phpcsFile);
+            $helper = new StringHelper($phpcsFile, $this->interpolation());
             if ($helper->read($root)) {
                 $this->reportString(
                     $phpcsFile,
@@ -563,7 +537,7 @@ class ExpressionFormatSniff implements Sniff
             $node->kind === ExpressionNode::GROUP && $node->opener === $node->start && $inner !== null
             && (ExpressionHelper::isConcatenation($phpcsFile, $inner) || $this->isStringLiteral($phpcsFile, $inner))
         ) {
-            $helper = new StringHelper($phpcsFile);
+            $helper = new StringHelper($phpcsFile, $this->interpolation());
             if ($helper->read($inner) && count($helper->segments()) === 1) {
                 $this->rewriteNestedString($phpcsFile, $node, $helper->flat());
                 return;
@@ -578,7 +552,7 @@ class ExpressionFormatSniff implements Sniff
             return;
         }
 
-        $helper = new StringHelper($phpcsFile);
+        $helper = new StringHelper($phpcsFile, $this->interpolation());
         if ($helper->read($node)) {
             $this->rewriteNestedString($phpcsFile, $node, $helper->flat());
         }
@@ -594,13 +568,8 @@ class ExpressionFormatSniff implements Sniff
      */
     private function rewriteNestedString(File $phpcsFile, ExpressionNode $node, string $flat): void
     {
-        $tokens = $phpcsFile->getTokens();
-        $current = '';
-        for ($i = $node->start; $i <= $node->end; $i++) {
-            $current .= $tokens[$i]['code'] === T_WHITESPACE ? ' ' : $tokens[$i]['content'];
-        }
-
-        $column = $tokens[$node->start]['column'] - 1;
+        $current = new StringHelper($phpcsFile, $this->interpolation())->code($node->start, $node->end);
+        $column = $phpcsFile->getTokens()[$node->start]['column'] - 1;
         $attached = LayoutHelper::attachedLength($phpcsFile, $node->end);
         if ($current !== $flat && ($column + mb_strlen($flat) + $attached) <= $this->maxLineLength) {
             $this->reportString($phpcsFile, $node->start, $node->end, $flat);
@@ -655,12 +624,12 @@ class ExpressionFormatSniff implements Sniff
         }
 
         $node = ExpressionParser::parse($phpcsFile, $stackPtr, $stackPtr);
-        $helper = new StringHelper($phpcsFile);
+        $helper = new StringHelper($phpcsFile, $this->interpolation());
         if ($node === null || !$helper->read($node)) {
             return;
         }
 
-        if (self::isStringLaidOut($phpcsFile, $start, $end, $before, $after)) {
+        if (ExpressionHelper::isStringLaidOut($phpcsFile, $start, $end, $before, $after)) {
             $code = $this->layoutString($phpcsFile, $helper, $start, $end);
             $this->reportString($phpcsFile, $start, $end, $code, $helper->flat());
         } elseif ($start !== $stackPtr) {
@@ -704,7 +673,7 @@ class ExpressionFormatSniff implements Sniff
     private function processMultiLineLiteral(File $phpcsFile, int $first, int $last): void
     {
         $node = ExpressionParser::parse($phpcsFile, $first, $last);
-        $helper = new StringHelper($phpcsFile);
+        $helper = new StringHelper($phpcsFile, $this->interpolation());
         if ($node === null || !$helper->read($node)) {
             return;
         }
@@ -727,6 +696,20 @@ class ExpressionFormatSniff implements Sniff
     }
 
     /**
+     * Get the helper that checks the variables in strings, with this sniff's settings.
+     *
+     * @return InterpolationHelper The helper.
+     */
+    private function interpolation(): InterpolationHelper
+    {
+        return new InterpolationHelper(
+            $this->checkInterpolatedVariablesBraces,
+            $this->requireBracesForInterpolatedVariables,
+            $this->removeUnnecessaryQuotes,
+        );
+    }
+
+    /**
      * Report a string expression that isn't written as it should be, and fix it.
      *
      * @param File $phpcsFile The file being scanned.
@@ -738,8 +721,17 @@ class ExpressionFormatSniff implements Sniff
      */
     private function reportString(File $phpcsFile, int $start, int $end, string $code, ?string $flat = null): void
     {
-        $current = $phpcsFile->getTokensAsString($start, $end - $start + 1);
+        // The braces of the variables in its strings are reported on their own.
+        $current = new StringHelper($phpcsFile, $this->interpolation())->code($start, $end, false);
         if ($current === $code) {
+            return;
+        }
+
+        // One that's only too long once its variables have their braces isn't too long yet.
+        $written = $phpcsFile->getTokensAsString($start, $end - $start + 1);
+        $length = $phpcsFile->getTokens()[$start]['column'] - 1 + mb_strlen($written)
+            + LayoutHelper::attachedLength($phpcsFile, $end);
+        if ($current === $flat && $current !== $written && $length <= $this->maxLineLength) {
             return;
         }
 
@@ -760,17 +752,9 @@ class ExpressionFormatSniff implements Sniff
             $isHeredoc => self::CODE_USE_HEREDOC,
             default => self::CODE_INCORRECT_STRING_FORMAT,
         };
-        if (!$phpcsFile->addFixableWarning($error, $start, $errorCode, [$this->maxLineLength])) {
-            return;
+        if ($phpcsFile->addFixableWarning($error, $start, $errorCode, [$this->maxLineLength])) {
+            FixerHelper::replaceRange($phpcsFile, $start, $end, $code);
         }
-
-        $phpcsFile->fixer->beginChangeset();
-        $phpcsFile->fixer->replaceToken($start, $code);
-        for ($i = $start + 1; $i <= $end; $i++) {
-            $phpcsFile->fixer->replaceToken($i, '');
-        }
-
-        $phpcsFile->fixer->endChangeset();
     }
 
     /**
@@ -1235,7 +1219,7 @@ class ExpressionFormatSniff implements Sniff
         $string = null;
         $valueLength = $value->flatLength;
         if ($this->reflowStringExpressions && ExpressionHelper::isConcatenation($phpcsFile, $value)) {
-            $helper = new StringHelper($phpcsFile);
+            $helper = new StringHelper($phpcsFile, $this->interpolation());
             if ($helper->read($value) && count($helper->segments()) === 1) {
                 $string = $helper;
                 $valueLength = mb_strlen($helper->flat());
@@ -1564,7 +1548,7 @@ class ExpressionFormatSniff implements Sniff
             return null;
         }
 
-        $helper = new StringHelper($phpcsFile);
+        $helper = new StringHelper($phpcsFile, $this->interpolation());
         if (!$helper->read($node)) {
             return null;
         }
@@ -1682,6 +1666,7 @@ class ExpressionFormatSniff implements Sniff
     {
         return $this->isDelegated($node)
             || ($this->reflowStringExpressions && ExpressionHelper::isConcatenation($phpcsFile, $node)
-                && $this->operandsFitOnALine($phpcsFile, $node) && new StringHelper($phpcsFile)->read($node));
+                && $this->operandsFitOnALine($phpcsFile, $node)
+                && new StringHelper($phpcsFile, $this->interpolation())->read($node));
     }
 }

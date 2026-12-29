@@ -783,21 +783,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   and laid out again if split any other way. Auto-fixable.
 - **String expressions (breaking).** `Jumbo.Formatting.ExpressionFormat` has a new `reflowStringExpressions` property,
   on in Jumbo. It rewrites a chain of `.` operations as the fewest strings it can be, interpolating variables, property
-  reads and method calls, so `'Hello, ' . $name . '!'` becomes `"Hello, $name!"`. It drops `(string)` and
+  reads and method calls, so `'Hello, ' . $name . '!'` becomes `"Hello, {$name}!"`. It drops `(string)` and
   `->__toString()` in a concatenation, and grouping parentheses around what becomes one string. A string too long for
   its line is split after the last run of spaces, run of other characters, or variable that fits, and a piece that's
   just a variable is written without quotes. A line break is written as `\n`, so a string written over several lines
   goes on one line, unless it becomes a heredoc. Any other invisible character is left to
   `Jumbo.PHP.DisallowInvisibleCharacters`, and a string with a carriage return to `Jumbo.Files.LineEndings`. Reported as
   `IncorrectStringFormat`. Auto-fixable.
-- **`Jumbo.Strings.InterpolatedVariables` (breaking).** Checks variables interpolated in double-quoted strings and
-  heredocs. Requires braces around each one, so `"Hi $name"` becomes `"Hi {$name}"`, and `"$row[id]"` becomes
-  `"{$row['id']}"` (`MissingBraces`). Removes the quotes around a string that's just one variable where it's converted
-  to a string anyway, after `.=`, or in `echo`, `print` or `<?=`, so `$a .= "{$name}"` becomes `$a .= $name`
-  (`UnnecessaryQuotes`). An operand of `.` is left to `Jumbo.Formatting.ExpressionFormat`. Fixes `${name}`, which PHP
-  8.2 deprecated, to `{$name}` (`DollarBraces`), replacing `SlevomatCodingStandard.Strings.DisallowVariableParsing`,
-  which has no fix. Each check can be turned off, with `requireBraces`, `removeUnnecessaryQuotes` or
-  `disallowDollarBraces`. Auto-fixable.
+- **Variables in strings (breaking).** `Jumbo.Formatting.ExpressionFormat` checks variables interpolated in double-quoted
+  strings and heredocs. Requires braces around each one, so `"Hi $name"` becomes `"Hi {$name}"`, and `"$row[id]"`
+  becomes `"{$row['id']}"` (`MissingBraces`). With `requireBracesForInterpolatedVariables` off, it removes braces that
+  aren't needed instead (`UnnecessaryBraces`), and with `checkInterpolatedVariablesBraces` off, it leaves the variables
+  already in a string alone. Removes the quotes around a string that's just one variable where it's converted to a
+  string anyway, after `.=`, or in `echo`, `print` or `<?=`, so `$a .= "{$name}"` becomes `$a .= $name`
+  (`UnnecessaryQuotes`), unless `removeUnnecessaryQuotes` is off. Fixes `${name}`, which PHP 8.2 deprecated, to
+  `{$name}` (`DollarBraces`), replacing `SlevomatCodingStandard.Strings.DisallowVariableParsing`, which has no fix.
+  Auto-fixable.
 - **More extra rules (breaking).** Jumbo now includes 12 more sniffs from PHP_CodeSniffer, Slevomat and PHPCSExtra:
   - `Generic.Metrics.NestingLevel`: blocks nested no more than 5 deep.
   - `Generic.WhiteSpace.ArbitraryParenthesesSpacing`: no space inside grouping parentheses. Auto-fixable.
@@ -1317,7 +1318,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Removed
 
-- `Jumbo.Strings.InterpolatedVariables`' `disallowDollarBraces` setting: `${...}` in a string is always reported.
 - The codes `ShouldBeSingleLine` and `ArrowNotOnOwnLine` of `Jumbo.ControlStructures.MatchArmWrapIndent`, with its
   `maxLineLength` setting, and `StatementOnLabelLine` of `Jumbo.ControlStructures.SwitchDeclaration`. Jumbo excluded all
   three, as other sniffs report the same problems.
@@ -1578,8 +1578,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   after a hook in one.
 - **`Jumbo.PHP.RemoveUnnecessaryCode`** only reads a `b` as a prefix before a string's quote, so it no longer deletes
   one that starts a later line of a split string.
-- **`Jumbo.Strings.InterpolatedVariables`** leaves the quotes in `1 << "$name" . 'x'`, as a shift binds more tightly
-  than the `.`.
 - **`Jumbo.Formatting.DisallowMultipleStatements`** reports a `for` loop after a statement on its line, as in `$a = 1;
   for (...) {`.
 - **`Jumbo.Formatting.RequireSingleLineStatement`** checks the statements and `case` labels in a closure that's an

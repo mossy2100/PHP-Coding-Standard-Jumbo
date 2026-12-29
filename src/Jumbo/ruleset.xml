@@ -1261,8 +1261,8 @@
     <rule ref="Squiz.Strings.DoubleQuoteUsage.NotRequired"/>
 
     <!-- Variables in strings: braces, as in "Hi {$name}", no quotes around a lone one, as in $a .= $b, and no ${name},
-         which PHP 8.2 deprecated. Replaces SlevomatCodingStandard.Strings.DisallowVariableParsing, which has no fix. -->
-    <rule ref="Jumbo.Strings.InterpolatedVariables"/>
+         which PHP 8.2 deprecated, are checked by Jumbo.Formatting.ExpressionFormat, in place of
+         SlevomatCodingStandard.Strings.DisallowVariableParsing, which has no fix -->
 
     <!-- No space between <<< and a heredoc's or nowdoc's identifier -->
     <rule ref="Generic.WhiteSpace.HereNowdocIdentifierSpacing"/>

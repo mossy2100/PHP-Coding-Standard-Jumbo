@@ -166,8 +166,11 @@ $c = 1; if ($d) {
 - **Extra rule:** every expression on one line if it fits, otherwise split only before its loosest operators, and string
   expressions written as the fewest strings, as errors (`strict` and `reflowStringExpressions` set to `true`). With one
   right layout, an expression reads the same everywhere, and a diff shows only real changes.
-- **Fixable:** yes. Without `reflowStringExpressions`, it changes only line breaks and white space, and the trailing
-  comma of a call, array, or `match` arm's conditions that it splits or joins.
+- **Extra rule:** the checks of [variables in strings](#variables-in-strings). Braces show exactly what's interpolated,
+  quotes around one variable do nothing, and PHP 8.2 deprecates `${name}`. The braces check is PHP-CS-Fixer's
+  `explicit_string_variable`. PER Coding Style 3.1 doesn't cover any of them.
+- **Fixable:** yes. Without `reflowStringExpressions`, laying out an expression changes only line breaks and white space,
+  and the trailing comma of a call, array, or `match` arm's conditions that it splits or joins.
 
 Lays out an expression over lines, split only before its loosest operators. It works in two modes:
 
@@ -341,7 +344,8 @@ then laid out. A string expression is a chain of `.` operations, a string litera
 
 - Text is merged: `'cat ' . 'dog'` becomes `'cat dog'`.
 - A variable, with any property reads, nullsafe property reads, method calls, or array accesses, is interpolated:
-  `'Age: ' . $user->age` becomes `"Age: $user->age"`. It gets braces where it needs them, as in `"{$d}km"`.
+  `'Age: ' . $user->age` becomes `"Age: {$user->age}"`. Its braces are as set for
+  [variables in strings](#variables-in-strings).
 - `(string)` and `->__toString()` are dropped in a concatenation, where the value is converted to a string anyway.
   Around a whole argument of `echo`, `print`, or `<?=`, they're reported by [`Jumbo.PHP.RemoveUnnecessaryCode`](PHP.md#jumbophpremoveunnecessarycode).
 - Anything else stays an operand of `.`: a number, a call, a constant, a static property, arithmetic, a ternary, and the
@@ -356,7 +360,6 @@ then laid out. A string expression is a chain of `.` operations, a string litera
   [`Jumbo.PHP.DisallowInvisibleCharacters`](PHP.md#jumbophpdisallowinvisiblecharacters) escapes it.
 - A string that's exactly one literal as written keeps its quotes, for `Squiz.Strings.DoubleQuoteUsage` to decide. Any
   other is single-quoted if it can be.
-- Braces already around a variable are kept. [`Jumbo.Strings.InterpolatedVariables`](Strings.md#jumbostringsinterpolatedvariables) adds the rest.
 
 If the result doesn't fit, each line breaks before the last `.` that fits on it. A string too long for a line of its own
 is read as runs of spaces, runs of other characters, and variables, and split after the last of these that fits with its
@@ -367,8 +370,50 @@ in `. $user->name`, as the `.` converts it to a string anyway.
 A string expression is laid out like this where an expression on one line can be split, as above, where it starts its
 own line, and where it's a whole ternary branch whose `?` or `:` starts a line. One that this sniff puts on its own
 line, after a split before an outer operator, is laid out from there too. Anywhere else, it's only rewritten, and only
-if the result fits on its line. A string with a comment, a heredoc or nowdoc, or `${` is left alone, as is one in
-`declare()`, and one with a carriage return, until [`Jumbo.Files.LineEndings`](Files.md#jumbofileslineendings) has fixed it.
+if the result fits on its line. A string with a comment, a heredoc, or a nowdoc is left alone, as is one in `declare()`,
+one with `${`, until that's been fixed, and one with a carriage return, until [`Jumbo.Files.LineEndings`](Files.md#jumbofileslineendings) has fixed it.
+
+### Variables in Strings
+
+Every double-quoted string and heredoc is checked, whatever the layout, with or without `strict` and
+`reflowStringExpressions`.
+
+**Braces:** with `checkInterpolatedVariablesBraces` on, `requireBracesForInterpolatedVariables` sets which variables
+have them:
+
+- **On, the default:** every variable. Without braces, `"$className::create()"` takes the class name and leaves
+  `::create()` as text, while `"$user->name"` takes the property read too.
+- **Off:** only a variable that needs them, as in `"{$size}px"` or `"{$user->getName()}"`. Any others are removed.
+
+| Written          | On               | Off          |
+| ---------------- | ---------------- | ------------ |
+| `"Hi $name"`     | `"Hi {$name}"`   | unchanged    |
+| `"Hi {$name}"`   | unchanged        | `"Hi $name"` |
+| `"{$size}px"`    | unchanged        | unchanged    |
+| `"$row[id]"`     | `"{$row['id']}"` | unchanged    |
+| `"{$row['id']}"` | unchanged        | `"$row[id]"` |
+| `'Hi ' . $name`  | `"Hi {$name}"`   | `"Hi $name"` |
+
+With `checkInterpolatedVariablesBraces` off, a variable already in a string is left as it's written. One that
+`reflowStringExpressions` joins into a string still follows `requireBracesForInterpolatedVariables`.
+
+A variable without braces takes one property read or array access written after it. An array key that isn't a variable,
+or an integer as PHP writes it, as in `$row[id]` or `$row[01]`, is a string there, so it's quoted in braces. A `$`
+straight before braces is escaped, as in `"\${$price}"`, as `${` means something else.
+
+**No `${name}`:** PHP 8.2 deprecated it. `"${name}"` becomes `"{$name}"`, and `"${name['key']}"` becomes
+`"{$name['key']}"`. Any other expression inside is a variable variable, and becomes `{${expression}}`, which means the
+same. It's always reported, whatever the settings.
+
+**No quotes around one variable:** `"{$name}"` on its own is just `$name`, converted to a string. Where it's converted
+anyway, the quotes do nothing. They're removed only where that can't change what the code does:
+
+- The whole value after `.=`.
+- The whole of a value `echo`, `print`, or `<?=` writes.
+
+Anywhere else, as in `$a = "{$b}";` or `foo("{$b}")`, the quotes make a string of a value that may not be one, so
+they're kept. A heredoc that's just one variable is left alone. Where the braces are wrong too, as in `$a .= "$name"`,
+only the quotes are reported.
 
 ### Heredocs and Nowdocs
 
@@ -423,6 +468,11 @@ $labels = [
     'canCheckout' => $age >= 18 && !$isBanned && $balance - $price * (1 - $discount / 100) >= 0 && $creditLimit > 0
         && $hasAddress,
 ];
+
+$a = "Hi {$name}, you're {$user->age}, ID {$row['id']}.";
+$a = "Escaped \$price, and {$total}.";
+$a .= $suffix;
+echo $user->name;
 ```
 
 **Bad**, an expression on one line that's too long:
@@ -451,6 +501,15 @@ $labels = [
 ];
 ```
 
+**Bad**, variables in strings:
+
+```php
+$a = "Hi $name, you're $user->age, ID $row[id].";
+$a = "Old ${name}.";
+$a .= "{$suffix}";
+echo "{$user->name}";
+```
+
 **Codes:**
 
 - `TooLong`: an expression written on one line that's too long. Always a warning, as the line length is soft.
@@ -459,15 +518,23 @@ $labels = [
 - `IncorrectStringFormat`: a string expression not written or laid out as above. Only with `reflowStringExpressions`.
 - `UseHeredoc`: a string with two or more line breaks that doesn't fit, not written as a heredoc. Only with
   `reflowStringExpressions`. One whose only problem is its length is reported as `TooLong`.
+- `MissingBraces`: a variable in a string without braces. Only with `requireBracesForInterpolatedVariables`.
+- `UnnecessaryBraces`: a variable in a string with braces it doesn't need. Only without
+  `requireBracesForInterpolatedVariables`.
+- `UnnecessaryQuotes`: a string that's just one variable, where it's converted to one anyway.
+- `DollarBraces`: a `${...}` in a string.
 
 **Settings:**
 
-| Property                  | Default                   | Description                                                 |
-| ------------------------- | ------------------------- | ----------------------------------------------------------- |
-| `maxLineLength`           | `120`                     | The longest line an expression may make                     |
-| `reflowStringExpressions` | `false` (`true` in Jumbo) | Rewrite and lay out string expressions                      |
-| `strict`                  | `false` (`true` in Jumbo) | Require the one layout, not only a split of what's too long |
-| `indent`                  | `4`                       | The number of spaces in one indent level                    |
+| Property                                | Default                   | Description                                                 |
+| --------------------------------------- | ------------------------- | ----------------------------------------------------------- |
+| `maxLineLength`                         | `120`                     | The longest line an expression may make                     |
+| `reflowStringExpressions`               | `false` (`true` in Jumbo) | Rewrite and lay out string expressions                      |
+| `strict`                                | `false` (`true` in Jumbo) | Require the one layout, not only a split of what's too long |
+| `indent`                                | `4`                       | The number of spaces in one indent level                    |
+| `checkInterpolatedVariablesBraces`      | `true`                    | Check the braces of the variables already in strings        |
+| `requireBracesForInterpolatedVariables` | `true`                    | Braces around every variable, or only one that needs them   |
+| `removeUnnecessaryQuotes`               | `true`                    | Remove the quotes around a string that's one variable       |
 
 > [!TIP]
 > To change the line length, set `maxLineLength` on the whole standard, as [`Jumbo.Files.LineLength`](Files.md#jumbofileslinelength) shows, so every

@@ -15,7 +15,7 @@ use SlevomatCodingStandard\Sniffs\Variables\DisallowVariableVariableSniff as Sle
  * string or heredoc is one token, so it misses `"{$$name}"` and `"{${'name'}}"`. This subclass also reads each variable
  * in a string, and reports one that names a variable with another, with the parent's code and message.
  * `"${name}"` and `"${name['key']}"` read `$name`, not a variable variable, so they're left to
- * Jumbo.Strings.InterpolatedVariables, which reports the deprecated syntax.
+ * Jumbo.Formatting.ExpressionFormat, which reports the deprecated syntax.
  */
 class DisallowVariableVariableSniff extends SlevomatSniff
 {

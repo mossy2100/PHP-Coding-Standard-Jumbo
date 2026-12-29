@@ -2,65 +2,48 @@
 
 declare(strict_types=1);
 
-namespace Jumbo\Sniffs\Strings;
+namespace Jumbo\Helpers;
 
-use Jumbo\Helpers\FixerHelper;
-use Jumbo\Helpers\TokenHelper;
+use Jumbo\Sniffs\Formatting\ExpressionFormatSniff;
 use PHP_CodeSniffer\Files\File;
-use PHP_CodeSniffer\Sniffs\Sniff;
 use PHP_CodeSniffer\Util\Tokens;
 
 /**
- * Checks how variables are interpolated in double-quoted strings and heredocs.
+ * Helper class for Jumbo.Formatting.ExpressionFormat's checks of the variables in double-quoted strings and heredocs.
  *
- * - `requireBraces`: braces around every variable, as in `"Hi {$name}"`. A variable written without braces, `$name`,
- *   takes any property read or array access after it, so `"$user->name"` becomes `"{$user->name}"`. An unquoted array
- *   key is a string there, so `"$row[id]"` becomes `"{$row['id']}"`.
- * - No `${...}`, which PHP 8.2 deprecated. `"${name}"` becomes `"{$name}"`, and
- *   `"${name['key']}"` becomes `"{$name['key']}"`. Any other expression inside is a variable variable, and becomes
- *   `{${expression}}`, which means the same. It replaces SlevomatCodingStandard.Strings.DisallowVariableParsing's
- *   DisallowedDollarCurlySyntax, which has no fix.
- * - `removeUnnecessaryQuotes`: no quotes around a string that's just one variable, as in `"{$name}"` or `"$name"`,
- *   where it's converted to a string anyway: the value after `.=`, or what `echo`, `print` or `<?=` writes. So
- *   `$a .= "{$b}"` becomes `$a .= $b`. An operand of `.` is left to Jumbo.Formatting.ExpressionFormat, which joins it
- *   to the strings beside it.
+ * - Braces: around every variable, as in `"Hi {$name}"`, or only where they're needed, as in `"{$size}px"`. A variable
+ *   written without braces, `$name`, takes one property read or array access after it, so `"$user->name"` becomes
+ *   `"{$user->name}"`. An unquoted array key is a string there, so `"$row[id]"` becomes `"{$row['id']}"`.
+ * - No `${...}`, which PHP 8.2 deprecated. `"${name}"` becomes `"{$name}"`, and `"${name['key']}"` becomes
+ *   `"{$name['key']}"`. Any other expression inside is a variable variable, and becomes `{${expression}}`, which means
+ *   the same.
+ * - No quotes around a string that's just one variable, as in `"{$name}"` or `"$name"`, where it's converted to a
+ *   string anyway: the value after `.=`, or what `echo`, `print` or `<?=` writes. So `$a .= "{$b}"` becomes `$a .= $b`.
+ *   An operand of `.` is joined to the strings beside it instead.
  */
-class InterpolatedVariablesSniff implements Sniff
+readonly class InterpolationHelper
 {
     /**
-     * The error codes this sniff reports.
-     */
-    public const string CODE_MISSING_BRACES = 'MissingBraces';
-    public const string CODE_UNNECESSARY_QUOTES = 'UnnecessaryQuotes';
-    public const string CODE_DOLLAR_BRACES = 'DollarBraces';
-
-    /**
-     * Whether to require braces around every variable in a string.
-     */
-    public bool $requireBraces = true;
-
-    /**
-     * Whether to remove the quotes around a string that's just one variable, where it's converted to a string anyway.
-     */
-    public bool $removeUnnecessaryQuotes = true;
-
-    /**
-     * Returns an array of tokens this test wants to listen for.
+     * Constructor.
      *
-     * @return array<int|string>
+     * @param bool $checkBraces Whether to check the braces of the variables already in a string.
+     * @param bool $requireBraces Whether every variable gets braces, or only one that needs them.
+     * @param bool $removeUnnecessaryQuotes Whether to remove the quotes around a string that's just one variable, where
+     * it's converted to a string anyway.
      */
-    public function register(): array
-    {
-        return [T_DOUBLE_QUOTED_STRING, T_START_HEREDOC];
-    }
+    public function __construct(
+        private bool $checkBraces = true,
+        private bool $requireBraces = true,
+        private bool $removeUnnecessaryQuotes = true,
+    ) {}
 
     /**
-     * Processes this test, when one of its tokens is encountered.
+     * Check the variables in a double-quoted string or heredoc.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the string's first token, or the heredoc's opener.
      */
-    public function process(File $phpcsFile, int $stackPtr): void
+    public function check(File $phpcsFile, int $stackPtr): void
     {
         $tokens = $phpcsFile->getTokens();
         $isHeredoc = $tokens[$stackPtr]['code'] === T_START_HEREDOC;
@@ -90,7 +73,7 @@ class InterpolatedVariablesSniff implements Sniff
                 $fix = $phpcsFile->addFixableError(
                     'The variable %s doesn\'t need quotes, as it\'s converted to a string anyway.',
                     $first,
-                    self::CODE_UNNECESSARY_QUOTES,
+                    ExpressionFormatSniff::CODE_UNNECESSARY_QUOTES,
                     [$variable],
                 );
                 if ($fix) {
@@ -105,8 +88,8 @@ class InterpolatedVariablesSniff implements Sniff
             return;
         }
 
-        if ($this->requireBraces) {
-            self::checkBraces($phpcsFile, $stackPtr, $first, $last, $body);
+        if ($this->checkBraces) {
+            $this->checkVariables($phpcsFile, $stackPtr, $first, $last, $body);
         }
     }
 
@@ -135,7 +118,7 @@ class InterpolatedVariablesSniff implements Sniff
 
             [$innerCode, $isName, $i] = self::readDollarBraces($parts, $i);
             $found[] = "\${{$innerCode}}";
-            $code .= $isName ? "{\${$innerCode}}" : "{\${{$innerCode}}}";
+            $code = self::appendBraced($code, $isName ? "\${$innerCode}" : "\${{$innerCode}}");
         }
 
         if ($found === []) {
@@ -147,7 +130,7 @@ class InterpolatedVariablesSniff implements Sniff
             $fix = $phpcsFile->addFixableError(
                 'The syntax %s in a string is deprecated, so it must be written with the $ inside the braces.',
                 $first,
-                self::CODE_DOLLAR_BRACES,
+                ExpressionFormatSniff::CODE_DOLLAR_BRACES,
                 [$written],
             ) || $fix;
         }
@@ -172,22 +155,8 @@ class InterpolatedVariablesSniff implements Sniff
      */
     private static function readDollarBraces(array $parts, int $index): array
     {
-        $inner = [];
-        $depth = 1;
-        $count = count($parts);
-        for ($i = $index + 1; $i < $count; $i++) {
-            $part = $parts[$i];
-            $text = is_array($part) ? $part[1] : $part;
-            $isOpener = $text === '{'
-                || (is_array($part) && in_array($part[0], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES], true));
-            $depth += $isOpener ? 1 : ($text === '}' ? -1 : 0);
-            if ($depth === 0) {
-                break;
-            }
-
-            $inner[] = $part;
-        }
-
+        $end = self::findClosingBrace($parts, $index);
+        $inner = array_slice($parts, $index + 1, $end - $index - 1);
         $code = implode(
             '',
             array_map(static fn(array|string $part): string => is_array($part) ? $part[1] : $part, $inner),
@@ -195,7 +164,7 @@ class InterpolatedVariablesSniff implements Sniff
         $isName = is_array($inner[0] ?? null) && $inner[0][0] === T_STRING_VARNAME
             && (count($inner) === 1 || ($inner[1] === '[' && end($inner) === ']'));
 
-        return [$code, $isName, $i];
+        return [$code, $isName, $end];
     }
 
     /**
@@ -220,7 +189,7 @@ class InterpolatedVariablesSniff implements Sniff
     }
 
     /**
-     * Check that every variable in a string or heredoc is in braces.
+     * Check the braces of each variable in a string or heredoc.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the string's first token, or the heredoc's opener.
@@ -228,28 +197,135 @@ class InterpolatedVariablesSniff implements Sniff
      * @param int $last The position of the last token of the string or heredoc's body.
      * @param string $body The string or heredoc's body.
      */
-    private static function checkBraces(File $phpcsFile, int $stackPtr, int $first, int $last, string $body): void
+    private function checkVariables(File $phpcsFile, int $stackPtr, int $first, int $last, string $body): void
     {
         [$parts, $prefix, $suffix] = self::tokenize($phpcsFile, $stackPtr, $last, $body);
-        [$fixed, $variables] = self::brace($parts);
+        [$fixed, $variables] = $this->correct($parts);
         if ($variables === []) {
             return;
         }
 
-        $fixed = substr($fixed, strlen($prefix), strlen($fixed) - strlen($prefix) - strlen($suffix));
+        $error = $this->requireBraces
+            ? 'The variable %s in a string must be in braces.'
+            : 'The variable %s in a string doesn\'t need braces.';
+        $code = $this->requireBraces
+            ? ExpressionFormatSniff::CODE_MISSING_BRACES
+            : ExpressionFormatSniff::CODE_UNNECESSARY_BRACES;
         $fix = false;
         foreach ($variables as $variable) {
-            $fix = $phpcsFile->addFixableError(
-                'The variable %s in a string must be in braces.',
-                $first,
-                self::CODE_MISSING_BRACES,
-                [$variable],
-            ) || $fix;
+            $fix = $phpcsFile->addFixableError($error, $first, $code, [$variable]) || $fix;
         }
 
         if ($fix) {
+            $fixed = substr($fixed, strlen($prefix), strlen($fixed) - strlen($prefix) - strlen($suffix));
             FixerHelper::replaceRange($phpcsFile, $first, $last, $fixed);
         }
+    }
+
+    /**
+     * Write a double-quoted string with the braces its variables should have, if they're checked.
+     *
+     * @param string $literal The string, with its quotes.
+     * @return string The string.
+     */
+    public function correctLiteral(string $literal): string
+    {
+        if (!$this->checkBraces) {
+            return $literal;
+        }
+
+        return substr($this->correct(token_get_all("<?php {$literal}"))[0], strlen('<?php '));
+    }
+
+    /**
+     * Write a variable as it goes in a string: without braces if they aren't required and it can be, or otherwise in
+     * braces.
+     *
+     * @param string $code The variable's code outside a string, as in `$row['id']`.
+     * @return array{string, bool} The variable, and whether it's written without braces, which it may still need where
+     * it is.
+     */
+    public function write(string $code): array
+    {
+        $simple = $this->requireBraces ? null : self::simplify($code);
+
+        return $simple === null ? ["{{$code}}", false] : [$simple, true];
+    }
+
+    /**
+     * Check whether a variable already in a string keeps its braces, or lack of them.
+     *
+     * @return bool True if it does.
+     */
+    public function keepsBraces(): bool
+    {
+        return !$this->checkBraces;
+    }
+
+    /**
+     * Check whether a variable written without braces needs them where it is, as in `"{$size}px"`.
+     *
+     * @param string $variable The variable, without braces.
+     * @param string $before The string's code before it.
+     * @param string $after The string's code after it.
+     * @return bool True if it does.
+     */
+    public static function needsBraces(string $variable, string $before, string $after): bool
+    {
+        // A `{` straight before a variable would be read as its brace.
+        if (str_ends_with($before, '{')) {
+            return true;
+        }
+
+        // Only one property read or array access is taken, so nothing after an array access can be part of it.
+        return match (true) {
+            str_ends_with($variable, ']') => false,
+            str_contains($variable, '->') => preg_match('/^[A-Za-z0-9_\x80-\xff]/', $after) === 1,
+            default => preg_match('/^([A-Za-z0-9_\x80-\xff\[]|\??->[A-Za-z_\x80-\xff])/', $after) === 1,
+        };
+    }
+
+    /**
+     * Add a variable in braces to a string's code. A `$` straight before it is escaped, as `${` starts a variable
+     * variable.
+     *
+     * @param string $code The string's code so far.
+     * @param string $variable The variable's code outside a string.
+     * @return string The code.
+     */
+    public static function appendBraced(string $code, string $variable): string
+    {
+        if (preg_match('/(?<!\\\\)(?:\\\\\\\\)*\$$/D', $code) === 1) {
+            $code = substr($code, 0, -1) . '\\$';
+        }
+
+        return "{$code}{{$variable}}";
+    }
+
+    /**
+     * Write a variable without braces, if it can be: a variable, with no more than one property read or array access.
+     *
+     * @param string $code The variable's code outside a string, as in `$row['id']`.
+     * @return ?string How it's written, as in `$row[id]`, or null if it needs braces wherever it is.
+     */
+    private static function simplify(string $code): ?string
+    {
+        $name = '[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*';
+        if (preg_match("/^\\\${$name}(\\??->{$name})?$/D", $code) === 1) {
+            return $code;
+        }
+
+        if (preg_match("/^(\\\${$name})\\[(['\"]?)(.+)\\2\\]$/D", $code, $match) !== 1) {
+            return null;
+        }
+
+        // Without braces, a key is written without quotes: a name, an integer as PHP writes it, or a variable.
+        [, $variable, $quote, $key] = $match;
+        $isKey = $quote === ''
+            ? (string) (int) $key === $key || preg_match("/^\\\${$name}$/D", $key) === 1
+            : preg_match("/^{$name}$/D", $key) === 1;
+
+        return $isKey ? "{$variable}[{$key}]" : null;
     }
 
     /**
@@ -275,24 +351,16 @@ class InterpolatedVariablesSniff implements Sniff
             return null;
         }
 
-        $code = '';
-        $depth = 0;
-        for ($i = 2; $i <= $last; $i++) {
-            $part = $parts[$i];
-            if (is_array($part)) {
-                $depth += $part[0] === T_CURLY_OPEN ? 1 : 0;
-            } else {
-                $depth += ['{' => 1, '}' => -1][$part] ?? 0;
-            }
-
-            if ($depth === 0) {
-                return $i === $last ? substr($code, 1) : null;
-            }
-
-            $code .= is_array($part) ? $part[1] : $part;
+        if (self::findClosingBrace($parts, 2) !== $last) {
+            return null;
         }
 
-        return null;
+        $inner = array_slice($parts, 3, $last - 3);
+
+        return implode(
+            '',
+            array_map(static fn(array|string $part): string => is_array($part) ? $part[1] : $part, $inner),
+        );
     }
 
     /**
@@ -358,39 +426,69 @@ class InterpolatedVariablesSniff implements Sniff
     }
 
     /**
-     * Rewrite code with braces around each variable interpolated without them.
+     * Rewrite code with the braces each interpolated variable should have.
      *
      * @param list<array{int, string, int}|string> $parts The code's PHP tokens.
-     * @return array{string, list<string>} The code, and the variables written without braces, as they're written.
+     * @return array{string, list<string>} The code, and the variables that changed, as they're written.
      */
-    private static function brace(array $parts): array
+    private function correct(array $parts): array
     {
+        $texts = array_map(static fn(array|string $part): string => is_array($part) ? $part[1] : $part, $parts);
         $variables = [];
         $code = '';
-        $depth = 0;
         $count = count($parts);
         for ($i = 0; $i < $count; $i++) {
-            $part = $parts[$i];
-            $text = is_array($part) ? $part[1] : $part;
-            if (is_array($part) && in_array($part[0], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES], true)) {
-                $depth++;
-            } elseif ($depth > 0 && $text === '{') {
-                $depth++;
-            } elseif ($depth > 0 && $text === '}') {
-                $depth--;
-            }
-
-            if ($depth > 0 || !is_array($part) || $part[0] !== T_VARIABLE) {
-                $code .= $text;
+            $id = is_array($parts[$i]) ? $parts[$i][0] : null;
+            if ($id === T_VARIABLE && $this->requireBraces) {
+                [$written, $variable, $i] = self::readVariable($parts, $i);
+                $variables[] = $written;
+                $code = self::appendBraced($code, $variable);
                 continue;
             }
 
-            [$written, $braced, $i] = self::readVariable($parts, $i);
-            $variables[] = $written;
-            $code .= "{{$braced}}";
+            if (!in_array($id, [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES], true)) {
+                $code .= $texts[$i];
+                continue;
+            }
+
+            $end = self::findClosingBrace($parts, $i);
+            $written = implode('', array_slice($texts, $i, $end - $i + 1));
+            $simple = $id === T_CURLY_OPEN && !$this->requireBraces ? self::simplify(substr($written, 1, -1)) : null;
+            $after = implode('', array_slice($texts, $end + 1, 2));
+            if ($simple !== null && !self::needsBraces($simple, $code, $after)) {
+                $variables[] = $written;
+                $written = $simple;
+            }
+
+            $code .= $written;
+            $i = $end;
         }
 
         return [$code, $variables];
+    }
+
+    /**
+     * Find the `}` that closes a `{$` or `${` in a string.
+     *
+     * @param list<array{int, string, int}|string> $parts The code's PHP tokens.
+     * @param int $index The index of the opening brace.
+     * @return int The index of the closing one.
+     */
+    private static function findClosingBrace(array $parts, int $index): int
+    {
+        $depth = 0;
+        $last = count($parts) - 1;
+        for ($i = $index; $i < $last; $i++) {
+            $part = $parts[$i];
+            $isOpener = $part === '{'
+                || (is_array($part) && in_array($part[0], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES], true));
+            $depth += $isOpener ? 1 : ($part === '}' ? -1 : 0);
+            if ($depth === 0) {
+                break;
+            }
+        }
+
+        return $i;
     }
 
     /**

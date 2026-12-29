@@ -44,8 +44,12 @@ class StringHelper
      * Constructor.
      *
      * @param File $phpcsFile The file being scanned.
+     * @param InterpolationHelper $interpolation How the variables in a string are written.
      */
-    public function __construct(private readonly File $phpcsFile) {}
+    public function __construct(
+        private readonly File $phpcsFile,
+        private readonly InterpolationHelper $interpolation = new InterpolationHelper(),
+    ) {}
 
     /**
      * Read a chain of `.` operations, or a lone operand, into segments.
@@ -267,7 +271,7 @@ class StringHelper
     }
 
     /**
-     * Write atoms as a double-quoted string, with braces around a variable only where it needs them.
+     * Write atoms as a double-quoted string.
      *
      * @param list<StringAtom> $atoms The atoms.
      * @return string The code.
@@ -305,13 +309,15 @@ class StringHelper
                 $text = "\\x0{$match[1]}";
             }
 
-            // A text atom holds one character, so a `->` or `?->` is in the next two or three.
-            $following = array_slice($atoms, $index + 1, 3);
-            $after = implode('', array_map(static fn(StringAtom $next): string => $next->double, $following));
-            $previous = substr($code, -1);
-            $needsBraces = preg_match('/^([A-Za-z0-9_\x80-\xff\[]|->|\?->)/', $after) === 1 || $previous === '{';
-            if ($atom->kind === StringAtom::VARIABLE && $atom->simple && $needsBraces) {
-                $text = "{{$text}}";
+            // A variable without braces gets them where it needs them. A text atom holds one character, so a `?->` and
+            // the start of a name take four.
+            if ($atom->kind === StringAtom::VARIABLE && $atom->simple) {
+                $following = array_slice($atoms, $index + 1, 4);
+                $after = implode('', array_map(static fn(StringAtom $next): string => $next->double, $following));
+                if (InterpolationHelper::needsBraces($text, $code, $after)) {
+                    $code = InterpolationHelper::appendBraced($code, $atom->code());
+                    continue;
+                }
             }
 
             $code .= $text;
@@ -621,7 +627,8 @@ class StringHelper
         $code = $this->code($start, $end);
         $variable = $this->readVariable($start, $end);
         if ($variable !== null) {
-            $this->addText([new StringAtom(StringAtom::VARIABLE, null, $variable[0], -1, $variable[1], $code)]);
+            [$written, $isSimple] = $this->interpolation->write($variable);
+            $this->addText([new StringAtom(StringAtom::VARIABLE, null, $written, simple: $isSimple, operand: $code)]);
             return true;
         }
 
@@ -690,18 +697,27 @@ class StringHelper
     }
 
     /**
-     * Get an operand's code on one line.
+     * Get code as it's written, but with the braces the variables in its strings should have.
      *
      * @param int $start The position of its first token.
      * @param int $end The position of its last token.
+     * @param bool $isOneLine Whether to write it on one line, with the white space between two tokens as one space.
      * @return string The code.
      */
-    private function code(int $start, int $end): string
+    public function code(int $start, int $end, bool $isOneLine = true): string
     {
         $tokens = $this->phpcsFile->getTokens();
         $code = '';
         for ($i = $start; $i <= $end; $i++) {
-            $code .= $tokens[$i]['code'] === T_WHITESPACE ? ' ' : $tokens[$i]['content'];
+            if ($tokens[$i]['code'] === T_DOUBLE_QUOTED_STRING) {
+                $last = self::findLiteralEnd($this->phpcsFile, $i);
+                $literal = $this->phpcsFile->getTokensAsString($i, $last - $i + 1);
+                $code .= $this->interpolation->correctLiteral($literal);
+                $i = $last;
+                continue;
+            }
+
+            $code .= $isOneLine && $tokens[$i]['code'] === T_WHITESPACE ? ' ' : $tokens[$i]['content'];
         }
 
         return $code;
@@ -732,7 +748,7 @@ class StringHelper
         } elseif ($token['code'] === T_CONSTANT_ENCAPSED_STRING && $content[0] === '"') {
             $atoms = self::readDoubleQuoted(substr($content, 1, -1), $ptr);
         } elseif ($token['code'] === T_DOUBLE_QUOTED_STRING) {
-            $atoms = self::readInterpolated($content, $ptr);
+            $atoms = $this->readInterpolated($content, $ptr);
             if ($atoms === null) {
                 return null;
             }
@@ -840,7 +856,7 @@ class StringHelper
      * @param int $source The position of the literal.
      * @return list<StringAtom>|null The atoms, or null if it uses `${`.
      */
-    private static function readInterpolated(string $content, int $source): ?array
+    private function readInterpolated(string $content, int $source): ?array
     {
         $parts = token_get_all("<?php {$content}");
         $atoms = [];
@@ -860,17 +876,38 @@ class StringHelper
 
             if ($id === T_CURLY_OPEN) {
                 [$variable, $i] = self::readBracedInterpolation($parts, $i);
-                $atoms[] = new StringAtom(StringAtom::VARIABLE, null, $variable, $source);
+                $atoms[] = $this->variableAtom($variable, $source, false);
                 continue;
             }
 
             if ($id === T_VARIABLE) {
                 [$variable, $i] = self::readSimpleInterpolation($parts, $i);
-                $atoms[] = new StringAtom(StringAtom::VARIABLE, null, $variable, $source, true);
+                $atoms[] = $this->variableAtom($variable, $source, true);
             }
         }
 
         return $atoms;
+    }
+
+    /**
+     * Make the atom for a variable already in a string, with the braces it should have, or as it's written if they
+     * aren't checked.
+     *
+     * @param string $variable The variable, as it's written.
+     * @param int $source The position of the literal.
+     * @param bool $isSimple Whether it's written without braces.
+     * @return StringAtom The atom.
+     */
+    private function variableAtom(string $variable, int $source, bool $isSimple): StringAtom
+    {
+        $atom = new StringAtom(StringAtom::VARIABLE, null, $variable, $source, $isSimple);
+        if ($this->interpolation->keepsBraces()) {
+            return $atom;
+        }
+
+        [$written, $isSimple] = $this->interpolation->write($atom->code());
+
+        return new StringAtom(StringAtom::VARIABLE, null, $written, $source, $isSimple);
     }
 
     /**
@@ -946,18 +983,15 @@ class StringHelper
      *
      * @param int $start The position of its first token.
      * @param int $end The position of its last token.
-     * @return array{string, bool}|null How it's written in a string, and whether that's without braces, or null if it
-     * can't be interpolated.
+     * @return ?string Its code, or null if it can't be interpolated.
      */
-    private function readVariable(int $start, int $end): ?array
+    private function readVariable(int $start, int $end): ?string
     {
         $tokens = $this->phpcsFile->getTokens();
         if ($tokens[$start]['code'] !== T_VARIABLE) {
             return null;
         }
 
-        $simple = true;
-        $steps = 0;
         for ($i = $start + 1; $i <= $end; $i++) {
             $code = $tokens[$i]['code'];
             if (
@@ -965,32 +999,22 @@ class StringHelper
                 && ($tokens[$i + 1]['code'] ?? null) === T_STRING
             ) {
                 $i++;
-                $steps++;
                 if (($tokens[$i + 1]['code'] ?? null) === T_OPEN_PARENTHESIS && $i + 1 <= $end) {
                     $i = (int) $tokens[$i + 1]['parenthesis_closer'];
-                    $simple = false;
                 }
 
                 continue;
             }
 
             if ($code === T_OPEN_SQUARE_BRACKET && isset($tokens[$i]['bracket_closer'])) {
-                $closer = $tokens[$i]['bracket_closer'];
-                $key = $this->phpcsFile->getTokensAsString($i + 1, $closer - $i - 1);
-                $simple = $simple
-                    && preg_match('/^(-?(0|[1-9][0-9]*)|\$[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*)$/', $key) === 1;
-                $i = $closer;
-                $steps++;
+                $i = $tokens[$i]['bracket_closer'];
                 continue;
             }
 
             return null;
         }
 
-        $code = $this->code($start, $end);
-        $simple = $simple && $steps <= 1 && !str_contains($code, ' ');
-
-        return [$simple ? $code : "{{$code}}", $simple];
+        return $this->code($start, $end);
     }
 
     /**

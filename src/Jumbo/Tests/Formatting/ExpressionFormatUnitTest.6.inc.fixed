@@ -14,7 +14,7 @@ $tab = 'first line long enough to not '
 $text = <<<TEXT
     First line
     Second, "quoted"
-    Third $name
+    Third {$name}
 
     TEXT;
 $json = <<<JSON

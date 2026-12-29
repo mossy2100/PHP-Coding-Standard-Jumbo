@@ -312,7 +312,7 @@ Disallows a variable variable, as in `$$name`. Its name is only known when the c
 an array is almost always clearer.
 
 One in a string, as in `"{$$name}"`, is reported too, which the Slevomat sniff misses. `"${name}"` reads `$name`, so
-it's left to [`Jumbo.Strings.InterpolatedVariables`](Strings.md#jumbostringsinterpolatedvariables), which reports the deprecated syntax.
+it's left to [`Jumbo.Formatting.ExpressionFormat`](Formatting.md#jumboformattingexpressionformat), which reports the deprecated syntax.
 
 **Good:**
 

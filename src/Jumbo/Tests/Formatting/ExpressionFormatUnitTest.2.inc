@@ -2,6 +2,7 @@
 
 // phpcs:set Jumbo.Formatting.ExpressionFormat reflowStringExpressions true
 // phpcs:set Jumbo.Formatting.ExpressionFormat strict true
+// phpcs:set Jumbo.Formatting.ExpressionFormat checkInterpolatedVariablesBraces false
 // Valid: already as few strings as they can be, or left alone.
 $a = 'cat dog';
 $a = "Hi $name, welcome";
@@ -9,7 +10,6 @@ $a = 'Len: ' . strlen($s);
 $a = 'Sum: ' . $x + 1;
 $a = 'a' . PHP_EOL . 'b';
 $a = 'Pi is ' . 3.14;
-$a = "Old ${name}" . ' syntax';
 echo $x, $y;
 $a = 'Some long text that goes on for quite a while, then some more, and then even more text, ' . strlen($text)
     . ' and the rest.';
@@ -96,3 +96,4 @@ $a = -$b->__toString() . ' in total';
 $a = (int) $b->__toString() . ' in total';
 // phpcs:set Jumbo.Formatting.ExpressionFormat reflowStringExpressions false
 // phpcs:set Jumbo.Formatting.ExpressionFormat strict false
+// phpcs:set Jumbo.Formatting.ExpressionFormat checkInterpolatedVariablesBraces true

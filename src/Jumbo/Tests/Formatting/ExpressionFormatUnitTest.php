@@ -14,10 +14,30 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
     /**
      * Returns the lines where errors should occur.
      *
+     * @param string $testFile The name of the file being tested.
      * @return array<int, int> Line number => error count.
      */
-    protected function getErrorList(): array
+    protected function getErrorList(string $testFile = ''): array
     {
+        if ($testFile === 'ExpressionFormatUnitTest.6.inc') {
+            // A variable without braces.
+            return [16 => 1];
+        }
+
+        if ($testFile === 'ExpressionFormatUnitTest.12.inc') {
+            // Missing braces, then unnecessary quotes, then each setting turned off, then ${...}, then a tab kept, then
+            // a `$` before a variable.
+            return [17 => 1, 18 => 2, 19 => 4, 20 => 1, 21 => 1, 22 => 2, 25 => 2, 28 => 2]
+                + [56 => 1, 57 => 1, 58 => 1, 59 => 1, 60 => 1, 61 => 1, 62 => 1, 63 => 1]
+                + [66 => 1, 68 => 1, 69 => 1, 74 => 1, 78 => 1] + [82 => 1, 83 => 1, 84 => 1, 85 => 1, 87 => 1, 89 => 2]
+                + [91 => 1, 93 => 1, 96 => 4, 98 => 1];
+        }
+
+        if ($testFile === 'ExpressionFormatUnitTest.13.inc') {
+            // Missing braces, then unnecessary ones, then ${...}.
+            return [6 => 1, 7 => 1, 8 => 1, 11 => 1, 20 => 8, 21 => 6, 23 => 1, 33 => 1];
+        }
+
         return [];
     }
 
@@ -29,6 +49,16 @@ class ExpressionFormatUnitTest extends AbstractSniffTestCase
      */
     protected function getWarningList(string $testFile = ''): array
     {
+        if ($testFile === 'ExpressionFormatUnitTest.13.inc') {
+            // Strings joined with braces required, then only where they're needed, then with braces unchecked.
+            return [7 => 1, 8 => 1, 11 => 1] + array_fill_keys(range(26, 32), 1) + [38 => 1, 42 => 1, 43 => 1];
+        }
+
+        if ($testFile === 'ExpressionFormatUnitTest.12.inc') {
+            // An `echo` with a `match` over several lines among its values.
+            return [64 => 1];
+        }
+
         if ($testFile === 'ExpressionFormatUnitTest.11.inc') {
             // At a line length of 40: a value split after the `=`.
             return array_fill_keys(range(7, 14), 1)

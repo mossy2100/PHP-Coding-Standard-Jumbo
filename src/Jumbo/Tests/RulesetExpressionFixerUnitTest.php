@@ -148,6 +148,43 @@ class RulesetExpressionFixerUnitTest extends TestCase
     }
 
     /**
+     * Test that phpcbf finishes on variables that fit their line as one string only without the braces they need. They
+     * stay as they are.
+     */
+    public function testVariablesThatOnlyFitWithoutBracesAreNotJoined(): void
+    {
+        $source = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            $labels = [
+                $prefix . $customerName . $separator => $amount,
+            ];
+
+            PHP;
+        $expected = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            $labels = [
+                $prefix . $customerName . $separator
+                    => $amount,
+            ];
+
+            PHP;
+
+        // The names make the key 116 characters long as written, and 118 as a string with braces.
+        $names = [
+            '$prefix' => '$prefix' . str_repeat('a', 30),
+            '$customerName' => '$customerName' . str_repeat('b', 24),
+            '$separator' => '$separator' . str_repeat('c', 26),
+        ];
+        $this->assertFixed(strtr($expected, $names), strtr($source, $names));
+    }
+
+    /**
      * Test that a promoted property's hook stays on one line, however long, as PER requires, so only the line's length
      * is reported.
      */

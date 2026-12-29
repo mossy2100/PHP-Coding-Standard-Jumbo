@@ -536,6 +536,62 @@ class ExpressionHelper
     }
 
     /**
+     * Check whether an expression is a `key => value` pair that starts its line, such as an element of a multi-line
+     * array, which can be split without clashing with the code around it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param ExpressionNode $root The expression.
+     * @return bool True if it is.
+     */
+    public static function isPairOnItsOwnLine(File $phpcsFile, ExpressionNode $root): bool
+    {
+        return self::isPair($phpcsFile, $root) && LayoutHelper::startsLine($phpcsFile, $root->start);
+    }
+
+    /**
+     * Check whether an expression is an argument or array value that starts its own line, in a call or array split over
+     * lines, where splitting it can't clash with the layout around it.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of the expression's first token.
+     * @param int $before The position of the token that ends the expression before it, or -1.
+     * @return bool True if it is.
+     */
+    public static function isElementOnItsOwnLine(File $phpcsFile, int $start, int $before): bool
+    {
+        if ($before < 0 || !LayoutHelper::startsLine($phpcsFile, $start)) {
+            return false;
+        }
+
+        $tokens = $phpcsFile->getTokens();
+        $container = $tokens[$before]['code'] === T_COMMA ? TokenHelper::findContainer($phpcsFile, $before) : $before;
+
+        return $container !== null && self::isCallOpener($phpcsFile, $container);
+    }
+
+    /**
+     * Check whether a string expression is laid out as a whole, including splitting its strings, rather than only
+     * rewritten on one line, leaving its line breaks to the rest of the sniff.
+     *
+     * @param File $phpcsFile The file being scanned.
+     * @param int $start The position of its first token.
+     * @param int $end The position of its last token.
+     * @param int $before The position of the token that ends it before it, or -1.
+     * @param int $after The position of the token that ends it after it.
+     * @return bool True if it is.
+     */
+    public static function isStringLaidOut(File $phpcsFile, int $start, int $end, int $before, int $after): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+
+        return self::findConditionOpener($phpcsFile, $start) === null
+            && (!self::isInTernary($phpcsFile, $before, $after)
+                || self::isTernaryBranchOnItsOwnLine($phpcsFile, $before))
+            && (self::isSplittableAfter($phpcsFile, $before) || LayoutHelper::startsLine($phpcsFile, $start)
+                || $tokens[$start]['line'] !== $tokens[$end]['line']);
+    }
+
+    /**
      * Check whether an expression is left alone: a `case` condition, a `catch` type list, or one with a comment, a
      * heredoc, a nowdoc, a multi-line string or an arrow function.
      *

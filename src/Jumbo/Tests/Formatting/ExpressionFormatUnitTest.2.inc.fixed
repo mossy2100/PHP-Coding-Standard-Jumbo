@@ -2,6 +2,7 @@
 
 // phpcs:set Jumbo.Formatting.ExpressionFormat reflowStringExpressions true
 // phpcs:set Jumbo.Formatting.ExpressionFormat strict true
+// phpcs:set Jumbo.Formatting.ExpressionFormat checkInterpolatedVariablesBraces false
 // Valid: already as few strings as they can be, or left alone.
 $a = 'cat dog';
 $a = "Hi $name, welcome";
@@ -9,7 +10,6 @@ $a = 'Len: ' . strlen($s);
 $a = 'Sum: ' . $x + 1;
 $a = 'a' . PHP_EOL . 'b';
 $a = 'Pi is ' . 3.14;
-$a = "Old ${name}" . ' syntax';
 echo $x, $y;
 $a = 'Some long text that goes on for quite a while, then some more, and then even more text, ' . strlen($text)
     . ' and the rest.';
@@ -18,36 +18,36 @@ $k = 'a' . ($x ?: 'y');
 
 // Invalid: text, variables and string conversions that can be written as one string.
 $a = 'cat dog';
-$a = "I love $animals";
-$a = "Your age is $user->age";
+$a = "I love {$animals}";
+$a = "Your age is {$user->age}";
 $a = "The distance from here to the Sun is {$earth->distSun}km";
 $a = "Your age is {$user->computeAge()}";
-$a = "$a $b";
-$a = "Result: $z";
+$a = "{$a} {$b}";
+$a = "Result: {$z}";
 $a = '$a';
-$a = "\$$a";
-$a = "C:\\dir\\$f";
-$a = "Line\n$x";
+$a = "\${$a}";
+$a = "C:\\dir\\{$f}";
+$a = "Line\n{$x}";
 $a = 'Len: ' . strlen($s);
 $a = 'Page ' . 5 . ' of ten';
 $a = "City: {$u->addr->city}";
 $a = "Key: {$arr['k']}";
-$a = "Idx: $arr[0]";
+$a = "Idx: {$arr[0]}";
 $a = "{{$a}}";
 $a = "Hi $name, welcome";
-$a = $b ?? "x$c";
-$a = "ab$c";
-$a = $isMatch ? "Yes, $name" : 'no';
-$name = $quantityType === null ? '' : " $quantityType->name";
-$ok = "a$b" === $c;
+$a = $b ?? "x{$c}";
+$a = "ab{$c}";
+$a = $isMatch ? "Yes, {$name}" : 'no';
+$name = $quantityType === null ? '' : " {$quantityType->name}";
+$ok = "a{$b}" === $c;
 $name = $quantityType === null ? '' : " $quantityType->name";
 $ok = 'a' === $c;
-$b = "y$c";
+$b = "y{$c}";
 foo('z');
 
 // Invalid: too long, so split before the last `.`, else after the last run or character that fits.
-$message = "The distance from here to the Sun is {$earth->distSun}km, which takes light about $minutes minutes to cross"
-    . ' the gap.';
+$message = "The distance from here to the Sun is {$earth->distSun}km, which takes light about {$minutes} minutes to "
+    . 'cross the gap.';
 $message = 'This is a really long literal on its own that goes on and on past the line length limit of one hundred '
     . 'twenty chars.';
 $message = 'Supercalifragilisticexpialidocious-supercalifragilisticexpialidocious-supercalifragilisticexpialidocious-ab'
@@ -66,11 +66,11 @@ $message = $f->g()
 
 // Invalid: too long, as a ternary branch on its own line, or an operand on its own line.
 $result = $n < 0
-    ? "Looks like $n is negative! Although it's difficult to say for sure. What even is '\$n'? Is it " . M_PI . " or "
+    ? "Looks like {$n} is negative! Although it's difficult to say for sure. What even is '\$n'? Is it " . M_PI . " or "
         . M_E . " or " . sqrt(2)
     : $monkeys->monkeyNames();
 $result = $cachedValueFromSomewhere
-    ?? "Some long message about the $thing that goes on and on and on past the limit of the line";
+    ?? "Some long message about the {$thing} that goes on and on and on past the limit of the line";
 
 // Invalid: too long, as an argument of an attribute on a class, which ends where the argument does.
 #[Description(
@@ -95,7 +95,7 @@ $a = "\x041";
 $a = "Cannot read {$class}->size";
 $a = "Cannot read {$class}?->size";
 $a = "Cannot read {$class}[0]";
-$a = "Cannot read $class-size";
+$a = "Cannot read {$class}-size";
 
 // Valid: a cast or a call of __toString() that converts only part of an operand.
 $a = (string) $b + $c . ' in total';
@@ -104,3 +104,4 @@ $a = -$b->__toString() . ' in total';
 $a = (int) $b->__toString() . ' in total';
 // phpcs:set Jumbo.Formatting.ExpressionFormat reflowStringExpressions false
 // phpcs:set Jumbo.Formatting.ExpressionFormat strict false
+// phpcs:set Jumbo.Formatting.ExpressionFormat checkInterpolatedVariablesBraces true
