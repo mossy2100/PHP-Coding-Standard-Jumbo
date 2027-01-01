@@ -128,11 +128,7 @@ class RemoveUnnecessaryCodeSniff implements Sniff
     {
         return [
             T_NULLSAFE_OBJECT_OPERATOR,
-            T_CONSTANT_ENCAPSED_STRING,
             T_BINARY_CAST,
-            T_NONE,
-            T_START_HEREDOC,
-            T_START_NOWDOC,
             T_OPEN_CURLY_BRACKET,
             T_RETURN,
             T_ECHO,
@@ -193,31 +189,20 @@ class RemoveUnnecessaryCodeSniff implements Sniff
     /**
      * Report a string, heredoc or nowdoc with the `b` prefix, and fix it.
      *
-     * PHP_CodeSniffer reads the prefix of `b"abc"` as a `(binary)` cast before the string, and of `b"$a"` as an unknown
-     * token, after which the file isn't read right. Fixing that token lets it be read again.
+     * PHP_CodeSniffer reads the prefix as a cast, as it does `(binary)`, which isn't reported here.
      *
      * @param File $phpcsFile The file being scanned.
      * @param int $stackPtr The position of the token.
      */
     private static function checkBinaryString(File $phpcsFile, int $stackPtr): void
     {
-        $tokens = $phpcsFile->getTokens();
-        $content = $tokens[$stackPtr]['content'];
-        $isPrefix = match ($tokens[$stackPtr]['code']) {
-            T_BINARY_CAST => strtolower($content) === 'b'
-                && ($tokens[$stackPtr + 1]['code'] ?? null) === T_CONSTANT_ENCAPSED_STRING,
-            T_NONE => strtolower($content) === 'b"',
-            // The later lines of a split string are tokens of their own, so one may start with a `b`, even `b"`.
-            default => preg_match('/^b["\'<]/i', $content) === 1
-                && ($tokens[$stackPtr - 1]['code'] ?? null) !== T_CONSTANT_ENCAPSED_STRING,
-        };
-        if (!$isPrefix) {
+        if (strtolower($phpcsFile->getTokens()[$stackPtr]['content']) !== 'b') {
             return;
         }
 
         $error = 'The b prefix on a string does nothing, so it must be removed';
         if ($phpcsFile->addFixableError($error, $stackPtr, self::CODE_BINARY_STRING)) {
-            $phpcsFile->fixer->replaceToken($stackPtr, substr($content, 1));
+            $phpcsFile->fixer->replaceToken($stackPtr, '');
         }
     }
 

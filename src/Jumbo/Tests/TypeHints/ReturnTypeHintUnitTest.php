@@ -27,6 +27,8 @@ class ReturnTypeHintUnitTest extends AbstractSniffTestCase
             32 => 1,
             39 => 1,
             47 => 1,
+            // A bare return; and a return with a value.
+            83 => 1,
             95 => 1,
             113 => 1,
             139 => 1,

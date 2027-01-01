@@ -971,6 +971,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- **Requires PHP_CodeSniffer 4.0.5 and Slevomat 8.32.1 (breaking).** PHP_CodeSniffer 4.0.5 reads the `b` prefix on every
+  kind of string correctly, which `Jumbo.PHP.RemoveUnnecessaryCode.BinaryString` now relies on. Run `composer update`.
 - **An arrow function that's too long breaks before its `=>` first (breaking).** `Jumbo.Formatting.ExpressionFormat`
   used to split a body too long for a line of its own after the `=>`, as in `fn($value) => $value` then `* $rate + $fee`.
   Now the `=>` starts a line, and the body is split there. A call, an array, or a `match` still stays after the `=>`.

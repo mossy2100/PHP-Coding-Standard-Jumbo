@@ -19,9 +19,9 @@ class RemoveUnnecessaryCodeUnitTest extends AbstractSniffTestCase
      */
     protected function getErrorList(string $testFile = ''): array
     {
-        // The rest of the file isn't read right until the b prefix is fixed.
+        // A B prefix on an interpolated string, and an error on the line after it.
         if ($testFile === 'RemoveUnnecessaryCodeUnitTest.2.inc') {
-            return [3 => 1];
+            return [3 => 1, 4 => 1];
         }
 
         if ($testFile === 'RemoveUnnecessaryCodeUnitTest.3.inc') {

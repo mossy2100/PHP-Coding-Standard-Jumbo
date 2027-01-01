@@ -47,8 +47,8 @@ It refers to a famous elephant, the elephant being PHP's spirit animal.
 ## Requirements
 
 - PHP ^8.4, tested on PHP 8.4, 8.5, and 8.6
-- squizlabs/php_codesniffer ^4.0
-- slevomat/coding-standard ^8.32.0
+- squizlabs/php_codesniffer ^4.0.5
+- slevomat/coding-standard ^8.32.1
 - phpcsstandards/phpcsextra ^1.5
 - phpcsstandards/phpcsutils ^1.2
 - php-collective/code-sniffer ^0.6.10
@@ -230,17 +230,17 @@ reasons.
 
 ## Known Issues
 
-- **A closure in a parameter list (PHP 8.5).** PHP_CodeSniffer 4.0.4 finds no body for a function with a closure as a
+- **A closure in a parameter list (PHP 8.5).** PHP_CodeSniffer 4.0.5 finds no body for a function with a closure as a
   parameter's default value, or in a parameter's attribute, so its `{` isn't checked, and the code in its body is
   misread, as in "Line indented incorrectly". Put the closure in a constant, and use that as the default value.
-- **An arrow function with a `throw` or `exit` in a `case` body.** PHP_CodeSniffer 4.0.4 never finishes on
+- **An arrow function with a `throw` or `exit` in a `case` body.** PHP_CodeSniffer 4.0.5 never finishes on
   `$b = fn() => throw new Exception();` directly inside a `case` or `default`, under any standard, as it hangs before
   any sniff runs. Wrap the body in a closure, or move the arrow function out of the `switch`.
-- **A backed enum after a partial function application (PHP 8.6).** PHP_CodeSniffer 4.0.4 reads the placeholder in
+- **A backed enum after a partial function application (PHP 8.6).** PHP_CodeSniffer 4.0.5 reads the placeholder in
   `foo(1, ?)` as a ternary's `?`, and pairs it with the next `:` it can't place. In a file with a placeholder before
   `enum Status: string`, that's the enum's colon, so phpcs asks for a space before it, and phpcbf adds one. Put the enum
   in a file of its own, as PSR-1 requires anyway.
-- **`final` on a promoted constructor parameter with no visibility (PHP 8.5).** Slevomat 8.32.0's
+- **`final` on a promoted constructor parameter with no visibility (PHP 8.5).** Slevomat 8.32.1's
   [`ClassMemberSpacing`](docs/Classes.md#slevomatcodingstandardclassesclassmemberspacing) takes the parameter in `__construct(final int $cents)` for a class member. If the constructor is the
   class's first member, the sniff crashes, and so does phpcbf. Otherwise, it asks for a blank line before the
   parameter. Add the visibility, as in `final public int $cents`, which Jumbo requires anyway.
