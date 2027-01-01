@@ -132,14 +132,3 @@ The complete [PSR-12](https://www.php-fig.org/psr/psr-12/) standard is included.
   reported. `MethodDeclaration` is kept, for the order of a method's modifiers.
 - **PSR12.Keywords.ShortFormTypeKeywords**, by [`Jumbo.PHP.CanonicalTypes`](PHP.md#jumbophpcanonicaltypes), which also reports `(double)` and `(binary)`,
   and long names in declarations and doc types.
-
-`Squiz.Functions.FunctionDeclarationArgumentSpacing`'s `SpaceBeforeEquals` and `SpaceAfterEquals` require exactly one
-space around a default value's `=`. That's an extra rule, as the `=` is a binary operator, which section 6.2 allows more
-than one space around. [`Jumbo.Operators.OperatorSpacing`](Operators.md#jumbooperatorsoperatorspacing) leaves it to them (`checkDefaultValues` set to `false`).
-
-Its `SpacingAfterVisibility`, `SpacingAfterSetVisibility`, and `SpacingAfterReadonly` are excluded, as
-`Jumbo.WhiteSpace.ScopeKeywordSpacing` reports the same space after a promoted parameter's modifier.
-
-Its `SpacingAfterReference` and `SpacingAfterVariadic` are excluded too. [`Jumbo.Operators.UnaryOperatorSpacing`](Operators.md#jumbooperatorsunaryoperatorspacing) reports
-a space after every reference `&`, and `Generic.WhiteSpace.SpreadOperatorSpacingAfter` after every spread `...`, a
-parameter's included.
