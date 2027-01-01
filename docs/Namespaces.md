@@ -21,8 +21,9 @@ Back to [Jumbo](Index.md).
 Limits the names inside a compound namespace's braces to two levels, as in `SubnamespaceOne\ClassB`. The depth counts
 the name's own segment, so `ClassZ` is one level.
 
-Jumbo also disallows every compound namespace, with [`Jumbo.Namespaces.OneImportPerStatement`](#jumbonamespacesoneimportperstatement), which splits it unless a
-comment is in the way.
+Jumbo also disallows every compound namespace, with [`Jumbo.Namespaces.OneImportPerStatement`](#jumbonamespacesoneimportperstatement), whose fix rewrites
+it as one `use` statement per import, unless a comment is in the way. So after phpcbf has run, this sniff only matters
+for a statement with a comment in it, or if that sniff is excluded.
 
 **Good:**
 
@@ -279,8 +280,9 @@ Requires a compound namespace split over lines to have one name per line, indent
 first on the line after the `{`, the `}` on a line of its own, and no blank line in it. In a compound namespace on one
 line, it disallows a space after the `{` or before the `}`. In both, the `{` comes straight after the `\`.
 
-Jumbo also disallows every compound namespace, with [`Jumbo.Namespaces.OneImportPerStatement`](#jumbonamespacesoneimportperstatement), which splits it unless a
-comment is in the way.
+Jumbo also disallows every compound namespace, with [`Jumbo.Namespaces.OneImportPerStatement`](#jumbonamespacesoneimportperstatement), whose fix rewrites
+it as one `use` statement per import, unless a comment is in the way. So after phpcbf has run, this sniff only matters
+for a statement with a comment in it, or if that sniff is excluded.
 
 The spec's text sets no layout, so its two examples are read as the two allowed forms, as for a single-line and a
 multi-line array. See [PER-CS 3.1 Judgement Calls](JudgementCalls.md#a-compound-namespace-split-over-lines).
