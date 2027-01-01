@@ -303,28 +303,26 @@ and operator. A continuation line that isn't indented can't be told apart from t
 
 ### The Split-Argument Exemption
 
-**Issue:** [Section 4.7](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls) says how to split an argument list, then makes an exception:
+**Issue:** [Section 4.7](https://www.php-fig.org/per/coding-style/#47-method-and-function-calls) says how to split the argument list of a method or function call, then makes an exception:
 
 > A single argument being split across multiple lines (as might be the case with a closure or array) does not constitute
 > splitting the argument list itself.
 
-It's unclear whether the same goes for other lists and parentheses, such as a parameter's default value, a control
-structure's condition or an array's one value.
+It's unclear whether this applies to other argument lists.
 
-**Decision:** The exemption covers argument lists: a call's, an attribute's, an anonymous class's, and those of
-`clone()`, `exit()`, and `die()`. It also covers a `match` arm with one condition (see [`match` Conditions](#match-conditions)). Anywhere
-else, a list or condition that spans lines is split, wherever the line breaks fall. PER allows any one argument to span
-lines this way, though its fix for a call over the line length hugs only some (see [A Call Over the Line Length](#a-call-over-the-line-length)).
+**Decision:** It applies to anything that takes arguments as a call does: an object's or anonymous class's constructor,
+an attribute, and a language construct written like a function, such as `clone()`, `exit()`, `isset()`, or `unset()`. It
+doesn't apply to a parameter list, so one with a default value over several lines is split, and [section 4.5](https://www.php-fig.org/per/coding-style/#45-method-and-function-parameters) applies.
 
 ```php
-// An argument list: not split, so the closure may start on the call's line.
-$app->get('/hello', function ($name) {
-    return 'Hello ' . $name;
-});
+// Not split, so the array may start on the line with the `(`.
+$order = new Order($customer, [
+    'currency' => 'AUD',
+    'priority' => true,
+]);
 ```
 
-**Why:** The exemption is written for argument lists, in the section on calls, and nothing else in the spec has one like
-it. See [A Split Array Default Value](#a-split-array-default-value), [A Condition Split Only Inside a Call](#a-condition-split-only-inside-a-call) and [One Value Split Over Lines](#one-value-split-over-lines).
+**Why:** They're written the same way as a call, so one rule for all of them is simpler.
 
 ---
 
@@ -967,7 +965,7 @@ foo([
 **Decision:** An argument list is split when its first argument starts on the line after the `(`, its `)` is on a line
 of its own, or an argument starts on a later line than the one before it ends. Any other list mustn't have a trailing
 comma, so the comma after the `]` above is reported. This covers the arguments of a call, an attribute, an anonymous
-class, `clone()`, `exit()`, and `die()`.
+class, `clone()`, `exit()`, `die()`, `isset()`, and `unset()`.
 
 So a closure split over lines, then another argument on the next line, splits the list, and the first argument goes on
 the line after the `(`:
@@ -1970,38 +1968,6 @@ function greet(
 **Why:** The wrapped line is a continuation of the line before it, not a parameter. The list's rule places each
 parameter, and the operator rule places the rest of its expression, as for an operator wrapped in a call's argument. See
 [Continuation Lines](#continuation-lines).
-
----
-
-### A Split Array Default Value
-
-**Issue:** [The Split-Argument Exemption](#the-split-argument-exemption) lets a single argument, such as an array, split over lines without splitting the
-argument list. It's unclear whether the same applies to a parameter's default value.
-
-**Decision:** It doesn't. An array default value over several lines splits the parameter list, so this is reported:
-
-```php
-function foo(int $a, array $f = [
-    1,
-]): void {
-    // ...
-}
-```
-
-It's written as any other split parameter list is, with one parameter per line:
-
-```php
-function foo(
-    int $a,
-    array $f = [
-        1,
-    ],
-): void {
-    // ...
-}
-```
-
-**Why:** The exemption is only for argument lists.
 
 ---
 
