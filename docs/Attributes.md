@@ -293,8 +293,10 @@ follows the `#[`, and the `]` follows the name or its arguments. Where the comme
 
 ### Several Attributes in One Block
 
-Allowed on one line, as in `#[Marker, Label]`. A block split over lines must hold only one attribute, as 12.3 says. The
-fix puts each attribute in its own block, on its own line.
+Allowed on one line, as in `#[Marker, Label]`, even when the target has other blocks. A block can't span lines if it
+holds several attributes. Section 12.3 says that if the list is split, "the attributes MUST be placed in separate
+attribute blocks", and that an attribute with split arguments "MUST be the only one in its attribute block". The fix
+puts each attribute in its own block, on its own line.
 
 ### Examples and Codes
 
